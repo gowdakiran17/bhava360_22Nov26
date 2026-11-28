@@ -272,6 +272,24 @@
               ],
               "additionalProperties": false
             },
+            "nadi": {
+              "type": "object",
+              "properties": {
+                "rules": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "aliases": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "rules",
+                "aliases"
+              ],
+              "additionalProperties": false
+            },
             "numerology": {
               "type": "object",
               "properties": {
@@ -386,6 +404,7 @@
             "jaimini",
             "kp",
             "lal-kitab",
+            "nadi",
             "numerology",
             "palmistry",
             "tarot",

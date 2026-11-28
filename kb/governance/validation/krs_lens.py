@@ -41,7 +41,12 @@ def validate(rules, read, require, root):
         path = root/r['system']/r['topic']/(rid.split('.')[-1]+'.yaml')
         require(not DATE.search(path.read_text()), str(path))
     fixture = 'examples/krs-nakshatra-reference.yaml'
-    require(not DATE.search((root/fixture).read_text()), fixture)
+    require(not DATE.search((root/fixture).read_text()) and not DATE.search((root/'governance/validation/krs_lens.py').read_text()), fixture)
+    facts = read('shared/fact-dictionary/catalog.yaml')['facts']
+    keys = {key for key, spec in facts.items() if spec['producer'] == 'vedic.krs-lens'}
+    require(len(keys) == 40 and all(facts[key]['dependencies'] and facts[key]['unknown_if'] for key in keys),
+            'KRS derived fact registry')
+    require('unknown birth time' in facts['krs.sound_house_activation.active']['unknown_if'], 'Lagna suppression')
     cases = read(fixture)['cases']
     require(set(cases) == {'Asha','Ravi','Meera','Kabir','Dev'}, fixture)
     def index(lon):
@@ -59,7 +64,7 @@ def validate(rules, read, require, root):
     moon = Fraction(str(m['longitudes']['moon']))
     marker = rules['vedic.nakshatras-krs.'+m['near_yogatara']]['krs']['yogatara_sidereal_deg']
     proximity = rules['vedic.nakshatras-krs-methods.yogatara-proximity']['krs']
-    require(star(moon) == m['star'] and abs(marker-moon) == Fraction(str(m['distance_deg']))
+    require(star(moon) == m['star'] and abs(Fraction(str(marker))-moon) == Fraction(str(m['distance_deg']))
             and m['proximity'] is None and proximity['orb_deg'] is None and proximity['to_verify'] is True,
             'Meera equal span and unset orb')
     venus = k['longitudes']['venus']

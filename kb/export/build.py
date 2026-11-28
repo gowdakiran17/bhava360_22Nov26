@@ -23,9 +23,11 @@ from public_copy import check_text, check_public_file
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-SYSTEMS = 'face-reading jaimini kp lal-kitab numerology palmistry tarot vastu vedic western'.split()
+SYSTEMS = 'face-reading jaimini kp lal-kitab nadi numerology palmistry tarot vastu vedic western'.split()
 FORMAT = 1
-INPUT_PATHS = [f'kb/{name}' for name in [*SYSTEMS,'SCHEMA.yaml','checks','checkers','glossary',
+# Export the KRS lesson independently of the previously held Nakshatra Nadi module.
+SYSTEM_INPUTS = ['nadi/krs-nandi-nadi/planet-reference.yaml' if name == 'nadi' else name for name in SYSTEMS]
+INPUT_PATHS = [f'kb/{name}' for name in [*SYSTEM_INPUTS,'SCHEMA.yaml','checks','checkers','glossary',
                'governance/release-flags','governance/review','life-areas','modules','remedies','shared']]
 
 
