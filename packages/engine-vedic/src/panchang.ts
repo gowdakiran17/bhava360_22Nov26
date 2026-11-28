@@ -33,7 +33,7 @@ function normalize(x: number) {
 }
 
 // Over the bracketing window each lunar angle moves forward by less than half a turn.
-function limbInterval(
+export function limbInterval(
   at: number,
   angle: (t: number) => number,
   widthSeconds: number,
