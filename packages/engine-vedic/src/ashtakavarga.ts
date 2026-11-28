@@ -1,7 +1,7 @@
 import type { Catalogue } from './catalogue';
 import {
   mapValues,
-  mod,
+  distance,
   planets,
   resource,
   rule,
@@ -9,6 +9,28 @@ import {
   type Chart,
   type Profile,
 } from './strength-chart';
+
+type BinduTable = {
+  contributors: string[];
+  offsets: Record<string, Record<string, number[]>>;
+  variants: Record<string, { moon: Record<string, number[]> }>;
+};
+
+export function rawContributors(
+  table: BinduTable,
+  graha: string,
+  profile: Profile['bav'],
+  natalSigns: Record<string, number>,
+  sign: number,
+) {
+  const offsets =
+    graha === 'moon' && profile === 'pvr-table-20'
+      ? table.variants[profile].moon
+      : table.offsets[graha];
+  return table.contributors.filter((p) =>
+    offsets[p].includes(distance(sign, natalSigns[p])),
+  );
+}
 
 export function ashtakavarga(kb: Catalogue, c: Chart, o: Profile) {
   if (c.rising === null) return null;
@@ -19,13 +41,10 @@ export function ashtakavarga(kb: Catalogue, c: Chart, o: Profile) {
   const natal: Record<string, number> = { ...c.sign, lagna: c.rising };
   const occupied = new Set(planets.map((g) => natal[g]));
   const rows = mapValues(planets, (g) => {
-    const offsets =
-      g === 'moon' && o.bav === 'pvr-table-20'
-        ? table.variants[o.bav].moon
-        : table.offsets[g];
-    const raw = Array<number>(12).fill(0);
-    for (const p of table.contributors)
-      for (const house of offsets[p]) raw[mod(natal[p] + house - 1, 12)]++;
+    const raw = Array.from(
+      { length: 12 },
+      (_, sign) => rawContributors(table, g, o.bav, natal, sign).length,
+    );
     const trinal = [...raw];
     for (const group of reduction.trines as number[][]) {
       const min = Math.min(...group.map((i) => raw[i]));
