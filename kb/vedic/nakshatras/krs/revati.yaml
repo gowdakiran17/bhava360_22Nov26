@@ -1,0 +1,63 @@
+id: vedic.nakshatras-krs.revati
+system: vedic
+topic: nakshatras/krs
+title: Revati
+doctrine_profile: krs-nakshatra-lens-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nakshatra
+tag: MODERN/POPULAR
+rule: Revati cares for animals and guides the lost.
+conditions:
+  any:
+  - fact: d1.moon.nakshatra
+    op: eq
+    value: revati
+  - fact: d1.lagna.nakshatra
+    op: eq
+    value: revati
+  - fact: d1.cluster_nakshatra
+    op: eq
+    value: revati
+meaning: Revati cares for animals and guides the lost.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Nakshatras @ the Speed of Light
+  work_id: krs-nakshatras-speed-of-light
+  edition: krs-nakshatras-speed-of-light-2019
+  chapter: 29-revati.pdf
+  verse: null
+  other_locator: 29-revati.pdf p.2 (book p.402)
+  locator_note: Locator supplied in the companion data; private edition not independently checked.
+  supports: Held star lens
+  verification: locator_medium
+confidence: medium
+review_notes: Held for internal review.
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}
+krs:
+  yogatara_sidereal_deg: 356.0
+  to_verify: true
+  varna: shudra (worker)
+  tree: Indian butter tree
+  yoni: female elephant
+  bird: pigeon
+  theme_admin: Revati cares for animals and guides the lost.
+  excluded_topics:
+  - remedies
+user_text:
+  en: You may care for animals and enjoy guiding others who feel lost.
+  kn: ಪ್ರಾಣಿಗಳ ಬಗ್ಗೆ ಕಾಳಜಿ ವಹಿಸಿ, ದಾರಿ ತಪ್ಪಿದಂತೆ ಅನಿಸುವವರಿಗೆ ಮಾರ್ಗದರ್ಶನ ನೀಡಲು ಇಷ್ಟಪಡಬಹುದು.
+  hi: आप जानवरों का ख्याल रख सकते हैं और भटके हुए लोगों को राह दिखाना पसंद कर सकते हैं।

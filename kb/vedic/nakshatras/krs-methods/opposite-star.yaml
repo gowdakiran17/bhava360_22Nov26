@@ -1,0 +1,49 @@
+id: vedic.nakshatras-krs-methods.opposite-star
+system: vedic
+topic: nakshatras/krs-methods
+title: Opposite star
+doctrine_profile: krs-nakshatra-lens-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nakshatra
+tag: MODERN/POPULAR
+rule: The opposite star adds a continuing dimension to the planet.
+conditions:
+  all:
+  - fact: krs.opposite_star.active
+    op: eq
+    value: true
+meaning: The opposite star adds a continuing dimension to the planet.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Nakshatras @ the Speed of Light
+  work_id: krs-nakshatras-speed-of-light
+  edition: krs-nakshatras-speed-of-light-2019
+  chapter: 04-bharani.pdf
+  verse: null
+  other_locator: book p.13; 04-bharani.pdf p.16 (book 56); 20-jyeshtha.pdf p.8–10 (book 274–276)
+  locator_note: Locator supplied in the companion data; private edition not independently checked.
+  supports: Held method
+  verification: locator_medium
+confidence: medium
+review_notes: Held for internal review.
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}
+krs:
+  offset_deg: 180
+user_text:
+  en: The star opposite one of your planets may show another side of it.
+  kn: ನಿಮ್ಮ ಒಂದು ಗ್ರಹದ ಎದುರಿನ ನಕ್ಷತ್ರ ಅದರ ಇನ್ನೊಂದು ಮುಖವನ್ನು ತೋರಿಸಬಹುದು.
+  hi: आपके किसी ग्रह के ठीक सामने वाला नक्षत्र उसका दूसरा पहलू दिखा सकता है।

@@ -25,6 +25,16 @@ class EngineExport(unittest.TestCase):
         cls.aliases = aliases['evidence_aliases']
         cls.copies = aliases['copy_aliases']
 
+    def test_held_krs_batch(self):
+        ids = self.source['governance/review/identifiers.yaml']['krs_batch_1']
+        self.assertEqual(len(ids), 38)
+        for rid in ids:
+            system = rid.split('.')[0]
+            self.assertIsNone(self.rows[rid]['public_key'])
+            self.assertNotIn(token('p',rid), self.docs[f'public/{system}.json']['readings'])
+            for locale in self.manifest['locales']['required'] + self.manifest['locales']['planned']:
+                self.assertNotIn(token('m',rid), self.docs[f'public/locales/{locale}.json']['messages'])
+
     def test_held_nakshatra_nadi(self):
         from copy import deepcopy
         from build import compile_files

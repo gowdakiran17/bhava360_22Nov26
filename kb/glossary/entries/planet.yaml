@@ -139,6 +139,7 @@ used_by:
 - lal-kitab.placements.venus-house-7
 - lal-kitab.placements.venus-house-8
 - lal-kitab.placements.venus-house-9
+- nadi.krs-nandi-nadi.planet-reference
 - nadi.nakshatra-nadi.area-polarity-sets
 - nadi.nakshatra-nadi.line-weight
 - nadi.nakshatra-nadi.mitigation-inside-a-harmful-set
@@ -283,6 +284,11 @@ used_by:
 - vedic.dashas-narayana.progression
 - vedic.matching.chart-cross-check
 - vedic.matching.papasamya
+- vedic.nakshatras-krs-methods.dasha-star-activation
+- vedic.nakshatras-krs-methods.hemmed-star
+- vedic.nakshatras-krs-methods.kendra-pillars
+- vedic.nakshatras-krs-methods.opposite-star
+- vedic.nakshatras-krs-methods.star-lord-delivery
 - vedic.planets-in-houses.jupiter-house-1
 - vedic.planets-in-houses.jupiter-house-10
 - vedic.planets-in-houses.jupiter-house-11

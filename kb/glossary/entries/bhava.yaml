@@ -174,6 +174,7 @@ used_by:
 - lal-kitab.placements.venus-house-8
 - lal-kitab.placements.venus-house-9
 - lal-kitab.varshphal.year-house
+- nadi.krs-nandi-nadi.planet-reference
 - nadi.nakshatra-nadi.area-polarity-sets
 - nadi.nakshatra-nadi.benefic-and-malefic-natures
 - nadi.nakshatra-nadi.hit-grids
@@ -710,6 +711,7 @@ used_by:
 - vedic.muhurta.property-registration
 - vedic.muhurta.travel
 - vedic.muhurta.vehicle-purchase
+- vedic.nakshatras-krs-methods.sound-house-activation
 - vedic.planets-in-houses.jupiter-house-1
 - vedic.planets-in-houses.jupiter-house-10
 - vedic.planets-in-houses.jupiter-house-11

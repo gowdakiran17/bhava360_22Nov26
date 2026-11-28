@@ -6,7 +6,7 @@ width_arcseconds: 12000
 scope: Lookup by stable birth Moon nakshatra ID and one-based pada. Roman tokens preserve this source’s spelling.
   Local-script pronunciation needs native review, especially where Roman tokens coincide.
 traditions_differ: Regional lists vary, including Purva Ashadha and Uttara Bhadrapada. Keep each list under its
-  own profile.
+  own profile. KRS (krs-v1) gives Nya for Uttara Bhadrapada pada four, Khu for Ardra pada one, and Khi/Khu/Khe/Kho for Shravana (24-sharavan.pdf p.6, book p.342).
 syllables:
   ashwini:
   - Chu

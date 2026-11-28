@@ -27,6 +27,8 @@ used_by:
 - vedic.doshas.nodal-axis
 - vedic.matching.vashya
 - vedic.muhurta.marriage
+- vedic.nakshatras-krs-methods.navamsha-star
+- vedic.nakshatras-krs-methods.yogatara-proximity
 - vedic.nakshatras.anuradha
 - vedic.nakshatras.ardra
 - vedic.nakshatras.ashlesha

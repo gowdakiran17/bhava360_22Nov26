@@ -202,7 +202,7 @@ def validate_nadi(rules, read, require):
     module = read('nadi/nakshatra-nadi/module.yaml')
     cases = read('examples/nakshatra-nadi.yaml')
     registered = set(module['rule_index'].values())
-    require(len(registered)==23 and registered=={key for key,r in rules.items() if r['system']=='nadi'}, 'Nadi rule index')
+    require(len(registered)==23 and registered=={key for key,r in rules.items() if r['system']=='nadi' and r['topic']=='nakshatra-nadi'}, 'Nadi rule index')
     held_groups = {'method-timing': range(1, 13), 'cusp-tables': range(20, 29),
                    'event-combinations': range(40, 89)}
     require(module['held_class_catalogues'] == [g+'.yaml' for g in held_groups], 'Class catalogue index')

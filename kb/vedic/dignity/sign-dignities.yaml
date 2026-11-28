@@ -9,6 +9,8 @@ node_dignity_review:
   applies_to: [rahu, ketu]
   confidence: disputed
   traditions_differ:
+  - profile: krs-nakshatra-lens-v1
+    note: The Nandi Nadi lesson tentatively assigns exaltation/debilitation in Taurus/Scorpio to Rahu and Scorpio/Taurus to Ketu. Both assignments are uncertain (08-01-planets.pdf pp.2–19).
   - profile: parashari-lahiri-whole-sign-draft-v1
     note: This table leaves both nodes unassigned. Schools that assign nodal dignities differ on the signs.
   exceptions: []

@@ -28,6 +28,10 @@ used_by:
 - vedic.muhurta.naming
 - vedic.muhurta.property-registration
 - vedic.muhurta.travel
+- vedic.nakshatras-krs-methods.cluster-star
+- vedic.nakshatras-krs-methods.kendra-pillars
+- vedic.nakshatras-krs-methods.sound-house-activation
+- vedic.nakshatras-krs.ashwini
 - vedic.nakshatras.ashwini
 - vedic.panchang.nakshatra
 - vedic.star-readings.lagna-ashwini

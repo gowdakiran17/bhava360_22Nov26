@@ -1,0 +1,68 @@
+id: vedic.nakshatras-krs.ashwini
+system: vedic
+topic: nakshatras/krs
+title: Ashwini
+doctrine_profile: krs-nakshatra-lens-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nakshatra
+tag: MODERN/POPULAR
+rule: Ashwini emphasis tends to show quick responders who step in when others need help, and an urge to travel
+  and meet unfamiliar people.
+conditions:
+  any:
+  - fact: d1.moon.nakshatra
+    op: eq
+    value: ashwini
+  - fact: d1.lagna.nakshatra
+    op: eq
+    value: ashwini
+  - fact: d1.cluster_nakshatra
+    op: eq
+    value: ashwini
+meaning: Ashwini emphasis tends to show quick responders who step in when others need help, and an urge to
+  travel and meet unfamiliar people.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Nakshatras @ the Speed of Light
+  work_id: krs-nakshatras-speed-of-light
+  edition: krs-nakshatras-speed-of-light-2019
+  chapter: 03-ashwini.pdf
+  verse: null
+  other_locator: 03-ashwini.pdf p.18 (book p.18)
+  locator_note: Locator supplied in the companion data; private edition not independently checked.
+  supports: Held star lens
+  verification: locator_medium
+confidence: medium
+review_notes: Held for internal review.
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}
+krs:
+  yogatara_sidereal_deg: 10.0
+  to_verify: true
+  alternate_yogatara_deg: 14.0
+  varna: vaishya (merchant)
+  tree: poison-nut tree
+  yoni: male horse
+  bird: wild eagle
+  theme_admin: Ashwini emphasis tends to show quick responders who step in when others need help, and an urge
+    to travel and meet unfamiliar people.
+  excluded_topics:
+  - health prediction
+  - remedies
+user_text:
+  en: You may like being the first to help when something needs a quick response.
+  kn: ತ್ವರಿತ ನೆರವು ಬೇಕಾದಾಗ ಮೊದಲು ಮುಂದೆ ಬರುವುದು ನಿಮಗೆ ಇಷ್ಟವಾಗಬಹುದು.
+  hi: जब जल्दी मदद चाहिए, तब सबसे पहले आगे आना आपको अच्छा लग सकता है।

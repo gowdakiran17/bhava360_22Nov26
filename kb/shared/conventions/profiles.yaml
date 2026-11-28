@@ -9,6 +9,16 @@ presentation_flags:
     excluded_from: [dignity, friendships, dasha, yogas, ashtakavarga, shadbala, kp_significators, kp_star_lords, kp_sub_lords]
     usage: Compute optional display coordinates separately. Context may describe the overlay only. Keep the presentation flag and its bodies outside all scoring, candidate lists, derived facts and rule evaluation.
 calculation_profiles:
+  krs-nakshatra:
+    system: vedic
+    enabled: false
+    approval: draft
+    visibility: admin-only
+  bhrigu-nandi-nadi:
+    system: nadi
+    enabled: false
+    approval: draft
+    visibility: admin-only
   nakshatra-nadi:
     system: nadi
     enabled: false
@@ -98,6 +108,14 @@ calculation_profiles:
     polar_fallback: whole-sign
     label_fallback: true
 doctrine_profiles:
+  krs-nakshatra-lens-v1:
+    calculation: vedic-lahiri-v1
+    approval: draft
+    status: held
+    visibility: admin-only
+    ayanamsa: Lahiri
+    houses: whole-sign from Lagna
+    star_width_arcseconds: 48000
   nn-sripati-v1:
     system: nadi
     approval: draft
@@ -175,6 +193,10 @@ doctrine_profiles:
   bhava360-tajika-question-v1: {system: vedic, approval: draft, scope: tajika-prashna}
   nitya-deepam-roman-v1: {system: vedic, approval: draft, scope: namakshar-transliteration}
 variants:
+  krs-v1:
+    approval: draft
+    doctrine_profile: krs-nakshatra-lens-v1
+    scope: Alternate namakshar syllables
   vipareeta-vedha: {system: vedic, approval: draft, scope: reverse Moon-relative obstruction}
   saturn-degree-phase: {system: vedic, approval: draft, scope: degree-centred Saturn passage}
   kantaka-kendras: {system: vedic, approval: draft, scope: private regional kendra reading}

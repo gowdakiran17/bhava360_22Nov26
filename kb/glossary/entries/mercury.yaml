@@ -39,6 +39,7 @@ used_by:
 - lal-kitab.placements.saturn-house-6
 - lal-kitab.placements.sun-house-6
 - lal-kitab.placements.venus-house-6
+- nadi.krs-nandi-nadi.planet-reference
 - nadi.nakshatra-nadi.benefic-and-malefic-natures
 - palmistry.lines.mercury-left
 - palmistry.lines.mercury-right
@@ -116,6 +117,7 @@ used_by:
 - vedic.houses.mercury-house-9
 - vedic.lordships.gemini-lagna-lord
 - vedic.lordships.virgo-lagna-lord
+- vedic.nakshatras-krs.purva-ashadha
 - vedic.nakshatras.ashlesha
 - vedic.nakshatras.jyeshtha
 - vedic.nakshatras.revati

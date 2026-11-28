@@ -22,5 +22,8 @@ used_by:
 - vedic.muhurta.marriage
 - vedic.muhurta.naming
 - vedic.muhurta.property-registration
+- vedic.nakshatras-krs-methods.hemmed-star
+- vedic.nakshatras-krs-methods.star-lord-delivery
+- vedic.nakshatras-krs.rohini
 - vedic.nakshatras.rohini
 - vedic.star-readings.lagna-rohini

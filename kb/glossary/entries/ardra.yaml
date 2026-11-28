@@ -21,5 +21,7 @@ used_by:
 - vedic.muhurta.griha-pravesha
 - vedic.muhurta.marriage
 - vedic.muhurta.travel
+- vedic.nakshatras-krs-methods.rahu-stars
+- vedic.nakshatras-krs.ardra
 - vedic.nakshatras.ardra
 - vedic.star-readings.lagna-ardra

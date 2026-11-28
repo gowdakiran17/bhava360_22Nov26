@@ -570,6 +570,11 @@ used_by:
 - vedic.lordships.virgo-lagna-lord
 - vedic.matching.graha-maitri
 - vedic.matching.porutham-rashi-lord
+- vedic.nakshatras-krs-methods.cluster-star
+- vedic.nakshatras-krs-methods.dasha-star-activation
+- vedic.nakshatras-krs-methods.hemmed-star
+- vedic.nakshatras-krs-methods.kendra-pillars
+- vedic.nakshatras-krs-methods.opposite-star
 - vedic.planets-in-houses.jupiter-house-1
 - vedic.planets-in-houses.jupiter-house-10
 - vedic.planets-in-houses.jupiter-house-11

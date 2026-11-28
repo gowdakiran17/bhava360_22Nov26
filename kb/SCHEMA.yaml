@@ -438,3 +438,12 @@ source_verification:
   pending: A candidate awaiting verification must carry to_verify set to true.
   editorial: Editorial material has tag EDITORIAL and null bibliographic fields.
   scope: These statuses supplement existing source statuses. Only verified satisfies the approved-entry gate.
+
+krs_held_entries:
+  gates: [krs-nakshatra, bhrigu-nandi-nadi]
+  status: held
+  visibility: admin-only
+  approval: draft
+  krs: Profile-specific method parameters and catalogue metadata.
+  preview_policy: Only entries with supplied translations carry user_text. A held technical entry without a preview omits user_text.
+  citation_verification: locator_medium

@@ -1,0 +1,60 @@
+id: vedic.nakshatras-krs-methods.kendra-pillars
+system: vedic
+topic: nakshatras/krs-methods
+title: Kendra pillars
+doctrine_profile: krs-nakshatra-lens-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nakshatra
+tag: MODERN/POPULAR
+rule: The quarter-turn star describes how a matter unfolds, the opposite star its ally, and the three-quarter-turn
+  star its social duty.
+conditions:
+  all:
+  - fact: krs.kendra_pillars.active
+    op: eq
+    value: true
+meaning: The quarter-turn star describes how a matter unfolds, the opposite star its ally, and the three-quarter-turn
+  star its social duty.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Nakshatras @ the Speed of Light
+  work_id: krs-nakshatras-speed-of-light
+  edition: krs-nakshatras-speed-of-light-2019
+  chapter: 03-ashwini.pdf
+  verse: null
+  other_locator: 03-ashwini.pdf p.30 (book 30)
+  locator_note: Locator supplied in the companion data; private edition not independently checked.
+  supports: Held method
+  verification: locator_medium
+confidence: medium
+review_notes: Held for internal review.
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}
+krs:
+  offsets_deg:
+  - 90
+  - 180
+  - 270
+  roles:
+  - unfolding
+  - ally or partner
+  - duty to society
+user_text:
+  en: Stars a quarter, half and three-quarters of the way round from a planet can hint at how its story unfolds.
+  kn: ಒಂದು ಗ್ರಹದಿಂದ ಕಾಲು, ಅರ್ಧ ಮತ್ತು ಮುಕ್ಕಾಲು ಸುತ್ತಿನ ನಕ್ಷತ್ರಗಳು ಅದರ ಕಥೆ ಹೇಗೆ ತೆರೆದುಕೊಳ್ಳುತ್ತದೆ ಎಂಬ ಸುಳಿವು
+    ನೀಡಬಹುದು.
+  hi: किसी ग्रह से चौथाई, आधे और तीन-चौथाई चक्कर पर स्थित नक्षत्र संकेत दे सकते हैं कि उसकी कहानी कैसे खुलती
+    है।

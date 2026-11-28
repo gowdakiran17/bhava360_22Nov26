@@ -1,0 +1,122 @@
+id: nadi.krs-nandi-nadi.planet-reference
+system: nadi
+topic: krs-nandi-nadi
+title: Planet reference
+doctrine_profile: krs-nakshatra-lens-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: bhrigu-nandi-nadi
+tag: MODERN/POPULAR
+rule: Review the lesson’s planet groupings, rulerships and house significators.
+conditions:
+  all:
+  - fact: krs.nandi_planet_reference.active
+    op: eq
+    value: true
+meaning: Review the lesson’s planet groupings, rulerships and house significators.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Nandi Nadi course, lesson 8.1 Planets
+  work_id: krs-nandi-nadi
+  edition: krs-nandi-nadi-course-private
+  chapter: Lesson 8.1, Planets
+  verse: null
+  other_locator: 08-01-planets.pdf pp.2–19
+  locator_note: Locator supplied in the companion data; private edition not independently checked.
+  supports: Lesson reference
+  verification: locator_medium
+confidence: medium
+review_notes: Held for internal review.
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}
+krs:
+  groups:
+    deva:
+    - sun
+    - moon
+    - mars
+    - jupiter
+    - ketu
+    asura:
+    - mercury
+    - venus
+    - saturn
+    - rahu
+  natural_zodiac:
+    sun:
+    - 5
+    moon:
+    - 4
+    mars:
+    - 1
+    - 8
+    mercury:
+    - 3
+    - 6
+    jupiter:
+    - 9
+    - 12
+    venus:
+    - 2
+    - 7
+    rahu:
+    - 11
+    ketu:
+    - 8
+    saturn: null
+  house_significators:
+    sun:
+    - 1
+    moon:
+    - 4
+    mars:
+    - 3
+    - 6
+    mercury:
+    - 2
+    - 4
+    jupiter:
+    - 2
+    - 5
+    - 9
+    - 11
+    venus:
+    - 4
+    - 7
+    rahu: []
+    ketu: []
+    saturn: null
+  elements:
+    sun: fire
+    moon: water
+    mars: fire
+    mercury: air (variant)
+    jupiter: ether
+    venus: water
+    saturn: air
+    rahu:
+    - air
+    - ether
+    ketu: fire
+  missing: The lesson supplies neither Saturn house list.
+  held_notes:
+    NP-12: Mars passing the natal Mars–Moon–Ketu conjunction may point to household water appliances needing
+      attention.
+    NP-11: The Sun–Moon or Saturn–Moon conjunction is linked to a place of worship beside water.
+  keyword_themes:
+  - career fields
+  - places
+  - relatives
+native_review_needed: true

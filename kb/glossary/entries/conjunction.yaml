@@ -19,6 +19,7 @@ aliases:
 reference_rules: []
 used_by:
 - jaimini.raja-yogas.advisory-role
+- nadi.krs-nandi-nadi.planet-reference
 - nadi.nakshatra-nadi.keyword-layer
 - nadi.nakshatra-nadi.node-combination
 - nadi.nakshatra-nadi.planet-aspects

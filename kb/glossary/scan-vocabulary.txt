@@ -761,11 +761,13 @@ absent
 absolute
 absorbing
 abu
+abundance
 ac0ea24b6dd6bdda155b1d314dc88f6f5ed012ec5669446abefb37ab23a8ac68
 ac14494fd1f8e70ec2a20766f4b140743a453f5a02120449b4f2a281538d37b6
 ac159731794dd91037fee18fbe17cdeb1c2131f119d756dbcc06f3290a111d03
 ac77696ee2b0781402daf96e6e3db8bd95cb61d595b5a38630e9994ee08043c0
 ac89e422f5b72af2d93039bb89cab84546a445f46688e6be77574a0d6f39b1d2
+academy
 accept
 acceptable
 acceptance
@@ -1082,6 +1084,9 @@ appearing
 appears
 append
 appendix
+appetite
+apple
+appliances
 applicability
 applicable
 application
@@ -1105,6 +1110,7 @@ approx
 approximate
 approximates
 approximation
+apr
 april
 aptitude
 aquarius
@@ -1119,6 +1125,7 @@ arcs
 arcsec
 arcsecond
 arcseconds
+ardara
 ardha
 ardhashtama
 ardra
@@ -1172,10 +1179,12 @@ ascending
 ascii
 ascmc
 asha
+ashada
 ashadha
 asharao
 ashlesha
 ashok
+ashoka
 ashokleyland
 ashray
 ashraya
@@ -1248,6 +1257,7 @@ asura
 asymmetric
 at
 ate
+athletes
 atiganda
 atisheetala
 atithi
@@ -1258,6 +1268,7 @@ attached
 attaches
 attachment
 attainment
+attempt
 attending
 attention
 attenuation
@@ -1273,6 +1284,7 @@ attributions
 au
 audience
 audit
+aug
 auspicious
 authenticated
 authenticity
@@ -1296,6 +1308,7 @@ avasthas
 average
 avinaasha
 avinash
+avocet
 avoid
 await
 awaiting
@@ -1371,6 +1384,7 @@ balanced
 balancing
 balas
 balava
+bamboo
 banarsidass
 band
 bandhu
@@ -1379,6 +1393,7 @@ bank
 banned
 banner
 bans
+banyan
 bare
 baryctr
 base
@@ -1423,7 +1438,9 @@ begin
 beginning
 beginnings
 begins
+begun
 behavior
+behaviour
 behavioural
 behind
 being
@@ -1513,6 +1530,7 @@ bifurcation
 big
 bil
 bills
+bilva
 bin
 bind
 binding
@@ -1586,7 +1604,9 @@ bracketing
 brackets
 brahma
 brahmana
+brahmani
 brahmasthan
+brahmin
 branch
 branches
 brand
@@ -1600,6 +1620,7 @@ bride
 bridge
 brief
 bright
+brighter
 brightness
 brihaspataye
 brihaspati
@@ -1629,14 +1650,18 @@ builders
 building
 buildings
 built
+bull
 bundle
 bundles
+bur
 burden
 burgess
 bury
 business
 busy
 but
+butcher
+butter
 buy
 buyer
 buying
@@ -1739,6 +1764,7 @@ cancelling
 cancer
 candidate
 candidates
+cane
 cannot
 canonical
 canonicalize
@@ -1755,8 +1781,10 @@ cards
 care
 career
 careful
+carefully
 caregiver
 caregiving
+cares
 caring
 carmen
 carries
@@ -1848,6 +1876,7 @@ challenge
 challenges
 challenging
 chamara
+champa
 chance
 chand
 chandal
@@ -1981,6 +2010,7 @@ cleared
 clearer
 clearest
 clearly
+clears
 climbing
 clinician
 clip
@@ -2000,8 +2030,10 @@ clu
 clue
 cluster
 clusters
+clutter
 cn
 co
+cobra
 code
 codes
 codex
@@ -2219,6 +2251,7 @@ contiguous
 continuation
 continue
 continues
+continuing
 continuity
 continuous
 continuously
@@ -2278,9 +2311,11 @@ corroborate
 corroborates
 corroborating
 corroboration
+cosmic
 cost
 costs
 cot
+cotton
 could
 counsel
 count
@@ -2304,6 +2339,7 @@ covers
 cow
 cowrie
 craft
+crane
 crease
 create
 creates
@@ -2315,6 +2351,7 @@ creativity
 creature
 credit
 credited
+crime
 criteria
 criticism
 crompton
@@ -2325,6 +2362,7 @@ crossing
 crossings
 crosswalk
 crosswalks
+crow
 crypto
 cryptographic
 crystals
@@ -2340,12 +2378,14 @@ cues
 cultivate
 cultivation
 culture
+cultures
 cumulative
 cumulatively
 cups
 curated
 cures
 curiosity
+curious
 curly
 current
 curs
@@ -2369,6 +2409,7 @@ cusps
 custom
 customs
 cut
+cutch
 cutoff
 cutoffs
 cuts
@@ -2446,6 +2487,7 @@ dakshata
 dakshataa
 dala
 dama
+dammar
 dance
 danda
 dandayuda
@@ -2551,6 +2593,7 @@ def
 default
 defaultdict
 defaults
+defeat
 defect
 defer
 deferred
@@ -2666,6 +2709,7 @@ devil
 devotee
 devotion
 devotionalindia
+dexterity
 df70aa6cc05763f53d60bd563a78086f4c6871dc785e62585b80aa8386ae124f
 dfc02077c08b689c49db6e02d32a39a01f8c0b0617acdb33dc18d34deb6daede
 dh
@@ -2722,6 +2766,7 @@ dignity
 digraphs
 diipaka
 dikshita
+dimension
 dina
 dinesh
 dipa
@@ -2842,6 +2887,7 @@ domestic
 domicile
 dominance
 dominant
+donat
 donation
 donations
 done
@@ -2858,6 +2904,7 @@ doubled
 down
 downgrade
 downhill
+downs
 downstream
 dowry
 dr
@@ -2875,6 +2922,7 @@ drift
 drik
 drikpanchang
 drishti
+driven
 drop
 dropped
 dropping
@@ -2886,6 +2934,7 @@ dst
 dt
 du
 dual
+duck
 dues
 duhkita
 dull
@@ -2957,6 +3006,7 @@ e88c032371581b7f5fa16e9a692cd5809f6fc5e907bd3d96c9ed68885ee902f3
 e8bb13f5fdcf8c0d6e89ca900fab54be7391195d
 e98bf6b42163ea4ed6636a66ea86cc76b1c468353dc08a58b8bab1e2eb344339
 each
+eagle
 ear
 earlier
 earliest
@@ -2976,6 +3026,7 @@ ebc74bfafe59aa076f2a1b02ca6f28a9ddf7427c1ebdcf5123d10a6a832a9b64
 ebd97358f12888caa143f851c9e1ca7f5497fcbec45c258cf587d514e5d25e4c
 ebharati
 ebharatisampat
+ebony
 ebook
 ec1cc9a06d69749f78b6ccb7901b441c53862b430848fe0811472b9354bbbec8
 ec248d9a283c5092ce1ca776ac182fd86983cce56ca92d18e8d2335ec18bac29
@@ -3164,6 +3215,7 @@ establishes
 estimate
 estimated
 estimates
+ether
 ethical
 ethnicity
 etree
@@ -3350,6 +3402,7 @@ familiarity
 families
 family
 farman
+farmer
 farther
 fascination
 fast
@@ -3383,6 +3436,7 @@ fearing
 fears
 feature
 features
+feb
 february
 fee
 fee095d7f43029633f61b130a7b21ba3be0413aa2615cccad2ffa0e17e2ba05a
@@ -3414,6 +3468,7 @@ fifteen
 fifteenth
 fifteenths
 fifth
+fig
 figure
 file
 filename
@@ -3463,7 +3518,9 @@ fixtures
 flag
 flagged
 flags
+flame
 flank
+flanked
 flanking
 flanks
 flat
@@ -3547,6 +3604,8 @@ frame
 frames
 framework
 framing
+francolin
+frankincense
 free
 freedom
 freely
@@ -3635,6 +3694,7 @@ gemstones
 gendarz
 gender
 general
+generalisation
 generally
 generate
 generated
@@ -3694,6 +3754,7 @@ gnatikaraka
 go
 goal
 goals
+goat
 gochara
 goddess
 godrej
@@ -3707,6 +3768,7 @@ gondhalekar
 good
 goodness
 google
+gooseberry
 goswami
 got
 gov
@@ -3891,10 +3953,12 @@ hashes
 hashlib
 hasta
 hastingscommons
+haul
 have
 havells
 havish
 havishhaa
+hawk
 hcltech
 he
 head
@@ -3930,6 +3994,8 @@ helping
 helps
 hemant
 hemanta
+hemmed
+hen
 her
 heramba
 herbert
@@ -3937,6 +4003,7 @@ here
 hermit
 hero
 heromotocorp
+heron
 hesitant
 hex
 hexdigest
@@ -3962,6 +4029,7 @@ hit
 hits
 hmac
 ho
+hog
 holashtak
 hold
 holder
@@ -4143,6 +4211,7 @@ incoming
 incompatible
 incomplete
 inconclusive
+inconsistent
 incorrect
 increases
 increment
@@ -4373,12 +4442,14 @@ j2
 j2000
 ja
 jaahnavii
+jackfruit
 jagan
 jagradadi
 jagrat
 jahnavi
 jaimini
 jalachara
+jan
 janak
 janaka
 janani
@@ -4388,6 +4459,7 @@ january
 japa
 jasmine
 jataka
+java
 jay
 jaya
 jayanta
@@ -4427,8 +4499,10 @@ judgements
 judges
 judging
 judgment
+jul
 julian
 jump
+jun
 junction
 junctions
 jupiter
@@ -4488,6 +4562,7 @@ kant
 kantaka
 kanti
 kanya
+kapiel
 kara
 karaka
 karakamsa
@@ -4554,6 +4629,10 @@ khala
 khallasara
 kharmas
 khavedamsa
+khe
+khi
+kho
+khu
 khushi
 khyaatii
 khyati
@@ -4605,7 +4684,9 @@ krishna
 krishnamurti
 krittika
 kroora
+krs
 krura
+kshatriya
 kshaya
 kshipra
 kshitish
@@ -4704,6 +4785,7 @@ larger
 largest
 last
 lasting
+lasts
 lat
 lata
 late
@@ -4714,6 +4796,7 @@ latitudes
 latta
 latter
 launch
+laurel
 law
 laws
 lawyer
@@ -4737,6 +4820,7 @@ learn
 learned
 learner
 learning
+learns
 least
 leave
 leaves
@@ -4794,6 +4878,7 @@ lightly
 lightning
 like
 likelier
+likely
 likes
 lilly
 limb
@@ -4819,6 +4904,7 @@ list
 listed
 listen
 listening
+listens
 lists
 literal
 literals
@@ -4892,6 +4978,7 @@ lovers
 low
 lower
 lowest
+loyalties
 lru
 lu
 luck
@@ -4977,6 +5064,7 @@ madras
 magha
 magician
 magnetic
+magnifies
 maha
 mahaadeva
 mahabhagya
@@ -5025,6 +5113,7 @@ man
 manage
 manageable
 managed
+management
 managing
 manana
 manasi
@@ -5040,6 +5129,7 @@ mangala
 mangalaya
 mangalika
 manglik
+mango
 manohar
 manohara
 mansion
@@ -5059,6 +5149,7 @@ mapped
 mapping
 mappings
 maps
+mar
 maraka
 march
 marga
@@ -5146,11 +5237,13 @@ members
 membership
 memberships
 memory
+mental
 mention
 mentor
 mentoring
 mentors
 mentorship
+merchant
 mercury
 mercy
 merely
@@ -5158,6 +5251,7 @@ merge
 meridian
 merit
 mesha
+mesquite
 message
 messages
 meta
@@ -5186,6 +5280,7 @@ miiraa
 mild
 milder
 milestone
+milkweed
 min
 mind
 minima
@@ -5223,6 +5318,7 @@ mixes
 mixing
 mk
 ml
+mleccha
 mnmbmbn
 mnmbmby
 mnmbnbn
@@ -5303,6 +5399,7 @@ mridu
 mriga
 mrigashira
 mrigendra
+mrigshira
 mrita
 mrityu
 mt
@@ -5355,6 +5452,7 @@ mvp
 mw
 mwlfiyhy
 mypanchang
+mystical
 mysuru
 mythic
 n
@@ -5373,7 +5471,9 @@ nabhasa
 nadi
 nadiarray
 nadis
+nag
 naga
+nagkesar
 nagpal
 naisargika
 nakshathra
@@ -5460,6 +5560,7 @@ neela
 neelakanta
 neelakantha
 neelakanthi
+neem
 neeraj
 neeraja
 neeti
@@ -5504,6 +5605,7 @@ ni
 nidhi
 nidra
 night
+nightingale
 nighttime
 niila
 niiraja
@@ -5580,10 +5682,13 @@ noticing
 notification
 notifications
 noting
+nourishes
+nourishing
 nourishment
 nov
 november
 now
+np
 npm
 nrityalipsa
 nsa
@@ -5606,9 +5711,12 @@ numerical
 numerology
 nums
 nurture
+nurturer
 nurturing
+nut
 nw
 ny
+nya
 nykaa
 o
 obj
@@ -5656,6 +5764,7 @@ occurrences
 occurs
 ocean
 ocr
+oct
 odd
 of
 off
@@ -5749,6 +5858,7 @@ otp
 ous
 ously
 out
+outcaste
 outcome
 outcomes
 outer
@@ -5783,6 +5893,7 @@ override
 overrides
 overseas
 overview
+owl
 own
 owned
 owner
@@ -5902,6 +6013,7 @@ past
 pataki
 patala
 patch
+patching
 paternal
 path
 pathlib
@@ -5939,6 +6051,7 @@ penalty
 pending
 pentacles
 people
+pepper
 per
 perceived
 percent
@@ -5978,6 +6091,7 @@ personalized
 personally
 perspective
 perspectives
+persuades
 persuasion
 pg20480
 pg46963
@@ -5989,6 +6103,7 @@ phalguna
 phalguni
 phase
 phases
+philosophy
 phone
 phonepe
 photo
@@ -6009,6 +6124,8 @@ pieces
 pigeon
 pik
 pilgrimage
+pillar
+pillars
 pin
 pinda
 pindas
@@ -6051,8 +6168,11 @@ play
 playful
 please
 pleased
+pleasure
+pleasures
 plot
 plots
+plum
 plus
 pluto
 pm
@@ -6063,6 +6183,7 @@ point
 pointer
 pointers
 points
+poison
 polar
 polarity
 policies
@@ -6223,6 +6344,7 @@ principles
 print
 printed
 printing
+prints
 prior
 priorities
 prioritising
@@ -6307,6 +6429,7 @@ protected
 protecting
 protection
 protective
+protectiveness
 protects
 proved
 proven
@@ -6338,6 +6461,7 @@ pujas
 pujita
 pull
 pulled
+pulls
 punarphoo
 punarvasu
 pundarik
@@ -6345,8 +6469,10 @@ puntos
 punya
 purchas
 purchase
+purchased
 purchases
 pure
+purifying
 purishaka
 purity
 purna
@@ -6451,6 +6577,7 @@ question
 questioner
 questioning
 questions
+quick
 quickly
 quiescent
 quiet
@@ -6465,6 +6592,7 @@ r2
 r3
 ra
 raaghavah
+raaj
 raaja
 raajan
 raajiiv
@@ -6520,8 +6648,11 @@ rather
 rating
 ratio
 rational
+ratna
 ratnas
 ratri
+rattan
+raven
 ravi
 raw
 ray
@@ -6575,6 +6706,7 @@ recent
 reception
 receptivity
 recesses
+recharge
 recheck
 recipe
 recipes
@@ -6652,6 +6784,7 @@ refraction
 reframing
 refresh
 refs
+regal
 regard
 regards
 regenerate
@@ -6801,6 +6934,7 @@ respect
 respective
 respectively
 respond
+responders
 responding
 responds
 response
@@ -6921,6 +7055,7 @@ rohinii
 role
 roles
 roman
+romance
 romanization
 roof
 room
@@ -6928,6 +7063,7 @@ rooms
 roop
 root
 roots
+rose
 rotate
 rotated
 rotates
@@ -7074,6 +7210,7 @@ saroj
 saroja
 sarp
 sarpa
+sarus
 sarvartha
 sarvashtakavarga
 sastri
@@ -7159,6 +7296,7 @@ second
 secondary
 seconds
 secrecy
+secretive
 secrets
 sect
 section
@@ -7173,6 +7311,7 @@ seeded
 seeds
 seeing
 seek
+seeker
 seeking
 seen
 seflg
@@ -7219,7 +7358,9 @@ sequences
 ser
 series
 serious
+seriously
 serpent
+servant
 serve
 served
 serves
@@ -7248,6 +7389,7 @@ several
 sex
 sextile
 sexual
+sexuality
 sgs
 sgspanchangam
 sh
@@ -7275,6 +7417,7 @@ shapes
 shar
 shara
 sharad
+sharavan
 share
 shared
 shares
@@ -7291,6 +7434,7 @@ shashtyamsa
 shastihayani
 shastra
 shatabhisha
+shatabisha
 shatru
 shattrimsa
 shayana
@@ -7310,6 +7454,7 @@ shikhara
 shikhi
 shilpi
 shilpii
+shine
 ship
 shiva
 shobhana
@@ -7346,6 +7491,7 @@ shubha
 shubhashubha
 shubhra
 shuchi
+shudra
 shuffle
 shuffled
 shukla
@@ -7383,6 +7529,7 @@ signoff
 signs
 silently
 silhouettes
+silk
 simastrovastu
 simha
 similar
@@ -7402,6 +7549,7 @@ single
 singleton
 sister
 sit
+sita
 site
 sites
 sits
@@ -7434,6 +7582,7 @@ sl
 slanting
 slash
 sleeping
+sleight
 slightly
 slip
 slope
@@ -7450,6 +7599,7 @@ small
 smaller
 smallest
 smarta
+smell
 smile
 smiling
 smoke
@@ -7464,6 +7614,7 @@ sneha
 snow
 so
 social
+society
 sociology
 soft
 soften
@@ -7520,6 +7671,7 @@ spans
 spare
 spark
 sparks
+sparrow
 speak
 speaker
 speaking
@@ -7619,6 +7771,7 @@ staying
 stays
 steadfast
 steadier
+steadily
 steady
 stellar
 stellium
@@ -7626,6 +7779,7 @@ stem
 step
 stepping
 steps
+stereotype
 stewardship
 sthana
 sthir
@@ -7640,11 +7794,14 @@ storage
 store
 stored
 storing
+stork
+storm
 story
 str
 straight
 straightforward
 strain
+strands
 strategy
 stream
 stree
@@ -7923,6 +8080,7 @@ tag
 tagging
 tags
 tail
+tailed
 taitila
 taittiriya
 tajaka
@@ -7973,6 +8131,7 @@ teachers
 teaching
 teachings
 team
+teamwork
 tear
 teardrop
 tech
@@ -7980,6 +8139,7 @@ techmahindra
 technical
 technique
 techniques
+technology
 tejas
 telugu
 temp
@@ -7998,8 +8158,10 @@ tenanted
 tend
 tendencies
 tending
+tends
 tense
 tension
+tentatively
 tenth
 tenure
 term
@@ -8047,6 +8209,7 @@ thin
 thing
 things
 think
+thinkific
 thinking
 third
 thirds
@@ -8057,6 +8220,7 @@ this
 those
 though
 thought
+thoughtful
 thoughtfully
 three
 threshold
@@ -8103,6 +8267,7 @@ to
 today
 together
 toggles
+togi
 toilet
 token
 tokens
@@ -8191,6 +8356,7 @@ trayodashi
 trayodashis
 treasure
 treat
+treated
 treating
 treatment
 treatments
@@ -8407,6 +8573,7 @@ unresolved
 unrounded
 unruled
 unscored
+unseen
 unselected
 unset
 unsettled
@@ -8448,6 +8615,7 @@ upcoming
 update
 updated
 updating
+upheaval
 uplift
 uploads
 upper
@@ -8500,6 +8668,7 @@ vaidhriti
 vaidyanatha
 vaishakha
 vaishnava
+vaishya
 vajra
 vakri
 valid
@@ -8628,6 +8797,7 @@ visa
 vishaakhaa
 vishaala
 vishadagdha
+vishaka
 vishakha
 vishal
 vishkambha
@@ -8670,6 +8840,7 @@ vrischika
 vrishabha
 vs
 vu
+vulture
 vv
 vyaghata
 vyatipata
@@ -8709,6 +8880,7 @@ warriors
 wartime
 was
 watch
+watchfulness
 water
 watery
 wave
@@ -8772,6 +8944,7 @@ widths
 wiki
 wikisource
 wilbourhall
+wild
 will
 william
 williams
@@ -8802,6 +8975,8 @@ without
 witness
 witnesses
 wnw
+wolf
+wood
 woodland
 word
 wording
@@ -8809,6 +8984,7 @@ words
 work
 workable
 worked
+worker
 workers
 workflow
 working
@@ -8879,6 +9055,7 @@ yoga
 yogakaraka
 yogakarakas
 yogas
+yogatara
 yogini
 yoni
 yoniarray
@@ -8922,6 +9099,7 @@ zones
 अँगूठे
 अंक
 अंत
+अंतःप्रेरणा
 अंतर
 अंतरिक्ष
 अंदाज़
@@ -9018,6 +9196,7 @@ zones
 असंगत
 असमान
 असर
+असरदार
 असल
 असहज
 असहमति
@@ -9057,6 +9236,7 @@ zones
 आधा
 आधार
 आधारित
+आधे
 आध्यात्मिक
 आध्यात्मिकता
 आनंद
@@ -9141,6 +9321,7 @@ zones
 उन्नति
 उन्हें
 उन्होंने
+उपचार
 उपयुक्त
 उपयोग
 उपयोगिता
@@ -9160,6 +9341,7 @@ zones
 उम्मीद
 उम्मीदों
 उलझन
+उलझनें
 उस
 उसका
 उसकी
@@ -9249,6 +9431,7 @@ zones
 का
 कांति
 कागज़ात
+काटकर
 काटती
 काटते
 कानूनी
@@ -9261,6 +9444,7 @@ zones
 कारकांश
 कारण
 कारणों
+कारीगरी
 कारोबार
 कार्ड
 कार्य
@@ -9309,6 +9493,7 @@ zones
 कोना
 कोयल
 कोशिश
+कोशिशों
 कौन
 कौशल
 क्या
@@ -9342,6 +9527,7 @@ zones
 खाना
 खाने
 खाली
+खासकर
 खिंचाव
 खिला
 खींच
@@ -9349,6 +9535,7 @@ zones
 खींचा
 खुद
 खुलकर
+खुलती
 खुलने
 खुला
 खुलापन
@@ -9358,8 +9545,10 @@ zones
 खोज
 खोजना
 खोजने
+ख्याल
 ग
 गंगा
+गंभीरता
 गई
 गए
 गणना
@@ -9369,6 +9558,7 @@ zones
 गया
 गर्भावस्था
 गलती
+गहरा
 गहराई
 गारंटी
 गिनती
@@ -9395,6 +9585,7 @@ zones
 घरों
 घास
 घिरा
+घुमावदार
 घेरानुमा
 ङ
 च
@@ -9403,12 +9594,14 @@ zones
 चंद्र
 चंद्रमा
 चकाचौंध
+चक्कर
 चक्र
 चढ़ाव
 चण्डाल
 चने
 चन्द्राय
 चबूतरा
+चमके
 चमेली
 चरण
 चरणों
@@ -9461,6 +9654,7 @@ zones
 चैतन्य
 चौकोर
 चौथ
+चौथाई
 छ
 छठ
 छवि
@@ -9484,6 +9678,7 @@ zones
 जगहों
 जगाने
 जड़
+जड़ों
 जताना
 जन्म
 जन्मकुंडली
@@ -9496,6 +9691,7 @@ zones
 जरूरी
 जल
 जलाने
+जल्दी
 जवाब
 जहाँ
 ज़मीन
@@ -9525,6 +9721,7 @@ zones
 जानकारी
 जानना
 जानने
+जानवरों
 जाना
 जानी
 जाने
@@ -9583,21 +9780,26 @@ zones
 टकराव
 टहलते
 टाल
+टिक
 टिकता
 टिका
+टिकाऊ
 टिकाना
 टीम
+टीमवर्क
 टोके
 ठ
 ठहर
 ठहरकर
 ठहरता
 ठहरने
+ठीक
 ड
 डर
 डरावन
 डालते
 डालने
+डिज़ाइन
 डिलीवरी
 डॉक्टर
 ढ
@@ -9676,6 +9878,7 @@ zones
 दिखा
 दिखाई
 दिखाए
+दिखाना
 दिखाने
 दिखाया
 दिखे
@@ -9895,6 +10098,7 @@ zones
 पाएँगे
 पाठ
 पाठ्यक्रम
+पाने
 पारंपरिक
 पारदर्शिता
 पारस्परिक
@@ -9934,6 +10138,7 @@ zones
 पेचीदा
 पेशकश
 पैटर्न
+पैबंद
 पैरों
 पैसा
 पैसे
@@ -10003,6 +10208,7 @@ zones
 बच्चे
 बच्चों
 बजट
+बजाय
 बड़ा
 बड़ी
 बड़े
@@ -10054,6 +10260,7 @@ zones
 बहन
 बहनों
 बहलाने
+बहुत
 बाँट
 बाँटकर
 बाँटते
@@ -10118,6 +10325,7 @@ zones
 भक्ति
 भटकाने
 भटकाव
+भटके
 भतीजे
 भय
 भर
@@ -10185,6 +10393,7 @@ zones
 माँगों
 माता
 मान
+मानते
 माना
 मामले
 मामलों
@@ -10272,6 +10481,8 @@ zones
 र
 रंग
 रकम
+रक्षक
+रक्षा
 रक्षित
 रख
 रखकर
@@ -10368,6 +10579,7 @@ zones
 लें
 लेकर
 लेख
+लेखन
 लेगा
 लेते
 लेन
@@ -10391,6 +10603,7 @@ zones
 वंश
 वकील
 वचन
+वचनों
 वन
 वर्तनी
 वर्तमान
@@ -10506,6 +10719,7 @@ zones
 शुरू
 शेष
 शैली
+शोध
 श्रद्धा
 श्राप
 श्रापित
@@ -10568,6 +10782,7 @@ zones
 सदस्य
 सदा
 सप्ताह
+सफल
 सफलता
 सफ़र
 सफ़ेद
@@ -10577,6 +10792,7 @@ zones
 सभी
 समग्र
 समझ
+समझकर
 समझना
 समझने
 समझा
@@ -10588,6 +10804,7 @@ zones
 समझें
 समझौता
 समझौते
+समझौतों
 समय
 समयखंड
 समयखंडों
@@ -10624,6 +10841,7 @@ zones
 सहायता
 सहारा
 सहारे
+सही
 सा
 साक्षी
 सागर
@@ -10678,7 +10896,9 @@ zones
 सीमाएँ
 सीमित
 सुंदर
+सुंदरता
 सुकून
+सुख
 सुगंध
 सुगंधित
 सुझा
@@ -10687,6 +10907,7 @@ zones
 सुधार
 सुधारना
 सुन
+सुनकर
 सुनना
 सुनने
 सुना
@@ -10728,6 +10949,7 @@ zones
 स्थानीय
 स्थानों
 स्थायी
+स्थित
 स्थिति
 स्थितियों
 स्थिर
@@ -10742,6 +10964,7 @@ zones
 स्वतंत्र
 स्वतंत्रता
 स्वभाव
+स्वाभाविक
 स्वामी
 स्वास्थ्य
 स्वीकार
@@ -10763,6 +10986,7 @@ zones
 हवि
 हस्ताक्षर
 हाथ
+हाथों
 हादस
 हानि
 हामी
@@ -10892,6 +11116,7 @@ zones
 ಅನಿಸಿಕೆಯನ್ನು
 ಅನಿಸಿದರೆ
 ಅನಿಸುತ್ತದೆ
+ಅನಿಸುವವರಿಗೆ
 ಅನುಕೂಲಕ್ಕೆ
 ಅನುಕೂಲವಾಗಬಹುದು
 ಅನುಕೂಲವಾಗುತ್ತದೆ
@@ -10908,6 +11133,7 @@ zones
 ಅನುಭವವಾಗಬಹುದು
 ಅನುಭವವು
 ಅನುಭವಿಗಳಿಂದ
+ಅನುಭವಿಸಿ
 ಅನುಸರಿಸಬಹುದು
 ಅನ್ವಯಿಸುತ್ತದೆ
 ಅನ್ವಯಿಸುವ
@@ -10963,6 +11189,7 @@ zones
 ಅರ್ಥಮಾಡಿಸಲು
 ಅರ್ಥವನ್ನು
 ಅರ್ಥವಾಗುವ
+ಅರ್ಧ
 ಅರ್ಧದಲ್ಲೇ
 ಅರ್ಧಭಾಗ
 ಅರ್ಧಾಷ್ಟಮ
@@ -10995,6 +11222,7 @@ zones
 ಅವಲಂಬನೆ
 ಅವಲಂಬಿಸಿದ್ದಾರೆ
 ಅವಲಂಬಿಸಿರುವ
+ಅವಲಂಬಿಸಿರುವವರನ್ನು
 ಅವಲೋಕನ
 ಅವಸರ
 ಅವಸರವಿಲ್ಲದ
@@ -11008,6 +11236,7 @@ zones
 ಅಸ್ಪಷ್ಟ
 ಆ
 ಆಕರ್ಷಣೆ
+ಆಕರ್ಷಿತರಾಗಬಹುದು
 ಆಕಾಂಕ್ಷೆ
 ಆಕಾಶ
 ಆಕಾಶದ
@@ -11029,6 +11258,7 @@ zones
 ಆತ್ಮೀಯತೆ
 ಆತ್ಮೀಯತೆಯ
 ಆತ್ಮೀಯರಿಗೆ
+ಆದದ್ದನ್ನು
 ಆದರ್ಶಗಳು
 ಆದಾಯ
 ಆದಾಯದ
@@ -11078,6 +11308,7 @@ zones
 ಆರಂಭ
 ಆರಂಭದ
 ಆರಂಭದಲ್ಲಿ
+ಆರಂಭವನ್ನು
 ಆರಂಭವಾಗಬಹುದು
 ಆರಂಭವಾಗಿ
 ಆರಂಭವಾಗುತ್ತದೆ
@@ -11111,6 +11342,7 @@ zones
 ಆಲಿಸಿದರೆ
 ಆಲಿಸುವುದು
 ಆಲೋಚನೆ
+ಆಲೋಚನೆಗಳು
 ಆಲೋಚನೆಗೆ
 ಆಲೋಚನೆಯ
 ಆಲೋಚನೆಯನ್ನು
@@ -11153,6 +11385,7 @@ zones
 ಇಚ್ಛೆಗೆ
 ಇಚ್ಛೆಯಿದ್ದರೆ
 ಇಟ್ಟು
+ಇಟ್ಟುಕೊಂಡು
 ಇಟ್ಟುಕೊಳ್ಳಬಹುದು
 ಇಡದೆ
 ಇಡಬಹುದು
@@ -11162,7 +11395,9 @@ zones
 ಇಡುವುದು
 ಇತರ
 ಇತರರ
+ಇತರರನ್ನು
 ಇತರರಲ್ಲಿ
+ಇತರರಿಗಾಗಿ
 ಇತರರಿಗೂ
 ಇತರರಿಗೆ
 ಇತರರು
@@ -11197,6 +11432,7 @@ zones
 ಇಲ್ಲ
 ಇಲ್ಲಿ
 ಇಷ್ಟ
+ಇಷ್ಟಪಡಬಹುದು
 ಇಷ್ಟಪಡುತ್ತದೆ
 ಇಷ್ಟಪಡುತ್ತಾರೆ
 ಇಷ್ಟಪಡುತ್ತೀರಿ
@@ -11218,6 +11454,7 @@ zones
 ಉಂಗುರದ
 ಉಂಟುಮಾಡಿದರೆ
 ಉಚಿತ
+ಉಜ್ವಲವಾಗಬಹುದು
 ಉತ್ತಮ
 ಉತ್ತರ
 ಉತ್ತರಿಸುವ
@@ -11296,6 +11533,7 @@ zones
 ಎದುರಾಗುವ
 ಎದುರಾದ
 ಎದುರಾದಾಗ
+ಎದುರಿನ
 ಎದುರಿಸಲು
 ಎದುರಿಸುತ್ತೀರಿ
 ಎದ್ದು
@@ -11325,6 +11563,7 @@ zones
 ಏನರ್ಥ
 ಏನು
 ಏನೆಂದು
+ಏರಿಳಿತಗಳ
 ಏಳನೇ
 ಏಳಿಗೆ
 ಐ
@@ -11362,6 +11601,7 @@ zones
 ಒತ್ತಡದಲ್ಲಿ
 ಒಪ್ಪಂದ
 ಒಪ್ಪಂದಕ್ಕೆ
+ಒಪ್ಪಂದಗಳೊಂದಿಗೆ
 ಒಪ್ಪಂದದ
 ಒಪ್ಪಂದವನ್ನು
 ಒಪ್ಪಿಕೊಳ್ಳಬಹುದು
@@ -11379,6 +11619,7 @@ zones
 ಒಳಅನಿಸಿಕೆಯನ್ನು
 ಒಳಗೆ
 ಒಳಚಾಚುಗಳನ್ನು
+ಒಳನೋಟವನ್ನು
 ಒಳಿತನ
 ಒಳಿತಾದೀತು
 ಒಳ್ಳೆಯ
@@ -11400,6 +11641,9 @@ zones
 ಕಂಡರೆ
 ಕಂಡುಕೊಳ್ಳಬಹುದು
 ಕಂಡುಕೊಳ್ಳುವುದು
+ಕಟ್ಟಬಹುದು
+ಕಟ್ಟಲು
+ಕಟ್ಟುವುದು
 ಕಠಿಣ
 ಕಡಲೆಕಾಳು
 ಕಡಿಮೆ
@@ -11411,11 +11655,13 @@ zones
 ಕಡ್ಡಾಯ
 ಕಣ್ಣಿಗೆ
 ಕಣ್ಣು
+ಕತ್ತರಿಸಿ
 ಕಥೆ
 ಕನ್ನಡ
 ಕನ್ನಡಿ
 ಕನ್ಯಾ
 ಕಪ್ಪು
+ಕರಕುಶಲ
 ಕರಡಿನ
 ಕರುಣೆ
 ಕರೆಗೆ
@@ -11474,6 +11720,7 @@ zones
 ಕಾಣುವ
 ಕಾಣುವುದು
 ಕಾನೂನು
+ಕಾಪಾಡುವುದರಲ್ಲಿ
 ಕಾಪಾಡುವುದು
 ಕಾಮದೇವ
 ಕಾಯಬಹುದು
@@ -11501,6 +11748,7 @@ zones
 ಕಾಲಸೂಚನೆ
 ಕಾಲಸೂಚನೆಯನ್ನು
 ಕಾಲಾವಕಾಶ
+ಕಾಲು
 ಕಾಳಜಿ
 ಕಾಳಜಿಯ
 ಕಾಳಜಿಯನ್ನು
@@ -11521,6 +11769,7 @@ zones
 ಕುಟುಂಬದಲ್ಲಿ
 ಕುಟುಂಬದಿಂದ
 ಕುಟುಂಬದೊಂದಿಗೆ
+ಕುಟುಂಬವನ್ನು
 ಕುಣಿಕೆಯ
 ಕುತೂಹಲ
 ಕುರಿತ
@@ -11577,6 +11826,7 @@ zones
 ಕೇಳುವಾಗ
 ಕೇಳುವುದರಿಂದ
 ಕೇಳುವುದು
+ಕೈಗಳಲ್ಲಿ
 ಕೈಗೆಟಕುವ
 ಕೈಗೆಟುಕುವಂತಾದಾಗ
 ಕೈಗೆಟುಕುವಾಗ
@@ -11668,6 +11918,7 @@ zones
 ಖ್ಯಾತಿ
 ಗ
 ಗಂಗೆಯ
+ಗಂಭೀರವಾಗಿ
 ಗಟ್ಟಿಯಾಗಬಹುದು
 ಗಟ್ಟಿಯಾಗಿ
 ಗಡಿ
@@ -11679,6 +11930,7 @@ zones
 ಗಮನಕ್ಕೆ
 ಗಮನದಲ್ಲಿಟ್ಟುಕೊಂಡು
 ಗಮನದಲ್ಲಿರುವ
+ಗಮನವಿಟ್ಟು
 ಗಮನವಿರಲಿ
 ಗಮನವೆಲ್ಲ
 ಗಮನಿಕೆಯನ್ನು
@@ -11704,12 +11956,15 @@ zones
 ಗುಂಪು
 ಗುಣ
 ಗುಣಗಳ
+ಗುಣಪಡಿಸುವಿಕೆ
 ಗುಣವನ್ನು
 ಗುಣವು
 ಗುರಿ
+ಗುರಿಗಳನ್ನು
 ಗುರಿಗಳು
 ಗುರಿಗೆ
 ಗುರಿಯ
+ಗುರಿಯತ್ತ
 ಗುರಿಯನ್ನು
 ಗುರಿಯೊಂದು
 ಗುರು
@@ -11736,6 +11991,7 @@ zones
 ಗೆಳೆಯರ
 ಗೆಳೆಯರಿಗೆ
 ಗೊಂದಲದ
+ಗೊಂದಲವನ್ನು
 ಗೋಚಾರದ
 ಗೋಧಿ
 ಗೌಪ್ಯತೆಗೆ
@@ -11743,8 +11999,10 @@ zones
 ಗ್ರಹ
 ಗ್ರಹಕ್ಕೆ
 ಗ್ರಹಗಳ
+ಗ್ರಹಗಳಿರುವ
 ಗ್ರಹಗಳು
 ಗ್ರಹದ
+ಗ್ರಹದಿಂದ
 ಗ್ರಹದೃಷ್ಟಿಗಳು
 ಗ್ರಹವನ್ನು
 ಗ್ರಹವು
@@ -11851,6 +12109,7 @@ zones
 ಜಾಗವನ್ನು
 ಜಾಗವಿದೆ
 ಜಾಗವಿರಬಹುದು
+ಜಾತಕದಲ್ಲಿ
 ಜಾತಕದಿಂದ
 ಜಾರಿಗೆ
 ಜೀವನ
@@ -11885,6 +12144,7 @@ zones
 ತಂಡದಲ್ಲಿ
 ತಂಡದವರು
 ತಂಡದೊಂದಿಗೆ
+ತಂತ್ರ
 ತಂದ
 ತಂದೆ
 ತಂದೆಯ
@@ -11904,6 +12164,7 @@ zones
 ತತ್ವವನ್ನು
 ತನ್ನ
 ತಪ್ಪನ್ನು
+ತಪ್ಪಿದಂತೆ
 ತಮ್ಮ
 ತಮ್ಮದೇ
 ತಯಾರಿ
@@ -11932,6 +12193,7 @@ zones
 ತಿದ್ದಬಹುದು
 ತಿದ್ದಿದರೆ
 ತಿಳಿದವರಿಂದ
+ತಿಳಿದಿದ್ದಕ್ಕೆ
 ತಿಳಿದಿದ್ದರೆ
 ತಿಳಿದಿರುವುದನ್ನು
 ತಿಳಿದಿಲ್ಲ
@@ -11939,6 +12201,7 @@ zones
 ತಿಳಿದುಕೊಳ್ಳಬಹುದು
 ತಿಳಿಯಬಹುದು
 ತಿಳಿಯಲು
+ತಿಳಿಯುವುದು
 ತಿಳಿಸಬಹುದು
 ತೀರ್ಮಾನ
 ತೀರ್ಮಾನದ
@@ -11948,6 +12211,7 @@ zones
 ತೀರ್ಮಾನಿಸಬಹುದು
 ತೀರ್ಮಾನಿಸುವ
 ತೀರ್ಮಾನಿಸುವಾಗ
+ತುಂಬಾ
 ತುರ್ತು
 ತುಲಾ
 ತೃಪ್ತಿ
@@ -11963,8 +12227,10 @@ zones
 ತೆರವಾಗಿಡಬಹುದು
 ತೆರವಾಗಿರುವಂತೆ
 ತೆರೆದಿಡಬಹುದು
+ತೆರೆದುಕೊಳ್ಳುತ್ತದೆ
 ತೆರೆಯುವ
 ತೇಜಸ್ಸು
+ತೇಪೆ
 ತೊಗರಿ
 ತೊಡಕು
 ತೋರಬಹುದು
@@ -11974,6 +12240,7 @@ zones
 ತೋರಿಸುತ್ತವೆ
 ತೋರುಬೆರಳಿನ
 ತ್ರಿಕೋನ
+ತ್ವರಿತ
 ಥ
 ದ
 ದಕ್ಷತೆ
@@ -12075,13 +12342,16 @@ zones
 ಧ್ವನಿಯ
 ಧ್ವನಿಯಿಂದ
 ನ
+ನಂಟು
 ನಂತರ
 ನಂಬಬಹುದಾದ
+ನಂಬಿ
 ನಂಬಿಕೆ
 ನಂಬಿಕೆಯ
 ನಂಬಿಕೆಯನ್ನು
 ನಂಬಿರುವವರಿಗೆ
 ನಕ್ಷತ್ರ
+ನಕ್ಷತ್ರಗಳು
 ನಕ್ಷತ್ರದ
 ನಕ್ಷೆಯಲ್ಲಿ
 ನಗರಗಳ
@@ -12090,6 +12360,7 @@ zones
 ನಡಿಗೆಯ
 ನಡುವಿನ
 ನಡುವೆ
+ನಡುವೆಯೂ
 ನಡುವೆಯೇ
 ನಡೆ
 ನಡೆನುಡಿಯಲ್ಲಿ
@@ -12175,12 +12446,15 @@ zones
 ನಿರ್ವಹಣಾ
 ನಿರ್ವಹಣೆ
 ನಿರ್ವಹಣೆಯಲ್ಲಿ
+ನಿರ್ವಹಿಸುವುದರಲ್ಲಿ
 ನಿರ್ವಹಿಸುವುದು
 ನಿರ್ವಾಹಕರು
 ನಿಲುವು
+ನಿಲ್ಲುವುದು
 ನಿವಾಸ
 ನಿವೇಶನದಲ್ಲಿ
 ನಿಷ್ಠೆ
+ನಿಷ್ಠೆಯನ್ನು
 ನೀಡಬಹುದು
 ನೀಡಬೇಕಾದ
 ನೀಡಬೇಕು
@@ -12284,10 +12558,12 @@ zones
 ಪದ್ಧತಿಯ
 ಪದ್ಧತಿಯಲ್ಲಿ
 ಪರಂಪರೆಯ
+ಪರಂಪರೆಯನ್ನು
 ಪರಂಪರೆಯಿಂದ
 ಪರಸ್ಪರ
 ಪರಿಗಣಿಸಬಹುದು
 ಪರಿಗಣಿಸಲು
+ಪರಿಗಣಿಸಿ
 ಪರಿಗಣಿಸಿದಾಗ
 ಪರಿಗಣಿಸುತ್ತಿರುವ
 ಪರಿಚಯ
@@ -12329,6 +12605,7 @@ zones
 ಪರೀಕ್ಷಿಸಿ
 ಪರೀಕ್ಷೆ
 ಪರೀಕ್ಷೆಗೆ
+ಪರೋಕ್ಷ
 ಪರ್ಯಾಯ
 ಪಾಠಕ್ಕೆ
 ಪಾಠಗಳನ್ನು
@@ -12370,6 +12647,7 @@ zones
 ಪೂರ್ವ
 ಪೃಥೆಯ
 ಪೋಷಣೆ
+ಪೋಷಿಸುವುದು
 ಪ್ರಕಾಶಮಾನ
 ಪ್ರಕೃತಿ
 ಪ್ರಗತಿ
@@ -12396,6 +12674,7 @@ zones
 ಪ್ರಮಾಣದಲ್ಲಿ
 ಪ್ರಯತ್ನ
 ಪ್ರಯತ್ನಕ್ಕೆ
+ಪ್ರಯತ್ನಗಳಿಗೆ
 ಪ್ರಯತ್ನದ
 ಪ್ರಯತ್ನದಲ್ಲಿ
 ಪ್ರಯತ್ನದಿಂದ
@@ -12442,6 +12721,7 @@ zones
 ಪ್ರಶ್ನೆಯೊಂದಕ್ಕೆ
 ಪ್ರಸನ್ನ
 ಪ್ರಸ್ತುತ
+ಪ್ರಾಣಿಗಳ
 ಪ್ರಾದೇಶಿಕ
 ಪ್ರಾಪ್ತಿ
 ಪ್ರಾಮಾಣಿಕ
@@ -12458,6 +12738,7 @@ zones
 ಫ
 ಫಲ
 ಫಲಿತಾಂಶವನ್ನು
+ಫಲಿಸದಿದ್ದರೆ
 ಬ
 ಬಂದ
 ಬಂದಾಗ
@@ -12495,6 +12776,7 @@ zones
 ಬದಲಿಸಿ
 ಬದಲಿಸುತ್ತದೆಂದು
 ಬದಲಿಸುವ
+ಬದಿಗಳಲ್ಲಿ
 ಬದಿಗಿಟ್ಟ
 ಬದಿಗಿಟ್ಟು
 ಬದಿಗಿಡಬಹುದು
@@ -12548,6 +12830,7 @@ zones
 ಬಳಿಕ
 ಬಳಿಗೆ
 ಬಳ್ಳಿ
+ಬಹುಕಾಲ
 ಬಹುದ
 ಬಹುದು
 ಬಹುದೇ
@@ -12560,6 +12843,7 @@ zones
 ಬಾರದಾಗ
 ಬಾರಿ
 ಬಾಲ್ಯದ
+ಬಾಳಿಕೆಯ
 ಬಿಂದು
 ಬಿಂದುವಾಗಬಹುದು
 ಬಿಂದುವಿನಲ್ಲಿ
@@ -12636,6 +12920,7 @@ zones
 ಬೇಡಿಕೆಗಳನ್ನು
 ಬೇಡಿಕೆಗಳು
 ಬೇಡುವ
+ಬೇರುಗಳೊಂದಿಗೆ
 ಬೇರೆ
 ಬೇರೆಡೆ
 ಬೇರೊಂದು
@@ -12718,6 +13003,7 @@ zones
 ಮನದ
 ಮನನ
 ಮನವರಿಕೆಯಾಗುತ್ತದೆ
+ಮನವೊಲಿಸುವ
 ಮನಸ್ಸನ್ನು
 ಮನಸ್ಸಿಗೆ
 ಮನಸ್ಸಿನ
@@ -12852,11 +13138,14 @@ zones
 ಮುಂದೆ
 ಮುಂದೆಯೂ
 ಮುಂಬರುವ
+ಮುಕ್ಕಾಲು
 ಮುಕ್ತ
 ಮುಕ್ತತೆ
 ಮುಕ್ತಾಯ
 ಮುಕ್ತಿ
+ಮುಖವನ್ನು
 ಮುಖ್ಯ
+ಮುಖ್ಯವಾಗಬಹುದು
 ಮುಖ್ಯವಾಗುವ
 ಮುಖ್ಯವಾದ
 ಮುಖ್ಯವಾದುದನ್ನು
@@ -12876,6 +13165,7 @@ zones
 ಮುನ್ನ
 ಮುನ್ನಡೆಯಬಹುದು
 ಮುನ್ನಡೆಯುವ
+ಮುನ್ನಡೆಸಬಹುದು
 ಮುನ್ನಡೆಸಲು
 ಮುನ್ನಡೆಸುವ
 ಮೂಡಬಹುದು
@@ -12893,6 +13183,8 @@ zones
 ಮೃದುಗೊಳಿಸುವುದು
 ಮೃದುವಾಗಿ
 ಮೃದುವಾಗಿಸಬಹುದು
+ಮೆಚ್ಚಬಹುದು
+ಮೆಚ್ಚಿ
 ಮೆಚ್ಚುಗೆ
 ಮೆಚ್ಚುವ
 ಮೆಟ್ಟಿಲುಗಳಿಂದ
@@ -12920,6 +13212,7 @@ zones
 ಮೌಲ್ಯಾಧಾರಿತ
 ಯ
 ಯಂತ್ರ
+ಯಶಸ್ಸನ್ನು
 ಯಶಸ್ಸಿನ
 ಯಶಸ್ಸು
 ಯಾರ
@@ -12941,6 +13234,7 @@ zones
 ಯೋಚಿಸಬಹುದು
 ಯೋಚಿಸಲು
 ಯೋಚಿಸಿ
+ಯೋಚಿಸಿದ
 ಯೋಚಿಸುತ್ತಿರಬಹುದು
 ಯೋಚಿಸುವಾಗ
 ಯೋಚಿಸುವುದು
@@ -12965,6 +13259,7 @@ zones
 ಯೋಜಿಸುವುದು
 ಯೌವನದ
 ರ
+ರಕ್ಷಕ
 ರಕ್ಷಿತ
 ರಚನೆ
 ರಚಿಸುವ
@@ -13032,6 +13327,7 @@ zones
 ವಸ್ತುಗಳನ್ನು
 ವಸ್ತುವನ್ನು
 ವಹಿಸಬಹುದಾದ
+ವಹಿಸಬಹುದು
 ವಹಿಸಬೇಕು
 ವಹಿಸಬೇಕೆಂದು
 ವಹಿಸಲು
@@ -13130,6 +13426,7 @@ zones
 ವಿವೇಚನೆಯ
 ವಿವೇಚನೆಯೂ
 ವಿಶಾಲ
+ವಿಶೇಷವಾಗಿ
 ವಿಶ್ರಾಂತಿ
 ವಿಶ್ರಾಂತಿಗಾಗಿ
 ವಿಶ್ರಾಂತಿಗೂ
@@ -13155,6 +13452,7 @@ zones
 ವಿಷಯವೇ
 ವಿಷ್ಣುಭಕ್ತ
 ವಿಷ್ಣುವಿನ
+ವೀಕ್ಷಣೆಯತ್ತ
 ವೃತ್ತಿ
 ವೃತ್ತಿಯ
 ವೃಶ್ಚಿಕ
@@ -13321,6 +13619,7 @@ zones
 ಸಂರಕ್ಷಣೆ
 ಸಂವಹನ
 ಸಂವೇದನಾಶೀಲತೆ
+ಸಂಶೋಧನೆ
 ಸಂಸ್ಕೃತಿ
 ಸಕ್ರಿಯ
 ಸಡಿಲಿಸಿದರೆ
@@ -13339,6 +13638,7 @@ zones
 ಸಮಯಗಳನ್ನು
 ಸಮಯದ
 ಸಮಯದಲ್ಲಿ
+ಸಮಯದೊಂದಿಗೆ
 ಸಮಯವನ್ನು
 ಸಮಯವನ್ನೂ
 ಸಮಯವಿದೆಯೇ
@@ -13366,6 +13666,7 @@ zones
 ಸರಿಪಡಿಸುವುದು
 ಸರಿಯಾಗಿ
 ಸರಿಯಾದ
+ಸರಿಯೆಂದು
 ಸರಿಹೊಂದುವ
 ಸರಿಹೊಂದುವುದನ್ನು
 ಸಲ
@@ -13468,6 +13769,8 @@ zones
 ಸುತ್ತಲಿನ
 ಸುತ್ತಲಿನವರ
 ಸುತ್ತಲಿನವರು
+ಸುತ್ತಿನ
+ಸುತ್ತು
 ಸುತ್ತುವ
 ಸುಧಾರಣೆ
 ಸುಧಾರಿಸಲು
@@ -13522,6 +13825,7 @@ zones
 ಸೇವೆಯನ್ನು
 ಸೋದರಳಿಯನ
 ಸೋಮವಾರ
+ಸೌಂದರ್ಯವನ್ನು
 ಸೌಕರ್ಯ
 ಸೌಕರ್ಯಗಳಿಂದ
 ಸೌಕರ್ಯಗಳು
@@ -13551,10 +13855,12 @@ zones
 ಸ್ಥಿರ
 ಸ್ಥಿರತೆ
 ಸ್ಥಿರವಾಗಿ
+ಸ್ಥಿರವಾಗಿದ್ದು
 ಸ್ಥಿರವಾಗಿರುತ್ತದೆ
 ಸ್ಥಿರವಾಗಿರುವ
 ಸ್ಥಿರವಾದ
 ಸ್ನೇಹ
+ಸ್ನೇಹಿತರ
 ಸ್ನೇಹಿತರೊಂದಿಗೆ
 ಸ್ಪಂದನೆ
 ಸ್ಪಂದನೆಯನ್ನು
@@ -13590,6 +13896,7 @@ zones
 ಸ್ವಲ್ಪ
 ಸ್ವಾಗತಿಸಲು
 ಸ್ವಾತಂತ್ರ್ಯ
+ಸ್ವಾತಂತ್ರ್ಯವನ್ನು
 ಸ್ವಾವಲಂಬನೆ
 ಸ್ವೀಕರಿಸಬಹುದು
 ಸ್ವೀಕರಿಸುವಾಗ
@@ -13649,6 +13956,7 @@ zones
 ಹವಿಸ್ಸು
 ಹಸಿರು
 ಹಸ್ತಾಂತರಿಸಲು
+ಹಾಕುವುದಕ್ಕಿಂತ
 ಹಾಗೂ
 ಹಾಡು
 ಹಾದಿಯ
@@ -13660,6 +13968,7 @@ zones
 ಹಿಂದೆ
 ಹಿಡಿತ
 ಹಿಡಿದ
+ಹಿಡಿದರೂ
 ಹಿಡಿಯಬಹುದು
 ಹಿಡಿಸಬಹುದು
 ಹಿತಕರಗೊಳಿಸಲು
@@ -13681,6 +13990,7 @@ zones
 ಹುಡುಕಬಹುದು
 ಹುಡುಕಲು
 ಹುಡುಕಾಟ
+ಹುಡುಕಿ
 ಹುಡುಕುತ್ತಿರಬಹುದು
 ಹುಡುಕುವುದು
 ಹುರಳಿಕಾಳು
@@ -13779,7 +14089,9 @@ zones
 ಹೊರುವ
 ಹೊರುವುದು
 ಹೊರೆ
+ಹೊಳೆಯಬೇಕೆಂದು
 ಹೊಸ
+ಹೊಸದಕ್ಕೆ
 ಹೊಸದನ್ನು
 ಹೊಸದಾಗಿ
 ಹೊಸದಾಗಿದೆಯೇ

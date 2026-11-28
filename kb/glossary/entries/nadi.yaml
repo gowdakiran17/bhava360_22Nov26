@@ -16,6 +16,7 @@ admin_note: 'Application in vedic.matching.nadi: Look up each Moon’s birth sta
 aliases: []
 reference_rules: []
 used_by:
+- nadi.krs-nandi-nadi.planet-reference
 - nadi.nakshatra-nadi.area-polarity-sets
 - nadi.nakshatra-nadi.benefic-and-malefic-natures
 - nadi.nakshatra-nadi.hit-grids
@@ -42,3 +43,4 @@ used_by:
 - vedic.doshas.nadi
 - vedic.matching.nadi
 - vedic.matching.shared-star-class
+- vedic.nakshatras-krs-methods.hemmed-star
