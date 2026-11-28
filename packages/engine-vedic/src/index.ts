@@ -59,6 +59,9 @@ export interface VedicFacts {
 import { computePanchang, type PanchangInput } from './panchang';
 import { computeVimshottari, type VimshottariInput } from './vimshottari';
 import { computeStrength, type StrengthInput } from './strength';
+import { computeGochara, type GocharaInput } from './gochara';
+export type { GocharaInput };
+export { projectGochara } from './gochara-copy';
 import { loadJaimini } from './jaimini-catalogue';
 export { projectJaiminiReference } from './jaimini-catalogue';
 import { computeJaimini, type JaiminiInput } from './jaimini';
@@ -77,6 +80,8 @@ export function createVedicEngine(port: EphemerisPort) {
   const jaimini = loadJaimini();
   const { nakshatras, methods } = catalogue;
   const engine = {
+    computeGochara: (input: GocharaInput) =>
+      computeGochara(port, catalogue, input),
     computeJaimini(input: JaiminiInput): ReturnType<typeof computeJaimini> {
       const p = input.timePrecision;
       const timePrecision =
@@ -248,6 +253,7 @@ export function createVedicEngine(port: EphemerisPort) {
       };
     },
   } satisfies EngineModule<VedicInput, VedicFacts> & {
+    computeGochara(input: GocharaInput): ReturnType<typeof computeGochara>;
     computeJaimini(input: JaiminiInput): ReturnType<typeof computeJaimini>;
     computeStrength(input: StrengthInput): ReturnType<typeof computeStrength>;
     computeYogini(input: YoginiInput): ReturnType<typeof computeYogini>;
