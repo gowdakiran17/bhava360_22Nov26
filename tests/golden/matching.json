@@ -1,0 +1,584 @@
+{
+  "source": "pyswisseph / matching-pair-reference.csv",
+  "version": "2.10.03",
+  "mode": 1,
+  "charts": [
+    {
+      "name": "Asha",
+      "birthInstantUtc": "1992-03-12T00:10:00Z",
+      "latitude": 12.97,
+      "longitude": 77.59,
+      "timeZone": "Asia/Kolkata",
+      "moonArcsec": 203877.62134444126,
+      "sign": 2,
+      "star": 5,
+      "pada": 1
+    },
+    {
+      "name": "Ravi",
+      "birthInstantUtc": "1985-08-03T08:40:00Z",
+      "latitude": 12.3,
+      "longitude": 76.64,
+      "timeZone": "Asia/Kolkata",
+      "moonArcsec": 1141556.1874264588,
+      "sign": 11,
+      "star": 24,
+      "pada": 4
+    },
+    {
+      "name": "Meera",
+      "birthInstantUtc": "2001-12-21T17:00:00Z",
+      "latitude": 28.61,
+      "longitude": 77.21,
+      "timeZone": "Asia/Kolkata",
+      "moonArcsec": 1164133.8236086003,
+      "sign": 11,
+      "star": 25,
+      "pada": 2
+    },
+    {
+      "name": "Kabir",
+      "birthInstantUtc": "1978-06-09T01:45:00Z",
+      "latitude": 19.08,
+      "longitude": 72.88,
+      "timeZone": "Asia/Kolkata",
+      "moonArcsec": 325229.1759870549,
+      "sign": 4,
+      "star": 7,
+      "pada": 4
+    },
+    {
+      "name": "Dev",
+      "birthInstantUtc": "1995-01-05T06:30:00Z",
+      "latitude": 13.08,
+      "longitude": 80.27,
+      "timeZone": "Asia/Kolkata",
+      "moonArcsec": 1119939.225042455,
+      "sign": 11,
+      "star": 24,
+      "pada": 2
+    }
+  ],
+  "pairs": [
+    {
+      "row": "Asha",
+      "column": "Ravi",
+      "north": [
+        0.0,
+        0.5,
+        3.0,
+        3.0,
+        5.0,
+        0.0,
+        7.0,
+        8.0
+      ],
+      "south": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "row": "Asha",
+      "column": "Meera",
+      "north": [
+        0.0,
+        0.5,
+        1.5,
+        2.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0
+      ],
+      "south": [
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "row": "Asha",
+      "column": "Kabir",
+      "north": [
+        1.0,
+        1.0,
+        1.5,
+        1.0,
+        0.5,
+        6.0,
+        7.0,
+        8.0
+      ],
+      "south": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "row": "Asha",
+      "column": "Dev",
+      "north": [
+        0.0,
+        0.5,
+        3.0,
+        3.0,
+        5.0,
+        0.0,
+        7.0,
+        8.0
+      ],
+      "south": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "row": "Ravi",
+      "column": "Asha",
+      "north": [
+        1.0,
+        0.5,
+        3.0,
+        3.0,
+        5.0,
+        1.0,
+        7.0,
+        8.0
+      ],
+      "south": [
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "row": "Ravi",
+      "column": "Meera",
+      "north": [
+        1.0,
+        2.0,
+        3.0,
+        1.0,
+        5.0,
+        0.0,
+        7.0,
+        0.0
+      ],
+      "south": [
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "row": "Ravi",
+      "column": "Kabir",
+      "north": [
+        1.0,
+        0.0,
+        3.0,
+        2.0,
+        0.5,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "south": [
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "row": "Ravi",
+      "column": "Dev",
+      "north": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        0.0
+      ],
+      "south": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "row": "Meera",
+      "column": "Asha",
+      "north": [
+        1.0,
+        0.5,
+        1.5,
+        2.0,
+        5.0,
+        5.0,
+        7.0,
+        8.0
+      ],
+      "south": [
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "row": "Meera",
+      "column": "Ravi",
+      "north": [
+        1.0,
+        2.0,
+        3.0,
+        1.0,
+        5.0,
+        0.0,
+        7.0,
+        0.0
+      ],
+      "south": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "row": "Meera",
+      "column": "Kabir",
+      "north": [
+        1.0,
+        0.0,
+        3.0,
+        1.0,
+        0.5,
+        5.0,
+        0.0,
+        0.0
+      ],
+      "south": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "row": "Meera",
+      "column": "Dev",
+      "north": [
+        1.0,
+        2.0,
+        3.0,
+        1.0,
+        5.0,
+        0.0,
+        7.0,
+        0.0
+      ],
+      "south": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "row": "Kabir",
+      "column": "Asha",
+      "north": [
+        0.0,
+        1.0,
+        1.5,
+        1.0,
+        0.5,
+        6.0,
+        7.0,
+        8.0
+      ],
+      "south": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "row": "Kabir",
+      "column": "Ravi",
+      "north": [
+        0.0,
+        0.0,
+        3.0,
+        2.0,
+        0.5,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "south": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "row": "Kabir",
+      "column": "Meera",
+      "north": [
+        0.0,
+        0.0,
+        3.0,
+        1.0,
+        0.5,
+        6.0,
+        0.0,
+        0.0
+      ],
+      "south": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "row": "Kabir",
+      "column": "Dev",
+      "north": [
+        0.0,
+        0.0,
+        3.0,
+        2.0,
+        0.5,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "south": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "row": "Dev",
+      "column": "Asha",
+      "north": [
+        1.0,
+        0.5,
+        3.0,
+        3.0,
+        5.0,
+        1.0,
+        7.0,
+        8.0
+      ],
+      "south": [
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "row": "Dev",
+      "column": "Ravi",
+      "north": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        0.0
+      ],
+      "south": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "row": "Dev",
+      "column": "Meera",
+      "north": [
+        1.0,
+        2.0,
+        3.0,
+        1.0,
+        5.0,
+        0.0,
+        7.0,
+        0.0
+      ],
+      "south": [
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "row": "Dev",
+      "column": "Kabir",
+      "north": [
+        1.0,
+        0.0,
+        3.0,
+        2.0,
+        0.5,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "south": [
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  ]
+}

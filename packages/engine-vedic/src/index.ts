@@ -59,6 +59,8 @@ export interface VedicFacts {
 import { computePanchang, type PanchangInput } from './panchang';
 import { computeVimshottari, type VimshottariInput } from './vimshottari';
 import { computeStrength, type StrengthInput } from './strength';
+import { createMatching, type MatchingInput } from './matching';
+export { projectMatching, type MatchingInput } from './matching';
 import { computeGochara, type GocharaInput } from './gochara';
 export type { GocharaInput };
 export { projectGochara } from './gochara-copy';
@@ -80,6 +82,11 @@ export function createVedicEngine(port: EphemerisPort) {
   const jaimini = loadJaimini();
   const { nakshatras, methods } = catalogue;
   const engine = {
+    computeMatching(
+      input: MatchingInput,
+    ): ReturnType<ReturnType<typeof createMatching>> {
+      return matching(input);
+    },
     computeGochara: (input: GocharaInput) =>
       computeGochara(port, catalogue, input),
     computeJaimini(input: JaiminiInput): ReturnType<typeof computeJaimini> {
@@ -253,6 +260,7 @@ export function createVedicEngine(port: EphemerisPort) {
       };
     },
   } satisfies EngineModule<VedicInput, VedicFacts> & {
+    computeMatching: ReturnType<typeof createMatching>;
     computeGochara(input: GocharaInput): ReturnType<typeof computeGochara>;
     computeJaimini(input: JaiminiInput): ReturnType<typeof computeJaimini>;
     computeStrength(input: StrengthInput): ReturnType<typeof computeStrength>;
@@ -263,5 +271,6 @@ export function createVedicEngine(port: EphemerisPort) {
       input: VimshottariInput,
     ): ReturnType<typeof computeVimshottari>;
   };
+  const matching = createMatching(port, catalogue, engine.computeFacts);
   return engine;
 }
