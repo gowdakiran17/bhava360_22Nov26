@@ -17,6 +17,8 @@ aliases:
 - Rupas
 reference_rules: []
 used_by:
+- vedic.nakshatras-krs.jyeshtha
+- vedic.nakshatras-krs.mrigashira
 - vedic.strength-shadbala.abda
 - vedic.strength-shadbala.ayana
 - vedic.strength-shadbala.cheshta

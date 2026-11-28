@@ -1,0 +1,63 @@
+id: vedic.nakshatras-krs.shravana
+system: vedic
+topic: nakshatras/krs
+title: Shravana
+doctrine_profile: krs-nakshatra-lens-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nakshatra
+tag: MODERN/POPULAR
+rule: Shravana listens and learns; work often comes in three strands.
+conditions:
+  any:
+  - fact: d1.moon.nakshatra
+    op: eq
+    value: shravana
+  - fact: d1.lagna.nakshatra
+    op: eq
+    value: shravana
+  - fact: d1.cluster_nakshatra
+    op: eq
+    value: shravana
+meaning: Shravana listens and learns; work often comes in three strands.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Nakshatras @ the Speed of Light
+  work_id: krs-nakshatras-speed-of-light
+  edition: krs-nakshatras-speed-of-light-2019
+  chapter: 24-sharavan.pdf
+  verse: null
+  other_locator: 24-sharavan.pdf p.2 (book p.338)
+  locator_note: Locator supplied in the companion data; private edition not independently checked.
+  supports: Held star lens
+  verification: locator_medium
+confidence: medium
+review_notes: Held for internal review.
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}
+krs:
+  yogatara_sidereal_deg: 278.0
+  to_verify: true
+  varna: mleccha (outcaste)
+  tree: milkweed
+  yoni: female monkey
+  bird: sarus crane
+  theme_admin: Shravana listens and learns; work often comes in three strands.
+  excluded_topics:
+  - remedies
+user_text:
+  en: You may learn best by listening carefully before you act.
+  kn: ಕಾರ್ಯ ಮಾಡುವ ಮೊದಲು ಗಮನವಿಟ್ಟು ಕೇಳುವುದರಿಂದ ನೀವು ಚೆನ್ನಾಗಿ ಕಲಿಯಬಹುದು.
+  hi: कदम उठाने से पहले ध्यान से सुनकर आप सबसे अच्छा सीख सकते हैं।

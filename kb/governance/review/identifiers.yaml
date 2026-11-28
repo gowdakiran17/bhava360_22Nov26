@@ -4,9 +4,49 @@ rule_id:
   pattern: '^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$'
   allocation: Reserve once. For a nested topic, join path segments with a hyphen and check the resulting ID for uniqueness.
   revision: Keep the ID for copy, source-locator and translation corrections. Issue a new ID for a different formation, school or reference point. Retain a superseded record for historical readings.
-  systems: [vedic, jaimini, kp, western, numerology, vastu, tarot, palmistry, lal-kitab, face-reading]
+  systems: [vedic, jaimini, kp, nadi, western, numerology, vastu, tarot, palmistry, lal-kitab, face-reading]
   uniqueness_scope: all production rule files
 locales: [en, kn, hi, te, ta, ml, es, fr]  # Required and planned groups follow SCHEMA.yaml.
 approval_path: [draft, validated, approved]
 confidence_values: [high, medium, low, disputed]
 public_gate: Require approved rule, verified citations, approved convention, native-reviewed copy and matched evidence.
+
+krs_batch_1:
+- nadi.krs-nandi-nadi.planet-reference
+- vedic.nakshatras-krs-methods.cluster-star
+- vedic.nakshatras-krs-methods.dasha-star-activation
+- vedic.nakshatras-krs-methods.hemmed-star
+- vedic.nakshatras-krs-methods.kendra-pillars
+- vedic.nakshatras-krs-methods.navamsha-star
+- vedic.nakshatras-krs-methods.opposite-star
+- vedic.nakshatras-krs-methods.rahu-stars
+- vedic.nakshatras-krs-methods.sound-house-activation
+- vedic.nakshatras-krs-methods.star-lord-delivery
+- vedic.nakshatras-krs-methods.yogatara-proximity
+- vedic.nakshatras-krs.anuradha
+- vedic.nakshatras-krs.ardra
+- vedic.nakshatras-krs.ashlesha
+- vedic.nakshatras-krs.ashwini
+- vedic.nakshatras-krs.bharani
+- vedic.nakshatras-krs.chitra
+- vedic.nakshatras-krs.dhanishta
+- vedic.nakshatras-krs.hasta
+- vedic.nakshatras-krs.jyeshtha
+- vedic.nakshatras-krs.krittika
+- vedic.nakshatras-krs.magha
+- vedic.nakshatras-krs.mrigashira
+- vedic.nakshatras-krs.mula
+- vedic.nakshatras-krs.punarvasu
+- vedic.nakshatras-krs.purva-ashadha
+- vedic.nakshatras-krs.purva-bhadrapada
+- vedic.nakshatras-krs.purva-phalguni
+- vedic.nakshatras-krs.pushya
+- vedic.nakshatras-krs.revati
+- vedic.nakshatras-krs.rohini
+- vedic.nakshatras-krs.shatabhisha
+- vedic.nakshatras-krs.shravana
+- vedic.nakshatras-krs.swati
+- vedic.nakshatras-krs.uttara-ashadha
+- vedic.nakshatras-krs.uttara-bhadrapada
+- vedic.nakshatras-krs.uttara-phalguni
+- vedic.nakshatras-krs.vishakha

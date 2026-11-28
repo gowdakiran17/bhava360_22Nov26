@@ -24,6 +24,8 @@ used_by:
 - vedic.matching.chart-cross-check
 - vedic.matching.graha-maitri
 - vedic.muhurta.griha-pravesha
+- vedic.nakshatras-krs-methods.navamsha-star
+- vedic.nakshatras-krs.shatabhisha
 - vedic.nakshatras.anuradha
 - vedic.nakshatras.ardra
 - vedic.nakshatras.ashlesha

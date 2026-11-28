@@ -388,6 +388,11 @@ def main():
             continue
         rid=data['id']
         expected_fields = set(template)
+        is_krs = data.get('feature_gate') in ('krs-nakshatra', 'bhrigu-nandi-nadi')
+        if is_krs:
+            expected_fields.update(('krs', 'status'))
+            if 'user_text' not in data:
+                expected_fields.remove('user_text')  # The KRS gate checks exact preview eligibility.
         if data['system']=='nadi':
             expected_fields.update(('status','native_review_needed'))
         if 'tag' in data:
@@ -473,7 +478,8 @@ def main():
         require(data['doctrine_profile'] in profiles and set(data['life_areas'])<=areas['areas'].keys(),rid)
         if data['remedy'] is not None:
             require(isinstance(data['remedy'], dict) and 'user_text' in data['remedy'], rid + ' remedy.user_text')
-        require(re.search('[ಀ-೿]',data['user_text']['kn']) and re.search('[ऀ-ॿ]',data['user_text']['hi']),rid)
+        if not is_krs or 'user_text' in data:
+            require(re.search('[ಀ-೿]',data['user_text']['kn']) and re.search('[ऀ-ॿ]',data['user_text']['hi']),rid)
         require(data['approval'] in ('draft','validated','approved') and data['confidence'] in confidence_values,rid)
         if data['approval']=='approved':
             require(all(v=='approved' for v in data['native_review'].values()),rid)
@@ -586,6 +592,8 @@ def main():
     validate_kp(rules,read,evaluate,require)
     from nakshatra_nadi import validate_nadi
     validate_nadi(rules,read,require)
+    from krs_lens import validate as validate_krs
+    validate_krs(rules, read, require, ROOT)
     from gochara import validate_gochara
     validate_gochara(rules,read,evaluate,require)
     from other_dashas import validate_other_dashas

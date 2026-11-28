@@ -40,6 +40,7 @@ used_by:
 - lal-kitab.placements.saturn-house-9
 - lal-kitab.placements.sun-house-11
 - lal-kitab.placements.venus-house-11
+- nadi.krs-nandi-nadi.planet-reference
 - nadi.nakshatra-nadi.benefic-and-malefic-natures
 - nadi.nakshatra-nadi.natural-deliverers
 - nadi.nakshatra-nadi.planet-aspects
@@ -162,6 +163,7 @@ used_by:
 - vedic.lordships.aquarius-lagna-lord
 - vedic.lordships.capricorn-lagna-lord
 - vedic.matching.papasamya
+- vedic.nakshatras-krs.pushya
 - vedic.nakshatras.anuradha
 - vedic.nakshatras.pushya
 - vedic.nakshatras.uttara-bhadrapada

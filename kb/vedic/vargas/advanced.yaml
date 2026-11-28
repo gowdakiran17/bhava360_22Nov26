@@ -22,6 +22,9 @@ gandanta:
   halfwidth_deg: 3.3333333333333335
   variant: Narrow 48 arcminutes each side; POPULAR cut; do not combine.
 pushkara:
+  traditions_differ:
+  - profile: krs-nakshatra-lens-v1
+    note: KRS uses fire 21, earth 14, air 24 and water 7. 09-punarvasu.pdf p.2 (book p.118).
   navamsha_parts_by_element:
     fire:
     - 7

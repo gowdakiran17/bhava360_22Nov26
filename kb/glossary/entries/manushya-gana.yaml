@@ -19,6 +19,7 @@ reference_rules:
 - vedic.matching.gana
 used_by:
 - vedic.matching.gana
+- vedic.nakshatras-krs.purva-ashadha
 - vedic.nakshatras.ardra
 - vedic.nakshatras.bharani
 - vedic.nakshatras.purva-ashadha

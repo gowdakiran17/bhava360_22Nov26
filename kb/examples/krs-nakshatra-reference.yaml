@@ -1,0 +1,40 @@
+synthetic: true
+cases:
+  Asha:
+    longitudes:
+      mars: 6.0
+    star: ashwini
+    opposite: chitra
+    pillars:
+    - pushya
+    - chitra
+    - uttara-ashadha
+  Ravi:
+    longitudes:
+      saturn: 10.0
+      jupiter: 30.0
+    hemmed:
+    - bharani
+  Meera:
+    longitudes:
+      moon: 64.9
+    star: mrigashira
+    near_yogatara: ardra
+    distance_deg: 0.1
+    proximity: null
+  Kabir:
+    longitudes:
+      venus: 201.0
+    star: vishakha
+    d9_deg: 9.0
+    d9_star: ashwini
+  Dev:
+    lagna_sign: capricorn
+    longitudes:
+      sun: 136
+      mercury: 140
+      venus: 145
+    cluster:
+    - purva-phalguni
+    sound_star: swati
+    sound_house: 10

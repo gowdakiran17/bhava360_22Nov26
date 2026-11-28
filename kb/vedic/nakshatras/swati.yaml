@@ -45,6 +45,8 @@ life_areas:
 strength_notes: []
 exceptions: []
 traditions_differ:
+- profile: krs-nakshatra-lens-v1
+  note: The gana field in 17-swati.pdf p.2 (book p.230) prints butcher, treated as a source slip. Retain deva.
 - profile: parashari-lahiri-whole-sign-draft-v1
   note: Some stellar catalogues include Abhijit between Uttara Ashadha and Shravana. The 27 equal divisions and
     Vimshottari sequence used here exclude it.

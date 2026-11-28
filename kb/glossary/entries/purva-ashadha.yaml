@@ -19,5 +19,6 @@ reference_rules:
 used_by:
 - vedic.muhurta.griha-pravesha
 - vedic.muhurta.marriage
+- vedic.nakshatras-krs.purva-ashadha
 - vedic.nakshatras.purva-ashadha
 - vedic.star-readings.lagna-purva-ashadha

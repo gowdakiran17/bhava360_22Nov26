@@ -19,6 +19,343 @@ groups:
   not: single child
 unknown: Missing, unstable or incompatible evidence yields unknown. Evaluate using the three-valued rules in the KB README.
 facts:
+  d1.sun.opposite_nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at the longitude plus 180 degrees.
+    dependencies:
+    - sun D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: &krs_stars
+    - ashwini
+    - bharani
+    - krittika
+    - rohini
+    - mrigashira
+    - ardra
+    - punarvasu
+    - pushya
+    - ashlesha
+    - magha
+    - purva-phalguni
+    - uttara-phalguni
+    - hasta
+    - chitra
+    - swati
+    - vishakha
+    - anuradha
+    - jyeshtha
+    - mula
+    - purva-ashadha
+    - uttara-ashadha
+    - shravana
+    - dhanishta
+    - shatabhisha
+    - purva-bhadrapada
+    - uttara-bhadrapada
+    - revati
+  d1.sun.kendra_pillars:
+    type: array
+    producer: vedic.krs-lens
+    origin: Equal-span stars at 90, 180 and 270 degrees forward.
+    dependencies:
+    - sun D1 longitude
+    unknown_if: Required input is absent or unstable.
+  d9.sun.nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at nine times the natal longitude modulo one turn.
+    dependencies:
+    - sun D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.moon.opposite_nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at the longitude plus 180 degrees.
+    dependencies:
+    - moon D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.moon.kendra_pillars:
+    type: array
+    producer: vedic.krs-lens
+    origin: Equal-span stars at 90, 180 and 270 degrees forward.
+    dependencies:
+    - moon D1 longitude
+    unknown_if: Required input is absent or unstable.
+  d9.moon.nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at nine times the natal longitude modulo one turn.
+    dependencies:
+    - moon D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.mars.opposite_nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at the longitude plus 180 degrees.
+    dependencies:
+    - mars D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.mars.kendra_pillars:
+    type: array
+    producer: vedic.krs-lens
+    origin: Equal-span stars at 90, 180 and 270 degrees forward.
+    dependencies:
+    - mars D1 longitude
+    unknown_if: Required input is absent or unstable.
+  d9.mars.nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at nine times the natal longitude modulo one turn.
+    dependencies:
+    - mars D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.mercury.opposite_nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at the longitude plus 180 degrees.
+    dependencies:
+    - mercury D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.mercury.kendra_pillars:
+    type: array
+    producer: vedic.krs-lens
+    origin: Equal-span stars at 90, 180 and 270 degrees forward.
+    dependencies:
+    - mercury D1 longitude
+    unknown_if: Required input is absent or unstable.
+  d9.mercury.nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at nine times the natal longitude modulo one turn.
+    dependencies:
+    - mercury D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.jupiter.opposite_nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at the longitude plus 180 degrees.
+    dependencies:
+    - jupiter D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.jupiter.kendra_pillars:
+    type: array
+    producer: vedic.krs-lens
+    origin: Equal-span stars at 90, 180 and 270 degrees forward.
+    dependencies:
+    - jupiter D1 longitude
+    unknown_if: Required input is absent or unstable.
+  d9.jupiter.nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at nine times the natal longitude modulo one turn.
+    dependencies:
+    - jupiter D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.venus.opposite_nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at the longitude plus 180 degrees.
+    dependencies:
+    - venus D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.venus.kendra_pillars:
+    type: array
+    producer: vedic.krs-lens
+    origin: Equal-span stars at 90, 180 and 270 degrees forward.
+    dependencies:
+    - venus D1 longitude
+    unknown_if: Required input is absent or unstable.
+  d9.venus.nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at nine times the natal longitude modulo one turn.
+    dependencies:
+    - venus D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.saturn.opposite_nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at the longitude plus 180 degrees.
+    dependencies:
+    - saturn D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.saturn.kendra_pillars:
+    type: array
+    producer: vedic.krs-lens
+    origin: Equal-span stars at 90, 180 and 270 degrees forward.
+    dependencies:
+    - saturn D1 longitude
+    unknown_if: Required input is absent or unstable.
+  d9.saturn.nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at nine times the natal longitude modulo one turn.
+    dependencies:
+    - saturn D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.rahu.opposite_nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at the longitude plus 180 degrees.
+    dependencies:
+    - rahu D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.rahu.kendra_pillars:
+    type: array
+    producer: vedic.krs-lens
+    origin: Equal-span stars at 90, 180 and 270 degrees forward.
+    dependencies:
+    - rahu D1 longitude
+    unknown_if: Required input is absent or unstable.
+  d9.rahu.nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at nine times the natal longitude modulo one turn.
+    dependencies:
+    - rahu D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.ketu.opposite_nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at the longitude plus 180 degrees.
+    dependencies:
+    - ketu D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.ketu.kendra_pillars:
+    type: array
+    producer: vedic.krs-lens
+    origin: Equal-span stars at 90, 180 and 270 degrees forward.
+    dependencies:
+    - ketu D1 longitude
+    unknown_if: Required input is absent or unstable.
+  d9.ketu.nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: Equal-span star at nine times the natal longitude modulo one turn.
+    dependencies:
+    - ketu D1 longitude
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  d1.hemmed_nakshatras:
+    type: array
+    producer: vedic.krs-lens
+    origin: Stars whose two cyclic neighbours both contain grahas.
+    dependencies:
+    - D1 graha longitudes
+    unknown_if: Required input is absent or unstable.
+  d1.cluster_nakshatra:
+    type: enum
+    producer: vedic.krs-lens
+    origin: One bound cluster star meeting the assumed three-graha minimum.
+    dependencies:
+    - D1 graha longitudes
+    unknown_if: Required input is absent or unstable.
+    values: *krs_stars
+  krs.opposite_star.active:
+    type: boolean
+    producer: vedic.krs-lens
+    origin: The opposite star adds a continuing dimension to the planet.
+    dependencies:
+    - Bound graha longitude
+    - Opposite star
+    unknown_if: Required input is absent or unstable.
+  krs.kendra_pillars.active:
+    type: boolean
+    producer: vedic.krs-lens
+    origin: The quarter-turn star describes how a matter unfolds, the opposite star its ally, and the three-quarter-turn
+      star its social duty.
+    dependencies:
+    - Bound graha longitude
+    - Three pillar stars
+    unknown_if: Required input is absent or unstable.
+  krs.hemmed_star.active:
+    type: boolean
+    producer: vedic.krs-lens
+    origin: Stars flanked by occupied neighbours can stand out during the participating planets’ periods. This
+      is a KRS Nadi-style method.
+    dependencies:
+    - d1.hemmed_nakshatras
+    unknown_if: Required input is absent or unstable.
+  krs.dasha_star_activation.active:
+    type: boolean
+    producer: vedic.krs-lens
+    origin: The running major or subperiod draws attention to the star occupied by its planet.
+    dependencies:
+    - Running dasha or bhukti lord
+    - Occupied star
+    unknown_if: Required input is absent or unstable.
+  krs.star_lord_delivery.active:
+    type: boolean
+    producer: vedic.krs-lens
+    origin: Delivery depends on the placement of the planet’s nakshatra lord.
+    dependencies:
+    - Planet star lord
+    - Lord placement
+    unknown_if: Required input is absent or unstable.
+  krs.navamsha_star.active:
+    type: boolean
+    producer: vedic.krs-lens
+    origin: Locate the star of the ninth-harmonic longitude.
+    dependencies:
+    - Bound graha D9 star
+    unknown_if: Required input is absent or unstable.
+  krs.yogatara_proximity.active:
+    type: boolean
+    producer: vedic.krs-lens
+    origin: Compare the longitude to the supplied yogatara only as a separate proximity check.
+    dependencies:
+    - Bound graha longitude
+    - Reviewed orb
+    - Yogatara longitude
+    unknown_if: Required input is absent or unstable.
+  krs.cluster_star.active:
+    type: boolean
+    producer: vedic.krs-lens
+    origin: Treat a star holding at least three grahas as a cluster.
+    dependencies:
+    - d1.cluster_nakshatra
+    unknown_if: Required input is absent or unstable.
+  krs.sound_house_activation.active:
+    type: boolean
+    producer: vedic.krs-lens
+    origin: A name beginning with the star’s syllables activates the sign’s house from Lagna and its star lord.
+    dependencies:
+    - Name syllable
+    - Star sign
+    - Stable Lagna
+    - Star lord
+    unknown_if: Required input is absent or unstable. Withhold for unknown birth time.
+  krs.rahu_stars.active:
+    type: boolean
+    producer: vedic.krs-lens
+    origin: The three Rahu stars share themes of space, technology and the future.
+    dependencies:
+    - Occupied star
+    unknown_if: Required input is absent or unstable.
+  krs.nandi_planet_reference.active:
+    type: boolean
+    producer: vedic.krs-lens
+    origin: Nandi Nadi lesson reference selected.
+    dependencies:
+    - Selected lesson planet
+    unknown_if: Required input is absent or unstable.
   nadi.nn.profile:
     type: enum
     producer: nadi.nakshatra-nadi

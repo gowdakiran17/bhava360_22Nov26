@@ -1,0 +1,65 @@
+id: vedic.nakshatras-krs.dhanishta
+system: vedic
+topic: nakshatras/krs
+title: Dhanishta
+doctrine_profile: krs-nakshatra-lens-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nakshatra
+tag: MODERN/POPULAR
+rule: Dhanishta is rhythm, music and abundance.
+conditions:
+  any:
+  - fact: d1.moon.nakshatra
+    op: eq
+    value: dhanishta
+  - fact: d1.lagna.nakshatra
+    op: eq
+    value: dhanishta
+  - fact: d1.cluster_nakshatra
+    op: eq
+    value: dhanishta
+meaning: Dhanishta is rhythm, music and abundance.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Nakshatras @ the Speed of Light
+  work_id: krs-nakshatras-speed-of-light
+  edition: krs-nakshatras-speed-of-light-2019
+  chapter: 25-dhanishta.pdf
+  verse: null
+  other_locator: 25-dhanishta.pdf p.4 (book p.350)
+  locator_note: Locator supplied in the companion data; private edition not independently checked.
+  supports: Held star lens
+  verification: locator_medium
+confidence: medium
+review_notes: Held for internal review.
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}
+krs:
+  yogatara_sidereal_deg: 293.5
+  to_verify: true
+  varna: farmer/servant
+  tree: Indian mesquite
+  yoni: female lion
+  bird: peacock
+  theme_admin: Dhanishta is rhythm, music and abundance.
+  excluded_topics:
+  - pregnancy
+  - fear
+  - remedies
+user_text:
+  en: You may find your rhythm through music, teamwork and steady effort.
+  kn: ಸಂಗೀತ, ತಂಡದ ಕೆಲಸ ಮತ್ತು ಸ್ಥಿರ ಪ್ರಯತ್ನದ ಮೂಲಕ ನಿಮ್ಮ ಲಯವನ್ನು ಕಂಡುಕೊಳ್ಳಬಹುದು.
+  hi: संगीत, टीमवर्क और लगातार मेहनत से आप अपनी लय पा सकते हैं।

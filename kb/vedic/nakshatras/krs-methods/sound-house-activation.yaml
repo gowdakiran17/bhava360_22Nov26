@@ -1,0 +1,50 @@
+id: vedic.nakshatras-krs-methods.sound-house-activation
+system: vedic
+topic: nakshatras/krs-methods
+title: Sound house activation
+doctrine_profile: krs-nakshatra-lens-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nakshatra
+tag: MODERN/POPULAR
+rule: A name beginning with the star’s syllables activates the sign’s house from Lagna and its star lord.
+conditions:
+  all:
+  - fact: krs.sound_house_activation.active
+    op: eq
+    value: true
+meaning: A name beginning with the star’s syllables activates the sign’s house from Lagna and its star lord.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: krs-nakshatra-lens-v1
+  note: This lens counts from Lagna; vedic.padas.check-business-name-syllable-match uses the birth-Moon pada.
+sources:
+- book: Nakshatras @ the Speed of Light
+  work_id: krs-nakshatras-speed-of-light
+  edition: krs-nakshatras-speed-of-light-2019
+  chapter: 03-ashwini.pdf
+  verse: null
+  other_locator: Sound section of each chapter, e.g. 03-ashwini.pdf p.34 (book p.34)
+  locator_note: Locator supplied in the companion data; private edition not independently checked.
+  supports: Held method
+  verification: locator_medium
+confidence: medium
+review_notes: Held for internal review.
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}
+krs:
+  caution_houses:
+  - 6
+  - 8
+  - 12

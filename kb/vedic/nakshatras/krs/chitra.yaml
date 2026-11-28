@@ -1,0 +1,63 @@
+id: vedic.nakshatras-krs.chitra
+system: vedic
+topic: nakshatras/krs
+title: Chitra
+doctrine_profile: krs-nakshatra-lens-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nakshatra
+tag: MODERN/POPULAR
+rule: Chitra wants to shine like a cut jewel; interest in design and fine things.
+conditions:
+  any:
+  - fact: d1.moon.nakshatra
+    op: eq
+    value: chitra
+  - fact: d1.lagna.nakshatra
+    op: eq
+    value: chitra
+  - fact: d1.cluster_nakshatra
+    op: eq
+    value: chitra
+meaning: Chitra wants to shine like a cut jewel; interest in design and fine things.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Nakshatras @ the Speed of Light
+  work_id: krs-nakshatras-speed-of-light
+  edition: krs-nakshatras-speed-of-light-2019
+  chapter: 16-chitra.pdf
+  verse: null
+  other_locator: 16-chitra.pdf p.2 (book p.216)
+  locator_note: Locator supplied in the companion data; private edition not independently checked.
+  supports: Held star lens
+  verification: locator_medium
+confidence: medium
+review_notes: Held for internal review.
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}
+krs:
+  yogatara_sidereal_deg: 180.0
+  to_verify: true
+  varna: farmer/servant
+  tree: bilva
+  yoni: female tiger
+  bird: heron
+  theme_admin: Chitra wants to shine like a cut jewel; interest in design and fine things.
+  excluded_topics:
+  - remedies
+user_text:
+  en: You may enjoy design and want your work to shine.
+  kn: ವಿನ್ಯಾಸ ನಿಮಗೆ ಇಷ್ಟವಾಗಬಹುದು ಮತ್ತು ನಿಮ್ಮ ಕೆಲಸ ಹೊಳೆಯಬೇಕೆಂದು ಬಯಸಬಹುದು.
+  hi: आपको डिज़ाइन पसंद आ सकता है और आप चाह सकते हैं कि आपका काम चमके।

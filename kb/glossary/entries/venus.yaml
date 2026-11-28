@@ -32,6 +32,7 @@ used_by:
 - lal-kitab.placements.venus-house-7
 - lal-kitab.placements.venus-house-8
 - lal-kitab.placements.venus-house-9
+- nadi.krs-nandi-nadi.planet-reference
 - nadi.nakshatra-nadi.benefic-and-malefic-natures
 - nadi.nakshatra-nadi.natural-deliverers
 - palmistry.mounts.venus
@@ -118,6 +119,8 @@ used_by:
 - vedic.muhurta.griha-pravesha
 - vedic.muhurta.marriage
 - vedic.muhurta.property-registration
+- vedic.nakshatras-krs.purva-ashadha
+- vedic.nakshatras-krs.uttara-phalguni
 - vedic.nakshatras.bharani
 - vedic.nakshatras.purva-ashadha
 - vedic.nakshatras.purva-phalguni

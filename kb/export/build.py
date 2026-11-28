@@ -23,9 +23,11 @@ from public_copy import check_text, check_public_file
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-SYSTEMS = 'face-reading jaimini kp lal-kitab numerology palmistry tarot vastu vedic western'.split()
+SYSTEMS = 'face-reading jaimini kp lal-kitab nadi numerology palmistry tarot vastu vedic western'.split()
 FORMAT = 1
-INPUT_PATHS = [f'kb/{name}' for name in [*SYSTEMS,'SCHEMA.yaml','checks','checkers','glossary',
+# Export the KRS lesson independently of the previously held Nakshatra Nadi module.
+SYSTEM_INPUTS = ['nadi/krs-nandi-nadi/planet-reference.yaml' if name == 'nadi' else name for name in SYSTEMS]
+INPUT_PATHS = [f'kb/{name}' for name in [*SYSTEM_INPUTS,'SCHEMA.yaml','checks','checkers','glossary',
                'governance/release-flags','governance/review','life-areas','modules','remedies','shared']]
 
 
@@ -219,6 +221,9 @@ def check_lal_kitab_gate(docs):
 def compile_files(docs, commit):
     if docs['shared/conventions/profiles.yaml']['calculation_profiles']['nakshatra-nadi']['enabled'] is not False:
         raise ValueError('Nakshatra Nadi is held pending method review')
+    for gate in ('krs-nakshatra', 'bhrigu-nandi-nadi'):
+        if docs['shared/conventions/profiles.yaml']['calculation_profiles'][gate]['enabled'] is not False:
+            raise ValueError('KRS batch is held for private review')
     check_lal_kitab_gate(docs)
     settings = docs['SCHEMA.yaml']['supported_locales']
     messages = Messages(settings)
@@ -268,6 +273,8 @@ def compile_files(docs, commit):
                 if 'public_label' in doc:
                     public[public_id]['label'] = messages.add(key+'/label',doc['public_label'])
             record = {k:v for k,v in doc.items() if k not in ('id','user_text','remedy')}
+            if doc.get('feature_gate') in ('krs-nakshatra','bhrigu-nandi-nadi') and 'user_text' in doc:
+                record['preview_text'] = doc['user_text']
             record['life_areas'] = sorted(set(doc['life_areas']).union(*(by_id[a]['life_areas'] for a in grouped[key])))
             admin[key] = {'aliases':sorted(grouped[key]),'copy_owner':owner,'public_key':None if internal else public_id,
                           'rule':canonical_refs(record,evidence)}
@@ -290,7 +297,7 @@ def compile_files(docs, commit):
                 'authoring_schema_version':docs['SCHEMA.yaml']['version'],'locales':settings,
                 'conventions':{name: record for name, record in
                                docs['shared/conventions/profiles.yaml']['calculation_profiles'].items()
-                               if name != 'nakshatra-nadi'},
+                               if name not in ('nakshatra-nadi','krs-nakshatra','bhrigu-nandi-nadi')},
                 'counts':{'system_counts':counts,'source_rules':len(by_id),'canonical_rules':total,
                           'evidence_aliases':len(evidence),'copy_aliases':len(copy),'routes':len(routes),
                           'routed_rules':len(set().union(*routes.values())),'messages_per_locale':len(messages.bundles['en'])}}

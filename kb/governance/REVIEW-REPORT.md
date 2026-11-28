@@ -617,3 +617,7 @@ The held module has 23 draft rules and 65 synthetic cases. The internal registry
 ## Nakshatra Nadi class notes
 
 Nine method items extend the existing private rules. The separate held catalogues contain 12 method and timing entries, nine cusp scopes and 49 event combinations. Their source is the supplied class and timestamp reference. Cusp cells and disputed variants await review. Chart-level power houses use the PL house union minus the NL house union. Cusp permission precedes period timing and transit contact.
+
+## KB-64 · KRS nakshatra lens
+
+The batch adds 10 methods, 27 star entries and one Nandi Nadi lesson reference. All 38 are draft and held behind disabled gates. The 31 EN/KN/HI previews await native review. Five longitude-only fixtures cover the calculations. The registry now contains 2,793 rules and 1,021 fact keys. Yogatara values await verification and the proximity orb is unset.

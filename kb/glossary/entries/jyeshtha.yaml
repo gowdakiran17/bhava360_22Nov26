@@ -19,5 +19,8 @@ reference_rules:
 used_by:
 - vedic.muhurta.griha-pravesha
 - vedic.muhurta.marriage
+- vedic.nakshatras-krs-methods.opposite-star
+- vedic.nakshatras-krs.jyeshtha
+- vedic.nakshatras-krs.vishakha
 - vedic.nakshatras.jyeshtha
 - vedic.star-readings.lagna-jyeshtha

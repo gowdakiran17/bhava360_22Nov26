@@ -27,6 +27,8 @@ used_by:
 - nadi.nakshatra-nadi.three-line-chain-per-planet
 - nadi.nakshatra-nadi.zodiac-stars-and-quarters
 - vedic.dashas-vimshottari.balance-calculation
+- vedic.nakshatras-krs-methods.sound-house-activation
+- vedic.nakshatras-krs-methods.star-lord-delivery
 - vedic.star-readings.lord-jupiter
 - vedic.star-readings.lord-ketu
 - vedic.star-readings.lord-mars

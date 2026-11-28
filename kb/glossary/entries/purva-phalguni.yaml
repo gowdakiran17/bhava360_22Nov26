@@ -20,5 +20,7 @@ used_by:
 - vedic.muhurta.griha-pravesha
 - vedic.muhurta.marriage
 - vedic.muhurta.travel
+- vedic.nakshatras-krs-methods.hemmed-star
+- vedic.nakshatras-krs.purva-phalguni
 - vedic.nakshatras.purva-phalguni
 - vedic.star-readings.lagna-purva-phalguni

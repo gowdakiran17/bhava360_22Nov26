@@ -1,0 +1,63 @@
+id: vedic.nakshatras-krs.swati
+system: vedic
+topic: nakshatras/krs
+title: Swati
+doctrine_profile: krs-nakshatra-lens-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nakshatra
+tag: MODERN/POPULAR
+rule: Swati keeps three projects going at once.
+conditions:
+  any:
+  - fact: d1.moon.nakshatra
+    op: eq
+    value: swati
+  - fact: d1.lagna.nakshatra
+    op: eq
+    value: swati
+  - fact: d1.cluster_nakshatra
+    op: eq
+    value: swati
+meaning: Swati keeps three projects going at once.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Nakshatras @ the Speed of Light
+  work_id: krs-nakshatras-speed-of-light
+  edition: krs-nakshatras-speed-of-light-2019
+  chapter: 17-swati.pdf
+  verse: null
+  other_locator: 17-swati.pdf p.2 (book p.230)
+  locator_note: Locator supplied in the companion data; private edition not independently checked.
+  supports: Held star lens
+  verification: locator_medium
+confidence: medium
+review_notes: Held for internal review.
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}
+krs:
+  yogatara_sidereal_deg: 180.0
+  to_verify: true
+  varna: butcher
+  tree: Arjuna
+  yoni: male buffalo
+  bird: pigeon
+  theme_admin: Swati keeps three projects going at once.
+  excluded_topics:
+  - remedies
+user_text:
+  en: You may value freedom and keep several projects moving at once.
+  kn: ನೀವು ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ಮೆಚ್ಚಿ ಒಂದೇ ಸಮಯದಲ್ಲಿ ಹಲವು ಕೆಲಸಗಳನ್ನು ಮುನ್ನಡೆಸಬಹುದು.
+  hi: आप स्वतंत्रता को महत्व दे सकते हैं और एक साथ कई काम आगे बढ़ा सकते हैं।

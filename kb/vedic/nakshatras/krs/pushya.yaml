@@ -1,0 +1,63 @@
+id: vedic.nakshatras-krs.pushya
+system: vedic
+topic: nakshatras/krs
+title: Pushya
+doctrine_profile: krs-nakshatra-lens-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nakshatra
+tag: MODERN/POPULAR
+rule: 'Pushya nourishes: teaching, care and sound management of resources; Saturn here is a nurturer.'
+conditions:
+  any:
+  - fact: d1.moon.nakshatra
+    op: eq
+    value: pushya
+  - fact: d1.lagna.nakshatra
+    op: eq
+    value: pushya
+  - fact: d1.cluster_nakshatra
+    op: eq
+    value: pushya
+meaning: 'Pushya nourishes: teaching, care and sound management of resources; Saturn here is a nurturer.'
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Nakshatras @ the Speed of Light
+  work_id: krs-nakshatras-speed-of-light
+  edition: krs-nakshatras-speed-of-light-2019
+  chapter: 10-pushya.pdf
+  verse: null
+  other_locator: 10-pushya.pdf p.2 (book p.134)
+  locator_note: Locator supplied in the companion data; private edition not independently checked.
+  supports: Held star lens
+  verification: locator_medium
+confidence: medium
+review_notes: Held for internal review.
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}
+krs:
+  yogatara_sidereal_deg: 105.0
+  to_verify: true
+  varna: vaishya
+  tree: bamboo (same as Punarvasu row; possible copy slip)
+  yoni: goat
+  bird: swan (same as Punarvasu row; possible copy slip)
+  theme_admin: 'Pushya nourishes: teaching, care and sound management of resources; Saturn here is a nurturer.'
+  excluded_topics:
+  - remedies
+user_text:
+  en: You may find meaning in nourishing others and managing resources well.
+  kn: ಇತರರನ್ನು ಪೋಷಿಸುವುದು ಮತ್ತು ಸಂಪನ್ಮೂಲಗಳನ್ನು ಚೆನ್ನಾಗಿ ನಿರ್ವಹಿಸುವುದರಲ್ಲಿ ನಿಮಗೆ ಅರ್ಥ ಸಿಗಬಹುದು.
+  hi: दूसरों का पोषण करने और साधनों को अच्छी तरह संभालने में आपको अर्थ मिल सकता है।

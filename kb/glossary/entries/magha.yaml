@@ -19,5 +19,7 @@ reference_rules:
 used_by:
 - vedic.muhurta.griha-pravesha
 - vedic.muhurta.marriage
+- vedic.nakshatras-krs-methods.dasha-star-activation
+- vedic.nakshatras-krs.magha
 - vedic.nakshatras.magha
 - vedic.star-readings.lagna-magha

@@ -1,0 +1,47 @@
+id: vedic.nakshatras-krs-methods.yogatara-proximity
+system: vedic
+topic: nakshatras/krs-methods
+title: Yogatara proximity
+doctrine_profile: krs-nakshatra-lens-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nakshatra
+tag: MODERN/POPULAR
+rule: Compare the longitude to the supplied yogatara only as a separate proximity check.
+conditions:
+  all:
+  - fact: krs.yogatara_proximity.active
+    op: eq
+    value: true
+meaning: Compare the longitude to the supplied yogatara only as a separate proximity check.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Nakshatras @ the Speed of Light
+  work_id: krs-nakshatras-speed-of-light
+  edition: krs-nakshatras-speed-of-light-2019
+  chapter: Book introduction
+  verse: null
+  other_locator: book p.15
+  locator_note: Locator supplied in the companion data; private edition not independently checked.
+  supports: Held method
+  verification: locator_medium
+confidence: medium
+review_notes: Held for internal review.
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}
+krs:
+  orb_deg: null
+  to_verify: true
+  lookup: equal-span

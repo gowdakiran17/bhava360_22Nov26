@@ -1,0 +1,67 @@
+id: vedic.nakshatras-krs.uttara-phalguni
+system: vedic
+topic: nakshatras/krs
+title: Uttara phalguni
+doctrine_profile: krs-nakshatra-lens-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nakshatra
+tag: MODERN/POPULAR
+rule: Uttara Phalguni is the star of commitment and contracts; a marriage begun on it, or Venus, the 7th lord,
+  Darakaraka or Atmakaraka placed in it, points to long-haul partnership.
+conditions:
+  any:
+  - fact: d1.moon.nakshatra
+    op: eq
+    value: uttara-phalguni
+  - fact: d1.lagna.nakshatra
+    op: eq
+    value: uttara-phalguni
+  - fact: d1.cluster_nakshatra
+    op: eq
+    value: uttara-phalguni
+meaning: Uttara Phalguni is the star of commitment and contracts; a marriage begun on it, or Venus, the 7th
+  lord, Darakaraka or Atmakaraka placed in it, points to long-haul partnership.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Nakshatras @ the Speed of Light
+  work_id: krs-nakshatras-speed-of-light
+  edition: krs-nakshatras-speed-of-light-2019
+  chapter: 14-uttara-phalguni.pdf
+  verse: null
+  other_locator: 14-uttara-phalguni.pdf p.2 (book p.192)
+  locator_note: Locator supplied in the companion data; private edition not independently checked.
+  supports: Held star lens
+  verification: locator_medium
+confidence: medium
+review_notes: Held for internal review.
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}
+krs:
+  yogatara_sidereal_deg: 148.0
+  to_verify: true
+  varna: kshatriya
+  tree: rose laurel
+  yoni: bull/cow
+  bird: peacock
+  theme_admin: Uttara Phalguni is the star of commitment and contracts; a marriage begun on it, or Venus, the
+    7th lord, Darakaraka or Atmakaraka placed in it, points to long-haul partnership.
+  excluded_topics:
+  - family-property fear
+  - remedies
+user_text:
+  en: You may take commitments seriously and do well with clear agreements.
+  kn: ನೀವು ಬದ್ಧತೆಗಳನ್ನು ಗಂಭೀರವಾಗಿ ಪರಿಗಣಿಸಿ ಸ್ಪಷ್ಟ ಒಪ್ಪಂದಗಳೊಂದಿಗೆ ಚೆನ್ನಾಗಿ ಮುನ್ನಡೆಯಬಹುದು.
+  hi: आप वचनों को गंभीरता से ले सकते हैं और स्पष्ट समझौतों के साथ अच्छा कर सकते हैं।

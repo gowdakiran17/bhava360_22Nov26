@@ -17,6 +17,7 @@ aliases:
 - rulerships
 reference_rules: []
 used_by:
+- nadi.krs-nandi-nadi.planet-reference
 - vastu.directions.northeast-rulership
 - vedic.houses.jupiter-house-1
 - vedic.houses.jupiter-house-10

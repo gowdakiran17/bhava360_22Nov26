@@ -24,5 +24,7 @@ used_by:
 - vedic.muhurta.property-registration
 - vedic.muhurta.travel
 - vedic.muhurta.vehicle-purchase
+- vedic.nakshatras-krs-methods.navamsha-star
+- vedic.nakshatras-krs.dhanishta
 - vedic.nakshatras.dhanishta
 - vedic.star-readings.lagna-dhanishta
