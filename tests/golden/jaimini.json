@@ -32,7 +32,7 @@
         "seven": 3,
         "eight": 3
       },
-      "lagnamsa": null,
+      "lagnamsa": 10,
       "padas": [
         [
           {
@@ -1463,7 +1463,7 @@
         ]
       },
       "karakamsa": {
-        "seven": null,
+        "seven": 2,
         "eight": 7
       },
       "lagnamsa": 4,
@@ -2159,7 +2159,7 @@
         "seven": 3,
         "eight": 3
       },
-      "lagnamsa": null,
+      "lagnamsa": 10,
       "padas": [
         [
           {
@@ -2871,7 +2871,7 @@
         "seven": 7,
         "eight": 7
       },
-      "lagnamsa": null,
+      "lagnamsa": 10,
       "padas": [
         [
           {

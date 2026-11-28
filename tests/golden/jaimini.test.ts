@@ -137,35 +137,49 @@ it('withholds birth-time-dependent facts for Dev unknown', () => {
     timePrecision: 'unknown',
   }).admin;
   expect(Object.values(r.arudhas).every((x) => x === null)).toBe(true);
-  expect(r.karakamsha).toBeNull();
+  expect(r.charaKarakas.AK).toBe('sun');
+  expect(r.karakamsha).toMatchObject({ sign: 7, chart: 'D9' });
+  expect(
+    engine.computeJaimini({
+      ...ref.rows[4],
+      timePrecision: 'unknown',
+      karakamshaMode: 'lagnamsa',
+    }).admin.karakamsha,
+  ).toBeNull();
   expect(r.sthiraKarakas.father).toBeNull();
 }, 30000);
-it('projects only the exported user text in each required language', () => {
-  const load = (path: string) =>
-    JSON.parse(readFileSync('kb/dist-json/' + path + '.json', 'utf8'));
-  const id =
-    load('admin/jaimini').rules['jaimini.karakamsa.atmakaraka'].public_key;
-  const key = load('public/jaimini').readings[id].user_text;
-  const approved = new Set(['jaimini.karakamsa.atmakaraka']);
-  const input = { ...ref.rows[0], timePrecision: 'known' as const };
-  const result = engine.computeJaimini(input);
-  expect(projectJaiminiReference(result, new Set(), 'hi')).toBeNull();
-  expect(
-    projectJaiminiReference(
-      engine.computeJaimini({ ...input, karakaScheme: 'eight' }),
-      approved,
-      'en',
-    ),
-  ).toBeNull();
-  for (const locale of ['en', 'kn', 'hi']) {
-    const text = load('public/locales/' + locale).messages[key];
-    expect(typeof text).toBe('string');
-    expect(text.length).toBeGreaterThan(0);
+it.each(['Asha', 'Ravi', 'Meera'])(
+  'projects only the exported user text for %s in each required language',
+  (name) => {
+    const load = (path: string) =>
+      JSON.parse(readFileSync('kb/dist-json/' + path + '.json', 'utf8'));
+    const id =
+      load('admin/jaimini').rules['jaimini.karakamsa.atmakaraka'].public_key;
+    const key = load('public/jaimini').readings[id].user_text;
+    const approved = new Set(['jaimini.karakamsa.atmakaraka']);
+    const input = {
+      ...ref.rows.find((row) => row.name === name)!,
+      timePrecision: 'known' as const,
+    };
+    const result = engine.computeJaimini(input);
+    expect(projectJaiminiReference(result, new Set(), 'hi')).toBeNull();
     expect(
-      projectJaiminiReference(result, approved, locale as 'en' | 'kn' | 'hi'),
-    ).toEqual({ text });
-  }
-});
+      projectJaiminiReference(
+        engine.computeJaimini({ ...input, karakaScheme: 'eight' }),
+        approved,
+        'en',
+      ),
+    ).toBeNull();
+    for (const locale of ['en', 'kn', 'hi']) {
+      const text = load('public/locales/' + locale).messages[key];
+      expect(typeof text).toBe('string');
+      expect(text.length).toBeGreaterThan(0);
+      expect(
+        projectJaiminiReference(result, approved, locale as 'en' | 'kn' | 'hi'),
+      ).toEqual({ text });
+    }
+  },
+);
 it('withholds only affected padas when the Moon changes sign beyond five minutes', () => {
   const input = { ...ref.rows[0], timePrecision: '±15 min' as const };
   const epoch = Date.parse(input.birthInstantUtc) / 86400000 + 2440587.5;
@@ -199,4 +213,15 @@ it('withholds Karakamsha when the ranked AK changes without crossing a D9 bounda
   const facts = shifted.computeJaimini(input).admin;
   expect(facts.charaKarakas.AK).toBeNull();
   expect(facts.karakamsha).toBeNull();
+});
+
+it('withholds Meera’s Taurus reference when the declared window includes the D9 crossing', () => {
+  const row = ref.rows.find((r) => r.name === 'Meera')!;
+  const known = engine.computeJaimini({ ...row, timePrecision: 'known' }).admin;
+  expect(known.charaKarakas.AK).toBe('moon');
+  expect(known.karakamsha).toMatchObject({ sign: 2, chart: 'D9' });
+  expect(
+    engine.computeJaimini({ ...row, timePrecision: '±15 min' }).admin
+      .karakamsha,
+  ).toBeNull();
 });

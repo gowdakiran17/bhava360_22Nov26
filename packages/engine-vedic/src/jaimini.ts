@@ -14,7 +14,7 @@ import {
 } from './strength-chart';
 import { computeBala } from './bala';
 import { dualLord } from './dual-lord';
-import { vargaSign, type Point } from './vargas';
+import { vargaSign } from './vargas';
 
 export interface JaiminiInput extends Omit<VedicInput, 'timePrecision'> {
   timePrecision: TimePrecision;
@@ -162,11 +162,15 @@ export function computeJaimini(
   const { bounds } = birthWindow(input);
   const lagnaAllowed =
     input.timePrecision !== 'unknown' && input.timePrecision !== '±1 h';
-  function examine(lon: Positions, asc: number | null) {
+  function examine(lon: Positions, asc: number | null, anchorAsc = asc) {
     const signs = mapValues(bodies, (g) => Math.floor(lon[g] / 30));
     const roles = rankKarakas(lon, table.karakas, scheme);
     const anchor =
-      mode === 'lagnamsa' ? asc : roles.AK === null ? null : lon[roles.AK];
+      mode === 'lagnamsa'
+        ? anchorAsc
+        : roles.AK === null
+          ? null
+          : lon[roles.AK];
     const anchorSign = anchor === null ? null : vargaSign(d9, anchor);
     const occupants =
       anchorSign === null
@@ -213,7 +217,11 @@ export function computeJaimini(
     });
     return { roles, anchorSign, occupants, padas, signs, owners };
   }
-  const center = examine(c.lon, lagnaAllowed ? c.asc : null);
+  const center = examine(
+    c.lon,
+    lagnaAllowed ? c.asc : null,
+    lagnaAllowed ? (f.lagna?.longitude ?? null) : null,
+  );
   const roles = { ...center.roles },
     padas = [...center.padas],
     owners = [...center.owners];
@@ -251,7 +259,9 @@ export function computeJaimini(
     );
     for (const role of Object.keys(roles))
       if (roles[role] !== next.roles[role]) roles[role] = null;
-    stableAnchor &&= next.anchorSign === center.anchorSign;
+    stableAnchor &&=
+      next.anchorSign === center.anchorSign &&
+      (mode === 'lagnamsa' || next.roles.AK === center.roles.AK);
     stableOccupants &&= next.occupants?.join() === center.occupants?.join();
     for (let j = 0; j < 12; j++) {
       if (owners[j] !== next.owners[j]) owners[j] = null;
@@ -274,11 +284,8 @@ export function computeJaimini(
       });
     }
   }
-  const anchorBody = mode === 'lagnamsa' ? 'lagna' : (roles.AK as Point | null);
-  const allowed =
-    anchorBody && f.vargas.D9.positions[anchorBody]?.interpretationSign;
   const karakamsha =
-    stableAnchor && allowed && center.anchorSign !== null
+    stableAnchor && center.anchorSign !== null
       ? {
           sign: center.anchorSign,
           chart: mode === 'd1-projection' ? 'D1' : 'D9',

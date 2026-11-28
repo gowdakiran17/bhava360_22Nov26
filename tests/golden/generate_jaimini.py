@@ -82,15 +82,19 @@ def chart(fixture, strength):
                                   pairs=pairs,special=special,reverse=direction<0))
     def total(body):
         return sum(strength[body][k] for k in ['sthana','dig','kala','cheshta','naisargika','drik'])
-    # The pre-existing varga sensitivity gate also checks five minutes on either side.
+    # These fixtures declare known birth time, with a two-minute radius.
+    window = [birth['julianDay'] + s/86400 for s in range(-120,121,5)]
     def rising_d9(jd):
         return d9(swe.houses_ex(jd,fixture[-2],fixture[-1],b'W',swe.FLG_SIDEREAL)[1][0])
-    changing = len({rising_d9(birth['julianDay']+s/86400) for s in range(-300,301,5)})>1
+    changing = len({rising_d9(jd) for jd in window})>1
     anchors = {}
     for scheme, ranked in roles.items():
-        orbit = ORBITS[ranked[0]]
-        samples = {d9(swe.calc_ut(birth['julianDay']+s/86400, orbit, FLAGS)[0][0])
-                   for s in range(-300,301,5)}
+        samples = set()
+        for jd in window:
+            positions = {g:swe.calc_ut(jd, ORBITS[g], FLAGS)[0][0] for g in ranked}
+            progress = {g:30-x%30 if g=='rahu' else x%30 for g,x in positions.items()}
+            leaders = [g for g,x in progress.items() if x == max(progress.values())]
+            samples.add(d9(positions[ranked[0]]) if leaders == [ranked[0]] else None)
         anchors[scheme] = samples.pop() if len(samples) == 1 else None
     return dict(name=fixture[0],birthInstantUtc=birth['utc'].replace('+00:00','Z'),latitude=fixture[-2],
                 longitude=fixture[-1],timeZone=birth['timeZone'],roles=roles,
