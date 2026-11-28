@@ -11,7 +11,7 @@ export type Orbit =
   | 'saturn'
   | 'meanNode'
   | 'trueNode';
-export type Frame = 'tropical' | 'lahiri';
+export type Frame = 'tropical' | 'lahiri' | 'krishnamurti';
 export type EphemerisFlag = 'SEFLG_MOSEPH' | 'SEFLG_SWIEPH';
 export type Precision = 'known' | 'approximate' | 'unknown';
 
@@ -32,6 +32,7 @@ export interface EphemerisPort {
     latitude: number,
     longitude: number,
     elevationM: number,
+    frame?: Frame,
   ): {
     mc: number;
     apparentHour: number;
