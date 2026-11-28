@@ -59,9 +59,13 @@ export interface VedicFacts {
 import { computePanchang, type PanchangInput } from './panchang';
 import { computeVimshottari, type VimshottariInput } from './vimshottari';
 import { computeStrength, type StrengthInput } from './strength';
+import { loadJaimini } from './jaimini-catalogue';
+export { projectJaiminiReference } from './jaimini-catalogue';
+import { computeJaimini, type JaiminiInput } from './jaimini';
 import { computeChara, type CharaInput } from './chara';
 import { computeYogini, type YoginiInput } from './yogini';
 export type {
+  JaiminiInput,
   CharaInput,
   YoginiInput,
   PanchangInput,
@@ -70,8 +74,21 @@ export type {
 };
 export function createVedicEngine(port: EphemerisPort) {
   const catalogue = loadCatalogue();
+  const jaimini = loadJaimini();
   const { nakshatras, methods } = catalogue;
   const engine = {
+    computeJaimini(input: JaiminiInput): ReturnType<typeof computeJaimini> {
+      const p = input.timePrecision;
+      const timePrecision =
+        p === 'unknown'
+          ? 'unknown'
+          : p === 'exact' || p === 'known'
+            ? 'known'
+            : 'approximate';
+      // A missing Lagna suppresses house facts. Only a truly unknown instant uses working noon.
+      const chart = engine.computeFacts({ ...input, timePrecision });
+      return computeJaimini(port, catalogue, jaimini, chart, input);
+    },
     computeStrength(input: StrengthInput): ReturnType<typeof computeStrength> {
       return computeStrength(
         port,
@@ -231,6 +248,7 @@ export function createVedicEngine(port: EphemerisPort) {
       };
     },
   } satisfies EngineModule<VedicInput, VedicFacts> & {
+    computeJaimini(input: JaiminiInput): ReturnType<typeof computeJaimini>;
     computeStrength(input: StrengthInput): ReturnType<typeof computeStrength>;
     computeYogini(input: YoginiInput): ReturnType<typeof computeYogini>;
     computeChara(input: CharaInput): ReturnType<typeof computeChara>;

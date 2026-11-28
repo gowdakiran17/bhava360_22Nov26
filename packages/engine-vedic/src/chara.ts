@@ -1,3 +1,4 @@
+import { dualLord } from './dual-lord';
 import {
   utcAtJulianDay,
   type EphemerisPort,
@@ -64,40 +65,25 @@ function resolvePeriod(
   function years(lord: string) {
     return (mod(step * (positions[lord] - sign), 12) || 12) + adjustment(lord);
   }
-  function rank(lord: string) {
-    const occupied = positions[lord];
-    const companions = Object.entries(positions).filter(
-      ([body, s]) => body !== lord && s === occupied,
-    ).length;
-    const support = ['jupiter', 'mercury', signs[occupied].lord].filter(
-      (body) => connected(positions[body], occupied),
-    ).length;
-    return [
-      companions,
-      support,
-      Number(adjustment(lord) > 0),
-      occupied % 3,
-      years(lord),
-    ];
-  }
-  let lord: string = usual;
   const other =
     signs[sign].id === 'scorpio'
       ? 'ketu'
       : signs[sign].id === 'aquarius'
         ? 'rahu'
         : null;
-  if (other) {
-    if (positions[usual] === sign)
-      lord = positions[other] === sign ? usual : other;
-    else if (positions[other] !== sign) {
-      const a = rank(usual),
-        b = rank(other);
-      const i = a.findIndex((v, j) => v !== b[j]);
-      if (i < 0) return null;
-      lord = a[i] > b[i] ? usual : other;
-    }
-  }
+  const lord = other
+    ? dualLord(
+        sign,
+        usual,
+        other,
+        positions,
+        signs.map((s) => s.lord),
+        connected,
+        (g) => adjustment(g) > 0,
+        years,
+      )
+    : usual;
+  if (!lord) return null;
   return { lord, years: years(lord) };
 }
 export function computeChara(
