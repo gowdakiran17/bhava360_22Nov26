@@ -77,3 +77,57 @@ export function projectWestern(
     ? { localized_tone: messages[locale][key], user_text: [...words] }
     : null;
 }
+
+export function projectWesternTransits(
+  result: import('./transits').TransitResult,
+  locale: Locale,
+  approved: ReadonlySet<string>,
+) {
+  if (!['en', 'kn', 'hi'].includes(locale)) return null;
+  const kb = method(),
+    { readings, messages, labels } = (copy ??= load());
+  const words = new Set<string>(),
+    votes = new Set<string>();
+  function add(id: string) {
+    const rule = kb.rules[id];
+    if (!rule || !approved.has(id)) return;
+    const text = messages[locale][readings[rule.public_key]?.user_text];
+    if (!text) return;
+    words.add(text);
+    const direction = rule.rule.evidence.direction;
+    if (direction === 'support' || direction === 'caution')
+      votes.add(direction);
+  }
+  for (const contact of result.admin.contacts) {
+    const exact = contact.passes.some((pass) => pass.exact.length > 0);
+    if (!contact.inOrb && !exact) continue;
+    const family = Object.keys(kb.families).find((f) =>
+      kb.families[f].includes(contact.aspect),
+    );
+    const pair =
+      'western.transit-pairs.' +
+      contact.mover +
+      '-' +
+      contact.target +
+      '-' +
+      family;
+    add(
+      kb.rules[pair]
+        ? pair
+        : 'western.transits.natal-contact-' + contact.aspect,
+    );
+    if (exact) add('western.transits.exact-contact');
+  }
+  const tone =
+    votes.size !== 1
+      ? 'Steady'
+      : votes.has('support')
+        ? 'Supportive'
+        : 'Take care';
+  return words.size
+    ? {
+        localized_tone: messages[locale][labels.get(tone)!],
+        user_text: [...words],
+      }
+    : null;
+}

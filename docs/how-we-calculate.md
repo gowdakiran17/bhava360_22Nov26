@@ -210,3 +210,21 @@ For known or exact times the stability interval is two minutes on either side. T
 `projectWestern` selects localized text from approved readings matched to the retained facts. Supportive and tension contacts contribute to the tone once per selected pair. Mixed testimony gives Steady. The numerical evidence and house convention stay in the admin record.
 
 Method locators are `western/profile.yaml`, `western/aspects/orbs.yaml#natal`, `western.houses.polar-fallback` and the natal pair families in the admin Western export. Regenerate the independent five-fixture and polar benchmarks with `python tests/golden/generate_western.py`.
+
+### Western transits
+
+The transit engine compares current tropical geocentric positions to the natal
+longitudes available under the Western birth-time policy. It assigns current
+bodies to the proven natal cusp frame. Unknown-time charts retain the ten moving
+positions only. Transit contacts use the flat KB transit orb (one degree,
+including optional quincunxes). If the table is incomplete the convention records
+the tightest available locked width, capped at one degree, as a default.
+
+The search accepts UTC windows up to 400 days. It scans the Moon every fifteen
+minutes and other movers every six hours. A speed reversal splits the arc at its
+station before each oriented aspect is searched for entry, perfection and exit.
+Bisection stops within 1e-8 Julian day. Contacts retain repeat exacts and grazing
+passes. A null boundary denotes a pass continuing beyond the supplied window.
+The admin view records the current state and ephemeris. The public projection
+selects approved localized copy for current contacts or contacts exact within
+the window, combining support and caution according to the KB tone policy.
