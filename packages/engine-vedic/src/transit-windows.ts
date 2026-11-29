@@ -14,7 +14,7 @@ interface Interval {
   cell: number; // Unwrapped index distinguishes a return from a new revolution.
   reentry: boolean;
 }
-function crossing(lo: number, hi: number, reached: (jd: number) => boolean) {
+export function crossing(lo: number, hi: number, reached: (jd: number) => boolean) {
   while (hi - lo > 1e-8) {
     const mid = (lo + hi) / 2;
     if (reached(mid)) hi = mid;
