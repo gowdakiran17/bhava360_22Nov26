@@ -4,7 +4,7 @@ profile: moon-daily-v1
 scope: Bind active person, local civil date and timing city. Apply KB-48 stability to each dependency independently. Unknown inputs have no adverse vote.
 factors:
   chandra: {source: vedic/transits/vedha.yaml, direction: conditional, weight_class: primary, method: Count signs inclusively from natal Moon. Eligible obstruction neutralises a favourable Moon house.}
-  tara: {source: vedic/muhurta/ranking-policy.yaml, direction: conditional, weight_class: primary, janma: neutral, method: Reuse inclusive nine-star cycle. Janma neutrality is the daily editorial default.}
+  tara: {source: vedic/muhurta/ranking-policy.yaml, direction: conditional, weight_class: primary, janma: steady, tag: MODERN/POPULAR, method: Reuse the inclusive nine-star cycle. The classical Janma reading is mixed. Daily composition uses a steady tone.}
   sav: {source: vedic/strength/ashtakavarga/bindu.yaml, direction: support, weight_class: modifier, minimum: 28, method: Withhold at Tier C and whenever KB-48 withholds SAV. Use per-sign raw SAV with the Raman/Santhanam Moon contributor row. Below threshold is neutral.}
   antar: {direction: context, weight_class: context, method: If the Antar lord owns or fully aspects the transit Moon sign then its owned life areas lead activity choices. Withheld lord or owned areas give no focus.}
   tithi: {direction: context, weight_class: secondary, classes: [Nanda, Bhadra, Jaya, Rikta, Purna]}
