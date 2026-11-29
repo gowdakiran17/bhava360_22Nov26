@@ -312,3 +312,5 @@ export function createWesternEngine(port: WesternEphemerisPort) {
     computeFacts: (input: WesternInput) => calculate(port, input),
   } satisfies EngineModule<WesternInput, ReturnType<typeof calculate>>;
 }
+export { createWesternTransitEngine, type TransitInput } from './transits';
+export { projectWesternTransits } from './projection';

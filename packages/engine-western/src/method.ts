@@ -3,7 +3,7 @@ import type { ClassicalPlanet, TropicalHouseCode } from '@bhava360/core';
 export type Planet = ClassicalPlanet | 'uranus' | 'neptune' | 'pluto';
 export type Point = Planet | 'asc' | 'mc';
 export type HouseSystem = 'placidus' | 'koch' | 'whole-sign' | 'equal';
-type Aspect =
+export type Aspect =
   | 'conjunction'
   | 'sextile'
   | 'square'
@@ -17,6 +17,19 @@ interface HousePolicy {
     { code: TropicalHouseCode; admin_label: string }
   >;
   fallback_labels: Record<'placidus' | 'koch', string>;
+}
+function transitOrb(
+  table: Record<string, { orb: number }> | undefined,
+  locked: number | undefined,
+  aspects: string[],
+) {
+  const widths = aspects.map((a) => table?.[a]?.orb);
+  if (locked !== undefined && widths.every((w) => w === locked) && locked > 0)
+    return { source: 'kb' as const, degrees: locked };
+  const available = [locked, ...widths].filter(
+    (w): w is number => typeof w === 'number' && w > 0,
+  );
+  return { source: 'default' as const, degrees: Math.min(1, ...available) };
 }
 function load() {
   const data = JSON.parse(
@@ -32,6 +45,10 @@ function load() {
     planets: profile.planets.map((id: string) =>
       id.slice('western.planets.'.length),
     ) as Planet[],
+    transitOrb: transitOrb(orbs.transit, profile.transit_orb_degrees, [
+      ...profile.natal_aspects,
+      'quincunx',
+    ]),
     houses: profile.houses as HousePolicy,
     orbProfile: profile.natal_orbs as string,
     majors: profile.natal_aspects as Aspect[],
@@ -39,7 +56,10 @@ function load() {
     widening: orbs.widening_degrees as Record<Point, number>,
     families: data.resources['western/personal-horoscopes/compose.yaml']
       .groups as Record<string, Aspect[]>,
-    rules: data.rules as Record<string, { public_key: string }>,
+    rules: data.rules as Record<
+      string,
+      { public_key: string; rule: { evidence: { direction: string } } }
+    >,
   };
 }
 let cached: ReturnType<typeof load> | undefined;
