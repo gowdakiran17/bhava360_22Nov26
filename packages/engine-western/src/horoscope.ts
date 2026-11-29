@@ -13,6 +13,7 @@ import {
 } from './index';
 import {
   houseOf,
+  signs,
   method,
   transitReading,
   type Planet,
@@ -25,6 +26,8 @@ import { motionGrid, signed } from './transit-solver';
 import { createWesternReturnEngine } from './returns';
 
 import { monthDefaults, monthFacts } from './horoscope-month';
+
+import { selectHoroscope, selectionDefaults } from './horoscope-selection';
 
 export interface HoroscopeInput extends WesternInput {
   returnLocation?: { latitude: number; longitude: number };
@@ -42,7 +45,7 @@ interface Key {
   aspect: Aspect | 'return' | 'station';
   readingId: string;
 }
-interface Item extends Key {
+export interface Item extends Key {
   family: string;
   kind: 'contact' | 'return' | 'station';
   dates: string[];
@@ -82,13 +85,13 @@ function calculate(port: WesternEphemerisPort, input: HoroscopeInput) {
     windowStartUtc: window.startUtc,
     windowEndUtc: window.endUtc,
     defaults: {
+      ...selectionDefaults,
       ...(period === 'month' ? monthDefaults : {}),
       weekStart: 'monday',
       stationOrbDegrees: stationOrb,
       unknownTransitingMoon: 'withhold',
       chapter: 'slow-in-orb-overlap',
       pointNames: kb.displayLabels.natal_point,
-      monthTone: 'one-vote-per-contact',
     },
   };
   const targets: [Point, number, number?][] = [...noon].map(([point, v]) => [
@@ -278,6 +281,20 @@ function calculate(port: WesternEphemerisPort, input: HoroscopeInput) {
       a.dates[0].localeCompare(b.dates[0]) ||
       itemId(a).localeCompare(itemId(b)),
   );
+  const month =
+    period === 'month'
+      ? monthFacts(port, input, natal, targets, window, monthContacts)
+      : undefined;
+  const chartRuler = natal.asc
+    ? kb.traditional.domicile[signs.indexOf(natal.asc.sign)]
+    : null;
+  const selection = selectHoroscope(
+    items,
+    month,
+    period,
+    chartRuler,
+    viewerTimeZone,
+  );
   return {
     admin: {
       convention,
@@ -286,9 +303,9 @@ function calculate(port: WesternEphemerisPort, input: HoroscopeInput) {
       window,
       items,
       chapter,
-      ...(period === 'month'
-        ? monthFacts(port, input, natal, targets, window, monthContacts)
-        : {}),
+      ...month,
+      chartRuler,
+      ...selection,
       ...(items.length ? {} : { withheld: 'no-eligible-contact' as const }),
     },
   };

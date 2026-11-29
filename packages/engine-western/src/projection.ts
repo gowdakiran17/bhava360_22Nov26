@@ -1,5 +1,9 @@
 import { readFileSync } from 'node:fs';
-import { itemId } from './horoscope';
+import {
+  headlineTone,
+  rankLines,
+  type SelectionLine,
+} from './horoscope-selection';
 import { namesForDisplay } from './synastry';
 import { method, transitReading } from './method';
 import type { createWesternEngine } from './index';
@@ -412,62 +416,107 @@ export function projectWesternHoroscope(
   locale: Locale,
   approved: ReadonlySet<string>,
 ) {
-  const { localDate, items, withheld } = result.admin,
-    kb = method();
-  const projected: { localDate: string; user_text: string }[] = [];
-  const votes = new Set<string>();
-  if (result.admin.convention.timeLabel) {
-    for (const text of approvedWords(
-      [kb.displayLabels.unknown_time],
-      locale,
-      approved,
-    ).user_text)
-      projected.push({ localDate, user_text: text });
+  const admin = result.admin;
+  const kb = method(),
+    label = kb.displayLabels;
+  const text = (id: string) =>
+    approved.has(id) ? publicLabel(id, locale) : undefined;
+  function template(id: string, values: Record<string, string | undefined>) {
+    const pattern = text(id);
+    if (!pattern || Object.values(values).some((v) => !v)) return undefined;
+    return pattern.replace(/\{(\w+)\}/g, (_, key: string) => values[key]!);
   }
-  if (withheld) {
-    for (const text of approvedWords(
-      [kb.displayLabels.empty_period],
-      locale,
-      approved,
-    ).user_text)
-      projected.push({ localDate, user_text: text });
-    return { localized_tone: null, items: projected };
+  function caption(line: SelectionLine) {
+    if (line.aspect === 'return') return undefined;
+    return template(label.contact, {
+      mover: text(label.mover[line.mover]),
+      aspect: text(label.aspect_verb[line.aspect]),
+      target: text(
+        line.target === 'asc'
+          ? label.asc_display
+          : label.natal_point.replace('<point>', line.target),
+      ),
+    });
   }
-  const dated: { localDate: string; user_text: string; id: string }[] = [];
-  for (const item of items) {
-    const [reading] = approvedWords(
-      [item.readingId],
-      locale,
-      approved,
-    ).user_text;
-    if (!reading) continue;
-    const labelId = kb.displayLabels.natal_point.replace(
-      '<point>',
-      item.target,
-    );
-    const [label] = approvedWords([labelId], locale, approved).user_text;
-    const user_text = label ? label + ' — ' + reading : reading;
-    for (const date of item.dates)
-      dated.push({ localDate: date, user_text, id: itemId(item) });
-    const direction = kb.rules[item.readingId].rule.evidence.direction;
-    if (direction === 'support' || direction === 'caution')
-      votes.add(direction);
+
+  // Resolve approval before grouping and capping, so an unpublished headline does not hide a published alternative.
+  const available = [...admin.lines, ...admin.alsoPassing].flatMap((line) => {
+    if (line.aspect !== 'return' && !caption(line)) return [];
+    if (text(line.readingId)) return [line];
+    if (line.aspect === 'return') return [];
+    const fallback = 'western.transits.natal-contact-' + line.aspect;
+    return text(fallback) ? [{ ...line, readingId: fallback }] : [];
+  });
+  const selected = rankLines(available, admin.period, admin.chartRuler).lines;
+  type PublicLine = {
+    user_text: string;
+    dates: string[];
+    periods?: SelectionLine['periods'];
+  };
+  const lines: PublicLine[] = [];
+  const seen = new Set<string>();
+  const note = admin.convention.timeLabel
+    ? text(label.unknown_time)
+    : undefined;
+  for (const line of selected) {
+    const parts: (string | undefined)[] = [
+      lines.length === 0 ? note : undefined,
+      caption(line),
+      text(line.readingId),
+    ];
+    if (admin.period === 'day') {
+      for (const event of line.occurrences) {
+        if (event.moonHouse)
+          parts.push(
+            template(label.transit_house, {
+              mover: text(label.mover.moon),
+              house: text(label.house[event.moonHouse]),
+            }),
+          );
+        parts.push(
+          template(label.exact_time, { time: event.exactLocal.slice(11, 16) }),
+        );
+      }
+    }
+    const fresh: string[] = [];
+    for (const part of parts) {
+      for (const sentence of part?.split(/(?<=[.!?।])\s+/) ?? []) {
+        if (!seen.has(sentence)) {
+          fresh.push(sentence);
+          seen.add(sentence);
+        }
+      }
+    }
+    if (fresh.length)
+      lines.push({
+        user_text: fresh.join(' — '),
+        dates: [...new Set(line.dates)].sort(),
+        ...(line.periods
+          ? {
+              periods: line.periods.map(({ start, peaks, end }) => ({
+                start,
+                peaks: [...peaks],
+                end,
+              })),
+            }
+          : {}),
+      });
   }
-  dated.sort(
-    (a, b) =>
-      a.localDate.localeCompare(b.localDate) || a.id.localeCompare(b.id),
-  );
-  for (const { localDate, user_text } of dated)
-    projected.push({ localDate, user_text });
-  const tone =
-    votes.size !== 1
-      ? 'Steady'
-      : votes.has('support')
-        ? 'Supportive'
-        : 'Take care';
+  if (!selected.length) {
+    const message = [
+      note,
+      admin.withheld && !admin.lines.length
+        ? text(label.empty_period)
+        : undefined,
+    ]
+      .filter(Boolean)
+      .join(' — ');
+    if (message) lines.push({ dates: [admin.localDate], user_text: message });
+    return { localized_tone: null, lines };
+  }
   const { labels, messages } = (copy ??= load());
   return {
-    localized_tone: dated.length ? messages[locale][labels.get(tone)!] : null,
-    items: projected,
+    localized_tone: messages[locale][labels.get(headlineTone(selected[0]))!],
+    lines,
   };
 }
