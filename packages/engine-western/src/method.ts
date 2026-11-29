@@ -96,6 +96,17 @@ function load() {
       source: 'kb' as const,
     },
     widening: orbs.widening_degrees as Record<Point, number>,
+    displayLabels: profile.display_labels as Record<
+      | 'natal_point'
+      | 'unknown_time'
+      | 'empty_period'
+      | 'return_no_location'
+      | 'point_unavailable_fortune'
+      | 'point_unavailable_chiron',
+      string
+    >,
+    periodMovers: data.resources['western/personal-horoscopes/compose.yaml']
+      .periods as Record<'day' | 'week' | 'month', Planet[]>,
     families: data.resources['western/personal-horoscopes/compose.yaml']
       .groups as Record<string, Aspect[]>,
     rules: data.rules as Record<
@@ -163,4 +174,18 @@ export function contact(
       return { a, b, aspect, angle: row.angle, separation, deviation, orb };
   }
   return null;
+}
+
+export function transitReading(mover: Planet, target: Point, aspect: Aspect) {
+  const kb = method();
+  const family = Object.keys(kb.families).find((f) =>
+    kb.families[f].includes(aspect),
+  );
+  const pair = 'western.transit-pairs.' + mover + '-' + target + '-' + family;
+  return {
+    family,
+    readingId: kb.rules[pair]
+      ? pair
+      : 'western.transits.natal-contact-' + aspect,
+  };
 }
