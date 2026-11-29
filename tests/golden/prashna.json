@@ -1,0 +1,437 @@
+{
+  "source": "pyswisseph 2.10.03 / Moshier / Lahiri / whole sign",
+  "examples": [
+    {
+      "name": "Asha",
+      "latitude": 12.97,
+      "longitude": 77.59,
+      "utc": "2026-01-01T04:30:00Z",
+      "route": "job",
+      "primary": 10,
+      "lagna": 11,
+      "lord": "saturn",
+      "target": "mars",
+      "pairs": [
+        [
+          "saturn",
+          "mars",
+          null
+        ],
+        [
+          "moon",
+          "mars",
+          null
+        ]
+      ],
+      "leaning": "unclear",
+      "solved": null,
+      "reviewDate": null
+    },
+    {
+      "name": "Ravi",
+      "latitude": 12.3,
+      "longitude": 76.64,
+      "utc": "2026-01-02T05:30:00Z",
+      "route": "marriage",
+      "primary": 7,
+      "lagna": 11,
+      "lord": "saturn",
+      "target": "sun",
+      "pairs": [
+        [
+          "saturn",
+          "sun",
+          null
+        ],
+        [
+          "moon",
+          "sun",
+          null
+        ]
+      ],
+      "leaning": "unclear",
+      "solved": null,
+      "reviewDate": null
+    },
+    {
+      "name": "Meera",
+      "latitude": 28.61,
+      "longitude": 77.21,
+      "utc": "2026-01-03T06:30:00Z",
+      "route": "property",
+      "primary": 4,
+      "lagna": 12,
+      "lord": "jupiter",
+      "target": "mercury",
+      "pairs": [
+        [
+          "jupiter",
+          "mercury",
+          null
+        ],
+        [
+          "moon",
+          "mercury",
+          "separating"
+        ]
+      ],
+      "leaning": "unclear",
+      "solved": null,
+      "reviewDate": null
+    },
+    {
+      "name": "Kabir",
+      "latitude": 19.08,
+      "longitude": 72.88,
+      "utc": "2026-01-04T07:30:00Z",
+      "route": "travel-short",
+      "primary": 3,
+      "lagna": 1,
+      "lord": "mars",
+      "target": "mercury",
+      "pairs": [
+        [
+          "mars",
+          "mercury",
+          null
+        ],
+        [
+          "moon",
+          "mercury",
+          null
+        ]
+      ],
+      "leaning": "unclear",
+      "solved": null,
+      "reviewDate": null
+    },
+    {
+      "name": "Dev",
+      "latitude": 13.08,
+      "longitude": 80.27,
+      "utc": "2026-01-05T08:30:00Z",
+      "route": "travel-long",
+      "primary": 9,
+      "lagna": 1,
+      "lord": "mars",
+      "target": "jupiter",
+      "pairs": [
+        [
+          "mars",
+          "jupiter",
+          "applying"
+        ],
+        [
+          "moon",
+          "jupiter",
+          null
+        ]
+      ],
+      "leaning": "leans-against",
+      "solved": null,
+      "reviewDate": null
+    },
+    {
+      "name": "Asha",
+      "latitude": 12.97,
+      "longitude": 77.59,
+      "utc": "2026-01-06T09:30:00Z",
+      "route": "lost-item",
+      "primary": 4,
+      "lagna": 2,
+      "lord": "venus",
+      "target": "sun",
+      "pairs": [
+        [
+          "venus",
+          "sun",
+          "applying"
+        ],
+        [
+          "moon",
+          "sun",
+          null
+        ]
+      ],
+      "leaning": "leans-toward",
+      "solved": "2026-01-06T16:35:59.149852+00:00",
+      "reviewDate": "2026-01-06"
+    },
+    {
+      "name": "Ravi",
+      "latitude": 12.3,
+      "longitude": 76.64,
+      "utc": "2026-01-07T10:30:00Z",
+      "route": "exam",
+      "primary": 5,
+      "lagna": 2,
+      "lord": "venus",
+      "target": "mercury",
+      "pairs": [
+        [
+          "venus",
+          "mercury",
+          null
+        ],
+        [
+          "moon",
+          "mercury",
+          "separating"
+        ]
+      ],
+      "leaning": "unclear",
+      "solved": null,
+      "reviewDate": null
+    },
+    {
+      "name": "Meera",
+      "latitude": 28.61,
+      "longitude": 77.21,
+      "utc": "2026-01-08T11:30:00Z",
+      "route": "return-person",
+      "primary": 7,
+      "lagna": 3,
+      "lord": "mercury",
+      "target": "jupiter",
+      "pairs": [
+        [
+          "mercury",
+          "jupiter",
+          null
+        ],
+        [
+          "moon",
+          "jupiter",
+          "separating"
+        ]
+      ],
+      "leaning": "unclear",
+      "solved": null,
+      "reviewDate": null
+    },
+    {
+      "name": "Kabir",
+      "latitude": 19.08,
+      "longitude": 72.88,
+      "utc": "2026-01-09T12:30:00Z",
+      "route": "job",
+      "primary": 10,
+      "lagna": 3,
+      "lord": "mercury",
+      "target": "jupiter",
+      "pairs": [
+        [
+          "mercury",
+          "jupiter",
+          null
+        ],
+        [
+          "moon",
+          "jupiter",
+          null
+        ]
+      ],
+      "leaning": "unclear",
+      "solved": null,
+      "reviewDate": null
+    },
+    {
+      "name": "Dev",
+      "latitude": 13.08,
+      "longitude": 80.27,
+      "utc": "2026-01-10T13:30:00Z",
+      "route": "marriage",
+      "primary": 7,
+      "lagna": 4,
+      "lord": "moon",
+      "target": "saturn",
+      "pairs": [
+        [
+          "moon",
+          "saturn",
+          null
+        ]
+      ],
+      "leaning": "unclear",
+      "solved": null,
+      "reviewDate": null
+    },
+    {
+      "name": "Asha",
+      "latitude": 12.97,
+      "longitude": 77.59,
+      "utc": "2026-01-11T14:30:00Z",
+      "route": "property",
+      "primary": 4,
+      "lagna": 4,
+      "lord": "moon",
+      "target": "venus",
+      "pairs": [
+        [
+          "moon",
+          "venus",
+          null
+        ]
+      ],
+      "leaning": "unclear",
+      "solved": null,
+      "reviewDate": null
+    },
+    {
+      "name": "Ravi",
+      "latitude": 12.3,
+      "longitude": 76.64,
+      "utc": "2026-01-12T04:30:00Z",
+      "route": "travel-short",
+      "primary": 3,
+      "lagna": 11,
+      "lord": "saturn",
+      "target": "mars",
+      "pairs": [
+        [
+          "saturn",
+          "mars",
+          null
+        ],
+        [
+          "moon",
+          "mars",
+          null
+        ]
+      ],
+      "leaning": "unclear",
+      "solved": null,
+      "reviewDate": null
+    },
+    {
+      "name": "Meera",
+      "latitude": 28.61,
+      "longitude": 77.21,
+      "utc": "2026-01-13T05:30:00Z",
+      "route": "travel-long",
+      "primary": 9,
+      "lagna": 12,
+      "lord": "jupiter",
+      "target": "mars",
+      "pairs": [
+        [
+          "jupiter",
+          "mars",
+          "separating"
+        ],
+        [
+          "moon",
+          "mars",
+          "applying"
+        ]
+      ],
+      "leaning": "leans-toward",
+      "solved": "2026-01-13T07:42:56.085028+00:00",
+      "reviewDate": "2026-01-13"
+    },
+    {
+      "name": "Kabir",
+      "latitude": 19.08,
+      "longitude": 72.88,
+      "utc": "2026-01-14T06:30:00Z",
+      "route": "lost-item",
+      "primary": 4,
+      "lagna": 12,
+      "lord": "jupiter",
+      "target": "mercury",
+      "pairs": [
+        [
+          "jupiter",
+          "mercury",
+          "applying"
+        ],
+        [
+          "moon",
+          "mercury",
+          null
+        ]
+      ],
+      "leaning": "leans-against",
+      "solved": "2026-01-14T08:17:13.147578+00:00",
+      "reviewDate": "2026-01-14"
+    },
+    {
+      "name": "Dev",
+      "latitude": 13.08,
+      "longitude": 80.27,
+      "utc": "2026-01-15T07:30:00Z",
+      "route": "exam",
+      "primary": 5,
+      "lagna": 1,
+      "lord": "mars",
+      "target": "sun",
+      "pairs": [
+        [
+          "mars",
+          "sun",
+          null
+        ],
+        [
+          "moon",
+          "sun",
+          null
+        ]
+      ],
+      "leaning": "unclear",
+      "solved": null,
+      "reviewDate": null
+    },
+    {
+      "name": "Asha",
+      "latitude": 12.97,
+      "longitude": 77.59,
+      "utc": "2026-01-16T08:30:00Z",
+      "route": "return-person",
+      "primary": 7,
+      "lagna": 2,
+      "lord": "venus",
+      "target": "mars",
+      "pairs": [
+        [
+          "venus",
+          "mars",
+          "separating"
+        ],
+        [
+          "moon",
+          "mars",
+          null
+        ]
+      ],
+      "leaning": "unclear",
+      "solved": null,
+      "reviewDate": null
+    },
+    {
+      "name": "Ravi",
+      "latitude": 12.3,
+      "longitude": 76.64,
+      "utc": "2026-04-22T05:30:00Z",
+      "route": "return-person",
+      "primary": 7,
+      "lagna": 3,
+      "lord": "mercury",
+      "target": "jupiter",
+      "pairs": [
+        [
+          "mercury",
+          "jupiter",
+          "applying"
+        ],
+        [
+          "moon",
+          "jupiter",
+          "applying"
+        ]
+      ],
+      "leaning": "mixed",
+      "solved": null,
+      "reviewDate": null
+    }
+  ]
+}
