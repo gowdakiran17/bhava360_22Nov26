@@ -1,0 +1,53 @@
+id: numerology.pythagorean.personal-month-5
+system: numerology
+topic: pythagorean
+title: Personal month · 5
+doctrine_profile: numerology-editorial-v1
+approval: draft
+rule: Use this reflection when the selected personal month has a final Pythagorean cycle value of 5.
+conditions:
+  all:
+  - fact: number.pythagorean.computed-metric
+    op: eq
+    value: personal-month
+  - fact: number.pythagorean.cycle-value
+    op: eq
+    value: 5
+meaning: You can try a different way of learning this month, such as practising outdoors instead of at a desk.
+life_areas:
+- travel-relocation
+- learning
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: numerology-editorial-v1
+  note: Preserve a master input or intermediate digit sum at every component and final reduction, including cycles.
+    Schools can differ on which stages preserve masters.
+sources:
+- book: Bhava360 number themes
+  work_id: bhava360-number-themes
+  edition: bhava360-number-themes-v1
+  chapter: null
+  verse: null
+  other_locator: numerology.pythagorean.personal-month-5
+  supports: Editorial cycle reflection.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: The engine can use numerology.pythagorean.personal-month as its generic fallback. Native copy review
+  is pending.
+user_text:
+  en: You can try a different way of learning this month, such as practising outdoors instead of at a desk.
+  kn: ಈ ತಿಂಗಳು ಮೇಜಿನ ಬಳಿ ಕುಳಿತು ಕಲಿಯುವ ಬದಲು ಹೊರಗೆ ಅಭ್ಯಾಸ ಮಾಡುವಂತಹ ಹೊಸ ವಿಧಾನವನ್ನು ಪ್ರಯತ್ನಿಸಬಹುದು.
+  hi: इस महीने सीखने का ढंग बदलकर देख सकते हैं, जैसे मेज़ से उठकर बाहर अभ्यास करना।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: month
+  reference: none
+  area_strength:
+    travel-relocation: related
+    learning: related

@@ -1,0 +1,53 @@
+id: numerology.pythagorean.personal-day-22
+system: numerology
+topic: pythagorean
+title: Personal day · 22
+doctrine_profile: numerology-editorial-v1
+approval: draft
+rule: Use this reflection when the selected personal day has a final Pythagorean cycle value of 22.
+conditions:
+  all:
+  - fact: number.pythagorean.computed-metric
+    op: eq
+    value: personal-day
+  - fact: number.pythagorean.cycle-value
+    op: eq
+    value: 22
+meaning: You can mark the next dependency on your plan today so the person doing the work knows where to begin.
+life_areas:
+- business
+- property-vehicles
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: numerology-editorial-v1
+  note: Preserve a master input or intermediate digit sum at every component and final reduction, including cycles.
+    Schools can differ on which stages preserve masters.
+sources:
+- book: Bhava360 number themes
+  work_id: bhava360-number-themes
+  edition: bhava360-number-themes-v1
+  chapter: null
+  verse: null
+  other_locator: numerology.pythagorean.personal-day-22
+  supports: Editorial cycle reflection.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: The engine can use numerology.pythagorean.personal-day as its generic fallback. Native copy review
+  is pending.
+user_text:
+  en: You can mark the next dependency on your plan today so the person doing the work knows where to begin.
+  kn: ಕೆಲಸ ಮಾಡುವವರಿಗೆ ಎಲ್ಲಿಂದ ಶುರು ಮಾಡಬೇಕೆಂದು ತಿಳಿಯಲು ಮುಂದಿನ ಹಂತಕ್ಕೆ ಬೇಕಾದ ಪೂರ್ವಸಿದ್ಧತೆಯನ್ನು ಇಂದು ನಕ್ಷೆಯಲ್ಲಿ ಗುರುತಿಸಬಹುದು.
+  hi: आज योजना पर लिख सकते हैं कि अगला चरण किस तैयारी पर टिका है, ताकि काम करने वाले को शुरुआत का सिरा मिले।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: day
+  reference: none
+  area_strength:
+    business: related
+    property-vehicles: related

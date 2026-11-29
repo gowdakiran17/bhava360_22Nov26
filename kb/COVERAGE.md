@@ -161,3 +161,11 @@ points and two notes for an empty period or a missing return location. Four
 boolean facts select the labels. All twenty have English, Kannada and Hindi text,
 with Kannada and Hindi pending native review. The registry now contains 2,868
 rules and 1,027 fact keys.
+
+## Pythagorean personal cycles
+
+Thirty-six draft readings cover the personal year, month and day for the nine
+single digits and the three retained master numbers. Each reading has English,
+Kannada and Hindi copy. Native review is pending. The twelve-row admin map links
+each value to its life areas. Cycle evidence supplies context only. The registry
+contains 2,904 rules and 1,028 fact keys.

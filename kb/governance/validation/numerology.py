@@ -258,6 +258,7 @@ def validate_numerology(rules,read,evaluate,require,root):
     specs = {s:read(f'numerology/{s}/calculation.yaml') for s in systems}
     ref = read('examples/numerology-reference.yaml')
     require(ref['synthetic'] is True,'synthetic numerology identifiers')
+    validate_cycle_readings(rules, read, evaluate, require, specs['pythagorean'])
     for school, spec in specs.items():
         groups = list(ref['letter_groups'][school].split())
         require(spec['mapping']==dict(enumerate(groups,1)) and
@@ -389,3 +390,34 @@ def validate_numerology(rules,read,evaluate,require,root):
         for path in (root/folder).rglob('*.yaml'):
             validate_public_words(read(path.relative_to(root)),str(path.relative_to(root)),require)
     print('KB-25 passed: both complete letter tables, metric and master reductions, Indic previews and five repeatable checker profiles.')
+
+
+def validate_cycle_readings(rules, read, evaluate, require, spec):
+    resource = read(spec['cycle_area_map'])
+    values = set(range(1, 10)) | {11, 22, 33}
+    rows = resource['values']
+    require(resource['visibility'] == 'admin-only' and set(rows) == values, 'cycle area resource')
+    areas = read('life-areas/catalog.yaml')['areas']
+    metric, value = 'number.pythagorean.computed-metric', 'number.pythagorean.cycle-value'
+    texts = {locale: set() for locale in ('en', 'kn', 'hi')}
+    for n, row in rows.items():
+        tags = row['life_areas']
+        require(1 <= len(tags) <= 3 and set(tags) <= areas.keys(), 'cycle area tags')
+        require(row['tag'] == 'MODERN/POPULAR' and row['traditions_differ'], 'cycle mapping provenance')
+        require(set(row['readings']) == {'year', 'month', 'day'}, 'cycle periods')
+        for period, rid in row['readings'].items():
+            name = 'personal-' + period
+            require(rid == spec['metrics'][name] + '-' + str(n), 'cycle selector ' + rid)
+            r = rules[rid]
+            require(r['life_areas'] == tags and r['evidence']['time_scope'] == period and
+                    r['evidence']['direction'] == r['evidence']['weight_class'] == 'context', rid)
+            condition = r['conditions']
+            require(evaluate(condition, {metric: name, value: n}) is True, rid + ' selected')
+            require(evaluate(condition, {metric: 'birthday', value: n}) is False and
+                    evaluate(condition, {metric: name}) is None, rid + ' requires selected cycle and value')
+            for other in (values | {0, 10, 34}) - {n}:
+                require(evaluate(condition, {metric: name, value: other}) is False, rid + ' value isolation')
+            for locale, seen in texts.items():
+                text = r['user_text'][locale]
+                require(text not in seen, rid + ' repeated cycle wording ' + locale)
+                seen.add(text)

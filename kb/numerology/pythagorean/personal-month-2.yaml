@@ -1,0 +1,53 @@
+id: numerology.pythagorean.personal-month-2
+system: numerology
+topic: pythagorean
+title: Personal month · 2
+doctrine_profile: numerology-editorial-v1
+approval: draft
+rule: Use this reflection when the selected personal month has a final Pythagorean cycle value of 2.
+conditions:
+  all:
+  - fact: number.pythagorean.computed-metric
+    op: eq
+    value: personal-month
+  - fact: number.pythagorean.cycle-value
+    op: eq
+    value: 2
+meaning: You can share a recurring household task this month in a way that suits both of you.
+life_areas:
+- love-marriage
+- family-home
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: numerology-editorial-v1
+  note: Preserve a master input or intermediate digit sum at every component and final reduction, including cycles.
+    Schools can differ on which stages preserve masters.
+sources:
+- book: Bhava360 number themes
+  work_id: bhava360-number-themes
+  edition: bhava360-number-themes-v1
+  chapter: null
+  verse: null
+  other_locator: numerology.pythagorean.personal-month-2
+  supports: Editorial cycle reflection.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: The engine can use numerology.pythagorean.personal-month as its generic fallback. Native copy review
+  is pending.
+user_text:
+  en: You can share a recurring household task this month in a way that suits both of you.
+  kn: ಮನೆಯಲ್ಲಿನ ನಿತ್ಯದ ಕೆಲಸವನ್ನು ಈ ತಿಂಗಳು ಇಬ್ಬರಿಗೂ ಅನುಕೂಲವಾಗುವಂತೆ ಹಂಚಿಕೊಳ್ಳಬಹುದು.
+  hi: इस महीने घर का कोई नियमित काम इस तरह बाँट सकते हैं कि दोनों को सुविधा हो।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: month
+  reference: none
+  area_strength:
+    love-marriage: related
+    family-home: related

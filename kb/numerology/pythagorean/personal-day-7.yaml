@@ -1,0 +1,53 @@
+id: numerology.pythagorean.personal-day-7
+system: numerology
+topic: pythagorean
+title: Personal day · 7
+doctrine_profile: numerology-editorial-v1
+approval: draft
+rule: Use this reflection when the selected personal day has a final Pythagorean cycle value of 7.
+conditions:
+  all:
+  - fact: number.pythagorean.computed-metric
+    op: eq
+    value: personal-day
+  - fact: number.pythagorean.cycle-value
+    op: eq
+    value: 7
+meaning: After reading today, you can sit quietly and name the question that stays with you.
+life_areas:
+- spirituality
+- learning
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: numerology-editorial-v1
+  note: Preserve a master input or intermediate digit sum at every component and final reduction, including cycles.
+    Schools can differ on which stages preserve masters.
+sources:
+- book: Bhava360 number themes
+  work_id: bhava360-number-themes
+  edition: bhava360-number-themes-v1
+  chapter: null
+  verse: null
+  other_locator: numerology.pythagorean.personal-day-7
+  supports: Editorial cycle reflection.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: The engine can use numerology.pythagorean.personal-day as its generic fallback. Native copy review
+  is pending.
+user_text:
+  en: After reading today, you can sit quietly and name the question that stays with you.
+  kn: ಇಂದು ಓದಿದ ಬಳಿಕ ತುಸು ಮೌನವಾಗಿ ಕುಳಿತು ಮನಸ್ಸಿನಲ್ಲಿ ಉಳಿದ ಪ್ರಶ್ನೆಯನ್ನು ಗುರುತಿಸಬಹುದು.
+  hi: आज पढ़ने के बाद कुछ देर शांत बैठकर उस सवाल को पहचान सकते हैं जो मन में रह गया है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: day
+  reference: none
+  area_strength:
+    spirituality: related
+    learning: related

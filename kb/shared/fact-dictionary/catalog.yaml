@@ -8720,6 +8720,13 @@ facts:
     producer: numerology.chaldean
     origin: Bind a successfully computed metric under this selected school only.
     unknown_if: Missing or unresolved required inputs.
+  number.pythagorean.cycle-value:
+    type: integer
+    values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22, 33]
+    producer: numerology.pythagorean
+    origin: Final reduced value of the bound personal year, month or day, preserving master numbers.
+    dependencies: [selected Pythagorean cycle metric, birth month and day, target local calendar date]
+    unknown_if: A date is missing or invalid, or the selected metric is not a Pythagorean personal cycle.
   number.pythagorean.computed-metric:
     type: enum
     values:

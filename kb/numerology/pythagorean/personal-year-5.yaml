@@ -1,0 +1,53 @@
+id: numerology.pythagorean.personal-year-5
+system: numerology
+topic: pythagorean
+title: Personal year · 5
+doctrine_profile: numerology-editorial-v1
+approval: draft
+rule: Use this reflection when the selected personal year has a final Pythagorean cycle value of 5.
+conditions:
+  all:
+  - fact: number.pythagorean.computed-metric
+    op: eq
+    value: personal-year
+  - fact: number.pythagorean.cycle-value
+    op: eq
+    value: 5
+meaning: Over the year, exploring unfamiliar places may change what you want to study.
+life_areas:
+- travel-relocation
+- learning
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: numerology-editorial-v1
+  note: Preserve a master input or intermediate digit sum at every component and final reduction, including cycles.
+    Schools can differ on which stages preserve masters.
+sources:
+- book: Bhava360 number themes
+  work_id: bhava360-number-themes
+  edition: bhava360-number-themes-v1
+  chapter: null
+  verse: null
+  other_locator: numerology.pythagorean.personal-year-5
+  supports: Editorial cycle reflection.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: The engine can use numerology.pythagorean.personal-year as its generic fallback. Native copy review
+  is pending.
+user_text:
+  en: Over the year, exploring unfamiliar places may change what you want to study.
+  kn: ವರ್ಷದ ಅವಧಿಯಲ್ಲಿ ಹೊಸ ಸ್ಥಳಗಳನ್ನು ಪರಿಚಯಿಸಿಕೊಳ್ಳುತ್ತಾ ಏನು ಕಲಿಯಬೇಕು ಎಂಬ ನಿಮ್ಮ ಆಸಕ್ತಿ ಬದಲಾಗಬಹುದು.
+  hi: साल भर नई जगहों को जानने से आपकी पढ़ाई की रुचि बदल सकती है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: year
+  reference: none
+  area_strength:
+    travel-relocation: related
+    learning: related

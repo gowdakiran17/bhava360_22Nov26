@@ -1,0 +1,53 @@
+id: numerology.pythagorean.personal-year-33
+system: numerology
+topic: pythagorean
+title: Personal year · 33
+doctrine_profile: numerology-editorial-v1
+approval: draft
+rule: Use this reflection when the selected personal year has a final Pythagorean cycle value of 33.
+conditions:
+  all:
+  - fact: number.pythagorean.computed-metric
+    op: eq
+    value: personal-year
+  - fact: number.pythagorean.cycle-value
+    op: eq
+    value: 33
+meaning: Helping someone become confident enough to teach others may give your care a lasting purpose this year.
+life_areas:
+- family-home
+- children
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: numerology-editorial-v1
+  note: Preserve a master input or intermediate digit sum at every component and final reduction, including cycles.
+    Schools can differ on which stages preserve masters.
+sources:
+- book: Bhava360 number themes
+  work_id: bhava360-number-themes
+  edition: bhava360-number-themes-v1
+  chapter: null
+  verse: null
+  other_locator: numerology.pythagorean.personal-year-33
+  supports: Editorial cycle reflection.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: The engine can use numerology.pythagorean.personal-year as its generic fallback. Native copy review
+  is pending.
+user_text:
+  en: Helping someone become confident enough to teach others may give your care a lasting purpose this year.
+  kn: ಇನ್ನೊಬ್ಬರೂ ಕಲಿಸಬಲ್ಲಷ್ಟು ಆತ್ಮವಿಶ್ವಾಸ ಬೆಳೆಸಿಕೊಳ್ಳಲು ನೆರವಾಗುವುದರಿಂದ ಈ ವರ್ಷ ನಿಮ್ಮ ಕಾಳಜಿಗೆ ಅರ್ಥ ಸಿಗಬಹುದು.
+  hi: इस साल किसी को इतना भरोसा दिलाने में साथ दे सकते हैं कि वह आगे किसी और को सिखा सके।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: year
+  reference: none
+  area_strength:
+    family-home: related
+    children: related
