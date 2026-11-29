@@ -1,0 +1,51 @@
+id: western.transit-pairs.moon-mars-harmonious
+system: western
+topic: transit-pairs
+title: Moon to natal mars · harmonious
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting moon to natal mars for a dated harmonious contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: moon-mars
+  - fact: western.transit.family
+    op: eq
+    value: harmonious
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: A brisk walk can give today's restlessness somewhere to go.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: A brisk walk can give today's restlessness somewhere to go.
+  kn: ಇಂದಿನ ಚಡಪಡಿಕೆ ಚುರುಕಾದ ನಡಿಗೆಯಿಂದ ತಣಿಯಬಹುದು.
+  hi: आज तेज़ चाल से थोड़ी दूर चलने पर बेचैनी हल्की हो सकती है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: support
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

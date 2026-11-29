@@ -78,6 +78,9 @@ used_by:
 - western.natal.neptune-virgo
 - western.planets.neptune
 - western.signs.pisces
+- western.transit-pairs.moon-neptune-conjunction
+- western.transit-pairs.moon-neptune-harmonious
+- western.transit-pairs.moon-neptune-tension
 - western.transit-pairs.neptune-asc-conjunction
 - western.transit-pairs.neptune-asc-harmonious
 - western.transit-pairs.neptune-asc-tension
@@ -99,3 +102,6 @@ used_by:
 - western.transit-pairs.neptune-venus-conjunction
 - western.transit-pairs.neptune-venus-harmonious
 - western.transit-pairs.neptune-venus-tension
+- western.transit-pairs.sun-neptune-conjunction
+- western.transit-pairs.sun-neptune-harmonious
+- western.transit-pairs.sun-neptune-tension

@@ -1,0 +1,51 @@
+id: western.transit-pairs.moon-mars-tension
+system: western
+topic: transit-pairs
+title: Moon to natal mars · tension
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting moon to natal mars for a dated tension contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: moon-mars
+  - fact: western.transit.family
+    op: eq
+    value: tension
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: You can put the kettle on before answering something that stirs impatience.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: You can put the kettle on before answering something that stirs impatience.
+  kn: ತಾಳ್ಮೆ ತಪ್ಪಿಸುವ ಮಾತಿಗೆ ಉತ್ತರಿಸುವ ಮುನ್ನ ಚಹಾ ಮಾಡಿಕೊಳ್ಳಬಹುದು.
+  hi: अधीर करने वाली बात का जवाब देने से पहले चाय बना सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: caution
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

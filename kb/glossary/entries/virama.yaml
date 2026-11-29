@@ -32,5 +32,6 @@ used_by:
 - vedic.transits.mars-moon-house-7
 - vedic.transits.station
 - vedic.yogas.papa-kartari-moon
+- western.transit-pairs.moon-saturn-tension
 used_in_files:
 - numerology/transliteration.yaml

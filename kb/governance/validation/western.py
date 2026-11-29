@@ -181,6 +181,18 @@ def validate_depth(rules,read,evaluate,require):
     pairs={'natal':list(combinations(bodies,2)),
            'transit':[(a,b) for a in bodies[5:10] for b in bodies[:5]+bodies[-2:]],
            'synastry':[('sun','moon'),('moon','moon'),('venus','mars')]+[('saturn',b) for b in bodies[:5]]+[('asc',b) for b in bodies[:5]+['asc']]}
+    fast_pairs = [(mover, target) for mover in ('moon', 'sun') for target in bodies]
+    pairs['transit'].extend(fast_pairs)
+    texts = {locale: set() for locale in ('en', 'kn', 'hi')}
+    for mover, target in fast_pairs:
+        for family, direction in [('conjunction', 'neutral'), ('harmonious', 'support'), ('tension', 'caution')]:
+            rid = f'western.transit-pairs.{mover}-{target}-{family}'
+            row = rules[rid]
+            require(policy['reading_ids'].count(rid) == 1 and row['evidence']['direction'] == direction, rid)
+            for locale, seen in texts.items():
+                line = row['user_text'][locale]
+                require(line not in seen, f'{rid} repeats a {locale} reading')
+                seen.add(line)
     added_pairs = ('sun-sun sun-venus sun-mars moon-venus moon-mars venus-venus mars-mars '
                    'mercury-mercury mercury-venus jupiter-sun jupiter-moon saturn-saturn').split()
     pairs['synastry'].extend(pair.split('-') for pair in added_pairs)

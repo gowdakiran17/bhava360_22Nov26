@@ -380,6 +380,9 @@ used_by:
 - western.transit-pairs.jupiter-mars-conjunction
 - western.transit-pairs.jupiter-mars-harmonious
 - western.transit-pairs.jupiter-mars-tension
+- western.transit-pairs.moon-mars-conjunction
+- western.transit-pairs.moon-mars-harmonious
+- western.transit-pairs.moon-mars-tension
 - western.transit-pairs.neptune-mars-conjunction
 - western.transit-pairs.neptune-mars-harmonious
 - western.transit-pairs.neptune-mars-tension
@@ -389,6 +392,9 @@ used_by:
 - western.transit-pairs.saturn-mars-conjunction
 - western.transit-pairs.saturn-mars-harmonious
 - western.transit-pairs.saturn-mars-tension
+- western.transit-pairs.sun-mars-conjunction
+- western.transit-pairs.sun-mars-harmonious
+- western.transit-pairs.sun-mars-tension
 - western.transit-pairs.uranus-mars-conjunction
 - western.transit-pairs.uranus-mars-harmonious
 - western.transit-pairs.uranus-mars-tension

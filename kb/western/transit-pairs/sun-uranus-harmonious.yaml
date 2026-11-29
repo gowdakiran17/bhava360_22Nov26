@@ -1,0 +1,51 @@
+id: western.transit-pairs.sun-uranus-harmonious
+system: western
+topic: transit-pairs
+title: Sun to natal uranus · harmonious
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting sun to natal uranus for a dated harmonious contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: sun-uranus
+  - fact: western.transit.family
+    op: eq
+    value: harmonious
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: A new tool can give a familiar project a fresh direction over several sessions.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: A new tool can give a familiar project a fresh direction over several sessions.
+  kn: ಹೊಸ ಸಾಧನವನ್ನು ಕೆಲವು ಬಾರಿ ಬಳಸಿದರೆ ಪರಿಚಿತ ಯೋಜನೆಗೆ ಹೊಸ ದಿಕ್ಕು ಸಿಗಬಹುದು.
+  hi: कई बार इस्तेमाल करने पर नया औज़ार परिचित काम को नई दिशा दे सकता है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: support
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

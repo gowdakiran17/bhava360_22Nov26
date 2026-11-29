@@ -1,0 +1,51 @@
+id: western.transit-pairs.sun-pluto-tension
+system: western
+topic: transit-pairs
+title: Sun to natal pluto · tension
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting sun to natal pluto for a dated tension contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: sun-pluto
+  - fact: western.transit.family
+    op: eq
+    value: tension
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: You can agree on who decides what before making a lasting change together.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: You can agree on who decides what before making a lasting change together.
+  kn: ಒಟ್ಟಿಗೆ ದೀರ್ಘಕಾಲದ ಬದಲಾವಣೆ ಮಾಡುವ ಮುನ್ನ ಯಾವ ನಿರ್ಧಾರ ಯಾರದು ಎಂದು ಒಪ್ಪಿಕೊಳ್ಳಬಹುದು.
+  hi: मिलकर कोई टिकाऊ बदलाव करने से पहले तय कर सकते हैं कि कौन किस बात का फैसला लेगा।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: caution
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

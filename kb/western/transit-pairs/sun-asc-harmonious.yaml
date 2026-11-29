@@ -1,0 +1,54 @@
+id: western.transit-pairs.sun-asc-harmonious
+system: western
+topic: transit-pairs
+title: Sun to natal asc · harmonious
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting sun to natal asc for a dated harmonious contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: sun-asc
+  - fact: western.transit.family
+    op: eq
+    value: harmonious
+  - fact: western.angle.reliable
+    op: eq
+    value: true
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: Wearing something that feels like you can make several days of introductions easier.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: Wearing something that feels like you can make several days of introductions easier.
+  kn: ನಿಮ್ಮ ಅಭಿರುಚಿಗೆ ಹೊಂದುವ ಉಡುಪು ಮುಂದಿನ ದಿನಗಳ ಪರಿಚಯಗಳನ್ನು ಸುಲಭಗೊಳಿಸಬಹುದು.
+  hi: अपनी पसंद की पोशाक में अगले कुछ दिनों की नई मुलाकातें सहज लग सकती हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: support
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

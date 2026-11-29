@@ -385,3 +385,9 @@ used_by:
 - western.transit-pairs.jupiter-venus-conjunction
 - western.transit-pairs.jupiter-venus-harmonious
 - western.transit-pairs.jupiter-venus-tension
+- western.transit-pairs.moon-jupiter-conjunction
+- western.transit-pairs.moon-jupiter-harmonious
+- western.transit-pairs.moon-jupiter-tension
+- western.transit-pairs.sun-jupiter-conjunction
+- western.transit-pairs.sun-jupiter-harmonious
+- western.transit-pairs.sun-jupiter-tension

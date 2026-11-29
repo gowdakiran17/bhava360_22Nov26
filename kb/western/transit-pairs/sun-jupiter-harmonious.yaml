@@ -1,0 +1,51 @@
+id: western.transit-pairs.sun-jupiter-harmonious
+system: western
+topic: transit-pairs
+title: Sun to natal jupiter · harmonious
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting sun to natal jupiter for a dated harmonious contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: sun-jupiter
+  - fact: western.transit.family
+    op: eq
+    value: harmonious
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: Following up on a teacher's suggestion can broaden the scope of your project.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: Following up on a teacher's suggestion can broaden the scope of your project.
+  kn: ಶಿಕ್ಷಕರ ಸಲಹೆಯನ್ನು ಪರಿಶೀಲಿಸಿದರೆ ನಿಮ್ಮ ಯೋಜನೆಯ ವ್ಯಾಪ್ತಿ ವಿಸ್ತರಿಸಬಹುದು.
+  hi: किसी शिक्षक के सुझाव को आज़माने से आपकी परियोजना का दायरा बढ़ सकता है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: support
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

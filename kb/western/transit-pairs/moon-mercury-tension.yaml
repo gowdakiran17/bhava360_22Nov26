@@ -1,0 +1,51 @@
+id: western.transit-pairs.moon-mercury-tension
+system: western
+topic: transit-pairs
+title: Moon to natal mercury · tension
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting moon to natal mercury for a dated tension contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: moon-mercury
+  - fact: western.transit.family
+    op: eq
+    value: tension
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: You can reread a reply once your first reaction has passed.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: You can reread a reply once your first reaction has passed.
+  kn: ಮೊದಲ ಪ್ರತಿಕ್ರಿಯೆ ತಣಿದ ಬಳಿಕ ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಮತ್ತೊಮ್ಮೆ ಓದಬಹುದು.
+  hi: पहली प्रतिक्रिया थम जाए तो अपना जवाब फिर पढ़ सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: caution
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

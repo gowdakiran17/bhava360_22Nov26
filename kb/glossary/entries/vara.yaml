@@ -50,3 +50,7 @@ used_by:
 - vedic.strength-shadbala.kala
 - vedic.strength-shadbala.vara
 - vedic.vargas.d9-placement
+- western.transit-pairs.sun-mercury-conjunction
+- western.transit-pairs.sun-moon-conjunction
+- western.transit-pairs.sun-sun-harmonious
+- western.transit-pairs.sun-venus-conjunction

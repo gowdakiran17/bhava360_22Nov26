@@ -184,3 +184,9 @@ Added 32 draft display rules for six aspect verbs, ten movers, the contact capti
 the Rising title, twelve house names, the house caption and the exact-time label.
 Three boolean facts gate these labels. Kannada and Hindi await native review.
 The registry contains 2,939 rules and 1,032 fact keys.
+
+## Western Moon and Sun transit readings
+
+Added 36 Moon and 36 Sun readings for dated contacts to twelve natal targets.
+Each family has distinct English, Kannada and Hindi text. All 72 are draft,
+with native review pending. The registry contains 3,011 rules and 1,032 fact keys.

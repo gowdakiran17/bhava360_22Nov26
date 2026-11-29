@@ -48,7 +48,7 @@ it.each(ref.cases)('matches the independent minute scan for $name', (f) => {
       result,
       locale,
       new Set([
-        'western.transits.natal-contact-conjunction',
+        'western.transit-pairs.sun-sun-conjunction',
         'western.transits.exact-contact',
       ]),
     )!;

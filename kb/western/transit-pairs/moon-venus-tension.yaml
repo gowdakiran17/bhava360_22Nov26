@@ -1,0 +1,51 @@
+id: western.transit-pairs.moon-venus-tension
+system: western
+topic: transit-pairs
+title: Moon to natal venus · tension
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting moon to natal venus for a dated tension contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: moon-venus
+  - fact: western.transit.family
+    op: eq
+    value: tension
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: Before buying a treat you can ask what would actually feel good this evening.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: Before buying a treat you can ask what would actually feel good this evening.
+  kn: ಏನನ್ನಾದರೂ ಕೊಂಡುಕೊಳ್ಳುವ ಮೊದಲು ಸಂಜೆಗೆ ನಿಜವಾಗಿ ಯಾವುದು ಹಿತವೆಂದು ಯೋಚಿಸಬಹುದು.
+  hi: कुछ खरीदने से पहले सोच सकते हैं कि शाम को सच में क्या अच्छा लगेगा।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: caution
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

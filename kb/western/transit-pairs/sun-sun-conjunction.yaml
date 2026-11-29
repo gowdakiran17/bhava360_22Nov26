@@ -1,0 +1,51 @@
+id: western.transit-pairs.sun-sun-conjunction
+system: western
+topic: transit-pairs
+title: Sun to natal sun · conjunction
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting sun to natal sun for a dated conjunction contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: sun-sun
+  - fact: western.transit.family
+    op: eq
+    value: conjunction
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: Over the next few days you may find yourself returning to a purpose that feels your own.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: Over the next few days you may find yourself returning to a purpose that feels your own.
+  kn: ಮುಂದಿನ ಕೆಲವು ದಿನಗಳಲ್ಲಿ ನಿಮ್ಮದೇ ಎನಿಸುವ ಉದ್ದೇಶ ಮತ್ತೆ ಗಮನ ಸೆಳೆಯಬಹುದು.
+  hi: आने वाले दिनों में ध्यान फिर उस मकसद की ओर जा सकता है जिसे आप अपना मानते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: neutral
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}
