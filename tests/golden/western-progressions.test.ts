@@ -34,7 +34,13 @@ it.each(ref.cases)(
       daysPerYear: year,
       orb: { source: 'kb', degrees: 1 },
     });
-    expect(Object.keys(r.admin.positions)).toHaveLength(10);
+    expect(Object.keys(r.admin.positions)).toEqual([
+      'sun',
+      'moon',
+      'mercury',
+      'venus',
+      'mars',
+    ]);
     for (const [body, [longitude, speed]] of Object.entries(f.positions)) {
       const p = r.admin.positions[body];
       expect(p.longitude).not.toBeNull();
@@ -158,4 +164,35 @@ it('rejects pre-birth times and invalid window lengths', () => {
     expect(() =>
       createWesternProgressionEngine(port).computeFacts({ ...first, ...patch }),
     ).toThrow(RangeError);
+});
+
+it('opens and closes at exactly one degree for a personal mover to an outer natal planet', () => {
+  const birth = jd(first.birthInstantUtc),
+    start = birth + 5000;
+  const port: WesternEphemerisPort = {
+    tropicalHouses: () => null,
+    longitude(t, body) {
+      const day = (t - birth) * year - 5000;
+      return body === 'venus' && day >= -1
+        ? { longitude: -2 + day / 10, speed: year / 10, flag: 'SEFLG_MOSEPH' }
+        : { longitude: 0, speed: 0, flag: 'SEFLG_MOSEPH' };
+    },
+  };
+  const r = createWesternProgressionEngine(port).computeFacts({
+    ...first,
+    instantUtc: utcAtJulianDay(start + 20),
+    windowStartUtc: utcAtJulianDay(start),
+    windowEndUtc: utcAtJulianDay(start + 40),
+  }).admin;
+  const p = r.contacts.find(
+    (c) =>
+      c.mover === 'venus' && c.target === 'pluto' && c.aspect === 'conjunction',
+  )!.passes[0];
+  expect(jd(p.enter!) - start).toBeCloseTo(10, 5);
+  expect(jd(p.leave!) - start).toBeCloseTo(30, 5);
+  expect(
+    r.contacts.every((c) =>
+      ['sun', 'moon', 'mercury', 'venus', 'mars'].includes(c.mover),
+    ),
+  ).toBe(true);
 });

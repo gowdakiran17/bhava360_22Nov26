@@ -24,7 +24,7 @@ it.each(ref.cases)('matches the independent minute scan for $name', (f) => {
   });
   const hit = result.admin.contacts.find(
     (c) =>
-      c.mover === 'moon' && c.target === 'sun' && c.aspect === 'conjunction',
+      c.mover === 'sun' && c.target === 'sun' && c.aspect === 'conjunction',
   )!;
   expect(hit.inOrb).toBe(true);
   expect(hit.passes).toHaveLength(1);
@@ -59,13 +59,21 @@ it.each(ref.cases)('matches the independent minute scan for $name', (f) => {
     expect(publicView.user_text).toHaveLength(2);
   }
 });
-it('keeps only transit positions when Dev’s birth time is unknown', () => {
+it('uses approximate contacts and withholds houses for unknown-time Dev', () => {
   const f = ref.cases.find((c) => c.name === 'Dev')!;
   const { admin } = createWesternTransitEngine(port).computeFacts({
     ...f,
     timePrecision: 'unknown',
   });
-  expect(admin.contacts).toEqual([]);
+  expect(admin.contacts.length).toBeGreaterThan(0);
+  expect(
+    admin.contacts.every(
+      (c) =>
+        c.approximate &&
+        c.mover !== 'moon' &&
+        c.passes.every((p) => !p.exact.length),
+    ),
+  ).toBe(true);
   expect(Object.values(admin.positions)).toHaveLength(10);
   for (const p of Object.values(admin.positions)) expect(p.house).toBeNull();
 });
@@ -191,7 +199,7 @@ it('prefers a KB pair, respects approval and combines only eligible tone votes',
   };
   result.admin.contacts = [
     { ...common, mover: 'saturn', aspect: 'square', orientedAngle: 90 },
-    { ...common, mover: 'moon', aspect: 'trine', orientedAngle: 120 },
+    { ...common, mover: 'venus', aspect: 'trine', orientedAngle: 120 },
   ];
   const project = (...ids: string[]) =>
     projectWesternTransits(result, 'en', new Set(ids));
@@ -209,3 +217,59 @@ it('prefers a KB pair, respects approval and combines only eligible tone votes',
     )?.localized_tone,
   ).toBe('Steady');
 });
+
+it.each([true, false])(
+  'widens by the full arc across zero and admits only a stable natal Moon (%s)',
+  (stable) => {
+    const dev = ref.cases.find((f) => f.name === 'Dev')!;
+    const noon = jd(dev.birthInstantUtc);
+    const stub: WesternEphemerisPort = {
+      tropicalHouses: () => null,
+      longitude(t, body) {
+        if (t > start - 1 && body === 'mercury')
+          return {
+            longitude: -4 + 8 * (t - start),
+            speed: 8,
+            flag: 'SEFLG_MOSEPH',
+          };
+        const center = body === 'moon' && stable ? 1.5 : 0;
+        return {
+          longitude: center + 2 * (t - noon),
+          speed: 2,
+          flag: 'SEFLG_MOSEPH',
+        };
+      },
+    };
+    const r = createWesternTransitEngine(stub).computeFacts({
+      ...dev,
+      timePrecision: 'unknown',
+      windowStartUtc: utcAtJulianDay(start),
+      windowEndUtc: utcAtJulianDay(start + 1),
+      instantUtc: utcAtJulianDay(start + 0.5),
+    });
+    const hits = r.admin.contacts.filter(
+      (c) => c.mover === 'mercury' && c.aspect === 'conjunction',
+    );
+    expect(hits.some((c) => c.target === 'moon')).toBe(stable);
+    expect(r.admin.contacts.some((c) => c.mover === 'moon')).toBe(false);
+    expect(r.admin.positions.moon).toBeDefined();
+    const hit = hits.find((c) => c.target === 'sun')!;
+    expect(r.admin.convention).toMatchObject({
+      timeLabel: 'birth-time-not-known',
+      widening: 'full-day-arc',
+    });
+    expect(hit.orb).toBeCloseTo(3, 6);
+    expect(hit.passes[0].exact).toEqual([]);
+    expect(jd(hit.passes[0].enter!) - start).toBeCloseTo(1 / 8, 6);
+    expect(jd(hit.passes[0].leave!) - start).toBeCloseTo(7 / 8, 6);
+    const id = 'western.labels.birth-time-not-known';
+    expect(
+      projectWesternTransits(r, 'en', new Set([id]), (k) =>
+        k === id ? 'Approximate contacts' : undefined,
+      )?.user_text,
+    ).toEqual(['Approximate contacts']);
+    expect(
+      projectWesternTransits(r, 'en', new Set([id]), () => undefined),
+    ).toBeNull();
+  },
+);

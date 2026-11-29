@@ -7,13 +7,13 @@
       "timeZone": "Asia/Kolkata",
       "latitude": 12.97,
       "longitude": 77.59,
-      "instantUtc": "2026-02-19T05:01:00Z",
-      "windowStartUtc": "2026-02-19T02:15:00Z",
-      "windowEndUtc": "2026-02-19T07:47:00Z",
+      "instantUtc": "2026-03-12T06:19:00Z",
+      "windowStartUtc": "2026-03-11T05:17:00Z",
+      "windowEndUtc": "2026-03-13T07:21:00Z",
       "expected": {
-        "enter": "2026-02-19T03:15:00Z",
-        "exact": "2026-02-19T05:01:00Z",
-        "leave": "2026-02-19T06:47:00Z"
+        "enter": "2026-03-11T06:17:00Z",
+        "exact": "2026-03-12T06:19:00Z",
+        "leave": "2026-03-13T06:21:00Z"
       }
     },
     {
@@ -22,13 +22,13 @@
       "timeZone": "Asia/Kolkata",
       "latitude": 12.3,
       "longitude": 76.64,
-      "instantUtc": "2026-02-01T18:35:00Z",
-      "windowStartUtc": "2026-02-01T15:54:00Z",
-      "windowEndUtc": "2026-02-01T21:17:00Z",
+      "instantUtc": "2026-08-03T06:20:00Z",
+      "windowStartUtc": "2026-08-02T04:14:00Z",
+      "windowEndUtc": "2026-08-04T08:24:00Z",
       "expected": {
-        "enter": "2026-02-01T16:54:00Z",
-        "exact": "2026-02-01T18:35:00Z",
-        "leave": "2026-02-01T20:17:00Z"
+        "enter": "2026-08-02T05:14:00Z",
+        "exact": "2026-08-03T06:20:00Z",
+        "leave": "2026-08-04T07:24:00Z"
       }
     },
     {
@@ -37,13 +37,13 @@
       "timeZone": "Asia/Kolkata",
       "latitude": 28.61,
       "longitude": 77.21,
-      "instantUtc": "2026-02-12T19:33:00Z",
-      "windowStartUtc": "2026-02-12T16:33:00Z",
-      "windowEndUtc": "2026-02-12T22:32:00Z",
+      "instantUtc": "2026-12-21T18:29:00Z",
+      "windowStartUtc": "2026-12-20T17:55:00Z",
+      "windowEndUtc": "2026-12-22T19:04:00Z",
       "expected": {
-        "enter": "2026-02-12T17:33:00Z",
-        "exact": "2026-02-12T19:33:00Z",
-        "leave": "2026-02-12T21:32:00Z"
+        "enter": "2026-12-20T18:55:00Z",
+        "exact": "2026-12-21T18:29:00Z",
+        "leave": "2026-12-22T18:04:00Z"
       }
     },
     {
@@ -52,13 +52,13 @@
       "timeZone": "Asia/Kolkata",
       "latitude": 19.08,
       "longitude": 72.88,
-      "instantUtc": "2026-02-25T08:43:00Z",
-      "windowStartUtc": "2026-02-25T06:01:00Z",
-      "windowEndUtc": "2026-02-25T11:24:00Z",
+      "instantUtc": "2026-06-08T16:12:00Z",
+      "windowStartUtc": "2026-06-07T14:07:00Z",
+      "windowEndUtc": "2026-06-09T18:17:00Z",
       "expected": {
-        "enter": "2026-02-25T07:01:00Z",
-        "exact": "2026-02-25T08:43:00Z",
-        "leave": "2026-02-25T10:24:00Z"
+        "enter": "2026-06-07T15:07:00Z",
+        "exact": "2026-06-08T16:12:00Z",
+        "leave": "2026-06-09T17:17:00Z"
       }
     },
     {
@@ -67,13 +67,13 @@
       "timeZone": "Asia/Kolkata",
       "latitude": 13.08,
       "longitude": 80.27,
-      "instantUtc": "2026-02-14T00:15:00Z",
-      "windowStartUtc": "2026-02-13T21:17:00Z",
-      "windowEndUtc": "2026-02-14T03:12:00Z",
+      "instantUtc": "2026-01-04T19:19:00Z",
+      "windowStartUtc": "2026-01-03T18:46:00Z",
+      "windowEndUtc": "2026-01-05T19:52:00Z",
       "expected": {
-        "enter": "2026-02-13T22:17:00Z",
-        "exact": "2026-02-14T00:15:00Z",
-        "leave": "2026-02-14T02:12:00Z"
+        "enter": "2026-01-03T19:46:00Z",
+        "exact": "2026-01-04T19:19:00Z",
+        "leave": "2026-01-05T18:52:00Z"
       }
     }
   ]

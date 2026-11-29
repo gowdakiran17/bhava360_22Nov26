@@ -26,7 +26,7 @@ def classify(positions):
         separation = abs((positions[a]-positions[b]+180) % 360-180)
         for aspect in ['trine', 'square', 'opposition', 'sextile', 'quincunx']:
             widening = 0 if aspect == 'quincunx' else max(WIDENING.get(a, 0), WIDENING.get(b, 0))
-            if abs(separation-ORBS[aspect]['angle']) <= ORBS[aspect]['orb']+widening:
+            if abs(separation-ORBS[aspect]['angle']) <= (2.5 if aspect == 'quincunx' else ORBS[aspect]['orb']+widening):
                 return aspect
 
     patterns = []
@@ -41,7 +41,7 @@ def classify(positions):
             patterns.append(dict(kind=kind,members=members,apex=apex))
     for index in range(12):
         members = [p for p in planets if int(positions[p]//30) == index]
-        if len(members)>=3:
+        if len(members)>=3 and set(members) & {'sun','moon','mercury','venus','mars'}:
             patterns.append(dict(kind='stellium',members=members,apex=None))
     return patterns
 
@@ -56,7 +56,7 @@ def dev_stable_triangles():
         jd = start + minute/1440
         positions = {p:swe.calc_ut(jd, getattr(swe,p.upper()), swe.FLG_MOSEPH)[0][0] for p in PLANETS}
         keys = {(row['kind'], tuple(row['members']), row['apex']) for row in classify(positions)
-                if row['kind'] != 'stellium'}
+                if row['kind'] not in ('stellium','yod')}
         stable = keys if stable is None else stable & keys
     return [dict(kind=k,members=m,apex=a) for k,m,a in sorted(stable)]
 

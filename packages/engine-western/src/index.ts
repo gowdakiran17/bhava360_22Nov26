@@ -82,7 +82,20 @@ function valid(frame: TropicalHouses | null) {
     ? frame
     : null;
 }
-function calculate(port: WesternEphemerisPort, input: WesternInput) {
+type NoonContacts = Map<Point, { longitude: number; arc: number }>;
+export function natalForContacts(
+  port: WesternEphemerisPort,
+  input: WesternInput,
+) {
+  const noon: NoonContacts = new Map();
+  const chart = calculate(port, input, noon).admin;
+  return { chart, noon };
+}
+function calculate(
+  port: WesternEphemerisPort,
+  input: WesternInput,
+  noon?: NoonContacts,
+) {
   const kb = method(),
     { latitude, longitude, timePrecision } = input,
     requested =
@@ -201,6 +214,7 @@ function calculate(port: WesternEphemerisPort, input: WesternInput) {
     effective_system: effective,
     effective_code: effective ? kb.houses.systems[effective].code : null,
     fallback_used: fallback,
+    ...(fallback ? { labelKey: 'whole-sign-used' as const } : {}),
     admin_label: effective
       ? fallback
         ? kb.houses.fallback_labels[requested as 'placidus' | 'koch']
@@ -213,6 +227,7 @@ function calculate(port: WesternEphemerisPort, input: WesternInput) {
     houses,
     orbProfile: kb.orbProfile,
     timePrecision,
+    ...(unknown ? { timeLabel: 'birth-time-not-known' as const } : {}),
   };
   const positions = Object.fromEntries(
     kb.planets.map((g) => {
@@ -226,6 +241,16 @@ function calculate(port: WesternEphemerisPort, input: WesternInput) {
       const stableMotion = samples.every(
         (row) => row.planets[g].speed < 0 === retro,
       );
+      if (unknown && noon && (g !== 'moon' || stableSign)) {
+        // Sample offsets about noon to keep zodiac wrap and stationary extrema continuous.
+        const offsets = samples.map(
+          (row) => wrap(row.planets[g].longitude - p.longitude + 180) - 180,
+        );
+        noon.set(g, {
+          longitude: p.longitude,
+          arc: Math.max(...offsets) - Math.min(...offsets),
+        });
+      }
       return [
         g,
         {

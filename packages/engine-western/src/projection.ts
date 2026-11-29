@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { namesForDisplay } from './synastry';
 import { method } from './method';
 import type { createWesternEngine } from './index';
 type Locale = 'en' | 'kn' | 'hi';
@@ -27,13 +28,40 @@ function load() {
       .filter(([, v]) => ['Supportive', 'Steady', 'Take care'].includes(v))
       .map(([id, v]) => [v, id]),
   );
-  return { readings, messages, labels };
+  const pointKeys = new Map(
+    Object.entries(messages.en).map(([key, text]) => [text, key]),
+  );
+  return { readings, messages, labels, pointKeys };
 }
 let copy: ReturnType<typeof load> | undefined;
+type LabelCopy = (id: string, locale: Locale) => string | undefined;
+function publicLabel(id: string, locale: Locale) {
+  const rule = method().rules[id];
+  if (!rule) return undefined;
+  const { readings, messages } = (copy ??= load());
+  return messages[locale]?.[readings[rule.public_key]?.user_text];
+}
+function chartLabels(
+  unknown: boolean,
+  fallback: boolean,
+  locale: Locale,
+  approved: ReadonlySet<string>,
+  resolve: LabelCopy,
+) {
+  const ids = [
+    ...(unknown ? ['western.labels.birth-time-not-known'] : []),
+    ...(fallback ? ['western.labels.whole-sign-used'] : []),
+  ];
+  return ids
+    .filter((id) => approved.has(id))
+    .map((id) => resolve(id, locale))
+    .filter((s): s is string => !!s);
+}
 export function projectWestern(
   result: ReturnType<ReturnType<typeof createWesternEngine>['computeFacts']>,
   locale: Locale,
   approved: ReadonlySet<string>,
+  labelCopy: LabelCopy = publicLabel,
 ) {
   if (!['en', 'kn', 'hi'].includes(locale)) return null;
   const { admin } = result,
@@ -66,6 +94,14 @@ export function projectWestern(
       add('western.natal-pairs.' + hit.a + '-' + hit.b + '-' + family, family);
     else add('western.aspects.' + hit.aspect);
   }
+  for (const label of chartLabels(
+    !!admin.convention.timeLabel,
+    !!admin.convention.houses.labelKey,
+    locale,
+    approved,
+    labelCopy,
+  ))
+    words.add(label);
   const tone =
     directions.size !== 1
       ? 'Steady'
@@ -82,6 +118,7 @@ export function projectWesternTransits(
   result: import('./transits').TransitResult,
   locale: Locale,
   approved: ReadonlySet<string>,
+  labelCopy: LabelCopy = publicLabel,
 ) {
   const ids: string[] = [];
   const kb = method();
@@ -105,12 +142,24 @@ export function projectWesternTransits(
     );
     if (exact) ids.push('western.transits.exact-contact');
   }
-  return projectTimedRules(ids, locale, approved);
+  return projectTimedRules(
+    ids,
+    locale,
+    approved,
+    chartLabels(
+      !!result.admin.convention.timeLabel,
+      !!result.admin.convention.houses.labelKey,
+      locale,
+      approved,
+      labelCopy,
+    ),
+  );
 }
 function projectTimedRules(
   ids: string[],
   locale: Locale,
   approved: ReadonlySet<string>,
+  contextLabels: string[],
 ) {
   if (!['en', 'kn', 'hi'].includes(locale)) return null;
   const kb = method(),
@@ -128,6 +177,7 @@ function projectTimedRules(
       votes.add(direction);
   }
   for (const id of ids) add(id);
+  for (const label of contextLabels) words.add(label);
   const tone =
     votes.size !== 1
       ? 'Steady'
@@ -146,19 +196,32 @@ export function projectWesternProgressions(
   result: import('./progressions').ProgressionResult,
   locale: Locale,
   approved: ReadonlySet<string>,
+  labelCopy: LabelCopy = publicLabel,
 ) {
   const ids = result.admin.contacts
     .filter((c) => c.inOrb || c.passes.some((p) => p.exact.length))
     .map((c) => 'western.progressions.secondary-contact-' + c.aspect);
   if (result.admin.moonPhase?.changes.length)
     ids.push('western.progressions.progressed-moon');
-  return projectTimedRules(ids, locale, approved);
+  return projectTimedRules(
+    ids,
+    locale,
+    approved,
+    chartLabels(
+      !!result.admin.convention.timeLabel,
+      !!result.admin.convention.houses.labelKey,
+      locale,
+      approved,
+      labelCopy,
+    ),
+  );
 }
 
 export function projectWesternSynastry(
   result: import('./synastry').SynastryResult,
   locale: Locale,
   approved: ReadonlySet<string>,
+  labelCopy: LabelCopy = publicLabel,
 ) {
   const kb = method();
   const ids = new Set<string>();
@@ -177,7 +240,49 @@ export function projectWesternSynastry(
       'western.synastry.two-chart-contact';
     if (approved.has(id)) ids.add(id);
   }
-  return relationshipCopy(ids, locale);
+  const view = relationshipCopy(ids, locale);
+  const { a, b } = result.admin.charts;
+  const labels = chartLabels(
+    !!result.admin.convention.timeLabel,
+    !!(a.houses.labelKey || b.houses.labelKey),
+    locale,
+    approved,
+    labelCopy,
+  );
+  const names = namesForDisplay(result);
+  const id = 'western.labels.synastry-pair';
+  const template = approved.has(id) && labelCopy(id, locale);
+  if (template && names?.a && names?.b) {
+    const { messages, pointKeys } = (copy ??= load());
+    const planet = (p: string) => {
+      const english =
+        p === 'asc'
+          ? 'rising'
+          : p === 'mc'
+            ? 'Midheaven'
+            : p[0].toUpperCase() + p.slice(1);
+      const key = pointKeys.get(english);
+      return key && messages[locale][key];
+    };
+    for (const { owner } of result.admin.contacts) {
+      const aPlanet = planet(owner.a),
+        bPlanet = planet(owner.b);
+      if (!aPlanet || !bPlanet) continue;
+      const fields: Record<string, string> = {
+        a_name: names.a,
+        b_name: names.b,
+        a_planet: aPlanet,
+        b_planet: bPlanet,
+      };
+      labels.push(
+        template.replace(
+          /\{(a_name|b_name|a_planet|b_planet)\}/g,
+          (_, k: string) => fields[k],
+        ),
+      );
+    }
+  }
+  return { user_text: [...new Set([...view.user_text, ...labels])] };
 }
 
 function relationshipCopy(ids: Set<string>, locale: Locale) {
@@ -196,6 +301,7 @@ export function projectWesternComposite(
   result: import('./composite').CompositeResult,
   locale: Locale,
   approved: ReadonlySet<string>,
+  labelCopy: LabelCopy = publicLabel,
 ) {
   const ids = new Set<string>();
   if (result.admin.points.length) {
@@ -207,16 +313,37 @@ export function projectWesternComposite(
     )
       ids.add('western.r3-readings.composite');
   }
-  return relationshipCopy(ids, locale);
+  const view = relationshipCopy(ids, locale);
+  const { a, b } = result.admin.charts;
+  const labels = chartLabels(
+    !!result.admin.convention.timeLabel,
+    !!(a.houses.labelKey || b.houses.labelKey),
+    locale,
+    approved,
+    labelCopy,
+  );
+  return { user_text: [...new Set([...view.user_text, ...labels])] };
 }
 
 export function projectWesternPatterns(
   result: import('./patterns').PatternResult,
   locale: Locale,
   approved: ReadonlySet<string>,
+  labelCopy: LabelCopy = publicLabel,
 ) {
   const ids = [
     ...new Set(result.admin.patterns.map((p) => 'western.patterns.' + p.kind)),
   ].sort();
-  return projectTimedRules(ids, locale, approved);
+  return projectTimedRules(
+    ids,
+    locale,
+    approved,
+    chartLabels(
+      !!result.admin.convention.timeLabel,
+      !!result.admin.convention.houses.labelKey,
+      locale,
+      approved,
+      labelCopy,
+    ),
+  );
 }

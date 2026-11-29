@@ -9,12 +9,14 @@ import {
 } from './transit-solver';
 
 export interface TimedContact {
+  approximate?: true;
+  orb?: number;
   mover: Planet;
   target: Point;
   aspect: Aspect;
   orientedAngle: number;
   inOrb: boolean;
-  state: 'applying' | 'exact' | 'separating';
+  state: 'applying' | 'exact' | 'separating' | null;
   passes: {
     enter: string | null;
     leave: string | null;
@@ -26,17 +28,18 @@ export interface TimedContact {
 
 export function timedContacts(
   mover: Planet,
-  targets: [Point, number][],
+  targets: [Point, number, number?][],
   aspects: Aspect[],
-  orb: number,
+  baseOrb: number,
   at: (t: number) => Motion,
   grid: ReturnType<typeof motionGrid>,
   now: number,
 ) {
   const contacts: TimedContact[] = [];
   const current = at(now);
-  for (const [target, lon] of targets)
+  for (const [target, lon, arc] of targets)
     for (const aspect of aspects) {
+      const orb = baseOrb + (arc ?? 0);
       const angle = method().orbs[aspect].angle;
       for (const orientedAngle of angle === 0 || angle === 180
         ? [angle]
@@ -59,12 +62,13 @@ export function timedContacts(
           aspect,
           orientedAngle,
           inOrb,
-          state,
+          state: arc === undefined ? state : null,
+          ...(arc === undefined ? {} : { approximate: true as const, orb }),
           passes: passes.map((p) => ({
             clipped: p.clipped,
             enter: p.enter === null ? null : utcAtJulianDay(p.enter),
             leave: p.leave === null ? null : utcAtJulianDay(p.leave),
-            exact: p.exact.map(utcAtJulianDay),
+            exact: arc === undefined ? p.exact.map(utcAtJulianDay) : [],
             stations: p.stations.map(utcAtJulianDay),
           })),
         });

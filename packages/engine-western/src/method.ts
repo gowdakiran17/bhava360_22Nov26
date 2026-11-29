@@ -1,6 +1,13 @@
 import { readFileSync } from 'node:fs';
 import type { ClassicalPlanet, TropicalHouseCode } from '@bhava360/core';
 export type Planet = ClassicalPlanet | 'uranus' | 'neptune' | 'pluto';
+export const personalPlanets = [
+  'sun',
+  'moon',
+  'mercury',
+  'venus',
+  'mars',
+] as const;
 export type Point = Planet | 'asc' | 'mc';
 export type HouseSystem = 'placidus' | 'koch' | 'whole-sign' | 'equal';
 export type Aspect =
@@ -133,6 +140,7 @@ export function contact(
   y: number,
   quincunx = false,
   table: OrbTable = method().orbs,
+  uncertainty = 0,
 ) {
   const m = method(),
     d = wrap(x - y),
@@ -144,6 +152,7 @@ export function contact(
       deviation = Math.abs(separation - row.angle);
     const orb =
       row.orb +
+      uncertainty +
       (aspect === 'quincunx' ? 0 : Math.max(m.widening[a], m.widening[b]));
     if (deviation <= orb)
       return { a, b, aspect, angle: row.angle, separation, deviation, orb };

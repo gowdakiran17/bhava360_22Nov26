@@ -1,5 +1,9 @@
 import type { WesternEphemerisPort } from '@bhava360/core';
-import { createWesternEngine, type WesternInput } from './index';
+import {
+  createWesternEngine,
+  natalForContacts,
+  type WesternInput,
+} from './index';
 import { method, type Point } from './method';
 
 export interface SynastryInput {
@@ -21,17 +25,38 @@ function points(chart: Chart) {
   return proven;
 }
 
-export function chartPair(port: WesternEphemerisPort, input: SynastryInput) {
+export function chartPair(
+  port: WesternEphemerisPort,
+  input: SynastryInput,
+  allowNoon = false,
+) {
   if (input.consent?.a !== true || input.consent?.b !== true)
     throw new RangeError('Synastry requires consent from both participants');
   const natal = createWesternEngine(port);
-  const a = natal.computeFacts(input.a).admin,
-    b = natal.computeFacts(input.b).admin;
+  const read = (input: WesternInput) =>
+    allowNoon
+      ? natalForContacts(port, input)
+      : {
+          chart: natal.computeFacts(input).admin,
+          noon: new Map<Point, { longitude: number; arc: number }>(),
+        };
+  const left = read(input.a),
+    right = read(input.b);
+  const a = left.chart,
+    b = right.chart;
   const from = points(a),
     to = points(b);
   const describe = (chart: Chart) => ({
     convention: chart.convention,
     houses: chart.convention.houses,
   });
-  return { a, b, from, to, charts: { a: describe(a), b: describe(b) } };
+  return {
+    a,
+    b,
+    from,
+    to,
+    noonA: left.noon,
+    noonB: right.noon,
+    charts: { a: describe(a), b: describe(b) },
+  };
 }

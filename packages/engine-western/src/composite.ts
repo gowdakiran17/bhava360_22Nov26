@@ -60,6 +60,9 @@ function calculate(port: WesternEphemerisPort, input: CompositeInput) {
     admin: {
       convention: {
         zodiac: 'tropical',
+        ...(charts.a.convention.timeLabel || charts.b.convention.timeLabel
+          ? { timeLabel: 'birth-time-not-known' as const }
+          : {}),
         orbs: kb.composite,
         r3Enabled: input.r3Enabled === true,
         defaults: {

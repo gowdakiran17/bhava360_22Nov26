@@ -3,7 +3,11 @@ import {
   type EngineModule,
   type WesternEphemerisPort,
 } from '@bhava360/core';
-import { createWesternEngine, type WesternInput } from './index';
+import {
+  createWesternEngine,
+  natalForContacts,
+  type WesternInput,
+} from './index';
 import { houseOf, method, signs, wrap, type Point } from './method';
 import { motionGrid, toleranceDays, type Motion } from './transit-solver';
 
@@ -21,10 +25,14 @@ function calculate(port: WesternEphemerisPort, input: TransitInput) {
     now = epoch(input.instantUtc);
   if (end <= start || end - start > 400)
     throw new RangeError('Transit window must span up to 400 days');
-  const natal = createWesternEngine(port).computeFacts(input).admin;
+  const { chart: natal, noon } = natalForContacts(port, input);
   const kb = method(),
     orb = kb.transitOrb.degrees;
-  const targets: [Point, number][] = [];
+  const targets: [Point, number, number?][] = [...noon].map(([p, v]) => [
+    p,
+    v.longitude,
+    v.arc,
+  ]);
   for (const p of [...kb.planets, 'asc', 'mc'] as Point[]) {
     const lon = (p === 'asc' || p === 'mc' ? natal[p] : natal.positions[p])
       ?.longitude;
@@ -50,13 +58,8 @@ function calculate(port: WesternEphemerisPort, input: TransitInput) {
         return row;
       }
       const current = at(now);
-      if (targets.length) {
-        const grid = motionGrid(
-          at,
-          start,
-          end,
-          mover === 'moon' ? 1 / 96 : 1 / 4,
-        );
+      if (targets.length && mover !== 'moon') {
+        const grid = motionGrid(at, start, end, 1 / 4);
         contacts.push(
           ...timedContacts(mover, targets, aspects, orb, at, grid, now),
         );
@@ -77,6 +80,12 @@ function calculate(port: WesternEphemerisPort, input: TransitInput) {
       convention: {
         zodiac: natal.convention.zodiac,
         ephemerisFlag: natal.convention.ephemerisFlag,
+        ...(natal.convention.timeLabel
+          ? {
+              timeLabel: natal.convention.timeLabel,
+              widening: 'full-day-arc' as const,
+            }
+          : {}),
         transitOrb: kb.transitOrb,
         houses: natal.convention.houses,
         toleranceDays,
