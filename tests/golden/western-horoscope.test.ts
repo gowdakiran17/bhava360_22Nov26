@@ -48,7 +48,9 @@ it.each(golden.cases)(
     if (row.period === 'day')
       expect(
         r.items.every(
-          (i) => i.readingId === 'western.transits.natal-contact-' + i.aspect,
+          (i) =>
+            i.readingId ===
+            `western.transit-pairs.moon-${i.target}-${i.aspect === 'trine' ? 'harmonious' : 'tension'}`,
         ),
       ).toBe(true);
   },
@@ -111,8 +113,8 @@ it('withholds unknown-time Dev and completed empty periods with distinct approve
 });
 it('votes only on approved grouped contacts and resolves natal names through approved labels', () => {
   const result = createWesternHoroscopeEngine(port).computeFacts(input);
-  const trine = 'western.transits.natal-contact-trine',
-    opp = 'western.transits.natal-contact-opposition';
+  const trine = 'western.transit-pairs.moon-sun-harmonious',
+    opp = 'western.transit-pairs.moon-neptune-tension';
   const view = (...ids: string[]) =>
     projectWesternHoroscope(result, 'en', new Set(ids));
   expect(view(trine).localized_tone).toBe('Supportive');

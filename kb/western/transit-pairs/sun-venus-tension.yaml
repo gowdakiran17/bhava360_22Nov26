@@ -1,0 +1,51 @@
+id: western.transit-pairs.sun-venus-tension
+system: western
+topic: transit-pairs
+title: Sun to natal venus · tension
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting sun to natal venus for a dated tension contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: sun-venus
+  - fact: western.transit.family
+    op: eq
+    value: tension
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: You can compare what you value with what a purchase would cost before deciding.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: You can compare what you value with what a purchase would cost before deciding.
+  kn: ಖರೀದಿಯ ನಿರ್ಧಾರಕ್ಕೂ ಮುನ್ನ ಅದರ ಬೆಲೆಯನ್ನು ನಿಮಗೆ ಮುಖ್ಯವೆನಿಸುವ ಸಂಗತಿಗಳ ಜೊತೆ ತೂಗಿ ನೋಡಬಹುದು.
+  hi: खरीदारी तय करने से पहले उसकी कीमत को अपनी प्राथमिकताओं के साथ तौल सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: caution
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

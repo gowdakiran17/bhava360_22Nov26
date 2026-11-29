@@ -765,6 +765,30 @@ facts:
     - pluto-mars
     - pluto-asc
     - pluto-mc
+    - moon-sun
+    - moon-moon
+    - moon-mercury
+    - moon-venus
+    - moon-mars
+    - moon-jupiter
+    - moon-saturn
+    - moon-uranus
+    - moon-neptune
+    - moon-pluto
+    - moon-asc
+    - moon-mc
+    - sun-sun
+    - sun-moon
+    - sun-mercury
+    - sun-venus
+    - sun-mars
+    - sun-jupiter
+    - sun-saturn
+    - sun-uranus
+    - sun-neptune
+    - sun-pluto
+    - sun-asc
+    - sun-mc
   western.natal.family:
     type: enum
     producer: western.natal

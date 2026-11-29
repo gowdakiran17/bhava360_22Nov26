@@ -1457,6 +1457,9 @@ used_by:
 - western.signs.scorpio
 - western.signs.taurus
 - western.signs.virgo
+- western.transit-pairs.moon-mc-conjunction
+- western.transit-pairs.moon-neptune-harmonious
+- western.transit-pairs.sun-pluto-harmonious
 - western.transits.exact-contact
 - western.transits.natal-contact
 - western.transits.natal-contact-conjunction

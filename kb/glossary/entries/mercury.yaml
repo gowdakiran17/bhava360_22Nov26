@@ -314,6 +314,9 @@ used_by:
 - western.transit-pairs.jupiter-mercury-conjunction
 - western.transit-pairs.jupiter-mercury-harmonious
 - western.transit-pairs.jupiter-mercury-tension
+- western.transit-pairs.moon-mercury-conjunction
+- western.transit-pairs.moon-mercury-harmonious
+- western.transit-pairs.moon-mercury-tension
 - western.transit-pairs.neptune-mercury-conjunction
 - western.transit-pairs.neptune-mercury-harmonious
 - western.transit-pairs.neptune-mercury-tension
@@ -323,6 +326,9 @@ used_by:
 - western.transit-pairs.saturn-mercury-conjunction
 - western.transit-pairs.saturn-mercury-harmonious
 - western.transit-pairs.saturn-mercury-tension
+- western.transit-pairs.sun-mercury-conjunction
+- western.transit-pairs.sun-mercury-harmonious
+- western.transit-pairs.sun-mercury-tension
 - western.transit-pairs.uranus-mercury-conjunction
 - western.transit-pairs.uranus-mercury-harmonious
 - western.transit-pairs.uranus-mercury-tension

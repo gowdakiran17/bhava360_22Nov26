@@ -391,6 +391,9 @@ used_by:
 - western.synastry-pairs.saturn-venus-conjunction
 - western.synastry-pairs.saturn-venus-harmonious
 - western.synastry-pairs.saturn-venus-tension
+- western.transit-pairs.moon-saturn-conjunction
+- western.transit-pairs.moon-saturn-harmonious
+- western.transit-pairs.moon-saturn-tension
 - western.transit-pairs.saturn-asc-conjunction
 - western.transit-pairs.saturn-asc-harmonious
 - western.transit-pairs.saturn-asc-tension
@@ -412,3 +415,6 @@ used_by:
 - western.transit-pairs.saturn-venus-conjunction
 - western.transit-pairs.saturn-venus-harmonious
 - western.transit-pairs.saturn-venus-tension
+- western.transit-pairs.sun-saturn-conjunction
+- western.transit-pairs.sun-saturn-harmonious
+- western.transit-pairs.sun-saturn-tension

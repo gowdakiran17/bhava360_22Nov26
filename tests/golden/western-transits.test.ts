@@ -48,7 +48,7 @@ it.each(ref.cases)('matches the independent minute scan for $name', (f) => {
       result,
       locale,
       new Set([
-        'western.transits.natal-contact-conjunction',
+        'western.transit-pairs.sun-sun-conjunction',
         'western.transits.exact-contact',
       ]),
     )!;
@@ -273,3 +273,58 @@ it.each([true, false])(
     ).toBeNull();
   },
 );
+
+it('projects a distinct approved reading for each fast-mover pair and family', () => {
+  const result = synthetic(() => [0, 0]);
+  const targets = [
+    'sun',
+    'moon',
+    'mercury',
+    'venus',
+    'mars',
+    'jupiter',
+    'saturn',
+    'uranus',
+    'neptune',
+    'pluto',
+    'asc',
+    'mc',
+  ] as const;
+  const texts = new Set<string>();
+  for (const mover of ['moon', 'sun'] as const) {
+    for (const target of targets) {
+      for (const [aspect, angle, family] of [
+        ['conjunction', 0, 'conjunction'],
+        ['trine', 120, 'harmonious'],
+        ['opposition', 180, 'tension'],
+      ] as const) {
+        result.admin.contacts = [
+          {
+            mover,
+            target,
+            aspect,
+            orientedAngle: angle,
+            state: 'applying',
+            inOrb: true,
+            passes: [
+              {
+                enter: null,
+                leave: null,
+                exact: [f.windowStartUtc],
+                stations: [],
+                clipped: true,
+              },
+            ],
+          },
+        ];
+        const approved = new Set([
+          `western.transit-pairs.${mover}-${target}-${family}`,
+        ]);
+        const view = projectWesternTransits(result, 'en', approved);
+        expect(view?.user_text).toHaveLength(1);
+        texts.add(view!.user_text[0]);
+      }
+    }
+  }
+  expect(texts.size).toBe(72);
+});

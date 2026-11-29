@@ -1,0 +1,54 @@
+id: western.transit-pairs.sun-mc-harmonious
+system: western
+topic: transit-pairs
+title: Sun to natal mc · harmonious
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting sun to natal mc for a dated harmonious contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: sun-mc
+  - fact: western.transit.family
+    op: eq
+    value: harmonious
+  - fact: western.angle.reliable
+    op: eq
+    value: true
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: Sharing a clear example of your contribution can help others understand your role.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: Sharing a clear example of your contribution can help others understand your role.
+  kn: ನಿಮ್ಮ ಕೊಡುಗೆಯ ಸ್ಪಷ್ಟ ಉದಾಹರಣೆ ಹಂಚಿಕೊಂಡರೆ ಇತರರಿಗೆ ನಿಮ್ಮ ಪಾತ್ರ ತಿಳಿಯಬಹುದು.
+  hi: अपने योगदान की साफ़ मिसाल देकर दूसरों को अपनी भूमिका समझा सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: support
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

@@ -1,0 +1,51 @@
+id: western.transit-pairs.sun-uranus-tension
+system: western
+topic: transit-pairs
+title: Sun to natal uranus · tension
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting sun to natal uranus for a dated tension contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: sun-uranus
+  - fact: western.transit.family
+    op: eq
+    value: tension
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: You may prefer to change one part of a routine before rearranging the entire week.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: You may prefer to change one part of a routine before rearranging the entire week.
+  kn: ಇಡೀ ವಾರವನ್ನು ಮರುಹೊಂದಿಸುವ ಮೊದಲು ದಿನಚರಿಯ ಒಂದು ಭಾಗವನ್ನು ಬದಲಿಸಿ ನೋಡಬಹುದು.
+  hi: पूरे हफ़्ते को नए सिरे से बाँटने से पहले दिनचर्या का एक हिस्सा बदल सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: caution
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

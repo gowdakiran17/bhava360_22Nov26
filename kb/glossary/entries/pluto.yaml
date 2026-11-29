@@ -78,6 +78,9 @@ used_by:
 - western.natal.pluto-virgo
 - western.planets.pluto
 - western.signs.scorpio
+- western.transit-pairs.moon-pluto-conjunction
+- western.transit-pairs.moon-pluto-harmonious
+- western.transit-pairs.moon-pluto-tension
 - western.transit-pairs.pluto-asc-conjunction
 - western.transit-pairs.pluto-asc-harmonious
 - western.transit-pairs.pluto-asc-tension
@@ -99,3 +102,6 @@ used_by:
 - western.transit-pairs.pluto-venus-conjunction
 - western.transit-pairs.pluto-venus-harmonious
 - western.transit-pairs.pluto-venus-tension
+- western.transit-pairs.sun-pluto-conjunction
+- western.transit-pairs.sun-pluto-harmonious
+- western.transit-pairs.sun-pluto-tension

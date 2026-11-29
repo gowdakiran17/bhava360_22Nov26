@@ -1110,6 +1110,9 @@ used_by:
 - western.transit-pairs.jupiter-asc-conjunction
 - western.transit-pairs.jupiter-asc-harmonious
 - western.transit-pairs.jupiter-asc-tension
+- western.transit-pairs.moon-asc-conjunction
+- western.transit-pairs.moon-asc-harmonious
+- western.transit-pairs.moon-asc-tension
 - western.transit-pairs.neptune-asc-conjunction
 - western.transit-pairs.neptune-asc-harmonious
 - western.transit-pairs.neptune-asc-tension
@@ -1119,6 +1122,9 @@ used_by:
 - western.transit-pairs.saturn-asc-conjunction
 - western.transit-pairs.saturn-asc-harmonious
 - western.transit-pairs.saturn-asc-tension
+- western.transit-pairs.sun-asc-conjunction
+- western.transit-pairs.sun-asc-harmonious
+- western.transit-pairs.sun-asc-tension
 - western.transit-pairs.uranus-asc-conjunction
 - western.transit-pairs.uranus-asc-harmonious
 - western.transit-pairs.uranus-asc-tension
