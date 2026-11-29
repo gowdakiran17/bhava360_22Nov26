@@ -51,7 +51,7 @@ function bundle(name: string) {
   );
 }
 let commonCatalogue: ReturnType<typeof bundle>;
-function commonData() {
+export function commonData() {
   return (commonCatalogue ??= bundle('admin/catalog'));
 }
 const sign = (lon: number) => Math.floor(lon / 30);

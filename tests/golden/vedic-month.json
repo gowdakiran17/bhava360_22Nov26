@@ -1,0 +1,282 @@
+{
+  "source": "pyswisseph 2.10.03 / Lahiri / Moshier",
+  "months": [
+    {
+      "date": "1992-11-01",
+      "zone": "Asia/Kolkata",
+      "rows": [
+        {
+          "body": "sun",
+          "house": 6,
+          "stance": "support"
+        },
+        {
+          "body": "mars",
+          "house": 3,
+          "stance": "support"
+        },
+        {
+          "body": "mercury",
+          "house": 7,
+          "stance": "caution"
+        },
+        {
+          "body": "venus",
+          "house": 8,
+          "stance": "neutral"
+        }
+      ],
+      "tone": "Steady",
+      "vedhaChanged": true,
+      "qualifier": null,
+      "sankranti": [
+        {
+          "date": "1992-11-16",
+          "body": "sun",
+          "kind": "sankranti",
+          "house": 7
+        }
+      ],
+      "comingUp": [
+        {
+          "date": "1992-11-04",
+          "body": "mars",
+          "kind": "ingress"
+        },
+        {
+          "date": "1992-11-08",
+          "body": "venus",
+          "kind": "ingress"
+        },
+        {
+          "date": "1992-11-08",
+          "body": "saturn",
+          "kind": "antar"
+        }
+      ]
+    },
+    {
+      "date": "2026-02-01",
+      "zone": "Asia/Kolkata",
+      "rows": [
+        {
+          "body": "sun",
+          "house": 10,
+          "stance": "support"
+        },
+        {
+          "body": "mars",
+          "house": 9,
+          "stance": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 10,
+          "stance": "support"
+        },
+        {
+          "body": "venus",
+          "house": 10,
+          "stance": "caution"
+        }
+      ],
+      "tone": "Steady",
+      "vedhaChanged": false,
+      "qualifier": null,
+      "sankranti": [
+        {
+          "date": "2026-02-13",
+          "body": "sun",
+          "kind": "sankranti",
+          "house": 10
+        }
+      ],
+      "comingUp": [
+        {
+          "date": "2026-02-03",
+          "body": "mercury",
+          "kind": "ingress"
+        },
+        {
+          "date": "2026-02-06",
+          "body": "venus",
+          "kind": "ingress"
+        },
+        {
+          "date": "2026-02-13",
+          "body": "sun",
+          "kind": "sankranti"
+        }
+      ]
+    },
+    {
+      "date": "2026-03-01",
+      "zone": "America/Los_Angeles",
+      "rows": [
+        {
+          "body": "sun",
+          "house": 11,
+          "stance": "support"
+        },
+        {
+          "body": "mars",
+          "house": 10,
+          "stance": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 10,
+          "stance": "support"
+        },
+        {
+          "body": "venus",
+          "house": 11,
+          "stance": "support"
+        }
+      ],
+      "tone": "Supportive",
+      "vedhaChanged": true,
+      "qualifier": null,
+      "sankranti": [
+        {
+          "date": "2026-03-14",
+          "body": "sun",
+          "kind": "sankranti",
+          "house": 11
+        }
+      ],
+      "comingUp": [
+        {
+          "date": "2026-03-01",
+          "body": "venus",
+          "kind": "ingress"
+        },
+        {
+          "date": "2026-03-14",
+          "body": "sun",
+          "kind": "sankranti"
+        },
+        {
+          "date": "2026-03-20",
+          "body": "mercury",
+          "kind": "direct-station"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-01",
+      "zone": "Asia/Kolkata",
+      "rows": [
+        {
+          "body": "sun",
+          "house": 5,
+          "stance": "caution"
+        },
+        {
+          "body": "mars",
+          "house": 3,
+          "stance": "support"
+        },
+        {
+          "body": "mercury",
+          "house": 6,
+          "stance": "support"
+        },
+        {
+          "body": "venus",
+          "house": 6,
+          "stance": "caution"
+        }
+      ],
+      "tone": "Steady",
+      "vedhaChanged": true,
+      "qualifier": "improve",
+      "sankranti": [
+        {
+          "date": "2026-10-17",
+          "body": "sun",
+          "kind": "sankranti",
+          "house": 6
+        }
+      ],
+      "comingUp": [
+        {
+          "date": "2026-10-03",
+          "body": "venus",
+          "kind": "retrograde-station"
+        },
+        {
+          "date": "2026-10-17",
+          "body": "sun",
+          "kind": "sankranti"
+        },
+        {
+          "date": "2026-10-18",
+          "body": "moon",
+          "kind": "antar"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-01",
+      "zone": "Asia/Kolkata",
+      "rows": [
+        {
+          "body": "sun",
+          "house": 6,
+          "stance": "support"
+        },
+        {
+          "body": "mars",
+          "house": 4,
+          "stance": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 6,
+          "stance": "support"
+        },
+        {
+          "body": "venus",
+          "house": 5,
+          "stance": "support"
+        }
+      ],
+      "tone": "Supportive",
+      "vedhaChanged": true,
+      "qualifier": "sustain",
+      "sankranti": [
+        {
+          "date": "2026-11-16",
+          "body": "sun",
+          "kind": "sankranti",
+          "house": 7
+        }
+      ],
+      "comingUp": [
+        {
+          "date": "2026-11-06",
+          "body": "venus",
+          "kind": "ingress"
+        },
+        {
+          "date": "2026-11-12",
+          "body": "mars",
+          "kind": "ingress"
+        },
+        {
+          "date": "2026-11-13",
+          "body": "mercury",
+          "kind": "direct-station"
+        }
+      ]
+    }
+  ],
+  "saturn": {
+    "10": "1993-07-01",
+    "12": "1998-07-01",
+    "4": "2007-01-01",
+    "7": "2015-01-01",
+    "8": "2018-01-01"
+  }
+}
