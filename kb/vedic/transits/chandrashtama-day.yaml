@@ -1,0 +1,45 @@
+id: vedic.transits.chandrashtama-day
+system: vedic
+topic: transits
+title: Chandrashtama day
+doctrine_profile: vedic-editorial-v1
+approval: draft
+rule: Use this daily wording when the Moon is eight signs from the natal Moon, counted inclusively. Use one variant
+  for this contact.
+conditions:
+  all:
+  - fact: transit.moon.distance_from_natal_moon
+    op: eq
+    value: 8
+meaning: Today you can take things gently and double-check a detail before moving on.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Bhava360 reflection policy
+  work_id: bhava360-reflection-policy
+  edition: bhava360-reflection-policy-v1
+  chapter: null
+  verse: null
+  other_locator: vedic.transits.chandrashtama-day
+  supports: Editorial wording and its use in a period reading.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Period copy is editorial. Kannada and Hindi await native review.
+user_text:
+  en: Today you can take things gently and double-check a detail before moving on.
+  kn: ಇಂದು ಸಾವಕಾಶವಾಗಿ ಕೆಲಸ ಮಾಡಿ, ಮುಂದುವರಿಯುವ ಮುನ್ನ ಒಂದು ವಿವರವನ್ನು ಮತ್ತೊಮ್ಮೆ ಪರಿಶೀಲಿಸಬಹುದು.
+  hi: आज आराम से काम कर सकते हैं और आगे बढ़ने से पहले किसी बात को दोबारा देख सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: caution
+  weight_class: secondary
+  time_scope: day
+  reference: moon
+  area_strength: {}
+related_rules:
+- vedic.transits.moon-moon-house-8

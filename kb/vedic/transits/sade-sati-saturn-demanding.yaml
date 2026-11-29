@@ -1,0 +1,53 @@
+id: vedic.transits.sade-sati-saturn-demanding
+system: vedic
+topic: transits
+title: Sade Sati · demanding natal Saturn
+doctrine_profile: vedic-editorial-v1
+approval: draft
+rule: Append one sentence to the active phase when the natal Saturn sign condition is demanding. It qualifies the
+  phase and has no independent month vote.
+conditions:
+  all:
+  - fact: transit.saturn.distance_from_natal_moon
+    op: in
+    value:
+    - 12
+    - 1
+    - 2
+  - fact: sade-sati.saturn_natal_condition
+    op: eq
+    value: demanding
+meaning: You can give a task more time and organise it into manageable steps.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Bhava360 reflection policy
+  work_id: bhava360-reflection-policy
+  edition: bhava360-reflection-policy-v1
+  chapter: null
+  verse: null
+  other_locator: vedic.transits.sade-sati-saturn-demanding
+  supports: Editorial wording and its use in a period reading.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Period copy is editorial. Kannada and Hindi await native review.
+user_text:
+  en: You can give a task more time and organise it into manageable steps.
+  kn: ಕೆಲಸಕ್ಕೆ ಹೆಚ್ಚು ಸಮಯ ಕೊಟ್ಟು ಅದನ್ನು ನಿಭಾಯಿಸಲು ಸುಲಭವಾದ ಹಂತಗಳಾಗಿ ವಿಂಗಡಿಸಬಹುದು.
+  hi: काम के लिए थोड़ा और समय रखकर उसे छोटे चरणों में बाँट सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: caution
+  weight_class: modifier
+  time_scope: transit
+  reference: moon
+  area_strength: {}
+related_rules:
+- vedic.transits.sade-sati-rising
+- vedic.transits.sade-sati-middle
+- vedic.transits.sade-sati-closing

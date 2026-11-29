@@ -166,3 +166,4 @@ display_labels:
   point_unavailable_chiron: western.labels.point-unavailable-chiron
   empty_period: western.labels.no-eligible-contact
   return_no_location: western.labels.return-location-not-given
+period_area_map: western/areas.yaml

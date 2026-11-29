@@ -209,6 +209,10 @@ def validate(read, require):
         rule=read(f'vedic/transits/sade-sati-{segment}.yaml')
         require(rule['user_text']==messages[f'phase-{i}'],'single source for phase wording')
     keys=['phase','Supportive','Steady','Take care']
+    for group, prefix in [('ordinary','chandrashtama'),('softened','chandrashtama-softened')]:
+        require(policy['chandrashtama_copy'][group] == [f'{prefix}-{i}' for i in (1,2,3)],
+                group+' daily copy keys')
+        keys.append(prefix)
     keys += [f'{kind}-{a}' for kind in ('good','easy') for a in policy['activities']['eligible']]
     for key in keys:
         for locale in LOCALES:

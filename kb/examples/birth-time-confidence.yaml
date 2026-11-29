@@ -37,6 +37,7 @@ dev:
   expected_default: hide
   expected_changes:
     show:
+    - chandra-bala
     - moon-transits
     - daily-panchang
     - promise-significator

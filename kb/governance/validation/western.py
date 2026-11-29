@@ -45,6 +45,15 @@ def western_houses(method, asc, calculate, policy):
 
 
 def validate_western(rules,read,evaluate,require):
+    areas = read(read('western/profile.yaml')['period_area_map'])
+    catalogue = read('life-areas/catalog.yaml')['areas']
+    require(areas['visibility'] == 'admin-only' and 'user_text' not in areas, 'Western area map visibility')
+    require(set(areas['house_areas']) == set(range(1, 13)), 'Western area map houses')
+    require(set(areas['planet_fallback']) == set(read('western/synastry/overlays.yaml')['planet_themes']),
+            'Western area map planets')
+    for group in ('house_areas', 'planet_fallback'):
+        require(all(row and set(row) <= catalogue.keys() for row in areas[group].values()),
+                'Western area map catalogue keys')
     profile = read('western/profile.yaml')
     fixture = read('examples/western-reference.yaml')
     require(fixture['synthetic'] and profile['zodiac']=='tropical' and profile['houses']['default']=='placidus'

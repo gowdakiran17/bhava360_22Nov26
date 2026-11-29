@@ -169,3 +169,11 @@ single digits and the three retained master numbers. Each reading has English,
 Kannada and Hindi copy. Native review is pending. The twelve-row admin map links
 each value to its life areas. Cycle evidence supplies context only. The registry
 contains 2,904 rules and 1,028 fact keys.
+
+## Vedic and Western period evidence
+
+Three draft Vedic rules add daily pacing and two natal Saturn phase qualifiers.
+Six localized daily copy variants distinguish ordinary pacing from supportive
+Tara relief. Four confidence rows gate transit strength and Moon-based outputs.
+The admin-only Western map covers twelve houses and ten planet fallbacks.
+The registry contains 2,907 rules and 1,029 fact keys. Native review is pending.
