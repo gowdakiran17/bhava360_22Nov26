@@ -48,6 +48,7 @@ const defaults = {
   numerologyReading: 'number-specific when present, otherwise generic',
 } as const;
 export interface PeriodSignals {
+  tier?: 'A' | 'B' | 'C';
   signals: Signal[];
   tones: Partial<Record<System, SystemTone>>;
   convention: { defaults: typeof defaults };
@@ -98,6 +99,10 @@ function collector(
   tone?: string | null,
 ) {
   const result: PeriodSignals = {
+    ...(system !== 'numerology' &&
+    (tier === 'A' || tier === 'B' || tier === 'C')
+      ? { tier }
+      : {}),
     signals: [],
     tones:
       tone === 'Supportive' || tone === 'Steady' || tone === 'Take care'
@@ -116,7 +121,8 @@ function collector(
       ids = detail.ids ?? [];
     const unavailable = (row: string, level: string) =>
       matrix[row][level] === 'hide' ||
-      (detail.exactBounds === true && matrix[row][level] === 'month-resolution');
+      (detail.exactBounds === true &&
+        matrix[row][level] === 'month-resolution');
     if (rows.some((row) => unavailable(row, tier))) return;
     const readingId = ids[0] ?? null;
     const direction =
@@ -189,7 +195,8 @@ function segments(add: Add, segments: Today['segments']) {
   }
 }
 export function fromVedicToday(
-  f: Tiered<Today, 'dayTone' | 'segments' | 'bestTime' | 'avoidWindows'>,
+  f: Tiered<Today, 'dayTone' | 'segments' | 'bestTime' | 'avoidWindows'> &
+    Partial<Pick<Today, 'tomorrow'>>,
 ) {
   const { result, add } = collector(
     'vedic',
@@ -198,6 +205,10 @@ export function fromVedicToday(
     f.dayTone,
   );
   segments(add, f.segments);
+  if (f.tomorrow && f.segments.length)
+    add(f.tomorrow, 'daily', 'luminary', f.segments.at(-1)!, {
+      rows: ['daily-panchang'],
+    });
   if (f.bestTime)
     add('best-time', 'daily', 'luminary', f.bestTime, {
       direction: 'support',
@@ -212,10 +223,27 @@ export function fromVedicToday(
   return result;
 }
 export function fromVedicWeek(
-  f: Tiered<Week, 'days' | 'fastMovers' | 'highlights'>,
+  f: Tiered<Week, 'days' | 'fastMovers' | 'highlights'> &
+    Partial<Pick<Week, 'bestDays' | 'goGentlyDay'>>,
 ) {
   const { result, add } = collector('vedic', 'vedic-week', f.convention.tier);
-  for (const day of f.days) segments(add, day.segments);
+  for (const day of f.days) {
+    segments(add, day.segments);
+    if (!day.segments.length) continue;
+    const window = {
+      startUtc: day.segments[0].startUtc,
+      endUtc: day.segments.at(-1)!.endUtc,
+    };
+    add('day-tone', 'daily', 'luminary', window, { evidence: [day.dayTone] });
+    const best = f.bestDays?.find((d) => d.date === day.date);
+    if (best)
+      add('best-day', 'daily', 'luminary', window, {
+        areas: best.area ? [best.area] : [],
+        evidence: [best.tone],
+      });
+    if (day.date === f.goGentlyDay)
+      add('go-gently-day', 'daily', 'luminary', window);
+  }
   for (const mover of f.fastMovers) {
     for (const e of mover.events)
       add(e.kind, 'trigger', anchor(e.body), instant(e.atUtc), {

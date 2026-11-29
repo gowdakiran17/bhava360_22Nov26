@@ -603,3 +603,16 @@ Draft conventions for review (`approval: draft`).
 - Period lords supply the base, slow transits the chapter, ingresses, stations and exact contacts the trigger, daily Moon and birth-star factors the daily layer, and personal cycles the light layer.
 - The personal anchor follows the factor or the contacted natal point. Solar and lunar timing windows use the luminary anchor. Area evidence from the rising frame uses the lagna-lord anchor.
 - Pythagorean personal cycles prefer the number-specific reading when present and keep the generic cycle ID as a fallback.
+
+### Period composer
+
+The composer consumes the adapters’ signals and preserves the tones supplied by each system. Callers pass the viewer’s IANA time zone for local dates, the confidence tier for the birth-time invitation, and the database-approved rule IDs for individual reading text. UTC is the deterministic fallback zone. Timing and weekly recommendations come from the corresponding engine outputs. A strip date without a supplied tone stays empty. The public projection contains the localized reading. The separate admin record links each line to its source signals and copy history.
+
+#### KB additions
+
+Draft product defaults (`approval: draft`).
+
+- A shared area needs independent factors from different systems for agreement. Opposing directions call for gentle conflict copy. Without agreement the Vedic system leads, followed by Western. A weekly dasha boundary and fresh daily signals receive period-specific preference. Numerology supplies supporting context.
+- Rank by period layer, personal anchor, distance to the requested date, independent corroboration, date and stable identity. The day, week and month highlight limits are three, five and four respectively. Monthly summaries cover up to three areas.
+- Rotate by 32-bit FNV-1a over the UTF-8 JSON tuple of person, date and message key. Try the next unused variant in the seven-day history. Quiet days can also draw on the public routine and pace suggestions. For a required family with every eligible wording used, reuse the least recently displayed variant. A daily chapter can refer to its earlier introduction during the same seven-day span.
+- “Your day”, “Your week” and “Your month” belong to the UI localization catalogue.

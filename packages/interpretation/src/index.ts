@@ -3,3 +3,5 @@ export interface Interpretation {
   evidence: readonly string[];
 }
 export * from './signals';
+
+export * from './compose';
