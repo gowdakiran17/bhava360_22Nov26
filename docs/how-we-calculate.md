@@ -246,3 +246,19 @@ contact and phase readings enter the public projection.
 **KB additions (approval: draft).** Four implementation defaults await a KB lock.
 All ten planets progress. Natal planets supply contact targets. Angles take
 neither role. The progressed Moon uses the proven natal house frame.
+
+### Western synastry
+
+Both participants must give consent before the engine calculates either natal
+chart. It compares proven longitudes from chart A to chart B using the KB’s
+editorial synastry orb table. Major aspects take the larger point widening once.
+The optional quincunx uses its base width. Orb boundaries are inclusive.
+Each chart keeps its own house-system and fallback record.
+
+**KB additions (approval: draft).** Five implementation defaults await a KB lock.
+
+- Compare the ten planets, Ascendant and MC across charts, including like points.
+- Match reading IDs in either point order. A pair without a specific reading uses the generic two-chart contact.
+- House overlays are admin evidence. They require a proven planetary longitude and the other chart’s proven cusps.
+- Consent is an explicit boolean for each participant.
+- The two-chart projection contains approved localized text only, deduplicated in rule-ID order.
