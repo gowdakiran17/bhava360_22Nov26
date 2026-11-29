@@ -117,8 +117,7 @@ it('routes sensitive topics and aliases before chart access or KP dependency che
         .status,
     ).toBe('unsupported');
   expect(gated.computePrashna({ ...sample(), method: 'kp-number' })).toEqual({
-    status: 'unavailable',
-    dependency: 'engine.kp',
+    status: 'invalid-number',
   });
   expect(longitude).not.toHaveBeenCalled();
 });
