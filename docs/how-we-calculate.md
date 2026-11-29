@@ -456,7 +456,7 @@ Daily items include exact contacts from the Moon, Sun, Mercury, Venus and Mars. 
 | 1 September 2050, week | The Monday opening includes Sun opposite Ascendant on 29 August, Venus trine Moon on 30 August, and Mercury opposite Venus and Sun conjunct Jupiter on 31 August. |
 | March 2025, month | The closing boundary advances to 1 April. The additional day contains no further slow-mover exacts. |
 
-Each exact has a local timestamp with its UTC offset. When natal cusps are available, the engine records the transiting Moon’s natal house and selects area keys from the transiting mover’s occupied house. Repeated passes retain their individual timestamps, lunar houses and areas. Without cusps, areas come from the KB planet fallback. Public copy uses approved reading and point labels. Each approved group still contributes once to tone.
+Each exact has a local timestamp with its UTC offset. When natal cusps are available, the engine records the transiting Moon’s natal house and selects area keys from the transiting mover’s occupied house. Repeated passes retain their individual timestamps, lunar houses and areas. Without cusps, areas come from the KB planet fallback. Public copy uses approved reading and point labels. The highest-ranked published line supplies the tone.
 
 Unknown birth times use noon positions and widen each contact orb by the target’s full-day arc. The natal Moon requires a stable sign throughout the birth date. Angles and houses are withheld. Each approximate pass supplies its in-orb interval, with the approved birth-time note available alongside the projected readings.
 
@@ -475,6 +475,20 @@ For known or exact birth times the secondary Moon uses part 17’s day-for-a-yea
 #### KB additions
 
 Four month defaults are recorded with `approval: draft`. A lunation may be up to three degrees from its natal target. The eclipse indicator uses fifteen degrees from either mean node. Jupiter through Pluto supply series, while Sun through Mars supply dated contacts. The progressed Moon line follows the part 17 conventions.
+
+### Western horoscope line selection
+
+The engine keeps the calculated items, slow-transit passes and lunations for inspection. It ranks contacts to the natal Sun, Moon, Rising, Midheaven and the classical domicile ruler of a proven Rising sign first. Mercury, Venus and Mars follow, then Jupiter and Saturn, then the outer planets. A Jupiter-through-Pluto contact to a natal outer planet stays internal. Ties use the conventional slow-to-fast mover order, then a proven exact before an in-orb interval, then the contact ID. Solar and Mars returns take the place of the corresponding self-conjunction when a return is present.
+
+The first contact for each natal target can become a line. The daily cap is two lines. The weekly and monthly caps are three. Other ranked candidates are available in admin `alsoPassing`. Monthly series retain each pass’s local start, peaks and end together on one line. A station or lunation can still be inspected in the underlying facts.
+
+Public selection applies locale and approval checks before grouping. Each named contact needs the approved caption template, mover, aspect verb, and natal target. Rising uses its display label. The reading uses the approved transit pair when available, with the approved generic aspect reading as fallback. Daily lines can also show the Moon’s proven natal house and each local exact time using approved labels. A sentence shared by multiple contacts appears once per period.
+
+The first published line sets the tone. Support gives Supportive. Caution gives Take care for a personal planet or angle and Steady elsewhere. Neutral and context give Steady. For Saturn through Pluto in conjunction, square or opposition to a luminary or angle, the tone is capped at Steady on supportive evidence.
+
+#### KB additions
+
+The chart-ruler convention, target and tie-break order, period caps and headline tone policy are product defaults (`approval: draft`). The headline rule supersedes the vote in the current composition table for this projection. Lunations still need approved consumer readings.
 
 ### Vedic Vimshottari date windows
 

@@ -81,7 +81,7 @@ it('distinguishes an empty period from an unknown birth time and validates civil
     ),
   ).toEqual({
     localized_tone: null,
-    items: [{ localDate: input.localDate, user_text: expect.any(String) }],
+    lines: [{ dates: [input.localDate], user_text: expect.any(String) }],
   });
   expect(() =>
     engine.computeFacts({ ...input, localDate: '2025-02-29' }),
@@ -89,43 +89,6 @@ it('distinguishes an empty period from an unknown birth time and validates civil
   expect(() =>
     engine.computeFacts({ ...input, viewerTimeZone: 'Invalid/Zone' }),
   ).toThrow();
-});
-it('votes only on approved grouped contacts and resolves natal names through approved labels', () => {
-  const result = createWesternHoroscopeEngine(port).computeFacts(input);
-  const trine = 'western.transit-pairs.moon-sun-harmonious',
-    opp = 'western.transit-pairs.moon-neptune-tension';
-  const view = (...ids: string[]) =>
-    projectWesternHoroscope(result, 'en', new Set(ids));
-  expect(view(trine).localized_tone).toBe('Supportive');
-  expect(view(opp).localized_tone).toBe('Take care');
-  expect(view(opp, trine).localized_tone).toBe('Steady');
-  expect(view().items).toEqual([]);
-  expect(
-    view(trine, 'western.labels.natal-point-sun').items.some((i) =>
-      i.user_text.startsWith('Sun — '),
-    ),
-  ).toBe(true);
-  expect(view(trine).items.some((i) => i.user_text.startsWith('Sun — '))).toBe(
-    false,
-  );
-  const week = createWesternHoroscopeEngine(port).computeFacts({
-    ...input,
-    period: 'week',
-    localDate: '2025-03-11',
-  });
-  const v = projectWesternHoroscope(
-    week,
-    'kn',
-    new Set([
-      'western.transit-pairs.mercury-mercury-conjunction',
-      'western.labels.natal-point-mercury',
-    ]),
-  );
-  expect(
-    v.items
-      .filter((i) => i.user_text.startsWith('ಬುಧ — '))
-      .map((i) => i.localDate),
-  ).toEqual(['2025-03-14', '2025-03-16']);
 });
 it.each(['en', 'kn', 'hi'] as const)(
   'uses approved %s notes for unavailable natal points and an unlocated return chart',

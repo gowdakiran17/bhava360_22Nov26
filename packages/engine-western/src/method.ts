@@ -97,6 +97,10 @@ function load() {
     },
     widening: orbs.widening_degrees as Record<Point, number>,
     displayLabels: profile.display_labels as Record<
+      | 'contact'
+      | 'asc_display'
+      | 'transit_house'
+      | 'exact_time'
       | 'natal_point'
       | 'unknown_time'
       | 'empty_period'
@@ -104,7 +108,11 @@ function load() {
       | 'point_unavailable_fortune'
       | 'point_unavailable_chiron',
       string
-    >,
+    > & {
+      mover: Record<Planet, string>;
+      aspect_verb: Record<Aspect, string>;
+      house: Record<number, string>;
+    },
     areas: data.resources[profile.period_area_map] as {
       house_areas: Record<number, string[]>;
       planet_fallback: Record<Planet, string[]>;

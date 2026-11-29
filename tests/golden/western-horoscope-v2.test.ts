@@ -111,11 +111,18 @@ it('keeps Dev’s unknown-time contacts as widened spans with planet areas and a
   const view = projectWesternHoroscope(
     facts,
     'en',
-    new Set(['western.labels.birth-time-not-known', items[0].readingId]),
+    new Set([
+      'western.labels.birth-time-not-known',
+      items[0].readingId,
+      'western.labels.transit-contact',
+      'western.labels.transit-mover-' + items[0].mover,
+      'western.labels.natal-point-' + items[0].target,
+      'western.labels.aspect-verb-' + items[0].aspect,
+    ]),
   );
-  expect(view.items.length).toBeGreaterThan(1);
-  for (const row of view.items)
-    expect(Object.keys(row).sort()).toEqual(['localDate', 'user_text']);
+  expect(view.lines).toHaveLength(1);
+  for (const row of view.lines)
+    expect(Object.keys(row).sort()).toEqual(['dates', 'user_text']);
 });
 
 it('includes the opening Moon exact, excludes the closing exact and observes the short DST day', () => {
