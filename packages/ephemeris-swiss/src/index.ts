@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { Constants as C, load } from '@fusionstrings/swisseph-wasi';
-import type { EphemerisPort, Orbit, Frame } from '@bhava360/core';
+import type { EphemerisPort, TropicalHousePort, Orbit, Frame } from '@bhava360/core';
 
 const orbitId: Record<Orbit, number> = {
   sun: C.SE_SUN,
@@ -11,13 +11,16 @@ const orbitId: Record<Orbit, number> = {
   mars: C.SE_MARS,
   jupiter: C.SE_JUPITER,
   saturn: C.SE_SATURN,
+  uranus: C.SE_URANUS,
+  neptune: C.SE_NEPTUNE,
+  pluto: C.SE_PLUTO,
   meanNode: C.SE_MEAN_NODE,
   trueNode: C.SE_TRUE_NODE,
 };
 const frameFlag = (frame: Frame) =>
   frame === 'tropical' ? 0 : C.SEFLG_SIDEREAL;
 
-export async function createSwissEphemeris(): Promise<EphemerisPort> {
+export async function createSwissEphemeris(): Promise<EphemerisPort & TropicalHousePort> {
   const wasm = createRequire(import.meta.url).resolve(
     '@fusionstrings/swisseph-wasi/wasm',
   );
@@ -66,6 +69,12 @@ export async function createSwissEphemeris(): Promise<EphemerisPort> {
     return ayanamsa;
   }
   return {
+    tropicalHouses(jd, latitude, longitude, system) {
+      const h = swiss.swe_houses_ex2(jd, 0, latitude, longitude, system.charCodeAt(0));
+      if (h.returnCode < 0) return null;
+      return {cusps:h.cusps.slice(1,13),ascendant:h.ascmc[0],mc:h.ascmc[1],
+        cuspSpeeds:h.cusp_speed.slice(1,13),ascendantSpeed:h.ascmc_speed[0],mcSpeed:h.ascmc_speed[1]};
+    },
     kpPlacidus(jd, latitude, longitude, target) {
       return inFrame('krishnamurti', () => {
         const offset = selectedAyanamsa(jd); // Uses the currently selected Swiss mode.
