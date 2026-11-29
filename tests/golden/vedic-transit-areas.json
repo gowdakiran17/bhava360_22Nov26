@@ -1,0 +1,353 @@
+{
+  "node": {
+    "at": "2025-05-19T00:00:00Z",
+    "mean": 10,
+    "true": 11
+  },
+  "source": "pyswisseph 2.10.03 / Lahiri / Moshier",
+  "samples": {
+    "blocked": {
+      "at": "2026-01-09T00:00:00Z",
+      "rows": [
+        {
+          "reference": "moon",
+          "body": "sun",
+          "house": 8,
+          "stance": "caution",
+          "support": [],
+          "challenge": [
+            "moon-house"
+          ]
+        },
+        {
+          "reference": "moon",
+          "body": "moon",
+          "house": 5,
+          "stance": "caution",
+          "support": [],
+          "challenge": [
+            "bav",
+            "moon-house"
+          ]
+        },
+        {
+          "reference": "moon",
+          "body": "mercury",
+          "house": 8,
+          "stance": "support",
+          "support": [
+            "bav",
+            "moon-house"
+          ],
+          "challenge": []
+        },
+        {
+          "reference": "moon",
+          "body": "venus",
+          "house": 8,
+          "stance": "neutral",
+          "support": [
+            "bav"
+          ],
+          "challenge": [
+            "vedha"
+          ]
+        },
+        {
+          "reference": "moon",
+          "body": "mars",
+          "house": 8,
+          "stance": "caution",
+          "support": [],
+          "challenge": [
+            "bav",
+            "moon-house"
+          ]
+        },
+        {
+          "reference": "moon",
+          "body": "jupiter",
+          "house": 2,
+          "stance": "support",
+          "support": [
+            "bav",
+            "moon-house"
+          ],
+          "challenge": []
+        },
+        {
+          "reference": "moon",
+          "body": "saturn",
+          "house": 11,
+          "stance": "neutral",
+          "support": [
+            "sav"
+          ],
+          "challenge": [
+            "vedha"
+          ]
+        },
+        {
+          "reference": "moon",
+          "body": "rahu",
+          "house": 10,
+          "stance": "caution",
+          "support": [],
+          "challenge": [
+            "moon-house"
+          ]
+        },
+        {
+          "reference": "moon",
+          "body": "ketu",
+          "house": 4,
+          "stance": "caution",
+          "support": [],
+          "challenge": [
+            "moon-house"
+          ]
+        },
+        {
+          "reference": "lagna",
+          "body": "moon",
+          "house": 8,
+          "stance": "caution",
+          "support": [],
+          "challenge": [
+            "bav"
+          ]
+        },
+        {
+          "reference": "lagna",
+          "body": "mercury",
+          "house": 11,
+          "stance": "support",
+          "support": [
+            "bav"
+          ],
+          "challenge": []
+        },
+        {
+          "reference": "lagna",
+          "body": "venus",
+          "house": 11,
+          "stance": "neutral",
+          "support": [
+            "bav"
+          ],
+          "challenge": []
+        },
+        {
+          "reference": "lagna",
+          "body": "mars",
+          "house": 11,
+          "stance": "caution",
+          "support": [],
+          "challenge": [
+            "bav"
+          ]
+        },
+        {
+          "reference": "lagna",
+          "body": "jupiter",
+          "house": 5,
+          "stance": "support",
+          "support": [
+            "bav"
+          ],
+          "challenge": []
+        },
+        {
+          "reference": "lagna",
+          "body": "saturn",
+          "house": 2,
+          "stance": "neutral",
+          "support": [
+            "sav"
+          ],
+          "challenge": []
+        }
+      ],
+      "doubles": [
+        [
+          "moon",
+          2,
+          false
+        ],
+        [
+          "lagna",
+          11,
+          false
+        ]
+      ]
+    },
+    "paced": {
+      "at": "2026-06-02T00:00:00Z",
+      "rows": [
+        {
+          "reference": "moon",
+          "body": "moon",
+          "house": 8,
+          "stance": "caution",
+          "support": [],
+          "challenge": [
+            "moon-house"
+          ]
+        },
+        {
+          "reference": "moon",
+          "body": "mercury",
+          "house": 2,
+          "stance": "support",
+          "support": [
+            "moon-house"
+          ],
+          "challenge": []
+        },
+        {
+          "reference": "moon",
+          "body": "venus",
+          "house": 2,
+          "stance": "support",
+          "support": [
+            "bav",
+            "moon-house"
+          ],
+          "challenge": []
+        },
+        {
+          "reference": "moon",
+          "body": "mars",
+          "house": 12,
+          "stance": "caution",
+          "support": [],
+          "challenge": [
+            "moon-house"
+          ]
+        },
+        {
+          "reference": "moon",
+          "body": "jupiter",
+          "house": 3,
+          "stance": "caution",
+          "support": [
+            "double-transit",
+            "sav"
+          ],
+          "challenge": [
+            "moon-house"
+          ]
+        },
+        {
+          "reference": "moon",
+          "body": "saturn",
+          "house": 11,
+          "stance": "support",
+          "support": [
+            "double-transit",
+            "moon-house",
+            "sav"
+          ],
+          "challenge": []
+        },
+        {
+          "reference": "moon",
+          "body": "rahu",
+          "house": 10,
+          "stance": "caution",
+          "support": [],
+          "challenge": [
+            "moon-house"
+          ]
+        },
+        {
+          "reference": "moon",
+          "body": "ketu",
+          "house": 4,
+          "stance": "caution",
+          "support": [],
+          "challenge": [
+            "moon-house"
+          ]
+        },
+        {
+          "reference": "lagna",
+          "body": "sun",
+          "house": 4,
+          "stance": "caution",
+          "support": [],
+          "challenge": [
+            "bav"
+          ]
+        },
+        {
+          "reference": "lagna",
+          "body": "venus",
+          "house": 5,
+          "stance": "support",
+          "support": [
+            "bav"
+          ],
+          "challenge": []
+        },
+        {
+          "reference": "lagna",
+          "body": "jupiter",
+          "house": 6,
+          "stance": "caution",
+          "support": [
+            "double-transit",
+            "sav"
+          ],
+          "challenge": []
+        },
+        {
+          "reference": "lagna",
+          "body": "saturn",
+          "house": 2,
+          "stance": "support",
+          "support": [
+            "double-transit",
+            "sav"
+          ],
+          "challenge": []
+        }
+      ],
+      "doubles": [
+        [
+          "moon",
+          2,
+          true
+        ],
+        [
+          "moon",
+          11,
+          true
+        ],
+        [
+          "lagna",
+          2,
+          true
+        ],
+        [
+          "lagna",
+          6,
+          true
+        ]
+      ]
+    }
+  },
+  "edge": {
+    "body": "venus",
+    "start": "2026-01-08T12:59:59.999987Z",
+    "end": "2026-01-08T14:00:00.000013Z",
+    "at": "2026-01-08T13:09:21.730675Z",
+    "enters": true
+  },
+  "phases": {
+    "12": "1998-07-01T00:00:00Z",
+    "4": "2007-01-01T00:00:00Z",
+    "7": "2015-01-01T00:00:00Z",
+    "8": "2018-01-01T00:00:00Z"
+  }
+}
