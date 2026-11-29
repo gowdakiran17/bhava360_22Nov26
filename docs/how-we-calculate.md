@@ -321,3 +321,31 @@ Only approved public-bundle text is eligible for display.
 | western.labels.birth-time-not-known | Birth time unknown. Contacts may be approximate. | ಜನನ ಸಮಯ ತಿಳಿದಿಲ್ಲ. ಗ್ರಹಸಂಬಂಧಗಳು ಅಂದಾಜಾಗಿರಬಹುದು. | जन्म का समय ज्ञात नहीं है। ग्रहों के संबंध अनुमानित हो सकते हैं। |
 | western.labels.whole-sign-used | This chart uses whole-sign houses. | ಈ ಜಾತಕದಲ್ಲಿ ಪೂರ್ಣ ರಾಶಿ ಭಾವಗಳನ್ನು ಬಳಸಲಾಗಿದೆ. | इस कुंडली में पूर्ण राशि भावों का उपयोग हुआ है। |
 | western.labels.synastry-pair | {a_name}'s {a_planet} and {b_name}'s {b_planet} | {a_name} ಅವರ {a_planet} ಮತ್ತು {b_name} ಅವರ {b_planet} | {a_name} का {a_planet} और {b_name} का {b_planet} |
+
+### Vedic relocation
+
+`createVedicRelocationEngine(port).computeFacts({ natal, destinations, workLinked })`
+compares each destination with the same natal chart. Each place receives one
+Vedic calculation at the natal working UTC instant, with its own latitude and
+longitude. Lahiri and the natal node choice carry through. Graha longitudes
+therefore agree across places. The reported Lagna degree is measured within its
+sign. A graha supplies travel context only when it enters the third, ninth or
+twelfth house. The fourth supplies home context. Unknown time, or an approximate
+time whose D1 Lagna crosses a sign boundary in the engine sensitivity window
+at either place, withholds the comparison for that destination.
+
+The public projection reads approved relocation text from the selected EN/KN/HI
+locale. House changes and coordinates stay internal. The independent Asha
+reference in `tests/golden/generate_vedic_relocation.py` uses pyswisseph
+sidereal whole-sign houses, including a destination just past a sign boundary.
+
+#### KB additions
+
+Proposed convention entries (`approval: draft`) would lock the five settings
+currently reported in `convention.defaults`:
+
+- Bind destination-work when a graha enters the tenth from another house during an explicitly work-linked comparison.
+- Use whole-sign houses throughout the comparison.
+- Treat the destination zone as a label and retain the natal instant even across local dates.
+- Support one to three destinations per comparison (`compare_limit`).
+- Withhold tone until the checker has dasha and transit evidence.
