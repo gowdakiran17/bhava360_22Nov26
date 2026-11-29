@@ -1,46 +1,17 @@
 import {
   birthEpoch,
-  utcAtJulianDay,
   type EngineModule,
   type WesternEphemerisPort,
 } from '@bhava360/core';
 import { createWesternEngine, type WesternInput } from './index';
-import {
-  houseOf,
-  method,
-  signs,
-  wrap,
-  type Aspect,
-  type Planet,
-  type Point,
-} from './method';
-import {
-  motionGrid,
-  signed,
-  solvePasses,
-  toleranceDays,
-  type Motion,
-} from './transit-solver';
+import { houseOf, method, signs, wrap, type Point } from './method';
+import { motionGrid, toleranceDays, type Motion } from './transit-solver';
 
+import { timedContacts, type TimedContact } from './timed-contacts';
 export interface TransitInput extends WesternInput {
   instantUtc: string;
   windowStartUtc: string;
   windowEndUtc: string;
-}
-interface TransitContact {
-  mover: Planet;
-  target: Point;
-  aspect: Aspect;
-  orientedAngle: number;
-  inOrb: boolean;
-  state: 'applying' | 'exact' | 'separating';
-  passes: {
-    enter: string | null;
-    leave: string | null;
-    exact: string[];
-    stations: string[];
-    clipped: boolean;
-  }[];
 }
 
 function calculate(port: WesternEphemerisPort, input: TransitInput) {
@@ -62,7 +33,7 @@ function calculate(port: WesternEphemerisPort, input: TransitInput) {
   const aspects = input.includeQuincunx
     ? [...kb.majors, 'quincunx' as const]
     : kb.majors;
-  const contacts: TransitContact[] = [];
+  const contacts: TimedContact[] = [];
   const positions = Object.fromEntries(
     kb.planets.map((mover) => {
       const cache = new Map<number, Motion>();
@@ -86,42 +57,9 @@ function calculate(port: WesternEphemerisPort, input: TransitInput) {
           end,
           mover === 'moon' ? 1 / 96 : 1 / 4,
         );
-        for (const [target, lon] of targets)
-          for (const aspect of aspects) {
-            const angle = kb.orbs[aspect].angle;
-            for (const orientedAngle of angle === 0 || angle === 180
-              ? [angle]
-              : [angle, -angle]) {
-              const deviation = (t: number) =>
-                signed(at(t).longitude - lon - orientedAngle);
-              const d = deviation(now);
-              const inOrb = Math.abs(d) <= orb;
-              const passes = solvePasses(deviation, grid, orb);
-              if (!passes.length && !inOrb) continue;
-              const state =
-                Math.abs(d) <=
-                Math.max(1e-9, Math.abs(current.speed) * toleranceDays)
-                  ? 'exact'
-                  : d * current.speed < 0
-                    ? 'applying'
-                    : 'separating';
-              contacts.push({
-                mover,
-                target,
-                aspect,
-                orientedAngle,
-                inOrb,
-                state,
-                passes: passes.map((p) => ({
-                  clipped: p.clipped,
-                  enter: p.enter === null ? null : utcAtJulianDay(p.enter),
-                  leave: p.leave === null ? null : utcAtJulianDay(p.leave),
-                  exact: p.exact.map(utcAtJulianDay),
-                  stations: p.stations.map(utcAtJulianDay),
-                })),
-              });
-            }
-          }
+        contacts.push(
+          ...timedContacts(mover, targets, aspects, orb, at, grid, now),
+        );
       }
       return [
         mover,

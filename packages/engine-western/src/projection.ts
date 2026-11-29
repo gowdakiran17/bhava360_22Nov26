@@ -83,6 +83,35 @@ export function projectWesternTransits(
   locale: Locale,
   approved: ReadonlySet<string>,
 ) {
+  const ids: string[] = [];
+  const kb = method();
+  for (const contact of result.admin.contacts) {
+    const exact = contact.passes.some((pass) => pass.exact.length > 0);
+    if (!contact.inOrb && !exact) continue;
+    const family = Object.keys(kb.families).find((f) =>
+      kb.families[f].includes(contact.aspect),
+    );
+    const pair =
+      'western.transit-pairs.' +
+      contact.mover +
+      '-' +
+      contact.target +
+      '-' +
+      family;
+    ids.push(
+      kb.rules[pair]
+        ? pair
+        : 'western.transits.natal-contact-' + contact.aspect,
+    );
+    if (exact) ids.push('western.transits.exact-contact');
+  }
+  return projectTimedRules(ids, locale, approved);
+}
+function projectTimedRules(
+  ids: string[],
+  locale: Locale,
+  approved: ReadonlySet<string>,
+) {
   if (!['en', 'kn', 'hi'].includes(locale)) return null;
   const kb = method(),
     { readings, messages, labels } = (copy ??= load());
@@ -98,26 +127,7 @@ export function projectWesternTransits(
     if (direction === 'support' || direction === 'caution')
       votes.add(direction);
   }
-  for (const contact of result.admin.contacts) {
-    const exact = contact.passes.some((pass) => pass.exact.length > 0);
-    if (!contact.inOrb && !exact) continue;
-    const family = Object.keys(kb.families).find((f) =>
-      kb.families[f].includes(contact.aspect),
-    );
-    const pair =
-      'western.transit-pairs.' +
-      contact.mover +
-      '-' +
-      contact.target +
-      '-' +
-      family;
-    add(
-      kb.rules[pair]
-        ? pair
-        : 'western.transits.natal-contact-' + contact.aspect,
-    );
-    if (exact) add('western.transits.exact-contact');
-  }
+  for (const id of ids) add(id);
   const tone =
     votes.size !== 1
       ? 'Steady'
@@ -130,4 +140,17 @@ export function projectWesternTransits(
         user_text: [...words],
       }
     : null;
+}
+
+export function projectWesternProgressions(
+  result: import('./progressions').ProgressionResult,
+  locale: Locale,
+  approved: ReadonlySet<string>,
+) {
+  const ids = result.admin.contacts
+    .filter((c) => c.inOrb || c.passes.some((p) => p.exact.length))
+    .map((c) => 'western.progressions.secondary-contact-' + c.aspect);
+  if (result.admin.moonPhase?.changes.length)
+    ids.push('western.progressions.progressed-moon');
+  return projectTimedRules(ids, locale, approved);
 }

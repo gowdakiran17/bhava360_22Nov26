@@ -45,6 +45,18 @@ const minutes = {
   '±15 min': 15,
   '±1 h': 60,
 };
+export function natalInterval(
+  epoch: ReturnType<typeof birthEpoch>,
+  zone: string,
+  timePrecision: TimePrecision,
+) {
+  const unknown = timePrecision === 'unknown';
+  const day = localDayBounds(epoch.utc, zone);
+  const radius = unknown ? 0 : minutes[timePrecision] / 1440;
+  const lo = unknown ? day.start : epoch.jdUt - radius,
+    hi = unknown ? day.end - 1 / 86400000 : epoch.jdUt + radius;
+  return { lo, hi };
+}
 function pairwise<T>(items: readonly T[]) {
   return items.flatMap((a, i) =>
     items.slice(i + 1).map((b) => [a, b] as const),
@@ -92,10 +104,7 @@ function calculate(port: WesternEphemerisPort, input: WesternInput) {
     input.timeZone,
     unknown ? 'unknown' : 'known',
   );
-  const day = localDayBounds(epoch.utc, input.timeZone);
-  const radius = unknown ? 0 : minutes[timePrecision] / 1440;
-  const lo = unknown ? day.start : epoch.jdUt - radius,
-    hi = unknown ? day.end - 1 / 86400000 : epoch.jdUt + radius;
+  const { lo, hi } = natalInterval(epoch, input.timeZone, timePrecision);
   const useHouses = !unknown && timePrecision !== '±1 h';
   const solve = (t: number, system: HouseSystem) =>
     valid(
@@ -314,3 +323,5 @@ export function createWesternEngine(port: WesternEphemerisPort) {
 }
 export { createWesternTransitEngine, type TransitInput } from './transits';
 export { projectWesternTransits } from './projection';
+export { createWesternProgressionEngine } from './progressions';
+export { projectWesternProgressions } from './projection';

@@ -228,3 +228,21 @@ passes. A null boundary denotes a pass continuing beyond the supplied window.
 The admin view records the current state and ephemeris. The public projection
 selects approved localized copy for current contacts or contacts exact within
 the window, combining support and caution according to the KB tone policy.
+
+### Western secondary progressions
+
+One elapsed life year of 365.2425 UTC days advances the tropical ephemeris by one
+day from the working birth instant. Speeds are degrees per life day. For windows
+up to one hundred such years, the five-day life-time grid and transit solver
+locate stations, orb boundaries and exact contacts at the flat KB progression
+orb of one degree. Phase changes cross successive 45-degree sectors of the
+progressed Moon–Sun elongation, starting at conjunction. All dates use life UTC.
+
+The engine checks progressed signs across the declared birth interval, including
+motion extrema. Precise longitudes and phase dates require known or exact time.
+Unknown time withholds lunar facts and natal contacts. Only approved localized
+contact and phase readings enter the public projection.
+
+**KB additions (approval: draft).** Four implementation defaults await a KB lock.
+All ten planets progress. Natal planets supply contact targets. Angles take
+neither role. The progressed Moon uses the proven natal house frame.
