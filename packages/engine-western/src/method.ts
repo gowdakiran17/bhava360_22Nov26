@@ -10,6 +10,7 @@ export type Aspect =
   | 'trine'
   | 'opposition'
   | 'quincunx';
+type OrbTable = Record<Aspect, { angle: number; orb: number }>;
 interface HousePolicy {
   default: HouseSystem;
   systems: Record<
@@ -58,7 +59,13 @@ function load() {
     houses: profile.houses as HousePolicy,
     orbProfile: profile.natal_orbs as string,
     majors: profile.natal_aspects as Aspect[],
-    orbs: orbs[key] as Record<Aspect, { angle: number; orb: number }>,
+    orbs: orbs[key] as OrbTable,
+    synastry: {
+      table: orbs.synastry as OrbTable,
+      profile: file + '#synastry',
+      provenance: orbs.provenance.synastry as string,
+      source: 'kb' as const,
+    },
     widening: orbs.widening_degrees as Record<Point, number>,
     families: data.resources['western/personal-horoscopes/compose.yaml']
       .groups as Record<string, Aspect[]>,
@@ -108,6 +115,7 @@ export function contact(
   x: number,
   y: number,
   quincunx = false,
+  table: OrbTable = method().orbs,
 ) {
   const m = method(),
     d = wrap(x - y),
@@ -115,7 +123,7 @@ export function contact(
   for (const aspect of quincunx
     ? [...m.majors, 'quincunx' as const]
     : m.majors) {
-    const row = m.orbs[aspect],
+    const row = table[aspect],
       deviation = Math.abs(separation - row.angle);
     const orb =
       row.orb +

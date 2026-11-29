@@ -325,3 +325,5 @@ export { createWesternTransitEngine, type TransitInput } from './transits';
 export { projectWesternTransits } from './projection';
 export { createWesternProgressionEngine } from './progressions';
 export { projectWesternProgressions } from './projection';
+export { createWesternSynastryEngine, type SynastryInput } from './synastry';
+export { projectWesternSynastry } from './projection';

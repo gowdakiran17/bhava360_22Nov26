@@ -154,3 +154,35 @@ export function projectWesternProgressions(
     ids.push('western.progressions.progressed-moon');
   return projectTimedRules(ids, locale, approved);
 }
+
+export function projectWesternSynastry(
+  result: import('./synastry').SynastryResult,
+  locale: Locale,
+  approved: ReadonlySet<string>,
+) {
+  const kb = method();
+  const ids = new Set<string>();
+  for (const { a, b, aspect } of result.admin.contacts) {
+    const family = Object.keys(kb.families).find((f) =>
+      kb.families[f].includes(aspect),
+    );
+    const candidates = family
+      ? [
+          'western.synastry-pairs.' + a + '-' + b + '-' + family,
+          'western.synastry-pairs.' + b + '-' + a + '-' + family,
+        ]
+      : [];
+    const id =
+      candidates.find((id) => kb.rules[id]) ??
+      'western.synastry.two-chart-contact';
+    if (approved.has(id)) ids.add(id);
+  }
+  const { readings, messages } = (copy ??= load());
+  const words = new Set<string>();
+  for (const id of [...ids].sort()) {
+    const text =
+      messages[locale]?.[readings[kb.rules[id]?.public_key]?.user_text];
+    if (text) words.add(text);
+  }
+  return { user_text: [...words] };
+}
