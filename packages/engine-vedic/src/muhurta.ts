@@ -83,7 +83,7 @@ export function resolveElection(channels: Record<string, Direction[]>) {
 export function personalElection(
   star: number,
   sign: number,
-  natal: Participant,
+  natal: Pick<Participant, 'chartId' | 'star' | 'sign'>,
   reliefs: string[],
   policy: ReturnType<typeof electionPolicy>,
 ) {
@@ -119,7 +119,7 @@ export function personalElection(
     reliefs: applied,
   };
 }
-function electionPolicy(kb: Catalogue) {
+export function electionPolicy(kb: Catalogue) {
   return resource(kb, 'muhurta/ranking-policy') as {
     tara: { support: number[] };
     chandra: { support: number[]; avoid: number[] };
