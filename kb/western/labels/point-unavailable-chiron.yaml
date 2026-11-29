@@ -1,0 +1,42 @@
+id: western.labels.point-unavailable-chiron
+system: western
+topic: labels
+title: Chiron is not shown because its ephemeris data is not available here
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Select this note when Chiron is unavailable because its ephemeris data is missing.
+conditions:
+  all:
+  - fact: western.point-unavailable
+    op: eq
+    value: true
+meaning: Chiron is not shown because its ephemeris data is not available here
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.labels.point-unavailable-chiron
+  supports: Consumer display wording.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Kannada and Hindi label wording awaits native review.
+user_text:
+  en: Chiron is not shown because its ephemeris data is not available here
+  kn: ಕಾಇರನ್‌ನ ಸ್ಥಾನವನ್ನು ಲೆಕ್ಕಿಸಲು ಬೇಕಾದ ಮಾಹಿತಿ ಇಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲದ ಕಾರಣ ಅದನ್ನು ತೋರಿಸಲಾಗಿಲ್ಲ.
+  hi: काइरन् की स्थिति की गणना के लिए ज़रूरी आँकड़े यहाँ उपलब्ध नहीं हैं, इसलिए इसे दिखाया नहीं गया है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}

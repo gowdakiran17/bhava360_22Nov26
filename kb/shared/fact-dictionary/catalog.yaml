@@ -7427,6 +7427,30 @@ facts:
     producer: western.synastry
     origin: Two consented charts have a selected inter-aspect within its configured orb.
     unknown_if: Required inputs or selected convention unavailable, unconfirmed or unstable.
+  western.natal-point-shown:
+    type: boolean
+    producer: western.profile
+    origin: Evaluated for the point bound to the label. True when that point is included in the natal selection.
+    dependencies: [selected point identifier, natal point display state]
+    unknown_if: The selected point or its display state is undetermined.
+  western.point-unavailable:
+    type: boolean
+    producer: western.profile
+    origin: Evaluated for the point bound to the note. True when its calculation reports the specified reason for withholding it.
+    dependencies: [selected point identifier, point status, unavailability reason]
+    unknown_if: The point has no calculation result or withholding reason cannot be established.
+  western.horoscope-empty:
+    type: boolean
+    producer: western.personal-horoscopes
+    origin: True when the completed search finds no eligible exact personal contact in the selected period.
+    dependencies: [period bounds, completed contact selection]
+    unknown_if: The period is undefined or contact selection has not completed.
+  western.return-location-missing:
+    type: boolean
+    producer: western.returns
+    origin: True when a return chart is requested without a return location.
+    dependencies: [selected return chart, supplied return location]
+    unknown_if: There is no return chart request or the location input state is undetermined.
   western.birth-time-unknown:
     type: boolean
     producer: western.profile

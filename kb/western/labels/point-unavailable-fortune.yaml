@@ -1,0 +1,43 @@
+id: western.labels.point-unavailable-fortune
+system: western
+topic: labels
+title: Part of Fortune is not shown because it needs a reliable rising sign and day or night
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Select this note when the Part of Fortune is withheld because the rising sign or day/night classification
+  is uncertain.
+conditions:
+  all:
+  - fact: western.point-unavailable
+    op: eq
+    value: true
+meaning: Part of Fortune is not shown because it needs a reliable rising sign and day or night
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.labels.point-unavailable-fortune
+  supports: Consumer display wording.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Kannada and Hindi label wording awaits native review.
+user_text:
+  en: Part of Fortune is not shown because it needs a reliable rising sign and day or night
+  kn: ಉದಯ ರಾಶಿ ಮತ್ತು ಜನನವು ಹಗಲಲ್ಲೋ ರಾತ್ರಿಯಲ್ಲೋ ಎಂಬುದು ಖಚಿತವಾದಾಗ ಮಾತ್ರ ಭಾಗ್ಯಬಿನ್ದುವನ್ನು ತೋರಿಸಬಹುದು.
+  hi: भाग्यबिन्दु दिखाने के लिए उदय राशि और जन्म दिन में हुआ या रात में, दोनों स्पष्ट होने चाहिए।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}

@@ -1,0 +1,42 @@
+id: western.labels.natal-point-sun
+system: western
+topic: labels
+title: Sun
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Label the selected natal point when its identifier is sun and it is shown.
+conditions:
+  all:
+  - fact: western.natal-point-shown
+    op: eq
+    value: true
+meaning: Sun
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.labels.natal-point-sun
+  supports: Consumer display wording.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Kannada and Hindi label wording awaits native review.
+user_text:
+  en: Sun
+  kn: ಸೂರ್ಯ
+  hi: सूर्य
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}

@@ -25,6 +25,32 @@ class EngineExport(unittest.TestCase):
         cls.aliases = aliases['evidence_aliases']
         cls.copies = aliases['copy_aliases']
 
+    def test_western_point_and_empty_state_labels(self):
+        labels = self.docs['admin/western.json']['resources']['western/profile.yaml']['display_labels']
+        readings = self.docs['public/western.json']['readings']
+        messages = {loc: self.docs[f'public/locales/{loc}.json']['messages'] for loc in ('en', 'kn', 'hi')}
+        points = 'sun moon mercury venus mars jupiter saturn uranus neptune pluto asc mc north-node south-node fortune chiron'.split()
+        bindings = {labels['natal_point'].replace('<point>', p): 'western.natal-point-shown' for p in points}
+        for key, fact in [('point_unavailable_fortune', 'point-unavailable'),
+                          ('point_unavailable_chiron', 'point-unavailable'), ('empty_period', 'horoscope-empty'),
+                          ('return_no_location', 'return-location-missing')]:
+            bindings[labels[key]] = 'western.' + fact
+        self.assertEqual(len(bindings), 20)
+        for rule_id, fact in bindings.items():
+            with self.subTest(rule_id=rule_id):
+                rule = self.rules[rule_id]
+                self.assertEqual(rule['conditions']['all'], [dict(fact=fact, op='eq', value=True)])
+                key = readings[self.rows[rule_id]['public_key']]['user_text']
+                for locale, bundle in messages.items():
+                    self.assertEqual(bundle[key], rule['user_text'][locale])
+                if fact == 'western.natal-point-shown':
+                    # Synastry looks up a label by its English spelling. Every match
+                    # must give the same translation regardless of message order.
+                    for other, text in messages['en'].items():
+                        if text == messages['en'][key]:
+                            for bundle in messages.values():
+                                self.assertEqual(bundle[other], bundle[key])
+
     def test_western_synastry_caption_and_internal_overlays(self):
         from string import Formatter
         rid = 'western.labels.synastry-pair'

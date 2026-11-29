@@ -1,0 +1,42 @@
+id: western.labels.no-eligible-contact
+system: western
+topic: labels
+title: No personal contact becomes exact in this period
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Show this note for a completed period selection with no eligible exact personal contact.
+conditions:
+  all:
+  - fact: western.horoscope-empty
+    op: eq
+    value: true
+meaning: No personal contact becomes exact in this period
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.labels.no-eligible-contact
+  supports: Consumer display wording.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Kannada and Hindi label wording awaits native review.
+user_text:
+  en: No personal contact becomes exact in this period
+  kn: ಈ ಅವಧಿಯಲ್ಲಿ ವೈಯಕ್ತಿಕ ಗ್ರಹಸಂಬಂಧ ಯಾವುದೂ ನಿಖರವಾಗುವುದಿಲ್ಲ.
+  hi: इस अवधि में व्यक्तिगत कुंडली से जुड़ा कोई ग्रह संबंध सटीक नहीं बनता।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}

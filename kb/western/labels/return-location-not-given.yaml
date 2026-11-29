@@ -1,0 +1,42 @@
+id: western.labels.return-location-not-given
+system: western
+topic: labels
+title: Houses and angles need a return location
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Show this note when the return chart has no supplied location.
+conditions:
+  all:
+  - fact: western.return-location-missing
+    op: eq
+    value: true
+meaning: Houses and angles need a return location
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.labels.return-location-not-given
+  supports: Consumer display wording.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Kannada and Hindi label wording awaits native review.
+user_text:
+  en: Houses and angles need a return location
+  kn: ಭಾವಗಳು ಮತ್ತು ಕೋನಗಳನ್ನು ಲೆಕ್ಕಿಸಲು ಗ್ರಹವು ಮರಳುವ ಸಮಯದ ಸ್ಥಳ ಬೇಕು.
+  hi: भावों और कोणों की गणना के लिए ग्रह की वापसी के समय का स्थान चाहिए।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}
