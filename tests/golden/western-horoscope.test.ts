@@ -48,7 +48,9 @@ it.each(golden.cases)(
     if (row.period === 'day')
       expect(
         r.items.every(
-          (i) => i.readingId === `western.transit-pairs.moon-${i.target}-${i.aspect === 'trine' ? 'harmonious' : 'tension'}`,
+          (i) =>
+            i.readingId ===
+            `western.transit-pairs.moon-${i.target}-${i.aspect === 'trine' ? 'harmonious' : 'tension'}`,
         ),
       ).toBe(true);
   },
