@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 24
-meaning: accepting support
-life_areas: []
+meaning: You can accept a specific offer of help with a household task.
+life_areas:
+- family-home
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider accepting support when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಬೆಂಬಲ ಸ್ವೀಕಾರ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “सहयोग स्वीकारना” पर विचार कर सकते हैं।
+  en: You can accept a specific offer of help with a household task.
+  kn: ಮನೆಯ ಕೆಲಸದಲ್ಲಿ ಯಾರಾದರೂ ನೀಡಿದ ನೆರವನ್ನು ಸ್ವೀಕರಿಸಬಹುದು.
+  hi: घर के किसी काम के लिए आप मदद की पेशकश स्वीकार कर सकते हैं।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: support
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    family-home: core

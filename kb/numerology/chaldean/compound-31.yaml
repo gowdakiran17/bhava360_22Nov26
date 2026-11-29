@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 31
-meaning: balancing solitude and company
-life_areas: []
+meaning: After time alone, you can choose when to rejoin a shared activity.
+life_areas:
+- family-home
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,9 +32,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider balancing solitude and company when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಏಕಾಂತ ಮತ್ತು ಒಡನಾಟ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “एकांत और साथ” पर विचार कर सकते हैं।
+  en: After time alone, you can choose when to rejoin a shared activity.
+  kn: ಏಕಾಂತದ ಬಳಿಕ ಮನೆಯವರ ಚಟುವಟಿಕೆಯಲ್ಲಿ ಯಾವಾಗ ಸೇರಬೇಕೆಂದು ನಿರ್ಧರಿಸಬಹುದು.
+  hi: कुछ समय अकेले बिताने के बाद आप चुन सकते हैं कि साझा गतिविधि में कब शामिल हों।
 native_review:
   kn: pending
   hi: pending
@@ -43,4 +44,5 @@ evidence:
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    family-home: core

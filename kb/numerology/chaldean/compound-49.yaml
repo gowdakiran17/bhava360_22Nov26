@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 49
-meaning: balancing solitude and company
-life_areas: []
+meaning: You can read on your own and then bring a question to a study group.
+life_areas:
+- learning
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,9 +32,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider balancing solitude and company when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಏಕಾಂತ ಮತ್ತು ಒಡನಾಟ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “एकांत और साथ” पर विचार कर सकते हैं।
+  en: You can read on your own and then bring a question to a study group.
+  kn: ಸ್ವತಃ ಓದಿದ ನಂತರ ಅಧ್ಯಯನ ಗುಂಪಿನಲ್ಲಿ ಒಂದು ಪ್ರಶ್ನೆಯನ್ನು ಚರ್ಚಿಸಬಹುದು.
+  hi: अपने आप पढ़ने के बाद आप अध्ययन समूह में एक सवाल उठा सकते हैं।
 native_review:
   kn: pending
   hi: pending
@@ -43,4 +44,5 @@ evidence:
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    learning: core

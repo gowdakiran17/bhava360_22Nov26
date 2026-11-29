@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 43
-meaning: preparing for a change of plan
-life_areas: []
+meaning: You can keep an alternative route in mind if travel plans change.
+life_areas:
+- travel-relocation
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider preparing for a change of plan when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಯೋಜನೆಯ ಬದಲಾವಣೆಗೆ ಸಿದ್ಧತೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “योजना बदलने की तैयारी” पर विचार कर सकते हैं।
+  en: You can keep an alternative route in mind if travel plans change.
+  kn: ಪ್ರಯಾಣದ ಯೋಜನೆ ಬದಲಾದರೆ ಬಳಸಲು ಇನ್ನೊಂದು ಮಾರ್ಗವನ್ನು ಗುರುತಿಸಬಹುದು.
+  hi: सफ़र की योजना बदलने पर आप एक वैकल्पिक रास्ता ध्यान में रख सकते हैं।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: caution
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    travel-relocation: core

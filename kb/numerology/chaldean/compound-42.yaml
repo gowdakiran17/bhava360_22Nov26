@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 42
-meaning: accepting support
-life_areas: []
+meaning: Sharing a draft may let a teammate offer help where you need it most.
+life_areas:
+- career
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider accepting support when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಬೆಂಬಲ ಸ್ವೀಕಾರ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “सहयोग स्वीकारना” पर विचार कर सकते हैं।
+  en: Sharing a draft may let a teammate offer help where you need it most.
+  kn: ಕರಡನ್ನು ಹಂಚಿಕೊಂಡರೆ ಹೆಚ್ಚು ನೆರವು ಬೇಕಾದ ಕಡೆ ಸಹೋದ್ಯೋಗಿ ಕೈಜೋಡಿಸಬಹುದು.
+  hi: मसौदा साझा करने पर साथी वहाँ मदद दे सकता है जहाँ आपको उसकी ज़्यादा ज़रूरत है।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: support
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    career: core

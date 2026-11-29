@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 34
-meaning: learning through experience
-life_areas: []
+meaning: You can record what worked in a trial and reuse it on a different task.
+life_areas:
+- learning
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider learning through experience when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಅನುಭವದಿಂದ ಕಲಿಕೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “अनुभव से सीख” पर विचार कर सकते हैं।
+  en: You can record what worked in a trial and reuse it on a different task.
+  kn: ಪ್ರಯತ್ನದಲ್ಲಿ ಫಲಿಸಿದ ವಿಧಾನವನ್ನು ದಾಖಲಿಸಿ ಬೇರೆ ಕೆಲಸದಲ್ಲೂ ಬಳಸಬಹುದು.
+  hi: किसी प्रयोग में कारगर तरीका लिखकर आप उसे दूसरे काम में अपना सकते हैं।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: support
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    learning: core

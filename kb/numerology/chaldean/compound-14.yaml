@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 14
-meaning: adapting to movement
-life_areas: []
+meaning: A flexible itinerary may leave space for a worthwhile stop along the way.
+life_areas:
+- travel-relocation
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,9 +32,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider adapting to movement when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಬದಲಾವಣೆಗೆ ಹೊಂದಾಣಿಕೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “बदलाव से तालमेल” पर विचार कर सकते हैं।
+  en: A flexible itinerary may leave space for a worthwhile stop along the way.
+  kn: ಬದಲಾಯಿಸಬಹುದಾದ ಪ್ರಯಾಣದ ಯೋಜನೆಯಲ್ಲಿ ಆಸಕ್ತಿಯ ಸ್ಥಳದಲ್ಲಿ ನಿಲ್ಲಲು ಅವಕಾಶ ಸಿಗಬಹುದು.
+  hi: लचीली यात्रा योजना में आप रास्ते की किसी दिलचस्प जगह पर रुक सकते हैं।
 native_review:
   kn: pending
   hi: pending
@@ -43,4 +44,5 @@ evidence:
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    travel-relocation: core

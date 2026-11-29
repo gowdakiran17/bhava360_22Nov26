@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 27
-meaning: using judgement responsibly
-life_areas: []
+meaning: You can explain the reasons for a decision to the people it affects.
+life_areas:
+- career
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider using judgement responsibly when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ವಿವೇಚನೆಯ ಬಳಕೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “विवेक का उपयोग” पर विचार कर सकते हैं।
+  en: You can explain the reasons for a decision to the people it affects.
+  kn: ನಿರ್ಧಾರದಿಂದ ಪ್ರಭಾವಿತರಾಗುವವರಿಗೆ ಅದರ ಕಾರಣಗಳನ್ನು ತಿಳಿಸಬಹುದು.
+  hi: फैसले से जुड़े लोगों को आप उसके कारण समझा सकते हैं।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: support
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    career: core

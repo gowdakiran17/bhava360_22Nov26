@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 41
-meaning: maintaining an independent judgement
-life_areas: []
+meaning: You can weigh a suggestion against your spending priorities before acting.
+life_areas:
+- money
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,9 +32,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider maintaining an independent judgement when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಸ್ವತಂತ್ರ ನಿರ್ಧಾರ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “स्वतंत्र निर्णय” पर विचार कर सकते हैं।
+  en: You can weigh a suggestion against your spending priorities before acting.
+  kn: ಸಲಹೆಯನ್ನು ಅನುಸರಿಸುವ ಮೊದಲು ಅದನ್ನು ನಿಮ್ಮ ಖರ್ಚಿನ ಆದ್ಯತೆಗಳೊಂದಿಗೆ ಹೋಲಿಸಬಹುದು.
+  hi: सुझाव अपनाने से पहले आप उसे अपने खर्च की प्राथमिकताओं पर परख सकते हैं।
 native_review:
   kn: pending
   hi: pending
@@ -43,4 +44,5 @@ evidence:
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    money: core

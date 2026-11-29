@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 48
-meaning: independent reflection
-life_areas: []
+meaning: You can use a quiet pause to notice which values guide your choices.
+life_areas:
+- spirituality
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,9 +32,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider independent reflection when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಸ್ವತಂತ್ರ ಚಿಂತನೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “स्वतंत्र चिंतन” पर विचार कर सकते हैं।
+  en: You can use a quiet pause to notice which values guide your choices.
+  kn: ಶಾಂತ ವಿರಾಮದಲ್ಲಿ ನಿಮ್ಮ ಆಯ್ಕೆಗಳಿಗೆ ಮಾರ್ಗದರ್ಶನ ನೀಡುವ ಮೌಲ್ಯಗಳನ್ನು ಗಮನಿಸಬಹುದು.
+  hi: शांत विराम में आप देख सकते हैं कि कौन से मूल्य आपके चुनावों को दिशा देते हैं।
 native_review:
   kn: pending
   hi: pending
@@ -43,4 +44,5 @@ evidence:
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    spirituality: core

@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 21
-meaning: recognizing progress
-life_areas: []
+meaning: Looking back at earlier attempts may help you notice what comes more easily now.
+life_areas:
+- learning
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider recognizing progress when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಪ್ರಗತಿಯ ಗುರುತಿಸುವಿಕೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “प्रगति पहचानना” पर विचार कर सकते हैं।
+  en: Looking back at earlier attempts may help you notice what comes more easily now.
+  kn: ಹಿಂದಿನ ಪ್ರಯತ್ನಗಳನ್ನು ನೆನೆಸಿಕೊಂಡು ಈಗ ಯಾವುದು ಸುಲಭವಾಗಿದೆ ಎಂದು ಗಮನಿಸಬಹುದು.
+  hi: पिछले प्रयासों को देखकर आप पहचान सकते हैं कि अब क्या आसान लगता है।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: support
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    learning: core

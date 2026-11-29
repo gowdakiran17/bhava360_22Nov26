@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 30
-meaning: independent reflection
-life_areas: []
+meaning: Quiet reflection may give an unfinished idea time to take shape.
+life_areas:
+- learning
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,9 +32,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider independent reflection when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಸ್ವತಂತ್ರ ಚಿಂತನೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “स्वतंत्र चिंतन” पर विचार कर सकते हैं।
+  en: Quiet reflection may give an unfinished idea time to take shape.
+  kn: ಶಾಂತವಾಗಿ ಚಿಂತಿಸಿದರೆ ಅಪೂರ್ಣ ವಿಚಾರಕ್ಕೆ ರೂಪ ಸಿಗಬಹುದು.
+  hi: शांत मन से सोचने पर किसी अधूरे विचार को आकार मिल सकता है।
 native_review:
   kn: pending
   hi: pending
@@ -43,4 +44,5 @@ evidence:
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    learning: core

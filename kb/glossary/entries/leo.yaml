@@ -37,9 +37,15 @@ used_by:
 - vedic.lordships.leo-lagna-lord
 - vedic.muhurta.business-start
 - vedic.muhurta.education-start
+- vedic.muhurta.family-visit
+- vedic.muhurta.focused-work
 - vedic.muhurta.griha-pravesha
+- vedic.muhurta.joining-job
 - vedic.muhurta.naming
 - vedic.muhurta.property-registration
+- vedic.muhurta.purchase
+- vedic.muhurta.signing
+- vedic.muhurta.starting-work
 - vedic.muhurta.travel
 - vedic.nakshatras.anuradha
 - vedic.nakshatras.bharani

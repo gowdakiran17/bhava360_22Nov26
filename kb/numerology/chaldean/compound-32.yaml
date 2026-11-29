@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 32
-meaning: maintaining an independent judgement
-life_areas: []
+meaning: You can compare advice with your own observations before choosing a direction.
+life_areas:
+- business
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,9 +32,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider maintaining an independent judgement when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಸ್ವತಂತ್ರ ನಿರ್ಧಾರ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “स्वतंत्र निर्णय” पर विचार कर सकते हैं।
+  en: You can compare advice with your own observations before choosing a direction.
+  kn: ದಿಕ್ಕು ಆರಿಸುವ ಮೊದಲು ಸಲಹೆಯನ್ನು ನಿಮ್ಮ ಗಮನಕ್ಕೆ ಬಂದ ಸಂಗತಿಗಳೊಂದಿಗೆ ಹೋಲಿಸಬಹುದು.
+  hi: रास्ता चुनने से पहले आप सलाह की तुलना अपनी देखी बातों से कर सकते हैं।
 native_review:
   kn: pending
   hi: pending
@@ -43,4 +44,5 @@ evidence:
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    business: core

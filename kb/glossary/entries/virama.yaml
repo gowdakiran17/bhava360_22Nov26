@@ -16,6 +16,7 @@ admin_note: Use this label for a writing mark that removes the vowel normally re
 aliases: []
 reference_rules: []
 used_by:
+- numerology.chaldean.compound-48
 - palmistry.lines.life-short-left
 - palmistry.lines.life-short-right
 - palmistry.mounts.mars-upper-left

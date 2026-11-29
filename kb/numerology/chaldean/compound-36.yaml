@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 36
-meaning: using judgement responsibly
-life_areas: []
+meaning: As a group weighs options, you can invite the quietest participant to speak.
+life_areas:
+- business
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider using judgement responsibly when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ವಿವೇಚನೆಯ ಬಳಕೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “विवेक का उपयोग” पर विचार कर सकते हैं।
+  en: As a group weighs options, you can invite the quietest participant to speak.
+  kn: ಗುಂಪು ಆಯ್ಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸುವಾಗ ಹೆಚ್ಚು ಮಾತನಾಡದವರ ಅಭಿಪ್ರಾಯವನ್ನೂ ಕೇಳಬಹುದು.
+  hi: समूह में विकल्पों पर विचार करते समय आप कम बोलने वाले साथी की राय पूछ सकते हैं।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: support
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    business: core

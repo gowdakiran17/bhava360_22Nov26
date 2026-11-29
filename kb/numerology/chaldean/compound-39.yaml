@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 39
-meaning: independent reflection
-life_areas: []
+meaning: Writing a question in your own words may clarify what you want to explore.
+life_areas:
+- learning
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,9 +32,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider independent reflection when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಸ್ವತಂತ್ರ ಚಿಂತನೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “स्वतंत्र चिंतन” पर विचार कर सकते हैं।
+  en: Writing a question in your own words may clarify what you want to explore.
+  kn: ಪ್ರಶ್ನೆಯನ್ನು ನಿಮ್ಮ ಮಾತಿನಲ್ಲಿ ಬರೆದರೆ ಏನನ್ನು ಅನ್ವೇಷಿಸಬೇಕೆಂಬುದು ಸ್ಪಷ್ಟವಾಗಬಹುದು.
+  hi: सवाल को अपने शब्दों में लिखने से आप समझ सकते हैं कि क्या खोजना चाहते हैं।
 native_review:
   kn: pending
   hi: pending
@@ -43,4 +44,5 @@ evidence:
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    learning: core

@@ -17,6 +17,7 @@ aliases: []
 reference_rules:
 - vedic.panchang.karana
 used_by:
+- vedic.muhurta.family-visit
 - vedic.muhurta.travel
 - vedic.muhurta.vehicle-purchase
 - vedic.panchang.karana

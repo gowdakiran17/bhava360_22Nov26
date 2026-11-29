@@ -18,10 +18,15 @@ reference_rules:
 - vedic.nakshatras.mrigashira
 used_by:
 - vedic.matching.porutham-vedha
+- vedic.muhurta.family-visit
 - vedic.muhurta.griha-pravesha
+- vedic.muhurta.important-talk
 - vedic.muhurta.marriage
 - vedic.muhurta.naming
 - vedic.muhurta.property-registration
+- vedic.muhurta.puja
+- vedic.muhurta.purchase
+- vedic.muhurta.signing
 - vedic.muhurta.travel
 - vedic.muhurta.vehicle-purchase
 - vedic.nakshatras-krs.mrigashira

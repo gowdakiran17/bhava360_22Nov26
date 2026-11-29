@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 35
-meaning: clarifying shared obligations
-life_areas: []
+meaning: You can revisit household duties when someone's schedule changes.
+life_areas:
+- family-home
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider clarifying shared obligations when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಹಂಚಿದ ಹೊಣೆಯ ಸ್ಪಷ್ಟತೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “साझा दायित्व स्पष्ट करना” पर विचार कर सकते हैं।
+  en: You can revisit household duties when someone's schedule changes.
+  kn: ಯಾರದ್ದಾದರೂ ವೇಳಾಪಟ್ಟಿ ಬದಲಾದಾಗ ಮನೆಯ ಜವಾಬ್ದಾರಿಗಳನ್ನು ಮತ್ತೆ ಹಂಚಿಕೊಳ್ಳಬಹುದು.
+  hi: किसी की दिनचर्या बदलने पर आप घर की ज़िम्मेदारियों पर फिर बात कर सकते हैं।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: caution
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    family-home: core

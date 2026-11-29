@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 40
-meaning: balancing solitude and company
-life_areas: []
+meaning: You can set aside quiet preparation time before a group discussion.
+life_areas:
+- career
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,9 +32,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider balancing solitude and company when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಏಕಾಂತ ಮತ್ತು ಒಡನಾಟ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “एकांत और साथ” पर विचार कर सकते हैं।
+  en: You can set aside quiet preparation time before a group discussion.
+  kn: ಗುಂಪು ಚರ್ಚೆಗೆ ಮೊದಲು ಶಾಂತವಾಗಿ ಸಿದ್ಧತೆ ಮಾಡಿಕೊಳ್ಳಲು ಸಮಯ ಮೀಸಲಿಡಬಹುದು.
+  hi: समूह चर्चा से पहले आप शांत तैयारी के लिए समय रख सकते हैं।
 native_review:
   kn: pending
   hi: pending
@@ -43,4 +44,5 @@ evidence:
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    career: core

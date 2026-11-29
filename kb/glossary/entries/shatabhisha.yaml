@@ -17,6 +17,7 @@ aliases: []
 reference_rules:
 - vedic.nakshatras.shatabhisha
 used_by:
+- vedic.muhurta.family-visit
 - vedic.muhurta.griha-pravesha
 - vedic.muhurta.marriage
 - vedic.muhurta.naming

@@ -184,6 +184,102 @@ cases:
     venus:
     - 321
     - 1
+  starting-work:
+    sun: 18
+    moon: 48
+    asc: 41
+    natal_moons:
+      Scenario 1: 30
+    participants:
+    - Scenario 1
+    expected_tone: Supportive
+    expected_reasons:
+      nakshatra: support
+      tara/Scenario 1: support
+  purchase:
+    sun: 43
+    moon: 61
+    asc: 41
+    natal_moons:
+      Scenario 1: 14
+    participants:
+    - Scenario 1
+    expected_tone: Supportive
+    expected_reasons:
+      nakshatra: support
+      tara/Scenario 1: support
+  signing:
+    sun: 18
+    moon: 48
+    asc: 41
+    natal_moons:
+      Scenario 1: 30
+    participants:
+    - Scenario 1
+    expected_tone: Supportive
+    expected_reasons:
+      nakshatra: support
+      tara/Scenario 1: support
+  puja:
+    sun: 18
+    moon: 48
+    asc: 41
+    natal_moons:
+      Scenario 1: 30
+    participants:
+    - Scenario 1
+    expected_tone: Supportive
+    expected_reasons:
+      nakshatra: support
+      tara/Scenario 1: support
+  important-talk:
+    sun: 43
+    moon: 61
+    asc: 41
+    natal_moons:
+      Scenario 1: 14
+    participants:
+    - Scenario 1
+    expected_tone: Supportive
+    expected_reasons:
+      nakshatra: support
+      tara/Scenario 1: support
+  family-visit:
+    sun: 43
+    moon: 61
+    asc: 41
+    natal_moons:
+      Scenario 1: 14
+    participants:
+    - Scenario 1
+    expected_tone: Supportive
+    expected_reasons:
+      nakshatra: support
+      tara/Scenario 1: support
+  focused-work:
+    sun: 18
+    moon: 48
+    asc: 41
+    natal_moons:
+      Scenario 1: 30
+    participants:
+    - Scenario 1
+    expected_tone: Supportive
+    expected_reasons:
+      nakshatra: support
+      tara/Scenario 1: support
+  joining-job:
+    sun: 18
+    moon: 48
+    asc: 41
+    natal_moons:
+      Scenario 1: 30
+    participants:
+    - Scenario 1
+    expected_tone: Supportive
+    expected_reasons:
+      nakshatra: support
+      tara/Scenario 1: support
 probes:
 - activity: marriage
   override:

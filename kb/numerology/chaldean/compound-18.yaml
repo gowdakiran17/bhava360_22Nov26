@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 18
-meaning: navigating conflicting interests
-life_areas: []
+meaning: You can name the different interests in a discussion before seeking common ground.
+life_areas:
+- business
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider navigating conflicting interests when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಭಿನ್ನ ಹಿತಾಸಕ್ತಿಗಳು” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “अलग-अलग हित” पर विचार कर सकते हैं।
+  en: You can name the different interests in a discussion before seeking common ground.
+  kn: ಒಮ್ಮತ ಹುಡುಕುವ ಮೊದಲು ಚರ್ಚೆಯಲ್ಲಿರುವ ಬೇರೆ ಬೇರೆ ಹಿತಾಸಕ್ತಿಗಳನ್ನು ಗುರುತಿಸಬಹುದು.
+  hi: साझी राय खोजने से पहले आप चर्चा में शामिल अलग-अलग हितों को पहचान सकते हैं।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: caution
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    business: core

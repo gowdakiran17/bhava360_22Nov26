@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 16
-meaning: checking a fragile assumption
-life_areas: []
+meaning: Before committing resources, you can test the assumption your plan relies on.
+life_areas:
+- business
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider checking a fragile assumption when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಊಹೆಯ ಪರಿಶೀಲನೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “धारणा की जाँच” पर विचार कर सकते हैं।
+  en: Before committing resources, you can test the assumption your plan relies on.
+  kn: ಸಂಪನ್ಮೂಲಗಳನ್ನು ಮೀಸಲಿಡುವ ಮೊದಲು ಯೋಜನೆಯ ಆಧಾರವನ್ನು ಪರೀಕ್ಷಿಸಬಹುದು.
+  hi: संसाधन लगाने से पहले आप उस धारणा को परख सकते हैं जिस पर योजना टिकी है।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: caution
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    business: core

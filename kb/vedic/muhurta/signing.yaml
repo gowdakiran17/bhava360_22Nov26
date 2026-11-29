@@ -1,0 +1,193 @@
+id: vedic.muhurta.signing
+system: vedic
+topic: muhurta
+title: Signing an agreement
+doctrine_profile: vedic-editorial-v1
+approval: draft
+rule: For the selected activity compare a city-specific, boundary-stable interval using this profile and the shared
+  ranking policy. Require the listed participants. Bind all factors and each exception to this same interval.
+conditions:
+  all:
+  - fact: muhurta.activity
+    op: eq
+    value: signing
+  - fact: muhurta.window.eligible
+    op: eq
+    value: true
+meaning: You can leave time to read the agreement and ask about its terms before signing.
+life_areas:
+- business
+strength_notes: []
+exceptions:
+- when:
+    fact: muhurta.relief.chandra
+    op: eq
+    value: true
+  effect: soften
+  reason: 'For the same participant: the election Moon is eighth from the natal Moon and their Tara category is
+    supportive. Soften only their eighth-house Chandra caution to neutral.'
+traditions_differ:
+- profile: vedic-editorial-v1
+  note: Regional practice may select different weekdays, stars or Panchaka remainders. The factor lists are draft
+    editorial preferences for this activity. No date is universally suitable.
+sources:
+- book: Muhurta Chintamani
+  work_id: muhurta-chintamani
+  edition: muhurta-chintamani-miu
+  chapter: Nakshatra classification
+  verse: null
+  other_locator: null
+  supports: Traditional classes of stars; activity to class mapping follows the KB activity preferences.
+  verification: pending
+  to_verify: true
+  tag: CLASSICAL
+- book: Muhurtha (Electional Astrology)
+  work_id: raman-muhurtha
+  edition: raman-muhurtha
+  chapter: null
+  verse: null
+  other_locator: The Birth Star and the Birth Moon; Special Adverse Yogas and their Neutralisation
+  supports: General election factors and relief. The application adapts these for the named activity; its exact
+    shortlists are editorial.
+  verification: verified
+  tag: MODERN/POPULAR
+confidence: medium
+review_notes: Draft; confirm regional convention and native Kannada/Hindi copy before release.
+user_text:
+  en: You can leave time to read the agreement and ask about its terms before signing.
+  kn: ಸಹಿ ಮಾಡುವ ಮೊದಲು ಒಪ್ಪಂದವನ್ನು ಓದಿ ಷರತ್ತುಗಳ ಬಗ್ಗೆ ಕೇಳಲು ಸಮಯ ಉಳಿಸಬಹುದು.
+  hi: हस्ताक्षर से पहले आप समझौता पढ़ने और शर्तों पर सवाल पूछने का समय रख सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+activity_profile:
+  activity: signing
+  shared_policy: vedic/muhurta/ranking-policy.yaml
+  participants: signatory
+  required_people: 1
+  factors:
+    tithi:
+      support:
+      - 2
+      - 3
+      - 5
+      - 7
+      - 10
+      - 11
+      - 13
+      - 17
+      - 18
+      - 20
+      - 22
+      - 25
+      - 26
+      - 28
+      avoid:
+      - 4
+      - 9
+      - 14
+      - 19
+      - 24
+      - 29
+      - 30
+    vara:
+      support:
+      - monday
+      - wednesday
+      - thursday
+      - friday
+      avoid:
+      - tuesday
+    nakshatra:
+      support:
+      - rohini
+      - uttara-phalguni
+      - uttara-ashadha
+      - uttara-bhadrapada
+      - mrigashira
+      - chitra
+      - anuradha
+      - revati
+      avoid:
+      - bharani
+      - krittika
+    yoga:
+      support:
+      - Priti
+      - Saubhagya
+      - Shobhana
+      - Sukarma
+      - Siddhi
+      - Shubha
+      avoid:
+      - Atiganda
+      - Shula
+      - Ganda
+      - Vyatipata
+      - Vaidhriti
+      - Vishkambha
+      - Vyaghata
+      - Vajra
+      - Parigha
+    karana:
+      support:
+      - bava
+      - vanija
+      avoid:
+      - vishti
+      - shakuni
+      - chatushpada
+      - naga
+    lagna:
+      support:
+      - taurus
+      - leo
+      - scorpio
+      - aquarius
+      avoid:
+      - aries
+      - cancer
+      - libra
+      - capricorn
+  panchaka_avoid:
+  - 1
+  - 4
+  combustion: []
+  quarter_cautions: {}
+  reliefs:
+  - chandra
+  lagna_and_calendar:
+    region: vedic/muhurta/region-policy.yaml
+    hard:
+    - fact: muhurta.gate.eighth_occupied
+      op: eq
+      value: true
+    - fact: muhurta.gate.durmuhurta
+      op: eq
+      value: true
+    - fact: muhurta.gate.varjyam
+      op: eq
+      value: true
+    soft:
+    - fact: muhurta.gate.twelfth_occupied
+      op: eq
+      value: true
+    - fact: muhurta.gate.benefic_angle_trine
+      op: eq
+      value: true
+    - fact: muhurta.gate.malefic_upachaya
+      op: eq
+      value: true
+    - fact: muhurta.gate.amrit_kalam
+      op: eq
+      value: true
+    calendar_switches: []
+    exceptions: An occupied eighth stays excluded; occupancy of the twelfth remains a soft caution.
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: event
+  reference: none
+  area_strength:
+    business: core

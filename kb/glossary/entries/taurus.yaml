@@ -36,9 +36,17 @@ used_by:
 - vedic.lordships.taurus-lagna-lord
 - vedic.muhurta.business-start
 - vedic.muhurta.education-start
+- vedic.muhurta.family-visit
+- vedic.muhurta.focused-work
 - vedic.muhurta.griha-pravesha
+- vedic.muhurta.important-talk
+- vedic.muhurta.joining-job
 - vedic.muhurta.naming
 - vedic.muhurta.property-registration
+- vedic.muhurta.puja
+- vedic.muhurta.purchase
+- vedic.muhurta.signing
+- vedic.muhurta.starting-work
 - vedic.muhurta.travel
 - vedic.nakshatras.ashwini
 - vedic.nakshatras.hasta

@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 29
-meaning: building trust gradually
-life_areas: []
+meaning: You can let trust grow by following through on small commitments.
+life_areas:
+- love-marriage
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider building trust gradually when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ತಾಳ್ಮೆಯಿಂದ ವಿಶ್ವಾಸ ಬೆಳೆಸುವುದು” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “धीरे विश्वास बनाना” पर विचार कर सकते हैं।
+  en: You can let trust grow by following through on small commitments.
+  kn: ಸಣ್ಣ ಮಾತುಗಳನ್ನು ಉಳಿಸಿಕೊಳ್ಳುತ್ತಾ ನಂಬಿಕೆಯನ್ನು ಬೆಳೆಸಬಹುದು.
+  hi: छोटे वादे निभाकर आप भरोसा धीरे-धीरे बढ़ा सकते हैं।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: caution
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    love-marriage: core

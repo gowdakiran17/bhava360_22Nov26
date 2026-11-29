@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 44
-meaning: clarifying shared obligations
-life_areas: []
+meaning: At a handover, you can confirm who takes care of unfinished work.
+life_areas:
+- business
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider clarifying shared obligations when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಹಂಚಿದ ಹೊಣೆಯ ಸ್ಪಷ್ಟತೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “साझा दायित्व स्पष्ट करना” पर विचार कर सकते हैं।
+  en: At a handover, you can confirm who takes care of unfinished work.
+  kn: ಕೆಲಸ ಹಸ್ತಾಂತರಿಸುವಾಗ ಬಾಕಿ ಕೆಲಸವನ್ನು ಯಾರು ನೋಡಿಕೊಳ್ಳುತ್ತಾರೆಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಬಹುದು.
+  hi: काम सौंपते समय आप स्पष्ट कर सकते हैं कि अधूरे काम को कौन सँभालेगा।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: caution
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    business: core

@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 13
-meaning: rebuilding a routine
-life_areas: []
+meaning: You can rebuild a routine around a small step that fits your day.
+life_areas:
+- learning
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,9 +32,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider rebuilding a routine when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ದಿನಚರಿಯ ಮರುನಿರ್ಮಾಣ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “दिनचर्या फिर बनाना” पर विचार कर सकते हैं।
+  en: You can rebuild a routine around a small step that fits your day.
+  kn: ದಿನಚರಿಗೆ ಹೊಂದುವ ಸಣ್ಣ ಹೆಜ್ಜೆಯಿಂದ ಹೊಸ ಅಭ್ಯಾಸ ರೂಪಿಸಬಹುದು.
+  hi: आप दिन के अनुकूल एक छोटे कदम से अपनी दिनचर्या फिर बना सकते हैं।
 native_review:
   kn: pending
   hi: pending
@@ -43,4 +44,5 @@ evidence:
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    learning: core

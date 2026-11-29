@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 20
-meaning: answering a call to action
-life_areas: []
+meaning: You can turn a request for action into a clear first step.
+life_areas:
+- career
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,9 +32,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider answering a call to action when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಕರೆಗೆ ಸ್ಪಂದನೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “पहल करना” पर विचार कर सकते हैं।
+  en: You can turn a request for action into a clear first step.
+  kn: ಕೆಲಸಕ್ಕೆ ಬಂದ ಕೋರಿಕೆಗೆ ಪ್ರತಿಯಾಗಿ ಮೊದಲ ಹೆಜ್ಜೆಯನ್ನು ನಿಗದಿಪಡಿಸಬಹುದು.
+  hi: किसी काम के अनुरोध पर आप शुरुआत का एक स्पष्ट कदम तय कर सकते हैं।
 native_review:
   kn: pending
   hi: pending
@@ -43,4 +44,5 @@ evidence:
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    career: core
