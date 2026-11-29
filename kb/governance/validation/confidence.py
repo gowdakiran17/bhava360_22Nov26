@@ -187,6 +187,13 @@ def validate(read, require):
     traces = {dep:trace('stable') for row in rows.values() for dep in row['requires']}
     for dep in ('lagna-house-term','moon-house-term','varga-promise-condition'):
         traces[dep]=trace('stable')
+    for key in ('transit-strength','tara-bala','chandra-bala','houses-from-moon'):
+        for precision in ('exact','±15 min','unknown'):
+            hidden = key in run(precision,traces)['withheld']
+            require(hidden == (key == 'transit-strength' and precision == 'unknown'), key+' tier gate')
+        for dep in rows[key]['requires']:
+            unstable = dict(traces, **{dep:trace('before',(0,'after'))})
+            require(key in run('±15 min',unstable)['withheld'], key+' stability gate')
     traces['post-ladder-grade']=trace('Strong')
     for row in rows.values():
         if 'dates' in row:

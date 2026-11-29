@@ -120,6 +120,17 @@ def validate_gochara(rules, read, evaluate, require):
     def fires(slug, values):
         return evaluate(rules[PREFIX + slug]['conditions'], values)
 
+    for distance in range(1, 13):
+        require(fires('chandrashtama-day', {'transit.moon.distance_from_natal_moon': distance})
+                == (distance == 8), 'daily pacing contact')
+        for condition in ('supportive', 'demanding', 'neutral'):
+            facts = {'transit.saturn.distance_from_natal_moon': distance,
+                     'sade-sati.saturn_natal_condition': condition}
+            for qualifier in ('supportive', 'demanding'):
+                require(fires('sade-sati-saturn-' + qualifier, facts)
+                        == (distance in (12, 1, 2) and condition == qualifier),
+                        'natal Saturn qualifier')
+
     s = fixture['sweep']
     start = instant(s['start_utc'])
     step = timedelta(days=s['window_days'])

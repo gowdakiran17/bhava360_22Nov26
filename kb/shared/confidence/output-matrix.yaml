@@ -656,5 +656,26 @@ rows:
     C: show
     requires:
     - third-of-day
+  transit-strength:
+    A: show
+    B: show
+    C: hide
+    requires: [lagna-sign, bound-bav, bound-sav, bound-kakshya-mark]
+    note: Lagna contributes bindus. Withhold at tier B if the rising sign or any bound input changes within the declared interval.
+  tara-bala:
+    A: show
+    B: show
+    C: show
+    requires: [moon-nakshatra]
+  chandra-bala:
+    A: show
+    B: show
+    C: show
+    requires: [moon-sign]
+  houses-from-moon:
+    A: show
+    B: show
+    C: show
+    requires: [moon-sign, house-placement]
 varga_stability: The five-minute minimum radius effectively precludes a stable D60 Lagna even in Tier A. Planet signs
   use their own longitude traces.

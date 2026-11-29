@@ -533,6 +533,7 @@ used_by:
 - vedic.strength-shadbala.tribhaga
 - vedic.transits.ardhashtama-shani
 - vedic.transits.ashtama-shani
+- vedic.transits.chandrashtama-day
 - vedic.transits.double-transit
 - vedic.transits.jupiter-lagna-house-1
 - vedic.transits.jupiter-lagna-house-10
@@ -682,6 +683,8 @@ used_by:
 - vedic.transits.sade-sati-closing
 - vedic.transits.sade-sati-middle
 - vedic.transits.sade-sati-rising
+- vedic.transits.sade-sati-saturn-demanding
+- vedic.transits.sade-sati-saturn-supportive
 - vedic.transits.saturn-lagna-house-1
 - vedic.transits.saturn-lagna-house-10
 - vedic.transits.saturn-lagna-house-11

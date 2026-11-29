@@ -1,0 +1,28 @@
+approval: draft
+visibility: admin-only
+tag: MODERN/POPULAR
+selection: Use the occupied house when its placement is available. Use the planet fallback only when the house placement is unavailable.
+planet_fallback:
+  sun: [career]
+  moon: [family-home]
+  mercury: [learning]
+  venus: [love-marriage, money]
+  mars: [health]
+  jupiter: [learning]
+  saturn: [career]
+  uranus: [learning]
+  neptune: [spirituality]
+  pluto: [money]
+house_areas:
+  1: [health]
+  2: [money]
+  3: [learning]
+  4: [family-home, property-vehicles]
+  5: [children, learning]
+  6: [health, career]
+  7: [love-marriage, business]
+  8: [money]
+  9: [travel-relocation, spirituality]
+  10: [career]
+  11: [money, business]
+  12: [spirituality]

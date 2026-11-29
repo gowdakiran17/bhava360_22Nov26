@@ -6755,6 +6755,13 @@ facts:
     origin: Selected matching profile enables lord relief and the two natal Moon-sign lords are identical or
       mutually natural friends in KB-02.
     unknown_if: Bound chart inputs, reference, profile or interval are missing or unstable.
+  sade-sati.saturn_natal_condition:
+    type: enum
+    values: [supportive, demanding, neutral]
+    producer: vedic.transits
+    origin: Own or exalted Saturn sign gives supportive; debilitation gives demanding. Otherwise use the directed compound relationship to the occupied sign lord from vedic/dignity/relationships.yaml. Friend or great friend gives supportive, enemy or great enemy demanding, and equal neutral.
+    dependencies: [natal D1 Saturn sign, sign dignity, compound relationship to sign lord when required]
+    unknown_if: Required sign evidence is unavailable or changes during the birth interval. Birth time and Lagna are not required.
   transit.saturn.distance_from_natal_moon:
     type: integer
     producer: vedic.transits
