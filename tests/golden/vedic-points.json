@@ -1,0 +1,1017 @@
+{
+  "source": "pyswisseph / Swiss 2.10.03, Lahiri, Moshier, upper limb",
+  "cases": [
+    {
+      "label": "Asha",
+      "utc": "1992-03-12T00:10:00Z",
+      "latitude": 12.97,
+      "longitude": 77.59,
+      "rising": 11,
+      "points": {
+        "dhuma": 101.25921813885122,
+        "vyatipata": 258.7407818611488,
+        "parivesha": 78.74078186114878,
+        "indrachapa": 281.2592181388512,
+        "upaketu": 297.9258848055179,
+        "gulika": 276.4369704778078,
+        "mandi": 288.1807561384725
+      },
+      "lagnas": {
+        "hora": 302.09755044348015,
+        "ghati": 264.8006802230275,
+        "bhava": 314.5298405169643,
+        "sree": 41.38023775484737,
+        "indu": 56.63267259567812,
+        "pranapada": 319.2800833358342
+      },
+      "varnada": 3,
+      "states": {
+        "sun": {
+          "deeptadi": [
+            "dina"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "nrityalipsa",
+          "baladi": "mrita"
+        },
+        "moon": {
+          "deeptadi": [
+            "deepta",
+            "shanta"
+          ],
+          "jagradadi": "jagrat",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": true,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "bhojana",
+          "baladi": "bala"
+        },
+        "mars": {
+          "deeptadi": [
+            "deepta",
+            "duhkita",
+            "vikala"
+          ],
+          "jagradadi": "jagrat",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": true,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "shayana",
+          "baladi": "kumara"
+        },
+        "mercury": {
+          "deeptadi": [
+            "duhkita"
+          ],
+          "jagradadi": "sushupti",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "gamana",
+          "baladi": "yuva"
+        },
+        "jupiter": {
+          "deeptadi": [
+            "dina"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "nidra",
+          "baladi": "yuva"
+        },
+        "venus": {
+          "deeptadi": [
+            "pramudita",
+            "vikala"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": true
+          },
+          "shayanadi": "shayana",
+          "baladi": "bala"
+        },
+        "saturn": {
+          "deeptadi": [
+            "swastha",
+            "vikala"
+          ],
+          "jagradadi": "jagrat",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "kautuka",
+          "baladi": "kumara"
+        }
+      }
+    },
+    {
+      "label": "Ravi",
+      "utc": "1985-08-03T08:40:00Z",
+      "latitude": 12.3,
+      "longitude": 76.64,
+      "rising": 8,
+      "points": {
+        "dhuma": 240.63440206527798,
+        "vyatipata": 119.36559793472202,
+        "parivesha": 299.365597934722,
+        "indrachapa": 60.63440206527798,
+        "upaketu": 77.30106873194465,
+        "gulika": 106.161245201229,
+        "mandi": 117.32112912928064
+      },
+      "lagnas": {
+        "hora": 346.8619250926633,
+        "ghati": 346.68139515924054,
+        "bhava": 226.92210173713755,
+        "sree": 143.58291469045656,
+        "indu": 47.098940951794134,
+        "pranapada": 346.09753584245937
+      },
+      "varnada": 7,
+      "states": {
+        "sun": {
+          "deeptadi": [
+            "dina",
+            "vikala"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "bhojana",
+          "baladi": "yuva"
+        },
+        "moon": {
+          "deeptadi": [
+            "duhkita"
+          ],
+          "jagradadi": "sushupti",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "netrapani",
+          "baladi": "yuva"
+        },
+        "mars": {
+          "deeptadi": [
+            "dina",
+            "kopa",
+            "vikala"
+          ],
+          "jagradadi": "sushupti",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": true
+          },
+          "shayanadi": "netrapani",
+          "baladi": "yuva"
+        },
+        "mercury": {
+          "deeptadi": [
+            "khala",
+            "vikala"
+          ],
+          "jagradadi": "sushupti",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": true
+          },
+          "shayanadi": "netrapani",
+          "baladi": "bala"
+        },
+        "jupiter": {
+          "deeptadi": [
+            "shanta"
+          ],
+          "jagradadi": "sushupti",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "netrapani",
+          "baladi": "kumara"
+        },
+        "venus": {
+          "deeptadi": [
+            "pramudita"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "netrapani",
+          "baladi": "kumara"
+        },
+        "saturn": {
+          "deeptadi": [
+            "deepta",
+            "dina",
+            "vikala"
+          ],
+          "jagradadi": "jagrat",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": true,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "netrapani",
+          "baladi": "mrita"
+        }
+      }
+    },
+    {
+      "label": "Meera",
+      "utc": "2001-12-21T17:00:00Z",
+      "latitude": 28.61,
+      "longitude": 77.21,
+      "rising": 5,
+      "points": {
+        "dhuma": 19.35337198424429,
+        "vyatipata": 340.6466280157557,
+        "parivesha": 160.6466280157557,
+        "indrachapa": 199.3533719842443,
+        "upaketu": 216.02003865091095,
+        "gulika": 156.09835938331668,
+        "mandi": 167.4288524620564
+      },
+      "lagnas": {
+        "hora": 345.57925241745033,
+        "ghati": 315.8944892019681,
+        "bhava": 115.47417348927775,
+        "sree": 223.02613306323013,
+        "indu": 113.37050655794451,
+        "pranapada": 288.12161721436314
+      },
+      "varnada": 7,
+      "states": {
+        "sun": {
+          "deeptadi": [
+            "dina",
+            "vikala"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": true,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "nrityalipsa",
+          "baladi": "kumara"
+        },
+        "moon": {
+          "deeptadi": [
+            "shanta",
+            "vikala"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "nidra",
+          "baladi": "vriddha"
+        },
+        "mars": {
+          "deeptadi": [
+            "shanta"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "agama",
+          "baladi": "yuva"
+        },
+        "mercury": {
+          "deeptadi": [
+            "duhkita",
+            "kopa",
+            "vikala"
+          ],
+          "jagradadi": "sushupti",
+          "lajjitadi": {
+            "lajjita": true,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": true
+          },
+          "shayanadi": "nidra",
+          "baladi": "yuva"
+        },
+        "jupiter": {
+          "deeptadi": [
+            "khala",
+            "vikala"
+          ],
+          "jagradadi": "sushupti",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "agama",
+          "baladi": "vriddha"
+        },
+        "venus": {
+          "deeptadi": [
+            "duhkita",
+            "kopa",
+            "vikala"
+          ],
+          "jagradadi": "sushupti",
+          "lajjitadi": {
+            "lajjita": true,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": true
+          },
+          "shayanadi": "upaveshana",
+          "baladi": "bala"
+        },
+        "saturn": {
+          "deeptadi": [
+            "dina"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "prakashana",
+          "baladi": "yuva"
+        }
+      }
+    },
+    {
+      "label": "Kabir",
+      "utc": "1978-06-09T01:45:00Z",
+      "latitude": 19.08,
+      "longitude": 72.88,
+      "rising": 3,
+      "points": {
+        "dhuma": 187.66325755944933,
+        "vyatipata": 172.33674244055067,
+        "parivesha": 352.33674244055067,
+        "indrachapa": 7.663257559449335,
+        "upaketu": 24.329924226116002,
+        "gulika": 76.38298656461964,
+        "mandi": 87.48447547996307
+      },
+      "lagnas": {
+        "hora": 91.73707036255786,
+        "ghati": 147.92244253634402,
+        "bhava": 73.0086129712958,
+        "sree": 350.0732808144565,
+        "indu": 30.34143777418194,
+        "pranapada": 308.89907205135705
+      },
+      "varnada": 1,
+      "states": {
+        "sun": {
+          "deeptadi": [
+            "dina",
+            "vikala"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "gamana",
+          "baladi": "bala"
+        },
+        "moon": {
+          "deeptadi": [
+            "swastha"
+          ],
+          "jagradadi": "jagrat",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "netrapani",
+          "baladi": "mrita"
+        },
+        "mars": {
+          "deeptadi": [
+            "pramudita",
+            "vikala"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "shayana",
+          "baladi": "bala"
+        },
+        "mercury": {
+          "deeptadi": [
+            "kopa",
+            "pramudita",
+            "vikala"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": true
+          },
+          "shayanadi": "shayana",
+          "baladi": "yuva"
+        },
+        "jupiter": {
+          "deeptadi": [
+            "dina"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "shayana",
+          "baladi": "yuva"
+        },
+        "venus": {
+          "deeptadi": [
+            "pramudita"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "sabha",
+          "baladi": "mrita"
+        },
+        "saturn": {
+          "deeptadi": [
+            "dina",
+            "vikala"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "kautuka",
+          "baladi": "bala"
+        }
+      }
+    },
+    {
+      "label": "Dev",
+      "utc": "1995-01-05T06:30:00Z",
+      "latitude": 13.08,
+      "longitude": 80.27,
+      "rising": 12,
+      "points": {
+        "dhuma": 33.98732227760536,
+        "vyatipata": 326.01267772239464,
+        "parivesha": 146.01267772239464,
+        "indrachapa": 213.98732227760536,
+        "upaketu": 230.65398894427202,
+        "gulika": 304.0311536083248,
+        "mandi": 316.4812598033902
+      },
+      "lagnas": {
+        "hora": 64.13323711897868,
+        "ghati": 309.6998411818936,
+        "bhava": 342.2777024313404,
+        "sree": 110.4239697038422,
+        "indu": 101.09422917845967,
+        "pranapada": 217.76468269703764
+      },
+      "varnada": 9,
+      "states": {
+        "sun": {
+          "deeptadi": [
+            "pramudita"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "bhojana",
+          "baladi": "vriddha"
+        },
+        "moon": {
+          "deeptadi": [
+            "duhkita",
+            "vikala"
+          ],
+          "jagradadi": "sushupti",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "shayana",
+          "baladi": "kumara"
+        },
+        "mars": {
+          "deeptadi": [
+            "dina"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "sabha",
+          "baladi": "kumara"
+        },
+        "mercury": {
+          "deeptadi": [
+            "kopa",
+            "shanta"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "shayana",
+          "baladi": "mrita"
+        },
+        "jupiter": {
+          "deeptadi": [
+            "pramudita"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "gamana",
+          "baladi": "vriddha"
+        },
+        "venus": {
+          "deeptadi": [
+            "shanta"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "shayana",
+          "baladi": "mrita"
+        },
+        "saturn": {
+          "deeptadi": [
+            "swastha"
+          ],
+          "jagradadi": "jagrat",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": true,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "shayana",
+          "baladi": "yuva"
+        }
+      }
+    },
+    {
+      "label": "Scenario 1",
+      "utc": "2030-01-01T06:30:00Z",
+      "latitude": 12.97,
+      "longitude": 77.59,
+      "rising": 12,
+      "points": {
+        "dhuma": 29.93075312874521,
+        "vyatipata": 330.0692468712548,
+        "parivesha": 150.0692468712548,
+        "indrachapa": 209.9307531287452,
+        "upaketu": 226.59741979541187,
+        "gulika": 350.0099411017249,
+        "mandi": 2.6238628454649415
+      },
+      "lagnas": {
+        "hora": 55.50015523707992,
+        "ghati": 294.1922336225821,
+        "bhava": 335.9361291085792,
+        "sree": 111.67537067210242,
+        "indu": 128.09761618859858,
+        "pranapada": 167.87794236542595
+      },
+      "varnada": 1,
+      "states": {
+        "sun": {
+          "deeptadi": [
+            "pramudita",
+            "vikala"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "nrityalipsa",
+          "baladi": "yuva"
+        },
+        "moon": {
+          "deeptadi": [
+            "shanta"
+          ],
+          "jagradadi": "sushupti",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "nidra",
+          "baladi": "vriddha"
+        },
+        "mars": {
+          "deeptadi": [
+            "deepta",
+            "shanta"
+          ],
+          "jagradadi": "jagrat",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": true,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "nidra",
+          "baladi": "kumara"
+        },
+        "mercury": {
+          "deeptadi": [
+            "kopa",
+            "shanta",
+            "vikala"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": true
+          },
+          "shayanadi": "nrityalipsa",
+          "baladi": "yuva"
+        },
+        "jupiter": {
+          "deeptadi": [
+            "dina"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "nrityalipsa",
+          "baladi": "mrita"
+        },
+        "venus": {
+          "deeptadi": [
+            "shanta",
+            "vikala"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": true
+          },
+          "shayanadi": "agamana",
+          "baladi": "mrita"
+        },
+        "saturn": {
+          "deeptadi": [
+            "dina"
+          ],
+          "jagradadi": "sushupti",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "nrityalipsa",
+          "baladi": "mrita"
+        }
+      }
+    },
+    {
+      "label": "Scenario 11",
+      "utc": "2030-04-21T16:30:00Z",
+      "latitude": 12.97,
+      "longitude": 77.59,
+      "rising": 8,
+      "points": {
+        "dhuma": 140.6659075626941,
+        "vyatipata": 219.3340924373059,
+        "parivesha": 39.33409243730591,
+        "indrachapa": 320.6659075626941,
+        "upaketu": 337.3325742293608,
+        "gulika": 228.04194946233915,
+        "mandi": 237.82711999723196
+      },
+      "lagnas": {
+        "hora": 124.71557391572668,
+        "ghati": 121.76175502825458,
+        "bhava": 245.70018021155076,
+        "sree": 154.89732031704386,
+        "indu": 87.00216193569736,
+        "pranapada": 107.64044831287993
+      },
+      "varnada": 3,
+      "states": {
+        "sun": {
+          "deeptadi": [
+            "deepta",
+            "dina",
+            "vikala"
+          ],
+          "jagradadi": "jagrat",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": true,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "agama",
+          "baladi": "kumara"
+        },
+        "moon": {
+          "deeptadi": [
+            "duhkita",
+            "vikala"
+          ],
+          "jagradadi": "sushupti",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": true,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "gamana",
+          "baladi": "bala"
+        },
+        "mars": {
+          "deeptadi": [
+            "kopa",
+            "swastha",
+            "vikala"
+          ],
+          "jagradadi": "jagrat",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": true
+          },
+          "shayanadi": "kautuka",
+          "baladi": "yuva"
+        },
+        "mercury": {
+          "deeptadi": [
+            "duhkita",
+            "kopa",
+            "vikala"
+          ],
+          "jagradadi": "sushupti",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": true,
+            "trishita": false,
+            "mudita": false,
+            "kshobhita": true
+          },
+          "shayanadi": "bhojana",
+          "baladi": "kumara"
+        },
+        "jupiter": {
+          "deeptadi": [
+            "dina",
+            "vikala"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": true,
+            "mudita": false,
+            "kshobhita": false
+          },
+          "shayanadi": "shayana",
+          "baladi": "mrita"
+        },
+        "venus": {
+          "deeptadi": [
+            "pramudita"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "gamana",
+          "baladi": "vriddha"
+        },
+        "saturn": {
+          "deeptadi": [
+            "pramudita",
+            "vikala"
+          ],
+          "jagradadi": "swapna",
+          "lajjitadi": {
+            "lajjita": false,
+            "garvita": false,
+            "kshudhita": false,
+            "trishita": false,
+            "mudita": true,
+            "kshobhita": false
+          },
+          "shayanadi": "upaveshana",
+          "baladi": "mrita"
+        }
+      }
+    }
+  ]
+}

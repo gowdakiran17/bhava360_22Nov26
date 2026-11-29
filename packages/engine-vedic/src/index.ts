@@ -314,3 +314,7 @@ export {
 } from './relocation';
 
 export { createVedicDoshaEngine, projectVedicDoshas } from './doshas';
+
+export { createVedicAvasthaEngine, projectVedicAvasthas } from './avasthas';
+export { createVedicUpagrahaEngine } from './upagrahas';
+export { createVedicSpecialLagnaEngine } from './special-lagnas';

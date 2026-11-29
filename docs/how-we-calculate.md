@@ -375,3 +375,48 @@ Proposed convention entries (`approval: draft`) would lock the standalone
 defaults for shared-sign formation without a degree limit, mean nodes with
 explicit true-node selection, inclusive enclosure endpoints with a separate
 strict-interior check, and omission of severity rankings and dosha counts.
+
+### Avasthas, upagrahas and special lagnas
+
+The three factories accept a Vedic natal input and use the same Lahiri chart
+and node setting as the core engine. Avasthas apply to the seven classical
+grahas. Deeptadi and Lajjitadi retain a separate flag for each cause. Jagradadi
+resolves exaltation and ownership first, then debilitation, then the compound
+relationship to the sign lord. Shayanadi uses completed ghatis since sunrise,
+the occupied ninth-part **within the sign**, the two star numbers, the graha
+ordinal and the rising sign. Its twelfth state includes remainder zero. Baladi
+uses half-open six-degree intervals, reversing the order in even signs.
+
+Solar upagrahas start from the working sidereal Sun and wrap each offset to a
+full circle. They can be placed without a horizon if the Sun sign stays stable;
+a house also needs a reliable Lagna. For Gulika and Mandi the local interval
+is sunrise to sunset or sunset to the following sunrise. Before dawn the
+weekday belongs to the preceding sunrise. The night sequence starts four
+weekdays ahead. The start and midpoint of Saturn's segment have separate
+longitudes, variants and event instants.
+
+Hora, ghati and bhava advance from the sunrise Sun. Sree uses the Moon's
+fractional star progress; indu uses the two ninth lords and retains the Moon's
+degree in sign. Pranapada advances from the natal Sun with the KB modality
+offset. Varnada reports a sign alone. All seven records are admin-only.
+
+Unknown time withholds elapsed-time and Lagna-dependent results. For approximate
+times the shared birth window spans fifteen minutes on either side. A change
+of sunrise invalidates the elapsed-time origin, and a sunset crossing also
+withholds Saturn's segment. The Lagna must pass the core D1 stability check.
+Avastha witnesses that differ among the sampled charts are individually unknown.
+Solar offsets for an unknown birth time use the local-noon working Sun after
+checking its sign across the local date.
+
+The study projection selects the matched Deeptadi and Jagradadi text from the
+EN/KN/HI KB tables. Baladi's generic text requires separate approval of
+`vedic.states.baladi`. Its rule has no explicit visibility or tradition tag;
+the engine labels it approval-gated and classical from its BPHS source.
+
+#### KB additions
+
+Proposed defaults (`approval: draft`) would explicitly limit avasthas to the
+seven classical grahas, adopt the strength chart's directed relationships,
+select the existing apparent upper-limb sunrise, and define a vighati as
+24 seconds. The added tables supply no approved reading IDs. The defaults
+record an empty approval list; Baladi approval comes from the caller.
