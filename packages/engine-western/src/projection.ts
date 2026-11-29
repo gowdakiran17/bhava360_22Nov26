@@ -177,6 +177,11 @@ export function projectWesternSynastry(
       'western.synastry.two-chart-contact';
     if (approved.has(id)) ids.add(id);
   }
+  return relationshipCopy(ids, locale);
+}
+
+function relationshipCopy(ids: Set<string>, locale: Locale) {
+  const kb = method();
   const { readings, messages } = (copy ??= load());
   const words = new Set<string>();
   for (const id of [...ids].sort()) {
@@ -185,4 +190,22 @@ export function projectWesternSynastry(
     if (text) words.add(text);
   }
   return { user_text: [...words] };
+}
+
+export function projectWesternComposite(
+  result: import('./composite').CompositeResult,
+  locale: Locale,
+  approved: ReadonlySet<string>,
+) {
+  const ids = new Set<string>();
+  if (result.admin.points.length) {
+    if (approved.has('western.composite.midpoint'))
+      ids.add('western.composite.midpoint');
+    if (
+      result.admin.convention.r3Enabled &&
+      approved.has('western.r3-readings.composite')
+    )
+      ids.add('western.r3-readings.composite');
+  }
+  return relationshipCopy(ids, locale);
 }

@@ -66,6 +66,12 @@ function load() {
       provenance: orbs.provenance.synastry as string,
       source: 'kb' as const,
     },
+    composite: {
+      table: orbs.composite as OrbTable,
+      profile: file + '#composite',
+      provenance: orbs.provenance.composite as string,
+      source: 'kb' as const,
+    },
     widening: orbs.widening_degrees as Record<Point, number>,
     families: data.resources['western/personal-horoscopes/compose.yaml']
       .groups as Record<string, Aspect[]>,
