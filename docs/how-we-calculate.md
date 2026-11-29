@@ -215,13 +215,14 @@ Method locators are `western/profile.yaml`, `western/aspects/orbs.yaml#natal`, `
 
 The transit engine compares current tropical geocentric positions to the natal
 longitudes available under the Western birth-time policy. It assigns current
-bodies to the proven natal cusp frame. Unknown-time charts retain the ten moving
-positions only. Transit contacts use the flat KB transit orb (one degree,
+bodies to the proven natal cusp frame. An unknown birth time uses the natal planet's local-noon position and
+widens the contact orb by its full local-day longitude range, including stations
+and zodiac crossings. The Moon qualifies as a natal target only in a stable sign.
+These approximate passes carry entry and exit times and omit exact hits. Transit contacts use the flat KB transit orb (one degree,
 including optional quincunxes). If the table is incomplete the convention records
 the tightest available locked width, capped at one degree, as a default.
 
-The search accepts UTC windows up to 400 days. It scans the Moon every fifteen
-minutes and other movers every six hours. A speed reversal splits the arc at its
+The search accepts UTC windows up to 400 days. Nine movers have six-hour grids. The transiting Moon appears only in the daily positions. A speed reversal splits the arc at its
 station before each oriented aspect is searched for entry, perfection and exit.
 Bisection stops within 1e-8 Julian day. Contacts retain repeat exacts and grazing
 passes. A null boundary denotes a pass continuing beyond the supplied window.
@@ -244,7 +245,7 @@ Unknown time withholds lunar facts and natal contacts. Only approved localized
 contact and phase readings enter the public projection.
 
 **KB additions (approval: draft).** Four implementation defaults await a KB lock.
-All ten planets progress. Natal planets supply contact targets. Angles take
+The Sun, Moon, Mercury, Venus and Mars progress. Natal planets supply contact targets. Angles take
 neither role. The progressed Moon uses the proven natal house frame.
 
 ### Western synastry
@@ -253,7 +254,11 @@ Both participants must give consent before the engine calculates either natal
 chart. It compares proven longitudes from chart A to chart B using the KB’s
 editorial synastry orb table. Major aspects take the larger point widening once.
 The optional quincunx uses its base width. Orb boundaries are inclusive.
-Each chart keeps its own house-system and fallback record.
+Each chart keeps its own house-system and fallback record. For an unknown birth
+time, contacts use the same noon and full-day range policy as transits. Each
+unknown participant contributes their planet’s arc to the orb. Approximate
+contacts omit deviation. Angles and overlays require proven birth data.
+Optional names are display-only. Approved pair captions preserve chart ownership.
 
 **KB additions (approval: draft).** Five implementation defaults await a KB lock.
 
@@ -289,7 +294,7 @@ trines form a grand trine. An opposition with two squares forms a T-square.
 A sextile with two quincunxes forms a Yod. The apex is opposite the base edge
 in the latter two patterns. An out-of-sign grand trine keeps its geometry and
 receives an element only when all three signs share it. Each sign with at least
-three stable planets yields one maximal stellium.
+three stable planets yields one maximal stellium if a personal planet belongs to it.
 
 The traditional table supplies domicile and exaltation, their opposites, the
 three triplicity rulers and Egyptian bounds. Bounds include their lower endpoint.
@@ -300,7 +305,19 @@ The public projection uses approved localized pattern readings with a Steady ton
 **KB additions (approval: draft).** The implementation records five defaults.
 
 - Essential dignities cover the classical seven. Modern outer-planet rulerships await a KB lock.
-- Patterns share the natal orb profile, including its limits on quincunx widening.
-- Stellia use sign membership alone.
+- Patterns use natal orbs except for Yod quincunxes, which need proven longitudes within a flat 2.5 degrees (default within the 2–3 degree range).
+- Stellia require a shared sign and at least one of the five personal planets.
 - Sect and selection of a day or night triplicity ruler await solar altitude on the Western port.
 - Grand cross and kite await KB geometry and rules.
+
+
+### KB additions — approval: draft
+
+The proposed labels below await KB registration, approval and native review.
+Only approved public-bundle text is eligible for display.
+
+| Rule | English | Kannada | Hindi |
+|---|---|---|---|
+| western.labels.birth-time-not-known | Birth time unknown. Contacts may be approximate. | ಜನನ ಸಮಯ ತಿಳಿದಿಲ್ಲ. ಗ್ರಹಸಂಬಂಧಗಳು ಅಂದಾಜಾಗಿರಬಹುದು. | जन्म का समय ज्ञात नहीं है। ग्रहों के संबंध अनुमानित हो सकते हैं। |
+| western.labels.whole-sign-used | This chart uses whole-sign houses. | ಈ ಜಾತಕದಲ್ಲಿ ಪೂರ್ಣ ರಾಶಿ ಭಾವಗಳನ್ನು ಬಳಸಲಾಗಿದೆ. | इस कुंडली में पूर्ण राशि भावों का उपयोग हुआ है। |
+| western.labels.synastry-pair | {a_name}'s {a_planet} and {b_name}'s {b_planet} | {a_name} ಅವರ {a_planet} ಮತ್ತು {b_name} ಅವರ {b_planet} | {a_name} का {a_planet} और {b_name} का {b_planet} |

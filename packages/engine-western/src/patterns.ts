@@ -4,7 +4,13 @@ import type {
   WesternEphemerisPort,
 } from '@bhava360/core';
 import { createWesternEngine, type WesternInput } from './index';
-import { method, signs, type Aspect, type Planet } from './method';
+import {
+  method,
+  personalPlanets,
+  signs,
+  type Aspect,
+  type Planet,
+} from './method';
 type Chart = ReturnType<
   ReturnType<typeof createWesternEngine>['computeFacts']
 >['admin'];
@@ -53,6 +59,7 @@ interface Pattern {
   element?: (typeof elements)[number] | null;
   sign?: Sign;
 }
+const yodOrb = { degrees: 2.5, source: 'default', range: [2, 3] } as const;
 function patternsFor(chart: Chart) {
   const kb = method(),
     bodies = [...kb.planets].sort();
@@ -67,7 +74,22 @@ function patternsFor(chart: Chart) {
         if (base !== baseAspect) continue;
         for (const c of bodies) {
           if (c === a || c === b || (kind === 'grand-trine' && c < b)) continue;
-          if (
+          if (kind === 'yod') {
+            const apex = chart.positions[c].longitude;
+            if (
+              apex === null ||
+              ![a, b].every((body) => {
+                const lon = chart.positions[body].longitude;
+                if (lon === null) return false;
+                const distance = Math.abs(lon - apex);
+                return (
+                  Math.abs(Math.min(distance, 360 - distance) - 150) <=
+                  yodOrb.degrees
+                );
+              })
+            )
+              continue;
+          } else if (
             aspects.get(key(a, c)) !== left ||
             aspects.get(key(b, c)) !== right
           )
@@ -96,7 +118,10 @@ function patternsFor(chart: Chart) {
   }
   for (const sign of signs) {
     const members = bodies.filter((g) => chart.positions[g].sign === sign);
-    if (members.length >= kb.geometry.stellium.minimum_bodies)
+    if (
+      members.length >= kb.geometry.stellium.minimum_bodies &&
+      personalPlanets.some((p) => members.includes(p))
+    )
       patterns.push({ kind: 'stellium', sign, members, apex: null, edges: [] });
   }
   return patterns;
@@ -134,7 +159,12 @@ function calculate(port: WesternEphemerisPort, input: WesternInput) {
         defaults: {
           outerPlanetDignities: false,
           patternOrbs: 'natal',
-          stellium: 'same-sign-only',
+          stellium: 'same-sign-with-personal-planet',
+          yodQuincunxOrb: yodOrb,
+          sect: {
+            selection: 'deferred',
+            triplicityRulers: 'dorothean-day-night',
+          },
           sectTriplicity: 'deferred',
           unsupportedPatterns: ['grand-cross', 'kite'],
         },
@@ -151,11 +181,10 @@ export function createWesternPatternEngine(port: WesternEphemerisPort) {
     id: 'western-patterns',
     featureFlag: 'engine.western.patterns',
     namespace: 'western',
-    screens: ['lifeAreas'],
     inputs: createWesternEngine(port).inputs,
     factsSchema: {
       admin: 'Natal planetary patterns and classical essential dignities',
     },
     computeFacts: (input: WesternInput) => calculate(port, input),
-  } satisfies EngineModule<WesternInput, PatternResult>;
+  } satisfies Omit<EngineModule<WesternInput, PatternResult>, 'screens'>;
 }

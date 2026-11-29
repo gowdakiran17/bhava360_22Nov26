@@ -39,14 +39,15 @@ function scenario(positions: Partial<Record<Planet, number>>) {
 }
 const trio = ['uranus', 'neptune', 'pluto'] as const;
 it.each(ref.geometry)('reproduces KB geometry $kind $points', (row) => {
-  const bodies = [...trio, 'saturn'];
+  const members = row.kind === 'stellium' ? ['sun', 'neptune', 'pluto'] : trio;
+  const bodies = [...members, 'saturn'];
   const result = scenario(
     Object.fromEntries(row.points.map((degree, i) => [bodies[i], degree])),
   );
   const match = result.admin.patterns.find(
     (p) =>
       p.kind === row.kind &&
-      JSON.stringify(p.members) === JSON.stringify([...trio].sort()),
+      JSON.stringify(p.members) === JSON.stringify([...members].sort()),
   );
   expect(Boolean(match)).toBe(row.found);
   if (match && ['yod', 't-square'].includes(row.kind)) {
@@ -169,4 +170,55 @@ it('projects approved localized pattern copy with Steady tone only', () => {
   }
   expect(tones.size).toBe(3);
   expect(words.size).toBe(3);
+});
+
+it('requires a personal planet for stellia and proven 2.5-degree edges for Yods', () => {
+  expect(
+    scenario({ uranus: 1, neptune: 5, pluto: 10 }).admin.patterns.some(
+      (p) => p.kind === 'stellium' && p.sign === 'aries',
+    ),
+  ).toBe(false);
+  for (const offset of [2.4, 2.6]) {
+    const r = scenario({ sun: 150 + offset, uranus: 0, neptune: 300 });
+    expect(
+      r.admin.patterns.some(
+        (p) =>
+          p.kind === 'yod' &&
+          p.apex === 'sun' &&
+          p.members.join(',') === 'neptune,sun,uranus',
+      ),
+    ).toBe(offset < 2.5);
+    expect(r.admin.convention.defaults.sect).toEqual({
+      selection: 'deferred',
+      triplicityRulers: 'dorothean-day-night',
+    });
+  }
+  expect(engine).not.toHaveProperty('screens');
+});
+
+it('withholds a Yod without proven longitudes even when every noon edge is exact', () => {
+  const stub = createWesternPatternEngine({
+    tropicalHouses: () => null,
+    longitude: (_t, body) => ({
+      longitude:
+        body === 'sun'
+          ? 150
+          : body === 'uranus'
+            ? 0
+            : body === 'neptune'
+              ? 300
+              : 45,
+      speed: 0,
+      flag: 'SEFLG_MOSEPH',
+    }),
+  });
+  const dev = input('Dev');
+  expect(
+    stub.computeFacts(dev).admin.patterns.some((p) => p.kind === 'yod'),
+  ).toBe(true);
+  expect(
+    stub
+      .computeFacts({ ...dev, timePrecision: 'unknown' })
+      .admin.patterns.some((p) => p.kind === 'yod'),
+  ).toBe(false);
 });

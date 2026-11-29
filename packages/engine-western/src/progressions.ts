@@ -5,7 +5,14 @@ import {
   type WesternEphemerisPort,
 } from '@bhava360/core';
 import { createWesternEngine, natalInterval } from './index';
-import { houseOf, method, signs, wrap, type Planet } from './method';
+import {
+  houseOf,
+  method,
+  personalPlanets,
+  signs,
+  wrap,
+  type Planet,
+} from './method';
 import {
   bisect,
   motionGrid,
@@ -106,7 +113,7 @@ function calculate(port: WesternEphemerisPort, input: TransitInput) {
       : null;
   }
   const positions = Object.fromEntries(
-    kb.planets.map((body) => {
+    personalPlanets.map((body) => {
       const empty = {
         longitude: null,
         speed: null,
@@ -186,6 +193,9 @@ function calculate(port: WesternEphemerisPort, input: TransitInput) {
       convention: {
         zodiac: natal.convention.zodiac,
         ephemerisFlag: natal.convention.ephemerisFlag,
+        ...(natal.convention.timeLabel
+          ? { timeLabel: natal.convention.timeLabel }
+          : {}),
         progression: {
           rule: 'day-for-a-year',
           daysPerYear: year,
@@ -196,7 +206,7 @@ function calculate(port: WesternEphemerisPort, input: TransitInput) {
         defaults: {
           angles: 'excluded',
           moonHouse: 'natal-frame',
-          movers: 'ten-planets',
+          movers: personalPlanets,
           targets: 'natal-planets',
         },
       },

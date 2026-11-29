@@ -1,4 +1,4 @@
-"""Independent one-minute Moon-to-natal-Sun transit scan (offline Moshier)."""
+"""Independent one-minute Sun-to-natal-Sun transit scan (offline Moshier)."""
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
@@ -24,12 +24,12 @@ def reference(name, date, time, _, latitude, longitude_east):
     zone = 'Asia/Kolkata'
     birth = datetime.fromisoformat(date + 'T' + time).replace(tzinfo=ZoneInfo(zone))
     target = longitude(birth, swe.SUN)
-    start = datetime(2026, 2, 1, tzinfo=timezone.utc)
+    start = birth.replace(year=2026).astimezone(timezone.utc) - timedelta(days=5)
     previous = None
     events = {}
-    for minute in range(31 * 1440):
+    for minute in range(12 * 1440):
         instant = start + timedelta(minutes=minute)
-        d = (longitude(instant, swe.MOON) - target + 180) % 360 - 180
+        d = (longitude(instant, swe.SUN) - target + 180) % 360 - 180
         if previous is not None:
             for level, key in [(-1, 'enter'), (0, 'exact'), (1, 'leave')]:
                 if previous < level <= d and (key == 'enter' or 'enter' in events):

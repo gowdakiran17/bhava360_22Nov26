@@ -37,7 +37,7 @@ it.each(ref.pairs)(
       const c = actual.get([a, b].join('/'))!;
       expect(c.aspect).toBe(aspect);
       expect(c.orb).toBe(orb);
-      expect(Math.abs(c.deviation - Number(deviation))).toBeLessThan(0.002);
+      expect(Math.abs(c.deviation! - Number(deviation))).toBeLessThan(0.002);
     }
     for (const key of ['aInB', 'bInA'] as const) {
       expect(
@@ -57,7 +57,7 @@ it.each(ref.pairs)(
     for (const c of reverse.contacts) {
       const direct = actual.get([c.b, c.a].join('/'))!;
       expect(direct.aspect).toBe(c.aspect);
-      expect(direct.deviation).toBeCloseTo(c.deviation, 10);
+      expect(direct.deviation).toBeCloseTo(c.deviation!, 10);
     }
     expect(reverse.overlays.bInA).toEqual(r.overlays.aInB);
   },
@@ -113,13 +113,16 @@ it('checks both explicit consents before consulting the ephemeris', () => {
   expect(longitude).not.toHaveBeenCalled();
   expect(tropicalHouses).not.toHaveBeenCalled();
 });
-it('withholds both overlay directions and cross-contacts for unknown-time Dev', () => {
+it('withholds both overlay directions and approximates cross-contacts for unknown-time Dev', () => {
   const r = engine.computeFacts({
     a: input('Meera'),
     b: { ...input('Dev'), timePrecision: 'unknown' },
     consent,
   });
-  expect(r.admin.contacts).toEqual([]);
+  expect(r.admin.contacts.length).toBeGreaterThan(0);
+  expect(
+    r.admin.contacts.every((c) => c.deviation === null && c.approximate),
+  ).toBe(true);
   expect(r.admin.overlays).toEqual({ aInB: [], bInA: [] });
   expect(r.admin.charts.a.houses.effective_system).toBe('placidus');
   expect(r.admin.charts.b.houses.effective_system).toBeNull();
@@ -129,7 +132,7 @@ it('withholds both overlay directions and cross-contacts for unknown-time Dev', 
       'en',
       new Set(['western.synastry.two-chart-contact']),
     ),
-  ).toEqual({ user_text: [] });
+  ).toMatchObject({ user_text: expect.any(Array) });
 });
 
 it('selects unordered approved KB readings once in rule-ID order, with text as the only public field', () => {
@@ -146,9 +149,9 @@ it('selects unordered approved KB readings once in rule-ID order, with text as t
     aspect: 'trine' as const,
   };
   result.admin.contacts = [
-    { ...common, a: 'mc', b: 'mc' },
-    { ...common, a: 'moon', b: 'sun' },
-    { ...common, a: 'sun', b: 'moon' },
+    { ...common, a: 'mc', b: 'mc', owner: { a: 'mc', b: 'mc' } },
+    { ...common, a: 'moon', b: 'sun', owner: { a: 'moon', b: 'sun' } },
+    { ...common, a: 'sun', b: 'moon', owner: { a: 'sun', b: 'moon' } },
   ];
   const generic = 'western.synastry.two-chart-contact';
   const specific = 'western.synastry-pairs.sun-moon-harmonious';
@@ -175,4 +178,50 @@ it('selects unordered approved KB readings once in rule-ID order, with text as t
   expect(projectWesternSynastry(result, 'en', new Set([generic]))).toEqual({
     user_text: [],
   });
+});
+
+it('binds sanitized display-only names to their own planets in an approved caption', () => {
+  const r = engine.computeFacts({
+    a: input('Asha'),
+    b: input('Ravi'),
+    consent,
+    names: { a: '  As\u0000ha  ', b: 'Ravi'.repeat(12) },
+  });
+  expect(JSON.stringify(r)).not.toContain('Asha');
+  expect(JSON.stringify(r)).not.toContain('Ravi');
+  const id = 'western.labels.synastry-pair';
+  const template = (k: string) =>
+    k === id ? "{a_name}'s {a_planet} and {b_name}'s {b_planet}" : undefined;
+  const view = projectWesternSynastry(r, 'en', new Set([id]), template);
+  expect(view.user_text.length).toBeGreaterThan(0);
+  expect(
+    view.user_text.every(
+      (s) =>
+        s.startsWith("Asha's ") &&
+        s.includes(' and ' + 'Ravi'.repeat(10) + "'s "),
+    ),
+  ).toBe(true);
+  expect(
+    projectWesternSynastry(r, 'en', new Set(), template).user_text,
+  ).toEqual([]);
+});
+it('adds both unknown partners’ daily arcs to the synastry width', () => {
+  const dev = { ...input('Dev'), timePrecision: 'unknown' as const };
+  const noon = 2449722; // arbitrary origin for a continuous two-degrees-per-day stub
+  const stub = createWesternSynastryEngine({
+    tropicalHouses: () => null,
+    longitude: (t) => ({
+      longitude: (t - noon) * 2,
+      speed: 2,
+      flag: 'SEFLG_MOSEPH',
+    }),
+  });
+  const r = stub.computeFacts({ a: dev, b: dev, consent });
+  const c = r.admin.contacts.find((c) => c.a === 'sun' && c.b === 'venus')!;
+  expect(c).toMatchObject({
+    owner: { a: 'sun', b: 'venus' },
+    deviation: null,
+    approximate: true,
+  });
+  expect(c.orb).toBeCloseTo(6 + 2 + 2 + 2, 6);
 });

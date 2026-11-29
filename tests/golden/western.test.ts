@@ -49,6 +49,9 @@ it.each(ref.charts)(
           effective_code: failed ? 'W' : code,
         },
       });
+      expect(r.convention.houses.labelKey).toBe(
+        failed ? 'whole-sign-used' : undefined,
+      );
       if (failed)
         expect(r.convention.houses.admin_label).toBe(
           'Whole sign (' +
@@ -221,4 +224,25 @@ it('selects one aspect per pair, offers quincunx on request and projects approve
   expect(() =>
     engine.computeFacts({ ...base, houseSystem: 'other' as HouseSystem }),
   ).toThrow();
+});
+
+it('projects an approved fallback label only for the fallback house frame', () => {
+  const f = ref.charts.find((c) => c.name === 'Polar scenario')!;
+  const id = 'western.labels.whole-sign-used',
+    approved = new Set([id]);
+  for (const locale of ['en', 'kn', 'hi'] as const) {
+    const label = (key: string, lang: string) =>
+      key === id && lang === locale ? 'fixture-' + lang : undefined;
+    const fallback = engine.computeFacts({ ...f, timePrecision: 'known' });
+    expect(
+      projectWestern(fallback, locale, approved, label)?.user_text,
+    ).toEqual(['fixture-' + locale]);
+    expect(projectWestern(fallback, locale, new Set(), label)).toBeNull();
+    const explicit = engine.computeFacts({
+      ...f,
+      timePrecision: 'known',
+      houseSystem: 'whole-sign',
+    });
+    expect(projectWestern(explicit, locale, approved, label)).toBeNull();
+  }
 });

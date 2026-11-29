@@ -59,7 +59,7 @@ def reference(name, date, time, _, latitude, longitude):
     day = int(events['exact'])
     return dict(name=name,birthInstantUtc=iso(birth),timeZone='Asia/Kolkata',latitude=latitude,longitude=longitude,
                 instantUtc=instant(day),windowStartUtc=instant(first),windowEndUtc=instant(last),
-                positions={body:motion(jd+day/YEAR,body) for body in PLANETS},
+                positions={body:motion(jd+day/YEAR,body) for body in ('sun','moon','mercury','venus','mars')},
                 phase=int(phase_angle(day)//45),changes=phases,events={k:instant(v) for k,v in events.items()})
 
 
