@@ -108,3 +108,16 @@ export function localDayBounds(utc: string, zone: string, offsetDays = 0) {
     weekday: start.dayOfWeek % 7,
   };
 }
+
+/** Offset-bearing local schedule endpoint, including during a repeated civil hour. */
+export function localScheduleTime(utc: string, zone: string) {
+  return Temporal.Instant.from(utc)
+    .toZonedDateTimeISO(zone)
+    .toString({ timeZoneName: 'never' });
+}
+
+export function inclusiveCivilDay(birth: string, day: string) {
+  return (
+    Temporal.PlainDate.from(birth).until(Temporal.PlainDate.from(day)).days + 1
+  );
+}
