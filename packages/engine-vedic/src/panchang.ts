@@ -7,7 +7,12 @@ import {
 } from '@bhava360/core';
 import type { Catalogue } from './catalogue';
 
-import { dayWindows, interval, type SolarDay } from './panchang-day';
+import {
+  dayWindows,
+  interval,
+  horizonEvent,
+  type SolarDay,
+} from './panchang-day';
 import {
   lunarCalendar,
   festivals,
@@ -102,8 +107,9 @@ export function computePanchang(
     event: 'rise' | 'set',
     body: 'sun' | 'moon' = 'sun',
   ) {
-    const jd = port.riseSet(
-      day.start,
+    return horizonEvent(
+      port,
+      day,
       body,
       event,
       latitude,
@@ -111,7 +117,6 @@ export function computePanchang(
       elevationM,
       body === 'moon' ? 'apparent-upper-limb' : sunriseMethod,
     );
-    return jd !== null && jd >= day.start && jd < day.end ? jd : null;
   }
   const today = localDayBounds(instantUtc, timeZone);
   function solarDay(offset: number): SolarDay {

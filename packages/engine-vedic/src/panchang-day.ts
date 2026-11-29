@@ -1,4 +1,8 @@
-import { utcAtJulianDay } from '@bhava360/core';
+import {
+  utcAtJulianDay,
+  type EphemerisPort,
+  type SunriseMethod,
+} from '@bhava360/core';
 
 export interface SolarDay {
   sunrise: number | null;
@@ -99,4 +103,26 @@ export function dayWindows(
       ),
     },
   };
+}
+
+export function horizonEvent(
+  port: EphemerisPort,
+  day: { start: number; end: number },
+  body: 'sun' | 'moon',
+  event: 'rise' | 'set',
+  latitude: number,
+  longitude: number,
+  elevationM: number,
+  method: SunriseMethod,
+) {
+  const jd = port.riseSet(
+    day.start,
+    body,
+    event,
+    latitude,
+    longitude,
+    elevationM,
+    method,
+  );
+  return jd !== null && jd >= day.start && jd < day.end ? jd : null;
 }
