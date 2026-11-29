@@ -541,3 +541,21 @@ The following product defaults are recorded with `approval: draft`.
 - The strip keeps the daily headline tone and marks split days. Each segment retains its original tone.
 - The first area from the opening Antar focus guides best-day selection. Use the headline segment when its focus matches, then the first matching segment, then the daily headline tone. Rank Supportive, Steady and Take care in that order and break ties by earlier date. Without an available focus, use the daily tones. The go-gently date uses the first Chandrashtama segment in the week, then the first Take care day, and otherwise stays empty.
 - The product caps dated highlights at five. Tier C keeps the Moon-based strip and shows the add-birth-time flag.
+
+### Vedic month
+
+The timing city's calendar supplies two local midnights. The closing midnight belongs to the following month. The Sun, Mars, Mercury and Venus each have one testimony from the stable natal Moon. The engine divides elapsed time at every classical graha's sign ingress, so changes in vedha can split a stay even while the mover remains in the same house. A house must occupy more than half the full month. A stance must occupy more than half the time in that house. Withheld time remains in both applicable denominators. Ties and blocked favourable testimony give neutral results.
+
+The Sun and at least two agreeing fast movers produce Supportive or Take care. Other combinations produce Steady. Sankranti records the local date and the Sun's incoming Moon-relative house. The three coming-up items are distinct dated events in calendar order. On a shared date, sankranti precedes other ingresses, stations and Antar changes. The theme retains part 28's clipped dates or month-resolution bounds.
+
+Jupiter and Saturn provide separate background intervals. During Sade Sati, natal Saturn's own or exalted sign can support the reading and its debilitation can qualify it as demanding. Other signs use Saturn's directed compound friendship with the sign lord. Only a stable condition with approved copy supplies a nuance. Saturn-sign SAV of at least 28, Saturn BAV of at least four, or Saturn's Lagna-lord or Yogakaraka role can add support. The SAV qualification is modern. A stable, functionally Benefic or Yogakaraka Antar can add a timing qualifier. Tier C withholds Lagna-dependent qualifiers.
+
+#### KB additions
+
+The following conventions await a KB lock (`approval: draft`).
+
+- Use the timing city's calendar month, including offset changes within it.
+- Treat Ardhashtama and Ashtama as classical. The monthly Kantaka label for the seventh and tenth places is modern/popular.
+- Only Tier A supplies Pratyantar. Coarser boundary dates stay at their available resolution and cannot create a dated coming-up item.
+- Assess functional benefit against the registered Lagna polarity and part 28's stable owned houses. A Moon-frame fallback supplies no functional-benefic timing qualifier.
+- For the catalogue's sustain and improve sentences, compare the opening and closing fast-mover testimony. Use sustain when an initially supportive tone eases, and improve when the closing tone becomes supportive. This copy choice has no monthly vote.

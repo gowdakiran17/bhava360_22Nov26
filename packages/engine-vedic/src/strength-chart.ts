@@ -84,6 +84,25 @@ export function naturalBenefics(
   return benefic;
 }
 
+export function compoundFriendship(
+  kb: Catalogue,
+  signs: Record<string, number>,
+  planet: string,
+  other: string,
+) {
+  const table = rule(kb, 'planets.' + planet).graha.natural_friendships;
+  const nature = table.friends.includes(other)
+    ? 'friend'
+    : table.enemies.includes(other)
+      ? 'enemy'
+      : 'neutral';
+  const rel = resource(kb, 'dignity/relationships');
+  return rel.matrix[nature][
+    rel.temporary_friends.includes(distance(signs[other], signs[planet]))
+      ? 'friend'
+      : 'enemy'
+  ] as string;
+}
 export function strengthChart(kb: Catalogue, f: VedicFacts, o: Profile) {
   const signs: { id: string; lord: string }[] = resource(
     kb,
@@ -104,25 +123,12 @@ export function strengthChart(kb: Catalogue, f: VedicFacts, o: Profile) {
     ? null
     : (f.lagna?.longitude ?? null);
   const rising = asc === null ? null : Math.floor(asc / 30);
-  const dignity = resource(kb, 'dignity/sign-dignities'),
-    rel = resource(kb, 'dignity/relationships');
+  const dignity = resource(kb, 'dignity/sign-dignities');
   const phase = mod(lon.moon - lon.sun);
   const benefic = naturalBenefics(kb, sign, phase, o);
   const orbs = resource(kb, 'states/combustion-orbs').orbs;
   const friendships = mapValues(planets, (g) =>
-    mapValues(planets, (other) => {
-      const table = rule(kb, 'planets.' + g).graha.natural_friendships;
-      const nature = table.friends.includes(other)
-        ? 'friend'
-        : table.enemies.includes(other)
-          ? 'enemy'
-          : 'neutral';
-      return rel.matrix[nature][
-        rel.temporary_friends.includes(distance(sign[other], sign[g]))
-          ? 'friend'
-          : 'enemy'
-      ] as string;
-    }),
+    mapValues(planets, (other) => compoundFriendship(kb, sign, g, other)),
   );
   function division(g: string, n: number) {
     const m = kb.methods.find((m) => m.chart === 'D' + n)!;

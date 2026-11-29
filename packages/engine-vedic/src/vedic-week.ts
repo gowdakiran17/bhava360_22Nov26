@@ -42,7 +42,7 @@ interface Highlight {
   body?: Mover;
 }
 
-function testimony(
+export function testimony(
   kb: Catalogue,
   port: EphemerisPort,
   at: number,
@@ -68,18 +68,64 @@ function testimony(
       house === null
         ? null
         : vedhaAt(kb, body, houses as Record<Graha, number>, false);
-    const stance = house === null ? null : vedha ? 'support' : 'caution';
+    const stance: 'support' | 'caution' | null =
+      house === null ? null : vedha ? 'support' : 'caution';
     return {
       body,
       house,
       stance,
       vedha,
-      effective: vedha?.blocked ? 'neutral' : stance,
+      effective: vedha?.blocked ? ('neutral' as const) : stance,
       ruleId,
     };
   });
 }
 
+export function transitChanges(
+  port: EphemerisPort,
+  start: number,
+  end: number,
+  zone: string,
+) {
+  const localDate = (instantUtc: string) =>
+    calendarDate({ instantUtc, timeZone: zone });
+  const events: {
+    kind: 'ingress' | 'direct-station' | 'retrograde-station';
+    body: Mover;
+    date: string;
+    atUtc: string;
+  }[] = [];
+  const cuts = new Set<number>();
+  // Include the opening midnight and exclude the closing midnight, even at a sign crossing.
+  const lead = start - 1 / 86400;
+  for (const body of planets) {
+    const mover = movers.find((g) => g === body);
+    const event = (t: number, kind: (typeof events)[number]['kind']) => {
+      const atUtc = utcAtJulianDay(t);
+      if (mover)
+        events.push({ kind, body: mover, date: localDate(atUtc), atUtc });
+    };
+    for (const w of transitWindows(port, body, lead, end).slice(1)) {
+      if (w.start < start) continue;
+      cuts.add(w.start);
+      if (mover) event(w.start, 'ingress');
+    }
+    if (mover) {
+      const retrograde = (t: number) => motion(port, t, body).speed < 0;
+      for (let left = lead; left < end; left += 5) {
+        const right = Math.min(left + 5, end);
+        const final = retrograde(right);
+        if (retrograde(left) !== final) {
+          const at = firstCrossing(left, right, (t) => retrograde(t) === final);
+          if (start <= at && at < end)
+            event(at, final ? 'retrograde-station' : 'direct-station');
+        }
+      }
+    }
+  }
+  const ordered = events.sort((a, b) => a.atUtc.localeCompare(b.atUtc));
+  return { cuts, ordered, lead };
+}
 export function createVedicWeekEngine(port: EphemerisPort) {
   const kb = loadCatalogue(),
     daily = createVedicTodayEngine(port),
@@ -119,33 +165,7 @@ export function createVedicWeekEngine(port: EphemerisPort) {
     );
     const localDate = (instantUtc: string) =>
       calendarDate({ instantUtc, timeZone: zone });
-    const events: Highlight[] = [];
-    const cuts = new Set<number>();
-    // Include the opening midnight and exclude the next Monday, even at a sign crossing.
-    const lead = start - 1 / 86400;
-    for (const body of planets) {
-      const mover = movers.find((g) => g === body);
-      const event = (t: number, kind: Highlight['kind']) => {
-        const atUtc = utcAtJulianDay(t);
-        events.push({ kind, body: mover, date: localDate(atUtc), atUtc });
-      };
-      for (const w of transitWindows(port, body, lead, end).slice(1)) {
-        if (w.start < start) continue;
-        cuts.add(w.start);
-        if (mover) event(w.start, 'ingress');
-      }
-      if (mover) {
-        const retrograde = (t: number) => motion(port, t, body).speed < 0;
-        // Fast movers have at most one station within a week.
-        const final = retrograde(end);
-        if (retrograde(lead) !== final) {
-          const at = firstCrossing(lead, end, (t) => retrograde(t) === final);
-          if (start <= at && at < end)
-            event(at, final ? 'retrograde-station' : 'direct-station');
-        }
-      }
-    }
-    const ordered = events.sort((a, b) => a.atUtc.localeCompare(b.atUtc));
+    const { cuts, ordered, lead } = transitChanges(port, start, end, zone);
     const fastMovers = movers.map((body, i) => ({
       body,
       days: days.map((d, j) => ({ date: d.date, ...strip[j][i] })),
