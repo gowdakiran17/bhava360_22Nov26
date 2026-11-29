@@ -347,3 +347,33 @@ export function projectWesternPatterns(
     ),
   );
 }
+
+export function projectWesternPoints(
+  result: ReturnType<ReturnType<typeof createWesternEngine>['computeFacts']>,
+  locale: Locale,
+  approved: ReadonlySet<string>,
+  { r3Enabled = false } = {},
+) {
+  const user_text: string[] = [];
+  if (r3Enabled !== true || !['en', 'kn', 'hi'].includes(locale))
+    return { user_text };
+  const ids = {
+    northNode: 'north-node',
+    southNode: 'south-node',
+    fortune: 'fortune',
+    chiron: 'chiron',
+  } as const;
+  for (const key of Object.keys(ids) as (keyof typeof ids)[]) {
+    const point = result.admin.points[key],
+      id = 'western.r3-readings.' + ids[key];
+    if (
+      point.status !== 'computed' ||
+      (point.sign === null && point.house === null) ||
+      !approved.has(id)
+    )
+      continue;
+    const text = publicLabel(id, locale);
+    if (text) user_text.push(text);
+  }
+  return { user_text };
+}

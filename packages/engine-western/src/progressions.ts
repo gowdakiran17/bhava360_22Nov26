@@ -4,7 +4,7 @@ import {
   type EngineModule,
   type WesternEphemerisPort,
 } from '@bhava360/core';
-import { createWesternEngine, natalInterval } from './index';
+import { createWesternEngine, natalChart, natalInterval } from './index';
 import {
   houseOf,
   method,
@@ -78,7 +78,7 @@ function calculate(port: WesternEphemerisPort, input: TransitInput) {
     throw new RangeError(
       'Progression instants must follow birth and the window must span up to 100 years',
     );
-  const natal = createWesternEngine(port).computeFacts(input).admin;
+  const natal = natalChart(port, input);
   const targets: [Planet, number][] = [];
   for (const p of kb.planets) {
     const longitude = natal.positions[p].longitude;

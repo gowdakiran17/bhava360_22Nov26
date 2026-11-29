@@ -1,9 +1,5 @@
 import type { WesternEphemerisPort } from '@bhava360/core';
-import {
-  createWesternEngine,
-  natalForContacts,
-  type WesternInput,
-} from './index';
+import { natalChart, natalForContacts, type WesternInput } from './index';
 import { method, type Point } from './method';
 
 export interface SynastryInput {
@@ -12,9 +8,7 @@ export interface SynastryInput {
   consent: { a: boolean; b: boolean };
   includeQuincunx?: boolean;
 }
-export type Chart = ReturnType<
-  ReturnType<typeof createWesternEngine>['computeFacts']
->['admin'];
+export type Chart = ReturnType<typeof natalChart>;
 
 function points(chart: Chart) {
   const proven = new Map<Point, number>();
@@ -32,12 +26,11 @@ export function chartPair(
 ) {
   if (input.consent?.a !== true || input.consent?.b !== true)
     throw new RangeError('Synastry requires consent from both participants');
-  const natal = createWesternEngine(port);
   const read = (input: WesternInput) =>
     allowNoon
       ? natalForContacts(port, input)
       : {
-          chart: natal.computeFacts(input).admin,
+          chart: natalChart(port, input),
           noon: new Map<Point, { longitude: number; arc: number }>(),
         };
   const left = read(input.a),

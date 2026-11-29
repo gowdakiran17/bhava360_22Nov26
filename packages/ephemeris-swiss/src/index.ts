@@ -69,6 +69,7 @@ export async function createSwissEphemeris(): Promise<EphemerisPort & TropicalHo
     return ayanamsa;
   }
   return {
+    chiron: () => null, // The offline distribution contains no asteroid ephemeris.
     tropicalHouses(jd, latitude, longitude, system) {
       const h = swiss.swe_houses_ex2(jd, 0, latitude, longitude, system.charCodeAt(0));
       if (h.returnCode < 0) return null;
