@@ -1,13 +1,18 @@
 import {
   birthEpoch,
-  localDayBounds,
-  startOfCivilDay,
+  calendarWindow,
+  localScheduleTime,
   utcAtJulianDay,
   type EngineModule,
   type WesternEphemerisPort,
 } from '@bhava360/core';
-import { createWesternEngine, natalChart, type WesternInput } from './index';
 import {
+  createWesternEngine,
+  natalForContacts,
+  type WesternInput,
+} from './index';
+import {
+  houseOf,
   method,
   transitReading,
   type Planet,
@@ -15,121 +20,245 @@ import {
   type Aspect,
 } from './method';
 import { tropicalMotion } from './direction-window';
-import { timedContacts } from './timed-contacts';
-import { motionGrid } from './transit-solver';
+import { timedContacts, type TimedContact } from './timed-contacts';
+import { motionGrid, signed } from './transit-solver';
 import { createWesternReturnEngine } from './returns';
 
-const periodDays = { day: 1, week: 7, month: 30 } as const;
 export interface HoroscopeInput extends WesternInput {
-  period: keyof typeof periodDays;
+  period: 'day' | 'week' | 'month';
   localDate: string;
   viewerTimeZone: string;
 }
-interface Item {
+interface Span {
+  startUtc: string;
+  endUtc: string;
+}
+interface Key {
   mover: Planet;
   target: Point;
-  aspect: Aspect | 'return';
-  family: string;
-  dates: string[];
+  aspect: Aspect | 'return' | 'station';
   readingId: string;
 }
-export function itemId(item: Omit<Item, 'dates'>) {
+interface Item extends Key {
+  family: string;
+  kind: 'contact' | 'return' | 'station';
+  dates: string[];
+  exactLocal?: string[];
+  moonHouse?: number | null;
+  areas: string[];
+  occurrences: {
+    exactLocal: string;
+    moonHouse: number | null;
+    areas: string[];
+  }[];
+  approximate?: true;
+  orb?: number;
+  windows?: Span[];
+}
+type Chapter = Pick<Key, 'mover' | 'target'> &
+  Span & { aspect: Aspect; approximate?: true; orb?: number };
+export function itemId(item: Key) {
   return [item.readingId, item.mover, item.target, item.aspect].join('/');
 }
+const jd = (utc: string) => birthEpoch(utc, 'UTC', 'known').jdUt;
 function calculate(port: WesternEphemerisPort, input: HoroscopeInput) {
   const { period, localDate, viewerTimeZone } = input;
-  if (!Object.hasOwn(periodDays, period))
+  const kb = method();
+  if (!Object.hasOwn(kb.periodMovers, period))
     throw new RangeError('Unknown horoscope period');
-  const anchor = startOfCivilDay(localDate, viewerTimeZone);
-  const days = Array.from({ length: periodDays[period] }, (_, i) =>
-    localDayBounds(anchor, viewerTimeZone, i),
-  );
-  const start = days[0].start,
-    end = localDayBounds(anchor, viewerTimeZone, periodDays[period]).start;
-  const kb = method(),
-    natal = natalChart(port, input);
+  const window = calendarWindow(localDate, period, viewerTimeZone);
+  const start = jd(window.startUtc),
+    end = jd(window.endUtc);
+  const { chart: natal, noon } = natalForContacts(port, input);
+  const unknown = input.timePrecision === 'unknown';
+  const fast = [...kb.periodMovers.day, ...kb.periodMovers.week];
+  const stationOrb = 1;
   const convention = {
     ...natal.convention,
     viewerTimeZone,
-    windowStartUtc: utcAtJulianDay(start),
-    windowEndUtc: utcAtJulianDay(end),
+    windowStartUtc: window.startUtc,
+    windowEndUtc: window.endUtc,
     defaults: {
-      periodDays,
-      dayMovers: 'moon-only',
-      unknownTime: 'withhold',
+      weekStart: 'monday',
+      stationOrbDegrees: stationOrb,
+      unknownTransitingMoon: 'withhold',
+      chapter: 'slow-in-orb-overlap',
       pointNames: kb.displayLabels.natal_point,
       monthTone: 'one-vote-per-contact',
     },
   };
-  const groups = new Map<string, Item>();
-  function collect(contact: Omit<Item, 'dates'>, exacts: string[]) {
-    for (const utc of exacts) {
-      const jd = birthEpoch(utc, 'UTC', 'known').jdUt;
-      if (jd < start || jd >= end) continue;
-      const day = days.find((d) => jd >= d.start && jd < d.end);
-      if (!day) continue;
-      const key = itemId(contact),
-        item = groups.get(key) ?? { ...contact, dates: [] };
-      item.dates.push(day.date);
-      groups.set(key, item);
-    }
-  }
-  const unknown = input.timePrecision === 'unknown';
-  if (!unknown) {
-    const targets: [Point, number][] = [];
+  const targets: [Point, number, number?][] = [...noon].map(([point, v]) => [
+    point,
+    v.longitude,
+    v.arc,
+  ]);
+  if (!unknown)
     for (const point of [...kb.planets, 'asc', 'mc'] as Point[]) {
-      const longitude = (
+      const lon = (
         point === 'asc' || point === 'mc'
           ? natal[point]
           : natal.positions[point]
       )?.longitude;
-      if (longitude != null) targets.push([point, longitude]);
+      if (lon != null) targets.push([point, lon]);
     }
-    for (const mover of kb.periodMovers[period]) {
-      if (!targets.length) break;
-      const at = tropicalMotion(port, mover, natal.convention.ephemerisFlag);
-      const grid = motionGrid(at, start, end, 0.25);
-      for (const contact of timedContacts(
-        mover,
-        targets,
-        kb.majors,
-        kb.transitOrb.degrees,
-        at,
-        grid,
-        start,
-      )) {
-        const { target, aspect } = contact;
-        const { family, readingId } = transitReading(mover, target, aspect);
-        if (!family) throw new Error('Missing KB major aspect family');
-        collect(
-          { mover, target, aspect, family, readingId },
-          contact.passes.flatMap((p) => p.exact),
-        );
+  const groups = new Map<string, Item>(),
+    chapter: Chapter[] = [];
+  const motion = new Map(
+    kb.planets.map((body) => [
+      body,
+      tropicalMotion(port, body, natal.convention.ephemerisFlag),
+    ]),
+  );
+  function collect(
+    key: Key,
+    family: string,
+    when: string,
+    span?: Span,
+    orb?: number,
+  ) {
+    const at = jd(when);
+    if (at < start || at >= end) return;
+    const local = localScheduleTime(when, viewerTimeZone);
+    const kind =
+      key.aspect === 'station' || key.aspect === 'return'
+        ? key.aspect
+        : 'contact';
+    const id = itemId(key);
+    let item = groups.get(id);
+    if (!item) {
+      item = {
+        ...key,
+        family,
+        kind,
+        dates: [],
+        areas: [],
+        occurrences: [],
+      };
+      groups.set(id, item);
+    }
+    const natalHouse = (body: Planet) =>
+      natal.cusps
+        ? houseOf(natal.cusps, motion.get(body)!(at).longitude)
+        : null;
+    const house = natalHouse(key.mover);
+    const areas = house
+      ? kb.areas.house_areas[house]
+      : kb.areas.planet_fallback[key.mover];
+    item.areas = [...new Set([...item.areas, ...areas])];
+    item.dates.push(local.slice(0, 10));
+    if (span) {
+      item.approximate = true;
+      item.orb = orb;
+      (item.windows ??= []).push(span);
+    } else {
+      const moonHouse = key.mover === 'moon' ? house : natalHouse('moon');
+      (item.exactLocal ??= []).push(local);
+      item.occurrences.push({ exactLocal: local, moonHouse, areas });
+      item.moonHouse =
+        item.occurrences.length === 1
+          ? moonHouse
+          : item.moonHouse === moonHouse
+            ? moonHouse
+            : null;
+    }
+  }
+  function overlap(pass: TimedContact['passes'][number]): Span | null {
+    const startUtc = pass.enter ?? window.startUtc,
+      endUtc = pass.leave ?? window.endUtc;
+    return jd(startUtc) < end && jd(endUtc) >= start
+      ? { startUtc, endUtc }
+      : null;
+  }
+  const movers =
+    period === 'day'
+      ? [...fast, ...kb.periodMovers.month]
+      : kb.periodMovers[period];
+  for (const mover of movers) {
+    if (!targets.length || (unknown && mover === 'moon')) continue;
+    const at = motion.get(mover)!;
+    const grid = motionGrid(at, start, end, 0.25);
+    const background =
+      period === 'day' && kb.periodMovers.month.includes(mover);
+    for (const c of timedContacts(
+      mover,
+      targets,
+      kb.majors,
+      kb.transitOrb.degrees,
+      at,
+      grid,
+      start,
+    )) {
+      const { target, aspect } = c;
+      const { family, readingId } = transitReading(mover, target, aspect);
+      if (!family) throw new Error('Missing KB major aspect family');
+      for (const pass of c.passes) {
+        const span = overlap(pass);
+        if (!span) continue;
+        if (background) {
+          chapter.push({
+            mover,
+            target,
+            aspect,
+            ...span,
+            ...(unknown ? { approximate: true as const, orb: c.orb } : {}),
+          });
+        } else if (unknown) {
+          collect(
+            { mover, target, aspect, readingId },
+            family,
+            span.startUtc,
+            span,
+            c.orb,
+          );
+        } else {
+          for (const utc of pass.exact)
+            collect({ mover, target, aspect, readingId }, family, utc);
+        }
+        if (
+          period === 'week' &&
+          ['mercury', 'venus', 'mars'].includes(mover) &&
+          aspect === 'conjunction' &&
+          target !== 'asc' &&
+          target !== 'mc'
+        ) {
+          const targetLon = targets.find(([p]) => p === target)![1];
+          for (const utc of pass.stations) {
+            const t = jd(utc);
+            if (
+              t >= end ||
+              Math.abs(signed(at(t).longitude - targetLon)) > stationOrb
+            )
+              continue;
+            collect(
+              { mover, target, aspect: 'station', readingId: '' },
+              'station',
+              unknown ? span.startUtc : utc,
+              unknown ? span : undefined,
+              c.orb,
+            );
+          }
+        }
       }
     }
-    const birth = birthEpoch(
-      input.birthInstantUtc,
-      input.timeZone,
-      'known',
-    ).jdUt;
-    if (period === 'week' && targets.length && end > birth) {
-      const result = createWesternReturnEngine(port).computeFacts({
-        ...input,
-        windowStartUtc: utcAtJulianDay(Math.max(start, birth)),
-        windowEndUtc: utcAtJulianDay(end),
-      });
-      for (const r of result.admin.returns)
-        collect(
-          {
-            mover: r.body,
-            target: r.body,
-            aspect: 'return',
-            family: 'return',
-            readingId: 'western.return-readings.' + r.body + '-cycle',
-          },
-          [r.instantUtc],
-        );
-    }
+  }
+  const birth = jd(input.birthInstantUtc);
+  if (!unknown && period === 'week' && targets.length && end > birth) {
+    const returns = createWesternReturnEngine(port).computeFacts({
+      ...input,
+      windowStartUtc: utcAtJulianDay(Math.max(start, birth)),
+      windowEndUtc: window.endUtc,
+    });
+    for (const r of returns.admin.returns)
+      collect(
+        {
+          mover: r.body,
+          target: r.body,
+          aspect: 'return',
+          readingId: 'western.return-readings.' + r.body + '-cycle',
+        },
+        'return',
+        r.instantUtc,
+      );
   }
   const items = [...groups.values()];
   for (const item of items) item.dates.sort();
@@ -138,18 +267,15 @@ function calculate(port: WesternEphemerisPort, input: HoroscopeInput) {
       a.dates[0].localeCompare(b.dates[0]) ||
       itemId(a).localeCompare(itemId(b)),
   );
-  const withheld = unknown
-    ? ('birth-time-not-known' as const)
-    : !items.length
-      ? ('no-eligible-contact' as const)
-      : undefined;
   return {
     admin: {
       convention,
       period,
       localDate,
+      window,
       items,
-      ...(withheld ? { withheld } : {}),
+      chapter,
+      ...(items.length ? {} : { withheld: 'no-eligible-contact' as const }),
     },
   };
 }
@@ -167,7 +293,8 @@ export function createWesternHoroscopeEngine(port: WesternEphemerisPort) {
       'viewerTimeZone',
     ],
     factsSchema: {
-      admin: 'Dated personal transit contacts and weekly returns',
+      admin:
+        'Calendar windows, dated or approximate contacts, stations, returns and daily background transits',
     },
     computeFacts: (input: HoroscopeInput) => calculate(port, input),
   } satisfies EngineModule<HoroscopeInput, HoroscopeResult>;

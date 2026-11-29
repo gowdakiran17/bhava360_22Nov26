@@ -1,5 +1,4 @@
 import { beforeAll, expect, it } from 'vitest';
-import { birthEpoch, type WesternEphemerisPort } from '../../packages/core/src';
 import { createSwissEphemeris } from '../../packages/ephemeris-swiss/src';
 import {
   createWesternEngine,
@@ -49,61 +48,30 @@ it.each(golden.cases)(
       expect(
         r.items.every(
           (i) =>
+            i.mover !== 'moon' ||
             i.readingId ===
-            `western.transit-pairs.moon-${i.target}-${i.aspect === 'trine' ? 'harmonious' : 'tension'}`,
+              `western.transit-pairs.moon-${i.target}-${i.aspect === 'trine' ? 'harmonious' : 'tension'}`,
         ),
       ).toBe(true);
   },
 );
-it('includes the opening Moon exact, excludes the closing exact and observes the short DST day', () => {
-  const zone = 'America/Los_Angeles',
-    start = birthEpoch('2025-03-09T08:00:00Z', 'UTC', 'known').jdUt;
-  const mock: WesternEphemerisPort = {
-    ...port,
-    longitude(t, p, f) {
-      const v = port.longitude(t, p, f);
-      if (t < start - 1000 && (p === 'sun' || p === 'mars'))
-        return { ...v, longitude: p === 'sun' ? 10 : 33, speed: 0 };
-      if (t >= start && p === 'moon')
-        return { ...v, longitude: 10 + 24 * (t - start), speed: 24 };
-      return v;
-    },
-  };
-  const engine = createWesternHoroscopeEngine(mock);
-  const day = (localDate: string) =>
-    engine
-      .computeFacts({ ...input, localDate, viewerTimeZone: zone })
-      .admin.items.filter((i) => i.aspect === 'conjunction')
-      .map((i) => i.target);
-  expect(day('2025-03-09')).toContain('sun');
-  expect(day('2025-03-09')).not.toContain('mars');
-  expect(day('2025-03-10')).toContain('mars');
-});
-it('withholds unknown-time Dev and completed empty periods with distinct approved notes', () => {
-  const dev = natal.charts.find((c) => c.name === 'Dev')!;
+it('distinguishes an empty period from an unknown birth time and validates civil inputs', () => {
   const engine = createWesternHoroscopeEngine(port);
-  for (const [facts, id, reason] of [
-    [
-      engine.computeFacts({ ...input, ...dev, timePrecision: 'unknown' }),
-      'western.labels.birth-time-not-known',
-      'birth-time-not-known',
-    ],
-    [
-      engine.computeFacts({ ...input, timePrecision: 'approximate' }),
-      'western.labels.no-eligible-contact',
-      'no-eligible-contact',
-    ],
-  ] as const) {
-    expect(facts.admin).toMatchObject({ items: [], withheld: reason });
-    expect(projectWesternHoroscope(facts, 'en', new Set())).toEqual({
-      localized_tone: null,
-      items: [],
-    });
-    expect(projectWesternHoroscope(facts, 'en', new Set([id]))).toEqual({
-      localized_tone: null,
-      items: [{ localDate: input.localDate, user_text: expect.any(String) }],
-    });
-  }
+  const facts = engine.computeFacts({ ...input, timePrecision: 'approximate' });
+  expect(facts.admin).toMatchObject({
+    items: [],
+    withheld: 'no-eligible-contact',
+  });
+  expect(
+    projectWesternHoroscope(
+      facts,
+      'en',
+      new Set(['western.labels.no-eligible-contact']),
+    ),
+  ).toEqual({
+    localized_tone: null,
+    items: [{ localDate: input.localDate, user_text: expect.any(String) }],
+  });
   expect(() =>
     engine.computeFacts({ ...input, localDate: '2025-02-29' }),
   ).toThrow();

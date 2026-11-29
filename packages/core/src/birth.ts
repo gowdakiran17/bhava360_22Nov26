@@ -32,3 +32,20 @@ export function startOfCivilDay(value: string, zone: string) {
   if (!start.toPlainDate().equals(day)) throw new RangeError('Civil day does not exist in this zone');
   return start.toInstant().toString();
 }
+
+/** Inclusive civil dates and half-open instant bounds of the containing calendar period. */
+export function calendarWindow(value: string, period: 'day' | 'week' | 'month', zone: string) {
+  const day = Temporal.PlainDate.from(gregorianDay(value));
+  startOfCivilDay(value, zone);
+  let first = day;
+  if (period === 'week') first = day.subtract({ days: day.dayOfWeek - 1 });
+  if (period === 'month') first = day.with({ day: 1 });
+  const duration = period === 'month' ? { months: 1 } : { days: period === 'week' ? 7 : 1 };
+  const next = first.add(duration);
+  return {
+    localStart: first.toString(),
+    localEnd: next.subtract({ days: 1 }).toString(),
+    startUtc: first.toZonedDateTime(zone).toInstant().toString(),
+    endUtc: next.toZonedDateTime(zone).toInstant().toString(),
+  };
+}

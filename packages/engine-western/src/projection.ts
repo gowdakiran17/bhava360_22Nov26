@@ -416,12 +416,20 @@ export function projectWesternHoroscope(
     kb = method();
   const projected: { localDate: string; user_text: string }[] = [];
   const votes = new Set<string>();
+  if (result.admin.convention.timeLabel) {
+    for (const text of approvedWords(
+      [kb.displayLabels.unknown_time],
+      locale,
+      approved,
+    ).user_text)
+      projected.push({ localDate, user_text: text });
+  }
   if (withheld) {
-    const id =
-      withheld === 'birth-time-not-known'
-        ? kb.displayLabels.unknown_time
-        : kb.displayLabels.empty_period;
-    for (const text of approvedWords([id], locale, approved).user_text)
+    for (const text of approvedWords(
+      [kb.displayLabels.empty_period],
+      locale,
+      approved,
+    ).user_text)
       projected.push({ localDate, user_text: text });
     return { localized_tone: null, items: projected };
   }
@@ -459,9 +467,7 @@ export function projectWesternHoroscope(
         : 'Take care';
   const { labels, messages } = (copy ??= load());
   return {
-    localized_tone: projected.length
-      ? messages[locale][labels.get(tone)!]
-      : null,
+    localized_tone: dated.length ? messages[locale][labels.get(tone)!] : null,
     items: projected,
   };
 }
