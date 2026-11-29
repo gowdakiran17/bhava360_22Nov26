@@ -327,3 +327,5 @@ export { createWesternProgressionEngine } from './progressions';
 export { projectWesternProgressions } from './projection';
 export { createWesternSynastryEngine, type SynastryInput } from './synastry';
 export { projectWesternSynastry } from './projection';
+export { createWesternCompositeEngine, type CompositeInput } from './composite';
+export { projectWesternComposite } from './projection';

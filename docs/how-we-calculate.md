@@ -262,3 +262,22 @@ Each chart keeps its own house-system and fallback record.
 - House overlays are admin evidence. They require a proven planetary longitude and the other chart’s proven cusps.
 - Consent is an explicit boolean for each participant.
 - The two-chart projection contains approved localized text only, deduplicated in rule-ID order.
+
+### Western midpoint composite
+
+After both participants consent, the engine takes the shorter-arc midpoint of
+each corresponding pair of proven tropical longitudes. It keeps the two source
+longitudes in the admin evidence. Each unordered pair of available midpoints is
+tested once against the KB composite orb table, including its single larger-body
+widening for major aspects. Quincunxes use their base width when selected.
+A computed midpoint makes the approved general reading eligible. The additional
+approved R3 reading also requires explicit R3 enablement.
+
+**KB additions (approval: draft).** Six implementation defaults await a KB lock.
+
+- Use the ten planets, Ascendant and MC as corresponding points.
+- Use plain midpoint angles without deriving composite cusps or houses.
+- Withhold a midpoint within one billionth of a degree of antipodal separation.
+- Apply the composite aspect table to angle contacts too.
+- Require separate explicit boolean consent for each participant.
+- Omit a tone label from the public projection.
