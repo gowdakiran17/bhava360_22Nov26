@@ -1,0 +1,285 @@
+{
+  "targetDate": "2026-11-29",
+  "charts": [
+    {
+      "name": "Asha",
+      "birthDate": "1992-03-12",
+      "metrics": {
+        "pythagorean": {
+          "personal-year": 7,
+          "personal-month": 9,
+          "personal-day": 11,
+          "life-path": 9,
+          "birthday": 3,
+          "expression": 11,
+          "soul-urge": 2,
+          "personality": 9,
+          "maturity": 2
+        },
+        "chaldean": {
+          "personal-year": 7,
+          "personal-month": 9,
+          "personal-day": 2,
+          "life-path": 9,
+          "birthday": 3,
+          "expression": 1,
+          "soul-urge": 2,
+          "personality": 8,
+          "name-root": 1
+        },
+        "ank-jyotish": {
+          "personal-year": 7,
+          "personal-month": 9,
+          "personal-day": 2,
+          "moolank": 3,
+          "bhagyank": 9
+        }
+      },
+      "grid": [
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0
+        ]
+      ],
+      "kua": {
+        "male-convention": 8,
+        "female-convention": 7
+      }
+    },
+    {
+      "name": "Ravi",
+      "birthDate": "1985-08-03",
+      "metrics": {
+        "pythagorean": {
+          "personal-year": 3,
+          "personal-month": 5,
+          "personal-day": 7,
+          "life-path": 7,
+          "birthday": 3,
+          "expression": 5,
+          "soul-urge": 1,
+          "personality": 4,
+          "maturity": 3
+        },
+        "chaldean": {
+          "personal-year": 3,
+          "personal-month": 5,
+          "personal-day": 7,
+          "life-path": 7,
+          "birthday": 3,
+          "expression": 1,
+          "soul-urge": 2,
+          "personality": 8,
+          "name-root": 1
+        },
+        "ank-jyotish": {
+          "personal-year": 3,
+          "personal-month": 5,
+          "personal-day": 7,
+          "moolank": 3,
+          "bhagyank": 7
+        }
+      },
+      "grid": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "kua": {
+        "male-convention": 6,
+        "female-convention": 9
+      }
+    },
+    {
+      "name": "Meera",
+      "birthDate": "2001-12-21",
+      "metrics": {
+        "pythagorean": {
+          "personal-year": 7,
+          "personal-month": 9,
+          "personal-day": 11,
+          "life-path": 9,
+          "birthday": 3,
+          "expression": 6,
+          "soul-urge": 11,
+          "personality": 4,
+          "maturity": 6
+        },
+        "chaldean": {
+          "personal-year": 7,
+          "personal-month": 9,
+          "personal-day": 2,
+          "life-path": 9,
+          "birthday": 3,
+          "expression": 8,
+          "soul-urge": 2,
+          "personality": 6,
+          "name-root": 8
+        },
+        "ank-jyotish": {
+          "personal-year": 7,
+          "personal-month": 9,
+          "personal-day": 2,
+          "moolank": 3,
+          "bhagyank": 9
+        }
+      },
+      "grid": [
+        [
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0
+        ]
+      ],
+      "kua": {
+        "male-convention": 8,
+        "female-convention": 7
+      }
+    },
+    {
+      "name": "Kabir",
+      "birthDate": "1978-06-09",
+      "metrics": {
+        "pythagorean": {
+          "personal-year": 7,
+          "personal-month": 9,
+          "personal-day": 11,
+          "life-path": 22,
+          "birthday": 9,
+          "expression": 5,
+          "soul-urge": 1,
+          "personality": 4,
+          "maturity": 9
+        },
+        "chaldean": {
+          "personal-year": 7,
+          "personal-month": 9,
+          "personal-day": 2,
+          "life-path": 4,
+          "birthday": 9,
+          "expression": 8,
+          "soul-urge": 2,
+          "personality": 6,
+          "name-root": 8
+        },
+        "ank-jyotish": {
+          "personal-year": 7,
+          "personal-month": 9,
+          "personal-day": 2,
+          "moolank": 9,
+          "bhagyank": 4
+        }
+      },
+      "grid": [
+        [
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "kua": {
+        "male-convention": 4,
+        "female-convention": 2
+      }
+    },
+    {
+      "name": "Dev",
+      "birthDate": "1995-01-05",
+      "metrics": {
+        "pythagorean": {
+          "personal-year": 7,
+          "personal-month": 9,
+          "personal-day": 11,
+          "life-path": 3,
+          "birthday": 5,
+          "expression": 4,
+          "soul-urge": 5,
+          "personality": 8,
+          "maturity": 7
+        },
+        "chaldean": {
+          "personal-year": 7,
+          "personal-month": 9,
+          "personal-day": 2,
+          "life-path": 3,
+          "birthday": 5,
+          "expression": 6,
+          "soul-urge": 5,
+          "personality": 1,
+          "name-root": 6
+        },
+        "ank-jyotish": {
+          "personal-year": 7,
+          "personal-month": 9,
+          "personal-day": 2,
+          "moolank": 5,
+          "bhagyank": 3
+        }
+      },
+      "grid": [
+        [
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          2,
+          0
+        ]
+      ],
+      "kua": {
+        "male-convention": 2,
+        "female-convention": 1
+      }
+    }
+  ]
+}
