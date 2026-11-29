@@ -442,3 +442,13 @@ At an explicit return location, the chart uses the requested natal house system 
 #### KB additions
 
 Draft conventions (`approval: draft`) limit directions to natal planets as movers and targets and exclude angles and per-planet arc readings. Returns use exact crossings without an orb. Return locations must be supplied explicitly for houses and angles. Moon returns are outside this slice.
+
+### Western personal horoscopes
+
+A viewer selects a civil date and an IANA time zone. The period starts at the first instant of that day and ends at the start of the next period. The opening instant is included. Daylight-saving changes can make the elapsed duration shorter or longer. The engine reads each period’s movers and aspect families from the personal-horoscope composition table. It solves the five major aspects to proven natal planets, Ascendant and MC. A week also includes the exact solar and Mars returns that fall inside it.
+
+Each group retains the local date of every exact pass, including repeats. Groups are ordered by first date and identifier. The public reading lists each occurrence in date order with its approved natal point name when available. Each approved group contributes once to tone. Support alone gives Supportive, caution alone gives Take care, and mixed or neutral evidence gives Steady. Withheld readings have no tone. Available point names, unavailable-point notes and the missing return-location note each require approval of their own Western display label. R3 interpretation additionally requires the R3 gate.
+
+#### KB additions
+
+Draft conventions (`approval: draft`) use rolling windows of one, seven and thirty local days beginning on the requested date. The daily reading uses the Moon alone. Weekly and monthly readings use their respective mover lists. Unknown birth time withholds the personal reading, and the monthly tone follows the same grouped-contact policy. The Western profile now supplies natal point names and empty-state labels in English, Kannada and Hindi.

@@ -23,3 +23,12 @@ export function gregorianDay(value: string) {
   if (year < 1) throw new RangeError('Expected a positive Gregorian year');
   return { year, month, day };
 }
+
+/** First instant of a named civil day, including zones with midnight transitions. */
+export function startOfCivilDay(value: string, zone: string) {
+  if (!zone || /^[+-]/.test(zone)) throw new RangeError('Expected an IANA time zone');
+  const day = Temporal.PlainDate.from(gregorianDay(value));
+  const start = day.toZonedDateTime(zone);
+  if (!start.toPlainDate().equals(day)) throw new RangeError('Civil day does not exist in this zone');
+  return start.toInstant().toString();
+}

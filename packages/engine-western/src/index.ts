@@ -353,3 +353,5 @@ export { createWesternSolarArcEngine } from './solar-arc';
 export { createWesternReturnEngine, type ReturnInput } from './returns';
 export type { DirectionWindowInput } from './direction-window';
 export { projectWesternSolarArc, projectWesternReturns } from './projection';
+export { createWesternHoroscopeEngine, type HoroscopeInput } from './horoscope';
+export { projectWesternHoroscope } from './projection';

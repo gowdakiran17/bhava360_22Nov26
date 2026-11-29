@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { itemId } from './horoscope';
 import { namesForDisplay } from './synastry';
-import { method } from './method';
+import { method, transitReading } from './method';
 import type { createWesternEngine } from './index';
 type Locale = 'en' | 'kn' | 'hi';
 function load() {
@@ -121,24 +122,11 @@ export function projectWesternTransits(
   labelCopy: LabelCopy = publicLabel,
 ) {
   const ids: string[] = [];
-  const kb = method();
   for (const contact of result.admin.contacts) {
     const exact = contact.passes.some((pass) => pass.exact.length > 0);
     if (!contact.inOrb && !exact) continue;
-    const family = Object.keys(kb.families).find((f) =>
-      kb.families[f].includes(contact.aspect),
-    );
-    const pair =
-      'western.transit-pairs.' +
-      contact.mover +
-      '-' +
-      contact.target +
-      '-' +
-      family;
     ids.push(
-      kb.rules[pair]
-        ? pair
-        : 'western.transits.natal-contact-' + contact.aspect,
+      transitReading(contact.mover, contact.target, contact.aspect).readingId,
     );
     if (exact) ids.push('western.transits.exact-contact');
   }
@@ -354,9 +342,8 @@ export function projectWesternPoints(
   approved: ReadonlySet<string>,
   { r3Enabled = false } = {},
 ) {
-  const user_text: string[] = [];
-  if (r3Enabled !== true || !['en', 'kn', 'hi'].includes(locale))
-    return { user_text };
+  const labels = method().displayLabels;
+  const selected: string[] = [];
   const ids = {
     northNode: 'north-node',
     southNode: 'south-node',
@@ -366,16 +353,16 @@ export function projectWesternPoints(
   for (const key of Object.keys(ids) as (keyof typeof ids)[]) {
     const point = result.admin.points[key],
       id = 'western.r3-readings.' + ids[key];
-    if (
-      point.status !== 'computed' ||
-      (point.sign === null && point.house === null) ||
-      !approved.has(id)
-    )
+    if (point.status !== 'computed') {
+      if (key === 'fortune') selected.push(labels.point_unavailable_fortune);
+      if (key === 'chiron') selected.push(labels.point_unavailable_chiron);
       continue;
-    const text = publicLabel(id, locale);
-    if (text) user_text.push(text);
+    }
+    if (point.sign === null && point.house === null) continue;
+    selected.push(labels.natal_point.replace('<point>', ids[key]));
+    if (r3Enabled === true) selected.push(id);
   }
-  return { user_text };
+  return approvedWords(selected, locale, approved);
 }
 
 function approvedWords(
@@ -398,15 +385,14 @@ export function projectWesternReturns(
   locale: Locale,
   approved: ReadonlySet<string>,
 ) {
-  return approvedWords(
-    result.admin.returns.flatMap((r) =>
-      r.body === 'sun'
-        ? ['western.returns.solar-return', 'western.return-readings.sun-cycle']
-        : ['western.return-readings.mars-cycle'],
-    ),
-    locale,
-    approved,
+  const ids = result.admin.returns.flatMap((r) =>
+    r.body === 'sun'
+      ? ['western.returns.solar-return', 'western.return-readings.sun-cycle']
+      : ['western.return-readings.mars-cycle'],
   );
+  if (result.admin.returnChart && !('houses' in result.admin.returnChart))
+    ids.push(method().displayLabels.return_no_location);
+  return approvedWords(ids, locale, approved);
 }
 export function projectWesternSolarArc(
   result: import('./solar-arc').SolarArcResult,
@@ -419,4 +405,63 @@ export function projectWesternSolarArc(
       ? ['western.solar-arc.directed-contact', 'western.r3-readings.solar-arc']
       : [];
   return approvedWords(ids, locale, approved);
+}
+
+export function projectWesternHoroscope(
+  result: import('./horoscope').HoroscopeResult,
+  locale: Locale,
+  approved: ReadonlySet<string>,
+) {
+  const { localDate, items, withheld } = result.admin,
+    kb = method();
+  const projected: { localDate: string; user_text: string }[] = [];
+  const votes = new Set<string>();
+  if (withheld) {
+    const id =
+      withheld === 'birth-time-not-known'
+        ? kb.displayLabels.unknown_time
+        : kb.displayLabels.empty_period;
+    for (const text of approvedWords([id], locale, approved).user_text)
+      projected.push({ localDate, user_text: text });
+    return { localized_tone: null, items: projected };
+  }
+  const dated: { localDate: string; user_text: string; id: string }[] = [];
+  for (const item of items) {
+    const [reading] = approvedWords(
+      [item.readingId],
+      locale,
+      approved,
+    ).user_text;
+    if (!reading) continue;
+    const labelId = kb.displayLabels.natal_point.replace(
+      '<point>',
+      item.target,
+    );
+    const [label] = approvedWords([labelId], locale, approved).user_text;
+    const user_text = label ? label + ' — ' + reading : reading;
+    for (const date of item.dates)
+      dated.push({ localDate: date, user_text, id: itemId(item) });
+    const direction = kb.rules[item.readingId].rule.evidence.direction;
+    if (direction === 'support' || direction === 'caution')
+      votes.add(direction);
+  }
+  dated.sort(
+    (a, b) =>
+      a.localDate.localeCompare(b.localDate) || a.id.localeCompare(b.id),
+  );
+  for (const { localDate, user_text } of dated)
+    projected.push({ localDate, user_text });
+  const tone =
+    votes.size !== 1
+      ? 'Steady'
+      : votes.has('support')
+        ? 'Supportive'
+        : 'Take care';
+  const { labels, messages } = (copy ??= load());
+  return {
+    localized_tone: projected.length
+      ? messages[locale][labels.get(tone)!]
+      : null,
+    items: projected,
+  };
 }

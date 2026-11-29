@@ -1,0 +1,92 @@
+{
+  "source": "pyswisseph 2.10.03 / tropical Moshier",
+  "cases": [
+    {
+      "period": "day",
+      "localDate": "2025-03-09",
+      "viewerTimeZone": "Asia/Kolkata",
+      "contacts": {
+        "moon/neptune/opposition": [
+          "2025-03-09"
+        ],
+        "moon/pluto/trine": [
+          "2025-03-09"
+        ],
+        "moon/sun/trine": [
+          "2025-03-09"
+        ],
+        "moon/uranus/opposition": [
+          "2025-03-09"
+        ]
+      }
+    },
+    {
+      "period": "day",
+      "localDate": "2025-03-09",
+      "viewerTimeZone": "America/Los_Angeles",
+      "contacts": {
+        "moon/pluto/trine": [
+          "2025-03-09"
+        ]
+      }
+    },
+    {
+      "period": "week",
+      "localDate": "2025-03-11",
+      "viewerTimeZone": "Asia/Kolkata",
+      "contacts": {
+        "mars/neptune/opposition": [
+          "2025-03-12"
+        ],
+        "mercury/mercury/conjunction": [
+          "2025-03-14",
+          "2025-03-16"
+        ],
+        "sun/pluto/trine": [
+          "2025-03-13"
+        ],
+        "sun/sun/conjunction": [
+          "2025-03-12"
+        ],
+        "sun/sun/return": [
+          "2025-03-12"
+        ]
+      }
+    },
+    {
+      "period": "week",
+      "localDate": "2050-09-01",
+      "viewerTimeZone": "Asia/Kolkata",
+      "contacts": {
+        "mars/mars/conjunction": [
+          "2050-09-02"
+        ],
+        "mars/mars/return": [
+          "2050-09-02"
+        ],
+        "mercury/venus/opposition": [
+          "2050-09-07"
+        ],
+        "sun/mc/square": [
+          "2050-09-04"
+        ]
+      }
+    },
+    {
+      "period": "month",
+      "localDate": "2025-03-01",
+      "viewerTimeZone": "America/Los_Angeles",
+      "contacts": {
+        "jupiter/saturn/trine": [
+          "2025-03-17"
+        ],
+        "saturn/pluto/trine": [
+          "2025-03-18"
+        ],
+        "saturn/sun/conjunction": [
+          "2025-03-08"
+        ]
+      }
+    }
+  ]
+}
