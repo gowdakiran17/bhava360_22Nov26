@@ -65,6 +65,8 @@ export { nadiModule } from './nadi-method';
 import { computeMuhurta, type MuhurtaInput } from './muhurta';
 export type { MuhurtaInput };
 export { projectMuhurta } from './muhurta-copy';
+import { createMatching, type MatchingInput } from './matching';
+export { projectMatching, type MatchingInput } from './matching';
 import { computeGochara, type GocharaInput } from './gochara';
 export type { GocharaInput };
 export { projectGochara } from './gochara-copy';
@@ -89,6 +91,11 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
     computeNadi: createNadi(port, catalogue, access),
     computeMuhurta: (input: MuhurtaInput) =>
       computeMuhurta(port, catalogue, input),
+    computeMatching(
+      input: MatchingInput,
+    ): ReturnType<ReturnType<typeof createMatching>> {
+      return matching(input);
+    },
     computeGochara: (input: GocharaInput) =>
       computeGochara(port, catalogue, input),
     computeJaimini(input: JaiminiInput): ReturnType<typeof computeJaimini> {
@@ -264,6 +271,7 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
   } satisfies EngineModule<VedicInput, VedicFacts> & {
     computeNadi: ReturnType<typeof createNadi>;
     computeMuhurta(input: MuhurtaInput): ReturnType<typeof computeMuhurta>;
+    computeMatching: ReturnType<typeof createMatching>;
     computeGochara(input: GocharaInput): ReturnType<typeof computeGochara>;
     computeJaimini(input: JaiminiInput): ReturnType<typeof computeJaimini>;
     computeStrength(input: StrengthInput): ReturnType<typeof computeStrength>;
@@ -274,5 +282,6 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
       input: VimshottariInput,
     ): ReturnType<typeof computeVimshottari>;
   };
+  const matching = createMatching(port, catalogue, engine.computeFacts);
   return engine;
 }

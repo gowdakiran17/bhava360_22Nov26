@@ -125,7 +125,7 @@ export function evaluate(p: Predicate, facts: Facts): boolean | null {
     ? actual === p.value
     : Array.isArray(p.value) && p.value.includes(actual);
 }
-export function doshas(kb: Catalogue, c: Chart, o: Profile) {
+function marsFacts(kb: Catalogue, c: Chart, o: Profile) {
   const cfg = resource(kb, 'doshas/profiles').manglik;
   const ref = o.marsReference,
     profile = o.manglik;
@@ -180,6 +180,42 @@ export function doshas(kb: Catalogue, c: Chart, o: Profile) {
   const facts: Facts = Object.fromEntries(
     Object.entries(mf).map(([k, v]) => ['dosha.mars.' + k, v]),
   );
+  return facts;
+}
+
+function resolveDosha(kb: Catalogue, slug: string, facts: Facts) {
+  const id = 'vedic.doshas.' + slug;
+  const r = kb.rules[id].rule;
+  const formed = evaluate(r.conditions, facts);
+  const resolved = formed
+    ? (
+        r.exceptions as { effect: string; reason: string; when: Predicate }[]
+      ).map((e) => ({
+        effect: e.effect,
+        reason: e.reason,
+        match: evaluate(e.when, facts),
+      }))
+    : [];
+  const applied = resolved.filter((e) => e.match);
+  const effects = applied.map((e) => e.effect);
+  const uncertain = resolved.some(
+    (e) => e.effect === 'cancel' && e.match === null,
+  );
+  return {
+    id,
+    formed,
+    effects,
+    reasons: applied.map((e) => e.reason),
+    survives: effects.includes('cancel') ? false : uncertain ? null : formed,
+  };
+}
+
+export function marsPartnership(kb: Catalogue, c: Chart, o: Profile) {
+  return resolveDosha(kb, 'mars-partnership', marsFacts(kb, c, o));
+}
+
+export function doshas(kb: Catalogue, c: Chart, o: Profile) {
+  const facts = marsFacts(kb, c, o);
   facts['dosha.axis.confined'] = planets.every(
     (g) => mod(c.lon[g] - c.lon.rahu) <= 180,
   );
@@ -205,26 +241,6 @@ export function doshas(kb: Catalogue, c: Chart, o: Profile) {
       'guru-chandal',
       'pitru',
     ],
-    (slug) => {
-      const r = rule(kb, 'doshas.' + slug),
-        formed = evaluate(r.conditions, facts);
-      const resolved = formed
-        ? (r.exceptions.map((x: { effect: string; when: Predicate }) => ({
-            effect: x.effect,
-            match: evaluate(x.when, facts),
-          })) as { effect: string; match: boolean | null }[])
-        : [];
-      const effects = resolved.filter((x) => x.match).map((x) => x.effect);
-      const cancelled = effects.includes('cancel'),
-        uncertain = resolved.some(
-          (x) => x.effect === 'cancel' && x.match === null,
-        );
-      return {
-        id: r.id,
-        formed,
-        effects,
-        survives: cancelled ? false : uncertain ? null : formed,
-      };
-    },
+    (slug) => resolveDosha(kb, slug, facts),
   );
 }
