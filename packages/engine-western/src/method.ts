@@ -68,6 +68,11 @@ function load() {
       ...profile.natal_aspects,
       'quincunx',
     ]),
+    solarArcOrb: transitOrb(
+      orbs['solar-arc'],
+      orbs['solar-arc'].conjunction.orb,
+      profile.natal_aspects,
+    ),
     secondaryDaysPerYear: profile.secondary_days_per_year as number,
     progressionOrb: transitOrb(
       orbs.progression,
