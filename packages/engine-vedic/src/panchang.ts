@@ -128,14 +128,7 @@ export function computePanchang(
     previous = solarDay(-1),
     next = solarDay(1);
   const { sunrise: rise, sunset: set } = day;
-  const vara =
-    rise === null
-      ? null
-      : at >= rise
-        ? day.weekday
-        : previous.sunrise === null
-          ? null
-          : previous.weekday;
+  const vara = sunriseWeekday(at, day, previous);
   const calendarProfile = input.calendarProfile ?? 'amanta';
   if (calendarProfile !== 'amanta' && calendarProfile !== 'purnimanta')
     throw new RangeError('Unknown calendar profile');
@@ -221,4 +214,19 @@ export function computePanchang(
       temperatureC: kb.observer.temperature_c,
     },
   };
+}
+
+export function sunriseWeekday(
+  at: number,
+  day: Pick<SolarDay, 'weekday' | 'sunrise'>,
+  previous: Pick<SolarDay, 'weekday' | 'sunrise'>,
+) {
+  const rise = day.sunrise;
+  return rise === null
+    ? null
+    : at >= rise
+      ? day.weekday
+      : previous.sunrise === null
+        ? null
+        : previous.weekday;
 }

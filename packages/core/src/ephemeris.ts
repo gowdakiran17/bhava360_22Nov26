@@ -18,6 +18,13 @@ export type Precision = 'known' | 'approximate' | 'unknown';
 export type SunriseMethod = 'apparent-upper-limb' | 'traditional-disc-centre';
 export type ClassicalPlanet = Exclude<Orbit, 'meanNode' | 'trueNode'>;
 export interface EphemerisPort {
+  /** Null when Swiss cannot solve Placidus. A numbered chart changes only ARMC. */
+  kpPlacidus(
+    jdUt: number,
+    latitude: number,
+    longitude: number,
+    numberedAscendant?: number,
+  ): { cusps: number[]; armc: number; offset: number } | null;
   strengthPosition(
     jdUt: number,
     body: ClassicalPlanet,

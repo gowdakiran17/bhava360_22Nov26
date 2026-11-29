@@ -56,7 +56,7 @@ export async function createSwissEphemeris(): Promise<EphemerisPort> {
       throw new RangeError('Chart angles unavailable');
     return result.ascmc;
   }
-  function lahiriAyanamsa(jd: number) {
+  function selectedAyanamsa(jd: number) {
     const { returnCode, ayanamsa, error } = swiss.swe_get_ayanamsa_ex_ut(
       jd,
       C.SEFLG_MOSEPH,
@@ -66,6 +66,48 @@ export async function createSwissEphemeris(): Promise<EphemerisPort> {
     return ayanamsa;
   }
   return {
+    kpPlacidus(jd, latitude, longitude, target) {
+      return inFrame('krishnamurti', () => {
+        const offset = selectedAyanamsa(jd); // Uses the currently selected Swiss mode.
+        const system = 'P'.charCodeAt(0);
+        if (target === undefined) {
+          const h = swiss.swe_houses_ex2(
+            jd,
+            C.SEFLG_SIDEREAL,
+            latitude,
+            longitude,
+            system,
+          );
+          return h.returnCode < 0
+            ? null
+            : { cusps: h.cusps.slice(1, 13), armc: h.ascmc[2], offset };
+        }
+        const rad = Math.PI / 180;
+        const nut = swiss.swe_calc_ut(jd, C.SE_ECL_NUT, C.SEFLG_MOSEPH);
+        if (nut.returnCode < 0) return null;
+        const eps = nut.xx[0],
+          lambda = (target + offset) * rad;
+        const ra = Math.atan2(
+          Math.sin(lambda) * Math.cos(eps * rad),
+          Math.cos(lambda),
+        );
+        const dec = Math.asin(Math.sin(lambda) * Math.sin(eps * rad));
+        // Eastern horizon: negative hour angle at zero geometric altitude.
+        const ha = Math.acos(-Math.tan(latitude * rad) * Math.tan(dec));
+        if (!Number.isFinite(ha)) return null;
+        const armc = ((ra - ha) / rad + 360) % 360;
+        const h = swiss.swe_houses_armc(armc, latitude, eps, system);
+        if (h.returnCode < 0) return null;
+        const cusps = Array.from(
+          h.cusps.slice(1, 13),
+          (x) => (x - offset + 360) % 360,
+        );
+        if (Math.abs(((cusps[0] - target + 540) % 360) - 180) > 1e-7)
+          return null;
+        cusps[0] = target; // Preserve the exact half-open row after the round-trip check.
+        return { cusps, armc, offset };
+      });
+    },
     strengthPosition(jd, body) {
       const id = orbitId[body],
         backend = C.SEFLG_MOSEPH;
@@ -93,7 +135,7 @@ export async function createSwissEphemeris(): Promise<EphemerisPort> {
         throw new RangeError(elements.error || 'Mean longitude unavailable');
       const meanLongitude =
         (elements.elements[9] -
-          lahiriAyanamsa(jd) +
+          selectedAyanamsa(jd) +
           (body === 'sun' ? 180 : 0) +
           360) %
         360;
@@ -176,7 +218,7 @@ export async function createSwissEphemeris(): Promise<EphemerisPort> {
       }
       return { longitude: xx[0], speed: xx[3], flag: 'SEFLG_MOSEPH' };
     },
-    lahiriAyanamsa,
+    lahiriAyanamsa: selectedAyanamsa,
     ascendant(jd, latitude, longitude, frame) {
       return angles(jd, latitude, longitude, frame)[0];
     },

@@ -5,10 +5,15 @@ import {
   type EphemerisPort,
 } from '@bhava360/core';
 import type { Catalogue } from './catalogue';
-import { firstCrossing, lunarCalendar } from './lunar-calendar';
+import { lunarCalendar } from './lunar-calendar';
 import { computePanchang, limbInterval } from './panchang';
 import { bodies, mod, resource } from './strength-chart';
-import { motion, transitWindows, type Graha } from './transit-windows';
+import {
+  angleCuts,
+  motion,
+  transitWindows,
+  type Graha,
+} from './transit-windows';
 
 export const julian = (utc: string) => birthEpoch(utc, 'UTC', 'known').jdUt;
 export interface ElectionPlace {
@@ -32,50 +37,6 @@ export function combustion(
   if (speed === 0 && separation <= direct !== separation <= retrograde)
     return null;
   return separation <= (speed < 0 ? retrograde : direct);
-}
-
-// Each step spans less than half a revolution. Split at extrema before looking
-// for threshold crossings, so a short retrograde excursion has two boundaries.
-function angleCuts(
-  start: number,
-  end: number,
-  step: number,
-  angle: (t: number) => number,
-  edges: number[],
-  add: (t: number) => void,
-  speed?: (t: number) => number,
-) {
-  for (let a = start; a < end; ) {
-    const b = Math.min(end, a + step),
-      points = [b];
-    if (speed && speed(a) < 0 !== speed(b) < 0) {
-      const negative = speed(b) < 0;
-      const station = firstCrossing(a, b, (t) => speed(t) < 0 === negative);
-      points.unshift(station);
-      add(station);
-    }
-    let lo = a;
-    for (const hi of points) {
-      const origin = angle(lo);
-      const unwrap = (t: number) => origin + mod(angle(t) - origin + 180) - 180;
-      const finish = unwrap(hi),
-        forward = finish > origin;
-      for (const e of edges) {
-        const target = forward
-          ? origin + mod(e - origin)
-          : origin - mod(origin - e);
-        if (target === origin || (forward ? target > finish : target < finish))
-          continue;
-        add(
-          firstCrossing(lo, hi, (t) =>
-            forward ? unwrap(t) >= target : unwrap(t) < target,
-          ),
-        );
-      }
-      lo = hi;
-    }
-    a = b;
-  }
 }
 
 export function partition(

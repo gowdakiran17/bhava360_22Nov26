@@ -1,3 +1,4 @@
+import { computeKp, projectKp } from './kp';
 import { readFileSync } from 'node:fs';
 import {
   birthEpoch,
@@ -40,6 +41,7 @@ type Category =
 export interface PrashnaInput {
   category: Category;
   intent?: string;
+  number?: number;
   method?: 'standard' | 'kp-number' | 'kerala';
   trip?: 'short' | 'long';
   place: { latitude: number; longitude: number; timeZone: string };
@@ -140,8 +142,14 @@ export function computePrashna(
   }
   if (q.unsupported_intents.includes(intent) || !Object.hasOwn(q.route, topic))
     return { status: 'unsupported' } as const;
-  if (input.method === 'kp-number')
-    return { status: 'unavailable', dependency: 'engine.kp' } as const;
+  if (
+    input.method === 'kp-number' &&
+    (typeof input.number !== 'number' ||
+      !Number.isInteger(input.number) ||
+      input.number < 1 ||
+      input.number > 249)
+  )
+    return { status: 'invalid-number' } as const;
   if (input.method === 'kerala' && !admin)
     return { status: 'unavailable' } as const;
   const route = q.route[topic];
@@ -176,6 +184,25 @@ export function computePrashna(
     history < 0
   )
     return missing;
+  if (input.method === 'kp-number') {
+    const result = computeKp(
+      port,
+      {
+        ...place,
+        instantUtc: utc,
+        number: input.number,
+        eventCusp: primary,
+        horizon: {
+          startUtc: utc,
+          endUtc: utcAtJulianDay(
+            birthEpoch(utc, place.timeZone, 'known').jdUt + horizon,
+          ),
+        },
+      },
+      Number(kb.periods.year_days[kb.periods.default_year]),
+    );
+    return { status: 'kp-number', result, eventCusp: primary } as const;
+  }
   const rulers: Planet[] = q.rulers_from_aries;
   try {
     const f = chart({
@@ -356,6 +383,10 @@ export function projectPrashna(
   approved: ReadonlySet<string>,
 ) {
   if (!locales.includes(locale)) return null;
+  if (result.status === 'kp-number')
+    return approved.has('vedic.prashna.kp-horary')
+      ? projectKp(result.result, result.eventCusp, locale, approved)
+      : null;
   if (result.status === 'referral') return { message: result.message[locale] };
   if (
     result.status !== 'reading' ||

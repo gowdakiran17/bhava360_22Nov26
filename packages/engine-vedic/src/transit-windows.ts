@@ -1,3 +1,4 @@
+import { firstCrossing } from './lunar-calendar';
 import { utcAtJulianDay, type EphemerisPort } from '@bhava360/core';
 import { bodies, mod } from './strength-chart';
 
@@ -14,7 +15,11 @@ interface Interval {
   cell: number; // Unwrapped index distinguishes a return from a new revolution.
   reentry: boolean;
 }
-export function crossing(lo: number, hi: number, reached: (jd: number) => boolean) {
+export function crossing(
+  lo: number,
+  hi: number,
+  reached: (jd: number) => boolean,
+) {
   while (hi - lo > 1e-8) {
     const mid = (lo + hi) / 2;
     if (reached(mid)) hi = mid;
@@ -85,4 +90,48 @@ export function dated(w: Interval) {
     endUtc: utcAtJulianDay(w.end),
     reentry: w.reentry,
   };
+}
+
+// Each step spans less than half a revolution. Split at extrema before looking
+// for threshold crossings, so a short retrograde excursion has two boundaries.
+export function angleCuts(
+  start: number,
+  end: number,
+  step: number,
+  angle: (t: number) => number,
+  edges: number[],
+  add: (t: number) => void,
+  speed?: (t: number) => number,
+) {
+  for (let a = start; a < end; ) {
+    const b = Math.min(end, a + step),
+      points = [b];
+    if (speed && speed(a) < 0 !== speed(b) < 0) {
+      const negative = speed(b) < 0;
+      const station = firstCrossing(a, b, (t) => speed(t) < 0 === negative);
+      points.unshift(station);
+      add(station);
+    }
+    let lo = a;
+    for (const hi of points) {
+      const origin = angle(lo);
+      const unwrap = (t: number) => origin + mod(angle(t) - origin + 180) - 180;
+      const finish = unwrap(hi),
+        forward = finish > origin;
+      for (const e of edges) {
+        const target = forward
+          ? origin + mod(e - origin)
+          : origin - mod(origin - e);
+        if (target === origin || (forward ? target > finish : target < finish))
+          continue;
+        add(
+          firstCrossing(lo, hi, (t) =>
+            forward ? unwrap(t) >= target : unwrap(t) < target,
+          ),
+        );
+      }
+      lo = hi;
+    }
+    a = b;
+  }
 }

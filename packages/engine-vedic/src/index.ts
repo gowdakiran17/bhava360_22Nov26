@@ -65,6 +65,8 @@ export { nadiModule } from './nadi-method';
 import { computeMuhurta, type MuhurtaInput } from './muhurta';
 export type { MuhurtaInput };
 export { projectMuhurta } from './muhurta-copy';
+import { computeKp, type KpInput } from './kp';
+export { projectKp, type KpInput } from './kp';
 import { computePrashna, type PrashnaInput } from './prashna';
 export { projectPrashna, type PrashnaInput } from './prashna';
 import { createMatching, type MatchingInput } from './matching';
@@ -99,6 +101,12 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
         access?.audience === 'admin',
       );
     },
+    computeKp: (input: KpInput) =>
+      computeKp(
+        port,
+        input,
+        Number(catalogue.periods.year_days[catalogue.periods.default_year]),
+      ),
     computeNadi: createNadi(port, catalogue, access),
     computeMuhurta: (input: MuhurtaInput) =>
       computeMuhurta(port, catalogue, input),
@@ -281,6 +289,7 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
     },
   } satisfies EngineModule<VedicInput, VedicFacts> & {
     computePrashna(input: PrashnaInput): ReturnType<typeof computePrashna>;
+    computeKp(input: KpInput): ReturnType<typeof computeKp>;
     computeNadi: ReturnType<typeof createNadi>;
     computeMuhurta(input: MuhurtaInput): ReturnType<typeof computeMuhurta>;
     computeMatching: ReturnType<typeof createMatching>;
