@@ -575,3 +575,17 @@ Three conventions are recorded as drafts (`approval: draft`).
 - The natal Moon sets the stance first. Lagna supplies secondary context.
 - Double-transit pace follows `transit.double.pace_supported`. Both movers must meet the pipeline's SAV and own-BAV thresholds for a pace-qualified chip.
 - Intervals include their opening instant and exclude their closing instant. Each record is clipped to the requested window, and adjacent intervals with identical evidence are joined.
+
+### Dated transit contacts and kakshya
+
+A natal contact lasts while a mover occupies the sign of a stable natal graha. The active-period link intersects that contact with the Vimshottari window. At approximate birth times, the intersection uses the span common to the birth-time candidates. Month labels are for display. Only Tier A includes Pratyantar. Simultaneous levels for the same mover and natal target share a single interval. The Moon supplies the primary reference. A stable Lagna can supply a secondary reference when the Moon sign is uncertain. Tier C withholds these three lists and retains the existing Moon watches.
+
+For Saturn and Jupiter the engine follows each 225-arcminute boundary in either direction and looks up the current contributor in the unreduced natal BAV. A missing or unstable contributor withholds its subdivision. The public projection admits approved area-specific copy for a natal contact, a Maha or Antar contact, or a positive contributor mark.
+
+#### KB additions
+
+The engine records these proposed conventions in its defaults (`approval: draft`).
+
+- Each dasha level needs at least one elapsed day of overlap inside the requested window before coincident levels are combined.
+- Kakshya timings and contributor names stay admin-only. A positive bit can enable the existing generic support sentence.
+- Rahu and Ketu can participate in sign contacts. They have no individual BAV rows for kakshya.

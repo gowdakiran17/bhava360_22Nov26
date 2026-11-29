@@ -1,0 +1,13 @@
+{
+  "source": "pyswisseph 2.10.03 / Lahiri / Moshier",
+  "saturn": {
+    "start": "2027-04-30T00:00:00Z",
+    "end": "2027-04-30T12:00:00Z",
+    "at": "2027-04-30T08:56:13.864675Z",
+    "sign": 12,
+    "marks": [
+      true,
+      false
+    ]
+  }
+}

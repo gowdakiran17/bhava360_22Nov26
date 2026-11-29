@@ -21,6 +21,12 @@ export interface DashaWindowInput extends Omit<VedicInput, 'timePrecision'> {
 const levels = ['maha', 'antar', 'pratyantar'] as const;
 type Level = (typeof levels)[number];
 type Stamp = string | { month: string } | null;
+export interface StablePeriod {
+  level: Level;
+  lord: string;
+  startUtc: string;
+  endUtc: string;
+}
 interface Active {
   level: Level;
   lord: string;
@@ -62,9 +68,11 @@ function byLevel(tree: Period[], fine: boolean) {
   }
   return rows;
 }
-export function createVedicDashaWindowEngine(port: EphemerisPort) {
-  const kb = loadCatalogue(),
-    method = loadJaimini();
+export function createVedicDashaWindowEngine(
+  port: EphemerisPort,
+  kb = loadCatalogue(),
+) {
+  const method = loadJaimini();
   const signs: { id: string; lord: string }[] =
     kb.resources['vedic/signs/catalog.yaml'].signs;
   const rulers = signs.map((s) => s.lord);
@@ -158,7 +166,10 @@ export function createVedicDashaWindowEngine(port: EphemerisPort) {
 
     return focus;
   }
-  function computeFacts(input: DashaWindowInput) {
+  function computeFacts(
+    input: DashaWindowInput,
+    onStablePeriod?: (period: StablePeriod) => void,
+  ) {
     const {
       windowStartUtc,
       windowEndUtc,
@@ -235,6 +246,28 @@ export function createVedicDashaWindowEngine(port: EphemerisPort) {
         const a = utcNanoseconds(p.startUtc),
           b = utcNanoseconds(p.endUtc);
         if (a >= end || b <= start) continue;
+        // Transit intersections use only the span shared by all birth-time candidates.
+        // Month-resolution display stamps cannot be used as UTC boundaries.
+        if (onStablePeriod) {
+          const candidates = [p, ...endpointRows.map((r) => r[level][i].p)];
+          const left = candidates.reduce(
+            (v, q) =>
+              utcNanoseconds(q.startUtc) > utcNanoseconds(v) ? q.startUtc : v,
+            windowStartUtc,
+          );
+          const right = candidates.reduce(
+            (v, q) =>
+              utcNanoseconds(q.endUtc) < utcNanoseconds(v) ? q.endUtc : v,
+            windowEndUtc,
+          );
+          if (utcNanoseconds(left) < utcNanoseconds(right))
+            onStablePeriod({
+              level,
+              lord: p.lord,
+              startUtc: left,
+              endUtc: right,
+            });
+        }
         function stamp(edge: 'startUtc' | 'endUtc', clip: boolean): Stamp {
           const isStart = edge === 'startUtc';
           const limit = isStart ? windowStartUtc : windowEndUtc;

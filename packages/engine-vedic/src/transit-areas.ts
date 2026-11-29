@@ -5,6 +5,8 @@ import {
   type EphemerisPort,
 } from '@bhava360/core';
 import { loadCatalogue, type Catalogue } from './catalogue';
+import { createVedicDashaWindowEngine } from './dasha-window';
+import { transitLinks } from './transit-links';
 import { computeGochara, vedhaAt } from './gochara';
 import { transitWindows, type Graha } from './transit-windows';
 import { stableNatalSigns } from './vedic-month';
@@ -230,6 +232,7 @@ function moonTestimony(
 export function createVedicTransitAreaEngine(port: EphemerisPort) {
   const kb = loadCatalogue(),
     policy = resource(kb, 'transits/qualifiers');
+  const dasha = createVedicDashaWindowEngine(port, kb);
   const aspects = resource(kb, 'aspects/full-graha').inclusive_distances;
   const lords = resource(kb, 'signs/catalog').signs as { lord: string }[];
   const pace = commonData().resources['life-areas/pipeline.yaml'].transit.pace;
@@ -425,6 +428,9 @@ export function createVedicTransitAreaEngine(port: EphemerisPort) {
           referenceOrder: ['moon', 'lagna'],
           pace: 'transit.double.pace_supported',
           intervals: 'clipped-half-open',
+          minimumDashaOverlapDays: 1,
+          kakshyaDetail: 'admin-only',
+          nodeKakshya: 'no-bav-row',
         },
       },
       window: { windowStartUtc, windowEndUtc },
@@ -434,6 +440,7 @@ export function createVedicTransitAreaEngine(port: EphemerisPort) {
         challenge: a.challenge.rows,
         watches: a.watches.rows,
       })),
+      ...transitLinks(port, kb, dasha, input, tier, natal, start, end),
       doubleTransit: doubles.rows,
       saturn: saturn.rows,
     };
@@ -460,6 +467,20 @@ export function projectVedicTransitAreas(
     if (a.watches.length) ids.add('vedic.transits.' + a.area + '-watch');
     if (result.doubleTransit.some((d) => d.area === a.area))
       ids.add('vedic.transits.double-transit');
+    for (const [key, matched] of [
+      ['over-natal-graha', result.natalLinks.length > 0],
+      [
+        'over-dasha-lord',
+        result.dashaLinks.some((d) => d.levels.some((l) => l !== 'pratyantar')),
+      ],
+      ['raw-bav-kakshya', result.kakshya.some((k) => k.contributorMark)],
+    ] as const) {
+      if (
+        matched &&
+        rules['vedic.transits.' + key].rule.life_areas.includes(a.area)
+      )
+        ids.add('vedic.transits.' + key);
+    }
     const user_text = [...ids]
       .filter((id) => approved.has(id))
       .flatMap((id) => {
