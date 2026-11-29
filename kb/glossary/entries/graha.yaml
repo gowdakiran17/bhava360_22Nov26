@@ -957,3 +957,5 @@ used_by:
 - western.aspects.sextile
 - western.aspects.square
 - western.aspects.trine
+- western.labels.no-eligible-contact
+- western.labels.return-location-not-given

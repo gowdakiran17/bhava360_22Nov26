@@ -1,0 +1,42 @@
+id: western.labels.natal-point-south-node
+system: western
+topic: labels
+title: South Node
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Label the selected natal point when its identifier is south-node and it is shown.
+conditions:
+  all:
+  - fact: western.natal-point-shown
+    op: eq
+    value: true
+meaning: South Node
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.labels.natal-point-south-node
+  supports: Consumer display wording.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Kannada and Hindi label wording awaits native review.
+user_text:
+  en: South Node
+  kn: ದಕ್ಷಿಣ ಚಂದ್ರಪಾತ
+  hi: दक्षिण चंद्र पात
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}

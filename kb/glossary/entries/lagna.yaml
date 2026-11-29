@@ -1040,6 +1040,8 @@ used_by:
 - vedic.yogas.vasumati
 - vedic.yogas.vimala
 - western.houses.polar-fallback
+- western.labels.natal-point-asc
+- western.labels.point-unavailable-fortune
 - western.natal-pairs.asc-mc-conjunction
 - western.natal-pairs.asc-mc-harmonious
 - western.natal-pairs.asc-mc-tension

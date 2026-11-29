@@ -1,0 +1,42 @@
+id: western.labels.natal-point-pluto
+system: western
+topic: labels
+title: Pluto
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Label the selected natal point when its identifier is pluto and it is shown.
+conditions:
+  all:
+  - fact: western.natal-point-shown
+    op: eq
+    value: true
+meaning: Pluto
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.labels.natal-point-pluto
+  supports: Consumer display wording.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Kannada and Hindi label wording awaits native review.
+user_text:
+  en: Pluto
+  kn: ಪ್ಲುಟೊ
+  hi: प्लूटो
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: static
+  reference: none
+  area_strength: {}

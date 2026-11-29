@@ -161,3 +161,8 @@ display_labels:
   unknown_time: western.labels.birth-time-not-known
   polar_fallback: western.labels.whole-sign-used
   named_pair: western.labels.synastry-pair
+  natal_point: western.labels.natal-point-<point>
+  point_unavailable_fortune: western.labels.point-unavailable-fortune
+  point_unavailable_chiron: western.labels.point-unavailable-chiron
+  empty_period: western.labels.no-eligible-contact
+  return_no_location: western.labels.return-location-not-given

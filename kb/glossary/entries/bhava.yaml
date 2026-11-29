@@ -1161,6 +1161,7 @@ used_by:
 - western.aspects.saturn-square-sun
 - western.houses.polar-fallback
 - western.labels.birth-time-not-known
+- western.labels.return-location-not-given
 - western.labels.synastry-pair
 - western.labels.whole-sign-used
 - western.natal.jupiter-aquarius

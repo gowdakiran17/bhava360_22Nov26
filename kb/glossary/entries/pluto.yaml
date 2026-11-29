@@ -17,6 +17,7 @@ aliases: []
 reference_rules:
 - western.planets.pluto
 used_by:
+- western.labels.natal-point-pluto
 - western.natal-pairs.jupiter-pluto-conjunction
 - western.natal-pairs.jupiter-pluto-harmonious
 - western.natal-pairs.jupiter-pluto-tension

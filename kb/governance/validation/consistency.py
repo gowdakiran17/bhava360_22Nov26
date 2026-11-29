@@ -46,6 +46,14 @@ def validate_consistency(rules, read, require, root):
     west = read('western/profile.yaml')
     require(west['zodiac']==western['zodiac']=='tropical' and west['houses']['default']==western['houses']=='placidus'
             and western['house_options']==list(west['houses']['systems']),'Western convention')
+    labels = west['display_labels']
+    point_template = labels['natal_point']
+    require(point_template == 'western.labels.natal-point-<point>', 'Western natal point label template')
+    points = [rid.rsplit('.', 1)[1] for rid in west['planets']] + ['asc', 'mc', 'north-node', 'south-node', 'fortune', 'chiron']
+    point_labels = [point_template.replace('<point>', point) for point in points]
+    plain_labels = set(point_labels) | {labels[k] for k in ('point_unavailable_fortune', 'point_unavailable_chiron',
+                                                           'empty_period', 'return_no_location')}
+    require(len(plain_labels) == 20 and plain_labels <= rules.keys(), 'Western display label references')
     require(set(read('SCHEMA.yaml')['user_tones'])==TONES,'tone registry')
     doctrines = read('shared/conventions/profiles.yaml')['doctrine_profiles']
     ids = set()
@@ -87,7 +95,9 @@ def validate_consistency(rules, read, require, root):
                 copy=item['user_text']
                 for loc,modal in MODAL.items():
                     line=copy.get(loc,'')
-                    require(re.search(modal,line,re.I) and not BLOCKED.search(line),str(p)+' user_text.'+loc)
+                    # Names and factual availability notes do not express a prediction.
+                    plain_label = item is doc and rid in plain_labels and p.parent == root/'western/labels'
+                    require((plain_label or re.search(modal,line,re.I)) and not BLOCKED.search(line),str(p)+' user_text.'+loc)
     for path,ref in typed_refs:
         require(ref in ids,str(path)+' unresolved ID '+ref)
     for rid,r in rules.items():
@@ -96,6 +106,8 @@ def validate_consistency(rules, read, require, root):
             require(doctrines[r['doctrine_profile']].get('calculation')==convention,rid+' convention')
     for p in paths:
         s=p.read_text()
+        if p == root/'western/profile.yaml':
+            s = s.replace(point_template, ' '.join(point_labels))
         owner=re.search(r'^id: ([\w.-]+)$',s,re.M)
         for m in literal.finditer(s):
             key=m[0]

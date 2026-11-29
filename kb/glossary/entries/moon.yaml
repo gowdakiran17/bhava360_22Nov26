@@ -781,6 +781,9 @@ used_by:
 - vedic.yogas.shubha-kartari-moon
 - vedic.yogas.sunapha
 - vedic.yogas.vasumati
+- western.labels.natal-point-moon
+- western.labels.natal-point-north-node
+- western.labels.natal-point-south-node
 - western.natal-pairs.moon-asc-conjunction
 - western.natal-pairs.moon-asc-harmonious
 - western.natal-pairs.moon-asc-tension

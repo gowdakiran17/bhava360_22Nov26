@@ -17,6 +17,7 @@ aliases: []
 reference_rules:
 - western.planets.neptune
 used_by:
+- western.labels.natal-point-neptune
 - western.natal-pairs.jupiter-neptune-conjunction
 - western.natal-pairs.jupiter-neptune-harmonious
 - western.natal-pairs.jupiter-neptune-tension

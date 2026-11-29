@@ -153,3 +153,11 @@ property-registration profile. Each canonical profile has a synthetic window
 case covering participant evidence and exclusions. The 43 Chaldean compounds
 each have a distinct theme and EN/KN/HI reading, with the seventeen traditional
 equivalence links preserved. Native copy review is pending.
+
+## Western natal point and empty-state labels
+
+Twenty draft display rules add sixteen natal point names, two notes for unavailable
+points and two notes for an empty period or a missing return location. Four
+boolean facts select the labels. All twenty have English, Kannada and Hindi text,
+with Kannada and Hindi pending native review. The registry now contains 2,868
+rules and 1,027 fact keys.
