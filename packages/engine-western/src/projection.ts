@@ -209,3 +209,14 @@ export function projectWesternComposite(
   }
   return relationshipCopy(ids, locale);
 }
+
+export function projectWesternPatterns(
+  result: import('./patterns').PatternResult,
+  locale: Locale,
+  approved: ReadonlySet<string>,
+) {
+  const ids = [
+    ...new Set(result.admin.patterns.map((p) => 'western.patterns.' + p.kind)),
+  ].sort();
+  return projectTimedRules(ids, locale, approved);
+}

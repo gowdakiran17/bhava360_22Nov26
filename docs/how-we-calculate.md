@@ -281,3 +281,26 @@ approved R3 reading also requires explicit R3 enablement.
 - Apply the composite aspect table to angle contacts too.
 - Require separate explicit boolean consent for each participant.
 - Omit a tone label from the public projection.
+
+### Western natal patterns and essential dignities
+
+Pattern membership uses the ten natal planets and stable natal aspects. Three
+trines form a grand trine. An opposition with two squares forms a T-square.
+A sextile with two quincunxes forms a Yod. The apex is opposite the base edge
+in the latter two patterns. An out-of-sign grand trine keeps its geometry and
+receives an element only when all three signs share it. Each sign with at least
+three stable planets yields one maximal stellium.
+
+The traditional table supplies domicile and exaltation, their opposites, the
+three triplicity rulers and Egyptian bounds. Bounds include their lower endpoint.
+Ten-degree faces cycle continuously from Mars at zero Aries. Sign evidence
+requires a stable sign. Bounds and faces also require a proven longitude.
+The public projection uses approved localized pattern readings with a Steady tone.
+
+**KB additions (approval: draft).** The implementation records five defaults.
+
+- Essential dignities cover the classical seven. Modern outer-planet rulerships await a KB lock.
+- Patterns share the natal orb profile, including its limits on quincunx widening.
+- Stellia use sign membership alone.
+- Sect and selection of a day or night triplicity ruler await solar altitude on the Western port.
+- Grand cross and kite await KB geometry and rules.
