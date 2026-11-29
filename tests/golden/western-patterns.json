@@ -1,0 +1,225 @@
+{
+  "source": "pyswisseph 2.10.03 / Moshier tropical",
+  "charts": [
+    {
+      "name": "Asha",
+      "patterns": [
+        {
+          "kind": "stellium",
+          "members": [
+            "mars",
+            "saturn",
+            "venus"
+          ],
+          "apex": null
+        }
+      ]
+    },
+    {
+      "name": "Ravi",
+      "patterns": [
+        {
+          "kind": "stellium",
+          "members": [
+            "mars",
+            "mercury",
+            "sun"
+          ],
+          "apex": null
+        }
+      ]
+    },
+    {
+      "name": "Meera",
+      "patterns": [
+        {
+          "kind": "t-square",
+          "members": [
+            "mars",
+            "pluto",
+            "saturn"
+          ],
+          "apex": "mars"
+        },
+        {
+          "kind": "t-square",
+          "members": [
+            "moon",
+            "pluto",
+            "saturn"
+          ],
+          "apex": "moon"
+        },
+        {
+          "kind": "stellium",
+          "members": [
+            "pluto",
+            "sun",
+            "venus"
+          ],
+          "apex": null
+        }
+      ]
+    },
+    {
+      "name": "Kabir",
+      "patterns": [
+        {
+          "kind": "stellium",
+          "members": [
+            "jupiter",
+            "moon",
+            "venus"
+          ],
+          "apex": null
+        }
+      ]
+    },
+    {
+      "name": "Dev",
+      "patterns": [
+        {
+          "kind": "t-square",
+          "members": [
+            "jupiter",
+            "mars",
+            "moon"
+          ],
+          "apex": "jupiter"
+        },
+        {
+          "kind": "t-square",
+          "members": [
+            "jupiter",
+            "mars",
+            "saturn"
+          ],
+          "apex": "jupiter"
+        },
+        {
+          "kind": "t-square",
+          "members": [
+            "mars",
+            "moon",
+            "pluto"
+          ],
+          "apex": "pluto"
+        },
+        {
+          "kind": "t-square",
+          "members": [
+            "mars",
+            "moon",
+            "venus"
+          ],
+          "apex": "venus"
+        },
+        {
+          "kind": "stellium",
+          "members": [
+            "mercury",
+            "neptune",
+            "sun",
+            "uranus"
+          ],
+          "apex": null
+        }
+      ]
+    }
+  ],
+  "devStableTriangles": [
+    {
+      "kind": "t-square",
+      "members": [
+        "jupiter",
+        "mars",
+        "moon"
+      ],
+      "apex": "jupiter"
+    },
+    {
+      "kind": "t-square",
+      "members": [
+        "jupiter",
+        "mars",
+        "saturn"
+      ],
+      "apex": "jupiter"
+    }
+  ],
+  "geometry": [
+    {
+      "kind": "grand-trine",
+      "points": [
+        359,
+        119,
+        239
+      ],
+      "found": true
+    },
+    {
+      "kind": "grand-trine",
+      "points": [
+        359,
+        119,
+        247
+      ],
+      "found": false
+    },
+    {
+      "kind": "t-square",
+      "points": [
+        280,
+        10,
+        190
+      ],
+      "found": true
+    },
+    {
+      "kind": "t-square",
+      "points": [
+        280,
+        10,
+        200
+      ],
+      "found": false
+    },
+    {
+      "kind": "yod",
+      "points": [
+        150,
+        0,
+        300
+      ],
+      "found": true
+    },
+    {
+      "kind": "yod",
+      "points": [
+        153,
+        0,
+        300
+      ],
+      "found": false
+    },
+    {
+      "kind": "stellium",
+      "points": [
+        1,
+        15,
+        29,
+        32
+      ],
+      "found": true
+    },
+    {
+      "kind": "stellium",
+      "points": [
+        359,
+        1,
+        15
+      ],
+      "found": false
+    }
+  ]
+}

@@ -46,6 +46,17 @@ function load() {
     planets: profile.planets.map((id: string) =>
       id.slice('western.planets.'.length),
     ) as Planet[],
+    geometry: profile.pattern_geometry as Record<
+      'grand-trine' | 't-square' | 'yod',
+      { edges: Aspect[] }
+    > & { stellium: { minimum_bodies: number } },
+    edgeOrder: profile.pattern_edge_order as string[],
+    traditional: data.resources['western/dignities/traditional.yaml'] as {
+      domicile: ClassicalPlanet[];
+      exaltation_zero_based: Record<ClassicalPlanet, number>;
+      triplicity_day_night_participating: Record<string, ClassicalPlanet[]>;
+      egyptian_bounds: [ClassicalPlanet, number][][];
+    },
     transitOrb: transitOrb(orbs.transit, profile.transit_orb_degrees, [
       ...profile.natal_aspects,
       'quincunx',
