@@ -789,6 +789,52 @@ facts:
     - sun-pluto
     - sun-asc
     - sun-mc
+    - mercury-sun
+    - mercury-moon
+    - mercury-mercury
+    - mercury-venus
+    - mercury-mars
+    - mercury-jupiter
+    - mercury-saturn
+    - mercury-uranus
+    - mercury-neptune
+    - mercury-pluto
+    - mercury-asc
+    - mercury-mc
+    - venus-sun
+    - venus-moon
+    - venus-mercury
+    - venus-venus
+    - venus-mars
+    - venus-jupiter
+    - venus-saturn
+    - venus-uranus
+    - venus-neptune
+    - venus-pluto
+    - venus-asc
+    - venus-mc
+    - mars-sun
+    - mars-moon
+    - mars-mercury
+    - mars-venus
+    - mars-mars
+    - mars-jupiter
+    - mars-saturn
+    - mars-uranus
+    - mars-neptune
+    - mars-pluto
+    - mars-asc
+    - mars-mc
+    - jupiter-jupiter
+    - jupiter-saturn
+    - saturn-jupiter
+    - saturn-saturn
+    - uranus-jupiter
+    - uranus-saturn
+    - neptune-jupiter
+    - neptune-saturn
+    - pluto-jupiter
+    - pluto-saturn
   western.natal.family:
     type: enum
     producer: western.natal

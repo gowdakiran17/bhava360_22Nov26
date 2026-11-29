@@ -1,0 +1,51 @@
+id: western.transit-pairs.mercury-jupiter-tension
+system: western
+topic: transit-pairs
+title: Mercury to natal jupiter · tension
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting mercury to natal jupiter for a dated tension contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: mercury-jupiter
+  - fact: western.transit.family
+    op: eq
+    value: tension
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: You can check the small print before sharing a broad claim.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: You can check the small print before sharing a broad claim.
+  kn: ದೊಡ್ಡ ಹೇಳಿಕೆ ಹಂಚುವ ಮೊದಲು ಅದರ ಸೂಕ್ಷ್ಮ ವಿವರ ಪರಿಶೀಲಿಸಬಹುದು.
+  hi: व्यापक दावा साझा करने से पहले बारीक शर्तें पढ़ सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: caution
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

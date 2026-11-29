@@ -1,0 +1,51 @@
+id: western.transit-pairs.mercury-neptune-conjunction
+system: western
+topic: transit-pairs
+title: Mercury to natal neptune · conjunction
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting mercury to natal neptune for a dated conjunction contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: mercury-neptune
+  - fact: western.transit.family
+    op: eq
+    value: conjunction
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: A vivid image may supply the opening line of a story.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: A vivid image may supply the opening line of a story.
+  kn: ಮನದಲ್ಲಿ ಮೂಡಿದ ಚಿತ್ರ ಕಥೆಯ ಮೊದಲ ಸಾಲಿಗೆ ಸ್ಫೂರ್ತಿಯಾಗಬಹುದು.
+  hi: मन की कोई छवि कहानी की पहली पंक्ति सुझा सकती है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: neutral
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

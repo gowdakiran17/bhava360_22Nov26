@@ -1,0 +1,54 @@
+id: western.transit-pairs.mars-asc-conjunction
+system: western
+topic: transit-pairs
+title: Mars to natal asc · conjunction
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting mars to natal asc for a dated conjunction contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: mars-asc
+  - fact: western.transit.family
+    op: eq
+    value: conjunction
+  - fact: western.angle.reliable
+    op: eq
+    value: true
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: Your first move in a group may show others how you like to take part.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: Your first move in a group may show others how you like to take part.
+  kn: ಗುಂಪಿನಲ್ಲಿ ನಿಮ್ಮ ಮೊದಲ ಹೆಜ್ಜೆ ನೀವು ಹೇಗೆ ಪಾಲ್ಗೊಳ್ಳಲು ಬಯಸುತ್ತೀರಿ ಎಂಬುದನ್ನು ತೋರಿಸಬಹುದು.
+  hi: समूह में आपकी पहली पहल भाग लेने का आपका ढंग दिखा सकती है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: neutral
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

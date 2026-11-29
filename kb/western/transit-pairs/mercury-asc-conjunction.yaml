@@ -1,0 +1,54 @@
+id: western.transit-pairs.mercury-asc-conjunction
+system: western
+topic: transit-pairs
+title: Mercury to natal asc · conjunction
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting mercury to natal asc for a dated conjunction contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: mercury-asc
+  - fact: western.transit.family
+    op: eq
+    value: conjunction
+  - fact: western.angle.reliable
+    op: eq
+    value: true
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: A new introduction may prompt you to describe yourself differently.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: A new introduction may prompt you to describe yourself differently.
+  kn: ಹೊಸ ಪರಿಚಯದಲ್ಲಿ ನಿಮ್ಮ ಬಗ್ಗೆ ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹೇಳಲು ಮನಸ್ಸಾಗಬಹುದು.
+  hi: नए परिचय में अपना वर्णन कुछ अलग ढंग से कर सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: neutral
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

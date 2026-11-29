@@ -1,0 +1,51 @@
+id: western.transit-pairs.jupiter-jupiter-tension
+system: western
+topic: transit-pairs
+title: Jupiter to natal jupiter · tension
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting jupiter to natal jupiter for a dated tension contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: jupiter-jupiter
+  - fact: western.transit.family
+    op: eq
+    value: tension
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: You can weigh a promising opportunity against commitments already on the calendar.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: You can weigh a promising opportunity against commitments already on the calendar.
+  kn: ಹೊಸ ಅವಕಾಶವನ್ನು ದಿನಚರಿಯಲ್ಲಿರುವ ಜವಾಬ್ದಾರಿಗಳ ಜೊತೆ ತೂಗಿ ನೋಡಬಹುದು.
+  hi: आकर्षक अवसर को पहले से तय ज़िम्मेदारियों के साथ तौल सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: caution
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

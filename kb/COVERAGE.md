@@ -190,3 +190,10 @@ The registry contains 2,939 rules and 1,032 fact keys.
 Added 36 Moon and 36 Sun readings for dated contacts to twelve natal targets.
 Each family has distinct English, Kannada and Hindi text. All 72 are draft,
 with native review pending. The registry contains 3,011 rules and 1,032 fact keys.
+
+## Western transit readings for Mercury, Venus, Mars and slow movers
+
+Mercury, Venus and Mars each add 36 readings. Five slow movers add 30 readings
+for natal Jupiter and Saturn. All 138 readings are draft and have distinct EN,
+KN and HI copy. Kannada and Hindi await native review. The registry contains
+3,149 rules and 1,032 fact keys.

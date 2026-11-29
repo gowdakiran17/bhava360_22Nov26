@@ -1,0 +1,51 @@
+id: western.transit-pairs.mercury-sun-conjunction
+system: western
+topic: transit-pairs
+title: Mercury to natal sun · conjunction
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting mercury to natal sun for a dated conjunction contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: mercury-sun
+  - fact: western.transit.family
+    op: eq
+    value: conjunction
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: Putting your aim into a sentence may clarify today's agenda.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: Putting your aim into a sentence may clarify today's agenda.
+  kn: ನಿಮ್ಮ ಗುರಿಯನ್ನು ಒಂದು ವಾಕ್ಯದಲ್ಲಿ ಬರೆದರೆ ಇಂದಿನ ಕಾರ್ಯಸೂಚಿ ಸ್ಪಷ್ಟವಾಗಬಹುದು.
+  hi: अपना मकसद एक वाक्य में लिखने से आज की योजना साफ़ हो सकती है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: neutral
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}
