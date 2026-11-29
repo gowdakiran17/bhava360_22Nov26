@@ -318,3 +318,8 @@ export { createVedicDoshaEngine, projectVedicDoshas } from './doshas';
 export { createVedicAvasthaEngine, projectVedicAvasthas } from './avasthas';
 export { createVedicUpagrahaEngine } from './upagrahas';
 export { createVedicSpecialLagnaEngine } from './special-lagnas';
+export {
+  createVedicDashaWindowEngine,
+  type DashaWindowInput,
+} from './dasha-window';
+export { projectVedicDashaWindow } from './dasha-window-copy';

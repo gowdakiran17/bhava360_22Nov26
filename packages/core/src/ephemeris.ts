@@ -112,6 +112,12 @@ export function birthEpoch(utc: string, zone: string, precision: Precision) {
   };
 }
 
+// Preserve exact half-open window edges when two instants round to the same Julian day.
+export function utcNanoseconds(utc: string) {
+  if (!utc.endsWith('Z')) throw new RangeError('Expected an ISO UTC instant ending in Z');
+  return Temporal.Instant.from(utc).epochNanoseconds;
+}
+
 const dayMs = 86400000;
 export function utcAtJulianDay(jd: number) {
   return Temporal.Instant.fromEpochNanoseconds(

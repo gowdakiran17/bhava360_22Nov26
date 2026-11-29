@@ -452,3 +452,13 @@ Each group retains the local date of every exact pass, including repeats. Groups
 #### KB additions
 
 Draft conventions (`approval: draft`) use rolling windows of one, seven and thirty local days beginning on the requested date. The daily reading uses the Moon alone. Weekly and monthly readings use their respective mover lists. Unknown birth time withholds the personal reading, and the monthly tone follows the same grouped-contact policy. The Western profile now supplies natal point names and empty-state labels in English, Kannada and Hindi.
+
+### Vedic Vimshottari date windows
+
+Windows include the opening instant and exclude the closing instant. Each period is clipped to that interval. Changes at the same instant are ordered Maha, Antar, then Pratyantar. A changing birth Moon nakshatra withholds the timeline. Tier A carries exact dates. Tiers B and C retain Maha and Antar names and report a month for each clipped edge only when timelines calculated at both birth-interval endpoints agree in the viewer's zone. A transition must fall inside the window at both endpoints to receive a month label.
+
+Focus uses the active lord's stable occupied and owned houses. Tier C uses the Moon frame, as do other tiers when the rising sign changes. A changing Moon sign withholds Moon-frame areas. The area keys come from the transit qualifier table. Public projection uses catalogue area names and approved period readings in the selected language.
+
+#### KB additions
+
+Proposed window conventions (`approval: draft`) use occupancy alone for nodes, use the catalogue's default Julian year of 365.25 days, stop after the first 120-year cycle, leave areas within each house unranked, and assign no tone.
