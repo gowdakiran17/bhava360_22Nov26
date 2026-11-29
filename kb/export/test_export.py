@@ -25,6 +25,22 @@ class EngineExport(unittest.TestCase):
         cls.aliases = aliases['evidence_aliases']
         cls.copies = aliases['copy_aliases']
 
+    def test_western_synastry_caption_and_internal_overlays(self):
+        from string import Formatter
+        rid = 'western.labels.synastry-pair'
+        row = self.rows[rid]
+        key = self.docs['public/western.json']['readings'][row['public_key']]['user_text']
+        for locale in ('en', 'kn', 'hi'):
+            template = self.docs[f'public/locales/{locale}.json']['messages'][key]
+            self.assertEqual(template, self.rules[rid]['user_text'][locale])
+            self.assertCountEqual([name for _,name,_,_ in Formatter().parse(template) if name],
+                                  ['a_name','a_planet','b_name','b_planet'])
+        resource = self.docs['admin/western.json']['resources']['western/synastry/overlays.yaml']
+        self.assertEqual(resource['visibility'], 'admin-only')
+        self.assertNotIn('user_text', resource)
+        self.assertEqual(set(resource['house_themes']), {str(i) for i in range(1,13)})
+        self.assertEqual(set(resource['planet_themes']), set('sun moon mercury venus mars jupiter saturn uranus neptune pluto'.split()))
+
     def test_held_krs_batch(self):
         ids = self.source['governance/review/identifiers.yaml']['krs_batch_1']
         self.assertEqual(len(ids), 38)

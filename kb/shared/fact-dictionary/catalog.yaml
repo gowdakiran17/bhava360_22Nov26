@@ -696,6 +696,18 @@ facts:
     - asc-venus
     - asc-mars
     - asc-asc
+    - sun-sun
+    - sun-venus
+    - sun-mars
+    - moon-venus
+    - moon-mars
+    - venus-venus
+    - mars-mars
+    - mercury-mercury
+    - mercury-venus
+    - jupiter-sun
+    - jupiter-moon
+    - saturn-saturn
   western.transit.family:
     type: enum
     producer: western.transit
@@ -7407,6 +7419,19 @@ facts:
     producer: western.synastry
     origin: Two consented charts have a selected inter-aspect within its configured orb.
     unknown_if: Required inputs or selected convention unavailable, unconfirmed or unstable.
+  western.birth-time-unknown:
+    type: boolean
+    producer: western.profile
+    origin: True when at least one chart in the selected technique has declared unknown birth time.
+    dependencies: [declared birth-time precision of each participant]
+    unknown_if: A required precision declaration is unavailable.
+  western.progressed-moon-phase-index:
+    type: integer
+    range: [0, 7]
+    producer: western.progressions
+    origin: Floor of normalized progressed Moon minus progressed Sun longitude divided by 45 degrees, from 0 through 7.
+    dependencies: [progressed tropical Sun and Moon longitudes, birth-time stability]
+    unknown_if: Birth time is unknown, a longitude is unavailable, or the phase sector changes within the precision interval.
   western.progressed-moon-phase:
     type: boolean
     producer: western.progressions

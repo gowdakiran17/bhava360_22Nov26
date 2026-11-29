@@ -1,0 +1,50 @@
+id: western.synastry-pairs.mars-mars-harmonious
+system: western
+topic: synastry-pairs
+title: Mars / Mars — harmonious
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind the consented mars-mars contact in either chart order to the harmonious family using the synastry orb
+  table. Preserve both chart identities.
+conditions:
+  all:
+  - fact: western.synastry.reading_pair
+    op: eq
+    value: mars-mars
+  - fact: western.synastry.family
+    op: eq
+    value: harmonious
+meaning: You may enjoy dividing a hands-on project into complementary tasks.
+life_areas:
+- love-marriage
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.synastry-pairs.mars-mars-harmonious
+  supports: Original product or reflection wording only; any historical or calculation claim requires its own evidence.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: You may enjoy dividing a hands-on project into complementary tasks.
+  kn: ಪ್ರಾಯೋಗಿಕ ಯೋಜನೆಯ ಕೆಲಸಗಳನ್ನು ಪರಸ್ಪರ ಪೂರಕವಾಗಿ ಹಂಚಿಕೊಳ್ಳಬಹುದು.
+  hi: आप किसी साझा परियोजना के व्यावहारिक काम आपस में बाँट सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: support
+  weight_class: secondary
+  reference: none
+  time_scope: event
+  area_strength:
+    love-marriage: core

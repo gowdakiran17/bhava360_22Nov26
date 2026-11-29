@@ -1,0 +1,50 @@
+id: western.synastry-pairs.jupiter-sun-harmonious
+system: western
+topic: synastry-pairs
+title: Jupiter / Sun — harmonious
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind the consented jupiter-sun contact in either chart order to the harmonious family using the synastry orb
+  table. Preserve both chart identities.
+conditions:
+  all:
+  - fact: western.synastry.reading_pair
+    op: eq
+    value: jupiter-sun
+  - fact: western.synastry.family
+    op: eq
+    value: harmonious
+meaning: You may encourage each other to explore a subject beyond familiar ground.
+life_areas:
+- love-marriage
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.synastry-pairs.jupiter-sun-harmonious
+  supports: Original product or reflection wording only; any historical or calculation claim requires its own evidence.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: You may encourage each other to explore a subject beyond familiar ground.
+  kn: ಪರಿಚಿತ ವಿಷಯದ ಆಚೆಗೆ ಹೊಸದನ್ನು ಕಲಿಯಲು ಪರಸ್ಪರ ಪ್ರೋತ್ಸಾಹಿಸಬಹುದು.
+  hi: आप एक-दूसरे को परिचित विषयों से आगे कुछ नया सीखने के लिए प्रोत्साहित कर सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: support
+  weight_class: secondary
+  reference: none
+  time_scope: event
+  area_strength:
+    love-marriage: core

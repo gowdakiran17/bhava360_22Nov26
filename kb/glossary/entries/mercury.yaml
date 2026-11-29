@@ -300,6 +300,12 @@ used_by:
 - western.synastry-pairs.asc-mercury-conjunction
 - western.synastry-pairs.asc-mercury-harmonious
 - western.synastry-pairs.asc-mercury-tension
+- western.synastry-pairs.mercury-mercury-conjunction
+- western.synastry-pairs.mercury-mercury-harmonious
+- western.synastry-pairs.mercury-mercury-tension
+- western.synastry-pairs.mercury-venus-conjunction
+- western.synastry-pairs.mercury-venus-harmonious
+- western.synastry-pairs.mercury-venus-tension
 - western.synastry-pairs.saturn-mercury-conjunction
 - western.synastry-pairs.saturn-mercury-harmonious
 - western.synastry-pairs.saturn-mercury-tension

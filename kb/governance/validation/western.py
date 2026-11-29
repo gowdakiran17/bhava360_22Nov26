@@ -172,6 +172,18 @@ def validate_depth(rules,read,evaluate,require):
     pairs={'natal':list(combinations(bodies,2)),
            'transit':[(a,b) for a in bodies[5:10] for b in bodies[:5]+bodies[-2:]],
            'synastry':[('sun','moon'),('moon','moon'),('venus','mars')]+[('saturn',b) for b in bodies[:5]]+[('asc',b) for b in bodies[:5]+['asc']]}
+    added_pairs = ('sun-sun sun-venus sun-mars moon-venus moon-mars venus-venus mars-mars '
+                   'mercury-mercury mercury-venus jupiter-sun jupiter-moon saturn-saturn').split()
+    pairs['synastry'].extend(pair.split('-') for pair in added_pairs)
+    for pair in added_pairs:
+        for family in policy['groups']:
+            rid = f'western.synastry-pairs.{pair}-{family}'
+            require(policy['reading_ids'].count(rid) == 1, rid + ' composition binding')
+    phase_key = 'western.progressed-moon-phase-index'
+    for index, slug in enumerate(('new','crescent','first-quarter','gibbous','full','disseminating','last-quarter','balsamic')):
+        cond = rules[f'western.progressions.phase-{index}-{slug}']['conditions']
+        require(evaluate(cond,{phase_key:index}) and not evaluate(cond,{phase_key:(index+1)%8})
+                and evaluate(cond,{}) is None, slug + ' phase selection')
     for mode,items in pairs.items():
         for a,b in items:
             for kind,angles in policy['groups'].items():

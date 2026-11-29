@@ -1,0 +1,27 @@
+approval: draft
+visibility: admin-only
+method: Combine the visiting planet's theme with the receiving chart's house theme. Preserve chart ownership and require a proven receiving house frame.
+planet_themes:
+  sun: Personal aims and self-expression
+  moon: Familiar routines and emotional needs
+  mercury: Questions and exchange of ideas
+  venus: Affection and shared tastes
+  mars: Initiative and pace of action
+  jupiter: Learning and expansion of perspective
+  saturn: Boundaries and long-term responsibilities
+  uranus: Experimentation and independence
+  neptune: Imagination and ideals
+  pluto: Reassessment and lasting change
+house_themes:
+  1: Self-presentation and approach
+  2: Personal resources and priorities
+  3: Everyday communication and local learning
+  4: Home and private foundations
+  5: Play and creative expression
+  6: Daily tasks and practical support
+  7: Partnership and agreements
+  8: Shared resources and trust
+  9: Learning and long journeys
+  10: Public work and responsibilities
+  11: Friends and shared aspirations
+  12: Solitude and reflection

@@ -43,4 +43,7 @@ used_by:
 - vedic.transits.saturn-moon-house-5
 - vedic.vargas.d60-placement
 - vedic.yogas.vesi
+- western.labels.whole-sign-used
 - western.patterns.grand-trine
+- western.synastry-pairs.jupiter-sun-conjunction
+- western.synastry-pairs.mercury-venus-harmonious

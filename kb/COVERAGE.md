@@ -136,3 +136,11 @@ Nine method items extend the existing private rules. The separate held catalogue
 ## KB-64 · KRS nakshatra lens
 
 The batch adds 10 methods, 27 star entries and one Nandi Nadi lesson reference. All 38 are draft and held behind disabled gates. The 31 EN/KN/HI previews await native review. Five longitude-only fixtures cover the calculations. The registry now contains 2,793 rules and 1,021 fact keys. Yogatara values await verification and the proximity orb is unset.
+
+## Western review gaps
+
+Added 47 draft rules: three display labels, 36 synastry readings across twelve
+reciprocal pairs and eight progressed Moon phase readings. All have English,
+Kannada and Hindi copy, with native review pending. Six profile conventions
+record the review decisions. An admin-only overlay resource covers ten planets
+and twelve houses. The registry now contains 2,840 rules and 1,023 fact keys.
