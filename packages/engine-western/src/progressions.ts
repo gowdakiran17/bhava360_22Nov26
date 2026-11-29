@@ -23,6 +23,10 @@ import {
 import type { TransitInput } from './transits';
 import { timedContacts, type TimedContact } from './timed-contacts';
 
+export function secondaryEpoch(life: number, birth: number, daysPerYear: number) {
+  return birth + (life - birth) / daysPerYear;
+}
+
 const gridDays = 5;
 const phaseIndex = (angle: number) => Math.floor(wrap(angle) / 45);
 
@@ -89,7 +93,7 @@ function calculate(port: WesternEphemerisPort, input: TransitInput) {
     : kb.majors;
   const contacts: TimedContact[] = [];
   const progress = (life: number, origin = birth.jdUt) =>
-    origin + (life - origin) / year;
+    secondaryEpoch(life, origin, year);
   const interval = natalInterval(birth, input.timeZone, timePrecision);
   const lo = progress(now, interval.lo),
     hi = progress(now, interval.hi);

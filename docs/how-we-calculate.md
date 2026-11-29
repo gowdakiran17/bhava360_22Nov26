@@ -447,7 +447,7 @@ Draft conventions (`approval: draft`) limit directions to natal planets as mover
 
 The viewer’s IANA zone determines the civil day, Monday–Sunday week or calendar month containing the selected date. The window includes its opening instant and excludes the next period’s opening instant. The local start and end fields are inclusive dates. A daylight-saving transition can change the elapsed duration.
 
-Daily items include exact contacts from the Moon, Sun, Mercury, Venus and Mars. Slower movers appear in the chapter list for the portion of each in-orb pass that overlaps the day. Weekly items include Sun through Mars contacts, solar and Mars returns, and Mercury, Venus and Mars stations within one degree of a natal planet. Monthly contacts use the existing slow-mover list. The independent Swiss scan explains the changes to Asha’s part 27 reference cases.
+Daily items include exact contacts from the Moon, Sun, Mercury, Venus and Mars. Slower movers appear in the chapter list for the portion of each in-orb pass that overlaps the day. Weekly items include Sun through Mars contacts, solar and Mars returns, and Mercury, Venus and Mars stations within one degree of a natal planet. Monthly readings group slow-mover passes into series and keep Sun through Mars contacts as individual items. The independent Swiss scan explains the changes to Asha’s part 27 reference cases.
 
 | Viewer date and period | Change to expected contacts |
 |---|---|
@@ -463,6 +463,18 @@ Unknown birth times use noon positions and widen each contact orb by the target�
 #### KB additions
 
 Four conventions await a KB lock (`approval: draft`): Monday starts the week, the station threshold is one degree, unknown birth time withholds the transiting Moon (for Jyoti’s review), and the daily chapter reports slow-mover in-orb overlap. Station facts remain internal pending approved copy.
+
+### Western monthly series and lunations
+
+Each Jupiter through Pluto series groups contacts by mover, natal target and major aspect. Its outer dates cover the first through last pass. Each pass retains its own in-orb interval so a retrograde return can have a gap and a later exact. A clipped endpoint records the calendar boundary. Peak dates include the opening instant and exclude the next month’s opening instant. All local dates use the viewer’s zone. Unknown-time series use the 32a noon-chart orb and withhold exact peaks.
+
+The engine solves tropical Moon–Sun elongation at conjunction and opposition, then measures the lunar longitude against eligible natal targets. The eclipse flag measures distance from the nearer end of the mean nodal axis. It indicates proximity only. The conjunction rule ID identifies the natal contact. The event and flag are internal.
+
+For known or exact birth times the secondary Moon uses part 17’s day-for-a-year mapping, proven natal cusps and one-degree major aspects to natal planets. Its two snapshots use the opening and closing boundaries. Changes and exact aspects belong to the half-open month. The solar return theme uses the part 26 recurrence. Its Sun house requires an explicit return location. The theme retains the date if that location is unavailable.
+
+#### KB additions
+
+Four month defaults are recorded with `approval: draft`. A lunation may be up to three degrees from its natal target. The eclipse indicator uses fifteen degrees from either mean node. Jupiter through Pluto supply series, while Sun through Mars supply dated contacts. The progressed Moon line follows the part 17 conventions.
 
 ### Vedic Vimshottari date windows
 

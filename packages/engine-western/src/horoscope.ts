@@ -24,7 +24,10 @@ import { timedContacts, type TimedContact } from './timed-contacts';
 import { motionGrid, signed } from './transit-solver';
 import { createWesternReturnEngine } from './returns';
 
+import { monthDefaults, monthFacts } from './horoscope-month';
+
 export interface HoroscopeInput extends WesternInput {
+  returnLocation?: { latitude: number; longitude: number };
   period: 'day' | 'week' | 'month';
   localDate: string;
   viewerTimeZone: string;
@@ -79,6 +82,7 @@ function calculate(port: WesternEphemerisPort, input: HoroscopeInput) {
     windowStartUtc: window.startUtc,
     windowEndUtc: window.endUtc,
     defaults: {
+      ...(period === 'month' ? monthDefaults : {}),
       weekStart: 'monday',
       stationOrbDegrees: stationOrb,
       unknownTransitingMoon: 'withhold',
@@ -169,10 +173,13 @@ function calculate(port: WesternEphemerisPort, input: HoroscopeInput) {
       ? { startUtc, endUtc }
       : null;
   }
+  const monthContacts: TimedContact[] = [];
   const movers =
     period === 'day'
       ? [...fast, ...kb.periodMovers.month]
-      : kb.periodMovers[period];
+      : period === 'month'
+        ? [...kb.periodMovers.week, ...kb.periodMovers.month]
+        : kb.periodMovers[period];
   for (const mover of movers) {
     if (!targets.length || (unknown && mover === 'moon')) continue;
     const at = motion.get(mover)!;
@@ -188,6 +195,10 @@ function calculate(port: WesternEphemerisPort, input: HoroscopeInput) {
       grid,
       start,
     )) {
+      if (period === 'month' && kb.periodMovers.month.includes(mover)) {
+        monthContacts.push(c);
+        continue;
+      }
       const { target, aspect } = c;
       const { family, readingId } = transitReading(mover, target, aspect);
       if (!family) throw new Error('Missing KB major aspect family');
@@ -275,6 +286,9 @@ function calculate(port: WesternEphemerisPort, input: HoroscopeInput) {
       window,
       items,
       chapter,
+      ...(period === 'month'
+        ? monthFacts(port, input, natal, targets, window, monthContacts)
+        : {}),
       ...(items.length ? {} : { withheld: 'no-eligible-contact' as const }),
     },
   };
@@ -291,6 +305,7 @@ export function createWesternHoroscopeEngine(port: WesternEphemerisPort) {
       'period',
       'localDate',
       'viewerTimeZone',
+      'returnLocation',
     ],
     factsSchema: {
       admin:
