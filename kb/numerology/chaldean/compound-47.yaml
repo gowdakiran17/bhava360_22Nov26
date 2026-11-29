@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 47
-meaning: building trust gradually
-life_areas: []
+meaning: Keeping a confidence may help a partner feel comfortable sharing more over time.
+life_areas:
+- love-marriage
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider building trust gradually when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ತಾಳ್ಮೆಯಿಂದ ವಿಶ್ವಾಸ ಬೆಳೆಸುವುದು” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “धीरे विश्वास बनाना” पर विचार कर सकते हैं।
+  en: Keeping a confidence may help a partner feel comfortable sharing more over time.
+  kn: ಆಪ್ತವಾಗಿ ಹೇಳಿದ ಮಾತನ್ನು ನಿಮ್ಮಲ್ಲೇ ಉಳಿಸಿಕೊಂಡರೆ ಸಂಗಾತಿಗೆ ಮುಂದೆ ಮುಕ್ತವಾಗಿ ಮಾತನಾಡಲು ಅನುಕೂಲವಾಗಬಹುದು.
+  hi: निजी बात अपने तक रखने से साथी को समय के साथ खुलकर बोलने में सहजता मिल सकती है।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: support
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    love-marriage: core

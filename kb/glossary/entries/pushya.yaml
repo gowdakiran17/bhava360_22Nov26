@@ -19,9 +19,12 @@ reference_rules:
 used_by:
 - vedic.muhurta.business-start
 - vedic.muhurta.griha-pravesha
+- vedic.muhurta.joining-job
 - vedic.muhurta.marriage
 - vedic.muhurta.naming
 - vedic.muhurta.property-registration
+- vedic.muhurta.purchase
+- vedic.muhurta.starting-work
 - vedic.muhurta.travel
 - vedic.nakshatras-krs.pushya
 - vedic.nakshatras.pushya

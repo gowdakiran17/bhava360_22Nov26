@@ -42,7 +42,16 @@ activity_profiles:
   travel: vedic.muhurta.travel
   education-start: vedic.muhurta.education-start
   property-registration: vedic.muhurta.property-registration
+  starting-work: vedic.muhurta.starting-work
+  purchase: vedic.muhurta.purchase
+  signing: vedic.muhurta.signing
+  puja: vedic.muhurta.puja
+  important-talk: vedic.muhurta.important-talk
+  family-visit: vedic.muhurta.family-visit
+  focused-work: vedic.muhurta.focused-work
+  joining-job: vedic.muhurta.joining-job
 aliases:
+  property-purchase: property-registration
   vehicle-delivery: vehicle-purchase
   griha-pravesh: griha-pravesha
 ranking_policy: vedic/muhurta/ranking-policy.yaml

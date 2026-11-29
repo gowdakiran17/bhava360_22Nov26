@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 37
-meaning: working with a trusted partner
-life_areas: []
+meaning: A trusted partner may bring a skill that complements your own.
+life_areas:
+- business
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider working with a trusted partner when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ವಿಶ್ವಾಸದ ಪಾಲುದಾರಿಕೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “भरोसेमंद साझेदारी” पर विचार कर सकते हैं।
+  en: A trusted partner may bring a skill that complements your own.
+  kn: ವಿಶ್ವಾಸದ ಸಹಭಾಗಿಯ ಕೌಶಲ ನಿಮ್ಮ ಕೌಶಲಕ್ಕೆ ಪೂರಕವಾಗಬಹುದು.
+  hi: भरोसेमंद साथी की कुशलता आपके हुनर की पूरक हो सकती है।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: support
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    business: core

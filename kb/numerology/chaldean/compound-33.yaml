@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 33
-meaning: accepting support
-life_areas: []
+meaning: You can tell a mentor which part of a task you would like to practise together.
+life_areas:
+- learning
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider accepting support when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಬೆಂಬಲ ಸ್ವೀಕಾರ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “सहयोग स्वीकारना” पर विचार कर सकते हैं।
+  en: You can tell a mentor which part of a task you would like to practise together.
+  kn: ಕೆಲಸದ ಯಾವ ಭಾಗವನ್ನು ಜೊತೆಯಲ್ಲಿ ಅಭ್ಯಾಸ ಮಾಡಲು ಬಯಸುತ್ತೀರಿ ಎಂದು ಮಾರ್ಗದರ್ಶಿಗೆ ಹೇಳಬಹುದು.
+  hi: मार्गदर्शक को आप बता सकते हैं कि काम के किस हिस्से का अभ्यास साथ करना चाहेंगे।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: support
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    learning: core

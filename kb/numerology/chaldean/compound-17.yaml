@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 17
-meaning: long-term creative contribution
-life_areas: []
+meaning: A creative project may grow through regular contributions that others can build on.
+life_areas:
+- career
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider long-term creative contribution when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ದೀರ್ಘಕಾಲದ ಕೊಡುಗೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “दीर्घकालीन योगदान” पर विचार कर सकते हैं।
+  en: A creative project may grow through regular contributions that others can build on.
+  kn: ನಿಮ್ಮ ಸೃಜನಶೀಲ ಕೆಲಸಕ್ಕೆ ಇತರರು ತಮ್ಮ ಕೊಡುಗೆಯನ್ನು ಸೇರಿಸುತ್ತಾ ಅದನ್ನು ಬೆಳೆಸಬಹುದು.
+  hi: रचनात्मक काम में आप नियमित योगदान दे सकते हैं जिसे दूसरे आगे बढ़ा सकें।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: support
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    career: core

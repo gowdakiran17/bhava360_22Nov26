@@ -134,8 +134,12 @@ def recommendations(candidates, rank):
 def validate_muhurta(rules,read,evaluate,require):
     selection=read(P+'selection.yaml')
     policy=read(selection['ranking_policy'])
-    expected='marriage griha-pravesha vehicle-purchase business-start naming travel education-start property-registration'.split()
-    require(set(selection['activity_profiles'])==set(expected),'eight activity profiles')
+    aliases=selection['aliases']
+    require(aliases.get('property-purchase')=='property-registration','property purchase alias')
+    expected={aliases.get(slug,slug) for slug in selection['activities']}
+    require(set(selection['activity_profiles'])==expected,'all advertised activities resolve')
+    require(set(read('shared/fact-dictionary/catalog.yaml')['facts']['muhurta.activity']['values'])==expected,
+            'canonical activity fact domain')
     require(policy['ranking']==['Supportive','Steady','Take care'],'tone order')
     policy.update(gandanta=read('vedic/vargas/advanced.yaml')['gandanta'],interval_table=read('vedic/panchang/election-intervals.yaml'),day_yoga_table=read('vedic/panchang/election-yogas.yaml'),regions=read('vedic/muhurta/region-policy.yaml')['toggles'])
     factors = read('vedic/muhurta/activity-factors.yaml')
@@ -164,6 +168,10 @@ def validate_muhurta(rules,read,evaluate,require):
             require(good and bad and good.isdisjoint(bad) and (good|bad)<=set(d),(slug,k))
         require(set(p['reliefs'])=={e['when']['fact'].split('.')[-1].replace('_','-') for e in r['exceptions']},slug+' reliefs')
         require(all(not re.search(r'\d|scores?|points?',text,re.I) for text in r['user_text'].values()),slug+' public text')
+        if slug in ('starting-work','purchase','signing','puja','important-talk','family-visit','focused-work','joining-job'):
+            groups=factors['activity_preferences'][slug]
+            require(set(p['factors']['nakshatra']['support'])==
+                    {star for group in groups for star in factors['nakshatra_groups'][group]},slug+' star classes')
         case=fixture['cases'][slug]
         c={**fixture['window'],**case}
         eligible,tone,evidence=run(c,p)
@@ -206,7 +214,7 @@ def validate_muhurta(rules,read,evaluate,require):
             [tuple(row) for row in ranking_cases['expected']], 'tone, time, duplicates and exclusion order')
     require(classify(set())=='Steady' and classify({'avoid'})=='Take care' and
             classify({'avoid','support'})=='Steady', 'tone decision matrix')
-    print('Muhurta passed: eight dated activity profiles, personal reliefs, hard exclusions, and qualitative tones.')
+    print('Muhurta passed: all registered activity profiles, personal reliefs, hard exclusions, and qualitative tones.')
 
     marriage=rules[selection['activity_profiles']['marriage']]['activity_profile']
     avoid=set(marriage['factors']['yoga']['avoid'])

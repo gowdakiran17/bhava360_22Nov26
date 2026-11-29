@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 45
-meaning: using judgement responsibly
-life_areas: []
+meaning: Before making a family decision, you can ask whose needs have yet to be heard.
+life_areas:
+- family-home
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider using judgement responsibly when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ವಿವೇಚನೆಯ ಬಳಕೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “विवेक का उपयोग” पर विचार कर सकते हैं।
+  en: Before making a family decision, you can ask whose needs have yet to be heard.
+  kn: ಕುಟುಂಬದ ನಿರ್ಧಾರಕ್ಕೆ ಮೊದಲು ಯಾರ ಅಗತ್ಯಗಳು ಇನ್ನೂ ಕೇಳಿಬಂದಿಲ್ಲ ಎಂದು ವಿಚಾರಿಸಬಹುದು.
+  hi: पारिवारिक फैसला लेने से पहले आप पूछ सकते हैं कि किसकी ज़रूरत पर अभी बात बाकी है।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: support
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    family-home: core

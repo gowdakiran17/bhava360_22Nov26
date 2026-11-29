@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 22
-meaning: seeking a second perspective
-life_areas: []
+meaning: A different viewpoint may reveal a detail you have overlooked.
+life_areas:
+- learning
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider seeking a second perspective when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಇನ್ನೊಂದು ಅಭಿಪ್ರಾಯ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “दूसरी राय” पर विचार कर सकते हैं।
+  en: A different viewpoint may reveal a detail you have overlooked.
+  kn: ಬೇರೊಂದು ದೃಷ್ಟಿಕೋನದಿಂದ ಗಮನ ತಪ್ಪಿದ ವಿವರ ಕಾಣಬಹುದು.
+  hi: दूसरे नज़रिए से आप कोई छूटी हुई बात देख सकते हैं।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: caution
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    learning: core

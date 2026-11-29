@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 46
-meaning: working with a trusted partner
-life_areas: []
+meaning: Working in tandem, you can alternate between making a draft and reviewing it.
+life_areas:
+- career
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider working with a trusted partner when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ವಿಶ್ವಾಸದ ಪಾಲುದಾರಿಕೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “भरोसेमंद साझेदारी” पर विचार कर सकते हैं।
+  en: Working in tandem, you can alternate between making a draft and reviewing it.
+  kn: ಜೋಡಿಯಾಗಿ ಕೆಲಸ ಮಾಡುವಾಗ ಕರಡು ರಚನೆ ಮತ್ತು ಪರಿಶೀಲನೆಯನ್ನು ಸರದಿಯಲ್ಲಿ ಮಾಡಬಹುದು.
+  hi: साथ काम करते हुए आप बारी-बारी से मसौदा बना सकते हैं और उसकी समीक्षा कर सकते हैं।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: support
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    career: core

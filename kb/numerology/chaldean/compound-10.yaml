@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 10
-meaning: responding to change
-life_areas: []
+meaning: When plans shift, you can choose which part of your work to carry forward.
+life_areas:
+- career
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,9 +32,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider responding to change when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಬದಲಾವಣೆಗೆ ಸ್ಪಂದನೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “बदलाव का सामना” पर विचार कर सकते हैं।
+  en: When plans shift, you can choose which part of your work to carry forward.
+  kn: ಯೋಜನೆ ಬದಲಾದಾಗ ಕೆಲಸದ ಯಾವ ಭಾಗವನ್ನು ಮುಂದುವರಿಸಬಹುದು ಎಂದು ನೋಡಬಹುದು.
+  hi: योजना बदलने पर आप तय कर सकते हैं कि काम का कौन सा हिस्सा आगे ले जाएँ।
 native_review:
   kn: pending
   hi: pending
@@ -43,4 +44,5 @@ evidence:
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    career: core

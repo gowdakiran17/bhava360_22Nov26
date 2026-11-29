@@ -50,9 +50,14 @@ used_by:
 - vedic.lordships.aquarius-lagna-lord
 - vedic.muhurta.business-start
 - vedic.muhurta.education-start
+- vedic.muhurta.focused-work
 - vedic.muhurta.griha-pravesha
+- vedic.muhurta.joining-job
 - vedic.muhurta.naming
 - vedic.muhurta.property-registration
+- vedic.muhurta.purchase
+- vedic.muhurta.signing
+- vedic.muhurta.starting-work
 - vedic.nakshatras.ardra
 - vedic.nakshatras.ashlesha
 - vedic.nakshatras.dhanishta

@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 51
-meaning: handling leadership responsibly
-life_areas: []
+meaning: When leading a team, you can share credit and take responsibility for your decisions.
+life_areas:
+- career
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider handling leadership responsibly when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಜವಾಬ್ದಾರಿಯುತ ನಾಯಕತ್ವ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “ज़िम्मेदार नेतृत्व” पर विचार कर सकते हैं।
+  en: When leading a team, you can share credit and take responsibility for your decisions.
+  kn: ತಂಡವನ್ನು ಮುನ್ನಡೆಸುವಾಗ ಶ್ರೇಯಸ್ಸನ್ನು ಹಂಚಿಕೊಂಡು ನಿಮ್ಮ ನಿರ್ಧಾರಗಳ ಹೊಣೆ ಹೊತ್ತುಕೊಳ್ಳಬಹುದು.
+  hi: दल का नेतृत्व करते हुए आप श्रेय बाँट सकते हैं और अपने फैसलों की ज़िम्मेदारी ले सकते हैं।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: support
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    career: core

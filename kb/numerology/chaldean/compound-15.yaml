@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 15
-meaning: using persuasion thoughtfully
-life_areas: []
+meaning: You can explain an idea clearly and leave the listener free to choose.
+life_areas:
+- business
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider using persuasion thoughtfully when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಪ್ರಭಾವದ ಜವಾಬ್ದಾರಿಯುತ ಬಳಕೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “प्रभाव का सोचकर उपयोग” पर विचार कर सकते हैं।
+  en: You can explain an idea clearly and leave the listener free to choose.
+  kn: ನಿಮ್ಮ ವಿಚಾರವನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಹೇಳಿ ಆಯ್ಕೆಯನ್ನು ಕೇಳುವವರಿಗೆ ಬಿಡಬಹುದು.
+  hi: आप अपना विचार साफ़ रखकर सुनने वाले को चुनाव की गुंजाइश दे सकते हैं।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: support
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    business: core

@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 52
-meaning: preparing for a change of plan
-life_areas: []
+meaning: If a deadline moves, you can agree with the team on what to do first.
+life_areas:
+- career
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider preparing for a change of plan when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಯೋಜನೆಯ ಬದಲಾವಣೆಗೆ ಸಿದ್ಧತೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “योजना बदलने की तैयारी” पर विचार कर सकते हैं।
+  en: If a deadline moves, you can agree with the team on what to do first.
+  kn: ಗಡುವು ಬದಲಾದರೆ ಮೊದಲು ಏನು ಮಾಡಬೇಕೆಂದು ತಂಡದೊಂದಿಗೆ ತೀರ್ಮಾನಿಸಬಹುದು.
+  hi: समय सीमा बदलने पर आप दल के साथ तय कर सकते हैं कि पहले क्या करना है।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: caution
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    career: core

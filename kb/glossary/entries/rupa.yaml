@@ -17,6 +17,7 @@ aliases:
 - Rupas
 reference_rules: []
 used_by:
+- numerology.chaldean.compound-30
 - vedic.nakshatras-krs.jyeshtha
 - vedic.nakshatras-krs.mrigashira
 - vedic.strength-shadbala.abda

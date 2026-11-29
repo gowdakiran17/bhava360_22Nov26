@@ -5946,6 +5946,14 @@ facts:
     - travel
     - education-start
     - property-registration
+    - starting-work
+    - purchase
+    - signing
+    - puja
+    - important-talk
+    - family-visit
+    - focused-work
+    - joining-job
   muhurta.window.tone:
     type: enum
     producer: vedic.muhurta

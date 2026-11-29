@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 50
-meaning: maintaining an independent judgement
-life_areas: []
+meaning: You can hear the team's preference and still explain why you favour another method.
+life_areas:
+- career
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,9 +32,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider maintaining an independent judgement when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಸ್ವತಂತ್ರ ನಿರ್ಧಾರ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “स्वतंत्र निर्णय” पर विचार कर सकते हैं।
+  en: You can hear the team's preference and still explain why you favour another method.
+  kn: ತಂಡದ ಒಲವನ್ನು ಕೇಳಿದ ಬಳಿಕವೂ ನಿಮಗೆ ಬೇರೊಂದು ವಿಧಾನ ಏಕೆ ಸೂಕ್ತವೆಂದು ವಿವರಿಸಬಹುದು.
+  hi: दल की पसंद सुनकर भी आप समझा सकते हैं कि आपको दूसरा तरीका क्यों ठीक लगता है।
 native_review:
   kn: pending
   hi: pending
@@ -43,4 +44,5 @@ evidence:
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    career: core

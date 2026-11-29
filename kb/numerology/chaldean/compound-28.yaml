@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 28
-meaning: making agreements explicit
-life_areas: []
+meaning: Putting the terms in writing may help both partners check their understanding.
+life_areas:
+- business
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider making agreements explicit when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಒಪ್ಪಂದದ ಸ್ಪಷ್ಟತೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “सहमति स्पष्ट करना” पर विचार कर सकते हैं।
+  en: Putting the terms in writing may help both partners check their understanding.
+  kn: ಒಪ್ಪಂದದ ಅಂಶಗಳನ್ನು ಬರೆದರೆ ಇಬ್ಬರೂ ತಮ್ಮ ತಿಳುವಳಿಕೆಯನ್ನು ಪರಿಶೀಲಿಸಬಹುದು.
+  hi: शर्तें लिख लेने से दोनों साझेदार अपनी समझ की जाँच कर सकते हैं।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: caution
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    business: core

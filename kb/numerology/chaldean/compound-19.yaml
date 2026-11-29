@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 19
-meaning: sharing confidence
-life_areas: []
+meaning: Sharing how you learned a task may help a colleague try it with confidence.
+life_areas:
+- career
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider sharing confidence when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಆತ್ಮವಿಶ್ವಾಸ ಹಂಚಿಕೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “विश्वास बाँटना” पर विचार कर सकते हैं।
+  en: Sharing how you learned a task may help a colleague try it with confidence.
+  kn: ಒಂದು ಕೆಲಸ ಕಲಿತ ಬಗೆಯನ್ನು ಹಂಚಿಕೊಂಡರೆ ಸಹೋದ್ಯೋಗಿಗೆ ಅದನ್ನು ಪ್ರಯತ್ನಿಸಲು ಧೈರ್ಯ ಸಿಗಬಹುದು.
+  hi: आपने काम कैसे सीखा यह बताने से किसी साथी को उसे आज़माने का हौसला मिल सकता है।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: support
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    career: core

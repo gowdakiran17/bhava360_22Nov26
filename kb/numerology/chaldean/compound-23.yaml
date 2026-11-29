@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 23
-meaning: drawing on helpful contacts
-life_areas: []
+meaning: You can ask a colleague with relevant experience for an introduction.
+life_areas:
+- career
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider drawing on helpful contacts when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಪರಿಚಯದವರ ನೆರವು” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “परिचितों की मदद” पर विचार कर सकते हैं।
+  en: You can ask a colleague with relevant experience for an introduction.
+  kn: ಸಂಬಂಧಿತ ಅನುಭವವಿರುವ ಸಹೋದ್ಯೋಗಿಯಿಂದ ಪರಿಚಯ ಮಾಡಿಸಿಕೊಳ್ಳಬಹುದು.
+  hi: संबंधित अनुभव वाले साथी से आप परिचय कराने का अनुरोध कर सकते हैं।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: support
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    career: core

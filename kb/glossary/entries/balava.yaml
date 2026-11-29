@@ -18,5 +18,8 @@ reference_rules:
 - vedic.panchang.karana
 used_by:
 - vedic.muhurta.education-start
+- vedic.muhurta.focused-work
+- vedic.muhurta.important-talk
 - vedic.muhurta.naming
+- vedic.muhurta.puja
 - vedic.panchang.karana

@@ -621,7 +621,17 @@ def main():
     for system in ['chaldean','pythagorean']:
         mapping=read('numerology/'+system+'/calculation.yaml')['mapping']
         require(sorted(''.join(mapping.values()))==list('ABCDEFGHIJKLMNOPQRSTUVWXYZ'),system)
-    require(set(read('numerology/chaldean/compounds.yaml')['original_editorial_themes'])==set(range(10,53)),'compound range')
+    compounds=read('numerology/chaldean/compounds.yaml')
+    themes=compounds['original_editorial_themes']
+    require(set(themes)==set(range(10,53)) and len(set(themes.values()))==43,'distinct compound themes')
+    require('url' not in compounds and '://' not in compounds['source'],'compound book locator')
+    rows=[read(f'numerology/chaldean/compound-{n}.yaml') for n in themes]
+    for locale in ('en','kn','hi'):
+        require(len({row['user_text'][locale] for row in rows})==len(rows),'distinct compound copy '+locale)
+    for n,row in zip(themes,rows):
+        require(row['conditions']['all']==[{'fact':'number.chaldean.compound','op':'eq','value':n}]
+                and row['life_areas'] and row['evidence']['direction'] in ('support','context','caution'),
+                'compound binding '+str(n))
     require(sum(read('vedic/dashas/vimshottari/periods.yaml')['sequence'].values())==120,'Vimshottari')
     require(sum(read('vedic/dashas/yogini/periods.yaml')['sequence'].values())==36,'Yogini')
     require(sum(read('vedic/matching/factors.yaml')['weights'].values())==36,'Ashtakoota')

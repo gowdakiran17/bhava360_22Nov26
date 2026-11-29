@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 38
-meaning: building trust gradually
-life_areas: []
+meaning: You can start a collaboration with a small shared task before expanding it.
+life_areas:
+- business
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider building trust gradually when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ತಾಳ್ಮೆಯಿಂದ ವಿಶ್ವಾಸ ಬೆಳೆಸುವುದು” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “धीरे विश्वास बनाना” पर विचार कर सकते हैं।
+  en: You can start a collaboration with a small shared task before expanding it.
+  kn: ಸಹಯೋಗವನ್ನು ವಿಸ್ತರಿಸುವ ಮೊದಲು ಸಣ್ಣ ಕೆಲಸವನ್ನು ಜೊತೆಯಲ್ಲಿ ಮಾಡಿ ನೋಡಬಹುದು.
+  hi: साझेदारी बढ़ाने से पहले आप मिलकर एक छोटा काम आज़मा सकते हैं।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: caution
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    business: core

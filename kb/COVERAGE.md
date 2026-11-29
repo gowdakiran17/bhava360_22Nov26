@@ -144,3 +144,12 @@ reciprocal pairs and eight progressed Moon phase readings. All have English,
 Kannada and Hindi copy, with native review pending. Six profile conventions
 record the review decisions. An admin-only overlay resource covers ten planets
 and twelve houses. The registry now contains 2,840 rules and 1,023 fact keys.
+
+## Muhurta activities and Chaldean compounds
+
+Eight new draft Muhurta profiles bring the total to sixteen. All nineteen
+advertised activities now resolve, including property purchase through the
+property-registration profile. Each canonical profile has a synthetic window
+case covering participant evidence and exclusions. The 43 Chaldean compounds
+each have a distinct theme and EN/KN/HI reading, with the seventeen traditional
+equivalence links preserved. Native copy review is pending.

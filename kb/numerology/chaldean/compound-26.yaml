@@ -10,8 +10,9 @@ conditions:
   - fact: number.chaldean.compound
     op: eq
     value: 26
-meaning: clarifying shared obligations
-life_areas: []
+meaning: Before sharing an expense, you can agree on who covers each part.
+life_areas:
+- money
 strength_notes: []
 exceptions: []
 traditions_differ: []
@@ -31,16 +32,17 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: "You may consider clarifying shared obligations when comparing this name."
-  kn: ಈ ಹೆಸರನ್ನು ಹೋಲಿಸುವಾಗ “ಹಂಚಿದ ಹೊಣೆಯ ಸ್ಪಷ್ಟತೆ” ಬಗ್ಗೆ ಯೋಚಿಸಬಹುದು.
-  hi: इस नाम की तुलना करते समय “साझा दायित्व स्पष्ट करना” पर विचार कर सकते हैं।
+  en: Before sharing an expense, you can agree on who covers each part.
+  kn: ವೆಚ್ಚ ಹಂಚುವ ಮೊದಲು ಯಾರು ಯಾವ ಭಾಗ ಭರಿಸುತ್ತಾರೆಂದು ಒಪ್ಪಿಕೊಳ್ಳಬಹುದು.
+  hi: खर्च बाँटने से पहले आप तय कर सकते हैं कि कौन किस हिस्से की ज़िम्मेदारी लेगा।
 native_review:
   kn: pending
   hi: pending
 remedy: null
 evidence:
-  direction: context
+  direction: caution
   weight_class: context
   time_scope: static
   reference: none
-  area_strength: {}
+  area_strength:
+    money: core
