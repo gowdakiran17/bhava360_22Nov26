@@ -323,3 +323,4 @@ export {
   type DashaWindowInput,
 } from './dasha-window';
 export { projectVedicDashaWindow } from './dasha-window-copy';
+export { createVedicTodayEngine, projectVedicToday, type VedicTodayInput } from './vedic-today';

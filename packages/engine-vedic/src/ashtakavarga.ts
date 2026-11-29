@@ -32,7 +32,11 @@ export function rawContributors(
   );
 }
 
-export function ashtakavarga(kb: Catalogue, c: Chart, o: Profile) {
+export function ashtakavarga(
+  kb: Catalogue,
+  c: Pick<Chart, 'rising' | 'sign' | 'signs'>,
+  o: Pick<Profile, 'bav'>,
+) {
   if (c.rising === null) return null;
   const table = resource(kb, 'strength/ashtakavarga/bindu');
   const reduction = rule(kb, 'strength-ashtakavarga.shodhana').calculation;

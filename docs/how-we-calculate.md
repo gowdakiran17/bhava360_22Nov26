@@ -499,3 +499,15 @@ Focus uses the active lord's stable occupied and owned houses. Tier C uses the M
 #### KB additions
 
 Proposed window conventions (`approval: draft`) use occupancy alone for nodes, use the catalogue's default Julian year of 365.25 days, stop after the first 120-year cycle, leave areas within each house unranked, and assign no tone.
+
+### Vedic Today
+
+The timing city supplies the IANA civil date and horizon. The engine uses its local sunrise for the weekday, tithi and headline segment. On a date without sunrise, it uses local noon for the headline and the instantaneous tithi, and withholds the sunrise weekday. Each segment starts at midnight or at a solved Lahiri Moon sign or nakshatra crossing, and ends at the next boundary. The closing midnight belongs to the next civil day.
+
+Chandra uses the inclusive count from the stable natal Moon sign and the corresponding Moon transit rule. Eligible vedha blockers neutralise support. Supportive Tara can soften the eighth-sign Chandra caution. Tara requires a stable natal star. The engine evaluates simultaneous transit occupancy at sunrise or its noon fallback in the headline segment and at the midpoint of other segments. Raw Raman/Santhanam SAV can add support from 28 bindus when the confidence matrix allows it and all contributor signs and Lagna are stable. Missing testimony casts no adverse vote. Tier C uses Chandra, stable Tara and tithi only.
+
+The home daily resolution table combines the two classical testimonies and the modern SAV modifier. Tithi class, natal occupants of the transit Moon sign and eligible Antar owned-area focus supply context. The latter requires an active, stable Antar lord that owns or fully aspects the transit Moon sign. The public projection returns local segment times, the selected public catalogue copy variant (one by default), and text from approved matched rules. Raw counts, evidence and lordship stay in the engine facts.
+
+#### KB additions
+
+Three product defaults await a KB lock (`approval: draft`). Moon sign and star crossings partition the date and a change in resolved tone marks a split. Janma fixes the segment at Steady even when a neutral Tara vote plus SAV could otherwise produce Supportive. The tithi classes repeat in the order Nanda, Bhadra, Jaya, Rikta and Purna, indexed by the one-based tithi number minus one modulo five.

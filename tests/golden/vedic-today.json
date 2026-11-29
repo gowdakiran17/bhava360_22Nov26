@@ -1,0 +1,328 @@
+{
+  "source": "pyswisseph 2.10.03 / Lahiri / Moshier",
+  "days": [
+    {
+      "date": "2026-01-01",
+      "rise": 2461041.5498193232,
+      "tithi": 13,
+      "segments": [
+        {
+          "start": 2461041.2708333335,
+          "end": 2461041.333453224,
+          "house": 1,
+          "star": 3,
+          "tara": 8,
+          "sav": 28,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461041.333453224,
+          "end": 2461042.221230288,
+          "house": 1,
+          "star": 4,
+          "tara": 9,
+          "sav": 28,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461042.221230288,
+          "end": 2461042.2708333335,
+          "house": 1,
+          "star": 5,
+          "tara": 1,
+          "sav": 28,
+          "blocked": false,
+          "softened": false,
+          "tone": "Steady"
+        }
+      ]
+    },
+    {
+      "date": "2026-01-02",
+      "rise": 2461042.5500818333,
+      "tithi": 14,
+      "segments": [
+        {
+          "start": 2461042.2708333335,
+          "end": 2461042.6639074516,
+          "house": 1,
+          "star": 5,
+          "tara": 1,
+          "sav": 28,
+          "blocked": false,
+          "softened": false,
+          "tone": "Steady"
+        },
+        {
+          "start": 2461042.6639074516,
+          "end": 2461043.1070486032,
+          "house": 2,
+          "star": 5,
+          "tara": 1,
+          "sav": 26,
+          "blocked": false,
+          "softened": false,
+          "tone": "Steady"
+        },
+        {
+          "start": 2461043.1070486032,
+          "end": 2461043.2708333335,
+          "house": 2,
+          "star": 6,
+          "tara": 2,
+          "sav": 26,
+          "blocked": false,
+          "softened": false,
+          "tone": "Steady"
+        }
+      ]
+    },
+    {
+      "date": "2026-01-03",
+      "rise": 2461043.5503347847,
+      "tithi": 15,
+      "segments": [
+        {
+          "start": 2461043.2708333335,
+          "end": 2461043.9986445354,
+          "house": 2,
+          "star": 6,
+          "tara": 2,
+          "sav": 26,
+          "blocked": false,
+          "softened": false,
+          "tone": "Steady"
+        },
+        {
+          "start": 2461043.9986445354,
+          "end": 2461044.2708333335,
+          "house": 2,
+          "star": 7,
+          "tara": 3,
+          "sav": 26,
+          "blocked": false,
+          "softened": false,
+          "tone": "Take care"
+        }
+      ]
+    },
+    {
+      "date": "2026-01-04",
+      "rise": 2461044.550577943,
+      "tithi": 16,
+      "segments": [
+        {
+          "start": 2461044.2708333335,
+          "end": 2461044.67583304,
+          "house": 2,
+          "star": 7,
+          "tara": 3,
+          "sav": 26,
+          "blocked": false,
+          "softened": false,
+          "tone": "Take care"
+        },
+        {
+          "start": 2461044.67583304,
+          "end": 2461044.903812278,
+          "house": 3,
+          "star": 7,
+          "tara": 3,
+          "sav": 35,
+          "blocked": false,
+          "softened": false,
+          "tone": "Steady"
+        },
+        {
+          "start": 2461044.903812278,
+          "end": 2461045.2708333335,
+          "house": 3,
+          "star": 8,
+          "tara": 4,
+          "sav": 35,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        }
+      ]
+    },
+    {
+      "date": "2026-01-05",
+      "rise": 2461045.550811086,
+      "tithi": 17,
+      "segments": [
+        {
+          "start": 2461045.2708333335,
+          "end": 2461045.829908761,
+          "house": 3,
+          "star": 8,
+          "tara": 4,
+          "sav": 35,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461045.829908761,
+          "end": 2461046.2708333335,
+          "house": 3,
+          "star": 9,
+          "tara": 5,
+          "sav": 35,
+          "blocked": false,
+          "softened": false,
+          "tone": "Steady"
+        }
+      ]
+    },
+    {
+      "date": "2026-01-06",
+      "rise": 2461046.551033994,
+      "tithi": 18,
+      "segments": [
+        {
+          "start": 2461046.2708333335,
+          "end": 2461046.783268966,
+          "house": 3,
+          "star": 9,
+          "tara": 5,
+          "sav": 35,
+          "blocked": false,
+          "softened": false,
+          "tone": "Steady"
+        },
+        {
+          "start": 2461046.783268966,
+          "end": 2461047.2708333335,
+          "house": 4,
+          "star": 10,
+          "tara": 6,
+          "sav": 25,
+          "blocked": false,
+          "softened": false,
+          "tone": "Steady"
+        }
+      ]
+    },
+    {
+      "date": "2026-01-07",
+      "rise": 2461047.551246455,
+      "tithi": 19,
+      "segments": [
+        {
+          "start": 2461047.2708333335,
+          "end": 2461047.7685355796,
+          "house": 4,
+          "star": 10,
+          "tara": 6,
+          "sav": 25,
+          "blocked": false,
+          "softened": false,
+          "tone": "Steady"
+        },
+        {
+          "start": 2461047.7685355796,
+          "end": 2461048.2708333335,
+          "house": 4,
+          "star": 11,
+          "tara": 7,
+          "sav": 25,
+          "blocked": false,
+          "softened": false,
+          "tone": "Take care"
+        }
+      ]
+    },
+    {
+      "date": "2026-01-13",
+      "rise": 2461053.5522902166,
+      "tithi": 25,
+      "segments": [
+        {
+          "start": 2461053.2708333335,
+          "end": 2461053.9940169645,
+          "house": 6,
+          "star": 16,
+          "tara": 3,
+          "sav": 27,
+          "blocked": false,
+          "softened": false,
+          "tone": "Steady"
+        },
+        {
+          "start": 2461053.9940169645,
+          "end": 2461054.2708333335,
+          "house": 7,
+          "star": 16,
+          "tara": 3,
+          "sav": 36,
+          "blocked": true,
+          "softened": false,
+          "tone": "Steady"
+        }
+      ]
+    },
+    {
+      "date": "2026-01-16",
+      "rise": 2461056.55265502,
+      "tithi": 28,
+      "segments": [
+        {
+          "start": 2461056.2708333335,
+          "end": 2461056.5124519523,
+          "house": 7,
+          "star": 18,
+          "tara": 5,
+          "sav": 36,
+          "blocked": true,
+          "softened": false,
+          "tone": "Steady"
+        },
+        {
+          "start": 2461056.5124519523,
+          "end": 2461057.2708333335,
+          "house": 8,
+          "star": 19,
+          "tara": 6,
+          "sav": 33,
+          "blocked": false,
+          "softened": true,
+          "tone": "Supportive"
+        }
+      ]
+    },
+    {
+      "date": "2026-01-17",
+      "rise": 2461057.552752233,
+      "tithi": 29,
+      "segments": [
+        {
+          "start": 2461057.2708333335,
+          "end": 2461057.612852527,
+          "house": 8,
+          "star": 19,
+          "tara": 6,
+          "sav": 33,
+          "blocked": false,
+          "softened": true,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461057.612852527,
+          "end": 2461058.2708333335,
+          "house": 8,
+          "star": 20,
+          "tara": 7,
+          "sav": 33,
+          "blocked": false,
+          "softened": false,
+          "tone": "Take care"
+        }
+      ]
+    }
+  ]
+}
