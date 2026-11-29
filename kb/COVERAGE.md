@@ -197,3 +197,8 @@ Mercury, Venus and Mars each add 36 readings. Five slow movers add 30 readings
 for natal Jupiter and Saturn. All 138 readings are draft and have distinct EN,
 KN and HI copy. Kannada and Hindi await native review. The registry contains
 3,149 rules and 1,032 fact keys.
+
+## Period composer copy
+
+Added 54 draft messages across 18 families in English, Kannada and Hindi.
+The daily Janma tone is steady. The registry contains 3,149 rules and 1,032 fact keys.

@@ -1,0 +1,229 @@
+version: 1
+approval: draft
+native_review:
+  kn: pending
+  hi: pending
+provenance:
+  tag: MODERN/POPULAR
+  verification: editorial-no-classical-claim
+  locator: bhava360-period-composer
+# Resolve area from the localized life-area catalogue and target from natal-point labels.
+# Format date, day, day1, day2, start and end for the viewer at display time.
+# Introduce the chapter background once per period; later cards refer back to it.
+messages:
+  agreement-1:
+    en: Several readings may draw your attention to {area}.
+    kn: ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ವಾಚನಗಳಲ್ಲಿ {area} ವಿಷಯ ನಿಮ್ಮ ಗಮನ ಸೆಳೆಯಬಹುದು.
+    hi: अलग-अलग पाठों में आपका ध्यान {area} की ओर जा सकता है।
+  agreement-2:
+    en: If {area} is on your mind, you may notice the same theme in another reading.
+    kn: '{area} ಕುರಿತು ಯೋಚಿಸುತ್ತಿದ್ದರೆ ಇನ್ನೊಂದು ವಾಚನದಲ್ಲೂ ಅದೇ ವಿಷಯ ಕಾಣಿಸಬಹುದು.'
+    hi: अगर आप {area} के बारे में सोच रहे हैं, तो दूसरे पाठ में भी वही बात दिख सकती है।
+  agreement-3:
+    en: You can read the passages about {area} together to see what they share.
+    kn: '{area} ಕುರಿತ ಭಾಗಗಳನ್ನು ಒಟ್ಟಿಗೆ ಓದಿ ಅವುಗಳಲ್ಲಿ ಸಾಮಾನ್ಯವಾಗಿ ಕಾಣುವ ವಿಷಯವನ್ನು ಗುರುತಿಸಬಹುದು.'
+    hi: आप {area} से जुड़े अंश साथ पढ़कर देख सकते हैं कि उनमें कौन सी बात मिलती है।
+  gentle-conflict-1:
+    en: With {area}, a step may feel easy even while a detail deserves another look.
+    kn: '{area} ವಿಷಯದಲ್ಲಿ ಮುಂದೆ ಸಾಗುವುದು ಸುಲಭವೆನಿಸಿದರೂ ಒಂದು ವಿವರವನ್ನು ಮತ್ತೊಮ್ಮೆ ಗಮನಿಸಬಹುದು.'
+    hi: '{area} में अगला कदम सहज लग सकता है, फिर भी किसी बारीकी पर दोबारा नज़र डाल सकते हैं।'
+  gentle-conflict-2:
+    en: The readings offer different views of {area}. You can try a small step before committing.
+    kn: '{area} ಕುರಿತು ವಾಚನಗಳಲ್ಲಿ ಬೇರೆ ಬೇರೆ ನೋಟಗಳಿವೆ. ನಿರ್ಧಾರಕ್ಕೆ ಬರುವ ಮೊದಲು ಚಿಕ್ಕ ಪ್ರಯತ್ನ ಮಾಡಬಹುದು.'
+    hi: '{area} को लेकर पाठों में अलग नज़रिए हैं। तय करने से पहले आप छोटा सा कदम आज़मा सकते हैं।'
+  gentle-conflict-3:
+    en: You may feel ready to move ahead with {area} and still want time for a question.
+    kn: '{area} ವಿಷಯದಲ್ಲಿ ಮುಂದುವರಿಯಲು ಸಿದ್ಧವೆನಿಸಿದರೂ ಒಂದು ಪ್ರಶ್ನೆಗೆ ಸಮಯ ಇಟ್ಟುಕೊಳ್ಳಬಹುದು.'
+    hi: '{area} में आगे बढ़ने का मन हो तो भी किसी सवाल के लिए थोड़ा समय रख सकते हैं।'
+  quiet-day-1:
+    en: Today may suit finishing a familiar task at your usual pace.
+    kn: ಇಂದು ಪರಿಚಿತ ಕೆಲಸವನ್ನು ಎಂದಿನ ಗತಿಯಲ್ಲಿ ಮುಗಿಸಬಹುದು.
+    hi: आज कोई जाना-पहचाना काम अपनी रोज़ की गति से पूरा कर सकते हैं।
+  quiet-day-2:
+    en: You can keep today simple by choosing one thing to attend to.
+    kn: ಇಂದು ಗಮನ ಕೊಡಲು ಒಂದು ವಿಷಯವನ್ನು ಆರಿಸಿಕೊಂಡು ದಿನವನ್ನು ಸರಳವಾಗಿರಿಸಬಹುದು.
+    hi: आज ध्यान देने के लिए एक काम चुनकर दिन को सरल रख सकते हैं।
+  quiet-day-3:
+    en: A steady day may leave room for an unhurried lunch.
+    kn: ಇಂದು ದಿನವು ಸಮವಾಗಿ ಸಾಗಿದರೆ ಸಾವಕಾಶವಾಗಿ ಊಟ ಮಾಡಲು ಬಿಡುವು ಸಿಗಬಹುದು.
+    hi: आज दिन सहज बीते तो आराम से भोजन करने का समय मिल सकता है।
+  quiet-week-1:
+    en: A familiar routine may carry you through the week. You can keep one evening free.
+    kn: ಈ ವಾರ ಎಂದಿನ ದಿನಚರಿ ನೆರವಾಗಬಹುದು. ಒಂದು ಸಂಜೆಯನ್ನು ಬಿಡುವಾಗಿ ಇಟ್ಟುಕೊಳ್ಳಬಹುದು.
+    hi: इस हफ़्ते अपनी दिनचर्या का सहारा ले सकते हैं और एक शाम खाली रख सकते हैं।
+  quiet-week-2:
+    en: This week you can give an unfinished task a regular place in your schedule.
+    kn: ಈ ವಾರ ಬಾಕಿಯಿರುವ ಕೆಲಸಕ್ಕಾಗಿ ದಿನಚರಿಯಲ್ಲಿ ನಿರ್ದಿಷ್ಟ ಸಮಯ ಇಟ್ಟುಕೊಳ್ಳಬಹುದು.
+    hi: इस हफ़्ते किसी अधूरे काम के लिए नियमित समय रख सकते हैं।
+  quiet-week-3:
+    en: An ordinary week may be a good time to catch up with someone you know.
+    kn: ಸಹಜವಾಗಿ ಸಾಗುವ ಈ ವಾರ ಪರಿಚಿತರೊಬ್ಬರೊಂದಿಗೆ ಮಾತನಾಡಲು ಬಿಡುವು ಮಾಡಿಕೊಳ್ಳಬಹುದು.
+    hi: इस सहज हफ़्ते में किसी परिचित का हाल पूछने का वक्त निकाल सकते हैं।
+  quiet-month-1:
+    en: This month may suit keeping a habit you already enjoy.
+    kn: ಈ ತಿಂಗಳು ನಿಮಗೆ ಇಷ್ಟವಾದ ಅಭ್ಯಾಸವನ್ನು ಮುಂದುವರಿಸಬಹುದು.
+    hi: इस महीने अपनी पसंद की कोई आदत जारी रख सकते हैं।
+  quiet-month-2:
+    en: You can plan this steady month around the commitments already on your calendar.
+    kn: ಈ ತಿಂಗಳ ಯೋಜನೆಯನ್ನು ಈಗಾಗಲೇ ನಿಗದಿಯಾದ ಕೆಲಸಗಳಿಗೆ ಹೊಂದಿಸಬಹುದು.
+    hi: इस सहज महीने की योजना पहले से तय कामों के हिसाब से बना सकते हैं।
+  quiet-month-3:
+    en: A quieter month may give you room to sort through a small backlog.
+    kn: ಈ ತಿಂಗಳ ನೆಮ್ಮದಿಯ ಗತಿಯಲ್ಲಿ ಉಳಿದುಕೊಂಡ ಸಣ್ಣ ಕೆಲಸಗಳನ್ನು ಮುಗಿಸಬಹುದು.
+    hi: महीने की शांत लय में थोड़े से बचे हुए काम समेट सकते हैं।
+  best-time-1:
+    en: Between {start} and {end} you may find it easier to settle into a task.
+    kn: '{start} ಮತ್ತು {end} ನಡುವಿನ ಅವಧಿಯಲ್ಲಿ ಕೆಲಸದಲ್ಲಿ ತೊಡಗುವುದು ಸುಲಭವಾಗಬಹುದು.'
+    hi: '{start} से {end} के बीच किसी काम में मन लगाना सहज हो सकता है।'
+  best-time-2:
+    en: You can set aside {start} to {end} for something that needs your attention.
+    kn: ಗಮನ ಬೇಕಾದ ಕೆಲಸಕ್ಕಾಗಿ {start} ರಿಂದ {end} ವರೆಗಿನ ಅವಧಿಯನ್ನು ಮೀಸಲಿಡಬಹುದು.
+    hi: ध्यान माँगने वाले काम के लिए {start} से {end} तक का वक्त रख सकते हैं।
+  best-time-3:
+    en: If your plans allow, {start} to {end} may suit a fresh start.
+    kn: ಯೋಜನೆಗೆ ಹೊಂದುವುದಾದರೆ {start} ರಿಂದ {end} ವರೆಗೆ ಹೊಸ ಕೆಲಸ ಕೈಗೆತ್ತಿಕೊಳ್ಳಬಹುದು.
+    hi: योजना में जगह हो तो {start} से {end} के बीच नई शुरुआत कर सकते हैं।
+  avoid-window-1:
+    en: From {start} to {end} you can leave some breathing room between tasks.
+    kn: '{start} ರಿಂದ {end} ವರೆಗೆ ಕೆಲಸಗಳ ನಡುವೆ ಸ್ವಲ್ಪ ಬಿಡುವು ಇಟ್ಟುಕೊಳ್ಳಬಹುದು.'
+    hi: '{start} से {end} तक कामों के बीच कुछ फुरसत रख सकते हैं।'
+  avoid-window-2:
+    en: A familiar task may suit the stretch between {start} and {end}.
+    kn: '{start} ಮತ್ತು {end} ನಡುವಿನ ಅವಧಿಗೆ ಪರಿಚಿತ ಕೆಲಸ ಹೊಂದಬಹುದು.'
+    hi: '{start} और {end} के बीच किसी परिचित काम पर लौटना सहज लग सकता है।'
+  avoid-window-3:
+    en: If a decision can wait, you may use {start} to {end} to check the details.
+    kn: ನಿರ್ಧಾರಕ್ಕೆ ಸಮಯವಿದ್ದರೆ {start} ರಿಂದ {end} ವರೆಗೆ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಬಹುದು.
+    hi: अगर फ़ैसला बाद में ले सकते हैं, तो {start} से {end} तक बारीकियाँ देख सकते हैं।
+  add-birth-time-1:
+    en: If you know your birth time, adding it may bring a few more details into view.
+    kn: ಜನನ ಸಮಯ ತಿಳಿದಿದ್ದರೆ ಅದನ್ನು ಸೇರಿಸುವುದರಿಂದ ಇನ್ನಷ್ಟು ವಿವರಗಳು ಕಾಣಿಸಬಹುದು.
+    hi: जन्म का समय मालूम हो तो उसे जोड़ने से कुछ और बातें सामने आ सकती हैं।
+  add-birth-time-2:
+    en: You can include your birth time whenever you would like a more detailed reading.
+    kn: ಹೆಚ್ಚಿನ ವಿವರ ಬೇಕೆನಿಸಿದಾಗ ನಿಮ್ಮ ಜನನ ಸಮಯವನ್ನು ಸೇರಿಸಬಹುದು.
+    hi: जब आप अधिक विस्तार चाहें, तब अपने जन्म का समय जोड़ सकते हैं।
+  add-birth-time-3:
+    en: Some details depend on timing. You can share your birth time if you wish.
+    kn: ಕೆಲವು ವಿವರಗಳು ಸಮಯವನ್ನು ಅವಲಂಬಿಸಿವೆ. ಇಚ್ಛೆಯಿದ್ದರೆ ಜನನ ಸಮಯ ತಿಳಿಸಬಹುದು.
+    hi: कुछ बारीकियाँ समय पर निर्भर हैं। चाहें तो जन्म का समय बता सकते हैं।
+  headline-boundary-1:
+    en: Around {date} you may notice a shift in what holds your attention.
+    kn: '{date} ಆಸುಪಾಸಿನಲ್ಲಿ ನಿಮ್ಮ ಗಮನ ಸೆಳೆಯುವ ವಿಷಯ ಬದಲಾಗಬಹುದು.'
+    hi: '{date} के आसपास आपका ध्यान किसी दूसरी बात की ओर जा सकता है।'
+  headline-boundary-2:
+    en: You can use {date} as a moment to look at what is changing.
+    kn: '{date} ಬಂದಾಗ ಏನು ಬದಲಾಗುತ್ತಿದೆ ಎಂದು ಗಮನಿಸಬಹುದು.'
+    hi: '{date} को थोड़ा ठहरकर देख सकते हैं कि क्या बदल रहा है।'
+  headline-boundary-3:
+    en: A different theme may begin to emerge near {date}.
+    kn: '{date} ಸಮೀಪದಲ್ಲಿ ಬೇರೊಂದು ವಿಷಯ ಮುನ್ನೆಲೆಗೆ ಬರಬಹುದು.'
+    hi: '{date} के करीब कोई अलग विषय उभर सकता है।'
+  headline-change-1:
+    en: A different priority may come into view.
+    kn: ಬೇರೊಂದು ಆದ್ಯತೆ ಗಮನಕ್ಕೆ ಬರಬಹುದು.
+    hi: कोई दूसरी प्राथमिकता सामने आ सकती है।
+  headline-change-2:
+    en: You may find yourself giving a familiar plan a fresh look.
+    kn: ಪರಿಚಿತ ಯೋಜನೆಯನ್ನು ಹೊಸ ದೃಷ್ಟಿಯಿಂದ ನೋಡಬಹುದು.
+    hi: किसी परिचित योजना को नए नज़रिए से देख सकते हैं।
+  headline-change-3:
+    en: What felt like a side issue may now deserve your attention.
+    kn: ಮೊದಲು ಗೌಣವೆನಿಸಿದ ವಿಷಯಕ್ಕೆ ಈಗ ಗಮನ ಕೊಡಬೇಕೆನಿಸಬಹುದು.
+    hi: जो बात पहले गौण लगी थी, अब उस पर ध्यान देने का मन हो सकता है।
+  headline-continuity-1:
+    en: A theme you noticed earlier may still be unfolding.
+    kn: ಈ ಹಿಂದೆ ಗಮನಿಸಿದ ವಿಷಯ ಇನ್ನೂ ಬೆಳೆಯುತ್ತಿರಬಹುದು.
+    hi: पहले जिस बात पर ध्यान गया था, वह अभी भी आगे बढ़ सकती है।
+  headline-continuity-2:
+    en: You can keep building on the step you already took.
+    kn: ಈಗಾಗಲೇ ಇಟ್ಟ ಹೆಜ್ಜೆಯಿಂದಲೇ ಮುಂದುವರಿಯಬಹುದು.
+    hi: पहले उठाए कदम को आगे बढ़ा सकते हैं।
+  headline-continuity-3:
+    en: Your current focus may carry into the next stretch.
+    kn: ಈಗ ಗಮನ ಕೊಡುತ್ತಿರುವ ವಿಷಯ ಮುಂದೆಯೂ ಪ್ರಸ್ತುತವಾಗಿರಬಹುದು.
+    hi: अभी जिस बात पर ध्यान है, वह आगे भी साथ रह सकती है।
+  go-gently-day-1:
+    en: On {day} you may prefer a little more time between plans.
+    kn: '{day} ದಿನ ನಿಗದಿಯಾದ ಕೆಲಸಗಳ ನಡುವೆ ಸ್ವಲ್ಪ ಹೆಚ್ಚು ಬಿಡುವು ಇಷ್ಟವಾಗಬಹುದು.'
+    hi: '{day} को तय कामों के बीच कुछ और समय रखना अच्छा लग सकता है।'
+  go-gently-day-2:
+    en: You can keep {day} manageable by starting with something familiar.
+    kn: ಪರಿಚಿತ ಕೆಲಸದಿಂದ ಆರಂಭಿಸಿದರೆ {day} ದಿನದ ಕೆಲಸಗಳನ್ನು ಆರಾಮವಾಗಿ ನಿಭಾಯಿಸಬಹುದು.
+    hi: '{day} को परिचित काम से शुरुआत करके अपनी गति बनाए रख सकते हैं।'
+  go-gently-day-3:
+    en: A pause before replying may suit {day}.
+    kn: '{day} ದಿನ ಉತ್ತರಿಸುವ ಮೊದಲು ಸ್ವಲ್ಪ ವಿರಾಮ ತೆಗೆದುಕೊಳ್ಳಬಹುದು.'
+    hi: '{day} को जवाब देने से पहले कुछ देर ठहर सकते हैं।'
+  best-days-1:
+    en: You may find room for {area} on {day1} or {day2}.
+    kn: '{area} ವಿಷಯಕ್ಕೆ {day1} ಅಥವಾ {day2} ದಿನ ಬಿಡುವು ಸಿಗಬಹುದು.'
+    hi: '{area} के लिए {day1} या {day2} को समय मिल सकता है।'
+  best-days-2:
+    en: For {area}, you can pencil in a first step on {day1} and a follow-up on {day2}.
+    kn: '{area} ಕುರಿತು {day1} ದಿನ ಮೊದಲ ಹೆಜ್ಜೆ ಇಟ್ಟು {day2} ದಿನ ಮತ್ತೆ ನೋಡಬಹುದು.'
+    hi: '{area} के लिए {day1} को पहला कदम रख सकते हैं और {day2} को फिर उस पर लौट सकते हैं।'
+  best-days-3:
+    en: If {area} is a priority, {day1} and {day2} may both suit your plans.
+    kn: '{area} ವಿಷಯಕ್ಕೆ ಆದ್ಯತೆ ಇದ್ದರೆ {day1} ಮತ್ತು {day2} ಎರಡೂ ದಿನಗಳು ನಿಮ್ಮ ಯೋಜನೆಗೆ ಹೊಂದಬಹುದು.'
+    hi: अगर {area} प्राथमिकता है, तो {day1} और {day2} दोनों आपकी योजना के अनुकूल हो सकते हैं।
+  chapter-background-1:
+    en: You can keep this longer theme in mind as the shorter readings unfold.
+    kn: ಮುಂದಿನ ಕಿರು ವಾಚನಗಳನ್ನು ಓದುವಾಗ ಈ ದೀರ್ಘಕಾಲದ ವಿಷಯವನ್ನು ನೆನಪಿಟ್ಟುಕೊಳ್ಳಬಹುದು.
+    hi: आगे के छोटे पाठ पढ़ते समय इस लंबे दौर की बात ध्यान में रख सकते हैं।
+  chapter-background-2:
+    en: This theme may run quietly through the weeks ahead.
+    kn: ಮುಂದಿನ ವಾರಗಳಲ್ಲೂ ಈ ವಿಷಯ ಹಿನ್ನೆಲೆಯಲ್ಲಿರಬಹುದು.
+    hi: आने वाले हफ़्तों में यह विषय पृष्ठभूमि में रह सकता है।
+  chapter-background-3:
+    en: A single day may make more sense when you return to this wider theme.
+    kn: ಈ ವಿಶಾಲ ಹಿನ್ನೆಲೆಯನ್ನು ಮತ್ತೆ ನೋಡಿದಾಗ ಒಂದು ದಿನದ ಓದು ಹೆಚ್ಚು ಸ್ಪಷ್ಟವಾಗಬಹುದು.
+    hi: किसी दिन के पाठ को समझने के लिए इस व्यापक विषय पर लौट सकते हैं।
+  numerology-support-1:
+    en: Your personal number may echo what another reading brings up about {area}.
+    kn: '{area} ಕುರಿತು ಇನ್ನೊಂದು ವಾಚನದಲ್ಲಿ ಕಾಣುವ ವಿಷಯ ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಸಂಖ್ಯೆಯಲ್ಲೂ ಪ್ರತಿಫಲಿಸಬಹುದು.'
+    hi: '{area} के बारे में दूसरे पाठ में उभरी बात की झलक आपके व्यक्तिगत अंक में भी मिल सकती है।'
+  numerology-support-2:
+    en: For {area}, your personal number may lend a little support to a theme already in view.
+    kn: '{area} ಕುರಿತು ಈಗಾಗಲೇ ಗಮನಕ್ಕೆ ಬಂದ ವಿಷಯಕ್ಕೆ ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಸಂಖ್ಯೆಯಿಂದ ಕೊಂಚ ಬೆಂಬಲ ಕಾಣಬಹುದು.'
+    hi: '{area} से जुड़ी जो बात पहले सामने आई है, उसे आपके व्यक्तिगत अंक से थोड़ा सहारा मिल सकता है।'
+  numerology-support-3:
+    en: You can read your personal number alongside the earlier passage about {area} for another perspective.
+    kn: '{area} ಕುರಿತ ಹಿಂದಿನ ಭಾಗದ ಜೊತೆಗೆ ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಸಂಖ್ಯೆಯನ್ನೂ ಗಮನಿಸಿದರೆ ಇನ್ನೊಂದು ನೋಟ ಸಿಗಬಹುದು.'
+    hi: '{area} से जुड़े पिछले अंश के साथ अपने व्यक्तिगत अंक को देखकर उसी विषय का दूसरा पहलू समझ सकते हैं।'
+  lunation-new-1:
+    en: The New Moon near your natal point ({target}) may invite a fresh intention.
+    kn: ನಿಮ್ಮ ಜನ್ಮಕುಂಡಲಿಯ {target} ಸಮೀಪದ ಅಮಾವಾಸ್ಯೆ ಹೊಸ ಉದ್ದೇಶದ ಬಗ್ಗೆ ಯೋಚಿಸಲು ಅವಕಾಶ ನೀಡಬಹುದು.
+    hi: आपकी जन्मकुंडली में {target} के पास अमावस्या किसी नए इरादे पर सोचने का अवसर दे सकती है।
+  lunation-new-2:
+    en: With the New Moon close to {target} in your birth chart, you can make space for a small beginning.
+    kn: ಜನ್ಮಕುಂಡಲಿಯಲ್ಲಿ {target} ಬಳಿ ಅಮಾವಾಸ್ಯೆ ಬಂದಾಗ ಒಂದು ಸಣ್ಣ ಆರಂಭಕ್ಕೆ ಅವಕಾಶ ಮಾಡಿಕೊಳ್ಳಬಹುದು.
+    hi: जन्मकुंडली में {target} के करीब अमावस्या के समय आप छोटी शुरुआत के लिए जगह बना सकते हैं।
+  lunation-new-3:
+    en: As the New Moon meets the part of your chart marked by {target}, you may notice a question worth exploring.
+    kn: ಜನ್ಮಕುಂಡಲಿಯ {target} ಬಳಿ ಅಮಾವಾಸ್ಯೆ ಬಂದಾಗ ಪರಿಶೀಲಿಸಬೇಕೆನಿಸುವ ಪ್ರಶ್ನೆಯೊಂದು ಗಮನಕ್ಕೆ ಬರಬಹುದು.
+    hi: जन्मकुंडली में {target} के पास अमावस्या पर कोई ऐसा सवाल उभर सकता है जिसे आप समझना चाहें।
+  lunation-full-1:
+    en: The Full Moon near {target} in your birth chart may bring a familiar theme into clearer view.
+    kn: ಜನ್ಮಕುಂಡಲಿಯ {target} ಸಮೀಪದ ಹುಣ್ಣಿಮೆಯಲ್ಲಿ ಪರಿಚಿತ ವಿಷಯ ಹೆಚ್ಚು ಸ್ಪಷ್ಟವಾಗಬಹುದು.
+    hi: जन्मकुंडली में {target} के पास पूर्णिमा से कोई परिचित विषय अधिक स्पष्ट दिख सकता है।
+  lunation-full-2:
+    en: You can use the Full Moon close to your natal point ({target}) as a moment to reflect on what has taken shape.
+    kn: ನಿಮ್ಮ ಜನ್ಮಕುಂಡಲಿಯ {target} ಬಳಿ ಹುಣ್ಣಿಮೆಯಾದಾಗ ಇದುವರೆಗೆ ಏನು ರೂಪುಗೊಂಡಿದೆ ಎಂದು ಅವಲೋಕಿಸಬಹುದು.
+    hi: जन्मकुंडली में {target} के करीब पूर्णिमा पर आप देख सकते हैं कि अब तक क्या आकार ले चुका है।
+  lunation-full-3:
+    en: With the Full Moon near your natal {target}, you may find words for something you have been noticing.
+    kn: ಜನ್ಮಕುಂಡಲಿಯ {target} ಸಮೀಪ ಹುಣ್ಣಿಮೆಯಾದಾಗ ನೀವು ಗಮನಿಸುತ್ತಿದ್ದ ವಿಷಯವನ್ನು ಮಾತಿನಲ್ಲಿ ಹೇಳಲು ಸಾಧ್ಯವಾಗಬಹುದು.
+    hi: जन्मकुंडली में {target} के पास पूर्णिमा पर आप उस बात को शब्द दे सकते हैं जिस पर कुछ समय से ध्यान था।
+  month-area-1:
+    en: This month you can choose one manageable step for {area}.
+    kn: ಈ ತಿಂಗಳು {area} ವಿಷಯದಲ್ಲಿ ಕೈಗೆಟಕುವ ಒಂದು ಹೆಜ್ಜೆಯನ್ನು ಆರಿಸಬಹುದು.
+    hi: इस महीने {area} के लिए अपनी पहुँच में एक कदम चुन सकते हैं।
+  month-area-2:
+    en: You may want to revisit your plans for {area} as the month unfolds.
+    kn: ತಿಂಗಳು ಸಾಗಿದಂತೆ {area} ಕುರಿತ ಯೋಜನೆಗಳನ್ನು ಮತ್ತೆ ನೋಡಬೇಕೆನಿಸಬಹುದು.
+    hi: महीना आगे बढ़ने पर {area} की योजनाओं पर फिर से विचार कर सकते हैं।
+  month-area-3:
+    en: For {area}, a little regular attention may suit this month.
+    kn: ಈ ತಿಂಗಳು {area} ವಿಷಯಕ್ಕೆ ನಿಯಮಿತವಾಗಿ ಸ್ವಲ್ಪ ಗಮನ ಕೊಡುವುದು ಹೊಂದಬಹುದು.
+    hi: इस महीने {area} पर नियमित रूप से थोड़ा ध्यान देना सहज लग सकता है।

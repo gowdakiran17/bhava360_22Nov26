@@ -2,6 +2,7 @@
 import hashlib
 from tempfile import TemporaryDirectory
 import json
+import re
 from pathlib import Path
 import unittest
 
@@ -188,6 +189,31 @@ class EngineExport(unittest.TestCase):
         source[path]['remedy']['user_text']['en'] = 'Purchase an object.'
         with self.assertRaisesRegex(ValueError, 'Unscreened modern practice'):
             compile_files(source, '0'*40)
+
+    def test_composer_variants_and_slots_survive_export(self):
+        path = 'modules/home/composer.yaml'
+        messages = self.source[path]['messages']
+        slots = {
+            'agreement': ['area'], 'gentle-conflict': ['area'], 'quiet-day': [],
+            'quiet-week': [], 'quiet-month': [], 'best-time': ['start', 'end'],
+            'avoid-window': ['start', 'end'], 'add-birth-time': [],
+            'headline-boundary': ['date'], 'headline-change': [], 'headline-continuity': [],
+            'go-gently-day': ['day'], 'best-days': ['day1', 'day2', 'area'],
+            'chapter-background': [], 'numerology-support': ['area'], 'lunation-new': ['target'],
+            'lunation-full': ['target'], 'month-area': ['area'],
+        }
+        self.assertEqual(set(messages), {f'{k}-{i}' for k in slots for i in (1, 2, 3)})
+        for locale in ('en', 'kn', 'hi'):
+            self.assertEqual(len({m[locale] for m in messages.values()}), len(messages))
+        bindings = self.docs['admin/catalog.json']['public_keys']
+        for key, translations in messages.items():
+            self.assertEqual(set(translations), {'en', 'kn', 'hi'})
+            entry = self.docs['public/catalog.json']['entries'][bindings[f'{path}#messages/{key}']]
+            self.assertEqual(set(entry), {'user_text'})
+            for locale in self.manifest['locales']['required'] + self.manifest['locales']['planned']:
+                text = self.docs[f'public/locales/{locale}.json']['messages'][entry['user_text']]
+                self.assertEqual(text, translations.get(locale, translations['en']))
+                self.assertCountEqual(re.findall(r'\{(\w+)\}', text), slots[key.rsplit('-', 1)[0]])
 
     def test_confidence_copy_is_the_only_public_confidence_resource(self):
         path = 'shared/confidence/copy.yaml'
