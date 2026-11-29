@@ -3,9 +3,18 @@ import { utcAtJulianDay, type EphemerisPort } from '@bhava360/core';
 import { bodies, mod } from './strength-chart';
 
 export type Graha = (typeof bodies)[number];
-export function motion(port: EphemerisPort, jd: number, body: Graha) {
+export function motion(
+  port: EphemerisPort,
+  jd: number,
+  body: Graha,
+  nodeType: 'mean' | 'true' = 'mean',
+) {
   const node = body === 'rahu' || body === 'ketu';
-  const p = port.longitude(jd, node ? 'meanNode' : body, 'lahiri');
+  const p = port.longitude(
+    jd,
+    node ? (nodeType === 'true' ? 'trueNode' : 'meanNode') : body,
+    'lahiri',
+  );
   return body === 'ketu' ? { ...p, longitude: mod(p.longitude + 180) } : p;
 }
 
@@ -34,10 +43,11 @@ export function transitWindows(
   start: number,
   end: number,
   origin = 0,
+  nodeType: 'mean' | 'true' = 'mean',
 ) {
   if (!(Number.isFinite(start) && Number.isFinite(end) && end > start))
     throw new RangeError('Expected a nonempty UTC range');
-  const at = (jd: number) => motion(port, jd, body);
+  const at = (jd: number) => motion(port, jd, body, nodeType);
   let previous = at(start);
   let angle = mod(previous.longitude - origin);
   const windows: Interval[] = [
@@ -46,7 +56,13 @@ export function transitWindows(
   const visited = new Set([windows[0].cell]);
   // Each bracket spans less than one sign and at most one station for these bodies.
   const step =
-    body === 'moon' ? 1 : body === 'saturn' || body === 'jupiter' ? 14 : 5;
+    body === 'moon'
+      ? 1
+      : nodeType === 'true' && (body === 'rahu' || body === 'ketu')
+        ? 0.25
+        : body === 'saturn' || body === 'jupiter'
+          ? 14
+          : 5;
   for (let left = start; left < end; ) {
     const right = Math.min(left + step, end);
     const next = at(right);

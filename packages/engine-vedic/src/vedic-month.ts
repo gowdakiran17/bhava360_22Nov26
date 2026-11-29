@@ -59,20 +59,15 @@ function monthTone(v: Record<Fast, Stance | null>) {
   return 'Steady';
 }
 
-function natalEvidence(
+export function stableNatalSigns(
   port: EphemerisPort,
-  kb: Catalogue,
-  input: VedicTodayInput,
+  input: Omit<VedicTodayInput, 'localDate' | 'timingCity'>,
   tier: string,
 ) {
   const {
     bounds: [lo, hi],
     epoch,
   } = birthWindow(input);
-  const signs = resource(kb, 'signs/catalog').signs as {
-    id: string;
-    lord: string;
-  }[];
   const stable: Record<string, number> = {};
   for (const body of planets) {
     const windows = transitWindows(port, body, lo, hi);
@@ -92,6 +87,20 @@ function natalEvidence(
     for (let t = lo + 1 / 1440; t < hi; t += 1 / 1440) samples.push(t);
     if (samples.every((t) => asc(t) === rising)) stable.lagna = rising;
   }
+  return stable;
+}
+
+function natalEvidence(
+  port: EphemerisPort,
+  kb: Catalogue,
+  input: VedicTodayInput,
+  tier: string,
+) {
+  const signs = resource(kb, 'signs/catalog').signs as {
+    id: string;
+    lord: string;
+  }[];
+  const stable = stableNatalSigns(port, input, tier);
   const saturn = signs[stable.saturn],
     dignity = resource(kb, 'dignity/sign-dignities').grahas.saturn;
   function condition() {

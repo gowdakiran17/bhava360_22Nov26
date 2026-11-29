@@ -559,3 +559,19 @@ The following conventions await a KB lock (`approval: draft`).
 - Only Tier A supplies Pratyantar. Coarser boundary dates stay at their available resolution and cannot create a dated coming-up item.
 - Assess functional benefit against the registered Lagna polarity and part 28's stable owned houses. A Moon-frame fallback supplies no functional-benefic timing qualifier.
 - For the catalogue's sustain and improve sentences, compare the opening and closing fast-mover testimony. Use sustain when an initially supportive tone eases, and improve when the closing tone becomes supportive. This copy choice has no monthly vote.
+
+### Vedic transit area watches
+
+For each requested life area, the engine binds the catalogue's whole-sign houses and the natal sign of each house lord separately from the Moon and the Lagna. Occupation or a full graha aspect can establish contact. Either known target can establish a hit when the other is uncertain. A changing natal reference withholds that frame. Tier C uses the stable Moon alone.
+
+The area predicates run for one graha, reference and interval at a time. Moon-house testimony uses the Moon rule and its forward vedha exemptions. A blocked favourable house supplies neutral effective testimony and a challenge chip. Qualifying BAV can independently supply support on the same date. The Lagna is a secondary area reference and carries the Moon stance when available. An explicitly requested inverse vedha lists potential relief sources in the internal evidence. The public projection uses approved area-watch and double-transit sentences in the requested language.
+
+Jupiter and Saturn must simultaneously reach the same bound house or its lord to establish a double transit. Its interval records the geometric contact separately from its pace. A pace-qualified contact can supply support. SAV of at least 28 in the moving Jupiter or Saturn sign is a separate modern support qualifier. BAV, SAV and the pace qualification require stable contributors including Lagna. Sade Sati, Ardhashtama and Ashtama use classical Moon distances. The gentler Kantaka background for the seventh and tenth places uses the modern/popular tag.
+
+#### KB additions
+
+Three conventions are recorded as drafts (`approval: draft`).
+
+- The natal Moon sets the stance first. Lagna supplies secondary context.
+- Double-transit pace follows `transit.double.pace_supported`. Both movers must meet the pipeline's SAV and own-BAV thresholds for a pace-qualified chip.
+- Intervals include their opening instant and exclude their closing instant. Each record is clipped to the requested window, and adjacent intervals with identical evidence are joined.
