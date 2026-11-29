@@ -25,6 +25,23 @@ class EngineExport(unittest.TestCase):
         cls.aliases = aliases['evidence_aliases']
         cls.copies = aliases['copy_aliases']
 
+    def test_pythagorean_cycle_area_map_and_localized_readings(self):
+        path = 'numerology/areas.yaml'
+        resource = self.docs['admin/numerology.json']['resources'][path]
+        self.assertEqual(resource['visibility'], 'admin-only')
+        self.assertNotIn('user_text', resource)
+        for name, data in self.files.items():
+            if name.startswith('public/'):
+                self.assertNotIn(resource['limit'].encode(), data, name)
+                self.assertNotIn(path.encode(), data, name)
+        readings = self.docs['public/numerology.json']['readings']
+        for row in resource['values'].values():
+            for rid in row['readings'].values():
+                key = readings[self.rows[rid]['public_key']]['user_text']
+                for loc in ('en', 'kn', 'hi'):
+                    self.assertEqual(self.docs[f'public/locales/{loc}.json']['messages'][key],
+                                     self.rules[rid]['user_text'][loc])
+
     def test_western_point_and_empty_state_labels(self):
         labels = self.docs['admin/western.json']['resources']['western/profile.yaml']['display_labels']
         readings = self.docs['public/western.json']['readings']
