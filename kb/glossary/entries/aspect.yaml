@@ -491,6 +491,7 @@ used_by:
 - western.signs.virgo
 - western.solar-arc.directed-contact
 - western.synastry.two-chart-contact
+- western.transit-pairs.mercury-uranus-conjunction
 - western.transits.exact-contact
 - western.transits.natal-contact
 - western.transits.natal-contact-conjunction

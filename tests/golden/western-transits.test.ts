@@ -207,13 +207,13 @@ it('prefers a KB pair, respects approval and combines only eligible tone votes',
   expect(
     project('western.transit-pairs.saturn-sun-tension')?.localized_tone,
   ).toBe('Take care');
-  expect(project('western.transits.natal-contact-trine')?.localized_tone).toBe(
-    'Supportive',
-  );
+  expect(
+    project('western.transit-pairs.venus-sun-harmonious')?.localized_tone,
+  ).toBe('Supportive');
   expect(
     project(
       'western.transit-pairs.saturn-sun-tension',
-      'western.transits.natal-contact-trine',
+      'western.transit-pairs.venus-sun-harmonious',
     )?.localized_tone,
   ).toBe('Steady');
 });
@@ -274,7 +274,7 @@ it.each([true, false])(
   },
 );
 
-it('projects a distinct approved reading for each fast-mover pair and family', () => {
+it('projects a distinct approved reading for each personal-horoscope pair added in batches A and B', () => {
   const result = synthetic(() => [0, 0]);
   const targets = [
     'sun',
@@ -291,8 +291,23 @@ it('projects a distinct approved reading for each fast-mover pair and family', (
     'mc',
   ] as const;
   const texts = new Set<string>();
-  for (const mover of ['moon', 'sun'] as const) {
-    for (const target of targets) {
+  const movers = [
+    'moon',
+    'sun',
+    'mercury',
+    'venus',
+    'mars',
+    'jupiter',
+    'saturn',
+    'uranus',
+    'neptune',
+    'pluto',
+  ] as const;
+  for (const mover of movers) {
+    const slow = ['jupiter', 'saturn', 'uranus', 'neptune', 'pluto'].includes(
+      mover,
+    );
+    for (const target of slow ? (['jupiter', 'saturn'] as const) : targets) {
       for (const [aspect, angle, family] of [
         ['conjunction', 0, 'conjunction'],
         ['trine', 120, 'harmonious'],
@@ -326,5 +341,5 @@ it('projects a distinct approved reading for each fast-mover pair and family', (
       }
     }
   }
-  expect(texts.size).toBe(72);
+  expect(texts.size).toBe(210);
 });

@@ -1,0 +1,51 @@
+id: western.transit-pairs.pluto-jupiter-conjunction
+system: western
+topic: transit-pairs
+title: Pluto to natal jupiter · conjunction
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting pluto to natal jupiter for a dated conjunction contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: pluto-jupiter
+  - fact: western.transit.family
+    op: eq
+    value: conjunction
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: A deeper investigation may change what you want from a long course of study.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: A deeper investigation may change what you want from a long course of study.
+  kn: ಆಳವಾದ ಅನ್ವೇಷಣೆಯಿಂದ ದೀರ್ಘ ಅಧ್ಯಯನದ ಉದ್ದೇಶ ಬದಲಾಗಬಹುದು.
+  hi: गहरी पड़ताल लंबी पढ़ाई से आपकी अपेक्षा बदल सकती है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: neutral
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

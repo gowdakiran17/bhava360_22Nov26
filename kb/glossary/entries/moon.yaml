@@ -880,6 +880,12 @@ used_by:
 - western.transit-pairs.jupiter-moon-conjunction
 - western.transit-pairs.jupiter-moon-harmonious
 - western.transit-pairs.jupiter-moon-tension
+- western.transit-pairs.mars-moon-conjunction
+- western.transit-pairs.mars-moon-harmonious
+- western.transit-pairs.mars-moon-tension
+- western.transit-pairs.mercury-moon-conjunction
+- western.transit-pairs.mercury-moon-harmonious
+- western.transit-pairs.mercury-moon-tension
 - western.transit-pairs.moon-asc-conjunction
 - western.transit-pairs.moon-asc-harmonious
 - western.transit-pairs.moon-asc-tension
@@ -931,5 +937,8 @@ used_by:
 - western.transit-pairs.uranus-moon-conjunction
 - western.transit-pairs.uranus-moon-harmonious
 - western.transit-pairs.uranus-moon-tension
+- western.transit-pairs.venus-moon-conjunction
+- western.transit-pairs.venus-moon-harmonious
+- western.transit-pairs.venus-moon-tension
 used_in_files:
 - vastu/entrances/padas.yaml

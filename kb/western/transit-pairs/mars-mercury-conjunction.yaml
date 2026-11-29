@@ -1,0 +1,51 @@
+id: western.transit-pairs.mars-mercury-conjunction
+system: western
+topic: transit-pairs
+title: Mars to natal mercury · conjunction
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting mars to natal mercury for a dated conjunction contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: mars-mercury
+  - fact: western.transit.family
+    op: eq
+    value: conjunction
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: You may be ready to put a much-discussed idea into motion.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: You may be ready to put a much-discussed idea into motion.
+  kn: ಬಹಳ ಚರ್ಚಿಸಿದ ಯೋಚನೆಯನ್ನು ಕಾರ್ಯರೂಪಕ್ಕೆ ತರಲು ಸಿದ್ಧರಾಗಬಹುದು.
+  hi: जिस विचार पर खूब चर्चा हुई उसे अमल में लाने को तैयार हो सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: neutral
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

@@ -67,6 +67,12 @@ used_by:
 - western.transit-pairs.jupiter-mc-conjunction
 - western.transit-pairs.jupiter-mc-harmonious
 - western.transit-pairs.jupiter-mc-tension
+- western.transit-pairs.mars-mc-conjunction
+- western.transit-pairs.mars-mc-harmonious
+- western.transit-pairs.mars-mc-tension
+- western.transit-pairs.mercury-mc-conjunction
+- western.transit-pairs.mercury-mc-harmonious
+- western.transit-pairs.mercury-mc-tension
 - western.transit-pairs.moon-mc-conjunction
 - western.transit-pairs.moon-mc-harmonious
 - western.transit-pairs.moon-mc-tension
@@ -85,3 +91,6 @@ used_by:
 - western.transit-pairs.uranus-mc-conjunction
 - western.transit-pairs.uranus-mc-harmonious
 - western.transit-pairs.uranus-mc-tension
+- western.transit-pairs.venus-mc-conjunction
+- western.transit-pairs.venus-mc-harmonious
+- western.transit-pairs.venus-mc-tension

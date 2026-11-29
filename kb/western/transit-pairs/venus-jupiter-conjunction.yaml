@@ -1,0 +1,51 @@
+id: western.transit-pairs.venus-jupiter-conjunction
+system: western
+topic: transit-pairs
+title: Venus to natal jupiter · conjunction
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting venus to natal jupiter for a dated conjunction contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: venus-jupiter
+  - fact: western.transit.family
+    op: eq
+    value: conjunction
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: Generosity may take the form of sharing something you have learned.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: Generosity may take the form of sharing something you have learned.
+  kn: ನೀವು ಕಲಿತದ್ದನ್ನು ಹಂಚಿಕೊಳ್ಳುವುದೇ ಉದಾರತೆಯ ರೂಪವಾಗಬಹುದು.
+  hi: सीखी हुई बात बाँटना भी उदारता का रूप हो सकता है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: neutral
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

@@ -1,0 +1,51 @@
+id: western.transit-pairs.mars-mars-conjunction
+system: western
+topic: transit-pairs
+title: Mars to natal mars · conjunction
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting mars to natal mars for a dated conjunction contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: mars-mars
+  - fact: western.transit.family
+    op: eq
+    value: conjunction
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: Returning to a physical task may show how your stamina feels today.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: Returning to a physical task may show how your stamina feels today.
+  kn: ದೈಹಿಕ ಕೆಲಸವನ್ನು ಮತ್ತೆ ಕೈಗೊಂಡರೆ ಇಂದಿನ ತ್ರಾಣ ಹೇಗಿದೆ ಎಂದು ಅರಿಯಬಹುದು.
+  hi: शारीरिक काम फिर शुरू करने पर आज की सहनशक्ति का अंदाज़ मिल सकता है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: neutral
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

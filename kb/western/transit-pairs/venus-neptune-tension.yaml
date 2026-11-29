@@ -1,0 +1,51 @@
+id: western.transit-pairs.venus-neptune-tension
+system: western
+topic: transit-pairs
+title: Venus to natal neptune · tension
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting venus to natal neptune for a dated tension contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: venus-neptune
+  - fact: western.transit.family
+    op: eq
+    value: tension
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: You can enjoy a romantic gesture while asking what it means to the other person.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: You can enjoy a romantic gesture while asking what it means to the other person.
+  kn: ಪ್ರೀತಿಯ ಸೂಚನೆಯನ್ನು ಮೆಚ್ಚುತ್ತಲೇ ಅದರ ಅರ್ಥವನ್ನು ಇನ್ನೊಬ್ಬರಿಂದ ಕೇಳಬಹುದು.
+  hi: स्नेह भरी पहल का आनंद लेते हुए सामने वाले से उसका अर्थ पूछ सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: caution
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

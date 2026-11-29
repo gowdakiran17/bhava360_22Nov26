@@ -50,4 +50,9 @@ used_by:
 - western.patterns.grand-trine
 - western.synastry-pairs.jupiter-sun-conjunction
 - western.synastry-pairs.mercury-venus-harmonious
+- western.transit-pairs.mars-mercury-harmonious
+- western.transit-pairs.mars-neptune-tension
+- western.transit-pairs.mars-venus-conjunction
 - western.transit-pairs.sun-neptune-harmonious
+- western.transit-pairs.venus-jupiter-conjunction
+- western.transit-pairs.venus-uranus-tension

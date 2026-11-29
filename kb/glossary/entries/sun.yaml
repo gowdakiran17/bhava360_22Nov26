@@ -314,6 +314,12 @@ used_by:
 - western.transit-pairs.jupiter-sun-conjunction
 - western.transit-pairs.jupiter-sun-harmonious
 - western.transit-pairs.jupiter-sun-tension
+- western.transit-pairs.mars-sun-conjunction
+- western.transit-pairs.mars-sun-harmonious
+- western.transit-pairs.mars-sun-tension
+- western.transit-pairs.mercury-sun-conjunction
+- western.transit-pairs.mercury-sun-harmonious
+- western.transit-pairs.mercury-sun-tension
 - western.transit-pairs.moon-sun-conjunction
 - western.transit-pairs.moon-sun-harmonious
 - western.transit-pairs.moon-sun-tension
@@ -365,5 +371,8 @@ used_by:
 - western.transit-pairs.uranus-sun-conjunction
 - western.transit-pairs.uranus-sun-harmonious
 - western.transit-pairs.uranus-sun-tension
+- western.transit-pairs.venus-sun-conjunction
+- western.transit-pairs.venus-sun-harmonious
+- western.transit-pairs.venus-sun-tension
 used_in_files:
 - vastu/entrances/padas.yaml

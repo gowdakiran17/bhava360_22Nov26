@@ -1,0 +1,51 @@
+id: western.transit-pairs.mars-moon-tension
+system: western
+topic: transit-pairs
+title: Mars to natal moon · tension
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting mars to natal moon for a dated tension contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: mars-moon
+  - fact: western.transit.family
+    op: eq
+    value: tension
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: A few minutes outside can give a heated feeling time to settle.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: A few minutes outside can give a heated feeling time to settle.
+  kn: ಹೊರಗೆ ಕೊಂಚ ಹೊತ್ತು ಕಳೆದರೆ ಕೆರಳಿದ ಭಾವನೆ ತಣಿಯಬಹುದು.
+  hi: बाहर कुछ समय बिताने से उफनता मन शांत हो सकता है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: caution
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

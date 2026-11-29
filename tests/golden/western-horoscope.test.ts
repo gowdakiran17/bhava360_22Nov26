@@ -138,7 +138,7 @@ it('votes only on approved grouped contacts and resolves natal names through app
     week,
     'kn',
     new Set([
-      'western.transits.natal-contact-conjunction',
+      'western.transit-pairs.mercury-mercury-conjunction',
       'western.labels.natal-point-mercury',
     ]),
   );

@@ -1,0 +1,51 @@
+id: western.transit-pairs.mars-mars-tension
+system: western
+topic: transit-pairs
+title: Mars to natal mars · tension
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind transiting mars to natal mars for a dated tension contact.
+conditions:
+  all:
+  - fact: western.transit.reading_pair
+    op: eq
+    value: mars-mars
+  - fact: western.transit.family
+    op: eq
+    value: tension
+  - fact: western.transit.perfection_dated
+    op: eq
+    value: true
+meaning: You can stop between rounds to see how much effort still feels comfortable.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: You can stop between rounds to see how much effort still feels comfortable.
+  kn: ಸುತ್ತುಗಳ ನಡುವೆ ನಿಂತು ಇನ್ನೆಷ್ಟು ಪ್ರಯತ್ನ ಹಿತವೆಂದು ನೋಡಬಹುದು.
+  hi: अभ्यास के दौरों के बीच रुककर देख सकते हैं कि कितना ज़ोर सहज लगता है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: caution
+  weight_class: secondary
+  reference: none
+  time_scope: transit
+  area_strength: {}

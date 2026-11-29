@@ -181,10 +181,11 @@ def validate_depth(rules,read,evaluate,require):
     pairs={'natal':list(combinations(bodies,2)),
            'transit':[(a,b) for a in bodies[5:10] for b in bodies[:5]+bodies[-2:]],
            'synastry':[('sun','moon'),('moon','moon'),('venus','mars')]+[('saturn',b) for b in bodies[:5]]+[('asc',b) for b in bodies[:5]+['asc']]}
-    fast_pairs = [(mover, target) for mover in ('moon', 'sun') for target in bodies]
-    pairs['transit'].extend(fast_pairs)
+    period_pairs = [(mover, target) for mover in bodies[:5] for target in bodies]
+    period_pairs.extend((mover, target) for mover in bodies[5:10] for target in ('jupiter', 'saturn'))
+    pairs['transit'].extend(period_pairs)
     texts = {locale: set() for locale in ('en', 'kn', 'hi')}
-    for mover, target in fast_pairs:
+    for mover, target in period_pairs:
         for family, direction in [('conjunction', 'neutral'), ('harmonious', 'support'), ('tension', 'caution')]:
             rid = f'western.transit-pairs.{mover}-{target}-{family}'
             row = rules[rid]
