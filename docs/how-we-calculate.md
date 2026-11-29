@@ -430,3 +430,15 @@ The Part of Fortune uses the geometric altitude of the Sun's centre at the obser
 #### KB additions
 
 Proposed conventions (`approval: draft`) appear under each point's `convention.defaults`. Use the mean node only, count altitude exactly zero as day, and assume sea level unless observer elevation is supplied in metres. Exclude auxiliary points from aspects, patterns, synastry and composite calculations. The KB has gated R3 copy for these points. Natal sign and house readings still need authored entries. Public point copy requires R3, a computed witness and approval of its individual rule.
+
+### Western solar arc directions and returns
+
+For solar arc directions, one ephemeris day after birth represents one tropical year of life (365.2425 days). The progressed Sun's advance is added to each proven natal planet longitude. The transit solver dates entry, exactitude and exit against natal planets for the five major aspects using the flat one-degree KB solar-arc orb. A clipped boundary is left open. Applying and separating refer to the beginning of the requested window.
+
+Solar and Mars returns use exact tropical longitude recurrence. The solver follows continuous longitude through zero, separates direct and retrograde passes at stations, and bisects crossings to a tolerance of one hundred-millionth of a day. A target year selects the solar crossing nearest that birth anniversary. Without a target year the list includes all solar returns in the window and the chart describes the first. Each Mars crossing is listed separately. The initial natal instant is excluded. Both techniques require known or exact birth time and proven natal longitudes, with a search window of at most one hundred tropical years.
+
+At an explicit return location, the chart uses the requested natal house system and its Western polar fallback. It compares the return Ascendant, MC and Sun house to their natal values. Without coordinates, the chart contains planetary positions alone. Public copy requires individual rule approval, and directions additionally require R3.
+
+#### KB additions
+
+Draft conventions (`approval: draft`) limit directions to natal planets as movers and targets and exclude angles and per-planet arc readings. Returns use exact crossings without an orb. Return locations must be supplied explicitly for houses and angles. Moon returns are outside this slice.

@@ -93,6 +93,7 @@ function calculate(
   port: WesternEphemerisPort,
   input: WesternInput,
   noon?: NoonContacts,
+  event?: { located: boolean },
 ) {
   const kb = method(),
     { latitude, longitude, timePrecision } = input,
@@ -115,8 +116,12 @@ function calculate(
     input.timeZone,
     unknown ? 'unknown' : 'known',
   );
-  const { lo, hi } = natalInterval(epoch, input.timeZone, timePrecision);
-  const useHouses = !unknown && timePrecision !== '±1 h';
+  const { lo, hi } = event
+    ? { lo: epoch.jdUt, hi: epoch.jdUt }
+    : natalInterval(epoch, input.timeZone, timePrecision);
+  const useHouses = event
+    ? event.located
+    : !unknown && timePrecision !== '±1 h';
   const solve = (t: number, system: HouseSystem) =>
     valid(
       port.tropicalHouses(
@@ -298,6 +303,14 @@ function calculate(
 export function natalChart(port: WesternEphemerisPort, input: WesternInput) {
   return calculate(port, input).admin;
 }
+/** A solved event is a single instant and has no birth-time uncertainty. */
+export function eventChart(
+  port: WesternEphemerisPort,
+  input: WesternInput,
+  located: boolean,
+) {
+  return calculate(port, input, undefined, { located }).admin;
+}
 function natalWithPoints(port: WesternEphemerisPort, input: WesternInput) {
   if (!Number.isFinite(input.elevationM ?? 0))
     throw new RangeError('Invalid observer elevation');
@@ -335,3 +348,8 @@ export { createWesternCompositeEngine, type CompositeInput } from './composite';
 export { projectWesternComposite } from './projection';
 export { createWesternPatternEngine } from './patterns';
 export { projectWesternPatterns } from './projection';
+
+export { createWesternSolarArcEngine } from './solar-arc';
+export { createWesternReturnEngine, type ReturnInput } from './returns';
+export type { DirectionWindowInput } from './direction-window';
+export { projectWesternSolarArc, projectWesternReturns } from './projection';

@@ -377,3 +377,46 @@ export function projectWesternPoints(
   }
   return { user_text };
 }
+
+function approvedWords(
+  ids: string[],
+  locale: Locale,
+  approved: ReadonlySet<string>,
+) {
+  const user_text: string[] = [];
+  if (['en', 'kn', 'hi'].includes(locale)) {
+    for (const id of ids) {
+      if (!approved.has(id)) continue;
+      const text = publicLabel(id, locale);
+      if (text) user_text.push(text);
+    }
+  }
+  return { user_text };
+}
+export function projectWesternReturns(
+  result: import('./returns').WesternReturnResult,
+  locale: Locale,
+  approved: ReadonlySet<string>,
+) {
+  return approvedWords(
+    result.admin.returns.flatMap((r) =>
+      r.body === 'sun'
+        ? ['western.returns.solar-return', 'western.return-readings.sun-cycle']
+        : ['western.return-readings.mars-cycle'],
+    ),
+    locale,
+    approved,
+  );
+}
+export function projectWesternSolarArc(
+  result: import('./solar-arc').SolarArcResult,
+  locale: Locale,
+  approved: ReadonlySet<string>,
+  { r3Enabled = false } = {},
+) {
+  const ids =
+    r3Enabled === true && result.admin.contacts.length
+      ? ['western.solar-arc.directed-contact', 'western.r3-readings.solar-arc']
+      : [];
+  return approvedWords(ids, locale, approved);
+}
