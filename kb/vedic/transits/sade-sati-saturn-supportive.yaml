@@ -47,7 +47,3 @@ evidence:
   time_scope: transit
   reference: moon
   area_strength: {}
-related_rules:
-- vedic.transits.sade-sati-rising
-- vedic.transits.sade-sati-middle
-- vedic.transits.sade-sati-closing
