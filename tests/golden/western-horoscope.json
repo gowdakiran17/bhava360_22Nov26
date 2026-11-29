@@ -148,6 +148,56 @@
       "localDate": "2025-03-01",
       "viewerTimeZone": "America/Los_Angeles",
       "contacts": {
+        "mars/neptune/opposition": [
+          "2025-03-12"
+        ],
+        "mars/pluto/trine": [
+          "2025-03-29"
+        ],
+        "mars/sun/trine": [
+          "2025-03-25"
+        ],
+        "mars/uranus/opposition": [
+          "2025-03-02"
+        ],
+        "mercury/mercury/conjunction": [
+          "2025-03-14",
+          "2025-03-15"
+        ],
+        "sun/mc/square": [
+          "2025-03-01"
+        ],
+        "sun/mc/trine": [
+          "2025-03-31"
+        ],
+        "sun/mercury/conjunction": [
+          "2025-03-29"
+        ],
+        "sun/moon/square": [
+          "2025-03-10"
+        ],
+        "sun/neptune/sextile": [
+          "2025-03-08"
+        ],
+        "sun/pluto/trine": [
+          "2025-03-12"
+        ],
+        "sun/sun/conjunction": [
+          "2025-03-11"
+        ],
+        "sun/uranus/sextile": [
+          "2025-03-07"
+        ],
+        "venus/mercury/conjunction": [
+          "2025-03-09"
+        ]
+      },
+      "moonExacts": [],
+      "localStart": "2025-03-01",
+      "localEnd": "2025-03-31",
+      "startUtc": "2025-03-01T08:00:00+00:00",
+      "endUtc": "2025-04-01T07:00:00+00:00",
+      "seriesPeaks": {
         "jupiter/saturn/trine": [
           "2025-03-17"
         ],
@@ -157,12 +207,7 @@
         "saturn/sun/conjunction": [
           "2025-03-08"
         ]
-      },
-      "moonExacts": [],
-      "localStart": "2025-03-01",
-      "localEnd": "2025-03-31",
-      "startUtc": "2025-03-01T08:00:00+00:00",
-      "endUtc": "2025-04-01T07:00:00+00:00"
+      }
     },
     {
       "period": "week",
@@ -188,5 +233,25 @@
       "startUtc": "2025-03-31T07:00:00+00:00",
       "endUtc": "2025-04-07T07:00:00+00:00"
     }
-  ]
+  ],
+  "monthReference": {
+    "new": {
+      "target": "sun",
+      "exactUtc": "2024-03-10T09:00:25.591090+00:00",
+      "longitude": 350.2798459488256,
+      "orb": 1.398941811998668,
+      "eclipse": false
+    },
+    "ingress": {
+      "exactUtc": "2024-05-11T08:28:53.886445+00:00",
+      "sign": 5
+    },
+    "full": {
+      "target": "uranus",
+      "exactUtc": "2028-07-06T18:10:47.805378+00:00",
+      "longitude": 285.1856374771375,
+      "orb": 2.1304070558190347,
+      "eclipse": true
+    }
+  }
 }

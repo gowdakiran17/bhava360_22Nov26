@@ -39,11 +39,22 @@ it.each(golden.cases)(
     expect(r.items.map((i) => i.dates[0] + itemId(i))).toEqual(
       r.items.map((i) => i.dates[0] + itemId(i)).sort(),
     );
-    if (row.period === 'month')
+    if (row.period === 'month') {
       expect(
-        r.items.find((i) => i.mover === 'saturn' && i.target === 'sun')
-          ?.readingId,
-      ).toBe('western.transit-pairs.saturn-sun-conjunction');
+        Object.fromEntries(
+          r
+            .series!.filter((s) => s.peakUtc.length)
+            .map((s) => [
+              [s.mover, s.target, s.aspect].join('/'),
+              s.peakLocalDates,
+            ]),
+        ),
+      ).toEqual(row.seriesPeaks);
+      expect(
+        r.series?.find((i) => i.mover === 'saturn' && i.target === 'sun')
+          ?.ruleIds,
+      ).toContain('western.transit-pairs.saturn-sun-conjunction');
+    }
     if (row.period === 'day')
       expect(
         r.items.every(
