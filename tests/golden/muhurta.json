@@ -1,0 +1,801 @@
+{
+  "source": "pyswisseph",
+  "version": "2.10.03",
+  "people": [
+    {
+      "chartId": "Asha",
+      "birthInstantUtc": "1992-03-12T00:10:00Z",
+      "timeZone": "Asia/Kolkata",
+      "natalMoon": 56.63267259567812
+    },
+    {
+      "chartId": "Ravi",
+      "birthInstantUtc": "1985-08-03T08:40:00Z",
+      "timeZone": "Asia/Kolkata",
+      "natalMoon": 317.09894095179413
+    },
+    {
+      "chartId": "Meera",
+      "birthInstantUtc": "2001-12-21T17:00:00Z",
+      "timeZone": "Asia/Kolkata",
+      "natalMoon": 323.3705065579445
+    },
+    {
+      "chartId": "Kabir",
+      "birthInstantUtc": "1978-06-09T01:45:00Z",
+      "timeZone": "Asia/Kolkata",
+      "natalMoon": 90.34143777418191
+    },
+    {
+      "chartId": "Dev",
+      "birthInstantUtc": "1995-01-05T06:30:00Z",
+      "timeZone": "Asia/Kolkata",
+      "natalMoon": 311.09422917845967
+    }
+  ],
+  "days": [
+    {
+      "activity": "marriage",
+      "startUtc": "2032-05-19T18:30:00.000013Z",
+      "endUtc": "2032-05-20T18:30:00.000013Z",
+      "ids": [
+        "Asha",
+        "Ravi"
+      ],
+      "rise": "2032-05-20T00:23:19.388547Z",
+      "set": "2032-05-20T13:09:15.339038Z",
+      "rahu": [
+        "2032-05-20T08:22:01.857619Z",
+        "2032-05-20T09:57:46.351426Z"
+      ],
+      "probes": [
+        {
+          "at": "2032-05-20T00:51:00.000019Z",
+          "star": 11,
+          "quarter": 3,
+          "tithi": 10,
+          "karana": 19,
+          "yoga": 15,
+          "sign": 5,
+          "lagna": 1,
+          "people": [
+            {
+              "chartId": "Asha",
+              "tara": 8,
+              "chandra": 5
+            },
+            {
+              "chartId": "Ravi",
+              "tara": 7,
+              "chandra": 8
+            }
+          ],
+          "remainder": 2
+        },
+        {
+          "at": "2032-05-20T01:51:00.000005Z",
+          "star": 11,
+          "quarter": 3,
+          "tithi": 10,
+          "karana": 19,
+          "yoga": 15,
+          "sign": 5,
+          "lagna": 1,
+          "people": [
+            {
+              "chartId": "Asha",
+              "tara": 8,
+              "chandra": 5
+            },
+            {
+              "chartId": "Ravi",
+              "tara": 7,
+              "chandra": 8
+            }
+          ],
+          "remainder": 2
+        },
+        {
+          "at": "2032-05-20T02:51:00.000032Z",
+          "star": 11,
+          "quarter": 3,
+          "tithi": 10,
+          "karana": 19,
+          "yoga": 15,
+          "sign": 5,
+          "lagna": 2,
+          "people": [
+            {
+              "chartId": "Asha",
+              "tara": 8,
+              "chandra": 5
+            },
+            {
+              "chartId": "Ravi",
+              "tara": 7,
+              "chandra": 8
+            }
+          ],
+          "remainder": 3
+        },
+        {
+          "at": "2032-05-20T03:51:00.000019Z",
+          "star": 11,
+          "quarter": 3,
+          "tithi": 11,
+          "karana": 20,
+          "yoga": 15,
+          "sign": 5,
+          "lagna": 2,
+          "people": [
+            {
+              "chartId": "Asha",
+              "tara": 8,
+              "chandra": 5
+            },
+            {
+              "chartId": "Ravi",
+              "tara": 7,
+              "chandra": 8
+            }
+          ],
+          "remainder": 4
+        },
+        {
+          "at": "2032-05-20T04:51:00.000005Z",
+          "star": 11,
+          "quarter": 3,
+          "tithi": 11,
+          "karana": 20,
+          "yoga": 15,
+          "sign": 5,
+          "lagna": 3,
+          "people": [
+            {
+              "chartId": "Asha",
+              "tara": 8,
+              "chandra": 5
+            },
+            {
+              "chartId": "Ravi",
+              "tara": 7,
+              "chandra": 8
+            }
+          ],
+          "remainder": 5
+        },
+        {
+          "at": "2032-05-20T05:51:00.000032Z",
+          "star": 11,
+          "quarter": 4,
+          "tithi": 11,
+          "karana": 20,
+          "yoga": 15,
+          "sign": 5,
+          "lagna": 3,
+          "people": [
+            {
+              "chartId": "Asha",
+              "tara": 8,
+              "chandra": 5
+            },
+            {
+              "chartId": "Ravi",
+              "tara": 7,
+              "chandra": 8
+            }
+          ],
+          "remainder": 5
+        },
+        {
+          "at": "2032-05-20T06:51:00.000019Z",
+          "star": 11,
+          "quarter": 4,
+          "tithi": 11,
+          "karana": 20,
+          "yoga": 15,
+          "sign": 5,
+          "lagna": 4,
+          "people": [
+            {
+              "chartId": "Asha",
+              "tara": 8,
+              "chandra": 5
+            },
+            {
+              "chartId": "Ravi",
+              "tara": 7,
+              "chandra": 8
+            }
+          ],
+          "remainder": 6
+        },
+        {
+          "at": "2032-05-20T07:51:00.000005Z",
+          "star": 11,
+          "quarter": 4,
+          "tithi": 11,
+          "karana": 20,
+          "yoga": 15,
+          "sign": 5,
+          "lagna": 4,
+          "people": [
+            {
+              "chartId": "Asha",
+              "tara": 8,
+              "chandra": 5
+            },
+            {
+              "chartId": "Ravi",
+              "tara": 7,
+              "chandra": 8
+            }
+          ],
+          "remainder": 6
+        },
+        {
+          "at": "2032-05-20T08:51:00.000032Z",
+          "star": 11,
+          "quarter": 4,
+          "tithi": 11,
+          "karana": 20,
+          "yoga": 15,
+          "sign": 5,
+          "lagna": 5,
+          "people": [
+            {
+              "chartId": "Asha",
+              "tara": 8,
+              "chandra": 5
+            },
+            {
+              "chartId": "Ravi",
+              "tara": 7,
+              "chandra": 8
+            }
+          ],
+          "remainder": 7
+        },
+        {
+          "at": "2032-05-20T09:51:00.000019Z",
+          "star": 11,
+          "quarter": 4,
+          "tithi": 11,
+          "karana": 20,
+          "yoga": 15,
+          "sign": 5,
+          "lagna": 5,
+          "people": [
+            {
+              "chartId": "Asha",
+              "tara": 8,
+              "chandra": 5
+            },
+            {
+              "chartId": "Ravi",
+              "tara": 7,
+              "chandra": 8
+            }
+          ],
+          "remainder": 7
+        },
+        {
+          "at": "2032-05-20T10:51:00.000005Z",
+          "star": 11,
+          "quarter": 4,
+          "tithi": 11,
+          "karana": 20,
+          "yoga": 15,
+          "sign": 5,
+          "lagna": 6,
+          "people": [
+            {
+              "chartId": "Asha",
+              "tara": 8,
+              "chandra": 5
+            },
+            {
+              "chartId": "Ravi",
+              "tara": 7,
+              "chandra": 8
+            }
+          ],
+          "remainder": 8
+        },
+        {
+          "at": "2032-05-20T11:51:00.000032Z",
+          "star": 11,
+          "quarter": 4,
+          "tithi": 11,
+          "karana": 20,
+          "yoga": 15,
+          "sign": 5,
+          "lagna": 6,
+          "people": [
+            {
+              "chartId": "Asha",
+              "tara": 8,
+              "chandra": 5
+            },
+            {
+              "chartId": "Ravi",
+              "tara": 7,
+              "chandra": 8
+            }
+          ],
+          "remainder": 8
+        }
+      ]
+    },
+    {
+      "activity": "business-start",
+      "startUtc": "2032-03-17T18:30:00.000013Z",
+      "endUtc": "2032-03-18T18:30:00.000013Z",
+      "ids": [
+        "Meera"
+      ],
+      "rise": "2032-03-18T00:55:01.298287Z",
+      "set": "2032-03-18T13:00:21.778183Z",
+      "rahu": [
+        "2032-03-18T08:28:21.598227Z",
+        "2032-03-18T09:59:01.658199Z"
+      ],
+      "probes": [
+        {
+          "at": "2032-03-18T00:51:00.000019Z",
+          "star": 4,
+          "quarter": 1,
+          "tithi": 7,
+          "karana": 13,
+          "yoga": 3,
+          "sign": 1,
+          "lagna": 11,
+          "people": [
+            {
+              "chartId": "Meera",
+              "tara": 8,
+              "chandra": 4
+            }
+          ],
+          "remainder": 2
+        },
+        {
+          "at": "2032-03-18T01:51:00.000005Z",
+          "star": 4,
+          "quarter": 1,
+          "tithi": 7,
+          "karana": 13,
+          "yoga": 3,
+          "sign": 1,
+          "lagna": 11,
+          "people": [
+            {
+              "chartId": "Meera",
+              "tara": 8,
+              "chandra": 4
+            }
+          ],
+          "remainder": 2
+        },
+        {
+          "at": "2032-03-18T02:51:00.000032Z",
+          "star": 4,
+          "quarter": 1,
+          "tithi": 7,
+          "karana": 13,
+          "yoga": 3,
+          "sign": 1,
+          "lagna": 0,
+          "people": [
+            {
+              "chartId": "Meera",
+              "tara": 8,
+              "chandra": 4
+            }
+          ],
+          "remainder": 0
+        },
+        {
+          "at": "2032-03-18T03:51:00.000019Z",
+          "star": 4,
+          "quarter": 1,
+          "tithi": 7,
+          "karana": 13,
+          "yoga": 3,
+          "sign": 1,
+          "lagna": 0,
+          "people": [
+            {
+              "chartId": "Meera",
+              "tara": 8,
+              "chandra": 4
+            }
+          ],
+          "remainder": 0
+        },
+        {
+          "at": "2032-03-18T04:51:00.000005Z",
+          "star": 4,
+          "quarter": 1,
+          "tithi": 7,
+          "karana": 13,
+          "yoga": 3,
+          "sign": 1,
+          "lagna": 1,
+          "people": [
+            {
+              "chartId": "Meera",
+              "tara": 8,
+              "chandra": 4
+            }
+          ],
+          "remainder": 1
+        },
+        {
+          "at": "2032-03-18T05:51:00.000032Z",
+          "star": 4,
+          "quarter": 2,
+          "tithi": 7,
+          "karana": 13,
+          "yoga": 3,
+          "sign": 1,
+          "lagna": 1,
+          "people": [
+            {
+              "chartId": "Meera",
+              "tara": 8,
+              "chandra": 4
+            }
+          ],
+          "remainder": 1
+        },
+        {
+          "at": "2032-03-18T06:51:00.000019Z",
+          "star": 4,
+          "quarter": 2,
+          "tithi": 7,
+          "karana": 13,
+          "yoga": 3,
+          "sign": 1,
+          "lagna": 2,
+          "people": [
+            {
+              "chartId": "Meera",
+              "tara": 8,
+              "chandra": 4
+            }
+          ],
+          "remainder": 2
+        },
+        {
+          "at": "2032-03-18T07:51:00.000005Z",
+          "star": 4,
+          "quarter": 2,
+          "tithi": 7,
+          "karana": 13,
+          "yoga": 3,
+          "sign": 1,
+          "lagna": 2,
+          "people": [
+            {
+              "chartId": "Meera",
+              "tara": 8,
+              "chandra": 4
+            }
+          ],
+          "remainder": 2
+        },
+        {
+          "at": "2032-03-18T08:51:00.000032Z",
+          "star": 4,
+          "quarter": 2,
+          "tithi": 8,
+          "karana": 14,
+          "yoga": 3,
+          "sign": 1,
+          "lagna": 3,
+          "people": [
+            {
+              "chartId": "Meera",
+              "tara": 8,
+              "chandra": 4
+            }
+          ],
+          "remainder": 4
+        },
+        {
+          "at": "2032-03-18T09:51:00.000019Z",
+          "star": 4,
+          "quarter": 2,
+          "tithi": 8,
+          "karana": 14,
+          "yoga": 3,
+          "sign": 1,
+          "lagna": 3,
+          "people": [
+            {
+              "chartId": "Meera",
+              "tara": 8,
+              "chandra": 4
+            }
+          ],
+          "remainder": 4
+        },
+        {
+          "at": "2032-03-18T10:51:00.000005Z",
+          "star": 4,
+          "quarter": 2,
+          "tithi": 8,
+          "karana": 14,
+          "yoga": 3,
+          "sign": 1,
+          "lagna": 4,
+          "people": [
+            {
+              "chartId": "Meera",
+              "tara": 8,
+              "chandra": 4
+            }
+          ],
+          "remainder": 5
+        },
+        {
+          "at": "2032-03-18T11:51:00.000032Z",
+          "star": 4,
+          "quarter": 2,
+          "tithi": 8,
+          "karana": 14,
+          "yoga": 3,
+          "sign": 1,
+          "lagna": 4,
+          "people": [
+            {
+              "chartId": "Meera",
+              "tara": 8,
+              "chandra": 4
+            }
+          ],
+          "remainder": 5
+        }
+      ]
+    },
+    {
+      "activity": "travel",
+      "startUtc": "2032-12-16T18:30:00.000013Z",
+      "endUtc": "2032-12-17T18:30:00.000013Z",
+      "ids": [
+        "Kabir"
+      ],
+      "rise": "2032-12-17T01:04:51.538297Z",
+      "set": "2032-12-17T12:26:50.297401Z",
+      "rahu": [
+        "2032-12-17T05:20:36.072971Z",
+        "2032-12-17T06:45:50.917849Z"
+      ],
+      "probes": [
+        {
+          "at": "2032-12-17T00:51:00.000019Z",
+          "star": 4,
+          "quarter": 4,
+          "tithi": 16,
+          "karana": 30,
+          "yoga": 23,
+          "sign": 2,
+          "lagna": 7,
+          "people": [
+            {
+              "chartId": "Kabir",
+              "tara": 8,
+              "chandra": 12
+            }
+          ],
+          "remainder": 8
+        },
+        {
+          "at": "2032-12-17T01:51:00.000005Z",
+          "star": 4,
+          "quarter": 4,
+          "tithi": 16,
+          "karana": 30,
+          "yoga": 23,
+          "sign": 2,
+          "lagna": 8,
+          "people": [
+            {
+              "chartId": "Kabir",
+              "tara": 8,
+              "chandra": 12
+            }
+          ],
+          "remainder": 0
+        },
+        {
+          "at": "2032-12-17T02:51:00.000032Z",
+          "star": 4,
+          "quarter": 4,
+          "tithi": 16,
+          "karana": 30,
+          "yoga": 23,
+          "sign": 2,
+          "lagna": 8,
+          "people": [
+            {
+              "chartId": "Kabir",
+              "tara": 8,
+              "chandra": 12
+            }
+          ],
+          "remainder": 0
+        },
+        {
+          "at": "2032-12-17T03:51:00.000019Z",
+          "star": 4,
+          "quarter": 4,
+          "tithi": 16,
+          "karana": 30,
+          "yoga": 23,
+          "sign": 2,
+          "lagna": 9,
+          "people": [
+            {
+              "chartId": "Kabir",
+              "tara": 8,
+              "chandra": 12
+            }
+          ],
+          "remainder": 1
+        },
+        {
+          "at": "2032-12-17T04:51:00.000005Z",
+          "star": 4,
+          "quarter": 4,
+          "tithi": 16,
+          "karana": 30,
+          "yoga": 24,
+          "sign": 2,
+          "lagna": 9,
+          "people": [
+            {
+              "chartId": "Kabir",
+              "tara": 8,
+              "chandra": 12
+            }
+          ],
+          "remainder": 1
+        },
+        {
+          "at": "2032-12-17T05:51:00.000032Z",
+          "star": 4,
+          "quarter": 4,
+          "tithi": 16,
+          "karana": 30,
+          "yoga": 24,
+          "sign": 2,
+          "lagna": 10,
+          "people": [
+            {
+              "chartId": "Kabir",
+              "tara": 8,
+              "chandra": 12
+            }
+          ],
+          "remainder": 2
+        },
+        {
+          "at": "2032-12-17T06:51:00.000019Z",
+          "star": 4,
+          "quarter": 4,
+          "tithi": 16,
+          "karana": 30,
+          "yoga": 24,
+          "sign": 2,
+          "lagna": 11,
+          "people": [
+            {
+              "chartId": "Kabir",
+              "tara": 8,
+              "chandra": 12
+            }
+          ],
+          "remainder": 3
+        },
+        {
+          "at": "2032-12-17T07:51:00.000005Z",
+          "star": 5,
+          "quarter": 1,
+          "tithi": 16,
+          "karana": 30,
+          "yoga": 24,
+          "sign": 2,
+          "lagna": 11,
+          "people": [
+            {
+              "chartId": "Kabir",
+              "tara": 9,
+              "chandra": 12
+            }
+          ],
+          "remainder": 4
+        },
+        {
+          "at": "2032-12-17T08:51:00.000032Z",
+          "star": 5,
+          "quarter": 1,
+          "tithi": 16,
+          "karana": 31,
+          "yoga": 24,
+          "sign": 2,
+          "lagna": 0,
+          "people": [
+            {
+              "chartId": "Kabir",
+              "tara": 9,
+              "chandra": 12
+            }
+          ],
+          "remainder": 2
+        },
+        {
+          "at": "2032-12-17T09:51:00.000019Z",
+          "star": 5,
+          "quarter": 1,
+          "tithi": 16,
+          "karana": 31,
+          "yoga": 24,
+          "sign": 2,
+          "lagna": 0,
+          "people": [
+            {
+              "chartId": "Kabir",
+              "tara": 9,
+              "chandra": 12
+            }
+          ],
+          "remainder": 2
+        },
+        {
+          "at": "2032-12-17T10:51:00.000005Z",
+          "star": 5,
+          "quarter": 1,
+          "tithi": 16,
+          "karana": 31,
+          "yoga": 24,
+          "sign": 2,
+          "lagna": 1,
+          "people": [
+            {
+              "chartId": "Kabir",
+              "tara": 9,
+              "chandra": 12
+            }
+          ],
+          "remainder": 3
+        },
+        {
+          "at": "2032-12-17T11:51:00.000032Z",
+          "star": 5,
+          "quarter": 1,
+          "tithi": 16,
+          "karana": 31,
+          "yoga": 24,
+          "sign": 2,
+          "lagna": 1,
+          "people": [
+            {
+              "chartId": "Kabir",
+              "tara": 9,
+              "chandra": 12
+            }
+          ],
+          "remainder": 3
+        }
+      ]
+    }
+  ],
+  "venus": {
+    "at": "2032-04-25T18:03:06.553645Z",
+    "startUtc": "2032-04-25T17:48:42.553664Z",
+    "endUtc": "2032-04-25T18:17:30.553626Z",
+    "incoming": true
+  }
+}

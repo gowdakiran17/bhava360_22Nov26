@@ -1,0 +1,1334 @@
+{
+  "source": "pyswisseph",
+  "version": "2.10.03",
+  "mode": 5,
+  "backend": "Moshier",
+  "fixtures": [
+    {
+      "name": "Asha",
+      "rows": {
+        "sun": {
+          "star": 25,
+          "starLord": "jupiter",
+          "subLord": "venus",
+          "house": 1,
+          "sign": 11,
+          "owned": [
+            7
+          ],
+          "pl": [
+            1,
+            7
+          ],
+          "boundaryFlag": true,
+          "nl": [
+            2,
+            7,
+            11
+          ],
+          "sl": [
+            1,
+            4,
+            9
+          ]
+        },
+        "moon": {
+          "star": 5,
+          "starLord": "mars",
+          "subLord": "jupiter",
+          "house": 4,
+          "sign": 2,
+          "owned": [
+            6
+          ],
+          "pl": [
+            4,
+            6
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            3,
+            10,
+            12
+          ],
+          "sl": [
+            2,
+            7,
+            11
+          ]
+        },
+        "mercury": {
+          "star": 26,
+          "starLord": "saturn",
+          "subLord": "jupiter",
+          "house": 2,
+          "sign": 12,
+          "owned": [
+            5,
+            8
+          ],
+          "pl": [
+            2,
+            5,
+            8
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            1,
+            12
+          ],
+          "sl": [
+            2,
+            7,
+            11
+          ]
+        },
+        "venus": {
+          "star": 23,
+          "starLord": "mars",
+          "subLord": "venus",
+          "house": 1,
+          "sign": 11,
+          "owned": [
+            4,
+            9
+          ],
+          "pl": [
+            1,
+            4,
+            9
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            3,
+            10,
+            12
+          ],
+          "sl": [
+            1,
+            4,
+            9
+          ]
+        },
+        "mars": {
+          "star": 23,
+          "starLord": "mars",
+          "subLord": "mars",
+          "house": 12,
+          "sign": 10,
+          "owned": [
+            3,
+            10
+          ],
+          "pl": [
+            3,
+            10,
+            12
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            3,
+            10,
+            12
+          ],
+          "sl": [
+            3,
+            10,
+            12
+          ]
+        },
+        "jupiter": {
+          "star": 11,
+          "starLord": "venus",
+          "subLord": "venus",
+          "house": 7,
+          "sign": 5,
+          "owned": [
+            2,
+            11
+          ],
+          "pl": [
+            2,
+            7,
+            11
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            1,
+            4,
+            9
+          ],
+          "sl": [
+            1,
+            4,
+            9
+          ]
+        },
+        "saturn": {
+          "star": 22,
+          "starLord": "moon",
+          "subLord": "ketu",
+          "house": 12,
+          "sign": 10,
+          "owned": [
+            1,
+            12
+          ],
+          "pl": [
+            1,
+            12
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            4,
+            6
+          ],
+          "sl": [
+            2,
+            5,
+            8
+          ]
+        },
+        "rahu": {
+          "star": 19,
+          "starLord": "ketu",
+          "subLord": "mercury",
+          "house": 11,
+          "sign": 9,
+          "owned": [],
+          "pl": [
+            2,
+            7,
+            11
+          ],
+          "boundaryFlag": false,
+          "agency": {
+            "dispositor": "jupiter",
+            "conjoined": [],
+            "aspectedBy": [
+              "jupiter"
+            ]
+          },
+          "nl": [
+            2,
+            5,
+            8
+          ],
+          "sl": [
+            2,
+            5,
+            8
+          ]
+        },
+        "ketu": {
+          "star": 6,
+          "starLord": "rahu",
+          "subLord": "mercury",
+          "house": 5,
+          "sign": 3,
+          "owned": [],
+          "pl": [
+            2,
+            5,
+            8
+          ],
+          "boundaryFlag": false,
+          "agency": {
+            "dispositor": "mercury",
+            "conjoined": [],
+            "aspectedBy": []
+          },
+          "nl": [
+            2,
+            7,
+            11
+          ],
+          "sl": [
+            2,
+            5,
+            8
+          ]
+        }
+      },
+      "birthInstantUtc": "1992-03-12T00:10:00Z",
+      "latitude": 12.97,
+      "longitude": 77.59,
+      "timeZone": "Asia/Kolkata"
+    },
+    {
+      "name": "Ravi",
+      "rows": {
+        "sun": {
+          "star": 9,
+          "starLord": "mercury",
+          "subLord": "mercury",
+          "house": 9,
+          "sign": 4,
+          "owned": [
+            10
+          ],
+          "pl": [
+            9,
+            10
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            8,
+            10,
+            11
+          ],
+          "sl": [
+            8,
+            10,
+            11
+          ]
+        },
+        "moon": {
+          "star": 24,
+          "starLord": "rahu",
+          "subLord": "venus",
+          "house": 4,
+          "sign": 11,
+          "owned": [
+            9
+          ],
+          "pl": [
+            4,
+            9
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            1,
+            3,
+            4,
+            6,
+            9
+          ],
+          "sl": [
+            7,
+            8,
+            12
+          ]
+        },
+        "mercury": {
+          "star": 10,
+          "starLord": "ketu",
+          "subLord": "ketu",
+          "house": 10,
+          "sign": 5,
+          "owned": [
+            8,
+            11
+          ],
+          "pl": [
+            8,
+            10,
+            11
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            1,
+            3,
+            4,
+            6,
+            7,
+            8,
+            9,
+            12
+          ],
+          "sl": [
+            1,
+            3,
+            4,
+            6,
+            7,
+            8,
+            9,
+            12
+          ]
+        },
+        "venus": {
+          "star": 6,
+          "starLord": "rahu",
+          "subLord": "rahu",
+          "house": 8,
+          "sign": 3,
+          "owned": [
+            7,
+            12
+          ],
+          "pl": [
+            7,
+            8,
+            12
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            1,
+            3,
+            4,
+            6,
+            9
+          ],
+          "sl": [
+            1,
+            3,
+            4,
+            6,
+            9
+          ]
+        },
+        "mars": {
+          "star": 8,
+          "starLord": "saturn",
+          "subLord": "mars",
+          "house": 9,
+          "sign": 4,
+          "owned": [
+            1,
+            6
+          ],
+          "pl": [
+            1,
+            6,
+            9
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            1,
+            3,
+            4
+          ],
+          "sl": [
+            1,
+            6,
+            9
+          ]
+        },
+        "jupiter": {
+          "star": 22,
+          "starLord": "moon",
+          "subLord": "mercury",
+          "house": 3,
+          "sign": 10,
+          "owned": [
+            2,
+            5
+          ],
+          "pl": [
+            2,
+            3,
+            5
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            4,
+            9
+          ],
+          "sl": [
+            8,
+            10,
+            11
+          ]
+        },
+        "saturn": {
+          "star": 16,
+          "starLord": "jupiter",
+          "subLord": "venus",
+          "house": 1,
+          "sign": 7,
+          "owned": [
+            3,
+            4
+          ],
+          "pl": [
+            1,
+            3,
+            4
+          ],
+          "boundaryFlag": true,
+          "nl": [
+            2,
+            3,
+            5
+          ],
+          "sl": [
+            7,
+            8,
+            12
+          ]
+        },
+        "rahu": {
+          "star": 2,
+          "starLord": "venus",
+          "subLord": "jupiter",
+          "house": 6,
+          "sign": 1,
+          "owned": [],
+          "pl": [
+            1,
+            3,
+            4,
+            6,
+            9
+          ],
+          "boundaryFlag": false,
+          "agency": {
+            "dispositor": "mars",
+            "conjoined": [],
+            "aspectedBy": [
+              "saturn"
+            ]
+          },
+          "nl": [
+            7,
+            8,
+            12
+          ],
+          "sl": [
+            2,
+            3,
+            5
+          ]
+        },
+        "ketu": {
+          "star": 16,
+          "starLord": "jupiter",
+          "subLord": "jupiter",
+          "house": 12,
+          "sign": 7,
+          "owned": [],
+          "pl": [
+            1,
+            3,
+            4,
+            6,
+            7,
+            8,
+            9,
+            12
+          ],
+          "boundaryFlag": false,
+          "agency": {
+            "dispositor": "venus",
+            "conjoined": [
+              "saturn"
+            ],
+            "aspectedBy": [
+              "mars"
+            ]
+          },
+          "nl": [
+            2,
+            3,
+            5
+          ],
+          "sl": [
+            2,
+            3,
+            5
+          ]
+        }
+      },
+      "birthInstantUtc": "1985-08-03T08:40:00Z",
+      "latitude": 12.3,
+      "longitude": 76.64,
+      "timeZone": "Asia/Kolkata"
+    },
+    {
+      "name": "Meera",
+      "rows": {
+        "sun": {
+          "star": 19,
+          "starLord": "ketu",
+          "subLord": "rahu",
+          "house": 5,
+          "sign": 9,
+          "owned": [
+            1
+          ],
+          "pl": [
+            1,
+            5
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            1,
+            2,
+            3,
+            5,
+            8,
+            10,
+            11
+          ],
+          "sl": [
+            1,
+            2,
+            3,
+            5,
+            8,
+            10,
+            11
+          ]
+        },
+        "moon": {
+          "star": 25,
+          "starLord": "jupiter",
+          "subLord": "saturn",
+          "house": 7,
+          "sign": 11,
+          "owned": [
+            12
+          ],
+          "pl": [
+            7,
+            12
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            5,
+            8,
+            11
+          ],
+          "sl": [
+            6,
+            7,
+            10
+          ]
+        },
+        "mercury": {
+          "star": 20,
+          "starLord": "venus",
+          "subLord": "venus",
+          "house": 5,
+          "sign": 9,
+          "owned": [
+            2,
+            11
+          ],
+          "pl": [
+            2,
+            5,
+            11
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            3,
+            5,
+            10
+          ],
+          "sl": [
+            3,
+            5,
+            10
+          ]
+        },
+        "venus": {
+          "star": 19,
+          "starLord": "ketu",
+          "subLord": "ketu",
+          "house": 5,
+          "sign": 9,
+          "owned": [
+            3,
+            10
+          ],
+          "pl": [
+            3,
+            5,
+            10
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            1,
+            2,
+            3,
+            5,
+            8,
+            10,
+            11
+          ],
+          "sl": [
+            1,
+            2,
+            3,
+            5,
+            8,
+            10,
+            11
+          ]
+        },
+        "mars": {
+          "star": 24,
+          "starLord": "rahu",
+          "subLord": "venus",
+          "house": 7,
+          "sign": 11,
+          "owned": [
+            4,
+            9
+          ],
+          "pl": [
+            4,
+            7,
+            9
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            1,
+            2,
+            3,
+            5,
+            8,
+            10,
+            11
+          ],
+          "sl": [
+            3,
+            5,
+            10
+          ]
+        },
+        "jupiter": {
+          "star": 6,
+          "starLord": "rahu",
+          "subLord": "moon",
+          "house": 11,
+          "sign": 3,
+          "owned": [
+            5,
+            8
+          ],
+          "pl": [
+            5,
+            8,
+            11
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            1,
+            2,
+            3,
+            5,
+            8,
+            10,
+            11
+          ],
+          "sl": [
+            7,
+            12
+          ]
+        },
+        "saturn": {
+          "star": 4,
+          "starLord": "moon",
+          "subLord": "saturn",
+          "house": 10,
+          "sign": 2,
+          "owned": [
+            6,
+            7
+          ],
+          "pl": [
+            6,
+            7,
+            10
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            7,
+            12
+          ],
+          "sl": [
+            6,
+            7,
+            10
+          ]
+        },
+        "rahu": {
+          "star": 5,
+          "starLord": "mars",
+          "subLord": "venus",
+          "house": 11,
+          "sign": 3,
+          "owned": [],
+          "pl": [
+            1,
+            2,
+            3,
+            5,
+            8,
+            10,
+            11
+          ],
+          "boundaryFlag": false,
+          "agency": {
+            "dispositor": "mercury",
+            "conjoined": [
+              "jupiter"
+            ],
+            "aspectedBy": [
+              "mercury",
+              "sun",
+              "venus"
+            ]
+          },
+          "nl": [
+            4,
+            7,
+            9
+          ],
+          "sl": [
+            3,
+            5,
+            10
+          ]
+        },
+        "ketu": {
+          "star": 19,
+          "starLord": "ketu",
+          "subLord": "sun",
+          "house": 5,
+          "sign": 9,
+          "owned": [],
+          "pl": [
+            1,
+            2,
+            3,
+            5,
+            8,
+            10,
+            11
+          ],
+          "boundaryFlag": false,
+          "agency": {
+            "dispositor": "jupiter",
+            "conjoined": [
+              "mercury",
+              "sun",
+              "venus"
+            ],
+            "aspectedBy": [
+              "jupiter"
+            ]
+          },
+          "nl": [
+            1,
+            2,
+            3,
+            5,
+            8,
+            10,
+            11
+          ],
+          "sl": [
+            1,
+            5
+          ]
+        }
+      },
+      "birthInstantUtc": "2001-12-21T17:00:00Z",
+      "latitude": 28.61,
+      "longitude": 77.21,
+      "timeZone": "Asia/Kolkata"
+    },
+    {
+      "name": "Kabir",
+      "rows": {
+        "sun": {
+          "star": 5,
+          "starLord": "mars",
+          "subLord": "rahu",
+          "house": 12,
+          "sign": 2,
+          "owned": [
+            3
+          ],
+          "pl": [
+            3,
+            12
+          ],
+          "boundaryFlag": true,
+          "nl": [
+            3,
+            6,
+            11
+          ],
+          "sl": [
+            1,
+            4,
+            12
+          ]
+        },
+        "moon": {
+          "star": 7,
+          "starLord": "jupiter",
+          "subLord": "moon",
+          "house": 2,
+          "sign": 4,
+          "owned": [
+            2
+          ],
+          "pl": [
+            2
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            1,
+            7,
+            10
+          ],
+          "sl": [
+            2
+          ]
+        },
+        "mercury": {
+          "star": 4,
+          "starLord": "moon",
+          "subLord": "mercury",
+          "house": 12,
+          "sign": 2,
+          "owned": [
+            1,
+            4
+          ],
+          "pl": [
+            1,
+            4,
+            12
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            2
+          ],
+          "sl": [
+            1,
+            4,
+            12
+          ]
+        },
+        "venus": {
+          "star": 7,
+          "starLord": "jupiter",
+          "subLord": "venus",
+          "house": 2,
+          "sign": 3,
+          "owned": [
+            5,
+            12
+          ],
+          "pl": [
+            2,
+            5,
+            12
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            1,
+            7,
+            10
+          ],
+          "sl": [
+            2,
+            5,
+            12
+          ]
+        },
+        "mars": {
+          "star": 10,
+          "starLord": "ketu",
+          "subLord": "moon",
+          "house": 3,
+          "sign": 5,
+          "owned": [
+            6,
+            11
+          ],
+          "pl": [
+            3,
+            6,
+            11
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            1,
+            3,
+            6,
+            7,
+            10,
+            11
+          ],
+          "sl": [
+            2
+          ]
+        },
+        "jupiter": {
+          "star": 6,
+          "starLord": "rahu",
+          "subLord": "venus",
+          "house": 1,
+          "sign": 3,
+          "owned": [
+            7,
+            10
+          ],
+          "pl": [
+            1,
+            7,
+            10
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            1,
+            4,
+            12
+          ],
+          "sl": [
+            2,
+            5,
+            12
+          ]
+        },
+        "saturn": {
+          "star": 10,
+          "starLord": "ketu",
+          "subLord": "venus",
+          "house": 3,
+          "sign": 5,
+          "owned": [
+            8,
+            9
+          ],
+          "pl": [
+            3,
+            8,
+            9
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            1,
+            3,
+            6,
+            7,
+            10,
+            11
+          ],
+          "sl": [
+            2,
+            5,
+            12
+          ]
+        },
+        "rahu": {
+          "star": 12,
+          "starLord": "sun",
+          "subLord": "venus",
+          "house": 4,
+          "sign": 6,
+          "owned": [],
+          "pl": [
+            1,
+            4,
+            12
+          ],
+          "boundaryFlag": false,
+          "agency": {
+            "dispositor": "mercury",
+            "conjoined": [],
+            "aspectedBy": []
+          },
+          "nl": [
+            3,
+            12
+          ],
+          "sl": [
+            2,
+            5,
+            12
+          ]
+        },
+        "ketu": {
+          "star": 26,
+          "starLord": "saturn",
+          "subLord": "venus",
+          "house": 10,
+          "sign": 12,
+          "owned": [],
+          "pl": [
+            1,
+            3,
+            6,
+            7,
+            10,
+            11
+          ],
+          "boundaryFlag": false,
+          "agency": {
+            "dispositor": "jupiter",
+            "conjoined": [],
+            "aspectedBy": [
+              "mars"
+            ]
+          },
+          "nl": [
+            3,
+            8,
+            9
+          ],
+          "sl": [
+            2,
+            5,
+            12
+          ]
+        }
+      },
+      "birthInstantUtc": "1978-06-09T01:45:00Z",
+      "latitude": 19.08,
+      "longitude": 72.88,
+      "timeZone": "Asia/Kolkata"
+    },
+    {
+      "name": "Dev",
+      "rows": {
+        "sun": {
+          "star": 20,
+          "starLord": "venus",
+          "subLord": "jupiter",
+          "house": 10,
+          "sign": 9,
+          "owned": [
+            6
+          ],
+          "pl": [
+            6,
+            10
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            3,
+            8
+          ],
+          "sl": [
+            1,
+            9,
+            10
+          ]
+        },
+        "moon": {
+          "star": 24,
+          "starLord": "rahu",
+          "subLord": "saturn",
+          "house": 12,
+          "sign": 11,
+          "owned": [
+            5
+          ],
+          "pl": [
+            5,
+            12
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            3,
+            8
+          ],
+          "sl": [
+            11,
+            12
+          ]
+        },
+        "mercury": {
+          "star": 21,
+          "starLord": "sun",
+          "subLord": "saturn",
+          "house": 11,
+          "sign": 10,
+          "owned": [
+            4,
+            7
+          ],
+          "pl": [
+            4,
+            7,
+            11
+          ],
+          "boundaryFlag": true,
+          "nl": [
+            6,
+            10
+          ],
+          "sl": [
+            11,
+            12
+          ]
+        },
+        "venus": {
+          "star": 17,
+          "starLord": "saturn",
+          "subLord": "saturn",
+          "house": 8,
+          "sign": 8,
+          "owned": [
+            3,
+            8
+          ],
+          "pl": [
+            3,
+            8
+          ],
+          "boundaryFlag": true,
+          "nl": [
+            11,
+            12
+          ],
+          "sl": [
+            11,
+            12
+          ]
+        },
+        "mars": {
+          "star": 10,
+          "starLord": "ketu",
+          "subLord": "jupiter",
+          "house": 6,
+          "sign": 5,
+          "owned": [
+            2,
+            9
+          ],
+          "pl": [
+            2,
+            6,
+            9
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            2,
+            6,
+            9,
+            11,
+            12
+          ],
+          "sl": [
+            1,
+            9,
+            10
+          ]
+        },
+        "jupiter": {
+          "star": 17,
+          "starLord": "saturn",
+          "subLord": "moon",
+          "house": 9,
+          "sign": 8,
+          "owned": [
+            1,
+            10
+          ],
+          "pl": [
+            1,
+            9,
+            10
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            11,
+            12
+          ],
+          "sl": [
+            5,
+            12
+          ]
+        },
+        "saturn": {
+          "star": 24,
+          "starLord": "rahu",
+          "subLord": "ketu",
+          "house": 12,
+          "sign": 11,
+          "owned": [
+            11,
+            12
+          ],
+          "pl": [
+            11,
+            12
+          ],
+          "boundaryFlag": false,
+          "nl": [
+            3,
+            8
+          ],
+          "sl": [
+            2,
+            6,
+            9,
+            11,
+            12
+          ]
+        },
+        "rahu": {
+          "star": 15,
+          "starLord": "rahu",
+          "subLord": "moon",
+          "house": 8,
+          "sign": 7,
+          "owned": [],
+          "pl": [
+            3,
+            8
+          ],
+          "boundaryFlag": false,
+          "agency": {
+            "dispositor": "venus",
+            "conjoined": [],
+            "aspectedBy": []
+          },
+          "nl": [
+            3,
+            8
+          ],
+          "sl": [
+            5,
+            12
+          ]
+        },
+        "ketu": {
+          "star": 2,
+          "starLord": "venus",
+          "subLord": "rahu",
+          "house": 2,
+          "sign": 1,
+          "owned": [],
+          "pl": [
+            2,
+            6,
+            9,
+            11,
+            12
+          ],
+          "boundaryFlag": false,
+          "agency": {
+            "dispositor": "mars",
+            "conjoined": [],
+            "aspectedBy": [
+              "saturn"
+            ]
+          },
+          "nl": [
+            3,
+            8
+          ],
+          "sl": [
+            3,
+            8
+          ]
+        }
+      },
+      "birthInstantUtc": "1995-01-05T06:30:00Z",
+      "latitude": 13.08,
+      "longitude": 80.27,
+      "timeZone": "Asia/Kolkata"
+    }
+  ]
+}

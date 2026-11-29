@@ -14,7 +14,8 @@ const orbitId: Record<Orbit, number> = {
   meanNode: C.SE_MEAN_NODE,
   trueNode: C.SE_TRUE_NODE,
 };
-const frameFlag = (frame: Frame) => (frame === 'lahiri' ? C.SEFLG_SIDEREAL : 0);
+const frameFlag = (frame: Frame) =>
+  frame === 'tropical' ? 0 : C.SEFLG_SIDEREAL;
 
 export async function createSwissEphemeris(): Promise<EphemerisPort> {
   const wasm = createRequire(import.meta.url).resolve(
@@ -22,6 +23,39 @@ export async function createSwissEphemeris(): Promise<EphemerisPort> {
   );
   const swiss = await load(await readFile(wasm));
   swiss.swe_set_sid_mode(C.SE_SIDM_LAHIRI, 0, 0);
+  // Swiss keeps sidereal mode on the WASM instance. Restore its default even on failure.
+  function inFrame<T>(frame: Frame, calculate: () => T): T {
+    if (frame !== 'krishnamurti') return calculate();
+    swiss.swe_set_sid_mode(C.SE_SIDM_KRISHNAMURTI, 0, 0);
+    try {
+      return calculate();
+    } finally {
+      swiss.swe_set_sid_mode(C.SE_SIDM_LAHIRI, 0, 0);
+    }
+  }
+  function angles(
+    jd: number,
+    latitude: number,
+    longitude: number,
+    frame: Frame,
+  ) {
+    const result = inFrame(frame, () =>
+      swiss.swe_houses_ex(
+        jd,
+        frameFlag(frame),
+        latitude,
+        longitude,
+        'W'.charCodeAt(0),
+      ),
+    );
+    if (
+      result.returnCode < 0 ||
+      !Number.isFinite(result.ascmc[0]) ||
+      !Number.isFinite(result.ascmc[1])
+    )
+      throw new RangeError('Chart angles unavailable');
+    return result.ascmc;
+  }
   function lahiriAyanamsa(jd: number) {
     const { returnCode, ayanamsa, error } = swiss.swe_get_ayanamsa_ex_ut(
       jd,
@@ -71,21 +105,11 @@ export async function createSwissEphemeris(): Promise<EphemerisPort> {
           disc.returnCode >= 0 && disc.attr[3] > 0 ? disc.attr[3] * 60 : null,
       };
     },
-    solarGeometry(jd, latitude, longitude, elevationM) {
-      const angles = swiss.swe_houses_ex(
-        jd,
-        C.SEFLG_SIDEREAL,
-        latitude,
-        longitude,
-        'W'.charCodeAt(0),
-      );
+    solarGeometry(jd, latitude, longitude, elevationM, frame = 'lahiri') {
+      const [, mc] = angles(jd, latitude, longitude, frame);
       const sun = swiss.swe_calc_ut(jd, C.SE_SUN, C.SEFLG_MOSEPH);
       const equation = swiss.swe_time_equ(jd);
-      if (
-        angles.returnCode < 0 ||
-        sun.returnCode < 0 ||
-        equation.returnCode < 0
-      )
+      if (sun.returnCode < 0 || equation.returnCode < 0)
         throw new RangeError('Solar geometry unavailable');
       const altitude = swiss.swe_azalt(
         jd,
@@ -96,7 +120,7 @@ export async function createSwissEphemeris(): Promise<EphemerisPort> {
         [sun.xx[0], sun.xx[1], sun.xx[2]],
       )[1];
       return {
-        mc: angles.ascmc[1],
+        mc,
         altitude,
         apparentHour: ((jd + 0.5 + longitude / 360 + equation.te) % 1) * 24,
       };
@@ -136,10 +160,8 @@ export async function createSwissEphemeris(): Promise<EphemerisPort> {
     },
     longitude(jd, orbit, frame) {
       const requested = C.SEFLG_MOSEPH | C.SEFLG_SPEED | frameFlag(frame);
-      const { returnCode, xx, error } = swiss.swe_calc_ut(
-        jd,
-        orbitId[orbit],
-        requested,
+      const { returnCode, xx, error } = inFrame(frame, () =>
+        swiss.swe_calc_ut(jd, orbitId[orbit], requested),
       );
       if (
         returnCode < 0 ||
@@ -156,16 +178,7 @@ export async function createSwissEphemeris(): Promise<EphemerisPort> {
     },
     lahiriAyanamsa,
     ascendant(jd, latitude, longitude, frame) {
-      const { returnCode, ascmc } = swiss.swe_houses_ex(
-        jd,
-        frameFlag(frame),
-        latitude,
-        longitude,
-        'W'.charCodeAt(0),
-      );
-      if (returnCode < 0 || !Number.isFinite(ascmc[0]))
-        throw new RangeError('Ascendant unavailable');
-      return ascmc[0];
+      return angles(jd, latitude, longitude, frame)[0];
     },
   };
 }

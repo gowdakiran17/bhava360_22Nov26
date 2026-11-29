@@ -57,6 +57,33 @@ export interface StrengthOptions {
 export type Profile = Required<Omit<StrengthOptions, 'regionalList'>> &
   Pick<StrengthOptions, 'regionalList'>;
 
+export function naturalBenefics(
+  kb: Catalogue,
+  sign: Record<string, number>,
+  phase: number,
+  o: Pick<Profile, 'moon' | 'mercury'>,
+) {
+  const natural = resource(kb, 'planets/benefic-profile');
+  const window = natural.moon.variants[o.moon];
+  const benefic = mapValues(
+    bodies,
+    (g) => natural.always_benefic.includes(g) as boolean,
+  );
+  benefic.moon =
+    (phase > window.lower_deg ||
+      (window.lower_inclusive && phase === window.lower_deg)) &&
+    (phase < window.upper_deg ||
+      (window.upper_inclusive && phase === window.upper_deg));
+  const companions: string[] = natural.mercury.associates.filter(
+    (g: string) => sign[g] === sign.mercury,
+  );
+  benefic.mercury =
+    o.mercury === 'mercury-strict'
+      ? companions.every((g) => benefic[g])
+      : sum(companions.map((g) => (benefic[g] ? 1 : -1))) >= 0;
+  return benefic;
+}
+
 export function strengthChart(kb: Catalogue, f: VedicFacts, o: Profile) {
   const signs: { id: string; lord: string }[] = resource(
     kb,
@@ -79,26 +106,9 @@ export function strengthChart(kb: Catalogue, f: VedicFacts, o: Profile) {
   const rising = asc === null ? null : Math.floor(asc / 30);
   const dignity = resource(kb, 'dignity/sign-dignities'),
     rel = resource(kb, 'dignity/relationships');
-  const natural = resource(kb, 'planets/benefic-profile'),
-    orbs = resource(kb, 'states/combustion-orbs').orbs;
-  const phase = mod(lon.moon - lon.sun),
-    window = natural.moon.variants[o.moon];
-  const benefic = mapValues(
-    bodies,
-    (g) => natural.always_benefic.includes(g) as boolean,
-  );
-  benefic.moon =
-    (phase > window.lower_deg ||
-      (window.lower_inclusive && phase === window.lower_deg)) &&
-    (phase < window.upper_deg ||
-      (window.upper_inclusive && phase === window.upper_deg));
-  const companions: string[] = natural.mercury.associates.filter(
-    (g: string) => sign[g] === sign.mercury,
-  );
-  benefic.mercury =
-    o.mercury === 'mercury-strict'
-      ? companions.every((g) => benefic[g])
-      : sum(companions.map((g) => (benefic[g] ? 1 : -1))) >= 0;
+  const phase = mod(lon.moon - lon.sun);
+  const benefic = naturalBenefics(kb, sign, phase, o);
+  const orbs = resource(kb, 'states/combustion-orbs').orbs;
   const friendships = mapValues(planets, (g) =>
     mapValues(planets, (other) => {
       const table = rule(kb, 'planets.' + g).graha.natural_friendships;

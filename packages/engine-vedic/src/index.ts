@@ -59,6 +59,12 @@ export interface VedicFacts {
 import { computePanchang, type PanchangInput } from './panchang';
 import { computeVimshottari, type VimshottariInput } from './vimshottari';
 import { computeStrength, type StrengthInput } from './strength';
+import { createNadi, type NadiAccess } from './nadi';
+export { projectNadiPreview, type NadiAccess, type NadiInput } from './nadi';
+export { nadiModule } from './nadi-method';
+import { computeMuhurta, type MuhurtaInput } from './muhurta';
+export type { MuhurtaInput };
+export { projectMuhurta } from './muhurta-copy';
 import { createMatching, type MatchingInput } from './matching';
 export { projectMatching, type MatchingInput } from './matching';
 import { computeGochara, type GocharaInput } from './gochara';
@@ -77,11 +83,14 @@ export type {
   VimshottariInput,
   StrengthInput,
 };
-export function createVedicEngine(port: EphemerisPort) {
+export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
   const catalogue = loadCatalogue();
   const jaimini = loadJaimini();
   const { nakshatras, methods } = catalogue;
   const engine = {
+    computeNadi: createNadi(port, catalogue, access),
+    computeMuhurta: (input: MuhurtaInput) =>
+      computeMuhurta(port, catalogue, input),
     computeMatching(
       input: MatchingInput,
     ): ReturnType<ReturnType<typeof createMatching>> {
@@ -260,6 +269,8 @@ export function createVedicEngine(port: EphemerisPort) {
       };
     },
   } satisfies EngineModule<VedicInput, VedicFacts> & {
+    computeNadi: ReturnType<typeof createNadi>;
+    computeMuhurta(input: MuhurtaInput): ReturnType<typeof computeMuhurta>;
     computeMatching: ReturnType<typeof createMatching>;
     computeGochara(input: GocharaInput): ReturnType<typeof computeGochara>;
     computeJaimini(input: JaiminiInput): ReturnType<typeof computeJaimini>;

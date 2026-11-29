@@ -125,6 +125,30 @@ The sign-based Sade Sati episode runs from the first entry into the sign precedi
 
 Method locators: `vedic/transits/evidence.yaml`, `vedic/transits/vedha.yaml` (Rao, ch. 26 §26.3, table 63), `vedic.doshas.sade-sati`, `vedic/strength/ashtakavarga/bindu.yaml`, and `vedic.strength-ashtakavarga.kakshya` in the admin Vedic export. Regenerate the independent Moshier benchmark with `python tests/golden/generate_gochara.py`.
 
+### Nakshatra Nadi (held, admin-only)
+
+`createVedicEngine(port, access).computeNadi(input)` returns a result only when the trusted server caller supplies an admin audience and the `engine.nadi` flag is explicitly true. Build the access context from staff authorization and server flags. The default engine skips the calculation and its YAML loader. The loader reads the nine CN-A01–A09 bindings and their calculation prerequisites directly from the Nakshatra Nadi YAML directory. Each internal chart carries the `kp-chalita` convention and unverified status.
+
+The Swiss adapter uses Krishnamurti mode 5 for both positions and angles, with the true node and its antipode. The Ascendant, IC, Descendant and MC are house centres. Forward quadrant trisection gives the other centres. Each circular midpoint starts the next bhava, while ownership follows whole signs from the Lagna sign. The house boundary flag covers one degree on either side. Star and sub intervals include the lower endpoint. Subdivisions start with the star lord and follow the Vimshottari proportions. The period convention uses a Julian year of 365.25 days.
+
+Each PL combines occupancy and ownership. Nodes collect their occupied bhava and the combinations of their dispositor, same-sign and aspecting classical planets. NL and SL look up the corresponding lords’ combinations. The power-planet set combines unused star lords and self-star bodies. The separate power-house set subtracts the chart-wide NL union from the PL union. For an uncertain time, sign, star and sub facts are checked across the declared interval. A missing house frame withholds the lines.
+
+An optional query binds an Antar lord and event houses for an internal gate check. NL supplies the witness, with PL also eligible for an untenanted lord. Only a passing gate receives line weights. A self-star lord uses PL and NL alone. The chart always reports cusp promise unavailable, event timing withheld and the transit trigger withheld. The text-only preview takes one of the required locales and uses the KB’s quiet or withheld copy.
+
+Method locators and rule IDs come from `kb/nadi/nakshatra-nadi/module.yaml#class_method_index`. Regenerate the independent five-chart benchmark with `python tests/golden/generate_nadi.py`; it uses pyswisseph mode 5 and Swiss Porphyry quadrant divisions as the Sripati centres.
+
+### Muhurta election windows
+
+`computeMuhurta` binds one of the eight election activity profiles (or its declared alias) to a city, coordinates, IANA zone and half-open UTC range. Each participant supplies a chart ID, birth instant, birth zone and precision. Marriage requires two distinct chart IDs. Tara and Chandra use each person's sign and star only when both are stable over the birth interval. Missing participants or unstable Moons produce limited evidence.
+
+Windows split at actual local sunrise, sunset, Rahu Kaal and other exclusion endpoints, Panchang and pada transitions, election Lagna and D9 boundaries, sign changes, and relevant speed reversals and combustion thresholds. The convention records Lahiri, mean nodes, apparent upper-limb sunrise with refraction, the regional switches and the optional Abhijit overlay. The optional lunar Abhijit interval changes only the activity's star preference; the daytime Abhijit interval is recorded separately. Each city uses its own civil days and UTC offsets.
+
+Each window preserves the individual Tara and Chandra directions and named reliefs. The Panchaka remainder qualifies its underlying observations and does not count toward the minimum of three independent channels. Hard exclusions take precedence. Gandanta and unresolved hard inputs withhold recommendations. The default regional switches enable Kharmas, angular Asta and Adhika for their listed activities. Chaturmas, Holashtak and regional Panchaka are opt-in. A southern travel restriction needs the departure direction when the Moon enters the relevant sector.
+
+For marriage, the export provides malefic Latta counts and requires star obstruction to be resolved. A positive Latta blocks directly. A separate election Vedha table is missing. A caller with reviewed evidence can supply bounded `starVedha` intervals; uncovered intervals with no known blocker remain unresolved. The engine keeps the angular combustion test independent of that evidence.
+
+The admin result contains the chronological partition and the eligible list ranked by tone, then UTC start and end. Consumer projection selects the approved activity and window-rule copy, localized tone and offset-bearing local endpoints. The optional Abhijit convention is admin-only. Method locators are `vedic/muhurta/selection.yaml`, `ranking-policy.yaml`, `region-policy.yaml`, and the selected `vedic.muhurta.*` activity in the admin Vedic export. Regenerate the five-fixture reference with `python tests/golden/generate_muhurta.py`.
+
 ### Matching
 
 `computeMatching` takes two birth inputs with explicit consent and opposite declared roles (`row` and `column`). Array order and personal attributes never assign roles. Both Moons use the merged engine’s Lahiri positions. The sign, star and pada must stay stable throughout each declared birth interval. North also requires a stable Vashya class at the Sagittarius and Capricorn half-sign boundaries. A missing prerequisite withholds the reading. An unavailable Lagna independently withholds Lagna-based Kuja context.
