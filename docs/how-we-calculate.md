@@ -349,3 +349,29 @@ currently reported in `convention.defaults`:
 - Treat the destination zone as a label and retain the natal instant even across local dates.
 - Support one to three destinations per comparison (`compare_limit`).
 - Withhold tone until the checker has dasha and transit evidence.
+
+### Vedic natal doshas
+
+`createVedicDoshaEngine(port).computeFacts(input)` evaluates five disputed
+natal screens in the Lahiri frame. It shares their predicates and fact builder
+with the strength engine. The standalone calculation needs only planetary
+longitudes and the ascendant. Each sign-sharing witness identifies its planet
+and node. Pitru also requires the ninth whole-sign house from a stable Lagna.
+The one-degree proximity note applies separately to each matching pair,
+including equality. The directed enclosure uses all seven classical grahas.
+
+Known-time charts use the supplied instant. Approximate times use the existing
+quarter-hour radius. Unknown times use the natal civil date and withhold the
+Moon and Lagna. The calculation checks the bounds, working instant and
+minute samples for changes in dependent signs, enclosure and proximity. An
+unresolved witness stays unknown; an independent established witness can still
+satisfy an alternative in the KB rule. Effects and disputed confidence are
+internal. The public projection reads approved EN/KN/HI text for surviving
+records. The enclosure additionally requires the detail option.
+
+#### KB additions
+
+Proposed convention entries (`approval: draft`) would lock the standalone
+defaults for shared-sign formation without a degree limit, mean nodes with
+explicit true-node selection, inclusive enclosure endpoints with a separate
+strict-interior check, and omission of severity rankings and dosha counts.

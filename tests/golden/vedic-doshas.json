@@ -1,0 +1,160 @@
+{
+  "source": "pyswisseph 2.10.03, Moshier, Lahiri, mean node, whole sign",
+  "latitude": 12.97,
+  "longitude": 77.59,
+  "cases": [
+    {
+      "utc": "2030-01-01T06:00:00Z",
+      "confined": false,
+      "interior": false,
+      "bound": {
+        "grahan": [
+          {
+            "body": "sun",
+            "node": "rahu",
+            "close": false
+          }
+        ],
+        "pitru": [],
+        "shrapit": [],
+        "guru-chandal": []
+      }
+    },
+    {
+      "utc": "2030-01-11T06:00:00Z",
+      "confined": false,
+      "interior": false,
+      "bound": {
+        "grahan": [],
+        "pitru": [],
+        "shrapit": [],
+        "guru-chandal": []
+      }
+    },
+    {
+      "utc": "2030-01-25T06:00:00Z",
+      "confined": false,
+      "interior": false,
+      "bound": {
+        "grahan": [],
+        "pitru": [],
+        "shrapit": [],
+        "guru-chandal": [
+          {
+            "body": "jupiter",
+            "node": "rahu",
+            "close": false
+          }
+        ]
+      }
+    },
+    {
+      "utc": "2030-02-26T06:00:00Z",
+      "confined": false,
+      "interior": false,
+      "bound": {
+        "grahan": [
+          {
+            "body": "moon",
+            "node": "rahu",
+            "close": true
+          }
+        ],
+        "pitru": [],
+        "shrapit": [],
+        "guru-chandal": [
+          {
+            "body": "jupiter",
+            "node": "rahu",
+            "close": false
+          }
+        ]
+      }
+    },
+    {
+      "utc": "2030-05-18T06:00:00Z",
+      "confined": false,
+      "interior": false,
+      "bound": {
+        "grahan": [
+          {
+            "body": "sun",
+            "node": "ketu",
+            "close": false
+          },
+          {
+            "body": "moon",
+            "node": "rahu",
+            "close": false
+          }
+        ],
+        "pitru": [],
+        "shrapit": [],
+        "guru-chandal": []
+      }
+    },
+    {
+      "utc": "2030-06-29T06:00:00Z",
+      "confined": false,
+      "interior": false,
+      "bound": {
+        "grahan": [
+          {
+            "body": "moon",
+            "node": "ketu",
+            "close": false
+          }
+        ],
+        "pitru": [
+          {
+            "body": "moon",
+            "node": "ketu",
+            "close": false
+          }
+        ],
+        "shrapit": [],
+        "guru-chandal": []
+      }
+    },
+    {
+      "utc": "2036-03-25T06:00:00Z",
+      "confined": false,
+      "interior": false,
+      "bound": {
+        "grahan": [],
+        "pitru": [],
+        "shrapit": [
+          {
+            "body": "saturn",
+            "node": "rahu",
+            "close": false
+          }
+        ],
+        "guru-chandal": []
+      }
+    },
+    {
+      "utc": "2038-07-30T06:00:00Z",
+      "confined": true,
+      "interior": true,
+      "bound": {
+        "grahan": [
+          {
+            "body": "moon",
+            "node": "rahu",
+            "close": false
+          }
+        ],
+        "pitru": [
+          {
+            "body": "moon",
+            "node": "rahu",
+            "close": false
+          }
+        ],
+        "shrapit": [],
+        "guru-chandal": []
+      }
+    }
+  ]
+}
