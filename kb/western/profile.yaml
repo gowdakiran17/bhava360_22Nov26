@@ -166,4 +166,39 @@ display_labels:
   point_unavailable_chiron: western.labels.point-unavailable-chiron
   empty_period: western.labels.no-eligible-contact
   return_no_location: western.labels.return-location-not-given
+  aspect_verb:
+    conjunction: western.labels.aspect-verb-conjunction
+    sextile: western.labels.aspect-verb-sextile
+    square: western.labels.aspect-verb-square
+    trine: western.labels.aspect-verb-trine
+    opposition: western.labels.aspect-verb-opposition
+    quincunx: western.labels.aspect-verb-quincunx
+  mover:
+    sun: western.labels.transit-mover-sun
+    moon: western.labels.transit-mover-moon
+    mercury: western.labels.transit-mover-mercury
+    venus: western.labels.transit-mover-venus
+    mars: western.labels.transit-mover-mars
+    jupiter: western.labels.transit-mover-jupiter
+    saturn: western.labels.transit-mover-saturn
+    uranus: western.labels.transit-mover-uranus
+    neptune: western.labels.transit-mover-neptune
+    pluto: western.labels.transit-mover-pluto
+  contact: western.labels.transit-contact
+  asc_display: western.labels.natal-point-asc-display
+  house:
+    1: western.labels.house-1
+    2: western.labels.house-2
+    3: western.labels.house-3
+    4: western.labels.house-4
+    5: western.labels.house-5
+    6: western.labels.house-6
+    7: western.labels.house-7
+    8: western.labels.house-8
+    9: western.labels.house-9
+    10: western.labels.house-10
+    11: western.labels.house-11
+    12: western.labels.house-12
+  transit_house: western.labels.transit-house
+  exact_time: western.labels.exact-time
 period_area_map: western/areas.yaml

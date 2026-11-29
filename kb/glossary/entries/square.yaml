@@ -20,6 +20,7 @@ used_by:
 - western.aspects.saturn-square-sun
 - western.aspects.semi-square
 - western.aspects.square
+- western.labels.aspect-verb-square
 - western.natal-pairs.asc-mc-tension
 - western.natal-pairs.jupiter-asc-tension
 - western.natal-pairs.jupiter-mc-tension

@@ -102,6 +102,7 @@ used_by:
 - vedic.transits.venus-lagna-house-3
 - vedic.transits.venus-moon-house-3
 - vedic.yogas.vasumati
+- western.labels.house-3
 - western.natal.jupiter-house-3
 - western.natal.mars-house-3
 - western.natal.mercury-house-3

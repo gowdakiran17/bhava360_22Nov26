@@ -102,6 +102,7 @@ used_by:
 - vedic.transits.sun-moon-house-11
 - vedic.transits.venus-lagna-house-11
 - vedic.transits.venus-moon-house-11
+- western.labels.house-11
 - western.natal.jupiter-house-11
 - western.natal.mars-house-11
 - western.natal.mercury-house-11

@@ -195,8 +195,15 @@ used_by:
 - western.aspects.trine
 - western.composite.midpoint
 - western.houses.polar-fallback
+- western.labels.aspect-verb-conjunction
+- western.labels.aspect-verb-opposition
+- western.labels.aspect-verb-quincunx
+- western.labels.aspect-verb-sextile
+- western.labels.aspect-verb-square
+- western.labels.aspect-verb-trine
 - western.labels.birth-time-not-known
 - western.labels.synastry-pair
+- western.labels.transit-contact
 - western.labels.whole-sign-used
 - western.natal.ascendant-sagittarius
 - western.natal.jupiter-aquarius

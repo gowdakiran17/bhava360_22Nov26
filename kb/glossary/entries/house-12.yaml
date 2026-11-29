@@ -101,6 +101,7 @@ used_by:
 - vedic.transits.venus-lagna-house-12
 - vedic.transits.venus-moon-house-12
 - vedic.yogas.vimala
+- western.labels.house-12
 - western.natal.jupiter-house-12
 - western.natal.mars-house-12
 - western.natal.mercury-house-12

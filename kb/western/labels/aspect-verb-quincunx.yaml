@@ -1,0 +1,42 @@
+id: western.labels.aspect-verb-quincunx
+system: western
+topic: labels
+title: adjusts to
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Name the measured quincunx aspect in a transit caption.
+conditions:
+  all:
+  - fact: western.contact-named
+    op: eq
+    value: true
+meaning: adjusts to
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.labels.aspect-verb-quincunx
+  supports: Consumer display wording.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Kannada and Hindi label wording awaits native review.
+user_text:
+  en: adjusts to
+  kn: ಹೊಂದಾಣಿಕೆಯ ಕೋನ ಮೂಡುತ್ತದೆ
+  hi: समायोजन का कोण बन रहा है
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: transit
+  reference: none
+  area_strength: {}

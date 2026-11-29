@@ -18,6 +18,7 @@ reference_rules:
 - western.aspects.opposition
 used_by:
 - western.aspects.opposition
+- western.labels.aspect-verb-opposition
 - western.natal-pairs.asc-mc-tension
 - western.natal-pairs.jupiter-asc-tension
 - western.natal-pairs.jupiter-mc-tension

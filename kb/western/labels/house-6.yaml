@@ -1,0 +1,42 @@
+id: western.labels.house-6
+system: western
+topic: labels
+title: sixth house
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Name the selected Western transit house when placement is available.
+conditions:
+  all:
+  - fact: western.house-shown
+    op: eq
+    value: true
+meaning: sixth house
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.labels.house-6
+  supports: Consumer display wording.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Kannada and Hindi label wording awaits native review.
+user_text:
+  en: sixth house
+  kn: ಆರನೇ ಭಾವ
+  hi: छठा भाव
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: transit
+  reference: none
+  area_strength: {}
