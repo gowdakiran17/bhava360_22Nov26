@@ -288,3 +288,28 @@ it('binds each alphabet weight and Ank ruler to its own school', () => {
   }).grid!;
   expect(grid.overlays).toEqual([{ label: 'kua', value: 8 }]);
 });
+
+it.each([
+  ['1992-03-12', '2006-01-01', 'personal-year', 5],
+  ['1992-03-12', '2026-11-29', 'personal-day', 11],
+  ['1985-08-03', '2009-11-01', 'personal-month', 33],
+] as const)(
+  'binds the Pythagorean %s / %s %s reading',
+  (birthDate, targetDate, key, value) => {
+    const prefix = 'numerology.pythagorean.';
+    expect(
+      calc({ system: 'pythagorean', birthDate, targetDate }).metrics[key]
+        .ruleIds,
+    ).toEqual([
+      prefix + key,
+      prefix + key + '-' + value,
+      prefix + (value > 9 ? 'master-' : 'root-') + value,
+    ]);
+    for (const system of ['ank-jyotish', 'chaldean'] as const) {
+      const metric = calc({ system, birthDate, targetDate }).metrics[key];
+      expect(metric.ruleIds).not.toContain(
+        'numerology.' + system + '.' + key + '-' + metric.value,
+      );
+    }
+  },
+);

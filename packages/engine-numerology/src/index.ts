@@ -175,6 +175,13 @@ function calculate(input: NumerologyInput, admin: boolean) {
       ids: string[] = [];
     if (value !== null) {
       if (alphabet?.metrics[key]) ids.push(alphabet.metrics[key]);
+      if (
+        system === 'pythagorean' &&
+        ['personal-year', 'personal-month', 'personal-day'].includes(key)
+      ) {
+        const specific = prefix + key + '-' + value;
+        if (Object.hasOwn(kb.rules, specific)) ids.push(specific);
+      }
       if (system === 'ank-jyotish' || alphabet)
         ids.push(prefix + (keep.includes(value) ? 'master-' : 'root-') + value);
       if (compound !== null) ids.push(prefix + 'compound-' + compound);

@@ -1,0 +1,636 @@
+import type {
+  createVedicTodayEngine,
+  createVedicWeekEngine,
+  createVedicMonthEngine,
+  createVedicTransitAreaEngine,
+  createVedicDashaWindowEngine,
+} from '@bhava360/engine-vedic';
+import type { createWesternHoroscopeEngine } from '@bhava360/engine-western';
+import type { createNumerologyEngine } from '@bhava360/engine-numerology';
+import { Temporal } from '@js-temporal/polyfill';
+import { rules, matrix, numberAreas, aspectFamilies } from './signal-catalogue';
+
+export type PeriodKind = 'day' | 'week' | 'month';
+export type SystemTone = 'Supportive' | 'Steady' | 'Take care';
+type System = 'vedic' | 'western' | 'numerology';
+type Window = { startUtc: string; endUtc: string; exactUtc?: string };
+type Anchor =
+  | 'dasha-lord'
+  | 'lagna-lord'
+  | 'luminary'
+  | 'angle'
+  | 'natal-graha'
+  | 'janma-star'
+  | 'number';
+export interface Signal {
+  system: System;
+  factor: string;
+  layer: 'base' | 'chapter' | 'trigger' | 'daily' | 'light';
+  direction: 'support' | 'caution' | 'context';
+  lifeAreas: string[];
+  window: Window;
+  needs: { birthTime: boolean };
+  personalAnchor: Anchor;
+  evidence: string[];
+  readingId: string | null;
+  tag: string;
+}
+const defaults = {
+  layerMap: {
+    dasha: 'base',
+    slowTransit: 'chapter',
+    exact: 'trigger',
+    dailyMoon: 'daily',
+    personalCycle: 'light',
+  },
+  anchors:
+    'period lord, natal target, Moon, birth star or cycle number by factor',
+  numerologyReading: 'number-specific when present, otherwise generic',
+} as const;
+export interface PeriodSignals {
+  signals: Signal[];
+  tones: Partial<Record<System, SystemTone>>;
+  convention: { defaults: typeof defaults };
+}
+type Facts<
+  F extends (...args: never[]) => {
+    computeFacts: (...args: never[]) => unknown;
+  },
+> = ReturnType<ReturnType<F>['computeFacts']>;
+type Today = Facts<typeof createVedicTodayEngine>;
+type Week = Facts<typeof createVedicWeekEngine>;
+type Month = Facts<typeof createVedicMonthEngine>;
+type Areas = Facts<typeof createVedicTransitAreaEngine>;
+type Dasha = Facts<typeof createVedicDashaWindowEngine>;
+type Western = Facts<typeof createWesternHoroscopeEngine>['admin'];
+type Num = Facts<typeof createNumerologyEngine>['admin'];
+const slow = (g: string) =>
+  ['saturn', 'jupiter', 'uranus', 'neptune', 'pluto'].includes(g);
+const instant = (at: string): Window => ({
+  startUtc: at,
+  endUtc: at,
+  exactUtc: at,
+});
+// A target denotes the natal anchor; the moving body remains separate evidence.
+const anchor = (target: string): Anchor =>
+  target === 'asc' || target === 'mc'
+    ? 'angle'
+    : target === 'sun' || target === 'moon'
+      ? 'luminary'
+      : 'natal-graha';
+type Tiered<
+  T extends { convention: { tier: string } },
+  K extends keyof T,
+> = Pick<T, K> & { convention: Pick<T['convention'], 'tier'> };
+type Detail = {
+  ids?: readonly string[];
+  areas?: string[];
+  direction?: string | null;
+  rows?: string[];
+  exactBounds?: boolean;
+  tag?: string;
+  evidence?: string[];
+};
+function collector(
+  system: System,
+  engine: string,
+  tier: string,
+  tone?: string | null,
+) {
+  const result: PeriodSignals = {
+    signals: [],
+    tones:
+      tone === 'Supportive' || tone === 'Steady' || tone === 'Take care'
+        ? { [system]: tone }
+        : {},
+    convention: { defaults },
+  };
+  function add(
+    factor: string,
+    layer: Signal['layer'],
+    personalAnchor: Anchor,
+    window: Window,
+    detail: Detail = {},
+  ) {
+    const rows = detail.rows ?? [],
+      ids = detail.ids ?? [];
+    const unavailable = (row: string, level: string) =>
+      matrix[row][level] === 'hide' ||
+      (detail.exactBounds === true && matrix[row][level] === 'month-resolution');
+    if (rows.some((row) => unavailable(row, tier))) return;
+    const readingId = ids[0] ?? null;
+    const direction =
+      detail.direction ??
+      (readingId ? rules[readingId]?.rule.evidence.direction : null);
+    result.signals.push({
+      system,
+      factor,
+      layer,
+      personalAnchor,
+      window: {
+        startUtc: window.startUtc,
+        endUtc: window.endUtc,
+        ...(window.exactUtc ? { exactUtc: window.exactUtc } : {}),
+      },
+      direction:
+        direction === 'support' || direction === 'caution'
+          ? direction
+          : 'context',
+      lifeAreas: [
+        ...new Set(
+          detail.areas ?? ids.flatMap((id) => rules[id]?.rule.life_areas ?? []),
+        ),
+      ],
+      needs: { birthTime: rows.some((row) => unavailable(row, 'C')) },
+      evidence: [engine, factor, ...ids, ...(detail.evidence ?? [])],
+      readingId,
+      tag: detail.tag ?? 'MODERN/POPULAR',
+    });
+  }
+  return { result, add };
+}
+type Add = ReturnType<typeof collector>['add'];
+function segments(add: Add, segments: Today['segments']) {
+  for (const s of segments) {
+    if (s.chandraHouse !== null && s.chandraDirection)
+      add('chandra', 'daily', 'luminary', s, {
+        ids: s.ruleIds,
+        evidence: [s.tone, ...s.reliefs],
+        direction: s.chandraDirection,
+        rows: ['chandra-bala'],
+        tag: 'CLASSICAL',
+      });
+    if (s.tara !== null && s.taraDirection)
+      add('tara', 'daily', 'janma-star', s, {
+        direction: s.taraDirection,
+        rows: ['tara-bala'],
+        evidence: ['vedic/muhurta/ranking-policy.yaml', String(s.tara)],
+        tag: s.tara === 1 ? 'MODERN/POPULAR' : 'CLASSICAL',
+      });
+    if (s.sav !== null)
+      add('sav', 'daily', 'luminary', s, {
+        direction: s.savDirection,
+        rows: ['sav'],
+        evidence: [String(s.sav)],
+        tag: 'MODERN',
+      });
+    if (s.antarFocus)
+      add('antar-focus', 'base', 'dasha-lord', s, {
+        areas: s.antarFocus.areas,
+        rows: ['lagna'],
+        evidence: [s.antarFocus.lord],
+      });
+    for (const g of s.moonOverNatal ?? [])
+      add('moon-over-natal', 'daily', anchor(g), s, {
+        rows: ['transit-strength'],
+        ids: ['vedic.transits.over-natal-graha'],
+        evidence: [g],
+      });
+  }
+}
+export function fromVedicToday(
+  f: Tiered<Today, 'dayTone' | 'segments' | 'bestTime' | 'avoidWindows'>,
+) {
+  const { result, add } = collector(
+    'vedic',
+    'vedic-today',
+    f.convention.tier,
+    f.dayTone,
+  );
+  segments(add, f.segments);
+  if (f.bestTime)
+    add('best-time', 'daily', 'luminary', f.bestTime, {
+      direction: 'support',
+      rows: ['daily-panchang'],
+    });
+  for (const w of f.avoidWindows)
+    add('avoid-window', 'daily', 'luminary', w, {
+      direction: 'caution',
+      rows: ['daily-panchang'],
+      evidence: [w.kind],
+    });
+  return result;
+}
+export function fromVedicWeek(
+  f: Tiered<Week, 'days' | 'fastMovers' | 'highlights'>,
+) {
+  const { result, add } = collector('vedic', 'vedic-week', f.convention.tier);
+  for (const day of f.days) segments(add, day.segments);
+  for (const mover of f.fastMovers) {
+    for (const e of mover.events)
+      add(e.kind, 'trigger', anchor(e.body), instant(e.atUtc), {
+        evidence: [e.body],
+      });
+    for (const [i, d] of mover.days.entries()) {
+      const spans = f.days[i].segments;
+      if (d.ruleId && spans.length)
+        add(
+          'fast-transit',
+          'daily',
+          'luminary',
+          {
+            startUtc: spans[0].startUtc,
+            endUtc: spans[spans.length - 1].endUtc,
+          },
+          {
+            ids: [d.ruleId],
+            direction: d.effective,
+            rows: ['moon-transits'],
+            evidence: [mover.body],
+          },
+        );
+    }
+  }
+  for (const h of f.highlights)
+    if (h.kind === 'maha' || h.kind === 'antar')
+      add(h.kind + '-boundary', 'trigger', 'dasha-lord', instant(h.atUtc), {
+        ids: 'ruleId' in h ? [String(h.ruleId)] : [],
+        rows: ['peak-day'],
+      });
+  return result;
+}
+type Active = Dasha['periods'][number];
+function period(
+  add: Add,
+  p: Active,
+  window: Window,
+  zone: string,
+  areas?: string[],
+  frame?: string,
+) {
+  if (!p.startUtc || !p.endUtc) return;
+  const coarse = typeof p.startUtc !== 'string' || typeof p.endUtc !== 'string';
+  function edge(stamp: NonNullable<Active['startUtc']>, last: boolean) {
+    if (typeof stamp === 'string') return stamp;
+    const month = Temporal.PlainYearMonth.from(stamp.month).add({
+      months: last ? 1 : 0,
+    });
+    const bound = month
+      .toPlainDate({ day: 1 })
+      .toZonedDateTime(zone)
+      .toInstant();
+    const limit = last ? window.endUtc : window.startUtc;
+    return (
+      last
+        ? Temporal.Instant.compare(bound, limit) > 0
+        : Temporal.Instant.compare(bound, limit) < 0
+    )
+      ? limit
+      : bound.toString();
+  }
+  const startUtc = edge(p.startUtc, false),
+    endUtc = edge(p.endUtc, true);
+  if (Temporal.Instant.compare(startUtc, endUtc) >= 0) return;
+  const slug =
+    p.level === 'maha'
+      ? p.lord + '-maha'
+      : p.level === 'antar'
+        ? p.maha + '-' + p.lord + '-antar'
+        : 'pratyantar-' + p.lord;
+  add(
+    p.level,
+    'base',
+    'dasha-lord',
+    { startUtc, endUtc },
+    {
+      ids: ['vedic.dashas-vimshottari.' + slug],
+      areas,
+      rows: [
+        p.level === 'pratyantar' ? 'pratyantar-windows' : p.level + '-dates',
+        ...(frame === 'lagna' ? ['houses-from-lagna'] : []),
+      ],
+      exactBounds: !coarse,
+      evidence: [p.lord, coarse ? 'month-resolution' : 'dated'],
+    },
+  );
+}
+export function fromVedicDashaWindow(
+  f: Pick<Dasha, 'tier' | 'periods' | 'window' | 'focus'>,
+) {
+  const { result, add } = collector('vedic', 'vedic-dasha-window', f.tier);
+  for (const p of f.periods) {
+    const focus = f.focus[p.lord];
+    period(
+      add,
+      p,
+      { startUtc: f.window.windowStartUtc, endUtc: f.window.windowEndUtc },
+      f.window.viewerTimeZone,
+      focus?.areas,
+      focus?.frame,
+    );
+  }
+  return result;
+}
+export function fromVedicMonth(
+  f: Tiered<
+    Month,
+    'tone' | 'month' | 'houses' | 'background' | 'comingUp' | 'theme'
+  >,
+) {
+  const { result, add } = collector(
+    'vedic',
+    'vedic-month',
+    f.convention.tier,
+    f.tone,
+  );
+  for (const p of f.theme) period(add, p, f.month, f.month.timeZone);
+  for (const b of f.background) {
+    if (b.jupiterHouse !== null)
+      add('jupiter-phase', 'chapter', 'luminary', b, {
+        ids: ['vedic.transits.jupiter-moon-house-' + b.jupiterHouse],
+        rows: ['moon-transits'],
+        tag: 'CLASSICAL',
+      });
+    if (b.saturnHouse !== null)
+      add(b.phase ?? 'saturn-phase', 'chapter', 'luminary', b, {
+        ids: [
+          ...(b.sade ? ['vedic.transits.sade-sati-' + b.phase] : []),
+          ...b.ruleIds,
+          'vedic.transits.saturn-moon-house-' + b.saturnHouse,
+        ],
+        rows: ['moon-transits'],
+        tag: b.tag ?? 'CLASSICAL',
+      });
+  }
+  for (const h of f.houses)
+    for (const w of h.intervals)
+      if (w.house !== null)
+        add('fast-transit', 'daily', 'luminary', w, {
+          ids: ['vedic.transits.' + h.body + '-moon-house-' + w.house],
+          direction: w.effective,
+          rows: ['moon-transits'],
+          tag: 'CLASSICAL',
+        });
+  for (const e of f.comingUp)
+    add(
+      e.kind,
+      'trigger',
+      e.kind === 'antar' ? 'dasha-lord' : anchor(e.body),
+      instant(e.atUtc),
+      { evidence: [e.body], rows: e.kind === 'antar' ? ['peak-day'] : [] },
+    );
+  return result;
+}
+export function fromVedicTransitAreas(
+  f: Tiered<
+    Areas,
+    | 'areas'
+    | 'doubleTransit'
+    | 'saturn'
+    | 'dashaLinks'
+    | 'natalLinks'
+    | 'kakshya'
+  >,
+) {
+  const { result, add } = collector(
+    'vedic',
+    'vedic-transit-areas',
+    f.convention.tier,
+  );
+  const ref = (r: string) =>
+    r === 'lagna' ? 'lagna-transits' : 'moon-transits';
+  for (const a of f.areas)
+    for (const [direction, rows] of [
+      ['support', a.support],
+      ['caution', a.challenge],
+      ['caution', a.watches],
+    ] as const) {
+      for (const c of rows)
+        add(
+          'area-' + direction,
+          slow(c.body) ? 'chapter' : 'daily',
+          c.reference === 'lagna' ? 'lagna-lord' : 'luminary',
+          c,
+          {
+            ids: [c.rule],
+            areas: [a.area],
+            direction,
+            rows: [
+              ref(c.reference),
+              ...c.reasons.filter((r) => r === 'sav' || r === 'bav'),
+              ...(c.reasons.includes('double-transit')
+                ? ['transit-strength']
+                : []),
+            ],
+            evidence: [c.body, c.reference, ...c.reasons],
+            tag: c.tag,
+          },
+        );
+    }
+  for (const d of f.doubleTransit)
+    add(
+      'double-transit',
+      'chapter',
+      d.reference === 'lagna' ? 'lagna-lord' : 'luminary',
+      d,
+      { rows: [ref(d.reference)], ids: [d.rule], areas: [d.area], tag: d.tag },
+    );
+  for (const p of f.saturn)
+    add(p.phase, 'chapter', 'luminary', p, {
+      ids: [p.rule],
+      rows: ['moon-transits'],
+      tag: p.tag,
+    });
+  for (const c of f.dashaLinks)
+    add(
+      'over-dasha-lord',
+      slow(c.body) ? 'chapter' : 'daily',
+      'dasha-lord',
+      c,
+      {
+        ids: [c.rule],
+        rows: [ref(c.reference), 'transit-strength'],
+        evidence: [c.body, c.target, c.reference, ...c.levels],
+        tag: c.tag,
+      },
+    );
+  for (const c of f.natalLinks)
+    add(
+      'over-natal-graha',
+      slow(c.body) ? 'chapter' : 'daily',
+      anchor(c.target),
+      c,
+      {
+        ids: [c.rule],
+        rows: [ref(c.reference), 'transit-strength'],
+        evidence: [c.body, c.target, c.reference],
+        tag: c.tag,
+      },
+    );
+  for (const k of f.kakshya)
+    if (k.contributorMark)
+      add('kakshya', 'chapter', 'natal-graha', k, {
+        rows: ['kakshya'],
+        ids: [k.rule],
+        direction: 'support',
+        evidence: [k.body, k.lord],
+        tag: k.tag,
+      });
+  return result;
+}
+export function fromWesternHoroscope({
+  admin: f,
+}: {
+  admin: Pick<
+    Western,
+    | 'lines'
+    | 'chapter'
+    | 'series'
+    | 'returnTheme'
+    | 'items'
+    | 'tone'
+    | 'lunations'
+    | 'chartRuler'
+  > & { convention: Pick<Western['convention'], 'timePrecision'> };
+}) {
+  const precision = f.convention.timePrecision,
+    tier =
+      precision === 'known' || precision === 'exact'
+        ? 'A'
+        : precision === 'unknown' || precision === '±1 h'
+          ? 'C'
+          : 'B';
+  const { result, add } = collector(
+    'western',
+    'western-horoscope',
+    tier,
+    f.tone,
+  );
+  function contact(
+    mover: string,
+    target: string,
+    aspect: string,
+    window: Window,
+    ids: string[],
+    areas?: string[],
+    houseBased = false,
+  ) {
+    const base = anchor(target);
+    const personalAnchor =
+      base === 'natal-graha' && target === f.chartRuler ? 'lagna-lord' : base;
+    add(
+      aspect,
+      window.exactUtc ? 'trigger' : slow(mover) ? 'chapter' : 'daily',
+      personalAnchor,
+      window,
+      {
+        ids,
+        areas,
+        rows: [
+          ...(personalAnchor === 'angle' || personalAnchor === 'lagna-lord'
+            ? ['western-asc-mc']
+            : []),
+          ...(houseBased ? ['western-houses'] : []),
+        ],
+        evidence: [mover, target],
+      },
+    );
+  }
+  for (const c of f.chapter) {
+    const family = Object.keys(aspectFamilies).find((k) =>
+      aspectFamilies[k].includes(c.aspect),
+    );
+    const pair =
+      'western.transit-pairs.' + c.mover + '-' + c.target + '-' + family;
+    contact(c.mover, c.target, c.aspect, c, [
+      rules[pair] ? pair : 'western.transits.natal-contact-' + c.aspect,
+    ]);
+  }
+  for (const s of f.series ?? [])
+    for (const p of s.passes) {
+      contact(s.mover, s.target, s.aspect, p, s.ruleIds);
+      for (const t of p.peakUtc)
+        contact(s.mover, s.target, s.aspect, { ...p, exactUtc: t }, s.ruleIds);
+    }
+  for (const line of f.lines) {
+    if (line.periods) continue; // Dated passes and peaks come from the series above.
+    const item = f.items.find(
+      (i) =>
+        i.mover === line.mover &&
+        i.target === line.target &&
+        i.aspect === line.aspect &&
+        i.readingId === line.readingId,
+    );
+    for (const o of line.occurrences) {
+      const utc = Temporal.Instant.from(o.exactLocal).toString();
+      contact(
+        line.mover,
+        line.target,
+        line.aspect,
+        instant(utc),
+        [line.readingId],
+        o.areas,
+        o.moonHouse !== null,
+      );
+    }
+    for (const w of item?.windows ?? [])
+      contact(
+        line.mover,
+        line.target,
+        line.aspect,
+        w,
+        [line.readingId],
+        item?.areas,
+      );
+    if (!item && line.aspect === 'return' && f.returnTheme)
+      contact(
+        line.mover,
+        line.target,
+        line.aspect,
+        instant(f.returnTheme.exactUtc),
+        [line.readingId, ...f.returnTheme.ruleIds],
+      );
+  }
+  for (const i of f.items.filter((i) => i.kind === 'station')) {
+    for (const o of i.occurrences)
+      contact(
+        i.mover,
+        i.target,
+        'station',
+        instant(Temporal.Instant.from(o.exactLocal).toString()),
+        [],
+        o.areas,
+        o.moonHouse !== null,
+      );
+    for (const w of i.windows ?? [])
+      add('station', 'trigger', anchor(i.target), w, {
+        areas: i.areas,
+        rows: anchor(i.target) === 'angle' ? ['western-asc-mc'] : [],
+        evidence: [i.mover, i.target],
+      });
+  }
+  for (const l of f.lunations ?? [])
+    contact(
+      l.kind,
+      l.target,
+      'lunation-' + l.kind,
+      instant(l.exactUtc),
+      l.ruleIds,
+    );
+  return result;
+}
+// The caller supplies the requested UTC coverage because a numerology target is a civil date.
+export function fromNumerology(
+  { admin: f }: { admin: Pick<Num, 'system' | 'metrics'> },
+  window: Window,
+) {
+  const { result, add } = collector('numerology', 'numerology', 'A');
+  if (f.system !== 'pythagorean') return result;
+  for (const cycle of ['year', 'month', 'day']) {
+    const factor = 'personal-' + cycle,
+      m = f.metrics[factor];
+    if (m?.value == null) continue;
+    const generic = 'numerology.pythagorean.' + factor,
+      specific = generic + '-' + m.value;
+    const reading = m.ruleIds.includes(specific) ? specific : generic;
+    if (!m.ruleIds.includes(reading)) continue;
+    add(factor, 'light', 'number', window, {
+      direction: 'context',
+      rows: ['numerology'],
+      areas: numberAreas[m.value]?.life_areas ?? [],
+      ids: [reading, ...m.ruleIds.filter((id) => id !== reading)],
+    });
+  }
+  if (result.signals.length) result.tones.numerology = 'Steady';
+  return result;
+}
