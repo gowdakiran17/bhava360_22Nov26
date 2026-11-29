@@ -1,3 +1,4 @@
+import { natalDoshas, natalDoshaFacts } from './dosha-facts';
 import type { Catalogue } from './catalogue';
 import {
   arc,
@@ -183,7 +184,7 @@ function marsFacts(kb: Catalogue, c: Chart, o: Profile) {
   return facts;
 }
 
-function resolveDosha(kb: Catalogue, slug: string, facts: Facts) {
+export function resolveDosha(kb: Catalogue, slug: string, facts: Facts) {
   const id = 'vedic.doshas.' + slug;
   const r = kb.rules[id].rule;
   const formed = evaluate(r.conditions, facts);
@@ -215,32 +216,11 @@ export function marsPartnership(kb: Catalogue, c: Chart, o: Profile) {
 }
 
 export function doshas(kb: Catalogue, c: Chart, o: Profile) {
-  const facts = marsFacts(kb, c, o);
-  facts['dosha.axis.confined'] = planets.every(
-    (g) => mod(c.lon[g] - c.lon.rahu) <= 180,
-  );
-  for (const g of ['sun', 'moon', 'jupiter'])
-    facts['dosha.node.shares_' + g] = [c.sign.rahu, c.sign.ketu].includes(
-      c.sign[g],
-    );
-  facts['dosha.rahu.shares_saturn'] = c.sign.saturn === c.sign.rahu;
-  facts['dosha.pitru.ninth_node_luminary'] =
-    c.rising === null
-      ? null
-      : ['sun', 'moon'].some(
-          (g) =>
-            facts['dosha.node.shares_' + g] &&
-            distance(c.sign[g], c.rising!) === 9,
-        );
-  return mapValues(
-    [
-      'mars-partnership',
-      'nodal-axis',
-      'grahan',
-      'shrapit',
-      'guru-chandal',
-      'pitru',
-    ],
-    (slug) => resolveDosha(kb, slug, facts),
+  const facts = {
+    ...marsFacts(kb, c, o),
+    ...natalDoshaFacts([c], false).facts,
+  };
+  return mapValues(['mars-partnership', ...natalDoshas], (slug) =>
+    resolveDosha(kb, slug, facts),
   );
 }

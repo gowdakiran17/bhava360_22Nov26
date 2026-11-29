@@ -312,3 +312,5 @@ export {
   projectVedicRelocation,
   type VedicRelocationInput,
 } from './relocation';
+
+export { createVedicDoshaEngine, projectVedicDoshas } from './doshas';
