@@ -105,6 +105,10 @@ function load() {
       | 'point_unavailable_chiron',
       string
     >,
+    areas: data.resources[profile.period_area_map] as {
+      house_areas: Record<number, string[]>;
+      planet_fallback: Record<Planet, string[]>;
+    },
     periodMovers: data.resources['western/personal-horoscopes/compose.yaml']
       .periods as Record<'day' | 'week' | 'month', Planet[]>,
     families: data.resources['western/personal-horoscopes/compose.yaml']

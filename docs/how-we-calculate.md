@@ -445,13 +445,24 @@ Draft conventions (`approval: draft`) limit directions to natal planets as mover
 
 ### Western personal horoscopes
 
-A viewer selects a civil date and an IANA time zone. The period starts at the first instant of that day and ends at the start of the next period. The opening instant is included. Daylight-saving changes can make the elapsed duration shorter or longer. The engine reads each period’s movers and aspect families from the personal-horoscope composition table. It solves the five major aspects to proven natal planets, Ascendant and MC. A week also includes the exact solar and Mars returns that fall inside it.
+The viewer’s IANA zone determines the civil day, Monday–Sunday week or calendar month containing the selected date. The window includes its opening instant and excludes the next period’s opening instant. The local start and end fields are inclusive dates. A daylight-saving transition can change the elapsed duration.
 
-Each group retains the local date of every exact pass, including repeats. Groups are ordered by first date and identifier. The public reading lists each occurrence in date order with its approved natal point name when available. Each approved group contributes once to tone. Support alone gives Supportive, caution alone gives Take care, and mixed or neutral evidence gives Steady. Withheld readings have no tone. Available point names, unavailable-point notes and the missing return-location note each require approval of their own Western display label. R3 interpretation additionally requires the R3 gate.
+Daily items include exact contacts from the Moon, Sun, Mercury, Venus and Mars. Slower movers appear in the chapter list for the portion of each in-orb pass that overlaps the day. Weekly items include Sun through Mars contacts, solar and Mars returns, and Mercury, Venus and Mars stations within one degree of a natal planet. Monthly contacts use the existing slow-mover list. The independent Swiss scan explains the changes to Asha’s part 27 reference cases.
+
+| Viewer date and period | Change to expected contacts |
+|---|---|
+| 9 March 2025, day | Adding fast movers includes the Sun–Neptune sextile in Kolkata and the Venus–Mercury conjunction in Los Angeles. |
+| 11 March 2025, week | The Monday opening includes the Sun–Moon square and Venus–Mercury conjunction on 10 March. Mercury stations near natal Mercury on 15 March. |
+| 1 September 2050, week | The Monday opening includes Sun opposite Ascendant on 29 August, Venus trine Moon on 30 August, and Mercury opposite Venus and Sun conjunct Jupiter on 31 August. |
+| March 2025, month | The closing boundary advances to 1 April. The additional day contains no further slow-mover exacts. |
+
+Each exact has a local timestamp with its UTC offset. When natal cusps are available, the engine records the transiting Moon’s natal house and selects area keys from the transiting mover’s occupied house. Repeated passes retain their individual timestamps, lunar houses and areas. Without cusps, areas come from the KB planet fallback. Public copy uses approved reading and point labels. Each approved group still contributes once to tone.
+
+Unknown birth times use noon positions and widen each contact orb by the target’s full-day arc. The natal Moon requires a stable sign throughout the birth date. Angles and houses are withheld. Each approximate pass supplies its in-orb interval, with the approved birth-time note available alongside the projected readings.
 
 #### KB additions
 
-Draft conventions (`approval: draft`) use rolling windows of one, seven and thirty local days beginning on the requested date. The daily reading uses the Moon alone. Weekly and monthly readings use their respective mover lists. Unknown birth time withholds the personal reading, and the monthly tone follows the same grouped-contact policy. The Western profile now supplies natal point names and empty-state labels in English, Kannada and Hindi.
+Four conventions await a KB lock (`approval: draft`): Monday starts the week, the station threshold is one degree, unknown birth time withholds the transiting Moon (for Jyoti’s review), and the daily chapter reports slow-mover in-orb overlap. Station facts remain internal pending approved copy.
 
 ### Vedic Vimshottari date windows
 
