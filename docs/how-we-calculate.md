@@ -526,3 +526,18 @@ Four product conventions await a KB lock (`approval: draft`).
 - Amrit, Shubh and Labh use the daytime choghadiya labels.
 - Windows must lie inside the timing city's civil date.
 - An empty selection returns `bestTime: null` and the public no-window message.
+
+### Vedic week
+
+The timing city's IANA calendar supplies the seven dates and the following Monday's exclusive midnight. The strip reuses each date's Vedic Today segments. The fast-mover table samples Sun, Mercury, Venus and Mars at the same local sunrise or polar noon as the daily headline. Each sample uses the stable natal Moon and the KB's forward vedha pairs and exemptions. An unstable natal Moon withholds house and stance. Dated ingresses and stations remain astronomical events.
+
+A dated Maha or Antar transition from the dasha window takes headline priority. Otherwise, the engine compares effective stances on either side of each classical graha's ingress, including changes caused by a blocker. The earliest change wins. Sun, Mercury, Venus and Mars resolve simultaneous changes in that order. A station alone can appear in highlights while the headline indicates continuity. Each highlight uses the timing city's local date.
+
+#### KB additions
+
+The following product defaults are recorded with `approval: draft`.
+
+- Monday starts the week and Sunday closes it.
+- The strip keeps the daily headline tone and marks split days. Each segment retains its original tone.
+- The first area from the opening Antar focus guides best-day selection. Use the headline segment when its focus matches, then the first matching segment, then the daily headline tone. Rank Supportive, Steady and Take care in that order and break ties by earlier date. Without an available focus, use the daily tones. The go-gently date uses the first Chandrashtama segment in the week, then the first Take care day, and otherwise stays empty.
+- The product caps dated highlights at five. Tier C keeps the Moon-based strip and shows the add-birth-time flag.

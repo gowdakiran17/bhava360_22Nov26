@@ -389,6 +389,7 @@ export function createVedicTodayEngine(port: EphemerisPort) {
     };
     return {
       facts,
+      natalMoon: natal.moon ?? null,
       day: { start, end, weekday },
       rise,
       sunsetUtc: panchang.sunsetUtc,
@@ -450,6 +451,7 @@ export function createVedicTodayEngine(port: EphemerisPort) {
     namespace: 'vedic',
     featureFlag: 'engine.vedic',
     computeFacts,
+    toneFacts,
   };
 }
 type Today = ReturnType<
@@ -502,7 +504,7 @@ export function projectVedicToday(
   };
 }
 
-function dailyCopy(locale: 'en' | 'kn' | 'hi', variant: number) {
+export function dailyCopy(locale: 'en' | 'kn' | 'hi', variant: number) {
   if (![1, 2, 3].includes(variant))
     throw new RangeError('Unknown daily copy variant');
   if (!['en', 'kn', 'hi'].includes(locale))

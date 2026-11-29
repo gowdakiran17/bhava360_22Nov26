@@ -1,0 +1,511 @@
+{
+  "source": "pyswisseph 2.10.03 / Lahiri / Moshier",
+  "continuity": {
+    "monday": "2026-01-19",
+    "daily": [
+      [
+        {
+          "body": "sun",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "venus",
+          "house": 9,
+          "effective": "neutral"
+        },
+        {
+          "body": "mars",
+          "house": 9,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "venus",
+          "house": 9,
+          "effective": "neutral"
+        },
+        {
+          "body": "mars",
+          "house": 9,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "venus",
+          "house": 9,
+          "effective": "neutral"
+        },
+        {
+          "body": "mars",
+          "house": 9,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "venus",
+          "house": 9,
+          "effective": "neutral"
+        },
+        {
+          "body": "mars",
+          "house": 9,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "venus",
+          "house": 9,
+          "effective": "neutral"
+        },
+        {
+          "body": "mars",
+          "house": 9,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "venus",
+          "house": 9,
+          "effective": "neutral"
+        },
+        {
+          "body": "mars",
+          "house": 9,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "venus",
+          "house": 9,
+          "effective": "neutral"
+        },
+        {
+          "body": "mars",
+          "house": 9,
+          "effective": "caution"
+        }
+      ]
+    ],
+    "events": [],
+    "firstChange": null
+  },
+  "mercury": {
+    "monday": "2026-02-02",
+    "daily": [
+      [
+        {
+          "body": "sun",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "venus",
+          "house": 9,
+          "effective": "neutral"
+        },
+        {
+          "body": "mars",
+          "house": 9,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "venus",
+          "house": 9,
+          "effective": "neutral"
+        },
+        {
+          "body": "mars",
+          "house": 9,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "venus",
+          "house": 9,
+          "effective": "neutral"
+        },
+        {
+          "body": "mars",
+          "house": 9,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "venus",
+          "house": 9,
+          "effective": "neutral"
+        },
+        {
+          "body": "mars",
+          "house": 9,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "venus",
+          "house": 10,
+          "effective": "caution"
+        },
+        {
+          "body": "mars",
+          "house": 9,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "venus",
+          "house": 10,
+          "effective": "caution"
+        },
+        {
+          "body": "mars",
+          "house": 9,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 9,
+          "effective": "caution"
+        },
+        {
+          "body": "mercury",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "venus",
+          "house": 10,
+          "effective": "caution"
+        },
+        {
+          "body": "mars",
+          "house": 9,
+          "effective": "caution"
+        }
+      ]
+    ],
+    "events": [
+      [
+        "2026-02-03",
+        "mercury",
+        "ingress"
+      ],
+      [
+        "2026-02-06",
+        "venus",
+        "ingress"
+      ]
+    ],
+    "firstChange": [
+      "2026-02-03",
+      "mercury"
+    ]
+  },
+  "station": {
+    "monday": "2026-02-23",
+    "daily": [
+      [
+        {
+          "body": "sun",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "mercury",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "venus",
+          "house": 10,
+          "effective": "caution"
+        },
+        {
+          "body": "mars",
+          "house": 9,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "mercury",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "venus",
+          "house": 10,
+          "effective": "caution"
+        },
+        {
+          "body": "mars",
+          "house": 10,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "mercury",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "venus",
+          "house": 10,
+          "effective": "caution"
+        },
+        {
+          "body": "mars",
+          "house": 10,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "mercury",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "venus",
+          "house": 10,
+          "effective": "caution"
+        },
+        {
+          "body": "mars",
+          "house": 10,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "mercury",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "venus",
+          "house": 10,
+          "effective": "caution"
+        },
+        {
+          "body": "mars",
+          "house": 10,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "mercury",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "venus",
+          "house": 10,
+          "effective": "caution"
+        },
+        {
+          "body": "mars",
+          "house": 10,
+          "effective": "caution"
+        }
+      ],
+      [
+        {
+          "body": "sun",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "mercury",
+          "house": 10,
+          "effective": "support"
+        },
+        {
+          "body": "venus",
+          "house": 10,
+          "effective": "caution"
+        },
+        {
+          "body": "mars",
+          "house": 10,
+          "effective": "caution"
+        }
+      ]
+    ],
+    "events": [
+      [
+        "2026-02-23",
+        "mars",
+        "ingress"
+      ],
+      [
+        "2026-02-26",
+        "mercury",
+        "retrograde-station"
+      ]
+    ],
+    "firstChange": null
+  }
+}
