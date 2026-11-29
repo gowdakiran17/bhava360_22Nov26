@@ -15,6 +15,8 @@ admin_note: Use this label for a calculated point combining the rising point, Su
   the applicable conditions and differences between methods.
 aliases: []
 reference_rules: []
-used_by: []
+used_by:
+- western.labels.natal-point-fortune
+- western.labels.point-unavailable-fortune
 used_in_files:
 - western/aspects/orbs.yaml
