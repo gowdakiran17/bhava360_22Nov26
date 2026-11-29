@@ -42,10 +42,32 @@ POLICIES.update({
 PATTERNS = {name: re.compile(pattern, re.I) for name, pattern in POLICIES.items()}
 
 
+# Standalone Western transit chart labels can name the occupied house. Bind each
+# exception to its ordinal, locale and field at authoring, build and scan time.
+def western_house_labels():
+    labels = {}
+    ordinals = zip(ORDINAL.split('|'),
+                   'ಮೊದಲ ಎರಡನೇ ಮೂರನೇ ನಾಲ್ಕನೇ ಐದನೇ ಆರನೇ ಏಳನೇ ಎಂಟನೇ ಒಂಬತ್ತನೇ ಹತ್ತನೇ ಹನ್ನೊಂದನೇ ಹನ್ನೆರಡನೇ'.split(),
+                   'पहला दूसरा तीसरा चौथा पाँचवाँ छठा सातवाँ आठवाँ नौवाँ दसवाँ ग्यारहवाँ बारहवाँ'.split())
+    for number, (en, kn, hi) in enumerate(ordinals, 1):
+        rule = f'western.labels.house-{number}'
+        message = 'm_' + hashlib.sha256(rule.encode()).hexdigest()[:24]
+        words = {loc: en + ' house' for loc in EN_FALLBACK}
+        words.update(kn=kn + ' ಭಾವ', hi=hi + ' भाव')
+        for field in (rule, message, f'western/labels/house-{number}.yaml.user_text'):
+            labels[field] = words
+    return labels
+
+
+WESTERN_HOUSE_LABELS = western_house_labels()
+
+
 def check_text(text, field, locale):
     if not isinstance(text, str) or not text.strip():
         raise ValueError(f'{field}.{locale}: missing public copy')
     if field in (TAROT_FIELD, TAROT_MESSAGE) and locale in EN_FALLBACK and text == 'Transformation (Death card)':
+        return
+    if WESTERN_HOUSE_LABELS.get(field, {}).get(locale) == text:
         return
     normalized = unicodedata.normalize('NFKC', text)
     normalized = ''.join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in normalized)

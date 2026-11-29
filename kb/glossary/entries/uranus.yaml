@@ -18,6 +18,7 @@ reference_rules:
 - western.planets.uranus
 used_by:
 - western.labels.natal-point-uranus
+- western.labels.transit-mover-uranus
 - western.natal-pairs.jupiter-uranus-conjunction
 - western.natal-pairs.jupiter-uranus-harmonious
 - western.natal-pairs.jupiter-uranus-tension

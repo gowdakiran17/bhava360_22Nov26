@@ -126,6 +126,7 @@ used_by:
 - vedic.transits.venus-lagna-house-1
 - vedic.transits.venus-moon-house-1
 - vedic.yogas.saraswati
+- western.labels.house-1
 - western.natal.jupiter-house-1
 - western.natal.mars-house-1
 - western.natal.mercury-house-1

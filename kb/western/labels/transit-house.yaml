@@ -1,0 +1,42 @@
+id: western.labels.transit-house
+system: western
+topic: labels
+title: '{mover} is moving through your {house}'
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind a transiting body and its established house to the house caption.
+conditions:
+  all:
+  - fact: western.house-shown
+    op: eq
+    value: true
+meaning: '{mover} is moving through your {house}'
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.labels.transit-house
+  supports: Consumer display wording.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Kannada and Hindi label wording awaits native review.
+user_text:
+  en: '{mover} is moving through your {house}'
+  kn: 'ನಿಮ್ಮ ಕುಂಡಲಿಯಲ್ಲಿ {mover} ಈಗ ಸಾಗುತ್ತಿರುವ ಸ್ಥಾನ: {house}'
+  hi: 'आपकी कुंडली में {mover} का मौजूदा गोचर: {house}'
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: transit
+  reference: none
+  area_strength: {}

@@ -127,6 +127,7 @@ used_by:
 - vedic.transits.sun-moon-house-4
 - vedic.transits.venus-lagna-house-4
 - vedic.transits.venus-moon-house-4
+- western.labels.house-4
 - western.natal.jupiter-house-4
 - western.natal.mars-house-4
 - western.natal.mercury-house-4

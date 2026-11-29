@@ -124,6 +124,7 @@ used_by:
 - vedic.transits.sun-moon-house-10
 - vedic.transits.venus-lagna-house-10
 - vedic.transits.venus-moon-house-10
+- western.labels.house-10
 - western.natal.jupiter-house-10
 - western.natal.mars-house-10
 - western.natal.mercury-house-10

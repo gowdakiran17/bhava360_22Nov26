@@ -19,6 +19,7 @@ reference_rules:
 used_by:
 - western.aspects.semi-sextile
 - western.aspects.sextile
+- western.labels.aspect-verb-sextile
 - western.natal-pairs.asc-mc-harmonious
 - western.natal-pairs.jupiter-asc-harmonious
 - western.natal-pairs.jupiter-mc-harmonious

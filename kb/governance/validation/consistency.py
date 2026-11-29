@@ -54,6 +54,11 @@ def validate_consistency(rules, read, require, root):
     plain_labels = set(point_labels) | {labels[k] for k in ('point_unavailable_fortune', 'point_unavailable_chiron',
                                                            'empty_period', 'return_no_location')}
     require(len(plain_labels) == 20 and plain_labels <= rules.keys(), 'Western display label references')
+    naming = {labels[k] for k in ('contact', 'transit_house', 'asc_display', 'exact_time')}
+    for group in ('aspect_verb', 'mover', 'house'):
+        naming.update(labels[group].values())
+    require(len(naming) == 32 and naming <= rules.keys(), 'Western transit label references')
+    plain_labels.update(naming)
     require(set(read('SCHEMA.yaml')['user_tones'])==TONES,'tone registry')
     doctrines = read('shared/conventions/profiles.yaml')['doctrine_profiles']
     ids = set()

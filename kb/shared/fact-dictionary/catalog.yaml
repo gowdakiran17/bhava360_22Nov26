@@ -9196,3 +9196,31 @@ facts:
     dependencies:
     - Explicit post-MVP Western expansion selection.
     unknown_if: A required position, stability gate or selected method is unavailable.
+  western.contact-named:
+    type: boolean
+    producer: western.profile
+    origin: The selected transit contact has an identified mover, aspect and natal target.
+    dependencies:
+    - transiting body
+    - aspect family
+    - natal target
+    unknown_if: A required input for this display selection is undetermined.
+  western.house-shown:
+    type: boolean
+    producer: western.profile
+    origin: The selected mover has a reliable house placement in the chosen house system.
+    dependencies:
+    - transiting body
+    - available house frame
+    - assigned house
+    unknown_if: A required input for this display selection is undetermined.
+  western.exact-time-shown:
+    type: boolean
+    producer: western.profile
+    origin: The selected aspect has a resolved exact pass for display in the viewer
+      zone.
+    dependencies:
+    - selected contact
+    - exact instant
+    - viewer zone
+    unknown_if: A required input for this display selection is undetermined.

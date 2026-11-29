@@ -1,0 +1,42 @@
+id: western.labels.transit-contact
+system: western
+topic: labels
+title: '{mover} {aspect} your {target}'
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind the transiting body, measured aspect and selected natal point to their localized labels.
+conditions:
+  all:
+  - fact: western.contact-named
+    op: eq
+    value: true
+meaning: '{mover} {aspect} your {target}'
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.labels.transit-contact
+  supports: Consumer display wording.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Kannada and Hindi label wording awaits native review.
+user_text:
+  en: '{mover} {aspect} your {target}'
+  kn: '{mover} ಮತ್ತು ನಿಮ್ಮ ಜನ್ಮಕುಂಡಲಿಯ {target} ನಡುವೆ {aspect}'
+  hi: गोचर के {mover} और आपकी कुंडली के {target} के बीच {aspect}
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: transit
+  reference: none
+  area_strength: {}

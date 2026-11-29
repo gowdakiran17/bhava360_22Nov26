@@ -115,6 +115,7 @@ used_by:
 - vedic.vargas.d10-tenth-lord-placement
 - vedic.vargas.d9-lagna-lord-placement
 - vedic.yogas.raja
+- western.labels.aspect-verb-trine
 approval: draft
 native_review:
   kn: pending

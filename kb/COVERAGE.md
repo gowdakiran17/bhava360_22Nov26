@@ -177,3 +177,10 @@ Six localized daily copy variants distinguish ordinary pacing from supportive
 Tara relief. Four confidence rows gate transit strength and Moon-based outputs.
 The admin-only Western map covers twelve houses and ten planet fallbacks.
 The registry contains 2,907 rules and 1,029 fact keys. Native review is pending.
+
+## Western transit captions
+
+Added 32 draft display rules for six aspect verbs, ten movers, the contact caption,
+the Rising title, twelve house names, the house caption and the exact-time label.
+Three boolean facts gate these labels. Kannada and Hindi await native review.
+The registry contains 2,939 rules and 1,032 fact keys.

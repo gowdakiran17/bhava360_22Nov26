@@ -104,6 +104,7 @@ used_by:
 - vedic.transits.sun-moon-house-5
 - vedic.transits.venus-lagna-house-5
 - vedic.transits.venus-moon-house-5
+- western.labels.house-5
 - western.natal.jupiter-house-5
 - western.natal.mars-house-5
 - western.natal.mercury-house-5

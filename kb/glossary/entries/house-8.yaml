@@ -100,6 +100,7 @@ used_by:
 - vedic.transits.venus-lagna-house-8
 - vedic.transits.venus-moon-house-8
 - vedic.yogas.sarala
+- western.labels.house-8
 - western.natal.jupiter-house-8
 - western.natal.mars-house-8
 - western.natal.mercury-house-8

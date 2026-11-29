@@ -18,6 +18,7 @@ aliases:
 reference_rules: []
 used_by:
 - lal-kitab.varshphal.year-house
+- western.labels.transit-house
 - western.natal.jupiter-house-1
 - western.natal.jupiter-house-10
 - western.natal.jupiter-house-11

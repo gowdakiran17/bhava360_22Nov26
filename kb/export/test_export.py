@@ -68,6 +68,41 @@ class EngineExport(unittest.TestCase):
                             for bundle in messages.values():
                                 self.assertEqual(bundle[other], bundle[key])
 
+    def test_western_transit_labels_and_slots(self):
+        from string import Formatter
+        from public_copy import check_text
+        labels = self.docs['admin/western.json']['resources']['western/profile.yaml']['display_labels']
+        readings = self.docs['public/western.json']['readings']
+        slots = {'contact': ['mover', 'aspect', 'target'], 'transit_house': ['mover', 'house'],
+                 'exact_time': ['time']}
+        groups = {'aspect_verb': 'conjunction sextile square trine opposition quincunx'.split(),
+                  'mover': 'sun moon mercury venus mars jupiter saturn uranus neptune pluto'.split(),
+                  'house': [str(i) for i in range(1, 13)]}
+        for group, keys in groups.items():
+            self.assertEqual(set(labels[group]), set(keys))
+        for group in (*groups, *slots, 'asc_display'):
+            ids = labels[group].values() if group in groups else [labels[group]]
+            fact = 'house-shown' if group in ('house', 'transit_house') else (
+                'exact-time-shown' if group == 'exact_time' else 'contact-named')
+            for rid in ids:
+                rule = self.rules[rid]
+                self.assertEqual(rule['conditions'], {'all': [dict(fact='western.' + fact, op='eq', value=True)]})
+                self.assertEqual(rule['approval'], 'draft')
+                self.assertEqual(rule['native_review'], {'kn': 'pending', 'hi': 'pending'})
+                key = readings[self.rows[rid]['public_key']]['user_text']
+                for loc in ('en', 'kn', 'hi'):
+                    text = self.docs[f'public/locales/{loc}.json']['messages'][key]
+                    self.assertEqual(text, rule['user_text'][loc])
+                    self.assertCountEqual([field for _,field,_,_ in Formatter().parse(text) if field],
+                                          slots.get(group, []))
+        asc = self.rules[labels['natal_point'].replace('<point>', 'asc')]['user_text']
+        self.assertEqual(asc['en'], 'rising')
+        self.assertEqual(self.rules[labels['asc_display']]['user_text'], dict(asc, en='Rising'))
+        for field, text in [(labels['house']['2'], 'first house'), ('unrelated', 'first house'),
+                            (labels['house']['1'], 'A reading about the first house')]:
+            with self.assertRaises(ValueError):
+                check_text(text, field, 'en')
+
     def test_western_synastry_caption_and_internal_overlays(self):
         from string import Formatter
         rid = 'western.labels.synastry-pair'
