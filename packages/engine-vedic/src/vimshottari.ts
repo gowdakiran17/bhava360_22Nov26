@@ -32,15 +32,34 @@ export function computeVimshottari(
     workingInstantUtc: epoch.utc,
   };
   if (!stable) return { convention, birthBalance: null, timeline: null };
+  const timeline = periodsFromSeed(
+    kb,
+    epoch.jdUt,
+    star,
+    fraction,
+    yearDays,
+    input.includeSookshma ? 3 : 2,
+  );
+  return { convention, ...timeline };
+}
+
+// Evaluate an observed instant without widening it into another birth interval.
+export function periodsFromSeed(
+  kb: Catalogue,
+  jd: number,
+  star: number,
+  fraction: number,
+  yearDays: number,
+  maxDepth: number,
+) {
+  const table = kb.periods;
   const order = table.lord_order;
   const first = order.indexOf(kb.nakshatras[star].lord);
   if (first < 0) throw new Error('Unknown birth nakshatra lord');
   const years = table.sequence[order[first]];
   const elapsedYears = years * fraction;
-  const origin = epoch.jdUt - elapsedYears * yearDays;
-  const maxDepth = input.includeSookshma ? 3 : 2;
+  const origin = jd - elapsedYears * yearDays;
   return {
-    convention,
     birthBalance: {
       lord: order[first],
       elapsedYears,
