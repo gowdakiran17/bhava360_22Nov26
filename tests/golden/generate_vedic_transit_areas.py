@@ -112,6 +112,28 @@ def main():
             break
     assert node_houses[0]!=node_houses[1]
     node=dict(at=utc(t),mean=node_houses[0],true=node_houses[1])
+    # Bracket the Saturn Moon-to-Lagna subdivision crossing at half-day cadence.
+    def saturn_cell(jd):
+        return int(swe.calc_ut(jd, swe.SATURN, FLAGS)[0][0] // 3.75)
+    for half_day in range(2000):
+        left = swe.julday(2026, 1, 1, 0) + half_day / 2
+        right = left + 0.5
+        old, new = saturn_cell(left), saturn_cell(right)
+        if old % 8 == 6 and new == old + 1:
+            break
+    else:
+        raise ValueError('Missing Saturn subdivision crossing')
+    a, b = left, right
+    for _ in range(32):
+        mid = (a+b)/2
+        if saturn_cell(mid) == old:
+            a = mid
+        else:
+            b = mid
+    sign = old // 8
+    marks = [(sign-natal[lord])%12+1 in bindu['saturn'][lord] for lord in ('moon', 'lagna')]
+    subdivision = dict(start=utc(left), end=utc(right), at=utc(b), sign=sign+1, marks=marks)
+    (HERE/'vedic-kakshya.json').write_text(json.dumps(dict(source='pyswisseph '+swe.version+' / Lahiri / Moshier', saturn=subdivision),indent=2)+'\n')
     data=dict(node=node,source='pyswisseph '+swe.version+' / Lahiri / Moshier',samples=samples,edge=edge,phases=phases)
     (HERE/'vedic-transit-areas.json').write_text(json.dumps(data,indent=2)+'\n')
 

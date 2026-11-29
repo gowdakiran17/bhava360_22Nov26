@@ -44,6 +44,7 @@ export function transitWindows(
   end: number,
   origin = 0,
   nodeType: 'mean' | 'true' = 'mean',
+  cellWidth: 30 | 3.75 = 30,
 ) {
   if (!(Number.isFinite(start) && Number.isFinite(end) && end > start))
     throw new RangeError('Expected a nonempty UTC range');
@@ -51,7 +52,7 @@ export function transitWindows(
   let previous = at(start);
   let angle = mod(previous.longitude - origin);
   const windows: Interval[] = [
-    { start, end, cell: Math.floor(angle / 30), reentry: false },
+    { start, end, cell: Math.floor(angle / cellWidth), reentry: false },
   ];
   const visited = new Set([windows[0].cell]);
   // Each bracket spans less than one sign and at most one station for these bodies.
@@ -64,7 +65,7 @@ export function transitWindows(
           ? 14
           : 5;
   for (let left = start; left < end; ) {
-    const right = Math.min(left + step, end);
+    const right = Math.min(left + (step * cellWidth) / 30, end);
     const next = at(right);
     let lo = left;
     const points = [right];
@@ -77,13 +78,13 @@ export function transitWindows(
       const unwrap = (longitude: number) =>
         angle + mod(longitude - previous.longitude + 180) - 180;
       const nextAngle = unwrap(p.longitude);
-      const cell = Math.floor(nextAngle / 30);
+      const cell = Math.floor(nextAngle / cellWidth);
       const current = windows[windows.length - 1];
       if (cell !== current.cell) {
         const t = crossing(
           lo,
           hi,
-          (jd) => Math.floor(unwrap(at(jd).longitude) / 30) === cell,
+          (jd) => Math.floor(unwrap(at(jd).longitude) / cellWidth) === cell,
         );
         if (t < end) {
           current.end = t;
