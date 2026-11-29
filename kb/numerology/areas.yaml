@@ -1,0 +1,153 @@
+approval: draft
+visibility: admin-only
+doctrine_profile: numerology-editorial-v1
+scope: Pythagorean personal cycles
+limit: People who share a birth day and month share these cycles for the same target date. Use them only as a light
+  layer of context.
+values:
+  1:
+    tag: MODERN/POPULAR
+    life_areas:
+    - career
+    - learning
+    readings:
+      year: numerology.pythagorean.personal-year-1
+      month: numerology.pythagorean.personal-month-1
+      day: numerology.pythagorean.personal-day-1
+    traditions_differ:
+    - profile: numerology-editorial-v1
+      note: These area associations are an editorial selection; another school may group the theme differently.
+  2:
+    tag: MODERN/POPULAR
+    life_areas:
+    - love-marriage
+    - family-home
+    readings:
+      year: numerology.pythagorean.personal-year-2
+      month: numerology.pythagorean.personal-month-2
+      day: numerology.pythagorean.personal-day-2
+    traditions_differ:
+    - profile: numerology-editorial-v1
+      note: These area associations are an editorial selection; another school may group the theme differently.
+  3:
+    tag: MODERN/POPULAR
+    life_areas:
+    - learning
+    - love-marriage
+    readings:
+      year: numerology.pythagorean.personal-year-3
+      month: numerology.pythagorean.personal-month-3
+      day: numerology.pythagorean.personal-day-3
+    traditions_differ:
+    - profile: numerology-editorial-v1
+      note: These area associations are an editorial selection; another school may group the theme differently.
+  4:
+    tag: MODERN/POPULAR
+    life_areas:
+    - career
+    - property-vehicles
+    readings:
+      year: numerology.pythagorean.personal-year-4
+      month: numerology.pythagorean.personal-month-4
+      day: numerology.pythagorean.personal-day-4
+    traditions_differ:
+    - profile: numerology-editorial-v1
+      note: These area associations are an editorial selection; another school may group the theme differently.
+  5:
+    tag: MODERN/POPULAR
+    life_areas:
+    - travel-relocation
+    - learning
+    readings:
+      year: numerology.pythagorean.personal-year-5
+      month: numerology.pythagorean.personal-month-5
+      day: numerology.pythagorean.personal-day-5
+    traditions_differ:
+    - profile: numerology-editorial-v1
+      note: These area associations are an editorial selection; another school may group the theme differently.
+  6:
+    tag: MODERN/POPULAR
+    life_areas:
+    - family-home
+    - love-marriage
+    - health
+    readings:
+      year: numerology.pythagorean.personal-year-6
+      month: numerology.pythagorean.personal-month-6
+      day: numerology.pythagorean.personal-day-6
+    traditions_differ:
+    - profile: numerology-editorial-v1
+      note: These area associations are an editorial selection; another school may group the theme differently.
+  7:
+    tag: MODERN/POPULAR
+    life_areas:
+    - spirituality
+    - learning
+    readings:
+      year: numerology.pythagorean.personal-year-7
+      month: numerology.pythagorean.personal-month-7
+      day: numerology.pythagorean.personal-day-7
+    traditions_differ:
+    - profile: numerology-editorial-v1
+      note: These area associations are an editorial selection; another school may group the theme differently.
+  8:
+    tag: MODERN/POPULAR
+    life_areas:
+    - career
+    - money
+    - business
+    readings:
+      year: numerology.pythagorean.personal-year-8
+      month: numerology.pythagorean.personal-month-8
+      day: numerology.pythagorean.personal-day-8
+    traditions_differ:
+    - profile: numerology-editorial-v1
+      note: These area associations are an editorial selection; another school may group the theme differently.
+  9:
+    tag: MODERN/POPULAR
+    life_areas:
+    - spirituality
+    - children
+    readings:
+      year: numerology.pythagorean.personal-year-9
+      month: numerology.pythagorean.personal-month-9
+      day: numerology.pythagorean.personal-day-9
+    traditions_differ:
+    - profile: numerology-editorial-v1
+      note: These area associations are an editorial selection; another school may group the theme differently.
+  11:
+    tag: MODERN/POPULAR
+    life_areas:
+    - spirituality
+    - learning
+    readings:
+      year: numerology.pythagorean.personal-year-11
+      month: numerology.pythagorean.personal-month-11
+      day: numerology.pythagorean.personal-day-11
+    traditions_differ:
+    - profile: numerology-editorial-v1
+      note: These area associations are an editorial selection; another school may group the theme differently.
+  22:
+    tag: MODERN/POPULAR
+    life_areas:
+    - business
+    - property-vehicles
+    readings:
+      year: numerology.pythagorean.personal-year-22
+      month: numerology.pythagorean.personal-month-22
+      day: numerology.pythagorean.personal-day-22
+    traditions_differ:
+    - profile: numerology-editorial-v1
+      note: These area associations are an editorial selection; another school may group the theme differently.
+  33:
+    tag: MODERN/POPULAR
+    life_areas:
+    - family-home
+    - children
+    readings:
+      year: numerology.pythagorean.personal-year-33
+      month: numerology.pythagorean.personal-month-33
+      day: numerology.pythagorean.personal-day-33
+    traditions_differ:
+    - profile: numerology-editorial-v1
+      note: These area associations are an editorial selection; another school may group the theme differently.

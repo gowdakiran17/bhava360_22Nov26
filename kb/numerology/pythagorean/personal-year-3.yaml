@@ -1,0 +1,53 @@
+id: numerology.pythagorean.personal-year-3
+system: numerology
+topic: pythagorean
+title: Personal year · 3
+doctrine_profile: numerology-editorial-v1
+approval: draft
+rule: Use this reflection when the selected personal year has a final Pythagorean cycle value of 3.
+conditions:
+  all:
+  - fact: number.pythagorean.computed-metric
+    op: eq
+    value: personal-year
+  - fact: number.pythagorean.cycle-value
+    op: eq
+    value: 3
+meaning: Finding your own way to tell a story may be a rewarding thread to follow through the year.
+life_areas:
+- learning
+- love-marriage
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: numerology-editorial-v1
+  note: Preserve a master input or intermediate digit sum at every component and final reduction, including cycles.
+    Schools can differ on which stages preserve masters.
+sources:
+- book: Bhava360 number themes
+  work_id: bhava360-number-themes
+  edition: bhava360-number-themes-v1
+  chapter: null
+  verse: null
+  other_locator: numerology.pythagorean.personal-year-3
+  supports: Editorial cycle reflection.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: The engine can use numerology.pythagorean.personal-year as its generic fallback. Native copy review
+  is pending.
+user_text:
+  en: Finding your own way to tell a story may be a rewarding thread to follow through the year.
+  kn: ಕಥೆಯನ್ನು ನಿಮ್ಮದೇ ರೀತಿಯಲ್ಲಿ ಹೇಳುವ ಶೈಲಿಯನ್ನು ವರ್ಷವಿಡೀ ಬೆಳೆಸಿಕೊಳ್ಳಬಹುದು.
+  hi: इस साल कहानियाँ सुनाने का अपना अंदाज़ खोजने में आनंद मिल सकता है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: year
+  reference: none
+  area_strength:
+    learning: related
+    love-marriage: related

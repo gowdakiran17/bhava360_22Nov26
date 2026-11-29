@@ -1,0 +1,53 @@
+id: numerology.pythagorean.personal-day-1
+system: numerology
+topic: pythagorean
+title: Personal day · 1
+doctrine_profile: numerology-editorial-v1
+approval: draft
+rule: Use this reflection when the selected personal day has a final Pythagorean cycle value of 1.
+conditions:
+  all:
+  - fact: number.pythagorean.computed-metric
+    op: eq
+    value: personal-day
+  - fact: number.pythagorean.cycle-value
+    op: eq
+    value: 1
+meaning: Write the opening line of something you would like to start today. You can leave the rest for later.
+life_areas:
+- career
+- learning
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: numerology-editorial-v1
+  note: Preserve a master input or intermediate digit sum at every component and final reduction, including cycles.
+    Schools can differ on which stages preserve masters.
+sources:
+- book: Bhava360 number themes
+  work_id: bhava360-number-themes
+  edition: bhava360-number-themes-v1
+  chapter: null
+  verse: null
+  other_locator: numerology.pythagorean.personal-day-1
+  supports: Editorial cycle reflection.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: The engine can use numerology.pythagorean.personal-day as its generic fallback. Native copy review
+  is pending.
+user_text:
+  en: Write the opening line of something you would like to start today. You can leave the rest for later.
+  kn: ಇಂದು ಆರಂಭಿಸಲು ಬಯಸಿದ ಕೆಲಸದ ಮೊದಲ ಸಾಲನ್ನು ಬರೆಯಿರಿ. ಉಳಿದುದನ್ನು ಆಮೇಲೆ ಬರೆಯಬಹುದು.
+  hi: आज जो शुरू करना चाहें उसकी पहली पंक्ति लिखें। बाकी बाद में लिख सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: day
+  reference: none
+  area_strength:
+    career: related
+    learning: related

@@ -17,6 +17,7 @@ aliases: []
 reference_rules: []
 used_by:
 - numerology.chaldean.compound-48
+- numerology.pythagorean.personal-day-9
 - palmistry.lines.life-short-left
 - palmistry.lines.life-short-right
 - palmistry.mounts.mars-upper-left

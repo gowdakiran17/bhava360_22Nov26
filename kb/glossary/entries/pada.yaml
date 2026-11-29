@@ -35,6 +35,8 @@ used_by:
 - jaimini.arudha-padas.arudha-lagna
 - jaimini.arudha-padas.marriage-support
 - jaimini.arudha-padas.upapada
+- numerology.pythagorean.personal-day-22
+- numerology.pythagorean.personal-year-22
 - vastu.directions.northeast
 - vedic.dashas-kalachakra.pada-wheel
 - vedic.dashas-kalachakra.study-topic

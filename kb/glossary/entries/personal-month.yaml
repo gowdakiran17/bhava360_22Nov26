@@ -20,3 +20,15 @@ used_by:
 - numerology.chaldean.personal-month
 - numerology.pythagorean.personal-day
 - numerology.pythagorean.personal-month
+- numerology.pythagorean.personal-month-1
+- numerology.pythagorean.personal-month-11
+- numerology.pythagorean.personal-month-2
+- numerology.pythagorean.personal-month-22
+- numerology.pythagorean.personal-month-3
+- numerology.pythagorean.personal-month-33
+- numerology.pythagorean.personal-month-4
+- numerology.pythagorean.personal-month-5
+- numerology.pythagorean.personal-month-6
+- numerology.pythagorean.personal-month-7
+- numerology.pythagorean.personal-month-8
+- numerology.pythagorean.personal-month-9

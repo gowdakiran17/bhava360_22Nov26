@@ -1,0 +1,55 @@
+id: numerology.pythagorean.personal-day-8
+system: numerology
+topic: pythagorean
+title: Personal day · 8
+doctrine_profile: numerology-editorial-v1
+approval: draft
+rule: Use this reflection when the selected personal day has a final Pythagorean cycle value of 8.
+conditions:
+  all:
+  - fact: number.pythagorean.computed-metric
+    op: eq
+    value: personal-day
+  - fact: number.pythagorean.cycle-value
+    op: eq
+    value: 8
+meaning: You can enter today's receipt in your expense record while the purchase is fresh in mind.
+life_areas:
+- career
+- money
+- business
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: numerology-editorial-v1
+  note: Preserve a master input or intermediate digit sum at every component and final reduction, including cycles.
+    Schools can differ on which stages preserve masters.
+sources:
+- book: Bhava360 number themes
+  work_id: bhava360-number-themes
+  edition: bhava360-number-themes-v1
+  chapter: null
+  verse: null
+  other_locator: numerology.pythagorean.personal-day-8
+  supports: Editorial cycle reflection.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: The engine can use numerology.pythagorean.personal-day as its generic fallback. Native copy review
+  is pending.
+user_text:
+  en: You can enter today's receipt in your expense record while the purchase is fresh in mind.
+  kn: ಖರೀದಿ ಇನ್ನೂ ನೆನಪಿರುವಾಗಲೇ ಇಂದಿನ ರಸೀದಿಯ ಮೊತ್ತವನ್ನು ಖರ್ಚಿನ ದಾಖಲೆಯಲ್ಲಿ ಬರೆಯಬಹುದು.
+  hi: खरीद याद रहते ही आज की रसीद का खर्च अपने हिसाब में दर्ज कर सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: day
+  reference: none
+  area_strength:
+    career: related
+    money: related
+    business: related

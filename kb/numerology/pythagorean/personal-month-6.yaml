@@ -1,0 +1,55 @@
+id: numerology.pythagorean.personal-month-6
+system: numerology
+topic: pythagorean
+title: Personal month · 6
+doctrine_profile: numerology-editorial-v1
+approval: draft
+rule: Use this reflection when the selected personal month has a final Pythagorean cycle value of 6.
+conditions:
+  all:
+  - fact: number.pythagorean.computed-metric
+    op: eq
+    value: personal-month
+  - fact: number.pythagorean.cycle-value
+    op: eq
+    value: 6
+meaning: This month you may find a rhythm for family meals that leaves the cook time to rest as well.
+life_areas:
+- family-home
+- love-marriage
+- health
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: numerology-editorial-v1
+  note: Preserve a master input or intermediate digit sum at every component and final reduction, including cycles.
+    Schools can differ on which stages preserve masters.
+sources:
+- book: Bhava360 number themes
+  work_id: bhava360-number-themes
+  edition: bhava360-number-themes-v1
+  chapter: null
+  verse: null
+  other_locator: numerology.pythagorean.personal-month-6
+  supports: Editorial cycle reflection.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: The engine can use numerology.pythagorean.personal-month as its generic fallback. Native copy review
+  is pending.
+user_text:
+  en: This month you may find a rhythm for family meals that leaves the cook time to rest as well.
+  kn: ಅಡುಗೆ ಮಾಡುವವರಿಗೂ ವಿಶ್ರಾಂತಿ ಸಿಗುವಂತೆ ಈ ತಿಂಗಳು ಮನೆಯ ಊಟದ ಕ್ರಮವನ್ನು ಹೊಂದಿಸಬಹುದು.
+  hi: इस महीने घर के खाने की ऐसी व्यवस्था कर सकते हैं जिसमें बनाने वाले को भी आराम मिले।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: month
+  reference: none
+  area_strength:
+    family-home: related
+    love-marriage: related
+    health: related

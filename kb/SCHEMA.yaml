@@ -394,6 +394,8 @@ reading_evidence:
     natal: birth-chart condition
     dasha: period window
     transit: moving chart contact or timed overlay
+    year: calendar year
+    month: calendar month
     day: calendar day
     event: a particular question or event
     static: reference or non-temporal observation

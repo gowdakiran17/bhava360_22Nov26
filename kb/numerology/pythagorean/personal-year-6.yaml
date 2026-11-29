@@ -1,0 +1,55 @@
+id: numerology.pythagorean.personal-year-6
+system: numerology
+topic: pythagorean
+title: Personal year · 6
+doctrine_profile: numerology-editorial-v1
+approval: draft
+rule: Use this reflection when the selected personal year has a final Pythagorean cycle value of 6.
+conditions:
+  all:
+  - fact: number.pythagorean.computed-metric
+    op: eq
+    value: personal-year
+  - fact: number.pythagorean.cycle-value
+    op: eq
+    value: 6
+meaning: A home where people can ask for help may be a meaningful aim for the year.
+life_areas:
+- family-home
+- love-marriage
+- health
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: numerology-editorial-v1
+  note: Preserve a master input or intermediate digit sum at every component and final reduction, including cycles.
+    Schools can differ on which stages preserve masters.
+sources:
+- book: Bhava360 number themes
+  work_id: bhava360-number-themes
+  edition: bhava360-number-themes-v1
+  chapter: null
+  verse: null
+  other_locator: numerology.pythagorean.personal-year-6
+  supports: Editorial cycle reflection.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: The engine can use numerology.pythagorean.personal-year as its generic fallback. Native copy review
+  is pending.
+user_text:
+  en: A home where people can ask for help may be a meaningful aim for the year.
+  kn: ನೆರವಿನ ಅಗತ್ಯವನ್ನು ಮುಕ್ತವಾಗಿ ಹೇಳಿಕೊಳ್ಳುವ ಮನೆಯ ವಾತಾವರಣವನ್ನು ಈ ವರ್ಷ ಬೆಳೆಸಬಹುದು.
+  hi: इस साल घर में ऐसा माहौल बना सकते हैं जहाँ मदद माँगना सहज लगे।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: year
+  reference: none
+  area_strength:
+    family-home: related
+    love-marriage: related
+    health: related

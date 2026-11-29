@@ -20,3 +20,15 @@ used_by:
 - numerology.chaldean.personal-year
 - numerology.pythagorean.personal-month
 - numerology.pythagorean.personal-year
+- numerology.pythagorean.personal-year-1
+- numerology.pythagorean.personal-year-11
+- numerology.pythagorean.personal-year-2
+- numerology.pythagorean.personal-year-22
+- numerology.pythagorean.personal-year-3
+- numerology.pythagorean.personal-year-33
+- numerology.pythagorean.personal-year-4
+- numerology.pythagorean.personal-year-5
+- numerology.pythagorean.personal-year-6
+- numerology.pythagorean.personal-year-7
+- numerology.pythagorean.personal-year-8
+- numerology.pythagorean.personal-year-9

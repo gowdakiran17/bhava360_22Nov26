@@ -23,6 +23,9 @@ used_by:
 - numerology.ank-jyotish.check-house-relocation-dwelling-root
 - numerology.chaldean.compound-14
 - numerology.chaldean.compound-43
+- numerology.pythagorean.personal-day-5
+- numerology.pythagorean.personal-month-5
+- numerology.pythagorean.personal-year-5
 - tarot.major-arcana.the-chariot-reversed
 - tarot.major-arcana.the-chariot-upright
 - tarot.major-arcana.the-world-reversed

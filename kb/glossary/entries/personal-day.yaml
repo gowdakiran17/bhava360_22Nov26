@@ -18,3 +18,15 @@ reference_rules: []
 used_by:
 - numerology.chaldean.personal-day
 - numerology.pythagorean.personal-day
+- numerology.pythagorean.personal-day-1
+- numerology.pythagorean.personal-day-11
+- numerology.pythagorean.personal-day-2
+- numerology.pythagorean.personal-day-22
+- numerology.pythagorean.personal-day-3
+- numerology.pythagorean.personal-day-33
+- numerology.pythagorean.personal-day-4
+- numerology.pythagorean.personal-day-5
+- numerology.pythagorean.personal-day-6
+- numerology.pythagorean.personal-day-7
+- numerology.pythagorean.personal-day-8
+- numerology.pythagorean.personal-day-9
