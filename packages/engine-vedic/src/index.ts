@@ -306,3 +306,9 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
   const matching = createMatching(port, catalogue, engine.computeFacts);
   return engine;
 }
+
+export {
+  createVedicRelocationEngine,
+  projectVedicRelocation,
+  type VedicRelocationInput,
+} from './relocation';

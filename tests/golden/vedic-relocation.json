@@ -1,0 +1,73 @@
+{
+  "source": "pyswisseph / Swiss 2.10.03, Lahiri, W, mean node, Moshier",
+  "natal": {
+    "id": "Asha",
+    "latitude": 12.97,
+    "longitude": 77.59,
+    "ascendant": 312.29807767153795,
+    "houses": {
+      "sun": 1,
+      "moon": 4,
+      "mercury": 2,
+      "venus": 1,
+      "mars": 12,
+      "jupiter": 7,
+      "saturn": 12,
+      "rahu": 11,
+      "ketu": 5
+    }
+  },
+  "destinations": [
+    {
+      "id": "nearby",
+      "latitude": 12.97,
+      "longitude": 78,
+      "ascendant": 312.77800879481885,
+      "houses": {
+        "sun": 1,
+        "moon": 4,
+        "mercury": 2,
+        "venus": 1,
+        "mars": 12,
+        "jupiter": 7,
+        "saturn": 12,
+        "rahu": 11,
+        "ketu": 5
+      }
+    },
+    {
+      "id": "west",
+      "latitude": 12.97,
+      "longitude": -74,
+      "ascendant": 164.56289153616405,
+      "houses": {
+        "sun": 6,
+        "moon": 9,
+        "mercury": 7,
+        "venus": 6,
+        "mars": 5,
+        "jupiter": 12,
+        "saturn": 5,
+        "rahu": 4,
+        "ketu": 10
+      }
+    },
+    {
+      "id": "boundary",
+      "latitude": 12.97,
+      "longitude": 92.44,
+      "ascendant": 330.00220828517774,
+      "houses": {
+        "sun": 12,
+        "moon": 3,
+        "mercury": 1,
+        "venus": 12,
+        "mars": 11,
+        "jupiter": 6,
+        "saturn": 11,
+        "rahu": 10,
+        "ketu": 4
+      }
+    }
+  ]
+}
