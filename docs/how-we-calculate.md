@@ -420,3 +420,13 @@ seven classical grahas, adopt the strength chart's directed relationships,
 select the existing apparent upper-limb sunrise, and define a vighati as
 24 seconds. The added tables supply no approved reading IDs. The defaults
 record an empty approval list; Baladi approval comes from the caller.
+
+### Western natal auxiliary points
+
+The admin natal chart records the tropical mean ascending node and its opposite, the descending node. Both share the mean node's longitude speed. Each point uses the natal birth-time window to check sign and house independently. Exact longitudes require known or exact time and a stable sign.
+
+The Part of Fortune uses the geometric altitude of the Sun's centre at the observer. By day it is Ascendant + Moon − Sun, and by night Ascendant + Sun − Moon, wrapped to a full circle. An uncertain Ascendant, missing solar geometry, or a change of sect inside the window withholds Fortune. The Western polar whole-sign fallback can supply the house frame where stable. Chiron requires a geocentric tropical ephemeris position. The offline Swiss adapter reports it unavailable.
+
+#### KB additions
+
+Proposed conventions (`approval: draft`) appear under each point's `convention.defaults`. Use the mean node only, count altitude exactly zero as day, and assume sea level unless observer elevation is supplied in metres. Exclude auxiliary points from aspects, patterns, synastry and composite calculations. The KB has gated R3 copy for these points. Natal sign and house readings still need authored entries. Public point copy requires R3, a computed witness and approval of its individual rule.

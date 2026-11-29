@@ -3,7 +3,7 @@ import type {
   EngineModule,
   WesternEphemerisPort,
 } from '@bhava360/core';
-import { createWesternEngine, type WesternInput } from './index';
+import { createWesternEngine, natalChart, type WesternInput } from './index';
 import {
   method,
   personalPlanets,
@@ -11,9 +11,7 @@ import {
   type Aspect,
   type Planet,
 } from './method';
-type Chart = ReturnType<
-  ReturnType<typeof createWesternEngine>['computeFacts']
->['admin'];
+type Chart = ReturnType<typeof natalChart>;
 type Sign = (typeof signs)[number];
 const elements = ['fire', 'earth', 'air', 'water'] as const;
 const faces = [
@@ -128,10 +126,10 @@ function patternsFor(chart: Chart) {
 }
 function calculate(port: WesternEphemerisPort, input: WesternInput) {
   const kb = method();
-  const chart = createWesternEngine(port).computeFacts({
+  const chart = natalChart(port, {
     ...input,
     includeQuincunx: true,
-  }).admin;
+  });
   const patterns = patternsFor(chart);
   const natal = input.includeQuincunx
     ? chart

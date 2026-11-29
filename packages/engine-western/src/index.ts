@@ -9,7 +9,6 @@ import {
 } from '@bhava360/core';
 import {
   contact,
-  houseOf,
   method,
   signs,
   validCusps,
@@ -18,7 +17,9 @@ import {
   type Planet,
   type Point,
 } from './method';
-export { projectWestern } from './projection';
+import { westernPoints } from './points';
+import { refineStations, stablePosition, type Motion } from './position-window';
+export { projectWestern, projectWesternPoints } from './projection';
 type TimePrecision = Precision | 'exact' | '±5 min' | '±15 min' | '±1 h';
 export interface WesternInput {
   birthInstantUtc: string;
@@ -27,13 +28,10 @@ export interface WesternInput {
   timeZone: string;
   timePrecision: TimePrecision;
   houseSystem?: HouseSystem;
+  elevationM?: number;
   includeQuincunx?: boolean;
 }
-interface Motion {
-  longitude: number;
-  speed: number;
-}
-interface Sample {
+export interface NatalSample {
   planets: Record<Planet, Motion>;
   frame: TropicalHouses | null;
 }
@@ -63,7 +61,7 @@ function pairwise<T>(items: readonly T[]) {
   );
 }
 const sign = (degree: number) => signs[Math.floor(wrap(degree) / 30)];
-function point(s: Sample, g: Point) {
+function point(s: NatalSample, g: Point) {
   if (g === 'asc' || g === 'mc') {
     const h = s.frame;
     return h
@@ -136,7 +134,7 @@ function calculate(
     central = effective ? solve(epoch.jdUt, effective) : null;
     if (!central) effective = null;
   }
-  const cache = new Map<number, Sample>();
+  const cache = new Map<number, NatalSample>();
   let flag: EphemerisFlag | undefined;
   function sample(t: number) {
     let s = cache.get(t);
@@ -164,7 +162,7 @@ function calculate(
   const pairs = pairwise(points);
   // A reversal between grid points can cross a sign, cusp or orb edge twice.
   // Test extrema of absolute motion and of the relevant relative motions.
-  const rates: ((s: Sample) => number | undefined)[] = points.map(
+  const rates: ((s: NatalSample) => number | undefined)[] = points.map(
     (g) => (s) => point(s, g)?.speed,
   );
   for (const [a, b] of pairs)
@@ -184,21 +182,7 @@ function calculate(
     const b = Math.min(hi, a + step),
       left = sample(a),
       right = sample(b);
-    for (const rate of rates) {
-      const x = rate(left),
-        y = rate(right);
-      if (x === undefined || y === undefined || !(x * y < 0)) continue;
-      let l = a,
-        r = b;
-      while (r - l > 1e-8) {
-        const mid = (l + r) / 2,
-          v = rate(sample(mid));
-        if (v === undefined) break;
-        if (x * v <= 0) r = mid;
-        else l = mid;
-      }
-      sample((l + r) / 2);
-    }
+    refineStations(a, b, left, right, sample, rates);
     a = b;
   }
   const samples = [...cache.values()];
@@ -232,15 +216,15 @@ function calculate(
   const positions = Object.fromEntries(
     kb.planets.map((g) => {
       const p = center.planets[g],
-        s = sign(p.longitude),
-        retro = p.speed < 0,
-        h = effective ? houseOf(central!.cusps, p.longitude) : null;
-      const stableSign = samples.every(
-        (row) => sign(row.planets[g].longitude) === s,
-      );
-      const stableMotion = samples.every(
-        (row) => row.planets[g].speed < 0 === retro,
-      );
+        fields = stablePosition(
+          p,
+          center.frame,
+          samples,
+          (row) => row.planets[g],
+          precise,
+          effective !== null,
+        );
+      const stableSign = fields.sign !== null;
       if (unknown && noon && (g !== 'moon' || stableSign)) {
         // Sample offsets about noon to keep zodiac wrap and stationary extrema continuous.
         const offsets = samples.map(
@@ -251,24 +235,7 @@ function calculate(
           arc: Math.max(...offsets) - Math.min(...offsets),
         });
       }
-      return [
-        g,
-        {
-          convention,
-          longitude: precise && stableSign ? p.longitude : null,
-          speed: precise && stableMotion ? p.speed : null,
-          retrograde: stableMotion ? retro : null,
-          sign: stableSign ? s : null,
-          house:
-            h !== null &&
-            samples.every(
-              (row) =>
-                houseOf(row.frame!.cusps, row.planets[g].longitude) === h,
-            )
-              ? h
-              : null,
-        },
-      ];
+      return [g, { convention, ...fields }];
     }),
   );
   function angle(g: 'asc' | 'mc') {
@@ -294,7 +261,7 @@ function calculate(
       ((a === 'mc' || b === 'mc') && !mc)
     )
       return [];
-    const at = (row: Sample) =>
+    const at = (row: NatalSample) =>
       contact(
         a,
         b,
@@ -315,6 +282,7 @@ function calculate(
     ];
   });
   return {
+    window: { at: epoch.jdUt, times: [...cache.keys()], sample, precise },
     admin: {
       convention,
       workingInstantUtc: epoch.utc,
@@ -325,6 +293,17 @@ function calculate(
       cusps: effective && precise ? central!.cusps : null,
       aspects,
     },
+  };
+}
+export function natalChart(port: WesternEphemerisPort, input: WesternInput) {
+  return calculate(port, input).admin;
+}
+function natalWithPoints(port: WesternEphemerisPort, input: WesternInput) {
+  if (!Number.isFinite(input.elevationM ?? 0))
+    throw new RangeError('Invalid observer elevation');
+  const { admin, window } = calculate(port, input);
+  return {
+    admin: { ...admin, points: westernPoints(port, input, admin, window) },
   };
 }
 export function createWesternEngine(port: WesternEphemerisPort) {
@@ -343,8 +322,8 @@ export function createWesternEngine(port: WesternEphemerisPort) {
       'houseSystem',
       'includeQuincunx',
     ],
-    computeFacts: (input: WesternInput) => calculate(port, input),
-  } satisfies EngineModule<WesternInput, ReturnType<typeof calculate>>;
+    computeFacts: (input: WesternInput) => natalWithPoints(port, input),
+  } satisfies EngineModule<WesternInput, ReturnType<typeof natalWithPoints>>;
 }
 export { createWesternTransitEngine, type TransitInput } from './transits';
 export { projectWesternTransits } from './projection';
