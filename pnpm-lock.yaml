@@ -162,7 +162,20 @@ importers:
 
   packages/i18n: {}
 
-  packages/interpretation: {}
+  packages/interpretation:
+    dependencies:
+      '@bhava360/engine-numerology':
+        specifier: workspace:*
+        version: link:../engine-numerology
+      '@bhava360/engine-vedic':
+        specifier: workspace:*
+        version: link:../engine-vedic
+      '@bhava360/engine-western':
+        specifier: workspace:*
+        version: link:../engine-western
+      '@js-temporal/polyfill':
+        specifier: ^0.5.1
+        version: 0.5.1
 
   packages/ui: {}
 

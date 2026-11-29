@@ -589,3 +589,17 @@ The engine records these proposed conventions in its defaults (`approval: draft`
 - Each dasha level needs at least one elapsed day of overlap inside the requested window before coincident levels are combined.
 - Kakshya timings and contributor names stay admin-only. A positive bit can enable the existing generic support sentence.
 - Rahu and Ketu can participate in sign contacts. They have no individual BAV rows for kakshya.
+
+### Period signals
+
+The interpretation package adapts engine results to dated, internal evidence. A reading ID can be absent for a timed event without a reading. Each adapter reports only tones supplied by its system. Week has daily tones and no overall Vedic tone. Pythagorean cycles supply light context with the localized Steady convention. The caller supplies the UTC coverage of the numerology query. The adapters make no headline choice.
+
+The output matrix controls birth-time dependencies. Withheld factors yield no signal. A stable Moon sign or birth star can supply daily evidence for Dev. A dasha bound known to calendar-month precision yields a reporting envelope clipped to the query, with month resolution recorded in the evidence. Only source exact events have an exact instant. Western passes retain their separate windows.
+
+#### KB additions
+
+Draft conventions for review (`approval: draft`).
+
+- Period lords supply the base, slow transits the chapter, ingresses, stations and exact contacts the trigger, daily Moon and birth-star factors the daily layer, and personal cycles the light layer.
+- The personal anchor follows the factor or the contacted natal point. Solar and lunar timing windows use the luminary anchor. Area evidence from the rising frame uses the lagna-lord anchor.
+- Pythagorean personal cycles prefer the number-specific reading when present and keep the generic cycle ID as a fallback.
