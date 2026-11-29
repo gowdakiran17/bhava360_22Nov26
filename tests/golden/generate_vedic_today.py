@@ -1,6 +1,7 @@
 """Independent Swiss/Moshier reference for Asha's civil days in Bengaluru."""
 from datetime import date, datetime, time, timedelta
 import json
+import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -24,6 +25,61 @@ def lunar_cells(t):
     return int(moon / 30), int(moon * 27 / 360)
 
 
+def timing_reference(d, rise, lat, lon, kb, policy):
+    """Use Swiss horizon times and sampled/bisected Vishti edges with the KB reference selector."""
+    start = julian(datetime.combine(d, time(), ZONE))
+    code, times = swe.rise_trans(start, swe.SUN, swe.CALC_SET, (lon, lat, 0), 1013.25, 15, swe.FLG_MOSEPH)
+    assert code == 0
+    sunset = times[0]
+    w = (d.weekday() + 1) % 7
+    tables = kb['vedic/panchang/day-night.yaml']
+
+    def slot(kind, j, n):
+        return (kind, rise + (sunset-rise)*j/n, rise + (sunset-rise)*(j+1)/n)
+
+    candidates = [slot('abhijit', 7, 15)]
+    cycle = tables['choghadiya_order']
+    first = cycle.index(tables['day_first_sun_through_sat'][w])
+    for i in range(8):
+        kind = cycle[(first+i) % len(cycle)]
+        if kind in policy['candidates']:
+            candidates.append(slot(kind, i, 8))
+    cycle = tables['hora_cycle']
+    first = cycle.index(('sun','moon','mars','mercury','jupiter','venus','saturn')[w])
+    for i in range(12):
+        if cycle[(first+i) % 7] in ('moon','mercury','venus','jupiter'):
+            candidates.append(slot('supportive-hora', i, 12))
+    eighths = kb['vedic/panchang/limbs.yaml']['day_eighths_sunday_first']
+    avoid = [slot(k, eighths[k][w]-1, 8) for k in eighths]
+
+    def vishti(t):
+        index = int((longitude(t, swe.MOON) - longitude(t, swe.SUN)) % 360 / 6)
+        return 0 < index < 57 and index % 7 == 0
+
+    cuts = [start]
+    for i in range(24):
+        a, b = start+i/24, start+(i+1)/24
+        initial = vishti(a)
+        if initial != vishti(b):
+            for _ in range(32):
+                mid = (a+b)/2
+                if vishti(mid) == initial:
+                    a = mid
+                else:
+                    b = mid
+            cuts.append(b)
+    cuts.append(start+1)
+    avoid.extend(('vishti', a, b) for a,b in zip(cuts,cuts[1:]) if vishti((a+b)/2))
+    # The KB reference selector uses minutes.
+    minutes = lambda t: (t-start)*1440
+    ranges = lambda rows: [(k,minutes(a),minutes(b)) for k,a,b in rows]
+    day = dict(daylight=[minutes(rise),minutes(sunset)], weekday=d.strftime('%A'),
+               candidates=ranges(candidates), exclusions=ranges(avoid))
+    from home import best_time
+    best = best_time(day, policy)
+    return dict(best=[start+m/1440 for m in best] if best else None, avoid=avoid)
+
+
 def main():
     swe.set_sid_mode(swe.SIDM_LAHIRI)
     _, day, clock, _, lat, lon = FIXTURES[0]
@@ -33,6 +89,9 @@ def main():
     natal['lagna'] = int(swe.houses_ex(birth, lat, lon, b'W', swe.FLG_SIDEREAL)[1][0] / 30)
     kb = json.loads((HERE / '../../kb/dist-json/admin/vedic.json').read_text())['resources']
     table = kb['vedic/strength/ashtakavarga/bindu.yaml']['offsets']
+    sys.path.insert(0, str(HERE / '../../kb/governance/validation'))
+    common = json.loads((HERE / '../../kb/dist-json/admin/catalog.json').read_text())['resources']
+    policy = common['modules/home/day.yaml']['best_time']
     blockers = {1: 5, 3: 9, 6: 12, 7: 2, 10: 4, 11: 8}
 
     def reference(d):
@@ -82,7 +141,7 @@ def main():
                     tone = 'Take care'
             rows.append(dict(start=a, end=b, house=house, star=n+1, tara=tara, sav=sav,
                              blocked=blocked, softened=softened, tone=tone))
-        return dict(date=d.isoformat(), rise=rise, tithi=tithi, segments=rows)
+        return dict(date=d.isoformat(), rise=rise, tithi=tithi, segments=rows, timing=timing_reference(d, rise, lat, lon, kb, policy))
 
     rows = []
     covered = set()
@@ -96,10 +155,21 @@ def main():
                 features.add('janma')
             if s['blocked']:
                 features.add('vedha')
-        if i < 7 or features - covered:
+        if i < 7 or features - covered or i in (12, 15):
+            following = reference(date.fromisoformat(row['date']) + timedelta(days=1))
+            def tone(day):
+                return next(s['tone'] for s in day['segments'] if s['start'] <= day['rise'] < s['end'])
+            a, b = following['segments'][0]['start'], following['segments'][-1]['end']
+            fast = (swe.SUN, swe.MERCURY, swe.VENUS, swe.MARS)
+            def state(t, body):
+                pos = swe.calc_ut(t, body, FLAGS)[0]
+                return int(pos[0]/30), pos[3] < 0
+            changed = any(state(a, body) != state(b, body) for body in fast)
+            row['tomorrow'] = ('tomorrow-tone' if tone(row) != tone(following) else
+                               'tomorrow-change' if changed else None)
             rows.append(row)
         covered |= features
-        if i >= 6 and len(covered) == 4:
+        if i >= 15 and len(covered) == 4:
             break
     assert len(covered) == 4
     (HERE / 'vedic-today.json').write_text(json.dumps(dict(source='pyswisseph '+swe.version+' / Lahiri / Moshier', days=rows), indent=2)+'\n')

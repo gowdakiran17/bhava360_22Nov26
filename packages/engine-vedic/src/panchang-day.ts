@@ -26,6 +26,63 @@ export interface WindowTables {
   night_step: number;
 }
 
+function slot(a: number, b: number, j: number, n: number) {
+  return interval(a + ((j - 1) * (b - a)) / n, a + (j * (b - a)) / n);
+}
+function choghadiya(
+  a: number,
+  b: number,
+  cycle: string[],
+  label: string,
+  step: number,
+) {
+  const index = cycle.indexOf(label);
+  return Array.from({ length: 8 }, (_, i) => ({
+    ...slot(a, b, i + 1, 8),
+    label: cycle[(index + i * step) % cycle.length],
+  }));
+}
+/** Daytime slots depend only on the current rise and set, even at polar-season edges. */
+export function daylightWindows(
+  rise: number,
+  set: number,
+  w: number,
+  table: WindowTables,
+  eighths: Record<'rahu' | 'yamaganda' | 'gulika', number[]>,
+  varaLords: Record<string, string>,
+) {
+  const hora = table.hora_cycle;
+  const first = hora.indexOf(
+    varaLords[
+      [
+        'sunday',
+        'monday',
+        'tuesday',
+        'wednesday',
+        'thursday',
+        'friday',
+        'saturday',
+      ][w]
+    ],
+  );
+  return {
+    rahuKaal: slot(rise, set, eighths.rahu[w], 8),
+    yamaganda: slot(rise, set, eighths.yamaganda[w], 8),
+    gulika: slot(rise, set, eighths.gulika[w], 8),
+    abhijit: slot(rise, set, ...table.abhijit),
+    hora: Array.from({ length: 12 }, (_, i) => ({
+      ...slot(rise, set, i + 1, 12),
+      lord: hora[(first + i) % hora.length],
+    })),
+    choghadiya: choghadiya(
+      rise,
+      set,
+      table.choghadiya_order,
+      table.day_first_sun_through_sat[w],
+      table.day_step,
+    ),
+  };
+}
 export function dayWindows(
   day: SolarDay,
   previousSet: number | null,
@@ -44,56 +101,21 @@ export function dayWindows(
   )
     return null;
 
-  function slot(a: number, b: number, j: number, n: number) {
-    return interval(a + ((j - 1) * (b - a)) / n, a + (j * (b - a)) / n);
-  }
+  const daylight = daylightWindows(rise, set, w, table, eighths, varaLords);
   const hora = table.hora_cycle;
-  const first = hora.indexOf(
-    varaLords[
-      [
-        'sunday',
-        'monday',
-        'tuesday',
-        'wednesday',
-        'thursday',
-        'friday',
-        'saturday',
-      ][w]
-    ],
-  );
-  function choghadiya(
-    a: number,
-    b: number,
-    cycle: string[],
-    label: string,
-    step: number,
-  ) {
-    const index = cycle.indexOf(label);
-    return Array.from({ length: 8 }, (_, i) => ({
-      ...slot(a, b, i + 1, 8),
-      label: cycle[(index + i * step) % cycle.length],
-    }));
-  }
+  const first = hora.indexOf(daylight.hora[0].lord);
   return {
-    rahuKaal: slot(rise, set, eighths.rahu[w], 8),
-    yamaganda: slot(rise, set, eighths.yamaganda[w], 8),
-    gulika: slot(rise, set, eighths.gulika[w], 8),
-    abhijit: slot(rise, set, ...table.abhijit),
+    ...daylight,
     brahma: slot(previousSet, rise, ...table.brahma),
-    hora: Array.from({ length: 24 }, (_, i) => ({
-      ...(i < 12
-        ? slot(rise, set, i + 1, 12)
-        : slot(set, nextRise, i - 11, 12)),
-      lord: hora[(first + i) % hora.length],
-    })),
+    hora: [
+      ...daylight.hora,
+      ...Array.from({ length: 12 }, (_, i) => ({
+        ...slot(set, nextRise, i + 1, 12),
+        lord: hora[(first + 12 + i) % hora.length],
+      })),
+    ],
     choghadiya: {
-      day: choghadiya(
-        rise,
-        set,
-        table.choghadiya_order,
-        table.day_first_sun_through_sat[w],
-        table.day_step,
-      ),
+      day: daylight.choghadiya,
       night: choghadiya(
         set,
         nextRise,

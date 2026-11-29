@@ -4,8 +4,10 @@ import { createSwissEphemeris } from '../../packages/ephemeris-swiss/src';
 import {
   createVedicTodayEngine,
   projectVedicToday,
+  projectVedicTodayWindows,
   type VedicTodayInput,
 } from '../../packages/engine-vedic/src';
+import { selectBestTime } from '../../packages/engine-vedic/src/vedic-today-windows';
 import reference from './vedic-today.json';
 
 const timingCity = {
@@ -29,6 +31,29 @@ it.each(reference.days)(
   'reproduces independently bracketed lunar segments, testimony and sunrise tone for Asha on $date',
   (row) => {
     const day = engine.computeFacts({ ...asha, localDate: row.date });
+    expect(day.tomorrow).toBe(row.tomorrow);
+    expect(day.bestTime).not.toBeNull();
+    const withinSecond = (utc: string, expected: number) =>
+      expect(Math.abs(jd(utc) - expected) * 86400).toBeLessThan(1);
+    withinSecond(day.bestTime!.startUtc, row.timing.best[0]);
+    withinSecond(day.bestTime!.endUtc, row.timing.best[1]);
+    expect(day.avoidWindows).toHaveLength(row.timing.avoid.length);
+    for (const [name, a, b] of row.timing.avoid) {
+      const w = day.avoidWindows.find(
+        (v) => v.kind === (name === 'yamaganda' ? 'yama' : name),
+      )!;
+      withinSecond(w.startUtc, Number(a));
+      withinSecond(w.endUtc, Number(b));
+    }
+    expect(day.good.length).toBeLessThanOrEqual(3);
+    expect(day.easy.length).toBeLessThanOrEqual(2);
+    expect(new Set([...day.good, ...day.easy]).size).toBe(
+      day.good.length + day.easy.length,
+    );
+    if (day.tithiClass === 'Rikta')
+      expect(
+        day.good.every((a) => a !== 'starting-work' && a !== 'travel'),
+      ).toBe(true);
     expect(day.segments).toHaveLength(row.segments.length);
     expect(
       Math.abs(jd(day.convention.anchorUtc) - row.rise) * 86400,
@@ -176,4 +201,78 @@ it('personalises a Moon segment with Antar ownership and natal occupancy without
     sav: { tag: 'MODERN' },
     tone: { tag: 'MODERN/POPULAR' },
   });
+});
+
+it('splits at Rahu, retains exactly fifteen minutes and resolves equal lengths by earliest start', () => {
+  const span = (a: string, b: string) => ({
+    startUtc: '2026-01-01T' + a + 'Z',
+    endUtc: '2026-01-01T' + b + 'Z',
+  });
+  const candidates = [
+    { kind: 'amrit', ...span('10:00', '11:00') },
+    { kind: 'abhijit', ...span('08:00', '09:00') },
+  ];
+  const policy = { minimum_minutes: 15, candidates: ['abhijit', 'amrit'] };
+  expect(selectBestTime(candidates, [span('08:15', '08:45')], policy)).toEqual(
+    span('08:00', '08:15'),
+  );
+  expect(
+    selectBestTime(candidates, [span('08:14:59', '08:45')], policy),
+  ).toEqual(span('08:45', '09:00'));
+  expect(
+    selectBestTime(candidates, [span('08:14:59', '08:45:01')], policy),
+  ).toEqual(span('10:00', '11:00'));
+});
+
+it('keeps polar-day Vishti and projects only catalogue copy and ranges', () => {
+  const polar = engine.computeFacts({
+    ...asha,
+    localDate: '2026-06-21',
+    timingCity: { latitude: 69.65, longitude: 18.96, timeZone: 'Europe/Oslo' },
+  });
+  expect(polar.bestTime).toBeNull();
+  expect(polar.avoidWindows.map((w) => w.kind)).toEqual(['vishti']);
+  const regular = engine.computeFacts({ ...asha, localDate: '2026-01-07' });
+  for (const locale of ['en', 'kn', 'hi'] as const) {
+    for (const variant of [1, 2, 3]) {
+      for (const day of [regular, polar]) {
+        const view = projectVedicTodayWindows(day, locale, new Set(), {
+          variant,
+        });
+        expect(Object.keys(view).sort()).toEqual([
+          'avoidWindows',
+          'bestTime',
+          'easy',
+          'good',
+          'noWindow',
+          'tomorrow',
+        ]);
+        expect(view.good.length + view.easy.length).toBeGreaterThan(0);
+        for (const text of [...view.good, ...view.easy])
+          expect(text).toEqual(expect.any(String));
+        expect(
+          view.avoidWindows.every(
+            (w) => Object.keys(w).sort().join() === 'endUtc,startUtc',
+          ),
+        ).toBe(true);
+        if (day.bestTime) expect(view.noWindow).toBeNull();
+        else expect(view.noWindow).toEqual(expect.any(String));
+      }
+    }
+  }
+});
+
+it('ranks matched Antar and star activities before tithi and defers matched travel on Rikta', () => {
+  const day = (localDate: string) =>
+    engine.computeFacts({ ...asha, localDate });
+  expect(day('2026-01-08')).toMatchObject({
+    good: ['important-talk', 'family-visit'],
+    easy: [],
+  });
+  expect(day('2026-01-12')).toMatchObject({
+    tithiClass: 'Rikta',
+    good: ['family-visit', 'focused-work'],
+    easy: ['travel'],
+  });
+  expect(day('2026-01-16')).toMatchObject({ tomorrow: 'tomorrow-change' });
 });

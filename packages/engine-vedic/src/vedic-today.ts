@@ -19,6 +19,12 @@ import { createVedicDashaWindowEngine } from './dasha-window';
 import { vedhaAt } from './gochara';
 import { personalElection, electionPolicy } from './muhurta';
 import { computePanchang } from './panchang';
+import {
+  dailyActivities,
+  dailyWindows,
+  hasFastChange,
+  type DailyTimingPolicy,
+} from './vedic-today-windows';
 import { horizonEvent } from './panchang-day';
 import { angleCuts, motion, type Graha } from './transit-windows';
 import {
@@ -52,7 +58,7 @@ const sign = (lon: number) => Math.floor(lon / 30);
 export function createVedicTodayEngine(port: EphemerisPort) {
   const kb = loadCatalogue(),
     common = commonData().resources;
-  const policy = common['modules/home/day.yaml'] as {
+  const policy = common['modules/home/day.yaml'] as DailyTimingPolicy & {
     profile: string;
     factors: { sav: { minimum: number }; tithi: { classes: string[] } };
     tone_resolution: [
@@ -88,7 +94,7 @@ export function createVedicTodayEngine(port: EphemerisPort) {
     ]),
   ];
 
-  function computeFacts(input: VedicTodayInput) {
+  function toneFacts(input: VedicTodayInput) {
     const { localDate, timingCity: city } = input;
     const {
       epoch,
@@ -349,7 +355,7 @@ export function createVedicTodayEngine(port: EphemerisPort) {
       segments[
         ordered.findIndex((a, i) => a <= anchor && anchor < ordered[i + 1])
       ];
-    return {
+    const facts = {
       convention: {
         ...panchang.convention,
         tier,
@@ -381,6 +387,63 @@ export function createVedicTodayEngine(port: EphemerisPort) {
         ruleIds: v.ruleIds,
       })),
     };
+    return {
+      facts,
+      day: { start, end, weekday },
+      rise,
+      sunsetUtc: panchang.sunsetUtc,
+      selected,
+    };
+  }
+  function computeFacts(input: VedicTodayInput) {
+    const { facts, day, rise, sunsetUtc, selected } = toneFacts(input);
+    const set =
+      sunsetUtc === null ? null : birthEpoch(sunsetUtc, 'UTC', 'known').jdUt;
+    const timing = dailyWindows(port, kb, policy, day, rise, set);
+    const start = timing.bestTime && utcNanoseconds(timing.bestTime.startUtc);
+    const segment =
+      start === null
+        ? selected
+        : facts.segments.find(
+            (s) =>
+              utcNanoseconds(s.startUtc) <= start &&
+              start < utcNanoseconds(s.endUtc),
+          )!;
+    const activities = dailyActivities(
+      kb,
+      policy.activities,
+      facts.tithiClass,
+      segment,
+    );
+    const next = localDayBounds(
+      facts.convention.anchorUtc,
+      input.timingCity.timeZone,
+      1,
+    );
+    const nextTone = toneFacts({ ...input, localDate: next.date }).facts
+      .dayTone;
+    const tomorrow =
+      nextTone !== facts.dayTone
+        ? 'tomorrow-tone'
+        : hasFastChange(port, next.start, next.end)
+          ? 'tomorrow-change'
+          : null;
+    return {
+      ...facts,
+      convention: {
+        ...facts.convention,
+        defaults: {
+          ...facts.convention.defaults,
+          supportiveHora: 'natural-benefics',
+          choghadiya: 'daytime-amrit-shubh-labh',
+          windowBounds: 'within-local-civil-date',
+          emptyWindow: null,
+        },
+      },
+      ...timing,
+      ...activities,
+      tomorrow,
+    };
   }
   return {
     id: 'vedic-today',
@@ -411,36 +474,19 @@ export function projectVedicToday(
   approved: ReadonlySet<string>,
   { variant = 1 }: { variant?: number } = {},
 ) {
-  if (![1, 2, 3].includes(variant))
-    throw new RangeError('Unknown daily copy variant');
-  if (!['en', 'kn', 'hi'].includes(locale))
-    throw new RangeError('Unsupported locale');
-  const admin = commonData();
-  const {
-    entries,
-    rules,
-    readings,
-    messages: locales,
-  } = (todayCopy ??= loadTodayCopy());
-  const messages = locales[locale];
-  const copy = (key: string): string =>
-    messages[
-      entries[
-        admin.public_keys[
-          'modules/home/copy.yaml#messages/' + key + '-' + variant
-        ]
-      ].user_text
-    ];
+  const { copy, messages, rules, readings } = dailyCopy(locale, variant);
   return {
     segments: result.segments.map((s) => {
-      const text = new Set<string>([copy(s.tone)]);
+      const text = new Set<string>([copy(s.tone + '-' + variant)]);
       for (const id of s.ruleIds) {
         if (id === 'vedic.transits.chandrashtama-day')
           text.add(
             copy(
-              s.reliefs.includes('chandra')
+              (s.reliefs.includes('chandra')
                 ? 'chandrashtama-softened'
-                : 'chandrashtama',
+                : 'chandrashtama') +
+                '-' +
+                variant,
             ),
           );
         if (approved.has(id)) {
@@ -453,5 +499,51 @@ export function projectVedicToday(
         user_text: [...text],
       };
     }),
+  };
+}
+
+function dailyCopy(locale: 'en' | 'kn' | 'hi', variant: number) {
+  if (![1, 2, 3].includes(variant))
+    throw new RangeError('Unknown daily copy variant');
+  if (!['en', 'kn', 'hi'].includes(locale))
+    throw new RangeError('Unsupported locale');
+  const {
+    entries,
+    rules,
+    readings,
+    messages: locales,
+  } = (todayCopy ??= loadTodayCopy());
+  const messages = locales[locale];
+  const copy = (key: string): string =>
+    messages[
+      entries[
+        commonData().public_keys['modules/home/copy.yaml#messages/' + key]
+      ].user_text
+    ];
+  return { copy, messages, rules, readings };
+}
+
+export function projectVedicTodayWindows(
+  result: Today,
+  locale: 'en' | 'kn' | 'hi',
+  _approved: ReadonlySet<string>,
+  { variant = 1 }: { variant?: number } = {},
+) {
+  // Only catalogue messages and UTC ranges are eligible here; rule readings use the separate tone projection.
+  const { copy } = dailyCopy(locale, variant);
+  const range = ({
+    startUtc,
+    endUtc,
+  }: {
+    startUtc: string;
+    endUtc: string;
+  }) => ({ startUtc, endUtc });
+  return {
+    bestTime: result.bestTime && range(result.bestTime),
+    avoidWindows: result.avoidWindows.map(range),
+    good: result.good.map((a) => copy('good-' + a + '-' + variant)),
+    easy: result.easy.map((a) => copy('easy-' + a + '-' + variant)),
+    tomorrow: result.tomorrow && copy(result.tomorrow),
+    noWindow: result.bestTime ? null : copy('no-window'),
   };
 }

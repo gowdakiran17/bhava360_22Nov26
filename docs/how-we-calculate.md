@@ -511,3 +511,18 @@ The home daily resolution table combines the two classical testimonies and the m
 #### KB additions
 
 Three product defaults await a KB lock (`approval: draft`). Moon sign and star crossings partition the date and a change in resolved tone marks a split. Janma fixes the segment at Steady even when a neutral Tara vote plus SAV could otherwise produce Supportive. The tithi classes repeat in the order Nanda, Bhadra, Jaya, Rikta and Purna, indexed by the one-based tithi number minus one modulo five.
+
+### Vedic Today windows
+
+The timing city's daylight supplies the candidate ranges. The selector skips Abhijit on Wednesdays and subtracts Rahu Kaal, Yamaganda, Gulika and every Vishti overlap before comparing the remaining spans. At least fifteen continuous minutes must remain. Candidate kind takes priority, followed by duration and then the earlier opening instant. Vishti is resolved independently across the entire local date, including before sunrise and during polar day or night.
+
+The Moon segment at the chosen opening supplies Chandra, Tara, star group and Antar focus for activity selection. Days without a qualifying window use the headline segment. Matched focus areas lead, followed by the star preferences and the day's tithi preference. Chandrashtama, Janma, adverse Tara or Rikta move matched travel and starting-work suggestions to the easy list. Tomorrow's copy uses the next civil day's headline tone first, then a Sun, Mercury, Venus or Mars ingress or station. A quiet day has no tomorrow line.
+
+#### KB additions
+
+Four product conventions await a KB lock (`approval: draft`).
+
+- Supportive hora uses Jupiter, Venus, Mercury and Moon. Functional-benefic personalisation is reserved for the later admin calculation.
+- Amrit, Shubh and Labh use the daytime choghadiya labels.
+- Windows must lie inside the timing city's civil date.
+- An empty selection returns `bestTime: null` and the public no-window message.
