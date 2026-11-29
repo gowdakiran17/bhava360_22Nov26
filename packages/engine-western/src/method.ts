@@ -49,6 +49,12 @@ function load() {
       ...profile.natal_aspects,
       'quincunx',
     ]),
+    secondaryDaysPerYear: profile.secondary_days_per_year as number,
+    progressionOrb: transitOrb(
+      orbs.progression,
+      profile.secondary_orb_degrees,
+      [...profile.natal_aspects, 'quincunx'],
+    ),
     houses: profile.houses as HousePolicy,
     orbProfile: profile.natal_orbs as string,
     majors: profile.natal_aspects as Aspect[],

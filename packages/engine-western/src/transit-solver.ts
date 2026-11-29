@@ -8,7 +8,7 @@ export interface Motion {
 export const signed = (degrees: number) =>
   (((degrees % 360) + 540) % 360) - 180;
 
-function bisect(fn: (t: number) => number, a: number, b: number) {
+export function bisect(fn: (t: number) => number, a: number, b: number) {
   const left = fn(a);
   if (left === 0) return a;
   if (fn(b) === 0) return b;
