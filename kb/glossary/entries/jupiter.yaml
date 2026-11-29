@@ -356,6 +356,12 @@ used_by:
 - western.planets.neptune
 - western.signs.pisces
 - western.signs.sagittarius
+- western.synastry-pairs.jupiter-moon-conjunction
+- western.synastry-pairs.jupiter-moon-harmonious
+- western.synastry-pairs.jupiter-moon-tension
+- western.synastry-pairs.jupiter-sun-conjunction
+- western.synastry-pairs.jupiter-sun-harmonious
+- western.synastry-pairs.jupiter-sun-tension
 - western.transit-pairs.jupiter-asc-conjunction
 - western.transit-pairs.jupiter-asc-harmonious
 - western.transit-pairs.jupiter-asc-tension

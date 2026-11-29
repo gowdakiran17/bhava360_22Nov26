@@ -1,0 +1,50 @@
+id: western.synastry-pairs.mercury-venus-tension
+system: western
+topic: synastry-pairs
+title: Mercury / Venus — tension
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind the consented mercury-venus contact in either chart order to the tension family using the synastry orb
+  table. Preserve both chart identities.
+conditions:
+  all:
+  - fact: western.synastry.reading_pair
+    op: eq
+    value: mercury-venus
+  - fact: western.synastry.family
+    op: eq
+    value: tension
+meaning: You can ask how a suggestion sounds before going into its details.
+life_areas:
+- love-marriage
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.synastry-pairs.mercury-venus-tension
+  supports: Original product or reflection wording only; any historical or calculation claim requires its own evidence.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: You can ask how a suggestion sounds before going into its details.
+  kn: ಸಲಹೆಯ ವಿವರಗಳನ್ನು ಹೇಳುವ ಮೊದಲು ಅದು ಹೇಗನಿಸಿತು ಎಂದು ಕೇಳಬಹುದು.
+  hi: आप सुझाव के विवरण पर जाने से पहले पूछ सकते हैं कि वह कैसा लगा।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: caution
+  weight_class: secondary
+  reference: none
+  time_scope: event
+  area_strength:
+    love-marriage: core

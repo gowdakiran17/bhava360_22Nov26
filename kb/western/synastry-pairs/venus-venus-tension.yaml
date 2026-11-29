@@ -1,0 +1,50 @@
+id: western.synastry-pairs.venus-venus-tension
+system: western
+topic: synastry-pairs
+title: Venus / Venus — tension
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind the consented venus-venus contact in either chart order to the tension family using the synastry orb
+  table. Preserve both chart identities.
+conditions:
+  all:
+  - fact: western.synastry.reading_pair
+    op: eq
+    value: venus-venus
+  - fact: western.synastry.family
+    op: eq
+    value: tension
+meaning: You can take turns choosing an activity when tastes differ.
+life_areas:
+- love-marriage
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.synastry-pairs.venus-venus-tension
+  supports: Original product or reflection wording only; any historical or calculation claim requires its own evidence.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: You can take turns choosing an activity when tastes differ.
+  kn: ಅಭಿರುಚಿಗಳು ಬೇರೆಯಾಗಿದ್ದಾಗ ಸರದಿಯಲ್ಲಿ ಚಟುವಟಿಕೆಯನ್ನು ಆರಿಸಬಹುದು.
+  hi: पसंद अलग होने पर आप बारी-बारी से कोई गतिविधि चुन सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: caution
+  weight_class: secondary
+  reference: none
+  time_scope: event
+  area_strength:
+    love-marriage: core

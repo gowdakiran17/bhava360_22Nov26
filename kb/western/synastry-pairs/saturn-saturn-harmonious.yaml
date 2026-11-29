@@ -1,0 +1,50 @@
+id: western.synastry-pairs.saturn-saturn-harmonious
+system: western
+topic: synastry-pairs
+title: Saturn / Saturn — harmonious
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind the consented saturn-saturn contact in either chart order to the harmonious family using the synastry
+  orb table. Preserve both chart identities.
+conditions:
+  all:
+  - fact: western.synastry.reading_pair
+    op: eq
+    value: saturn-saturn
+  - fact: western.synastry.family
+    op: eq
+    value: harmonious
+meaning: You may find a workable routine by agreeing on responsibilities together.
+life_areas:
+- love-marriage
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: Use the tropical chart and technique-specific orbs.
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.synastry-pairs.saturn-saturn-harmonious
+  supports: Original product or reflection wording only; any historical or calculation claim requires its own evidence.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Draft editorial interpretation. Kannada and Hindi native review pending.
+user_text:
+  en: You may find a workable routine by agreeing on responsibilities together.
+  kn: ಜವಾಬ್ದಾರಿಗಳನ್ನು ಒಟ್ಟಿಗೆ ನಿರ್ಧರಿಸಿ ಅನುಕೂಲಕರ ದಿನಚರಿಯನ್ನು ರೂಪಿಸಬಹುದು.
+  hi: आप ज़िम्मेदारियाँ मिलकर तय करके एक उपयोगी दिनचर्या बना सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: support
+  weight_class: secondary
+  reference: none
+  time_scope: event
+  area_strength:
+    love-marriage: core

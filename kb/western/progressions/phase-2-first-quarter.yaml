@@ -1,0 +1,46 @@
+id: western.progressions.phase-2-first-quarter
+system: western
+topic: progressions
+title: Progressed Moon — first quarter
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: The normalized progressed Moon–Sun elongation is at least 90 degrees and below 135 degrees. Use the stable
+  phase index at the reading instant.
+conditions:
+  all:
+  - fact: western.progressed-moon-phase-index
+    op: eq
+    value: 2
+meaning: You may learn what a plan needs by taking a practical step.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: The Western profile measures tropical longitude from the March equinox. The Vedic profile uses a sidereal
+    zodiac and its own house and aspect conventions.
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.progressions.phase-2-first-quarter
+  supports: Original product or reflection wording only; any historical or calculation claim requires its own evidence.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Review exact locator, convention and native copy before release.
+user_text:
+  en: You may learn what a plan needs by taking a practical step.
+  kn: ಒಂದು ಪ್ರಾಯೋಗಿಕ ಹೆಜ್ಜೆ ಇಟ್ಟು ಯೋಜನೆಗೆ ಏನು ಬೇಕೆಂದು ತಿಳಿಯಬಹುದು.
+  hi: आप एक व्यावहारिक कदम लेकर समझ सकते हैं कि योजना को क्या चाहिए।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: transit
+  reference: none
+  area_strength: {}

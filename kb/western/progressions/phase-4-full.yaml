@@ -1,0 +1,46 @@
+id: western.progressions.phase-4-full
+system: western
+topic: progressions
+title: Progressed Moon — full
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: The normalized progressed Moon–Sun elongation is at least 180 degrees and below 225 degrees. Use the stable
+  phase index at the reading instant.
+conditions:
+  all:
+  - fact: western.progressed-moon-phase-index
+    op: eq
+    value: 4
+meaning: You may see a project more clearly by comparing its result with your original intention.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: The Western profile measures tropical longitude from the March equinox. The Vedic profile uses a sidereal
+    zodiac and its own house and aspect conventions.
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.progressions.phase-4-full
+  supports: Original product or reflection wording only; any historical or calculation claim requires its own evidence.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Review exact locator, convention and native copy before release.
+user_text:
+  en: You may see a project more clearly by comparing its result with your original intention.
+  kn: ಫಲಿತಾಂಶವನ್ನು ಮೊದಲ ಉದ್ದೇಶದೊಂದಿಗೆ ಹೋಲಿಸಿ ಯೋಜನೆಯನ್ನು ಇನ್ನಷ್ಟು ಸ್ಪಷ್ಟವಾಗಿ ಅರ್ಥಮಾಡಿಕೊಳ್ಳಬಹುದು.
+  hi: आप नतीजे को शुरुआती इरादे से मिलाकर अपने काम को बेहतर समझ सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: transit
+  reference: none
+  area_strength: {}

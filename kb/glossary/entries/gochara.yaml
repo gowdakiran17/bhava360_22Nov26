@@ -301,6 +301,17 @@ used_by:
 - vedic.transits.venus-moon-house-7
 - vedic.transits.venus-moon-house-8
 - vedic.transits.venus-moon-house-9
+- western.labels.birth-time-not-known
+- western.labels.synastry-pair
+- western.labels.whole-sign-used
+- western.progressions.phase-0-new
+- western.progressions.phase-1-crescent
+- western.progressions.phase-2-first-quarter
+- western.progressions.phase-3-gibbous
+- western.progressions.phase-4-full
+- western.progressions.phase-5-disseminating
+- western.progressions.phase-6-last-quarter
+- western.progressions.phase-7-balsamic
 - western.progressions.progressed-moon
 - western.progressions.secondary-contact
 - western.progressions.secondary-contact-conjunction

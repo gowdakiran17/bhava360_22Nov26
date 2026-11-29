@@ -1,0 +1,45 @@
+id: western.labels.birth-time-not-known
+system: western
+topic: labels
+title: Birth time unknown
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Show the time qualifier when a participating chart declares its birth time unknown.
+conditions:
+  all:
+  - fact: western.birth-time-unknown
+    op: eq
+    value: true
+meaning: Birth time is unknown. Contacts may be approximate.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: The Western profile measures tropical longitude from the March equinox. The Vedic profile uses a sidereal
+    zodiac and its own house and aspect conventions.
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.labels.birth-time-not-known
+  supports: Original product or reflection wording only; any historical or calculation claim requires its own evidence.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Review exact locator, convention and native copy before release.
+user_text:
+  en: Birth time is unknown. Contacts may be approximate.
+  kn: ಜನನ ಸಮಯ ತಿಳಿದಿಲ್ಲ. ಗ್ರಹಸಂಬಂಧಗಳು ಅಂದಾಜಾಗಿರಬಹುದು.
+  hi: जन्म का समय ज्ञात नहीं है। ग्रहों के संबंध अनुमानित हो सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: transit
+  reference: none
+  area_strength: {}

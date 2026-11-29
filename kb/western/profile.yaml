@@ -119,3 +119,45 @@ r3_readings:
 - western.r3-readings.fortune
 - western.r3-readings.composite
 - western.r3-readings.solar-arc
+unknown_time:
+  tag: MODERN/POPULAR
+  techniques: [transits, synastry]
+  natal_planets: Use local noon as the working instant. Increase the orb by each unknown-time natal planet's full longitude arc over its local date.
+  moon: Include the natal Moon only when its sign is stable throughout that date.
+  withhold: [angles, houses, progressions, composite]
+transit_moon:
+  tag: MODERN/POPULAR
+  daily_view: true
+  dated_feed: false
+progression:
+  tag: MODERN/POPULAR
+  movers: [sun, moon, mercury, venus, mars]
+  phase_readings:
+  - western.progressions.phase-0-new
+  - western.progressions.phase-1-crescent
+  - western.progressions.phase-2-first-quarter
+  - western.progressions.phase-3-gibbous
+  - western.progressions.phase-4-full
+  - western.progressions.phase-5-disseminating
+  - western.progressions.phase-6-last-quarter
+  - western.progressions.phase-7-balsamic
+  orb_degrees: 1
+  window: Include absolute deviations up to one degree. Entry and exit are the inward and outward crossings of that same boundary.
+stellium:
+  tag: MODERN/POPULAR
+  required_member_any: [sun, moon, mercury, venus, mars]
+  method: Apply the same-sign group minimum and include it only when at least one member is a personal planet.
+yod_quincunx_orb:
+  tag: MODERN/POPULAR
+  degrees: 2.5
+  range: [2, 3]
+  applies_to: Both quincunx edges of a Yod.
+sect:
+  tag: CLASSICAL
+  selection: deferred
+  method: Future sect selection uses the Dorothean day or night ruler from the triplicity table.
+  locator: Dorotheus, Carmen Astrologicum, book I, triplicity rulers (edition locator pending).
+display_labels:
+  unknown_time: western.labels.birth-time-not-known
+  polar_fallback: western.labels.whole-sign-used
+  named_pair: western.labels.synastry-pair

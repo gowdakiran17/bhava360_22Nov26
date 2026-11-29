@@ -36,6 +36,9 @@ used_by:
 - vedic.vargas.d3-placement
 - western.aspects.saturn-square-sun
 - western.houses.polar-fallback
+- western.labels.birth-time-not-known
+- western.labels.synastry-pair
+- western.labels.whole-sign-used
 - western.natal.jupiter-aquarius
 - western.natal.jupiter-aries
 - western.natal.jupiter-cancer
@@ -287,6 +290,14 @@ used_by:
 - western.planets.saturn
 - western.planets.sun
 - western.planets.venus
+- western.progressions.phase-0-new
+- western.progressions.phase-1-crescent
+- western.progressions.phase-2-first-quarter
+- western.progressions.phase-3-gibbous
+- western.progressions.phase-4-full
+- western.progressions.phase-5-disseminating
+- western.progressions.phase-6-last-quarter
+- western.progressions.phase-7-balsamic
 - western.progressions.progressed-moon
 - western.progressions.secondary-contact
 - western.progressions.secondary-contact-conjunction

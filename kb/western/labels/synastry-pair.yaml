@@ -1,0 +1,45 @@
+id: western.labels.synastry-pair
+system: western
+topic: labels
+title: Two-chart caption
+doctrine_profile: western-editorial-v1
+approval: draft
+rule: Bind each display name to its own chart point after consent. Substitute the four named slots at display time.
+conditions:
+  all:
+  - fact: western.synastry-contact
+    op: eq
+    value: true
+meaning: You can explore {a_name}'s {a_planet} and {b_name}'s {b_planet} together.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: western-editorial-v1
+  note: The Western profile measures tropical longitude from the March equinox. The Vedic profile uses a sidereal
+    zodiac and its own house and aspect conventions.
+sources:
+- book: Bhava360 Western conventions
+  work_id: bhava360-western-conventions
+  edition: bhava360-western-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: western.labels.synastry-pair
+  supports: Original product or reflection wording only; any historical or calculation claim requires its own evidence.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Review exact locator, convention and native copy before release.
+user_text:
+  en: You can explore {a_name}'s {a_planet} and {b_name}'s {b_planet} together.
+  kn: '{a_name} ಅವರ {a_planet} ಮತ್ತು {b_name} ಅವರ {b_planet} ನಡುವಿನ ಸಂಬಂಧವನ್ನು ಒಟ್ಟಿಗೆ ಪರಿಶೀಲಿಸಬಹುದು.'
+  hi: '{a_name} के {a_planet} और {b_name} के {b_planet} के संबंध पर आप साथ विचार कर सकते हैं।'
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: transit
+  reference: none
+  area_strength: {}
