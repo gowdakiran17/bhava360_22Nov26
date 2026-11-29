@@ -324,3 +324,4 @@ export {
 } from './dasha-window';
 export { projectVedicDashaWindow } from './dasha-window-copy';
 export { createVedicTodayEngine, projectVedicToday, projectVedicTodayWindows, type VedicTodayInput } from './vedic-today';
+export { createVedicWeekEngine, projectVedicWeek } from './vedic-week';
