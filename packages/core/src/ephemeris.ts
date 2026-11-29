@@ -9,6 +9,9 @@ export type Orbit =
   | 'mars'
   | 'jupiter'
   | 'saturn'
+  | 'uranus'
+  | 'neptune'
+  | 'pluto'
   | 'meanNode'
   | 'trueNode';
 export type Frame = 'tropical' | 'lahiri' | 'krishnamurti';
@@ -16,8 +19,21 @@ export type EphemerisFlag = 'SEFLG_MOSEPH' | 'SEFLG_SWIEPH';
 export type Precision = 'known' | 'approximate' | 'unknown';
 
 export type SunriseMethod = 'apparent-upper-limb' | 'traditional-disc-centre';
-export type ClassicalPlanet = Exclude<Orbit, 'meanNode' | 'trueNode'>;
-export interface EphemerisPort {
+export type ClassicalPlanet = 'sun' | 'moon' | 'mercury' | 'venus' | 'mars' | 'jupiter' | 'saturn';
+export type TropicalHouseCode = 'P' | 'K' | 'W' | 'E';
+export interface TropicalHouses {
+  cusps: number[];
+  ascendant: number;
+  mc: number;
+  cuspSpeeds: number[];
+  ascendantSpeed: number;
+  mcSpeed: number;
+}
+export interface TropicalHousePort {
+  tropicalHouses(jdUt: number, latitude: number, longitude: number, system: TropicalHouseCode): TropicalHouses | null;
+}
+export type WesternEphemerisPort = Pick<EphemerisPort,'longitude'> & TropicalHousePort;
+export interface EphemerisPort extends Partial<TropicalHousePort> {
   /** Null when Swiss cannot solve Placidus. A numbered chart changes only ARMC. */
   kpPlacidus(
     jdUt: number,

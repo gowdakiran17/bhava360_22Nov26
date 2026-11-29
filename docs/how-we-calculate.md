@@ -196,3 +196,17 @@ Lo Shu counts nonzero birth digits in the fixed grid. Requested Moolank, Bhagyan
 `projectNumerology` takes the requested locale and the approved rule IDs. It returns the localized Steady tone and deduplicated descriptive text for the matching rules. Admin evidence and the alternative Life Path calculation have no public numerical projection. The current export supplies localized reading entries for Pythagorean, Chaldean and Ank roots, with Lo Shu and Kua available as calculation tables.
 
 Method locators are `numerology/profiles.yaml`, `numerology/transliteration.yaml`, each school's `calculation.yaml`, `numerology/chaldean/compounds.yaml`, `numerology/lo-shu/grid.yaml` and `numerology/kua/profile.yaml` in the admin numerology export. Regenerate the five synthetic references with `python tests/golden/generate_numerology.py`.
+
+### Western tropical natal charts
+
+`createWesternEngine(port).computeFacts(input)` calculates ten apparent geocentric planetary positions in the tropical zodiac, with speed in degrees per day. Its flag is `engine.western`. The working instant uses the shared UTC and IANA time layer. The Swiss adapter requests tropical positions directly and records the ephemeris flag used.
+
+The default house system is Placidus (P). Koch (K), whole sign (W) and equal from the Ascendant (E) are selectable. Each house includes its starting cusp and excludes the next one, including across zero Aries. ASC and MC come from Swiss angles, and IC is the point opposite MC in all four systems. A failed Placidus or Koch calculation discards any substitute cusps. The engine then requests W and checks the rising sign over the uncertainty interval. The convention records the requested system, effective system and code, fallback flag, and the KB label identifying which system failed.
+
+Each unordered pair among the ten planets and the reliable ASC and MC can contribute one natal aspect. The engine measures the shortest circular separation. A major aspect includes its orb boundary and takes the larger of the two point adjustments once. The optional quincunx uses its base width of two degrees. Deviations, orb widths and cusp coordinates are internal.
+
+For known or exact times the stability interval is two minutes on either side. The explicit approximate intervals are five minutes, fifteen minutes or one hour on either side, with fifteen minutes as the generic approximate default. Unknown time uses local noon as a working instant and tests the entire civil day. The engine checks intermediate positions and brackets changes of direction in planetary motion, relative motion and motion relative to a cusp. Only stable sign, house, retrograde and aspect classifications survive. The narrow known-time interval supplies nominal degrees at the working instant. Wider intervals withhold precise degrees and deviations. An hour of uncertainty or an unknown time withholds houses, angles and angle contacts.
+
+`projectWestern` selects localized text from approved readings matched to the retained facts. Supportive and tension contacts contribute to the tone once per selected pair. Mixed testimony gives Steady. The numerical evidence and house convention stay in the admin record.
+
+Method locators are `western/profile.yaml`, `western/aspects/orbs.yaml#natal`, `western.houses.polar-fallback` and the natal pair families in the admin Western export. Regenerate the independent five-fixture and polar benchmarks with `python tests/golden/generate_western.py`.

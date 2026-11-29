@@ -1,0 +1,101 @@
+import { readFileSync } from 'node:fs';
+import type { ClassicalPlanet, TropicalHouseCode } from '@bhava360/core';
+export type Planet = ClassicalPlanet | 'uranus' | 'neptune' | 'pluto';
+export type Point = Planet | 'asc' | 'mc';
+export type HouseSystem = 'placidus' | 'koch' | 'whole-sign' | 'equal';
+type Aspect =
+  | 'conjunction'
+  | 'sextile'
+  | 'square'
+  | 'trine'
+  | 'opposition'
+  | 'quincunx';
+interface HousePolicy {
+  default: HouseSystem;
+  systems: Record<
+    HouseSystem,
+    { code: TropicalHouseCode; admin_label: string }
+  >;
+  fallback_labels: Record<'placidus' | 'koch', string>;
+}
+function load() {
+  const data = JSON.parse(
+    readFileSync(
+      new URL('../../../kb/dist-json/admin/western.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  const profile = data.resources['western/profile.yaml'];
+  const [file, key] = profile.natal_orbs.split('#'),
+    orbs = data.resources['western/' + file];
+  return {
+    planets: profile.planets.map((id: string) =>
+      id.slice('western.planets.'.length),
+    ) as Planet[],
+    houses: profile.houses as HousePolicy,
+    orbProfile: profile.natal_orbs as string,
+    majors: profile.natal_aspects as Aspect[],
+    orbs: orbs[key] as Record<Aspect, { angle: number; orb: number }>,
+    widening: orbs.widening_degrees as Record<Point, number>,
+    families: data.resources['western/personal-horoscopes/compose.yaml']
+      .groups as Record<string, Aspect[]>,
+    rules: data.rules as Record<string, { public_key: string }>,
+  };
+}
+let cached: ReturnType<typeof load> | undefined;
+export const method = () => (cached ??= load());
+export const signs = [
+  'aries',
+  'taurus',
+  'gemini',
+  'cancer',
+  'leo',
+  'virgo',
+  'libra',
+  'scorpio',
+  'sagittarius',
+  'capricorn',
+  'aquarius',
+  'pisces',
+] as const;
+export const wrap = (v: number) =>
+  v >= 0 && v < 360 ? v : ((v % 360) + 360) % 360;
+export function validCusps(c: number[]) {
+  return (
+    c.length === 12 &&
+    c.every((v) => v >= 0 && v < 360) &&
+    new Set(c).size === 12 &&
+    c.filter((v, i) => v > c[(i + 1) % 12]).length === 1
+  );
+}
+export function houseOf(c: number[], longitude: number) {
+  const x = wrap(longitude);
+  const index = c.findIndex((a, i) => {
+    const b = c[(i + 1) % 12];
+    return b > a ? x >= a && x < b : x >= a || x < b;
+  });
+  return index + 1;
+}
+export function contact(
+  a: Point,
+  b: Point,
+  x: number,
+  y: number,
+  quincunx = false,
+) {
+  const m = method(),
+    d = wrap(x - y),
+    separation = Math.min(d, 360 - d);
+  for (const aspect of quincunx
+    ? [...m.majors, 'quincunx' as const]
+    : m.majors) {
+    const row = m.orbs[aspect],
+      deviation = Math.abs(separation - row.angle);
+    const orb =
+      row.orb +
+      (aspect === 'quincunx' ? 0 : Math.max(m.widening[a], m.widening[b]));
+    if (deviation <= orb)
+      return { a, b, aspect, angle: row.angle, separation, deviation, orb };
+  }
+  return null;
+}
