@@ -80,7 +80,7 @@
           "stance": "caution"
         }
       ],
-      "tone": "Steady",
+      "tone": "Supportive",
       "vedhaChanged": false,
       "qualifier": null,
       "sankranti": [
@@ -242,7 +242,7 @@
           "stance": "support"
         }
       ],
-      "tone": "Supportive",
+      "tone": "Steady",
       "vedhaChanged": true,
       "qualifier": "sustain",
       "sankranti": [

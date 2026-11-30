@@ -188,6 +188,11 @@ it('carries day and week timing from adapters and formats slots in the explicit 
   const segment = {
     ...window,
     moonSign: 1,
+    contactAreas: {},
+    moonBav: null,
+    bavDirection: null,
+    lagnaHouse: null,
+    antarLinks: [],
     moonStar: 1,
     chandraHouse: null,
     chandrashtama: false,
@@ -222,6 +227,8 @@ it('carries day and week timing from adapters and formats slots in the explicit 
   expect(projectPeriod(d)).not.toHaveProperty('tomorrow');
   const days = [23, 24].map((n) => ({
     date: '2026-11-' + n,
+    sunriseActivities: { easy: [], good: [] },
+    anchorUtc: '2026-11-' + n + 'T05:00:00Z',
     dayTone: 'Steady' as const,
     split: false,
     segments: [

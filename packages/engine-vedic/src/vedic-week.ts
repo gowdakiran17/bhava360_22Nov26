@@ -42,11 +42,12 @@ interface Highlight {
   body?: Mover;
 }
 
-export function testimony(
+export function testimony<G extends Graha>(
   kb: Catalogue,
   port: EphemerisPort,
   at: number,
   natalMoon: number | null,
+  selected: readonly G[],
 ) {
   // Only the seven classical grahas can obstruct in the forward Vedha table.
   const houses = Object.fromEntries(
@@ -60,7 +61,7 @@ export function testimony(
           ),
     ]),
   );
-  return movers.map((body) => {
+  return selected.map((body) => {
     const house: number | null = houses[body];
     const ruleId =
       house === null ? null : 'vedic.transits.' + body + '-moon-house-' + house;
@@ -148,12 +149,25 @@ export function createVedicWeekEngine(port: EphemerisPort) {
       daily.toneFacts({ ...input, localDate: d.date }),
     );
     const { natalMoon } = rows[0];
-    const days = rows.map(({ facts: { date, dayTone, split, segments } }) => ({
-      date,
-      dayTone,
-      split,
-      segments,
-    }));
+    const days = rows.map(
+      ({
+        facts: {
+          date,
+          dayTone,
+          split,
+          segments,
+          convention,
+          sunriseActivities,
+        },
+      }) => ({
+        anchorUtc: convention.anchorUtc,
+        sunriseActivities,
+        date,
+        dayTone,
+        split,
+        segments,
+      }),
+    );
     const tier = rows[0].facts.convention.tier;
     const strip = rows.map(({ facts }) =>
       testimony(
@@ -161,6 +175,7 @@ export function createVedicWeekEngine(port: EphemerisPort) {
         port,
         birthEpoch(facts.convention.anchorUtc, 'UTC', 'known').jdUt,
         natalMoon,
+        movers,
       ),
     );
     const localDate = (instantUtc: string) =>
@@ -211,6 +226,7 @@ export function createVedicWeekEngine(port: EphemerisPort) {
         port,
         edges[0] === start ? start - 1e-9 : start,
         natalMoon,
+        movers,
       );
       for (const [i, at] of edges.entries()) {
         const after = testimony(
@@ -218,6 +234,7 @@ export function createVedicWeekEngine(port: EphemerisPort) {
           port,
           (at + (edges[i + 1] ?? end)) / 2,
           natalMoon,
+          movers,
         );
         const change = after.find(
           (r, i) => r.effective !== before[i].effective,
@@ -234,8 +251,8 @@ export function createVedicWeekEngine(port: EphemerisPort) {
         before = after;
       }
     }
-    const chandra = days.flatMap((d) => {
-      const hit = d.segments.find((s) => s.chandrashtama);
+    const chandra = rows.flatMap(({ selected, facts: d }) => {
+      const hit = selected.chandrashtama && selected;
       return hit
         ? [
             {
@@ -260,19 +277,37 @@ export function createVedicWeekEngine(port: EphemerisPort) {
       tier === 'C' || !openingAntar
         ? null
         : (period.focus[openingAntar.lord]?.areas[0] ?? null);
+    const gentle =
+      rows.find(
+        ({ selected, facts }) =>
+          selected.chandrashtama &&
+          selected.tone === 'Take care' &&
+          (selected.taraDirection === 'caution' ||
+            facts.tithi === 30 ||
+            facts.tithiClass === 'Rikta'),
+      )?.facts.date ??
+      rows.find(
+        ({ facts }) =>
+          facts.dayTone === 'Take care' &&
+          (facts.tithi === 30 || facts.tithiClass === 'Rikta'),
+      )?.facts.date ??
+      null;
+    const balance = days.reduce(
+      (n, d) =>
+        n +
+        (d.dayTone === 'Supportive' ? 1 : d.dayTone === 'Take care' ? -1 : 0),
+      0,
+    );
+    const tone: Tone =
+      balance > 0 ? 'Supportive' : balance < 0 ? 'Take care' : 'Steady';
     const ranked = rows
-      .map(({ facts, selected }) => {
-        const applicable =
-          area &&
-          (selected.antarFocus?.areas.includes(area)
-            ? selected
-            : facts.segments.find((s) => s.antarFocus?.areas.includes(area)));
-        return {
-          date: facts.date,
-          area,
-          tone: applicable ? applicable.tone : facts.dayTone,
-        };
-      })
+      .filter(
+        ({ selected, facts }) =>
+          !selected.chandrashtama &&
+          facts.date !== gentle &&
+          facts.dayTone !== 'Take care',
+      )
+      .map(({ facts }) => ({ date: facts.date, area, tone: facts.dayTone }))
       .sort(
         (a, b) =>
           tones.indexOf(a.tone) - tones.indexOf(b.tone) ||
@@ -300,10 +335,8 @@ export function createVedicWeekEngine(port: EphemerisPort) {
       headline,
       highlights: highlights.slice(0, 5),
       bestDays: ranked.slice(0, 2),
-      goGentlyDay:
-        chandra?.date ??
-        days.find((d) => d.dayTone === 'Take care')?.date ??
-        null,
+      tone,
+      goGentlyDay: gentle,
       addBirthTime: tier === 'C',
     };
   }
@@ -338,6 +371,7 @@ export function projectVedicWeek(
   ];
   return {
     week: result.week,
+    tone: label(result.tone),
     headline: {
       date: result.headline.date,
       user_text: [
@@ -351,7 +385,11 @@ export function projectVedicWeek(
       split: d.split,
       user_text: [
         copy(d.dayTone + '-' + variant),
-        ...approvedText(d.segments.flatMap((s) => s.ruleIds)),
+        ...approvedText(
+          d.segments.find(
+            (s) => s.startUtc <= d.anchorUtc && d.anchorUtc < s.endUtc,
+          )?.ruleIds ?? [],
+        ),
       ],
     })),
     bestDays: result.bestDays.map((d) => d.date),

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 export type Locale = 'en' | 'kn' | 'hi';
-type Entry = { user_text?: string; label?: string };
+type Entry = { user_text?: string; term?: string; label?: string };
 function bundle<T>(name: string): T {
   return JSON.parse(
     readFileSync(
@@ -42,5 +42,10 @@ export function message(name: string, locale: Locale) {
 }
 export function reading(system: string, id: string, locale: Locale) {
   const key = readings[system]?.[token(id)]?.user_text;
+  return key ? messages[locale][key] : undefined;
+}
+
+export function glossaryTerm(point: string, locale: Locale) {
+  const key = entries[token('glossary/entries/' + point + '.yaml')]?.term;
   return key ? messages[locale][key] : undefined;
 }

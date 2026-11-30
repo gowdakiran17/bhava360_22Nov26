@@ -60,6 +60,27 @@ export function selectBestTime(
   return null;
 }
 
+export function displayWindows(ranges: NamedRange[], bounds: Range) {
+  const sorted = [...ranges].sort((a, b) =>
+    a.startUtc.localeCompare(b.startUtc),
+  );
+  const merged: NamedRange[] = [];
+  for (const r of sorted) {
+    const prior = merged.at(-1);
+    if (prior && utcNanoseconds(r.startUtc) < utcNanoseconds(prior.endUtc)) {
+      if (utcNanoseconds(r.endUtc) > utcNanoseconds(prior.endUtc))
+        prior.endUtc = r.endUtc;
+      prior.kind = [...new Set([...prior.kind.split('+'), r.kind])]
+        .sort()
+        .join('+');
+    } else merged.push({ ...r });
+  }
+  return merged.filter(
+    (r) =>
+      utcNanoseconds(r.startUtc) > utcNanoseconds(bounds.startUtc) &&
+      utcNanoseconds(r.endUtc) < utcNanoseconds(bounds.endUtc),
+  );
+}
 export function dailyWindows(
   port: EphemerisPort,
   kb: Catalogue,
@@ -114,7 +135,7 @@ export function dailyWindows(
   }
   return {
     bestTime: selectBestTime(candidates, avoidWindows, policy.best_time),
-    avoidWindows,
+    avoidWindows: displayWindows(avoidWindows, interval(day.start, day.end)),
   };
 }
 
