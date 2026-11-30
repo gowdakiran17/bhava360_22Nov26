@@ -11,7 +11,7 @@ conditions:
   - fact: transit.saturn.distance_from_natal_moon
     op: eq
     value: 2
-meaning: You can review what your household needs to maintain.
+meaning: A long, demanding stretch may be easing; you can tidy up what remains at your own pace.
 life_areas:
 - money
 - family-home
@@ -23,6 +23,8 @@ traditions_differ:
     (§25.3). Moon-relative classifications and vedha belong to the Moon reading. Degree-centred phase boundaries
     vary by school.
 sources:
+- {book: Bhava360 transit conventions, work_id: bhava360-transit-conventions, edition: bhava360-transit-conventions-v1, chapter: null, verse: null, other_locator: bhava360-period-v3, verification: editorial-no-classical-claim, tag: MODERN/POPULAR, supports: Editorial period copy and area selection.}
+- {book: Phaladeepika, work_id: phaladeepika, edition: phaladeepika-sastri-1950, chapter: ch.26 Gochara, verse: null, other_locator: closing Saturn passage, verification: locator_medium, locator_note: Chapter supplied for review., tag: CLASSICAL}
 - book: 'Vedic Astrology: An Integrated Approach'
   work_id: rao-integrated
   edition: rao-integrated-online
@@ -43,9 +45,9 @@ sources:
 confidence: medium
 review_notes: Phase boundaries are local to this rule. Public wording follows modules/home/copy.yaml (phase-3) and its month policy. Kannada and Hindi await native review.
 user_text:
-  en: A slower, steadier phase may be taking shape.
-  kn: ನಿಧಾನವಾದ, ಸ್ಥಿರವಾದ ಹಂತ ಆರಂಭವಾಗುತ್ತಿರಬಹುದು.
-  hi: एक धीमा और स्थिर दौर उभर सकता है।
+  en: "A long, demanding stretch may be easing; you can tidy up what remains at your own pace."
+  kn: "ದೀರ್ಘಕಾಲದ ಶ್ರಮದ ಹಂತ ಸಡಿಲವಾಗುತ್ತಿರಬಹುದು; ಉಳಿದ ಕೆಲಸಗಳನ್ನು ನಿಮ್ಮದೇ ಗತಿಯಲ್ಲಿ ಮುಗಿಸಬಹುದು."
+  hi: "एक लंबा, मेहनत भरा दौर अब हल्का हो सकता है; बचे हुए काम अपनी गति से निपटा सकते हैं।"
 native_review:
   kn: pending
   hi: pending

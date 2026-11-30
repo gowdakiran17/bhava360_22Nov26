@@ -13,12 +13,12 @@ provenance:
 messages:
   agreement-1:
     en: Several readings may draw your attention to {area}.
-    kn: ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ವಾಚನಗಳಲ್ಲಿ {area} ವಿಷಯ ನಿಮ್ಮ ಗಮನ ಸೆಳೆಯಬಹುದು.
-    hi: अलग-अलग पाठों में आपका ध्यान {area} की ओर जा सकता है।
+    kn: "ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಪದ್ಧತಿಗಳು {area} ಕಡೆಗೆ ಗಮನ ಸೆಳೆಯಬಹುದು."
+    hi: "एक से अधिक पद्धतियाँ {area} की ओर ध्यान दिला सकती हैं।"
   agreement-2:
     en: If {area} is on your mind, you may notice the same theme in another reading.
-    kn: '{area} ಕುರಿತು ಯೋಚಿಸುತ್ತಿದ್ದರೆ ಇನ್ನೊಂದು ವಾಚನದಲ್ಲೂ ಅದೇ ವಿಷಯ ಕಾಣಿಸಬಹುದು.'
-    hi: अगर आप {area} के बारे में सोच रहे हैं, तो दूसरे पाठ में भी वही बात दिख सकती है।
+    kn: '{area} ಕುರಿತು ಯೋಚಿಸುತ್ತಿದ್ದರೆ ಇನ್ನೊಂದು ಪದ್ಧತಿಯಲ್ಲೂ ಅದೇ ವಿಷಯ ಕಾಣಿಸಬಹುದು.'
+    hi: अगर आप {area} के बारे में सोच रहे हैं, तो दूसरी पद्धति में भी वही बात दिख सकती है।
   agreement-3:
     en: You can read the passages about {area} together to see what they share.
     kn: '{area} ಕುರಿತ ಭಾಗಗಳನ್ನು ಒಟ್ಟಿಗೆ ಓದಿ ಅವುಗಳಲ್ಲಿ ಸಾಮಾನ್ಯವಾಗಿ ಕಾಣುವ ವಿಷಯವನ್ನು ಗುರುತಿಸಬಹುದು.'
@@ -29,8 +29,8 @@ messages:
     hi: '{area} में अगला कदम सहज लग सकता है, फिर भी किसी बारीकी पर दोबारा नज़र डाल सकते हैं।'
   gentle-conflict-2:
     en: The readings offer different views of {area}. You can try a small step before committing.
-    kn: '{area} ಕುರಿತು ವಾಚನಗಳಲ್ಲಿ ಬೇರೆ ಬೇರೆ ನೋಟಗಳಿವೆ. ನಿರ್ಧಾರಕ್ಕೆ ಬರುವ ಮೊದಲು ಚಿಕ್ಕ ಪ್ರಯತ್ನ ಮಾಡಬಹುದು.'
-    hi: '{area} को लेकर पाठों में अलग नज़रिए हैं। तय करने से पहले आप छोटा सा कदम आज़मा सकते हैं।'
+    kn: '{area} ಕುರಿತು ಪದ್ಧತಿಗಳಲ್ಲಿ ಬೇರೆ ಬೇರೆ ನೋಟಗಳಿವೆ. ನಿರ್ಧಾರಕ್ಕೆ ಬರುವ ಮೊದಲು ಚಿಕ್ಕ ಪ್ರಯತ್ನ ಮಾಡಬಹುದು.'
+    hi: '{area} को लेकर पद्धतियों में अलग नज़रिए हैं। तय करने से पहले आप छोटा सा कदम आज़मा सकते हैं।'
   gentle-conflict-3:
     en: You may feel ready to move ahead with {area} and still want time for a question.
     kn: '{area} ವಿಷಯದಲ್ಲಿ ಮುಂದುವರಿಯಲು ಸಿದ್ಧವೆನಿಸಿದರೂ ಒಂದು ಪ್ರಶ್ನೆಗೆ ಸಮಯ ಇಟ್ಟುಕೊಳ್ಳಬಹುದು.'
@@ -169,8 +169,8 @@ messages:
     hi: अगर {area} प्राथमिकता है, तो {day1} और {day2} दोनों आपकी योजना के अनुकूल हो सकते हैं।
   chapter-background-1:
     en: You can keep this longer theme in mind as the shorter readings unfold.
-    kn: ಮುಂದಿನ ಕಿರು ವಾಚನಗಳನ್ನು ಓದುವಾಗ ಈ ದೀರ್ಘಕಾಲದ ವಿಷಯವನ್ನು ನೆನಪಿಟ್ಟುಕೊಳ್ಳಬಹುದು.
-    hi: आगे के छोटे पाठ पढ़ते समय इस लंबे दौर की बात ध्यान में रख सकते हैं।
+    kn: ಮುಂದಿನ ಕಿರು ಪದ್ಧತಿಗಳನ್ನು ಓದುವಾಗ ಈ ದೀರ್ಘಕಾಲದ ವಿಷಯವನ್ನು ನೆನಪಿಟ್ಟುಕೊಳ್ಳಬಹುದು.
+    hi: आगे के अलग पद्धतियों के छोटे अंश पढ़ते समय इस लंबे दौर की बात ध्यान में रख सकते हैं।
   chapter-background-2:
     en: This theme may run quietly through the weeks ahead.
     kn: ಮುಂದಿನ ವಾರಗಳಲ್ಲೂ ಈ ವಿಷಯ ಹಿನ್ನೆಲೆಯಲ್ಲಿರಬಹುದು.
@@ -178,11 +178,11 @@ messages:
   chapter-background-3:
     en: A single day may make more sense when you return to this wider theme.
     kn: ಈ ವಿಶಾಲ ಹಿನ್ನೆಲೆಯನ್ನು ಮತ್ತೆ ನೋಡಿದಾಗ ಒಂದು ದಿನದ ಓದು ಹೆಚ್ಚು ಸ್ಪಷ್ಟವಾಗಬಹುದು.
-    hi: किसी दिन के पाठ को समझने के लिए इस व्यापक विषय पर लौट सकते हैं।
+    hi: किसी दिन की पद्धति को समझने के लिए इस व्यापक विषय पर लौट सकते हैं।
   numerology-support-1:
     en: Your personal number may echo what another reading brings up about {area}.
-    kn: '{area} ಕುರಿತು ಇನ್ನೊಂದು ವಾಚನದಲ್ಲಿ ಕಾಣುವ ವಿಷಯ ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಸಂಖ್ಯೆಯಲ್ಲೂ ಪ್ರತಿಫಲಿಸಬಹುದು.'
-    hi: '{area} के बारे में दूसरे पाठ में उभरी बात की झलक आपके व्यक्तिगत अंक में भी मिल सकती है।'
+    kn: '{area} ಕುರಿತು ಇನ್ನೊಂದು ಪದ್ಧತಿಯಲ್ಲಿ ಕಾಣುವ ವಿಷಯ ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಸಂಖ್ಯೆಯಲ್ಲೂ ಪ್ರತಿಫಲಿಸಬಹುದು.'
+    hi: '{area} के बारे में दूसरी पद्धति में उभरी बात की झलक आपके व्यक्तिगत अंक में भी मिल सकती है।'
   numerology-support-2:
     en: For {area}, your personal number may lend a little support to a theme already in view.
     kn: '{area} ಕುರಿತು ಈಗಾಗಲೇ ಗಮನಕ್ಕೆ ಬಂದ ವಿಷಯಕ್ಕೆ ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಸಂಖ್ಯೆಯಿಂದ ಕೊಂಚ ಬೆಂಬಲ ಕಾಣಬಹುದು.'
@@ -192,7 +192,7 @@ messages:
     kn: '{area} ಕುರಿತ ಹಿಂದಿನ ಭಾಗದ ಜೊತೆಗೆ ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಸಂಖ್ಯೆಯನ್ನೂ ಗಮನಿಸಿದರೆ ಇನ್ನೊಂದು ನೋಟ ಸಿಗಬಹುದು.'
     hi: '{area} से जुड़े पिछले अंश के साथ अपने व्यक्तिगत अंक को देखकर उसी विषय का दूसरा पहलू समझ सकते हैं।'
   lunation-new-1:
-    en: The New Moon near your natal point ({target}) may invite a fresh intention.
+    en: The New Moon near your birth {target} may invite a fresh intention.
     kn: ನಿಮ್ಮ ಜನ್ಮಕುಂಡಲಿಯ {target} ಸಮೀಪದ ಅಮಾವಾಸ್ಯೆ ಹೊಸ ಉದ್ದೇಶದ ಬಗ್ಗೆ ಯೋಚಿಸಲು ಅವಕಾಶ ನೀಡಬಹುದು.
     hi: आपकी जन्मकुंडली में {target} के पास अमावस्या किसी नए इरादे पर सोचने का अवसर दे सकती है।
   lunation-new-2:
@@ -208,7 +208,7 @@ messages:
     kn: ಜನ್ಮಕುಂಡಲಿಯ {target} ಸಮೀಪದ ಹುಣ್ಣಿಮೆಯಲ್ಲಿ ಪರಿಚಿತ ವಿಷಯ ಹೆಚ್ಚು ಸ್ಪಷ್ಟವಾಗಬಹುದು.
     hi: जन्मकुंडली में {target} के पास पूर्णिमा से कोई परिचित विषय अधिक स्पष्ट दिख सकता है।
   lunation-full-2:
-    en: You can use the Full Moon close to your natal point ({target}) as a moment to reflect on what has taken shape.
+    en: You can use the Full Moon close to your birth {target} as a moment to reflect on what has taken shape.
     kn: ನಿಮ್ಮ ಜನ್ಮಕುಂಡಲಿಯ {target} ಬಳಿ ಹುಣ್ಣಿಮೆಯಾದಾಗ ಇದುವರೆಗೆ ಏನು ರೂಪುಗೊಂಡಿದೆ ಎಂದು ಅವಲೋಕಿಸಬಹುದು.
     hi: जन्मकुंडली में {target} के करीब पूर्णिमा पर आप देख सकते हैं कि अब तक क्या आकार ले चुका है।
   lunation-full-3:
@@ -227,3 +227,96 @@ messages:
     en: For {area}, a little regular attention may suit this month.
     kn: ಈ ತಿಂಗಳು {area} ವಿಷಯಕ್ಕೆ ನಿಯಮಿತವಾಗಿ ಸ್ವಲ್ಪ ಗಮನ ಕೊಡುವುದು ಹೊಂದಬಹುದು.
     hi: इस महीने {area} पर नियमित रूप से थोड़ा ध्यान देना सहज लग सकता है।
+  headline-day:
+    en: Today's Moon may highlight {area}. You can {action}.
+    kn: ಇಂದಿನ ಚಂದ್ರ ಸಂಚಾರ {area} ವಿಷಯದತ್ತ ಗಮನ ಸೆಳೆಯಬಹುದು. {action}.
+    hi: आज चंद्रमा का गोचर {area} की ओर ध्यान दिला सकता है। {action}।
+  headline-contact:
+    en: '{when}, {mover} meets your birth {target}. You can {action}.'
+    kn: '{when}: ನಿಮ್ಮ ಜನ್ಮ ಕುಂಡಲಿಯ {target} ಮೇಲೆ {mover} ಸಂಚಾರ. {action}.'
+    hi: '{when} {mover} आपकी जन्म-कुंडली के {target} से जुड़ता है। {action}।'
+  lunation-personal:
+    en: The New Moon on {date} falls close to your birth {target}. You can set one fresh intention.
+    kn: '{date}ರ ಅಮಾವಾಸ್ಯೆ ನಿಮ್ಮ ಜನ್ಮದ {target} ಸಮೀಪ ಬರುತ್ತದೆ. ಹೊಸ ಸಂಕಲ್ಪವೊಂದನ್ನು ಮಾಡಬಹುದು.'
+    hi: '{date} की अमावस्या आपके जन्म के {target} के पास पड़ती है। कोई एक नया संकल्प ले सकते हैं।'
+  lunation-personal-full:
+    en: The Full Moon on {date} falls close to your birth {target}. You can finish or review one thing.
+    kn: '{date}ರ ಹುಣ್ಣಿಮೆ ನಿಮ್ಮ ಜನ್ಮದ {target} ಸಮೀಪ ಬರುತ್ತದೆ. ಒಂದು ಕೆಲಸವನ್ನು ಮುಗಿಸಬಹುದು ಅಥವಾ ಪರಿಶೀಲಿಸಬಹುದು.'
+    hi: '{date} की पूर्णिमा आपके जन्म के {target} के पास पड़ती है। आप कोई एक काम पूरा कर सकते हैं या उसकी समीक्षा कर सकते हैं।'
+  pair-fallback:
+    en: '{mover} and your birth {target} may pull in different directions this month; you can name both needs before choosing which comes first.'
+    kn: ಈ ತಿಂಗಳು {mover} ಮತ್ತು ನಿಮ್ಮ ಜನ್ಮದ {target} ಬೇರೆ ಬೇರೆ ದಿಕ್ಕಿಗೆ ಎಳೆಯಬಹುದು; ಯಾವುದಕ್ಕೆ ಮೊದಲ ಆದ್ಯತೆ ಎಂದು ನಿರ್ಧರಿಸುವ ಮುನ್ನ ಎರಡೂ ಅಗತ್ಯಗಳನ್ನು ಗುರುತಿಸಬಹುದು.
+    hi: इस महीने {mover} और आपकी जन्म-कुंडली का {target} अलग-अलग दिशा में खींच सकते हैं; पहले क्या करना है, यह तय करने से पहले दोनों ज़रूरतें पहचान सकते हैं।
+  go-gently-day-4:
+    en: On {day} you can keep plans simple and finish what is already in hand.
+    kn: '{day} ಯೋಜನೆಗಳನ್ನು ಸರಳವಾಗಿಟ್ಟು ಕೈಯಲ್ಲಿರುವ ಕೆಲಸವನ್ನು ಮುಗಿಸಬಹುದು.'
+    hi: '{day} को योजनाएँ सरल रखकर हाथ में लिया काम पूरा कर सकते हैं।'
+  best-days-4:
+    en: You may find room for {area} on {day1}, with a follow-up on {day2}.
+    kn: '{area} ವಿಷಯಕ್ಕೆ {day1} ಸಮಯ ಸಿಗಬಹುದು; {day2} ಮತ್ತೆ ಗಮನಿಸಬಹುದು.'
+    hi: '{area} के लिए {day1} को समय मिल सकता है; {day2} को उस पर लौट सकते हैं।'
+period_v3: {approval: draft, native_review: {kn: pending, hi: pending}, tag: MODERN/POPULAR, verification: editorial-no-classical-claim, locator: bhava360-period-v3}
+planet-forms:
+  sun:
+    nominative:
+      en: Sun
+      kn: ಸೂರ್ಯ
+      hi: सूर्य
+    genitive:
+      en: Sun's
+      kn: ಸೂರ್ಯನ
+      hi: सूर्य का
+  moon:
+    nominative:
+      en: Moon
+      kn: ಚಂದ್ರ
+      hi: चंद्र
+    genitive:
+      en: Moon's
+      kn: ಚಂದ್ರನ
+      hi: चंद्रमा का
+  mars:
+    nominative:
+      en: Mars
+      kn: ಮಂಗಳ
+      hi: मंगल
+    genitive:
+      en: Mars's
+      kn: ಮಂಗಳನ
+      hi: मंगल का
+  mercury:
+    nominative:
+      en: Mercury
+      kn: ಬುಧ
+      hi: बुध
+    genitive:
+      en: Mercury's
+      kn: ಬುಧನ
+      hi: बुध का
+  jupiter:
+    nominative:
+      en: Jupiter
+      kn: ಗುರು
+      hi: गुरु
+    genitive:
+      en: Jupiter's
+      kn: ಗುರುವಿನ
+      hi: गुरु का
+  venus:
+    nominative:
+      en: Venus
+      kn: ಶುಕ್ರ
+      hi: शुक्र
+    genitive:
+      en: Venus's
+      kn: ಶುಕ್ರನ
+      hi: शुक्र का
+  saturn:
+    nominative:
+      en: Saturn
+      kn: ಶನಿ
+      hi: शनि
+    genitive:
+      en: Saturn's
+      kn: ಶನಿಯ
+      hi: शनि का

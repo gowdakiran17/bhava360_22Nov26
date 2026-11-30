@@ -21,7 +21,7 @@ import { bar, rubric, writePack } from '../../scripts/period-review-pack';
 const cases: Record<Locale, [string, ...string[]]> = {
   en: [
     'You may take a little more time today.',
-    'Bad luck',
+    'Bad luck', 'natal point', 'Midheaven', 'rising', '{unknown}', '{Planet}',
     'A green rating',
     'A score of five',
     'Buy a gemstone.',
@@ -30,7 +30,7 @@ const cases: Record<Locale, [string, ...string[]]> = {
   ],
   kn: [
     'ಇಂದು ಸ್ವಲ್ಪ ಸಮಯ ತೆಗೆದುಕೊಳ್ಳಬಹುದು.',
-    'ಇಂದು ಅಪಾಯ',
+    'ಇಂದು ಅಪಾಯ', 'ವಾಚನ', 'ಬೆಂಬಲದಾಯಕ',
     'ಕೆಂಪು ಮಟ್ಟ',
     'ಶೇಕಡ ಹತ್ತು',
     'ರತ್ನ ಧರಿಸಿ',
@@ -39,7 +39,7 @@ const cases: Record<Locale, [string, ...string[]]> = {
   ],
   hi: [
     'आज कुछ समय ले सकते हैं।',
-    'यह खतरा है।',
+    'यह खतरा है।', 'पाठ', 'सहायक',
     'लाल रेटिंग',
     'पाँच प्रतिशत',
     'रत्न पहनें।',

@@ -19,6 +19,7 @@ tone_resolution:
 - [support, neutral, support, Supportive]
 - [neutral, support, support, Supportive]
 - [any, any, any, Steady]
+tone_resolution_override: {condition: named Chandrashtama relief, maximum: Steady, cancels_caution: true, adds_support: false}
 activities:
   source: vedic/muhurta/activity-factors.yaml
   star_group_table: vedic/muhurta/activity-factors.yaml
@@ -43,5 +44,11 @@ sources:
 chandrashtama_copy:
   rule_id: vedic.transits.chandrashtama-day
   ordinary: [chandrashtama-1, chandrashtama-2, chandrashtama-3]
+  relieved: [chandrashtama-relieved-1, chandrashtama-relieved-2, chandrashtama-relieved-3]
+  tone: Steady
+  tone_policy: A named relief cancels caution and caps the tone at Steady. It cannot add support.
+  tara_relief: {tag: CLASSICAL, locator: Muhurta Chintamani ch. 1}
+  lagna_placement: {visibility: admin-only, tag: MODERN/POPULAR}
   softened: [chandrashtama-softened-1, chandrashtama-softened-2, chandrashtama-softened-3]
-  selection: Use one daily sentence per contact. Choose the softened set only when the same person's Tara is proved supportive under vedic/muhurta/ranking-policy.yaml (reliefs.chandra). This neutralises only the corresponding Chandra caution.
+  selection: Use one daily sentence per contact. For named relief use the relieved set in v3; the softened set remains available to current readers. Require the same person's supportive Tara under vedic/muhurta/ranking-policy.yaml (reliefs.chandra). This neutralises only the corresponding Chandra caution.
+period_v3: {approval: draft, native_review: {kn: pending, hi: pending}, tag: MODERN/POPULAR, verification: editorial-no-classical-claim, locator: bhava360-period-v3}

@@ -13,9 +13,8 @@ conditions:
     value: 11
 meaning: Colleagues may help a plan reach a wider audience.
 life_areas:
+- friends-gains
 - money
-- career
-- family-home
 strength_notes: []
 exceptions: []
 traditions_differ:
@@ -23,6 +22,7 @@ traditions_differ:
   note: Count signs inclusively from the natal Moon. A Lagna reading uses the natal ascendant to locate topics separately
     (§25.3). Moon-relative classifications and vedha belong to the Moon reading.
 sources:
+- {book: Bhava360 transit conventions, work_id: bhava360-transit-conventions, edition: bhava360-transit-conventions-v1, chapter: null, verse: null, other_locator: bhava360-period-v3, verification: editorial-no-classical-claim, tag: MODERN/POPULAR, supports: Editorial period copy and area selection.}
 - book: 'Vedic Astrology: An Integrated Approach'
   work_id: rao-integrated
   edition: rao-integrated-online
@@ -48,5 +48,4 @@ evidence:
   reference: moon
   area_strength:
     money: related
-    career: related
-    family-home: related
+    friends-gains: core
