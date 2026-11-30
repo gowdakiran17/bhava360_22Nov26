@@ -70,7 +70,7 @@ export function createWesternSolarArcEngine(port: WesternEphemerisPort) {
     id: 'western-solar-arc',
     featureFlag: 'engine.western.solar-arc',
     namespace: 'western',
-    screens: ['lifeAreas'],
+    screens: [],
     inputs: [
       ...createWesternEngine(port).inputs,
       'windowStartUtc',

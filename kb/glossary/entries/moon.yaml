@@ -560,6 +560,7 @@ used_by:
 - vedic.transits.jupiter-moon-house-7
 - vedic.transits.jupiter-moon-house-8
 - vedic.transits.jupiter-moon-house-9
+- vedic.transits.kantaka-kendras
 - vedic.transits.ketu-lagna-house-1
 - vedic.transits.ketu-lagna-house-10
 - vedic.transits.ketu-lagna-house-11
@@ -686,6 +687,7 @@ used_by:
 - vedic.transits.sade-sati-rising
 - vedic.transits.sade-sati-saturn-demanding
 - vedic.transits.sade-sati-saturn-supportive
+- vedic.transits.saturn-degree-phase
 - vedic.transits.saturn-lagna-house-1
 - vedic.transits.saturn-lagna-house-10
 - vedic.transits.saturn-lagna-house-11
@@ -759,6 +761,7 @@ used_by:
 - vedic.transits.venus-moon-house-7
 - vedic.transits.venus-moon-house-8
 - vedic.transits.venus-moon-house-9
+- vedic.transits.vipareeta-vedha
 - vedic.vargas.d12-moon-dignity
 - vedic.vargas.d2-lunar-hora-majority
 - vedic.vargas.d4-moon-dignity

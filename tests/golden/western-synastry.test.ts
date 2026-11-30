@@ -108,7 +108,7 @@ it('checks both explicit consents before consulting the ephemeris', () => {
         b: input('Ravi'),
         consent: c as SynastryInput['consent'],
       }),
-    ).toThrow(RangeError);
+    ).toThrow('Synastry requires consent from both participants');
   }
   expect(longitude).not.toHaveBeenCalled();
   expect(tropicalHouses).not.toHaveBeenCalled();

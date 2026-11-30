@@ -1,0 +1,47 @@
+id: vedic.transits.saturn-degree-phase
+system: vedic
+topic: transits
+title: Degree-centred Saturn phases
+doctrine_profile: vedic-editorial-v1
+approval: draft
+rule: Begin the interval 45 degrees before the natal Moon and divide its 90-degree
+  span into three equal phases.
+conditions:
+  all:
+  - fact: transit.variant.selected
+    op: eq
+    value: saturn-degree-phase
+meaning: Private evidence for the selected transit method.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: moon-based-gochara-candidate-v1
+  note: The default uses Saturn sign boundaries and forward Vedha.
+sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Administrative reference for the existing optional method.
+user_text:
+  en: This method may provide context.
+  kn: ಈ ವಿಧಾನವು ಸಂದರ್ಭವನ್ನು ತಿಳಿಯಲು ಸಹಾಯ ಮಾಡಬಹುದು.
+  hi: इस विधि से संदर्भ समझने में मदद मिल सकती है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: transit
+  reference: moon
+  area_strength: {}
+visibility: admin-only

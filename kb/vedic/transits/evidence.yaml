@@ -55,6 +55,8 @@ phase_variants:
     Sign-based default; withhold if natal Moon crosses a sign boundary and the phase changes. Wording: modules/home/month.yaml.'
   kantaka_variant_id: kantaka-kendras
   degree_variant_id: saturn-degree-phase
+  degree_rule: vedic.transits.saturn-degree-phase
+  kantaka_rule: vedic.transits.kantaka-kendras
 contact_modifiers:
   reentry: Split each retrograde exit and return into distinct windows; attach repeated-contact emphasis without a
     second vote.

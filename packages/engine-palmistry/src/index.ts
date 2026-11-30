@@ -9,7 +9,7 @@ export const palmistry: EngineModule<Input, Record<never, never>> = {
   id: 'palmistry',
   inputs: ["confirmedObservations"],
   factsSchema: {},
-  screens: ["lifeAreas"],
+  screens: [],
   namespace: 'palmistry',
   featureFlag: 'engine.palmistry',
   computeFacts() {

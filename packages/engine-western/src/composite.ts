@@ -8,7 +8,7 @@ export interface CompositeInput extends SynastryInput {
 const antipodeTolerance = 1e-9;
 
 function calculate(port: WesternEphemerisPort, input: CompositeInput) {
-  const { from, to, charts } = chartPair(port, input);
+  const { from, to, charts } = chartPair(port, input, 'Composite');
   const kb = method();
   const pointSet: Point[] = [...kb.planets, 'asc', 'mc'];
   const points = [];
@@ -88,7 +88,7 @@ export function createWesternCompositeEngine(port: WesternEphemerisPort) {
     id: 'western-composite',
     featureFlag: 'engine.western.composite',
     namespace: 'western',
-    screens: ['matching'],
+    screens: [],
     inputs: ['a', 'b', 'consent', 'includeQuincunx', 'r3Enabled'],
     factsSchema: {
       admin: 'Composite midpoints, aspects and source chart conventions',
