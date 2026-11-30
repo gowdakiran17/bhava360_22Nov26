@@ -47,6 +47,14 @@ messages:
     en: A steady day may leave room for an unhurried lunch.
     kn: ಇಂದು ದಿನವು ಸಮವಾಗಿ ಸಾಗಿದರೆ ಸಾವಕಾಶವಾಗಿ ಊಟ ಮಾಡಲು ಬಿಡುವು ಸಿಗಬಹುದು.
     hi: आज दिन सहज बीते तो आराम से भोजन करने का समय मिल सकता है।
+  easiest-week-day:
+    en: 'Your easiest day may be {day} for {area}.'
+    kn: 'ಈ ವಾರ {area} ವಿಷಯಕ್ಕೆ {day} ಹೆಚ್ಚು ಅನುಕೂಲವಾಗಬಹುದು.'
+    hi: 'इस हफ़्ते {area} के लिए {day} ज़्यादा सहज हो सकता है।'
+  best-day-area:
+    en: 'You may find room for {area} on {day}.'
+    kn: '{day}ರಂದು {area} ವಿಷಯಕ್ಕೆ ಸಮಯ ಸಿಗಬಹುದು.'
+    hi: '{day} को {area} के लिए समय मिल सकता है।'
   quiet-week-1:
     en: A familiar routine may carry you through the week. You can keep one evening free.
     kn: ಈ ವಾರ ಎಂದಿನ ದಿನಚರಿ ನೆರವಾಗಬಹುದು. ಒಂದು ಸಂಜೆಯನ್ನು ಬಿಡುವಾಗಿ ಇಟ್ಟುಕೊಳ್ಳಬಹುದು.
