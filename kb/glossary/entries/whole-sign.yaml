@@ -17,6 +17,7 @@ aliases:
 - whole-sign houses
 reference_rules: []
 used_by:
+- nadi.krs-nadi.r1-sign-d9-house
 - vedic.dashas-ashtottari.conditional-cycle
 - vedic.dashas-chara.home-topic
 - vedic.dashas-vimshottari.jupiter-jupiter-antar

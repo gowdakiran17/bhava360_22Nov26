@@ -27,6 +27,7 @@ SYSTEMS = 'face-reading jaimini kp lal-kitab nadi numerology palmistry tarot vas
 FORMAT = 1
 # Export the KRS lesson independently of the previously held Nakshatra Nadi module.
 SYSTEM_INPUTS = ['nadi/krs-nandi-nadi/planet-reference.yaml' if name == 'nadi' else name for name in SYSTEMS]
+SYSTEM_INPUTS.append('nadi/krs-nadi')
 INPUT_PATHS = [f'kb/{name}' for name in [*SYSTEM_INPUTS,'SCHEMA.yaml','checks','checkers','glossary',
                'governance/release-flags','governance/review','life-areas','modules','remedies','shared']]
 
@@ -221,7 +222,7 @@ def check_lal_kitab_gate(docs):
 def compile_files(docs, commit):
     if docs['shared/conventions/profiles.yaml']['calculation_profiles']['nakshatra-nadi']['enabled'] is not False:
         raise ValueError('Nakshatra Nadi is held pending method review')
-    for gate in ('krs-nakshatra', 'bhrigu-nandi-nadi'):
+    for gate in ('krs-nakshatra', 'bhrigu-nandi-nadi', 'krs-nadi'):
         if docs['shared/conventions/profiles.yaml']['calculation_profiles'][gate]['enabled'] is not False:
             raise ValueError('KRS batch is held for private review')
     check_lal_kitab_gate(docs)
@@ -297,7 +298,7 @@ def compile_files(docs, commit):
                 'authoring_schema_version':docs['SCHEMA.yaml']['version'],'locales':settings,
                 'conventions':{name: record for name, record in
                                docs['shared/conventions/profiles.yaml']['calculation_profiles'].items()
-                               if name not in ('nakshatra-nadi','krs-nakshatra','bhrigu-nandi-nadi')},
+                               if name not in ('nakshatra-nadi','krs-nakshatra','bhrigu-nandi-nadi','krs-nadi')},
                 'counts':{'system_counts':counts,'source_rules':len(by_id),'canonical_rules':total,
                           'evidence_aliases':len(evidence),'copy_aliases':len(copy),'routes':len(routes),
                           'routed_rules':len(set().union(*routes.values())),'messages_per_locale':len(messages.bundles['en'])}}

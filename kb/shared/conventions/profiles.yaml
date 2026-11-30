@@ -9,6 +9,12 @@ presentation_flags:
     excluded_from: [dignity, friendships, dasha, yogas, ashtakavarga, shadbala, kp_significators, kp_star_lords, kp_sub_lords]
     usage: Compute optional display coordinates separately. Context may describe the overlay only. Keep the presentation flag and its bodies outside all scoring, candidate lists, derived facts and rule evaluation.
 calculation_profiles:
+  krs-nadi:
+    system: nadi
+    enabled: false
+    approval: draft
+    status: held
+    visibility: admin-only
   krs-nakshatra:
     system: vedic
     enabled: false
@@ -108,6 +114,33 @@ calculation_profiles:
     polar_fallback: whole-sign
     label_fallback: true
 doctrine_profiles:
+  krs-nadi-v1:
+    system: nadi
+    calculation: krs-nadi
+    approval: draft
+    status: held
+    visibility: admin-only
+    ayanamsa: Lahiri
+    zodiac: sidereal
+    houses: whole-sign
+    d9_method: BPHS
+    d9_house_origin: D9 lagna
+    edge:
+      default_degrees: 1
+      admin_alternative_degrees: 2
+      inclusive: true
+      motion: any
+      second_foot: previous at the lower edge, next at the upper edge
+    same_degree:
+      coordinate: longitude modulo 30
+      distance: min(abs(a-b), 30-abs(a-b))
+      maximum_degrees: 1
+      inclusive: true
+      include_nodes: true
+      include_ascendant: false
+    r1:
+      required_precision: exact
+      low_confidence_within_d9_edge_degrees: 0.5
   krs-nakshatra-lens-v1:
     calculation: vedic-lahiri-v1
     approval: draft

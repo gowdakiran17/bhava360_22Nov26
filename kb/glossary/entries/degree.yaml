@@ -19,6 +19,8 @@ reference_rules: []
 used_by:
 - jaimini.rashi-drishti.sign-contact
 - kp.significators.job-change
+- nadi.krs-nadi.r1-sign-d9-house
+- nadi.krs-nadi.r2-edge-feet
 - nadi.nakshatra-nadi.node-combination
 - tarot.minor-arcana.eight-of-cups-reversed
 - tarot.minor-arcana.eight-of-cups-upright

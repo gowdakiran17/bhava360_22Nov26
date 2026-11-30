@@ -1,0 +1,83 @@
+id: nadi.krs-nadi.r2-edge-feet
+system: nadi
+topic: krs-nadi
+title: Placement at a sign edge
+doctrine_profile: krs-nadi-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nadi
+tag: KRS-specific
+rule: Retain the occupied sign. At either edge include the neighbouring sign on that side; with a known lagna map
+  both signs to houses.
+conditions:
+  all:
+  - fact: krs.nadi.edge
+    op: eq
+    value: true
+meaning: The extra placement supplies context alongside the primary one.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- variant: teacher-inconsistent
+  note: The example at 01:21 and the threshold discussion at 02:13 differ. Retain the near-edge criterion for this
+    profile.
+sources:
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: KRS Nadi degrees
+  verse: null
+  other_locator: 'KRS Nadi course video: KRS Nadi degrees @01:06'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: KRS Nadi degrees
+  verse: null
+  other_locator: 'KRS Nadi course video: KRS Nadi degrees @01:21'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: KRS Nadi degrees
+  verse: null
+  other_locator: 'KRS Nadi course video: KRS Nadi degrees @02:13'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: KRS Nadi degrees
+  verse: null
+  other_locator: 'KRS Nadi course video: KRS Nadi degrees @07:44'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+confidence: medium
+review_notes: Private method awaiting review.
+native_review:
+  kn: pending
+  hi: pending
+native_review_needed: true
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: natal
+  reference: none
+  area_strength: {}
+krs:
+  default_edge_degrees: 1
+  admin_alternative_degrees: 2
+  lower: 'degree in sign <= threshold: previous sign'
+  upper: '30 - degree in sign <= threshold: next sign'
+  motion: any
+  same_degree_profile: krs-nadi-v1.same_degree
+  unknown_time:
+    output: sign feet only
+    exclude:
+    - moon
+    house_feet: null

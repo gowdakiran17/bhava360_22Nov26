@@ -2395,6 +2395,7 @@ credited
 crescent
 crime
 criteria
+criterion
 criticism
 crompton
 cross
@@ -2878,6 +2879,7 @@ disposits
 dispute
 disputed
 disputes
+disregard
 disruption
 disseminating
 dist
@@ -3883,6 +3885,7 @@ greater
 green
 greeting
 gregorian
+grew
 grid
 grids
 griha
@@ -6732,6 +6735,7 @@ quiver
 quoted
 quotient
 r
+r1
 r2
 r3
 ra
@@ -7968,6 +7972,7 @@ stops
 storage
 store
 stored
+stores
 storing
 stork
 storm
@@ -8793,6 +8798,7 @@ untangle
 untenanted
 untested
 until
+untitled
 untranscribed
 untranslated
 untraversed
@@ -8965,6 +8971,8 @@ vi
 via
 victor
 victory
+video
+videos
 vidya
 view
 viewbox
@@ -9829,6 +9837,7 @@ zones
 खुलने
 खुला
 खुलापन
+खुली
 खुले
 खुशी
 खूब
@@ -10069,6 +10078,7 @@ zones
 जिसे
 जीवन
 जीवनकाल
+जीवनसाथी
 जुट
 जुटा
 जुटाते
@@ -10163,6 +10173,8 @@ zones
 तरीकों
 तर्क
 तर्जनी
+तलाक
+तलाक़
 तलाश
 तलाशते
 तलाशना
@@ -10471,6 +10483,7 @@ zones
 पर्व
 पर्वत
 पल
+पले
 पवन
 पसंद
 पसंदीदा
@@ -11140,6 +11153,7 @@ zones
 विरासत
 विवरण
 विवाह
+विवाहेतर
 विवाहों
 विवेक
 विवेकपूर्ण
@@ -11272,6 +11286,7 @@ zones
 संसाधनों
 संस्कृति
 सक
+सकत
 सकता
 सकती
 सकते
@@ -11703,6 +11718,7 @@ zones
 ಅನುಮತಿ
 ಅನುಸರಿಸಬಹುದು
 ಅನುಸರಿಸುವ
+ಅನೈತಿಕ
 ಅನ್ವಯಿಸುತ್ತದೆ
 ಅನ್ವಯಿಸುವ
 ಅನ್ವೇಷಣೆ
@@ -12180,6 +12196,7 @@ zones
 ಊ
 ಊಟ
 ಊಟದ
+ಊರಿನಿಂದ
 ಊಹಿಸಿದ
 ಊಹೆ
 ಊಹೆಗಳನ್ನು
@@ -12495,6 +12512,7 @@ zones
 ಕುಟುಂಬ
 ಕುಟುಂಬದ
 ಕುಟುಂಬದಲ್ಲಿ
+ಕುಟುಂಬದವರ
 ಕುಟುಂಬದವರು
 ಕುಟುಂಬದಿಂದ
 ಕುಟುಂಬದೊಂದಿಗೆ
@@ -12926,6 +12944,7 @@ zones
 ಜೀವನ
 ಜೀವನದ
 ಜೀವನದಲ್ಲಿ
+ಜೀವನಸಂಗಾತಿ
 ಜೀವಿತಾವಧಿ
 ಜೊತೆ
 ಜೊತೆಗಿನ
@@ -14530,6 +14549,7 @@ zones
 ವಿಚಾರವನ್ನು
 ವಿಚಾರಿಸಬಹುದು
 ವಿಚಾರಿಸುವುದು
+ವಿಚ್ಛೇದನ
 ವಿತರಣಾ
 ವಿದಾಯ
 ವಿದೇಶ
@@ -15106,6 +15126,7 @@ zones
 ಸ್ಥಳದ
 ಸ್ಥಳದಲ್ಲಿ
 ಸ್ಥಳದಲ್ಲಿನ
+ಸ್ಥಳದಲ್ಲೂ
 ಸ್ಥಳಬದಲಾವಣೆಗೆ
 ಸ್ಥಳವನ್ನು
 ಸ್ಥಳಾಂತರ

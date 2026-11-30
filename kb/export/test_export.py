@@ -130,6 +130,21 @@ class EngineExport(unittest.TestCase):
             for locale in self.manifest['locales']['required'] + self.manifest['locales']['planned']:
                 self.assertNotIn(token('m',rid), self.docs[f'public/locales/{locale}.json']['messages'])
 
+    def test_held_krs_nadi(self):
+        ids = self.source['governance/review/identifiers.yaml']['krs_nadi_batch_1']
+        self.assertEqual(len(ids), 2)
+        self.assertNotIn('krs-nadi', self.manifest['conventions'])
+        for rid in ids:
+            row = self.rows[rid]
+            self.assertIsNone(row['public_key'])
+            markers = [rid, token('p', rid), token('m', rid), 'krs-nadi-v1']
+            for pair in row['rule']['krs'].get('pair_lines', []):
+                markers.extend(pair[lang] for lang in ('en', 'kn', 'hi'))
+            for name, data in self.files.items():
+                if name.startswith('public/'):
+                    for marker in markers:
+                        self.assertNotIn(marker.encode(), data, name)
+
     def test_held_nakshatra_nadi(self):
         from copy import deepcopy
         from build import compile_files

@@ -16,6 +16,8 @@ admin_note: 'Application in vedic.matching.nadi: Look up each Moon’s birth sta
 aliases: []
 reference_rules: []
 used_by:
+- nadi.krs-nadi.r1-sign-d9-house
+- nadi.krs-nadi.r2-edge-feet
 - nadi.krs-nandi-nadi.planet-reference
 - nadi.nakshatra-nadi.area-polarity-sets
 - nadi.nakshatra-nadi.benefic-and-malefic-natures
