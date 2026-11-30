@@ -21,6 +21,9 @@ used_by:
 - kp.significators.job-change
 - nadi.krs-nadi.r1-sign-d9-house
 - nadi.krs-nadi.r2-edge-feet
+- nadi.krs-nadi.r3-trine-strings
+- nadi.krs-nadi.r4-same-degree
+- nadi.krs-nadi.r5-adjacent-forward-link
 - nadi.nakshatra-nadi.node-combination
 - tarot.minor-arcana.eight-of-cups-reversed
 - tarot.minor-arcana.eight-of-cups-upright

@@ -1,0 +1,75 @@
+id: nadi.krs-nadi.r6-exchange-9l-10l-yoga
+system: nadi
+topic: krs-nadi
+title: Exchange of the ninth and tenth lords
+doctrine_profile: krs-nadi-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nadi
+tag: CLASSICAL
+rule: Require distinct lords of the ninth and tenth signs from the lagna. Each must occupy a sign owned by
+  the other.
+conditions:
+  all:
+  - fact: krs.nadi.lord_exchange
+    op: eq
+    value: true
+meaning: The formation requires two different lords.
+life_areas: []
+strength_notes: []
+exceptions:
+- when:
+    fact: krs.nadi.same_planet_lords
+    op: eq
+    value: true
+  effect: cancel
+  reason: A shared lord cannot exchange with itself. Taurus has Saturn in both roles; yogakaraka is a separate
+    classification.
+traditions_differ: []
+sources:
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: Billionaire chart
+  verse: null
+  other_locator: 'KRS Nadi course video: Billionaire chart @01:40'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: Billionaire chart
+  verse: null
+  other_locator: 'KRS Nadi course video: Billionaire chart @02:00'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+- book: Brihat Parashara Hora Shastra
+  work_id: bphs
+  edition: null
+  chapter: ch.39 raja yogas (Santhanam numbering)
+  verse: null
+  other_locator: null
+  verification: locator_medium
+  tag: CLASSICAL
+  translator_edition: R. Santhanam tr., Ranjan Publications (2 vols)
+  locator_note: Chapter or section numbering follows the named source and may differ by edition.
+confidence: medium
+review_notes: Private method awaiting review.
+native_review:
+  kn: pending
+  hi: pending
+native_review_needed: true
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: natal
+  reference: none
+  area_strength: {}
+krs:
+  house_lords:
+  - 9
+  - 10
+  same-planet-lords: not applicable
+  unknown_time: withheld

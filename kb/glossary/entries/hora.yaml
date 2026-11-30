@@ -18,6 +18,7 @@ aliases:
 - planetary hour
 reference_rules: []
 used_by:
+- nadi.krs-nadi.r6-exchange-9l-10l-yoga
 - remedies.conduct.jupiter
 - remedies.conduct.ketu
 - remedies.conduct.mars

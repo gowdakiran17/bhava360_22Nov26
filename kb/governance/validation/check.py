@@ -342,6 +342,8 @@ def validate_user_text(node, location, required, supported):
             if key != 'user_text':
                 validate_user_text(value, field, required, supported)
                 continue
+            if value is None and node.get('feature_gate') == 'krs-nadi' and node.get('visibility') == 'admin-only':
+                continue  # krs_nadi validates the exact mechanism-only IDs.
             require(isinstance(value, dict), f'{field}: expected locale map')
             require(required <= value.keys() <= supported, f'{field}: invalid locale keys {list(value)}')
             for locale, translation in value.items():
@@ -397,7 +399,7 @@ def main():
             expected_fields.update(('status','native_review_needed'))
         if 'tag' in data:
             require(data['tag'] in ('CLASSICAL','MODERN','MODERN/POPULAR') or
-                    (data['tag']=='KRS-specific' and data.get('feature_gate')=='krs-nadi'),rid+' tradition tag')
+                    (data['tag'] in ('KRS-specific','Nadi BNN-style') and data.get('feature_gate')=='krs-nadi'),rid+' tradition tag')
             expected_fields.add('tag')
         if data['system']=='lal-kitab':
             expected_fields.add('native_review_needed')
@@ -479,7 +481,7 @@ def main():
         require(data['doctrine_profile'] in profiles and set(data['life_areas'])<=areas['areas'].keys(),rid)
         if data['remedy'] is not None:
             require(isinstance(data['remedy'], dict) and 'user_text' in data['remedy'], rid + ' remedy.user_text')
-        if not is_krs or 'user_text' in data:
+        if not is_krs or data.get('user_text') is not None:
             require(re.search('[ಀ-೿]',data['user_text']['kn']) and re.search('[ऀ-ॿ]',data['user_text']['hi']),rid)
         require(data['approval'] in ('draft','validated','approved') and data['confidence'] in confidence_values,rid)
         if data['approval']=='approved':

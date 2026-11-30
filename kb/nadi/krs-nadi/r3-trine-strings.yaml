@@ -1,0 +1,67 @@
+id: nadi.krs-nadi.r3-trine-strings
+system: nadi
+topic: krs-nadi
+title: Trine strings
+doctrine_profile: krs-nadi-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nadi
+tag: Nadi BNN-style
+rule: Build one string per sign foot. Each string collects other planets in the origin sign and its two trines.
+conditions:
+  all:
+  - fact: krs.nadi.trine_link
+    op: eq
+    value: true
+meaning: Each occupied foot has a separate group of linked planets.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: KRS Nadi degrees
+  verse: null
+  other_locator: 'KRS Nadi course video: KRS Nadi degrees @03:28'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: KRS Nadi degrees
+  verse: null
+  other_locator: 'KRS Nadi course video: KRS Nadi degrees @04:57'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: Billionaire chart
+  verse: null
+  other_locator: 'KRS Nadi course video: Billionaire chart @04:22'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+confidence: medium
+review_notes: Private method awaiting review.
+native_review:
+  kn: pending
+  hi: pending
+native_review_needed: true
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: natal
+  reference: none
+  area_strength: {}
+krs:
+  sign_offsets:
+  - 0
+  - 4
+  - 8
+  origin_feet: krs.nadi.sign_feet
+  exclude_self: true
+user_text: null

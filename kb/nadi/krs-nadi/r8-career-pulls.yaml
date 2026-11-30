@@ -1,0 +1,61 @@
+id: nadi.krs-nadi.r8-career-pulls
+system: nadi
+topic: krs-nadi
+title: Work interests
+doctrine_profile: krs-nadi-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nadi
+tag: Nadi BNN-style
+rule: Consider each of the three contacts separately as a possible work interest.
+conditions:
+  all:
+  - fact: krs.nadi.career_pull
+    op: eq
+    value: true
+meaning: The contacts suggest areas of interest for private review.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- variant: parashari
+  note: Parashari practice examines the tenth lord and D10 for career.
+sources:
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: Billionaire chart
+  verse: null
+  other_locator: 'KRS Nadi course video: Billionaire chart @06:06'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: Billionaire chart
+  verse: null
+  other_locator: 'KRS Nadi course video: Billionaire chart @06:16'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+confidence: low
+review_notes: Private method awaiting review.
+native_review:
+  kn: pending
+  hi: pending
+native_review_needed: true
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: natal
+  reference: none
+  area_strength: {}
+krs:
+  business: retrograde Mercury in the same sign as Saturn
+  technical: Rahu, Saturn and Mercury occupy signs of one element
+  analysis: Mercury and Sun in the same sign
+user_text:
+  en: You may feel a natural pull toward work that suits your strengths.
+  kn: ನಿಮ್ಮ ಸಾಮರ್ಥ್ಯಕ್ಕೆ ಹೊಂದುವ ಕೆಲಸ ನಿಮಗೆ ಸಹಜವಾಗಿ ಇಷ್ಟವಾಗಬಹುದು.
+  hi: अपनी खूबियों के अनुरूप काम करने में आपकी सहज रुचि हो सकती है।

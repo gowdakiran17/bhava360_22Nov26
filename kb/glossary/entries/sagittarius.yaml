@@ -18,6 +18,7 @@ aliases:
 reference_rules:
 - vedic.signs.sagittarius
 used_by:
+- nadi.krs-nadi.r7-exchange-jupiter-mercury-yoga
 - tarot.major-arcana.temperance-reversed
 - tarot.major-arcana.temperance-upright
 - tarot.minor-arcana.eight-of-wands-reversed

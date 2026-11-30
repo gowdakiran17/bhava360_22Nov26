@@ -88,6 +88,7 @@
 109cb0c32b5413c960fce761bbc0cfa5b3b10716d8ed298b411aa4d70d39b94b
 10abe6c08463f36e80e77adce51994a7663d5116088a3f004d0be6b6b5240079
 10e9052f5835e00604e03345b448842506e972599decf8197298d13e862f68ef
+10l
 10t00
 10t02
 10t06
@@ -668,6 +669,7 @@
 9e9cb4dcd6caa13ef7c79c5e16eff5d90b5b90780e46df647bde2116f8ebe879
 9f34a71e37d4ba5167be0571092dca3a6d2945d36c84aa3408fde9baf48411e3
 9f7017831cadfcb30737cd66be88543357e651a2240a9db82c8f463b591cd9cd
+9l
 9th
 a
 a01
@@ -881,6 +883,7 @@ adverse
 advertised
 advice
 adviser
+advising
 advisory
 ae
 ae476bc14af7c101dbbfae0b4681bb311b69bdc6d99897d5adc8bd43b1efb0cc
@@ -1548,6 +1551,7 @@ bifurcation
 big
 bigger
 bil
+billionaire
 bills
 bilva
 bin
@@ -1591,6 +1595,7 @@ bmnbmmy
 bnbmbmm
 bnbmbnm
 bnbnbmm
+bnn
 bnymbmm
 bnymnmm
 bodies
@@ -2088,6 +2093,7 @@ collection
 collections
 collective
 collector
+collects
 colou
 colour
 colours
@@ -4580,6 +4586,7 @@ jhora
 ji
 jiivana
 jio
+jm
 jo
 job
 join
@@ -5044,6 +5051,7 @@ locally
 locate
 located
 location
+locations
 locator
 locators
 locked
@@ -5338,6 +5346,7 @@ measure
 measured
 measurement
 measures
+mechanism
 medha
 medhaa
 medical
@@ -6738,6 +6747,11 @@ r
 r1
 r2
 r3
+r4
+r5
+r6
+r7
+r8
 ra
 raaghavah
 raaj
@@ -8010,6 +8024,7 @@ structure
 stubborn
 studies
 studio
+studious
 study
 studying
 stuti
@@ -8883,6 +8898,7 @@ vakri
 valid
 validate
 validated
+validates
 validation
 validator
 validators
@@ -9841,6 +9857,7 @@ zones
 खुले
 खुशी
 खूब
+खूबियों
 खेल
 खोज
 खोजना
@@ -10453,6 +10470,7 @@ zones
 पढ़ना
 पढ़ने
 पढ़ाई
+पढ़ाने
 पता
 पत्थर
 पथ
@@ -12218,6 +12236,7 @@ zones
 ಎಂಬುದರತ್ತ
 ಎಂಬುದು
 ಎಚ್ಚರಿಕೆಯ
+ಎಚ್ಚರಿಕೆಯಿಂದ
 ಎಣಿಕೆ
 ಎದುರಾಗುವ
 ಎದುರಾದ
@@ -12410,6 +12429,7 @@ zones
 ಕಲಿಯುವುದು
 ಕಲಿಸಬಲ್ಲಷ್ಟು
 ಕಲಿಸಬೇಕು
+ಕಲಿಸುವ
 ಕಲಿಸುವುದರಿಂದ
 ಕಲೆ
 ಕಲೆಯನ್ನು
@@ -14542,6 +14562,7 @@ zones
 ವಿಕಾಸ
 ವಿಚಾರ
 ವಿಚಾರಕ್ಕೆ
+ವಿಚಾರಗಳನ್ನು
 ವಿಚಾರಗಳಲ್ಲಿ
 ವಿಚಾರಣೆ
 ವಿಚಾರದ
@@ -14987,6 +15008,7 @@ zones
 ಸಾನ್ನಿಧ್ಯದಲ್ಲಿ
 ಸಾಮಗ್ರಿ
 ಸಾಮರ್ಥ್ಯ
+ಸಾಮರ್ಥ್ಯಕ್ಕೆ
 ಸಾಮರ್ಥ್ಯವಿದೆ
 ಸಾಮಾನುಗಳನ್ನು
 ಸಾಮಾನ್ಯ

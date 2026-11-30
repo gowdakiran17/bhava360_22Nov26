@@ -1,0 +1,57 @@
+id: nadi.krs-nadi.r6-exchange-9l-10l-teaching
+system: nadi
+topic: krs-nadi
+title: Teaching and guidance
+doctrine_profile: krs-nadi-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nadi
+tag: KRS-specific
+rule: Consider a teaching theme only when the distinct-lord exchange is present.
+conditions:
+  all:
+  - fact: krs.nadi.lord_exchange
+    op: eq
+    value: true
+meaning: The formation requires two different lords.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: Billionaire chart
+  verse: null
+  other_locator: 'KRS Nadi course video: Billionaire chart @01:40'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: Billionaire chart
+  verse: null
+  other_locator: 'KRS Nadi course video: Billionaire chart @02:00'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+confidence: medium
+review_notes: Private method awaiting review.
+native_review:
+  kn: pending
+  hi: pending
+native_review_needed: true
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: natal
+  reference: none
+  area_strength: {}
+krs:
+  requires_rule: nadi.krs-nadi.r6-exchange-9l-10l-yoga
+user_text:
+  en: You may feel drawn to teaching or advising others.
+  kn: ನಿಮಗೆ ಕಲಿಸುವ ಅಥವಾ ಮಾರ್ಗದರ್ಶನ ನೀಡುವ ಕೆಲಸ ಇಷ್ಟವಾಗಬಹುದು.
+  hi: आपको पढ़ाने या मार्गदर्शन देने में रुचि हो सकती है।

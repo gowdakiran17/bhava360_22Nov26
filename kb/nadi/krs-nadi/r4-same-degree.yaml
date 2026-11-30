@@ -1,0 +1,57 @@
+id: nadi.krs-nadi.r4-same-degree
+system: nadi
+topic: krs-nadi
+title: Degree link across signs
+doctrine_profile: krs-nadi-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nadi
+tag: KRS-specific
+rule: Compare the positions within their signs using the shortest distance around a thirty-degree circle.
+conditions:
+  all:
+  - fact: krs.nadi.same_degree
+    op: eq
+    value: true
+meaning: The link depends on degree proximity across the sign boundary.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- variant: same-whole-degree
+  note: The stricter alternative requires identical whole-number degrees within the two signs.
+sources:
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: KRS Nadi degrees
+  verse: null
+  other_locator: 'KRS Nadi course video: KRS Nadi degrees @09:20'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: KRS Nadi degrees
+  verse: null
+  other_locator: 'KRS Nadi course video: KRS Nadi degrees @10:33'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+confidence: medium
+review_notes: Private method awaiting review.
+native_review:
+  kn: pending
+  hi: pending
+native_review_needed: true
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: natal
+  reference: none
+  area_strength: {}
+krs:
+  convention: jyoti-default
+  parameters: krs-nadi-v1.same_degree
+user_text: null

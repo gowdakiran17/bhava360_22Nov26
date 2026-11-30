@@ -132,12 +132,15 @@ class EngineExport(unittest.TestCase):
 
     def test_held_krs_nadi(self):
         ids = self.source['governance/review/identifiers.yaml']['krs_nadi_batch_1']
-        self.assertEqual(len(ids), 2)
+        self.assertEqual(len(ids), 10)
         self.assertNotIn('krs-nadi', self.manifest['conventions'])
         for rid in ids:
             row = self.rows[rid]
             self.assertIsNone(row['public_key'])
             markers = [rid, token('p', rid), token('m', rid), 'krs-nadi-v1']
+            preview = self.source['nadi/krs-nadi/' + rid.split('.')[-1] + '.yaml'].get('user_text')
+            self.assertEqual(row['rule'].get('preview_text'), preview)
+            markers.extend((preview or {}).values())
             for pair in row['rule']['krs'].get('pair_lines', []):
                 markers.extend(pair[lang] for lang in ('en', 'kn', 'hi'))
             for name, data in self.files.items():

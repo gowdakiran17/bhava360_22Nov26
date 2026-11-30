@@ -17,6 +17,7 @@ aliases:
 - elements
 reference_rules: []
 used_by:
+- nadi.krs-nadi.r8-career-pulls
 - nadi.krs-nandi-nadi.planet-reference
 - palmistry.hands.air-left
 - palmistry.hands.air-right
