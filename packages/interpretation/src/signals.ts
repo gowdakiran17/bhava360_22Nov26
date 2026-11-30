@@ -220,15 +220,17 @@ function segments(add: Add, segments: Today['segments'], anchorUtc?: string) {
         evidence: [s.antarFocus.lord, ...s.antarLinks],
         tag: 'MODERN',
       });
-    for (const g of s.moonOverNatal ?? [])
-      add('moon-over-natal', 'daily', anchor(g), s, {
+    const grahas = s.moonOverNatal ?? [];
+    if (grahas.length) {
+      add('moon-over-natal', 'daily', anchor(grahas[0]), s, {
         rows: ['transit-strength'],
         ids: ['vedic.transits.over-natal-graha'],
-        evidence: [g],
-        areas: s.contactAreas[g] ? [s.contactAreas[g]] : [],
+        evidence: grahas,
+        areas: [s.contactAreas[grahas[0]]].filter(Boolean),
         tag: 'POPULAR',
         dayAnchor,
       });
+    }
   }
 }
 export function fromVedicToday(
@@ -275,7 +277,10 @@ export function fromVedicToday(
     add('avoid-window', 'daily', 'luminary', w, {
       direction: 'caution',
       rows: ['daily-panchang'],
-      evidence: [w.kind],
+      evidence: [
+        w.kind,
+        ...(w.yamaganda ? [w.yamaganda.startUtc, w.yamaganda.endUtc] : []),
+      ],
     });
   return result;
 }
@@ -440,6 +445,39 @@ export function fromVedicMonth(
     f.tone,
   );
   for (const p of f.theme) period(add, p, f.month, f.month.timeZone);
+  // Dasha boundaries can subdivide the same two slow-planet placements.
+  // Only a change of house starts a new span for the month headline.
+  const spans: Pick<
+    Month['background'][number],
+    'startUtc' | 'endUtc' | 'saturnHouse' | 'jupiterHouse'
+  >[] = [];
+  for (const b of f.background) {
+    const prior = spans.at(-1);
+    if (
+      prior &&
+      prior.endUtc === b.startUtc &&
+      prior.saturnHouse === b.saturnHouse &&
+      prior.jupiterHouse === b.jupiterHouse
+    )
+      prior.endUtc = b.endUtc;
+    else spans.push({ ...b });
+  }
+  for (const span of spans) {
+    for (const body of ['saturn', 'jupiter'] as const) {
+      const house = body === 'saturn' ? span.saturnHouse : span.jupiterHouse;
+      if (house === null) continue;
+      const slug =
+        body === 'saturn' && house === 1
+          ? 'saturn-moon'
+          : body + '-moon-house-' + house;
+      add('slow-span', 'chapter', 'luminary', span, {
+        ids: ['vedic.transits.' + slug],
+        rows: ['moon-transits'],
+        evidence: [body],
+        tag: 'CLASSICAL',
+      });
+    }
+  }
   for (const [index, b] of f.background.entries()) {
     const previous = f.background[index - 1];
     for (const body of ['saturn', 'jupiter'] as const) {
@@ -642,9 +680,12 @@ export function fromWesternHoroscope({
       window,
       {
         ids,
-        areas: areas?.length
-          ? areas
-          : (planetAreas[mover] ?? planetAreas[target]),
+        areas:
+          mover === 'pluto' && target === 'mc'
+            ? ['career']
+            : areas?.length
+              ? areas
+              : (planetAreas[mover] ?? planetAreas[target]),
         rows: [
           ...(personalAnchor === 'angle' || personalAnchor === 'lagna-lord'
             ? ['western-asc-mc']

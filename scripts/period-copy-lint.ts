@@ -85,7 +85,7 @@ export function lintText(
     .map(([reason]) => reason);
   if (/^(?:सहायक|ಬೆಂಬಲದಾಯಕ)$/u.test(text.trim()) ||
       (toneLabel && /सहायक|ಬೆಂಬಲದಾಯಕ/u.test(text))) hits.push('legacy tone label');
-  if (/[{}]/u.test(text.replace(/\{(?:area|action|when|mover|target|date|day|day1|day2|start|end|planet)\}/gu, '')))
+  if (/[{}]/u.test(text.replace(/\{(?:area|action|when|mover|target|date|day|day1|day2|start|end|planet|month|mainReading|nextReading|pairText)\}/gu, '')))
     hits.push('unknown template slot');
   if (toneLabel && text === label('tone/Take care', locale)) return hits;
   for (const sentence of text.split(/[.!?।\n]+/u)) {

@@ -151,6 +151,9 @@ def validate_gochara(rules, read, evaluate, require):
                 require([slug for slug in slugs if fires(slug,values)] == [slugs[i]], (g,at))
                 expected_areas = (['friends-gains', 'money'] if (g, value) == ('sun', 11)
                                   else rules[f'vedic.houses.house-{value}']['life_areas'])
+                if (g, value) == ('moon', 11):
+                    expected_areas = ['friends-gains', *expected_areas]
+                    require(rules[PREFIX+slugs[i]]['evidence']['area_strength']['friends-gains'] == 'core', slugs[i])
                 require(rules[PREFIX+slugs[i]]['life_areas'] == expected_areas, slugs[i])
                 if g=='saturn':
                     for h, slug in phase.items():

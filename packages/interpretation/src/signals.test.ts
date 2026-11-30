@@ -126,6 +126,8 @@ it('keeps month slow movers in the chapter alongside the original tone', () => {
   });
   expect(r.tones).toEqual({ vedic: 'Take care' });
   expect(r.signals.map((s) => s.readingId)).toEqual([
+    'vedic.transits.saturn-moon-house-12',
+    'vedic.transits.jupiter-moon-house-3',
     'vedic.transits.jupiter-moon-house-3',
     'vedic.transits.sade-sati-rising',
   ]);

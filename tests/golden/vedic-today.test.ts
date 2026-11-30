@@ -310,17 +310,17 @@ it('weights the lunar factors by paksha, then uses BAV and timed tie-breaks', ()
   expect(personalDayTone({ ...mixed, waxing: false })).toBe('Take care');
   expect(personalDayTone({ ...mixed, bav: 'caution' })).toBe('Steady');
   expect(personalDayTone({ ...mixed, bav: 'caution', linked: true })).toBe(
-    'Supportive',
+    'Steady',
   );
   expect(personalDayTone({ ...mixed, bav: 'caution', lagnaHouse: 4 })).toBe(
-    'Supportive',
+    'Steady',
   );
   expect(personalDayTone({ ...mixed, janma: true })).toBe('Steady');
   expect(
     personalDayTone({ ...mixed, eighth: true, relieved: true, bav: 'support' }),
   ).toBe('Steady');
 });
-it('merges overlapping avoid intervals before omitting midnight spans', () => {
+it('merges overlapping avoid intervals and touching intervals before clipping to daylight', () => {
   const span = (start: string, end: string, kind: string) => ({
     startUtc: start,
     endUtc: end,
@@ -335,12 +335,16 @@ it('merges overlapping avoid intervals before omitting midnight spans', () => {
         span(a, t('02'), 'vishti'),
         span(t('01'), t('03'), 'rahu'),
         span(t('04'), t('06'), 'yama'),
-        span(t('05'), t('07'), 'gulika'),
+        span(t('06'), t('07'), 'gulika'),
         span(t('16'), b, 'vishti'),
       ],
-      { startUtc: a, endUtc: b },
+      { startUtc: t('02'), endUtc: t('17') },
     ),
-  ).toEqual([span(t('04'), t('07'), 'gulika+yama')]);
+  ).toEqual([
+    span(t('02'), t('03'), 'rahu+vishti'),
+    span(t('04'), t('07'), 'gulika+yama'),
+    span(t('16'), t('17'), 'vishti'),
+  ]);
 });
 
 it('identifies the three distinct antar links, omitting an unknown weekday', () => {

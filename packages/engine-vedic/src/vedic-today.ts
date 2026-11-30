@@ -91,6 +91,7 @@ export function personalDayTone({
     ? 2 * vote(chandra) + vote(tara)
     : vote(chandra) + 2 * vote(tara);
   const combined = lunar + vote(bav);
+  if (!combined && tara === 'caution') return 'Steady';
   const result =
     combined ||
     (linked ? 1 : 0) ||
@@ -420,6 +421,12 @@ export function createVedicTodayEngine(port: EphemerisPort) {
         tier === 'C' ? null : bodies.filter((g) => natal[g] === s);
       const contactAreas = Object.fromEntries(
         (moonOverNatal ?? []).map((g) => {
+          if (
+            moonOverNatal?.includes('saturn') ||
+            (moonOverNatal?.includes('sun') &&
+              moonOverNatal.includes('mercury'))
+          )
+            return [g, 'career'];
           const matches = planetAreas[g];
           return [
             g,
@@ -646,26 +653,32 @@ export function projectVedicToday(
         if (approved.has('vedic.transits.over-natal-graha')) {
           const keys = commonData().public_keys;
           const { entries } = todayCopy!;
-          for (const g of s.moonOverNatal ?? []) {
-            const planetKey =
+          const grahas = s.moonOverNatal ?? [];
+          const names = grahas.map((g) => {
+            const key =
               entries[
                 keys[
                   'modules/home/composer.yaml#planet-forms/' + g + '/nominative'
                 ]
               ]?.label ??
               entries[keys['glossary/entries/' + g + '.yaml']]?.term;
-            const areaKey =
-              entries[keys['life-areas/catalog.yaml#' + s.contactAreas[g]]]
-                ?.label;
-            if (planetKey && areaKey) {
-              text.add(
-                copy('over-natal-graha-named')
-                  .replace('{planet}', messages[planetKey])
-                  .replace('{area}', messages[areaKey]),
-              );
-              break;
-            }
-          }
+            return key && messages[key];
+          });
+          const areaKey =
+            entries[
+              keys['life-areas/catalog.yaml#' + s.contactAreas[grahas[0]]]
+            ]?.label;
+          if (grahas.length && areaKey && names.every((v): v is string => !!v))
+            text.add(
+              copy('over-natal-graha-named')
+                .replace(
+                  '{planet}',
+                  new Intl.ListFormat(locale, { type: 'conjunction' }).format(
+                    names,
+                  ),
+                )
+                .replace('{area}', messages[areaKey]),
+            );
         }
         return {
           startLocal: localScheduleTime(s.startUtc, result.convention.timeZone),
