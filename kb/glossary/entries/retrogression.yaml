@@ -18,6 +18,7 @@ aliases:
 - retrograde
 reference_rules: []
 used_by:
+- nadi.krs-nadi.r8-career-pulls
 - nadi.nakshatra-nadi.not-covered
 - vedic.annual-chart.kuttha
 - vedic.states.combustion

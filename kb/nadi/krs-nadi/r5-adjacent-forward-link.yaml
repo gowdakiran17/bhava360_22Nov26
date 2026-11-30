@@ -1,0 +1,54 @@
+id: nadi.krs-nadi.r5-adjacent-forward-link
+system: nadi
+topic: krs-nadi
+title: Forward sign link
+doctrine_profile: krs-nadi-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nadi
+tag: Nadi BNN-style
+rule: Link the selected planet to occupants of the following zodiac sign, wrapping from Pisces to Aries.
+conditions:
+  all:
+  - fact: krs.nadi.forward_link
+    op: eq
+    value: true
+meaning: The link follows zodiac order and is directional.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: KRS Nadi degrees
+  verse: null
+  other_locator: 'KRS Nadi course video: KRS Nadi degrees @11:10'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: KRS Nadi degrees
+  verse: null
+  other_locator: 'KRS Nadi course video: KRS Nadi degrees @11:15'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+confidence: medium
+review_notes: Private method awaiting review.
+native_review:
+  kn: pending
+  hi: pending
+native_review_needed: true
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: natal
+  reference: none
+  area_strength: {}
+krs:
+  sign_offset: 1
+user_text: null

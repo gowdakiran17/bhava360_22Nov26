@@ -274,7 +274,7 @@ def compile_files(docs, commit):
                 if 'public_label' in doc:
                     public[public_id]['label'] = messages.add(key+'/label',doc['public_label'])
             record = {k:v for k,v in doc.items() if k not in ('id','user_text','remedy')}
-            if doc.get('feature_gate') in ('krs-nakshatra','bhrigu-nandi-nadi') and 'user_text' in doc:
+            if doc.get('feature_gate') in ('krs-nakshatra','bhrigu-nandi-nadi','krs-nadi') and doc.get('user_text') is not None:
                 record['preview_text'] = doc['user_text']
             record['life_areas'] = sorted(set(doc['life_areas']).union(*(by_id[a]['life_areas'] for a in grouped[key])))
             admin[key] = {'aliases':sorted(grouped[key]),'copy_owner':owner,'public_key':None if internal else public_id,

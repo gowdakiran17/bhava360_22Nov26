@@ -18,6 +18,7 @@ aliases:
 reference_rules:
 - vedic.vargas.d10-placement
 used_by:
+- nadi.krs-nadi.r8-career-pulls
 - vedic.nakshatras-krs.shatabhisha
 - vedic.vargas.d10-d1-tenth-lord-dignity
 - vedic.vargas.d10-lagna-lord-placement

@@ -448,5 +448,5 @@ krs_held_entries:
   approval: draft
   krs: Profile-specific method parameters and catalogue metadata.
   pair_lines: KRS Nadi R1 stores internal trilingual previews by ordered D1 and D9 house pair.
-  preview_policy: Only entries with supplied translations carry user_text. A held technical entry without a preview omits user_text.
+  preview_policy: Only entries with supplied translations carry user_text. A held technical entry without a preview omits user_text. KRS Nadi R3 through R5 explicitly use null.
   citation_verification: locator_medium

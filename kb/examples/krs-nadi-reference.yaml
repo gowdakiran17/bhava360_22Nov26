@@ -17,3 +17,20 @@ r2:
     cases:
     - {longitude: 0, houses: [1, 12]}
     - {longitude: 29, houses: [1, 2]}
+# Synthetic longitude probes in degrees; the positions are chosen for each test.
+Meera:
+  positions: {mercury: 29.75, rahu: 60.5, moon: 90.5, mars: 61}
+  wrapped_pair: [mercury, rahu]
+Kabir:
+  positions: {mars: 359.5, mercury: 95, saturn: 215, jupiter: 15, venus: 135, sun: 255}
+  origin: mars
+  strings: [[mercury, saturn], [jupiter, venus, sun]]
+  forward: [jupiter]
+  # Aries lagna; Jupiter is in Capricorn and Saturn is in Sagittarius.
+  exchange: {asc: 10, jupiter: 275, saturn: 245}
+  shared_lord_asc: 40
+Dev:
+  precision: unknown
+  positions: {mercury: 245, saturn: 252, jupiter: 72, rahu: 140, sun: 201}
+  mercury_retrograde: true
+  pulls: [business, technical]

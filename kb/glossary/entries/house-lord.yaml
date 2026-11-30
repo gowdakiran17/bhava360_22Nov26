@@ -18,6 +18,7 @@ aliases:
 - house lords
 reference_rules: []
 used_by:
+- nadi.krs-nadi.r6-exchange-9l-10l-yoga
 - vedic.dashas-vimshottari.business-house-lord
 - vedic.dashas-vimshottari.career-house-lord
 - vedic.dashas-vimshottari.children-house-lord

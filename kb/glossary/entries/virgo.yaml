@@ -18,6 +18,7 @@ aliases:
 reference_rules:
 - vedic.signs.virgo
 used_by:
+- nadi.krs-nadi.r7-exchange-jupiter-mercury-yoga
 - tarot.major-arcana.the-hermit-reversed
 - tarot.major-arcana.the-hermit-upright
 - tarot.minor-arcana.eight-of-pentacles-reversed

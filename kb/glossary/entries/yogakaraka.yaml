@@ -17,6 +17,7 @@ aliases:
 - yoga karaka
 reference_rules: []
 used_by:
+- nadi.krs-nadi.r6-exchange-9l-10l-yoga
 - vedic.planets.jupiter
 - vedic.planets.ketu
 - vedic.planets.mars

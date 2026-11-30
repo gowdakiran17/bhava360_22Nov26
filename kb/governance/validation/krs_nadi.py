@@ -1,4 +1,4 @@
-"""Private KRS Nadi batch one. House numbers stay inside the held profile."""
+"""Private KRS Nadi profile. House numbers stay inside the held profile."""
 
 from fractions import Fraction
 import re
@@ -72,9 +72,10 @@ def validate(rules, read, require, root):
     require(
         set(read("governance/review/identifiers.yaml")["krs_nadi_batch_1"])
         == {rid for rid, r in rules.items() if r.get("feature_gate") == GATE}
-        == {R1, R2},
+        == {R1, R2, *("nadi.krs-nadi." + slug for slug in NEW_TAGS)},
         "KRS Nadi inventory",
     )
+    validate_new(rules, read, require)
     titles = ["KRS Nadi video (untitled c)", "KRS Nadi Navamsa 4", "KRS Nadi degrees"]
     refs = {
         R1: [(0, "00:11"), (0, "00:27"), (1, "01:34"), (1, "01:50")],
@@ -219,5 +220,161 @@ def validate(rules, read, require, root):
         "R2 threshold and unknown time",
     )
     print(
-        "KRS Nadi: two held rules, four trilingual pairs and boundary fixtures passed."
+        "KRS Nadi: ten held rules, four trilingual pairs and boundary fixtures passed."
     )
+
+
+NEW_TAGS = {
+    "r3-trine-strings": "Nadi BNN-style",
+    "r4-same-degree": "KRS-specific",
+    "r5-adjacent-forward-link": "Nadi BNN-style",
+    "r6-exchange-9l-10l-teaching": "KRS-specific",
+    "r6-exchange-9l-10l-yoga": "CLASSICAL",
+    "r7-exchange-jupiter-mercury-studious": "MODERN/POPULAR",
+    "r7-exchange-jupiter-mercury-yoga": "CLASSICAL",
+    "r8-career-pulls": "Nadi BNN-style",
+}
+
+
+def validate_new(rules, read, require):
+    prefix = "nadi.krs-nadi."
+    batch = {slug: rules[prefix + slug] for slug in NEW_TAGS}
+    for slug, r in batch.items():
+        require(
+            (
+                r["approval"],
+                r["status"],
+                r["visibility"],
+                r["remedy"],
+                r["tag"],
+                r["doctrine_profile"],
+            )
+            == ("draft", "held", "admin-only", None, NEW_TAGS[slug], PROFILE),
+            slug,
+        )
+        require(
+            r["native_review"] == {"kn": "pending", "hi": "pending"}
+            and r["evidence"]["direction"] == r["evidence"]["weight_class"] == "context"
+            and not DATE.search(str(r)),
+            slug,
+        )
+        for s in r["sources"]:
+            if s["work_id"] == "bphs":
+                require(slug == "r6-exchange-9l-10l-yoga" and s["chapter"], slug)
+            else:
+                require(
+                    s["edition"] == "krs-nadi-course-private"
+                    and re.fullmatch(
+                        r"KRS Nadi course video: (KRS Nadi degrees|Billionaire chart) @\d\d:\d\d",
+                        s["other_locator"],
+                    ),
+                    slug,
+                )
+        if slug.endswith(("-teaching", "-studious", "-pulls")):
+            t = r["user_text"]
+            require(
+                set(t) == {"en", "kn", "hi"}
+                and re.search(r"\b(may|can)\b", t["en"], re.I)
+                and "ಬಹುದು" in t["kn"]
+                and "सक" in t["hi"]
+                and all(
+                    not (EXCLUDED.search(v) or BANNED.search(v) or re.search(r"\d", v))
+                    for v in t.values()
+                ),
+                slug,
+            )
+        elif slug.startswith(("r3", "r4", "r5")):
+            require(r["user_text"] is None, slug)
+        else:
+            require(r.get("user_text") is None, slug)
+    for number, label in (("r6", "-teaching"), ("r7", "-studious")):
+        (yoga,) = [
+            r
+            for slug, r in batch.items()
+            if slug.startswith(number) and slug.endswith("-yoga")
+        ]
+        (preview,) = [r for slug, r in batch.items() if slug.endswith(label)]
+        require(
+            preview["krs"]["requires_rule"] == yoga["id"]
+            and preview["conditions"] == yoga["conditions"],
+            label,
+        )
+
+    cases = read("examples/krs-nadi-reference.yaml")
+    meera = cases["Meera"]
+    orb = read("shared/conventions/profiles.yaml")["doctrine_profiles"][PROFILE][
+        "same_degree"
+    ]["maximum_degrees"]
+
+    def contact(first, second, unknown=False):
+        if "ascendant" in (first, second) or (unknown and "moon" in (first, second)):
+            return None
+        positions = meera["positions"]
+        distance = abs(positions[first] % 30 - positions[second] % 30)
+        return min(distance, 30 - distance) <= orb
+
+    require(
+        contact(*meera["wrapped_pair"])
+        and not contact("mercury", "mars")
+        and contact("mercury", "moon", True) is None
+        and contact("ascendant", "mercury") is None,
+        "Meera R4",
+    )
+
+    k = cases["Kabir"]
+    signs = {body: int(deg // 30) for body, deg in k["positions"].items()}
+    origin = k["origin"]
+    positions, _ = feet(k["positions"][origin], origin)
+    offsets = batch["r3-trine-strings"]["krs"]["sign_offsets"]
+
+    def linked(start, offsets):
+        return [
+            b for b, s in signs.items() if b != origin and (s - start) % 12 in offsets
+        ]
+
+    require(
+        [linked(s, offsets) for s in positions] == k["strings"], "Kabir trine strings"
+    )
+    require(
+        linked(signs[origin], [batch["r5-adjacent-forward-link"]["krs"]["sign_offset"]])
+        == k["forward"],
+        "Kabir forward",
+    )
+
+    zodiac = "aries taurus gemini cancer leo virgo libra scorpio sagittarius capricorn aquarius pisces".split()
+    rulers = [read(f"vedic/signs/{s}.yaml")["rasi"]["ruler"].lower() for s in zodiac]
+
+    def exchange(asc, locations):
+        if asc is None:
+            return None
+        lagna = int(asc // 30)
+        a, b = (rulers[(lagna + h - 1) % 12] for h in (9, 10))
+        if a == b:
+            return "not applicable"
+        return (
+            rulers[int(locations[a] // 30)] == b
+            and rulers[int(locations[b] // 30)] == a
+        )
+
+    require(
+        exchange(k["exchange"]["asc"], k["exchange"]) is True
+        and exchange(k["shared_lord_asc"], {}) == "not applicable",
+        "Kabir exchange",
+    )
+    dev = cases["Dev"]
+    pos = dev["positions"]
+    params = batch["r7-exchange-jupiter-mercury-yoga"]["krs"]
+    require(
+        all(zodiac[pos[b] // 30] in params[b + "_in"] for b in ("jupiter", "mercury"))
+        and exchange(None, pos) is None
+        and map_house(None, 1, dev["precision"]) is None
+        and feet(pos["mercury"], "mercury", unknown=True) == ([8], None),
+        "Dev unknown time",
+    )
+    signs = {b: v // 30 for b, v in pos.items()}
+    pulls = {
+        "business": dev["mercury_retrograde"] and signs["mercury"] == signs["saturn"],
+        "technical": len({signs[b] % 4 for b in ("mercury", "saturn", "rahu")}) == 1,
+        "analysis": signs["mercury"] == signs["sun"],
+    }
+    require([k for k, v in pulls.items() if v] == dev["pulls"], "Dev work interests")

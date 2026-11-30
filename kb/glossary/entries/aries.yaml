@@ -19,6 +19,7 @@ reference_rules:
 - vedic.signs.aries
 used_by:
 - lal-kitab.fixed-houses.house-reference
+- nadi.krs-nadi.r5-adjacent-forward-link
 - tarot.major-arcana.the-emperor-reversed
 - tarot.major-arcana.the-emperor-upright
 - tarot.minor-arcana.four-of-wands-reversed

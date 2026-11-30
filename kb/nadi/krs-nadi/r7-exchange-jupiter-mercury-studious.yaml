@@ -1,0 +1,49 @@
+id: nadi.krs-nadi.r7-exchange-jupiter-mercury-studious
+system: nadi
+topic: krs-nadi
+title: Study and reasoning
+doctrine_profile: krs-nadi-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nadi
+tag: MODERN/POPULAR
+rule: Consider a reflective study theme when the two planets exchange signs.
+conditions:
+  all:
+  - fact: krs.nadi.jm_exchange
+    op: eq
+    value: true
+meaning: The formation can be checked from the two planet signs alone.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: Billionaire chart
+  verse: null
+  other_locator: 'KRS Nadi course video: Billionaire chart @08:44'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+confidence: medium
+review_notes: Private method awaiting review.
+native_review:
+  kn: pending
+  hi: pending
+native_review_needed: true
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: natal
+  reference: none
+  area_strength: {}
+krs:
+  requires_rule: nadi.krs-nadi.r7-exchange-jupiter-mercury-yoga
+user_text:
+  en: You may enjoy study and careful reasoning.
+  kn: ನಿಮಗೆ ಅಧ್ಯಯನ ಮತ್ತು ವಿಚಾರಗಳನ್ನು ಎಚ್ಚರಿಕೆಯಿಂದ ಪರಿಶೀಲಿಸುವುದು ಇಷ್ಟವಾಗಬಹುದು.
+  hi: आपको अध्ययन और सोच-विचार करना पसंद आ सकता है।

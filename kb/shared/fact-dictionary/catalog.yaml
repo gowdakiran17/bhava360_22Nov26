@@ -19,6 +19,63 @@ groups:
   not: single child
 unknown: Missing, unstable or incompatible evidence yields unknown. Evaluate using the three-valued rules in the KB README.
 facts:
+  krs.nadi.trine_link:
+    type: boolean
+    producer: nadi.krs-nadi
+    origin: A different body occupies a trine string of the origin.
+    dependencies:
+    - krs.nadi.sign_feet
+    - planet signs
+    unknown_if: Required sign or sign feet unavailable.
+  krs.nadi.same_degree:
+    type: boolean
+    producer: nadi.krs-nadi
+    origin: Circular degree separation qualifies under the selected profile.
+    dependencies:
+    - planet identities
+    - planet longitudes
+    - krs-nadi-v1.same_degree
+    unknown_if: Missing longitude or unknown birth time with the Moon in either position.
+  krs.nadi.forward_link:
+    type: boolean
+    producer: nadi.krs-nadi
+    origin: Second body occupies the sign following the first.
+    dependencies:
+    - planet signs
+    unknown_if: Either sign unavailable.
+  krs.nadi.lord_exchange:
+    type: boolean
+    producer: nadi.krs-nadi
+    origin: Distinct ninth and tenth lords exchange signs.
+    dependencies:
+    - D1 lagna sign
+    - sign rulers
+    - lord positions
+    unknown_if: Unknown birth time, unavailable lagna or missing positions.
+  krs.nadi.same_planet_lords:
+    type: boolean
+    producer: nadi.krs-nadi
+    origin: The ninth and tenth signs from the lagna share their lord.
+    dependencies:
+    - D1 lagna sign
+    - sign rulers
+    unknown_if: Unknown birth time or unavailable lagna.
+  krs.nadi.jm_exchange:
+    type: boolean
+    producer: nadi.krs-nadi
+    origin: Jupiter and Mercury each occupy a sign of the other.
+    dependencies:
+    - Jupiter sign
+    - Mercury sign
+    unknown_if: Either sign unavailable. Birth time alone is unnecessary.
+  krs.nadi.career_pull:
+    type: boolean
+    producer: nadi.krs-nadi
+    origin: At least one of the listed work-interest contacts is present.
+    dependencies:
+    - Mercury motion
+    - planet signs
+    unknown_if: Relevant motion or sign evidence unavailable and no contact established.
   krs.nadi.d9_house:
     type: integer
     producer: nadi.krs-nadi

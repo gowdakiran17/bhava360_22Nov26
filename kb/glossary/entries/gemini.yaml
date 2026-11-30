@@ -18,6 +18,7 @@ aliases:
 reference_rules:
 - vedic.signs.gemini
 used_by:
+- nadi.krs-nadi.r7-exchange-jupiter-mercury-yoga
 - tarot.major-arcana.the-lovers-reversed
 - tarot.major-arcana.the-lovers-upright
 - tarot.minor-arcana.eight-of-swords-reversed
