@@ -36,9 +36,9 @@ confidence: medium
 review_notes: The engine can use numerology.pythagorean.personal-day as its generic fallback. Native copy review
   is pending.
 user_text:
-  en: Write the opening line of something you would like to start today. You can leave the rest for later.
-  kn: ಇಂದು ಆರಂಭಿಸಲು ಬಯಸಿದ ಕೆಲಸದ ಮೊದಲ ಸಾಲನ್ನು ಬರೆಯಿರಿ. ಉಳಿದುದನ್ನು ಆಮೇಲೆ ಬರೆಯಬಹುದು.
-  hi: आज जो शुरू करना चाहें उसकी पहली पंक्ति लिखें। बाकी बाद में लिख सकते हैं।
+  en: You can write the opening line of something you would like to start today. You can leave the rest for later.
+  kn: ಇಂದು ಆರಂಭಿಸಲು ಬಯಸಿದ ಕೆಲಸದ ಮೊದಲ ಸಾಲನ್ನು ಬರೆಯಬಹುದು. ಉಳಿದುದನ್ನು ಆಮೇಲೆ ಬರೆಯಬಹುದು.
+  hi: आज जो शुरू करना चाहें उसकी पहली पंक्ति लिख सकते हैं। बाकी बाद में लिख सकते हैं।
 native_review:
   kn: pending
   hi: pending
