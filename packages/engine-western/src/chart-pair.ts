@@ -22,12 +22,12 @@ function points(chart: Chart) {
 export function chartPair(
   port: WesternEphemerisPort,
   input: SynastryInput,
-  allowNoon = false,
+  technique: 'Composite' | 'Synastry',
 ) {
   if (input.consent?.a !== true || input.consent?.b !== true)
-    throw new RangeError('Synastry requires consent from both participants');
+    throw new RangeError(`${technique} requires consent from both participants`);
   const read = (input: WesternInput) =>
-    allowNoon
+    technique === 'Synastry'
       ? natalForContacts(port, input)
       : {
           chart: natalChart(port, input),

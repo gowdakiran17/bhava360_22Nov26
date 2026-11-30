@@ -30,6 +30,7 @@ used_by:
 - vedic.transits.jupiter-moon-house-7
 - vedic.transits.jupiter-moon-house-8
 - vedic.transits.jupiter-moon-house-9
+- vedic.transits.kantaka-kendras
 - vedic.transits.ketu-moon-house-1
 - vedic.transits.ketu-moon-house-10
 - vedic.transits.ketu-moon-house-11
@@ -93,6 +94,7 @@ used_by:
 - vedic.transits.sade-sati-closing
 - vedic.transits.sade-sati-middle
 - vedic.transits.sade-sati-rising
+- vedic.transits.saturn-degree-phase
 - vedic.transits.saturn-moon
 - vedic.transits.saturn-moon-house-10
 - vedic.transits.saturn-moon-house-11
@@ -130,3 +132,4 @@ used_by:
 - vedic.transits.venus-moon-house-7
 - vedic.transits.venus-moon-house-8
 - vedic.transits.venus-moon-house-9
+- vedic.transits.vipareeta-vedha

@@ -124,7 +124,7 @@ it('requires both explicit consents before calling the port', () => {
   ]) {
     expect(() =>
       stub.computeFacts({ ...args, consent: c as CompositeInput['consent'] }),
-    ).toThrow(RangeError);
+    ).toThrow('Composite requires consent from both participants');
   }
   expect(longitude).not.toHaveBeenCalled();
   expect(tropicalHouses).not.toHaveBeenCalled();

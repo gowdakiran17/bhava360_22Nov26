@@ -1,4 +1,4 @@
-import { calendarWindow } from '../../packages/core/src';
+import { calendarDate, calendarWindow } from '../../packages/core/src';
 import { createSwissEphemeris } from '../../packages/ephemeris-swiss/src';
 import {
   createVedicTodayEngine,
@@ -58,7 +58,7 @@ export async function makeHarness() {
     });
     const n = numbers.computeFacts({
       system: 'pythagorean',
-      birthDate: person.birthInstantUtc.slice(0, 10),
+      birthDate: calendarDate({ instantUtc: person.birthInstantUtc, timeZone: person.timeZone }),
       targetDate: localDate,
     });
     const ns = fromNumerology(n, calendarWindow(localDate, period, zone)),

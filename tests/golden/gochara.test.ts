@@ -86,6 +86,7 @@ it('returns complete sign and degree episodes even for a short request inside th
     const facts = engine.computeGochara({ ...input, saturn: profile }).admin
       .saturn!;
     const segment = facts.segments.find((s) => s.phase === 'middle')!;
+    expect(facts.rule).toBe(profile === 'saturn-degree-phase' ? 'vedic.transits.saturn-degree-phase' : undefined);
     expect(segment.reentry).toBe(true);
     for (const [utc, expected] of [
       [segment.startUtc, middle],
@@ -107,9 +108,9 @@ it('labels both Dhaiya houses and distinguishes the Kantaka alternative', () => 
       endUtc: year + '-01-02T00:00:00Z',
       saturn: 'kantaka-kendras' as const,
     };
-    expect(
-      engine.computeGochara(input).admin.saturn!.segments[0],
-    ).toMatchObject({ dhaiya: label, kantaka });
+    const saturn = engine.computeGochara(input).admin.saturn!;
+    expect(saturn.rule).toBe('vedic.transits.kantaka-kendras');
+    expect(saturn.segments[0]).toMatchObject({ dhaiya: label, kantaka });
   }
 });
 it('filters each exempt occupant independently, and inverts the pair for Vipareeta', () => {
@@ -132,7 +133,7 @@ it('filters each exempt occupant independently, and inverts the pair for Viparee
   });
   expect(
     vedhaAt(kb, 'sun', { ...houses, sun: 9, mars: 3 }, true),
-  ).toMatchObject({ blocked: false, relieved: true, pairedHouse: 3 });
+  ).toMatchObject({ blocked: false, relieved: true, pairedHouse: 3, rule: 'vedic.transits.vipareeta-vedha' });
   expect(vedhaAt(kb, 'rahu', houses, false)).toBeNull();
 });
 it('withholds unstable origins independently for Dev and a Moon sign crossing', () => {

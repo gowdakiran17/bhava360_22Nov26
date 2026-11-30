@@ -37,7 +37,7 @@ flowchart TD
 
 ## Module contract
 
-Each engine exports an implementation of `EngineModule<Input, Facts>` from `packages/core`. Its ID identifies the system. Its typed input keys and fact schema describe its boundary. The descriptor declares consuming screens, a translation namespace and a feature flag. The caller resolves input conventions and injects an explicit `ZonedClock` with a UTC instant and IANA time zone into `computeFacts(input, clock)`. An engine cannot read ambient time, use host-local calendar math, call a network service or render UI. The five descriptors currently have empty fact schemas and throw on computation. Later modules follow the same contract and remain off until enabled.
+Each engine exports an implementation of `EngineModule<Input, Facts>` from `packages/core`. Its ID identifies the system. Its typed input keys and fact schema describe its boundary. The descriptor declares consuming screens, a translation namespace and a feature flag. The caller resolves input conventions and injects an explicit `ZonedClock` with a UTC instant and IANA time zone into `computeFacts(input, clock)`. An engine cannot read ambient time, use host-local calendar math, call a network service or render UI. Vedic, Western and numerology engines compute facts. Tarot and palmistry are placeholders that throw on computation. An empty screens list means the descriptor has no phase-one reading consumer. Later modules follow the same contract and remain off until enabled.
 
 | Product area | Owner and boundary |
 |---|---|

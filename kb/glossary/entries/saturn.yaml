@@ -245,6 +245,7 @@ used_by:
 - vedic.transits.ardhashtama-shani
 - vedic.transits.ashtama-shani
 - vedic.transits.double-transit
+- vedic.transits.kantaka-kendras
 - vedic.transits.ketu-moon-house-1
 - vedic.transits.ketu-moon-house-10
 - vedic.transits.ketu-moon-house-11
@@ -276,6 +277,7 @@ used_by:
 - vedic.transits.sade-sati-rising
 - vedic.transits.sade-sati-saturn-demanding
 - vedic.transits.sade-sati-saturn-supportive
+- vedic.transits.saturn-degree-phase
 - vedic.transits.saturn-lagna-house-1
 - vedic.transits.saturn-lagna-house-10
 - vedic.transits.saturn-lagna-house-11
@@ -301,6 +303,7 @@ used_by:
 - vedic.transits.saturn-moon-house-8
 - vedic.transits.saturn-moon-house-9
 - vedic.transits.station
+- vedic.transits.vipareeta-vedha
 - vedic.vargas.d2-lunar-hora-majority
 - vedic.yogas.anapha
 - vedic.yogas.durudhara

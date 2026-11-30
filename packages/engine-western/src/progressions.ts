@@ -231,7 +231,7 @@ export function createWesternProgressionEngine(port: WesternEphemerisPort) {
     id: 'western-progressions',
     featureFlag: 'engine.western.progressions',
     namespace: 'western',
-    screens: ['lifeAreas'],
+    screens: [],
     inputs: [
       ...createWesternEngine(port).inputs,
       'instantUtc',

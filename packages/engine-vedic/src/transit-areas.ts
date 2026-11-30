@@ -114,6 +114,7 @@ interface Chip extends Evidence {
   stance: string | null;
   reasons: string[];
   reliefSources?: Graha[];
+  reliefRule?: string;
 }
 interface Double extends Evidence {
   area: string;
@@ -305,10 +306,9 @@ export function createVedicTransitAreaEngine(port: EphemerisPort) {
           house: saturnHouse,
           tag: phaseName === 'kantaka' ? 'MODERN/POPULAR' : 'CLASSICAL',
           rule:
-            'vedic.transits.' +
-            (phaseName === 'kantaka'
-              ? 'saturn-moon-house-' + saturnHouse
-              : phaseName),
+            phaseName === 'kantaka'
+              ? resource(kb, 'transits/evidence').phase_variants.kantaka_rule
+              : 'vedic.transits.' + phaseName,
         });
       const paced =
         av &&
@@ -375,7 +375,7 @@ export function createVedicTransitAreaEngine(port: EphemerisPort) {
             stance: m.stance,
             rule:
               'vedic.transits.' + body + '-' + reference + '-house-' + house,
-            ...(moon && m.relief ? { reliefSources: m.relief } : {}),
+            ...(moon && m.relief ? { reliefSources: m.relief, reliefRule: resource(kb, 'transits/vedha').reverse_variant.rule_id as string } : {}),
           };
           const support: string[] = [];
           if (evaluate(policy.predicates.support, facts)) {

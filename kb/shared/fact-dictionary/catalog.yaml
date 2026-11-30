@@ -19,6 +19,13 @@ groups:
   not: single child
 unknown: Missing, unstable or incompatible evidence yields unknown. Evaluate using the three-valued rules in the KB README.
 facts:
+  transit.variant.selected:
+    type: enum
+    values: [saturn-degree-phase, kantaka-kendras, vipareeta-vedha]
+    producer: gochara
+    origin: Name of the optional method being evaluated for the bound transit evidence.
+    dependencies: [transit calculation convention]
+    unknown_if: The selected method is unavailable.
   krs.nadi.trine_link:
     type: boolean
     producer: nadi.krs-nadi

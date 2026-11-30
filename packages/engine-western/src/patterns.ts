@@ -163,7 +163,6 @@ function calculate(port: WesternEphemerisPort, input: WesternInput) {
             selection: 'deferred',
             triplicityRulers: 'dorothean-day-night',
           },
-          sectTriplicity: 'deferred',
           unsupportedPatterns: ['grand-cross', 'kite'],
         },
       },

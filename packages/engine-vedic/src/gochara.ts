@@ -48,6 +48,7 @@ export function vedhaAt(
       ),
   );
   return {
+    ...(reverse ? { rule: table.reverse_variant.rule_id as string } : {}),
     pairedHouse,
     occupants,
     blocked: !reverse && occupants.length > 0,
@@ -122,6 +123,8 @@ function saturnPhases(
     segments.sort((a, b) => jd(a.startUtc) - jd(b.startUtc));
   }
   return {
+    ...(degree ? { rule: policy.phase_variants.degree_rule as string } :
+      variant === policy.phase_variants.kantaka_variant_id ? { rule: policy.phase_variants.kantaka_rule as string } : {}),
     segments,
     episodes: [...episodes.values()]
       .filter((e) => e.start < end && e.end > start)

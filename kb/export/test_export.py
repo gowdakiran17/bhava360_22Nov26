@@ -43,6 +43,20 @@ class EngineExport(unittest.TestCase):
                     self.assertEqual(self.docs[f'public/locales/{loc}.json']['messages'][key],
                                      self.rules[rid]['user_text'][loc])
 
+    def test_western_area_map_is_private(self):
+        path = 'western/areas.yaml'
+        resource = self.docs['admin/western.json']['resources'][path]
+        self.assertEqual(resource['visibility'], 'admin-only')
+        self.assertNotIn('user_text', resource)
+        areas = self.source['life-areas/catalog.yaml']['areas']
+        for group in ('planet_fallback', 'house_areas'):
+            for values in resource[group].values():
+                self.assertTrue(values and set(values) <= areas.keys())
+        for name, data in self.files.items():
+            if name.startswith('public/'):
+                for marker in (path, token('p', path), resource['selection']):
+                    self.assertNotIn(marker.encode(), data, name)
+
     def test_western_point_and_empty_state_labels(self):
         labels = self.docs['admin/western.json']['resources']['western/profile.yaml']['display_labels']
         readings = self.docs['public/western.json']['readings']

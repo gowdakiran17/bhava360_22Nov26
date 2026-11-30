@@ -31,7 +31,7 @@ function overlays(source: Map<Point, number>, host: Chart) {
 }
 
 function calculate(port: WesternEphemerisPort, input: SynastryInput) {
-  const { a, b, from, to, noonA, noonB, charts } = chartPair(port, input, true);
+  const { a, b, from, to, noonA, noonB, charts } = chartPair(port, input, 'Synastry');
   const approximate =
     input.a.timePrecision === 'unknown' || input.b.timePrecision === 'unknown';
   const longitudes = (known: Map<Point, number>, noon: typeof noonA) =>
@@ -101,7 +101,7 @@ export function createWesternSynastryEngine(port: WesternEphemerisPort) {
     id: 'western-synastry',
     featureFlag: 'engine.western.synastry',
     namespace: 'western',
-    screens: ['matching'],
+    screens: [],
     inputs: ['a', 'b', 'consent', 'includeQuincunx', 'names'],
     factsSchema: {
       admin:

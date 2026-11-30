@@ -160,7 +160,7 @@ export function createWesternReturnEngine(port: WesternEphemerisPort) {
     id: 'western-returns',
     featureFlag: 'engine.western.returns',
     namespace: 'western',
-    screens: ['lifeAreas'],
+    screens: [],
     inputs: [
       ...createWesternEngine(port).inputs,
       'windowStartUtc',

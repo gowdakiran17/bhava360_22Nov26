@@ -9,7 +9,7 @@ export const tarot: EngineModule<Input, Record<never, never>> = {
   id: 'tarot',
   inputs: ["cardIds"],
   factsSchema: {},
-  screens: ["ask"],
+  screens: [],
   namespace: 'tarot',
   featureFlag: 'engine.tarot',
   computeFacts() {
