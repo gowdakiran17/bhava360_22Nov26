@@ -36,9 +36,9 @@ confidence: medium
 review_notes: The engine can use numerology.pythagorean.personal-day as its generic fallback. Native copy review
   is pending.
 user_text:
-  en: Put a tool back in its usual place. That small habit can make starting work easier.
-  kn: ಮುಂದೆ ಹುಡುಕುವ ಜಾಗದಲ್ಲೇ ಉಪಕರಣವನ್ನು ಇಡಿ. ಈ ಸಣ್ಣ ಅಭ್ಯಾಸದಿಂದ ಕೆಲಸ ಆರಂಭಿಸುವುದು ಸುಲಭವಾಗಬಹುದು.
-  hi: औज़ार वहीं रखें जहाँ अगली बार उसे ढूँढ़ेंगे। इससे काम शुरू करना आसान हो सकता है।
+  en: You can put a tool back in its usual place. That small habit can make starting work easier.
+  kn: ಮುಂದೆ ಹುಡುಕುವ ಜಾಗದಲ್ಲೇ ಉಪಕರಣವನ್ನು ಇಡಬಹುದು. ಈ ಸಣ್ಣ ಅಭ್ಯಾಸದಿಂದ ಕೆಲಸ ಆರಂಭಿಸುವುದು ಸುಲಭವಾಗಬಹುದು.
+  hi: आप औज़ार वहीं रख सकते हैं जहाँ अगली बार उसे ढूँढ़ेंगे। इससे काम शुरू करना आसान हो सकता है।
 native_review:
   kn: pending
   hi: pending

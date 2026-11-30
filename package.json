@@ -16,14 +16,18 @@
     "db:seed": "pnpm --filter @bhava360/db exec tsx src/cli.ts seed",
     "api:docs": "node scripts/admin-docs.mjs",
     "admin:bootstrap": "pnpm --filter @bhava360/db exec tsx src/bootstrap-owner.ts",
-    "period:verify": "vitest run --config tests/period/vitest.config.ts"
+    "period:verify": "vitest run --config tests/period/vitest.config.ts && pnpm period:lint",
+    "period:pack": "tsx scripts/period-review-pack.ts",
+    "period:lint": "tsx scripts/period-copy-lint.ts"
   },
   "devDependencies": {
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "swagger-ui-dist": "^5.36.0",
+    "tsx": "^4.23.15",
     "typescript": "~5.9.3",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "yaml": "^2.9.1"
   }
 }

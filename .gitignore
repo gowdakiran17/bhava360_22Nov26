@@ -17,3 +17,5 @@ coverage/
 *.mobileprovision
 *.pem
 next-env.d.ts
+
+/review-pack/
