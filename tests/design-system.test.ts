@@ -1,0 +1,80 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+// @ts-expect-error The CSS colour keyword dictionary has no declaration file.
+import colorNames from 'color-name';
+import { ToneTag, tones } from '../packages/ui/src/components';
+import { galleryEnabled } from '../apps/web/app/dev/gallery/access';
+const tokenFile = 'packages/ui/src/tokens.css';
+const tokens = readFileSync(tokenFile, 'utf8');
+const named = Object.keys(colorNames).join('|');
+function scan(path: string): string[] {
+  return readdirSync(path, { withFileTypes: true }).flatMap((e) => {
+    const file = join(path, e.name);
+    if (e.isDirectory()) return scan(file);
+    if (file === tokenFile || !/\.(ts|tsx|css|svg)$/.test(file)) return [];
+    const text = readFileSync(file, 'utf8');
+    const literals =
+      /#(?:[a-f\d]{8}|[a-f\d]{6}|[a-f\d]{4}|[a-f\d]{3})\b|\b(?:rgba?|hsla?)\s*\(/i;
+    const keywords = new RegExp('(?<![\\w-])(?:' + named + ')(?![\\w-])', 'i');
+    return text
+      .split('\n')
+      .flatMap((line, i) =>
+        literals.test(line) || keywords.test(line)
+          ? [file + ':' + (i + 1)]
+          : [],
+      );
+  });
+}
+it('keeps colour literals inside tokens.css', () =>
+  expect([...scan('packages/ui/src'), ...scan('apps/web/app')]).toEqual([]));
+it('permits the gallery only in local development and test', () => {
+  for (const env of ['production', 'staging', '', undefined])
+    expect(galleryEnabled(env)).toBe(false);
+  for (const env of ['development', 'test'])
+    expect(galleryEnabled(env)).toBe(true);
+});
+it('accepts the three localized tone identities', () => {
+  expect(tones).toEqual(['Supportive', 'Steady', 'Take care']);
+  expect(() => ToneTag({ tone: 'other' as never, locale: 'en' })).toThrow();
+});
+function luminance(hex: string) {
+  return [0, 2, 4].reduce((sum, offset, i) => {
+    const x = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return (
+      sum +
+      [0.2126, 0.7152, 0.0722][i] *
+        (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)
+    );
+  }, 0);
+}
+it.each(['light', 'dark'])('%s token text pairs meet AA', (theme) => {
+  const block = tokens.split('[data-theme="' + theme + '"] {')[1].split('}')[0];
+  const palette = Object.fromEntries(
+    [...block.matchAll(/--([\w-]+):\s*#([\da-f]+)/gi)].map((m) => [
+      m[1],
+      luminance(m[2]),
+    ]),
+  );
+  const pairs: Record<string, string[]> = {
+    ink: ['card', 'card2', 'page', 'hero1', 'hero2'],
+    ink2: ['card', 'card2', 'hero1', 'hero2', 'goodbg', 'calmbg', 'carebg'],
+    muted: ['card', 'card2', 'navbg'],
+    plum: ['card', 'navon', 'plumfill'],
+    card: ['plum'],
+    goldtext: ['chip'],
+    good: ['goodbg', 'card', 'card2'],
+    calm: ['calmbg', 'card', 'card2'],
+    care: ['carebg', 'card'],
+  };
+  for (const key of ['ink', 'ink2'])
+    pairs[key].push(...Object.keys(palette).filter((k) => k.startsWith('t-')));
+  for (const [a, list] of Object.entries(pairs))
+    for (const b of list) {
+      const values = [palette[a], palette[b]].sort((x, y) => y - x);
+      expect(
+        (values[0] + 0.05) / (values[1] + 0.05),
+        a + '/' + b,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+});

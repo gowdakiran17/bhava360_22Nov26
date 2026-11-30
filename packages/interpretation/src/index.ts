@@ -5,3 +5,5 @@ export interface Interpretation {
 export * from './signals';
 
 export * from './compose';
+
+export { label } from './period-copy';

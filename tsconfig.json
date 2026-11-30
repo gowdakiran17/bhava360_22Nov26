@@ -4,7 +4,10 @@
     "apps/**/*.ts",
     "apps/**/*.tsx",
     "packages/**/*.ts",
-    "tests/**/*.ts"
+    "tests/**/*.ts",
+    "packages/**/*.tsx",
+    "e2e/**/*.ts",
+    "playwright.config.ts"
   ],
   "exclude": [
     "**/.next/**",

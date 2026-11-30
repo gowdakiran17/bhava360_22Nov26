@@ -1,0 +1,28 @@
+import { defineConfig, chromium } from '@playwright/test';
+import { existsSync } from 'node:fs';
+const port = 3215;
+// Managed cloud images provide Chromium when the Playwright download host is unavailable.
+const executablePath = existsSync(chromium.executablePath())
+  ? chromium.executablePath()
+  : existsSync('/usr/bin/chromium')
+    ? '/usr/bin/chromium'
+    : undefined;
+export default defineConfig({
+  testDir: './e2e',
+  testMatch: '**/*.pw.ts',
+  workers: 1,
+  timeout: 60000,
+  use: {
+    baseURL: 'http://127.0.0.1:' + port,
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    launchOptions: { executablePath },
+  },
+  webServer: {
+    command:
+      'pnpm --filter @bhava360/web exec next dev -H 127.0.0.1 -p ' + port,
+    env: { APP_ENV: 'test' },
+    url: 'http://127.0.0.1:' + port,
+    timeout: 120000,
+  },
+});
