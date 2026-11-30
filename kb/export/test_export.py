@@ -237,6 +237,7 @@ class EngineExport(unittest.TestCase):
         expected = {f'{k}-{i}': v for k, v in slots.items() for i in (1, 2, 3)}
         expected.update({'headline-day': ['area','action'], 'headline-moon-area': ['area','pairText'], 'gentle-pace': [], 'avoid-inner': ['start','end'],
                          'headline-month-slow': ['month','mainReading','date','nextReading'],
+                         'headline-month-slow-change': ['month','mainReading','date','mover','nextReading'],
                          'headline-month-span': ['month','mainReading'],
                          **{key: ['when','mover','target','pairText'] for key in
                             ['headline-contact','headline-contact-tension','headline-contact-harmonious']},
