@@ -126,3 +126,25 @@ it.each(['en', 'kn', 'hi'] as const)(
     ).toEqual([]);
   },
 );
+
+it('clips Asha’s approximate Mercury square to the overlap across her one-hour birth uncertainty', () => {
+  const r = createWesternHoroscopeEngine(port).computeFacts({
+    ...input,
+    localDate: '2027-01-01',
+    timePrecision: '±1 h',
+  }).admin;
+  const square = r.items.find(
+    (i) =>
+      i.mover === 'mercury' && i.target === 'mercury' && i.aspect === 'square',
+  );
+  expect(square?.approximate).toBe(true);
+  expect(square?.occurrences).toEqual([]);
+  expect(square?.windows).toHaveLength(1);
+  const span = square!.windows![0];
+  expect(span.startUtc).toBe(r.window.startUtc);
+  // Independent tropical Moshier endpoint roots: 09:02:40Z and 09:55:18Z.
+  // The nominal birth time alone would admit the contact until 09:29:05Z.
+  expect(
+    Math.abs(Date.parse(span.endUtc) - Date.parse('2027-01-01T09:02:40Z')),
+  ).toBeLessThan(1000);
+});

@@ -84,9 +84,28 @@ type NoonContacts = Map<Point, { longitude: number; arc: number }>;
 export function natalForContacts(
   port: WesternEphemerisPort,
   input: WesternInput,
+  includeHourInterval = false,
 ) {
   const noon: NoonContacts = new Map();
-  const chart = calculate(port, input, noon).admin;
+  const { admin: chart, window } = calculate(port, input, noon);
+  if (includeHourInterval && input.timePrecision === '±1 h') {
+    // Unwrap around the declared instant before measuring the range. The
+    // natal sampling grid already includes interval ends and speed reversals.
+    const center = window.sample(window.at);
+    for (const body of method().planets) {
+      const origin = center.planets[body].longitude;
+      const offsets = window.times.map(
+        (t) =>
+          wrap(window.sample(t).planets[body].longitude - origin + 180) - 180,
+      );
+      const lo = Math.min(...offsets),
+        hi = Math.max(...offsets);
+      noon.set(body, {
+        longitude: wrap(origin + (lo + hi) / 2),
+        arc: (hi - lo) / 2,
+      });
+    }
+  }
   return { chart, noon };
 }
 function calculate(

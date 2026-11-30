@@ -75,8 +75,9 @@ function calculate(port: WesternEphemerisPort, input: HoroscopeInput) {
   const window = calendarWindow(localDate, period, viewerTimeZone);
   const start = jd(window.startUtc),
     end = jd(window.endUtc);
-  const { chart: natal, noon } = natalForContacts(port, input);
-  const unknown = input.timePrecision === 'unknown';
+  const hourInterval = input.timePrecision === '±1 h';
+  const approximate = hourInterval || input.timePrecision === 'unknown';
+  const { chart: natal, noon } = natalForContacts(port, input, hourInterval);
   const fast = [...kb.periodMovers.day, ...kb.periodMovers.week];
   const stationOrb = 1;
   const convention = {
@@ -99,7 +100,7 @@ function calculate(port: WesternEphemerisPort, input: HoroscopeInput) {
     v.longitude,
     v.arc,
   ]);
-  if (!unknown)
+  if (!approximate)
     for (const point of [...kb.planets, 'asc', 'mc'] as Point[]) {
       const lon = (
         point === 'asc' || point === 'mc'
@@ -184,7 +185,7 @@ function calculate(port: WesternEphemerisPort, input: HoroscopeInput) {
         ? [...kb.periodMovers.week, ...kb.periodMovers.month]
         : kb.periodMovers[period];
   for (const mover of movers) {
-    if (!targets.length || (unknown && mover === 'moon')) continue;
+    if (!targets.length || (approximate && mover === 'moon')) continue;
     const at = motion.get(mover)!;
     const grid = motionGrid(at, start, end, 0.25);
     const background =
@@ -197,6 +198,7 @@ function calculate(port: WesternEphemerisPort, input: HoroscopeInput) {
       at,
       grid,
       start,
+      hourInterval ? 'whole-interval' : 'possible',
     )) {
       if (period === 'month' && kb.periodMovers.month.includes(mover)) {
         monthContacts.push(c);
@@ -214,9 +216,9 @@ function calculate(port: WesternEphemerisPort, input: HoroscopeInput) {
             target,
             aspect,
             ...span,
-            ...(unknown ? { approximate: true as const, orb: c.orb } : {}),
+            ...(approximate ? { approximate: true as const, orb: c.orb } : {}),
           });
-        } else if (unknown) {
+        } else if (approximate) {
           collect(
             { mover, target, aspect, readingId },
             family,
@@ -246,8 +248,8 @@ function calculate(port: WesternEphemerisPort, input: HoroscopeInput) {
             collect(
               { mover, target, aspect: 'station', readingId: '' },
               'station',
-              unknown ? span.startUtc : utc,
-              unknown ? span : undefined,
+              approximate ? span.startUtc : utc,
+              approximate ? span : undefined,
               c.orb,
             );
           }
@@ -256,7 +258,7 @@ function calculate(port: WesternEphemerisPort, input: HoroscopeInput) {
     }
   }
   const birth = jd(input.birthInstantUtc);
-  if (!unknown && period === 'week' && targets.length && end > birth) {
+  if (!approximate && period === 'week' && targets.length && end > birth) {
     const returns = createWesternReturnEngine(port).computeFacts({
       ...input,
       windowStartUtc: utcAtJulianDay(Math.max(start, birth)),
