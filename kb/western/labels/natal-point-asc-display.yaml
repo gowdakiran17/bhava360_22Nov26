@@ -27,9 +27,9 @@ sources:
 confidence: medium
 review_notes: Kannada and Hindi label wording awaits native review.
 user_text:
-  en: Rising
-  kn: ಉದಯ
-  hi: उदय
+  en: self-expression point
+  kn: ವ್ಯಕ್ತಿತ್ವ ಬಿಂದು
+  hi: व्यक्तित्व बिंदु
 native_review:
   kn: pending
   hi: pending

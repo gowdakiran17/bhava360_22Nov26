@@ -119,30 +119,6 @@ messages:
     en: A different theme may begin to emerge near {date}.
     kn: '{date} ಸಮೀಪದಲ್ಲಿ ಬೇರೊಂದು ವಿಷಯ ಮುನ್ನೆಲೆಗೆ ಬರಬಹುದು.'
     hi: '{date} के करीब कोई अलग विषय उभर सकता है।'
-  headline-change-1:
-    en: A different priority may come into view.
-    kn: ಬೇರೊಂದು ಆದ್ಯತೆ ಗಮನಕ್ಕೆ ಬರಬಹುದು.
-    hi: कोई दूसरी प्राथमिकता सामने आ सकती है।
-  headline-change-2:
-    en: You may find yourself giving a familiar plan a fresh look.
-    kn: ಪರಿಚಿತ ಯೋಜನೆಯನ್ನು ಹೊಸ ದೃಷ್ಟಿಯಿಂದ ನೋಡಬಹುದು.
-    hi: किसी परिचित योजना को नए नज़रिए से देख सकते हैं।
-  headline-change-3:
-    en: What felt like a side issue may now deserve your attention.
-    kn: ಮೊದಲು ಗೌಣವೆನಿಸಿದ ವಿಷಯಕ್ಕೆ ಈಗ ಗಮನ ಕೊಡಬೇಕೆನಿಸಬಹುದು.
-    hi: जो बात पहले गौण लगी थी, अब उस पर ध्यान देने का मन हो सकता है।
-  headline-continuity-1:
-    en: A theme you noticed earlier may still be unfolding.
-    kn: ಈ ಹಿಂದೆ ಗಮನಿಸಿದ ವಿಷಯ ಇನ್ನೂ ಬೆಳೆಯುತ್ತಿರಬಹುದು.
-    hi: पहले जिस बात पर ध्यान गया था, वह अभी भी आगे बढ़ सकती है।
-  headline-continuity-2:
-    en: You can keep building on the step you already took.
-    kn: ಈಗಾಗಲೇ ಇಟ್ಟ ಹೆಜ್ಜೆಯಿಂದಲೇ ಮುಂದುವರಿಯಬಹುದು.
-    hi: पहले उठाए कदम को आगे बढ़ा सकते हैं।
-  headline-continuity-3:
-    en: Your current focus may carry into the next stretch.
-    kn: ಈಗ ಗಮನ ಕೊಡುತ್ತಿರುವ ವಿಷಯ ಮುಂದೆಯೂ ಪ್ರಸ್ತುತವಾಗಿರಬಹುದು.
-    hi: अभी जिस बात पर ध्यान है, वह आगे भी साथ रह सकती है।
   go-gently-day-1:
     en: On {day} you may prefer a little more time between plans.
     kn: '{day} ದಿನ ನಿಗದಿಯಾದ ಕೆಲಸಗಳ ನಡುವೆ ಸ್ವಲ್ಪ ಹೆಚ್ಚು ಬಿಡುವು ಇಷ್ಟವಾಗಬಹುದು.'
@@ -167,18 +143,6 @@ messages:
     en: If {area} is a priority, {day1} and {day2} may both suit your plans.
     kn: '{area} ವಿಷಯಕ್ಕೆ ಆದ್ಯತೆ ಇದ್ದರೆ {day1} ಮತ್ತು {day2} ಎರಡೂ ದಿನಗಳು ನಿಮ್ಮ ಯೋಜನೆಗೆ ಹೊಂದಬಹುದು.'
     hi: अगर {area} प्राथमिकता है, तो {day1} और {day2} दोनों आपकी योजना के अनुकूल हो सकते हैं।
-  chapter-background-1:
-    en: You can keep this longer theme in mind as the shorter readings unfold.
-    kn: ಮುಂದಿನ ಕಿರು ಪದ್ಧತಿಗಳನ್ನು ಓದುವಾಗ ಈ ದೀರ್ಘಕಾಲದ ವಿಷಯವನ್ನು ನೆನಪಿಟ್ಟುಕೊಳ್ಳಬಹುದು.
-    hi: आगे के अलग पद्धतियों के छोटे अंश पढ़ते समय इस लंबे दौर की बात ध्यान में रख सकते हैं।
-  chapter-background-2:
-    en: This theme may run quietly through the weeks ahead.
-    kn: ಮುಂದಿನ ವಾರಗಳಲ್ಲೂ ಈ ವಿಷಯ ಹಿನ್ನೆಲೆಯಲ್ಲಿರಬಹುದು.
-    hi: आने वाले हफ़्तों में यह विषय पृष्ठभूमि में रह सकता है।
-  chapter-background-3:
-    en: A single day may make more sense when you return to this wider theme.
-    kn: ಈ ವಿಶಾಲ ಹಿನ್ನೆಲೆಯನ್ನು ಮತ್ತೆ ನೋಡಿದಾಗ ಒಂದು ದಿನದ ಓದು ಹೆಚ್ಚು ಸ್ಪಷ್ಟವಾಗಬಹುದು.
-    hi: किसी दिन की पद्धति को समझने के लिए इस व्यापक विषय पर लौट सकते हैं।
   numerology-support-1:
     en: Your personal number may echo what another reading brings up about {area}.
     kn: '{area} ಕುರಿತು ಇನ್ನೊಂದು ಪದ್ಧತಿಯಲ್ಲಿ ಕಾಣುವ ವಿಷಯ ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಸಂಖ್ಯೆಯಲ್ಲೂ ಪ್ರತಿಫಲಿಸಬಹುದು.'
