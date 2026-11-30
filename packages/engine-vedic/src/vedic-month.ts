@@ -268,7 +268,11 @@ export function createVedicMonthEngine(port: EphemerisPort) {
     const spans = edges.slice(0, -1).map((a, i) => ({
       start: a,
       end: edges[i + 1],
-      rows: testimony(kb, port, (a + edges[i + 1]) / 2, natal.natalMoon),
+      rows: testimony(kb, port, (a + edges[i + 1]) / 2, natal.natalMoon, [
+        ...fast,
+        'jupiter',
+        'saturn',
+      ]),
     }));
     const houses = fast.map((body) => {
       const intervals = spans.map((s) => {
@@ -289,7 +293,35 @@ export function createVedicMonthEngine(port: EphemerisPort) {
     const stance = Object.fromEntries(
       houses.map((r) => [r.body, r.stance]),
     ) as Record<Fast, Stance>;
-    const tone = monthTone(stance);
+    const slowTestimony = spans.map(({ start, end, rows }) => ({
+      start,
+      end,
+      votes: rows.filter((r) => r.body === 'jupiter' || r.body === 'saturn'),
+    }));
+    const score = slowTestimony.reduce(
+      (sum, s) =>
+        sum +
+        (s.end - s.start) *
+          s.votes.reduce(
+            (n, v) =>
+              n +
+              (v.effective === 'support'
+                ? 1
+                : v.effective === 'caution'
+                  ? -1
+                  : 0),
+            0,
+          ),
+      0,
+    );
+    // One obstructed favourable placement is neutral. Require a majority of
+    // joint adverse testimony before making the whole month Take care.
+    const tone =
+      score > 1e-7
+        ? 'Supportive'
+        : score < -(end - start) - 1e-7
+          ? 'Take care'
+          : 'Steady';
     const edgeTone = (s: (typeof spans)[number]) =>
       monthTone(
         Object.fromEntries(s.rows.map((r) => [r.body, r.effective])) as Record<
@@ -372,7 +404,8 @@ export function createVedicMonthEngine(port: EphemerisPort) {
         ayanamsaId: 'lahiri',
         ephemerisFlag: port.longitude(start, 'sun', 'lahiri').flag,
         reference: 'moon',
-        toneTag: 'MODERN/POPULAR',
+        toneTag: 'CLASSICAL',
+        toneAggregation: 'duration-weighted-jupiter-saturn',
         defaults: {
           month: 'local-calendar',
           ardhashtama: 'CLASSICAL',
@@ -385,6 +418,7 @@ export function createVedicMonthEngine(port: EphemerisPort) {
       month,
       houses,
       stance,
+      slowTestimony,
       tone,
       sankranti,
       background,

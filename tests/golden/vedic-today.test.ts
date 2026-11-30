@@ -7,7 +7,14 @@ import {
   projectVedicTodayWindows,
   type VedicTodayInput,
 } from '../../packages/engine-vedic/src';
-import { selectBestTime } from '../../packages/engine-vedic/src/vedic-today-windows';
+import {
+  personalDayTone,
+  antarRulership,
+} from '../../packages/engine-vedic/src/vedic-today';
+import {
+  selectBestTime,
+  displayWindows,
+} from '../../packages/engine-vedic/src/vedic-today-windows';
 import reference from './vedic-today.json';
 
 const timingCity = {
@@ -71,6 +78,11 @@ it.each(reference.days)(
         moonStar: r.star,
         tara: r.tara,
         sav: r.sav,
+        moonBav: {
+          bindus: r.bav,
+          lord: r.kakshyaLord,
+          contributorBit: r.contributed,
+        },
         tone: r.tone,
         chandrashtama: r.house === 8,
         reliefs: r.softened ? ['chandra'] : [],
@@ -159,25 +171,29 @@ it('applies the tier and stability gates independently for Asha and Dev', () => 
 it.each(['en', 'kn', 'hi'] as const)(
   'projects local changes and rotating catalogue copy in %s with only approved readings',
   (locale) => {
-    const row = reference.days.find((d) => d.segments.some((s) => s.softened))!;
+    const row = reference.days.find((d) =>
+      d.segments.some((s) => s.softened && s.start <= d.rise && d.rise < s.end),
+    )!;
     const result = engine.computeFacts({ ...asha, localDate: row.date });
-    const idx = result.segments.findIndex((s) => s.reliefs.includes('chandra'));
+    const idx = result.segments.findIndex(
+      (s) => jd(s.startUtc) <= row.rise && row.rise < jd(s.endUtc),
+    );
     const approved = new Set(result.segments[idx].ruleIds);
     const view = projectVedicToday(result, locale, approved);
-    expect(view.segments).toHaveLength(result.segments.length);
-    expect(Object.keys(view.segments[idx]).sort()).toEqual([
+    expect(view.segments).toHaveLength(1);
+    expect(Object.keys(view.segments[0]).sort()).toEqual([
       'startLocal',
       'user_text',
     ]);
-    expect(view.segments[idx].startLocal).toMatch(/\+05:30$/);
-    expect(view.segments[idx].user_text.length).toBeGreaterThan(1);
+    expect(view.segments[0].startLocal).toMatch(/\+05:30$/);
+    expect(view.segments[0].user_text.length).toBeGreaterThan(1);
     const restricted = projectVedicToday(result, locale, new Set());
-    expect(restricted.segments[idx].user_text.length).toBeLessThan(
-      view.segments[idx].user_text.length,
+    expect(restricted.segments[0].user_text.length).toBeLessThan(
+      view.segments[0].user_text.length,
     );
     const other = projectVedicToday(result, locale, approved, { variant: 2 });
-    expect(other.segments[idx].user_text[0]).not.toBe(
-      view.segments[idx].user_text[0],
+    expect(other.segments[0].user_text[0]).not.toBe(
+      view.segments[0].user_text[0],
     );
     expect(() =>
       projectVedicToday(result, locale, approved, { variant: 4 }),
@@ -198,7 +214,7 @@ it('personalises a Moon segment with Antar ownership and natal occupancy without
   expect(quiet.evidence[0]).toMatchObject({
     chandra: { tag: 'CLASSICAL' },
     tara: { tag: 'CLASSICAL' },
-    sav: { tag: 'MODERN' },
+    moonBav: { tag: 'CLASSICAL' },
     tone: { tag: 'MODERN/POPULAR' },
   });
 });
@@ -275,4 +291,63 @@ it('ranks matched Antar and star activities before tithi and defers matched trav
     easy: ['travel'],
   });
   expect(day('2026-01-16')).toMatchObject({ tomorrow: 'tomorrow-change' });
+});
+
+it('weights the lunar factors by paksha, then uses BAV and timed tie-breaks', () => {
+  const mixed = {
+    waxing: true,
+    chandra: 'support' as const,
+    tara: 'caution' as const,
+    janma: false,
+    eighth: false,
+    relieved: false,
+    difficultTithi: false,
+    bav: null,
+    linked: false,
+    lagnaHouse: null,
+  };
+  expect(personalDayTone(mixed)).toBe('Supportive');
+  expect(personalDayTone({ ...mixed, waxing: false })).toBe('Take care');
+  expect(personalDayTone({ ...mixed, bav: 'caution' })).toBe('Steady');
+  expect(personalDayTone({ ...mixed, bav: 'caution', linked: true })).toBe(
+    'Supportive',
+  );
+  expect(personalDayTone({ ...mixed, bav: 'caution', lagnaHouse: 4 })).toBe(
+    'Supportive',
+  );
+  expect(personalDayTone({ ...mixed, janma: true })).toBe('Steady');
+  expect(
+    personalDayTone({ ...mixed, eighth: true, relieved: true, bav: 'support' }),
+  ).toBe('Steady');
+});
+it('merges overlapping avoid intervals before omitting midnight spans', () => {
+  const span = (start: string, end: string, kind: string) => ({
+    startUtc: start,
+    endUtc: end,
+    kind,
+  });
+  const a = '2027-01-01T18:30:00Z',
+    b = '2027-01-02T18:30:00Z';
+  const t = (h: string) => '2027-01-02T' + h + ':00:00Z';
+  expect(
+    displayWindows(
+      [
+        span(a, t('02'), 'vishti'),
+        span(t('01'), t('03'), 'rahu'),
+        span(t('04'), t('06'), 'yama'),
+        span(t('05'), t('07'), 'gulika'),
+        span(t('16'), b, 'vishti'),
+      ],
+      { startUtc: a, endUtc: b },
+    ),
+  ).toEqual([span(t('04'), t('07'), 'gulika+yama')]);
+});
+
+it('identifies the three distinct antar links, omitting an unknown weekday', () => {
+  expect(antarRulership('mars', 'mars', 'ketu', null)).toEqual(['sign']);
+  expect(antarRulership('venus', 'sun', 'venus', 'venus')).toEqual([
+    'star',
+    'weekday',
+  ]);
+  expect(antarRulership('sun', 'mars', 'moon', null)).toEqual([]);
 });

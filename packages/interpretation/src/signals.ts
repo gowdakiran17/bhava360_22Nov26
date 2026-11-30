@@ -178,6 +178,7 @@ function segments(add: Add, segments: Today['segments'], anchorUtc?: string) {
         ? undefined
         : Temporal.Instant.compare(anchorUtc, s.startUtc) >= 0 &&
           Temporal.Instant.compare(anchorUtc, s.endUtc) < 0;
+    if (dayAnchor === false) continue;
     if (s.chandraHouse !== null && s.chandraDirection)
       add('chandra', 'daily', 'luminary', s, {
         ids: s.ruleIds,
@@ -193,32 +194,48 @@ function segments(add: Add, segments: Today['segments'], anchorUtc?: string) {
         dayAnchor,
         rows: ['tara-bala'],
         evidence: ['vedic/muhurta/ranking-policy.yaml', String(s.tara)],
-        tag: s.tara === 1 ? 'MODERN/POPULAR' : 'CLASSICAL',
+        tag: 'CLASSICAL',
       });
-    if (s.sav !== null)
-      add('sav', 'daily', 'luminary', s, {
-        direction: s.savDirection,
-        rows: ['sav'],
-        evidence: [String(s.sav)],
+    if (s.moonBav)
+      add('moon-bav', 'daily', 'natal-graha', s, {
+        rows: ['bav', 'kakshya'],
+        direction: s.bavDirection,
+        evidence: [
+          String(s.moonBav.bindus),
+          s.moonBav.lord,
+          String(s.moonBav.contributorBit),
+        ],
+        tag: 'CLASSICAL',
+      });
+    if (s.lagnaHouse !== null)
+      add('lagna-tie', 'daily', 'lagna-lord', s, {
+        rows: ['lagna'],
+        evidence: [String(s.lagnaHouse)],
         tag: 'MODERN',
       });
     if (s.antarFocus)
       add('antar-focus', 'base', 'dasha-lord', s, {
         areas: s.antarFocus.areas,
         rows: ['lagna'],
-        evidence: [s.antarFocus.lord],
+        evidence: [s.antarFocus.lord, ...s.antarLinks],
+        tag: 'MODERN',
       });
     for (const g of s.moonOverNatal ?? [])
       add('moon-over-natal', 'daily', anchor(g), s, {
         rows: ['transit-strength'],
         ids: ['vedic.transits.over-natal-graha'],
         evidence: [g],
+        areas: s.contactAreas[g] ? [s.contactAreas[g]] : [],
+        tag: 'POPULAR',
+        dayAnchor,
       });
   }
 }
 export function fromVedicToday(
   f: Tiered<Today, 'dayTone' | 'segments' | 'bestTime' | 'avoidWindows'> &
-    Partial<Pick<Today, 'tomorrow'>> & { convention: { anchorUtc?: string } },
+    Partial<Pick<Today, 'tomorrow' | 'sunriseActivities'>> & {
+      convention: { anchorUtc?: string };
+    },
 ) {
   const { result, add } = collector(
     'vedic',
@@ -227,6 +244,24 @@ export function fromVedicToday(
     f.dayTone,
   );
   segments(add, f.segments, f.convention.anchorUtc);
+  const anchor = f.segments.find(
+    (s) =>
+      f.convention.anchorUtc &&
+      Temporal.Instant.compare(s.startUtc, f.convention.anchorUtc) <= 0 &&
+      Temporal.Instant.compare(f.convention.anchorUtc, s.endUtc) < 0,
+  );
+  if (anchor && f.sunriseActivities) {
+    const { good, easy } = f.sunriseActivities;
+    const key = easy.length
+      ? 'easy-' + easy[0]
+      : good.length
+        ? 'good-' + good[0]
+        : null;
+    if (key)
+      add('sunrise-activity', 'daily', 'natal-graha', anchor, {
+        evidence: [key],
+      });
+  }
   if (f.tomorrow && f.segments.length)
     add(f.tomorrow, 'daily', 'luminary', f.segments.at(-1)!, {
       rows: ['daily-panchang'],
@@ -246,9 +281,14 @@ export function fromVedicToday(
 }
 export function fromVedicWeek(
   f: Tiered<Week, 'days' | 'fastMovers' | 'highlights'> &
-    Partial<Pick<Week, 'bestDays' | 'goGentlyDay'>>,
+    Partial<Pick<Week, 'bestDays' | 'goGentlyDay' | 'tone'>>,
 ) {
-  const { result, add } = collector('vedic', 'vedic-week', f.convention.tier);
+  const { result, add } = collector(
+    'vedic',
+    'vedic-week',
+    f.convention.tier,
+    f.tone,
+  );
   for (const day of f.days) {
     segments(add, day.segments);
     if (!day.segments.length) continue;
@@ -264,13 +304,21 @@ export function fromVedicWeek(
         evidence: [best.tone],
       });
     if (day.date === f.goGentlyDay) {
-      const segment =
-        day.segments.find((s) => s.chandrashtama) ??
-        day.segments.find((s) => s.tone === 'Take care');
+      const segment = day.segments.find(
+        (s) =>
+          Temporal.Instant.compare(s.startUtc, day.anchorUtc) <= 0 &&
+          Temporal.Instant.compare(day.anchorUtc, s.endUtc) < 0,
+      );
       add('go-gently-day', 'daily', 'luminary', window, {
         ids: segment?.ruleIds,
         direction: 'caution',
-        evidence: [day.dayTone],
+        evidence: [
+          day.dayTone,
+          ...(segment?.taraDirection === 'caution' &&
+          day.sunriseActivities.easy.length
+            ? ['easy-' + day.sunriseActivities.easy[0]]
+            : []),
+        ],
       });
     }
   }

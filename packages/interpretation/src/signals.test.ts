@@ -18,6 +18,11 @@ const moonRule = 'vedic.transits.moon-moon-house-3';
 const segment = {
   ...window,
   moonSign: 1,
+  contactAreas: {},
+  moonBav: null,
+  bavDirection: null,
+  lagnaHouse: null,
+  antarLinks: [],
   moonStar: 1,
   chandraHouse: 3,
   chandrashtama: false,

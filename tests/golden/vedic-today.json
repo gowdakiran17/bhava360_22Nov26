@@ -13,17 +13,79 @@
           "star": 3,
           "tara": 8,
           "sav": 28,
+          "bav": 6,
+          "kakshyaLord": "mars",
+          "contributed": true,
           "blocked": false,
           "softened": false,
           "tone": "Supportive"
         },
         {
           "start": 2461041.333453224,
+          "end": 2461041.416966382,
+          "house": 1,
+          "star": 4,
+          "tara": 9,
+          "sav": 28,
+          "bav": 6,
+          "kakshyaLord": "mars",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461041.416966382,
+          "end": 2461041.6670743064,
+          "house": 1,
+          "star": 4,
+          "tara": 9,
+          "sav": 28,
+          "bav": 6,
+          "kakshyaLord": "sun",
+          "contributed": false,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461041.6670743064,
+          "end": 2461041.916658104,
+          "house": 1,
+          "star": 4,
+          "tara": 9,
+          "sav": 28,
+          "bav": 6,
+          "kakshyaLord": "venus",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461041.916658104,
+          "end": 2461042.165880092,
+          "house": 1,
+          "star": 4,
+          "tara": 9,
+          "sav": 28,
+          "bav": 6,
+          "kakshyaLord": "mercury",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461042.165880092,
           "end": 2461042.221230288,
           "house": 1,
           "star": 4,
           "tara": 9,
           "sav": 28,
+          "bav": 6,
+          "kakshyaLord": "moon",
+          "contributed": true,
           "blocked": false,
           "softened": false,
           "tone": "Supportive"
@@ -35,6 +97,9 @@
           "star": 5,
           "tara": 1,
           "sav": 28,
+          "bav": 6,
+          "kakshyaLord": "moon",
+          "contributed": true,
           "blocked": false,
           "softened": false,
           "tone": "Steady"
@@ -47,6 +112,11 @@
         ],
         "avoid": [
           [
+            "yama",
+            2461041.5498193232,
+            2461041.6090877
+          ],
+          [
             "gulika",
             2461041.6683560773,
             2461041.7276244545
@@ -55,11 +125,6 @@
             "rahu",
             2461041.846161208,
             2461041.9054295854
-          ],
-          [
-            "yamaganda",
-            2461041.5498193232,
-            2461041.6090877
           ]
         ]
       },
@@ -72,36 +137,87 @@
       "segments": [
         {
           "start": 2461042.2708333335,
+          "end": 2461042.4149066475,
+          "house": 1,
+          "star": 5,
+          "tara": 1,
+          "sav": 28,
+          "bav": 6,
+          "kakshyaLord": "moon",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Steady"
+        },
+        {
+          "start": 2461042.4149066475,
           "end": 2461042.6639074516,
           "house": 1,
           "star": 5,
           "tara": 1,
           "sav": 28,
+          "bav": 6,
+          "kakshyaLord": "lagna",
+          "contributed": false,
           "blocked": false,
           "softened": false,
           "tone": "Steady"
         },
         {
           "start": 2461042.6639074516,
+          "end": 2461042.913054741,
+          "house": 2,
+          "star": 5,
+          "tara": 1,
+          "sav": 26,
+          "bav": 5,
+          "kakshyaLord": "saturn",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Steady"
+        },
+        {
+          "start": 2461042.913054741,
           "end": 2461043.1070486032,
           "house": 2,
           "star": 5,
           "tara": 1,
           "sav": 26,
+          "bav": 5,
+          "kakshyaLord": "jupiter",
+          "contributed": true,
           "blocked": false,
           "softened": false,
           "tone": "Steady"
         },
         {
           "start": 2461043.1070486032,
+          "end": 2461043.1625225483,
+          "house": 2,
+          "star": 6,
+          "tara": 2,
+          "sav": 26,
+          "bav": 5,
+          "kakshyaLord": "jupiter",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461043.1625225483,
           "end": 2461043.2708333335,
           "house": 2,
           "star": 6,
           "tara": 2,
           "sav": 26,
+          "bav": 5,
+          "kakshyaLord": "mars",
+          "contributed": true,
           "blocked": false,
           "softened": false,
-          "tone": "Steady"
+          "tone": "Supportive"
         }
       ],
       "timing": {
@@ -121,18 +237,13 @@
             2461042.7872184822
           ],
           [
-            "yamaganda",
+            "yama",
             2461042.9057868067,
             2461042.965070969
-          ],
-          [
-            "vishti",
-            2461043.058316833,
-            2461043.2708333335
           ]
         ]
       },
-      "tomorrow": null
+      "tomorrow": "tomorrow-tone"
     },
     {
       "date": "2026-01-03",
@@ -141,22 +252,84 @@
       "segments": [
         {
           "start": 2461043.2708333335,
+          "end": 2461043.4124859325,
+          "house": 2,
+          "star": 6,
+          "tara": 2,
+          "sav": 26,
+          "bav": 5,
+          "kakshyaLord": "mars",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461043.4124859325,
+          "end": 2461043.663120185,
+          "house": 2,
+          "star": 6,
+          "tara": 2,
+          "sav": 26,
+          "bav": 5,
+          "kakshyaLord": "sun",
+          "contributed": false,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461043.663120185,
+          "end": 2461043.9146000138,
+          "house": 2,
+          "star": 6,
+          "tara": 2,
+          "sav": 26,
+          "bav": 5,
+          "kakshyaLord": "venus",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461043.9146000138,
           "end": 2461043.9986445354,
           "house": 2,
           "star": 6,
           "tara": 2,
           "sav": 26,
+          "bav": 5,
+          "kakshyaLord": "mercury",
+          "contributed": true,
           "blocked": false,
           "softened": false,
-          "tone": "Steady"
+          "tone": "Supportive"
         },
         {
           "start": 2461043.9986445354,
+          "end": 2461044.1670986884,
+          "house": 2,
+          "star": 7,
+          "tara": 3,
+          "sav": 26,
+          "bav": 5,
+          "kakshyaLord": "mercury",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Take care"
+        },
+        {
+          "start": 2461044.1670986884,
           "end": 2461044.2708333335,
           "house": 2,
           "star": 7,
           "tara": 3,
           "sav": 26,
+          "bav": 5,
+          "kakshyaLord": "moon",
+          "contributed": false,
           "blocked": false,
           "softened": false,
           "tone": "Take care"
@@ -179,14 +352,9 @@
             2461043.7282387014
           ],
           [
-            "yamaganda",
+            "yama",
             2461043.846841313,
             2461043.9061426185
-          ],
-          [
-            "vishti",
-            2461043.2708333335,
-            2461043.4873588257
           ]
         ]
       },
@@ -199,11 +367,28 @@
       "segments": [
         {
           "start": 2461044.2708333335,
+          "end": 2461044.4207871445,
+          "house": 2,
+          "star": 7,
+          "tara": 3,
+          "sav": 26,
+          "bav": 5,
+          "kakshyaLord": "moon",
+          "contributed": false,
+          "blocked": false,
+          "softened": false,
+          "tone": "Take care"
+        },
+        {
+          "start": 2461044.4207871445,
           "end": 2461044.67583304,
           "house": 2,
           "star": 7,
           "tara": 3,
           "sav": 26,
+          "bav": 5,
+          "kakshyaLord": "lagna",
+          "contributed": false,
           "blocked": false,
           "softened": false,
           "tone": "Take care"
@@ -215,17 +400,51 @@
           "star": 7,
           "tara": 3,
           "sav": 35,
+          "bav": 5,
+          "kakshyaLord": "saturn",
+          "contributed": false,
           "blocked": false,
           "softened": false,
-          "tone": "Steady"
+          "tone": "Supportive"
         },
         {
           "start": 2461044.903812278,
+          "end": 2461044.9323997605,
+          "house": 3,
+          "star": 8,
+          "tara": 4,
+          "sav": 35,
+          "bav": 5,
+          "kakshyaLord": "saturn",
+          "contributed": false,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461044.9323997605,
+          "end": 2461045.190645369,
+          "house": 3,
+          "star": 8,
+          "tara": 4,
+          "sav": 35,
+          "bav": 5,
+          "kakshyaLord": "jupiter",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461045.190645369,
           "end": 2461045.2708333335,
           "house": 3,
           "star": 8,
           "tara": 4,
           "sav": 35,
+          "bav": 5,
+          "kakshyaLord": "mars",
+          "contributed": false,
           "blocked": false,
           "softened": false,
           "tone": "Supportive"
@@ -238,6 +457,11 @@
         ],
         "avoid": [
           [
+            "yama",
+            2461044.787857121,
+            2461044.847176915
+          ],
+          [
             "gulika",
             2461044.9064967097,
             2461044.9658165043
@@ -246,11 +470,6 @@
             "rahu",
             2461044.9658165043,
             2461045.0251362985
-          ],
-          [
-            "yamaganda",
-            2461044.787857121,
-            2461044.847176915
           ]
         ]
       },
@@ -263,22 +482,84 @@
       "segments": [
         {
           "start": 2461045.2708333335,
+          "end": 2461045.4507215037,
+          "house": 3,
+          "star": 8,
+          "tara": 4,
+          "sav": 35,
+          "bav": 5,
+          "kakshyaLord": "mars",
+          "contributed": false,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461045.4507215037,
+          "end": 2461045.712772224,
+          "house": 3,
+          "star": 8,
+          "tara": 4,
+          "sav": 35,
+          "bav": 5,
+          "kakshyaLord": "sun",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461045.712772224,
           "end": 2461045.829908761,
           "house": 3,
           "star": 8,
           "tara": 4,
           "sav": 35,
+          "bav": 5,
+          "kakshyaLord": "venus",
+          "contributed": false,
           "blocked": false,
           "softened": false,
           "tone": "Supportive"
         },
         {
           "start": 2461045.829908761,
+          "end": 2461045.976932814,
+          "house": 3,
+          "star": 9,
+          "tara": 5,
+          "sav": 35,
+          "bav": 5,
+          "kakshyaLord": "venus",
+          "contributed": false,
+          "blocked": false,
+          "softened": false,
+          "tone": "Steady"
+        },
+        {
+          "start": 2461045.976932814,
+          "end": 2461046.2433285466,
+          "house": 3,
+          "star": 9,
+          "tara": 5,
+          "sav": 35,
+          "bav": 5,
+          "kakshyaLord": "mercury",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Steady"
+        },
+        {
+          "start": 2461046.2433285466,
           "end": 2461046.2708333335,
           "house": 3,
           "star": 9,
           "tara": 5,
           "sav": 35,
+          "bav": 5,
+          "kakshyaLord": "moon",
+          "contributed": true,
           "blocked": false,
           "softened": false,
           "tone": "Steady"
@@ -291,24 +572,19 @@
         ],
         "avoid": [
           [
-            "gulika",
-            2461045.8475091606,
-            2461045.906848775
-          ],
-          [
             "rahu",
             2461045.610150701,
             2461045.669490316
           ],
           [
-            "yamaganda",
+            "yama",
             2461045.7288299305,
             2461045.7881695456
           ],
           [
-            "vishti",
-            2461046.1418810734,
-            2461046.2708333335
+            "gulika",
+            2461045.8475091606,
+            2461045.906848775
           ]
         ]
       },
@@ -321,25 +597,59 @@
       "segments": [
         {
           "start": 2461046.2708333335,
+          "end": 2461046.5120734344,
+          "house": 3,
+          "star": 9,
+          "tara": 5,
+          "sav": 35,
+          "bav": 5,
+          "kakshyaLord": "moon",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Steady"
+        },
+        {
+          "start": 2461046.5120734344,
           "end": 2461046.783268966,
           "house": 3,
           "star": 9,
           "tara": 5,
           "sav": 35,
+          "bav": 5,
+          "kakshyaLord": "lagna",
+          "contributed": true,
           "blocked": false,
           "softened": false,
           "tone": "Steady"
         },
         {
           "start": 2461046.783268966,
+          "end": 2461047.057002861,
+          "house": 4,
+          "star": 10,
+          "tara": 6,
+          "sav": 25,
+          "bav": 3,
+          "kakshyaLord": "saturn",
+          "contributed": false,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461047.057002861,
           "end": 2461047.2708333335,
           "house": 4,
           "star": 10,
           "tara": 6,
           "sav": 25,
+          "bav": 3,
+          "kakshyaLord": "jupiter",
+          "contributed": true,
           "blocked": false,
           "softened": false,
-          "tone": "Steady"
+          "tone": "Supportive"
         }
       ],
       "timing": {
@@ -349,6 +659,11 @@
         ],
         "avoid": [
           [
+            "yama",
+            2461046.6697555003,
+            2461046.729116253
+          ],
+          [
             "gulika",
             2461046.7884770064,
             2461046.847837759
@@ -357,20 +672,10 @@
             "rahu",
             2461046.907198512,
             2461046.9665592653
-          ],
-          [
-            "yamaganda",
-            2461046.6697555003,
-            2461046.729116253
-          ],
-          [
-            "vishti",
-            2461046.2708333335,
-            2461046.6056808024
           ]
         ]
       },
-      "tomorrow": null
+      "tomorrow": "tomorrow-tone"
     },
     {
       "date": "2026-01-07",
@@ -379,22 +684,84 @@
       "segments": [
         {
           "start": 2461047.2708333335,
+          "end": 2461047.333347859,
+          "house": 4,
+          "star": 10,
+          "tara": 6,
+          "sav": 25,
+          "bav": 3,
+          "kakshyaLord": "jupiter",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461047.333347859,
+          "end": 2461047.612360568,
+          "house": 4,
+          "star": 10,
+          "tara": 6,
+          "sav": 25,
+          "bav": 3,
+          "kakshyaLord": "mars",
+          "contributed": false,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461047.612360568,
           "end": 2461047.7685355796,
           "house": 4,
           "star": 10,
           "tara": 6,
           "sav": 25,
+          "bav": 3,
+          "kakshyaLord": "sun",
+          "contributed": true,
           "blocked": false,
           "softened": false,
-          "tone": "Steady"
+          "tone": "Supportive"
         },
         {
           "start": 2461047.7685355796,
+          "end": 2461047.8940803944,
+          "house": 4,
+          "star": 11,
+          "tara": 7,
+          "sav": 25,
+          "bav": 3,
+          "kakshyaLord": "sun",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Take care"
+        },
+        {
+          "start": 2461047.8940803944,
+          "end": 2461048.1785286004,
+          "house": 4,
+          "star": 11,
+          "tara": 7,
+          "sav": 25,
+          "bav": 3,
+          "kakshyaLord": "venus",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Take care"
+        },
+        {
+          "start": 2461048.1785286004,
           "end": 2461048.2708333335,
           "house": 4,
           "star": 11,
           "tara": 7,
           "sav": 25,
+          "bav": 3,
+          "kakshyaLord": "mercury",
+          "contributed": false,
           "blocked": false,
           "softened": false,
           "tone": "Take care"
@@ -407,6 +774,11 @@
         ],
         "avoid": [
           [
+            "yama",
+            2461047.610629648,
+            2461047.670012841
+          ],
+          [
             "gulika",
             2461047.7293960345,
             2461047.7887792275
@@ -415,11 +787,6 @@
             "rahu",
             2461047.7887792275,
             2461047.8481624206
-          ],
-          [
-            "yamaganda",
-            2461047.610629648,
-            2461047.670012841
           ]
         ]
       },
@@ -432,14 +799,45 @@
       "segments": [
         {
           "start": 2461053.2708333335,
+          "end": 2461053.360632875,
+          "house": 6,
+          "star": 16,
+          "tara": 3,
+          "sav": 27,
+          "bav": 4,
+          "kakshyaLord": "mercury",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461053.360632875,
+          "end": 2461053.677271697,
+          "house": 6,
+          "star": 16,
+          "tara": 3,
+          "sav": 27,
+          "bav": 4,
+          "kakshyaLord": "moon",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Supportive"
+        },
+        {
+          "start": 2461053.677271697,
           "end": 2461053.9940169645,
           "house": 6,
           "star": 16,
           "tara": 3,
           "sav": 27,
+          "bav": 4,
+          "kakshyaLord": "lagna",
+          "contributed": false,
           "blocked": false,
           "softened": false,
-          "tone": "Steady"
+          "tone": "Take care"
         },
         {
           "start": 2461053.9940169645,
@@ -448,9 +846,12 @@
           "star": 16,
           "tara": 3,
           "sav": 36,
+          "bav": 7,
+          "kakshyaLord": "saturn",
+          "contributed": true,
           "blocked": true,
           "softened": false,
-          "tone": "Steady"
+          "tone": "Take care"
         }
       ],
       "timing": {
@@ -460,28 +861,18 @@
         ],
         "avoid": [
           [
-            "gulika",
-            2461053.79046697,
-            2461053.8500111583
+            "gulika+vishti+yama",
+            2461053.354231716,
+            2461053.908623462
           ],
           [
             "rahu",
             2461053.9095553467,
             2461053.969099535
-          ],
-          [
-            "yamaganda",
-            2461053.6713785934,
-            2461053.730922782
-          ],
-          [
-            "vishti",
-            2461053.354231716,
-            2461053.908623462
           ]
         ]
       },
-      "tomorrow": "tomorrow-tone"
+      "tomorrow": "tomorrow-change"
     },
     {
       "date": "2026-01-16",
@@ -495,20 +886,54 @@
           "star": 18,
           "tara": 5,
           "sav": 36,
+          "bav": 7,
+          "kakshyaLord": "lagna",
+          "contributed": true,
           "blocked": true,
           "softened": false,
-          "tone": "Steady"
+          "tone": "Take care"
         },
         {
           "start": 2461056.5124519523,
+          "end": 2461056.823433199,
+          "house": 8,
+          "star": 19,
+          "tara": 6,
+          "sav": 33,
+          "bav": 4,
+          "kakshyaLord": "saturn",
+          "contributed": false,
+          "blocked": false,
+          "softened": true,
+          "tone": "Steady"
+        },
+        {
+          "start": 2461056.823433199,
+          "end": 2461057.133271861,
+          "house": 8,
+          "star": 19,
+          "tara": 6,
+          "sav": 33,
+          "bav": 4,
+          "kakshyaLord": "jupiter",
+          "contributed": false,
+          "blocked": false,
+          "softened": true,
+          "tone": "Steady"
+        },
+        {
+          "start": 2461057.133271861,
           "end": 2461057.2708333335,
           "house": 8,
           "star": 19,
           "tara": 6,
           "sav": 33,
+          "bav": 4,
+          "kakshyaLord": "mars",
+          "contributed": false,
           "blocked": false,
           "softened": true,
-          "tone": "Supportive"
+          "tone": "Steady"
         }
       ],
       "timing": {
@@ -528,14 +953,9 @@
             2461056.7912179194
           ],
           [
-            "yamaganda",
+            "yama",
             2461056.9104993697,
             2461056.9701400944
-          ],
-          [
-            "vishti",
-            2461057.2029354773,
-            2461057.2708333335
           ]
         ]
       },
@@ -548,22 +968,70 @@
       "segments": [
         {
           "start": 2461057.2708333335,
+          "end": 2461057.441915638,
+          "house": 8,
+          "star": 19,
+          "tara": 6,
+          "sav": 33,
+          "bav": 4,
+          "kakshyaLord": "mars",
+          "contributed": false,
+          "blocked": false,
+          "softened": true,
+          "tone": "Steady"
+        },
+        {
+          "start": 2461057.441915638,
           "end": 2461057.612852527,
           "house": 8,
           "star": 19,
           "tara": 6,
           "sav": 33,
+          "bav": 4,
+          "kakshyaLord": "sun",
+          "contributed": true,
           "blocked": false,
           "softened": true,
-          "tone": "Supportive"
+          "tone": "Steady"
         },
         {
           "start": 2461057.612852527,
+          "end": 2461057.7493233946,
+          "house": 8,
+          "star": 20,
+          "tara": 7,
+          "sav": 33,
+          "bav": 4,
+          "kakshyaLord": "sun",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Take care"
+        },
+        {
+          "start": 2461057.7493233946,
+          "end": 2461058.0554641145,
+          "house": 8,
+          "star": 20,
+          "tara": 7,
+          "sav": 33,
+          "bav": 4,
+          "kakshyaLord": "venus",
+          "contributed": true,
+          "blocked": false,
+          "softened": false,
+          "tone": "Take care"
+        },
+        {
+          "start": 2461058.0554641145,
           "end": 2461058.2708333335,
           "house": 8,
           "star": 20,
           "tara": 7,
           "sav": 33,
+          "bav": 4,
+          "kakshyaLord": "mercury",
+          "contributed": true,
           "blocked": false,
           "softened": false,
           "tone": "Take care"
@@ -576,24 +1044,9 @@
         ],
         "avoid": [
           [
-            "gulika",
-            2461057.552752233,
-            2461057.612427366
-          ],
-          [
-            "rahu",
-            2461057.6721024993,
-            2461057.731777632
-          ],
-          [
-            "yamaganda",
+            "yama",
             2461057.8511278983,
             2461057.910803031
-          ],
-          [
-            "vishti",
-            2461057.2708333335,
-            2461057.7405473976
           ]
         ]
       },

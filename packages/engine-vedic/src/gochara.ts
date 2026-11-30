@@ -26,6 +26,35 @@ export interface GocharaInput extends BirthDashaInput {
 const sign = (deg: number) => Math.floor(deg / 30);
 const jd = (utc: string) => birthEpoch(utc, 'UTC', 'known').jdUt;
 
+export function transitBindus(
+  bav: Parameters<typeof rawContributors>[0] & {
+    transit_bands: Record<string, number[]>;
+  },
+  kakshya: { lords: string[]; width_arcminutes: number },
+  body: Graha,
+  bavProfile: Parameters<typeof rawContributors>[2],
+  natalSigns: Record<string, number>,
+  longitude: number,
+) {
+  const s = sign(longitude);
+  const contributors = rawContributors(bav, body, bavProfile, natalSigns, s);
+  const bindus = contributors.length;
+  const band = Object.entries(
+    bav.transit_bands as Record<string, number[]>,
+  ).find(([, [lo, hi]]) => lo <= bindus && bindus <= hi)![0];
+  const index = Math.floor(
+    ((longitude - s * 30) * 60) / kakshya.width_arcminutes,
+  );
+  const lord: string = kakshya.lords[index];
+  return {
+    bindus,
+    band,
+    index,
+    lord,
+    contributorBit: contributors.includes(lord),
+  };
+}
+
 export function vedhaAt(
   kb: Catalogue,
   body: Graha,
@@ -123,8 +152,11 @@ function saturnPhases(
     segments.sort((a, b) => jd(a.startUtc) - jd(b.startUtc));
   }
   return {
-    ...(degree ? { rule: policy.phase_variants.degree_rule as string } :
-      variant === policy.phase_variants.kantaka_variant_id ? { rule: policy.phase_variants.kantaka_rule as string } : {}),
+    ...(degree
+      ? { rule: policy.phase_variants.degree_rule as string }
+      : variant === policy.phase_variants.kantaka_variant_id
+        ? { rule: policy.phase_variants.kantaka_rule as string }
+        : {}),
     segments,
     episodes: [...episodes.values()]
       .filter((e) => e.start < end && e.end > start)
@@ -205,28 +237,14 @@ export function computeGochara(
       bav.offsets[body] &&
       bav.contributors.every((p: string) => stable.has(p))
     ) {
-      const contributors = rawContributors(
+      support = transitBindus(
         bav,
+        kakshya,
         body,
         bavProfile,
         natalSigns,
-        s,
+        longitude,
       );
-      const bindus = contributors.length;
-      const band = Object.entries(
-        bav.transit_bands as Record<string, number[]>,
-      ).find(([, [lo, hi]]) => lo <= bindus && bindus <= hi)![0];
-      const index = Math.floor(
-        ((longitude - s * 30) * 60) / kakshya.width_arcminutes,
-      );
-      const lord: string = kakshya.lords[index];
-      support = {
-        bindus,
-        band,
-        index,
-        lord,
-        contributorBit: contributors.includes(lord),
-      };
     }
     return {
       body,

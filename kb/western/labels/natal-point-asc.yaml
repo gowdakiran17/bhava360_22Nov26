@@ -1,7 +1,7 @@
 id: western.labels.natal-point-asc
 system: western
 topic: labels
-title: rising
+title: self-expression point
 doctrine_profile: western-editorial-v1
 approval: draft
 rule: Label the selected natal point when its identifier is asc and it is shown.
@@ -10,7 +10,7 @@ conditions:
   - fact: western.natal-point-shown
     op: eq
     value: true
-meaning: rising
+meaning: self-expression point
 life_areas: []
 strength_notes: []
 exceptions: []

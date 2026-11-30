@@ -1,6 +1,12 @@
 import { Temporal } from '@js-temporal/polyfill';
 import type { PeriodKind, Signal, SystemTone } from './signals';
-import { label, message, reading, type Locale } from './period-copy';
+import {
+  glossaryTerm,
+  label,
+  message,
+  reading,
+  type Locale,
+} from './period-copy';
 
 type System = Signal['system'];
 type History = { messageKey: string; variant: number; localDate: string };
@@ -143,17 +149,28 @@ export function composePeriod(input: ComposePeriodInput) {
   );
   const civil = (at: Temporal.Instant) =>
     at.toZonedDateTimeISO(timeZone).toPlainDate().toString();
-  const formatDate = (iso: string) =>
-    Temporal.PlainDate.from(iso).toLocaleString(locale, {
-      day: 'numeric',
-      month: 'short',
-    });
-  const formatTime = (at: Temporal.Instant) =>
-    at.toZonedDateTimeISO(timeZone).toLocaleString(locale, {
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZoneName: 'short',
-    });
+  const formatDate = (iso: string) => {
+    const date = Temporal.PlainDate.from(iso);
+    const month = date.toLocaleString(locale, { month: 'long' }),
+      day = date.day;
+    return locale === 'hi' ? day + ' ' + month : month + ' ' + day;
+  };
+  const formatTime = (at: Temporal.Instant) => {
+    const z = at.toZonedDateTimeISO(timeZone);
+    const zone = ['Asia/Kolkata', 'Asia/Calcutta'].includes(timeZone)
+      ? 'IST'
+      : timeZone;
+    const hour = z.hour;
+    const clock = (hour % 12 || 12) + ':' + String(z.minute).padStart(2, '0');
+    if (locale === 'en')
+      return clock + ' ' + (hour < 12 ? 'AM' : 'PM') + ' ' + zone;
+    const parts =
+      locale === 'kn'
+        ? ['ಬೆಳಿಗ್ಗೆ', 'ಮಧ್ಯಾಹ್ನ', 'ಸಂಜೆ', 'ರಾತ್ರಿ']
+        : ['सुबह', 'दोपहर', 'शाम', 'रात'];
+    const part = hour < 5 || hour >= 21 ? 3 : hour < 12 ? 0 : hour < 17 ? 1 : 2;
+    return parts[part] + ' ' + clock + ' ' + zone;
+  };
   const evidence: Record<string, Evidence> = {};
   const items: Item[] = [];
   const seen = new Set<string>();
@@ -316,8 +333,67 @@ export function composePeriod(input: ComposePeriodInput) {
   }
   function body(i: Item) {
     if (i.s.system === 'western') return contactCopy(i);
+    if (
+      i.s.factor === 'sunrise-activity' ||
+      (i.s.factor === 'go-gently-day' &&
+        i.s.evidence.at(-1)?.startsWith('easy-'))
+    ) {
+      const key = i.s.evidence.at(-1);
+      if (
+        !key ||
+        !/^(good|easy)-(travel|starting-work|important-talk|family-visit|focused-work)$/.test(
+          key,
+        )
+      )
+        return null;
+      return {
+        key,
+        text: message(
+          'modules/home/copy.yaml#messages/' +
+            key +
+            '-' +
+            rotation(personId, localDate, key, history),
+          locale,
+        ),
+      };
+    }
     if (!allowed(i.s)) return null;
     const key = i.s.readingId!;
+    if (
+      period === 'day' &&
+      i.s.factor === 'chandra' &&
+      i.s.evidence.includes('vedic.transits.chandrashtama-day')
+    ) {
+      const base = i.s.evidence.includes('chandra', 2)
+        ? 'chandrashtama-relieved'
+        : 'chandrashtama';
+      const key = base + '-' + rotation(personId, localDate, base, history);
+      return {
+        key,
+        text: message('modules/home/copy.yaml#messages/' + key, locale),
+      };
+    }
+    if (period === 'day' && i.s.factor === 'moon-over-natal') {
+      const g = i.s.evidence.at(-1)!;
+      const planet =
+        label(
+          'modules/home/composer.yaml#planet-forms/' + g + '/nominative',
+          locale,
+        ) ??
+        name(g) ??
+        glossaryTerm(g, locale);
+      const area = representativeArea(i);
+      if (!planet || !area) return null;
+      return {
+        key: 'over-natal-graha-named',
+        text: message(
+          'modules/home/copy.yaml#messages/over-natal-graha-named',
+          locale,
+        )
+          .replace('{planet}', planet)
+          .replace('{area}', areaLabel(area)),
+      };
+    }
     const text = reading(i.s.system, key, locale);
     return text && !text.includes('{') ? { key, text } : null;
   }
@@ -358,7 +434,9 @@ export function composePeriod(input: ComposePeriodInput) {
             representativeArea(t),
         )?.areas[0]
       : undefined);
-  const recommended = eligible.filter((i) => i.s.factor === 'best-day');
+  const recommended = eligible
+    .filter((i) => i.s.factor === 'best-day')
+    .sort((a, b) => Temporal.Instant.compare(a.at, b.at));
   let lead: Item | undefined,
     headline: Line | undefined,
     headlineArea: string | undefined;
@@ -382,7 +460,13 @@ export function composePeriod(input: ComposePeriodInput) {
       key = 'go-gently-day-4';
       text = copy(key, { day: formatDate(civil(i.at)) });
       const companion = body(i);
-      if (companion) text += ' ' + companion.text;
+      if (companion) {
+        if (companion.key.startsWith('easy-') && allowed(i.s)) {
+          const readingText = reading('vedic', i.s.readingId!, locale);
+          if (readingText) text += ' ' + readingText;
+        }
+        text += ' ' + companion.text;
+      }
       // The weekly engine ranks these dates against the active antar's focus.
       const days = recommended
         .filter((day) => representativeArea(day))
@@ -456,20 +540,31 @@ export function composePeriod(input: ComposePeriodInput) {
   }
   headline ??= line('headline', 'quiet-' + period, []);
   const quiet = !lead;
+  // Keep the ranked contact as the headline. The sunrise eighth-house rule
+  // governs the day's tone even when a Western contact is exact.
+  const toneSource =
+    (period === 'day' &&
+      topics.find(
+        (i) =>
+          i.s.factor === 'chandra' &&
+          i.s.dayAnchor &&
+          i.s.evidence.includes('vedic.transits.chandrashtama-day'),
+      )) ||
+    lead;
   const toneValue =
-    lead?.s.evidence.find((e) =>
+    toneSource?.s.evidence.find((e) =>
       ['Supportive', 'Steady', 'Take care'].includes(e),
     ) ??
-    (lead?.s.direction === 'support'
+    (toneSource?.s.direction === 'support'
       ? 'Supportive'
-      : lead?.s.direction === 'caution'
+      : toneSource?.s.direction === 'caution'
         ? 'Take care'
         : 'Steady');
   const tone = record(
     'tone',
     'tone/' + toneValue,
     0,
-    lead ? [lead] : [],
+    toneSource ? [toneSource] : [],
     label('tone/' + toneValue, locale)!,
   ).text;
   const shown = new Set([headline.text]);
@@ -497,14 +592,25 @@ export function composePeriod(input: ComposePeriodInput) {
     s.contact && JSON.stringify([s.contact.mover, s.contact.target, s.factor]);
   const contactIds = new Set([lead && contactIdentity(lead.s)]);
   // Reserve a matching highlight before the remaining weekly slots are filled.
+  const dayOrder = (i: Item) =>
+    i.s.factor === 'chandra' &&
+    i.s.evidence.includes('vedic.transits.chandrashtama-day')
+      ? 0
+      : i.s.factor === 'moon-over-natal'
+        ? 1
+        : i.s.factor === 'sunrise-activity'
+          ? 3
+          : 2;
   const ordered =
-    period === 'week' && headlineArea
-      ? [...topics].sort(
-          (a, b) =>
-            Number(b.areas.includes(headlineArea)) -
-              Number(a.areas.includes(headlineArea)) || rank(a, b),
-        )
-      : topics;
+    period === 'day'
+      ? [...topics].sort((a, b) => dayOrder(a) - dayOrder(b) || rank(a, b))
+      : period === 'week' && headlineArea
+        ? [...topics].sort(
+            (a, b) =>
+              Number(b.areas.includes(headlineArea)) -
+                Number(a.areas.includes(headlineArea)) || rank(a, b),
+          )
+        : topics;
   for (const i of ordered) {
     const sys = i.s.system,
       result = body(i);

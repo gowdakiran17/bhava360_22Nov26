@@ -56,16 +56,20 @@ def reference(start_date, zone, moon, vedha, antars):
         left=right
 
     intervals = {g:[] for g in FAST}
+    slow_balance=0
     grid = sorted(cuts)
     for a,b in zip(grid,grid[1:]):
         houses = {g:(position((a+b)/2,g)[0]-moon)%12+1 for g in CLASSICAL}
-        for g in FAST:
+        for g in (*FAST,"jupiter","saturn"):
             h = houses[g]
             obstruction = vedha['support_to_obstruction'][g].get(str(h))
             blocked = any(houses[p]==obstruction and p!=g and
                           not any({p,g}==set(pair) for pair in vedha['mutual_exemptions'])
                           for p in CLASSICAL)
             stance = 'neutral' if blocked else 'support' if obstruction else 'caution'
+            if g not in FAST:
+                slow_balance+=(b-a)*({"support":1,"neutral":0,"caution":-1}[stance])
+                continue
             intervals[g].append((h,stance,b-a))
     rows = []
     for g, spans in intervals.items():
@@ -74,9 +78,7 @@ def reference(start_date, zone, moon, vedha, antars):
         votes = {s:sum(dt for h,t,dt in spans if h==house and t==s) for s in ('support','caution','neutral')}
         stance = next((s for s,v in votes.items() if 2*v>durations.get(house,0)),'neutral')
         rows.append(dict(body=g,house=house,stance=stance))
-    stances=[r['stance'] for r in rows]
-    tone = ('Supportive' if stances[0]=='support' else 'Take care') if (
-        stances[0]!='neutral' and stances.count(stances[0])>=3) else 'Steady'
+    tone='Supportive' if slow_balance>1e-7 else 'Take care' if slow_balance<-(end-start)-1e-7 else 'Steady'
     events.extend(dict(date=local_date(t,zone),body=lord,kind='antar') for t,lord in antars if start<=t<end)
     events.sort(key=lambda e:(e['date'], ['sankranti','ingress','direct-station','retrograde-station','antar'].index(e['kind']),e['body']))
     def supportive(index):

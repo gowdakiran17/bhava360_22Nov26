@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { dates, profiles, tierCAsha, zones } from './fixtures';
 import { makeHarness } from './harness';
 import { projectPeriod } from '../../packages/interpretation/src';
-import { label } from '../../packages/interpretation/src/period-copy';
+import { utcNanoseconds, localScheduleTime } from '../../packages/core/src';
+import { label, message } from '../../packages/interpretation/src/period-copy';
 import type { Signal } from '../../packages/interpretation/src';
 
 let read: Awaited<ReturnType<typeof makeHarness>>;
@@ -111,6 +112,55 @@ it.each(dates)(
           expect
             .soft(lines.join(' '), context)
             .not.toMatch(/\b(natal point|midheaven|rising)\b/i);
+          if (locale !== 'en')
+            expect(lines.join(' ')).not.toMatch(
+              /GMT|\b(?:am|pm)\b|\p{Nd}+\s+(?:ಜನ|जन)॰?(?![\p{L}\p{M}])/iu,
+            );
+          if ('days' in facts.v) {
+            expect(view.details.tones.vedic).toBeTruthy();
+            expect(view.bestDays).not.toContain(facts.v.goGentlyDay);
+          }
+          if ('segments' in facts.v) {
+            const day = facts.v;
+            const at = utcNanoseconds(day.convention.anchorUtc);
+            const sunrise = day.segments.find(
+              (s) =>
+                utcNanoseconds(s.startUtc) <= at &&
+                at < utcNanoseconds(s.endUtc),
+            )!;
+            if (sunrise.chandrashtama) {
+              const key = sunrise.reliefs.includes('chandra')
+                ? 'chandrashtama-relieved'
+                : 'chandrashtama';
+              const expected = [1, 2, 3].map((i) =>
+                message(
+                  'modules/home/copy.yaml#messages/' + key + '-' + i,
+                  locale,
+                ),
+              );
+              expect
+                .soft(
+                  lines.some((l) => expected.some((e) => l.includes(e))),
+                  context + ' sunrise copy',
+                )
+                .toBe(true);
+            }
+            const ranges = [
+              ...view.avoid,
+              ...(view.bestTime ? [view.bestTime] : []),
+            ].sort((a, b) => a.startUtc.localeCompare(b.startUtc));
+            for (const [i, r] of ranges.entries()) {
+              if (i)
+                expect(
+                  ranges[i - 1].endUtc.localeCompare(r.startUtc),
+                ).toBeLessThanOrEqual(0);
+              for (const utc of [r.startUtc, r.endUtc]) {
+                expect(localScheduleTime(utc, zones[0])).not.toMatch(
+                  /T00:00:00/,
+                );
+              }
+            }
+          }
           const counts = { vedic: 0, western: 0, numerology: 0 };
           const lead = view.admin.evidence.headline.sources[0];
           if (lead) counts[lead.system]++;
@@ -285,3 +335,51 @@ it.each(
   },
   60000,
 );
+
+it('keeps the two January sunrise readings separate and personalises the March Vedic cards', () => {
+  const a = profiles[0];
+  for (const [date, tone] of [
+    ['2027-01-06', 'Steady'],
+    ['2027-01-07', 'Take care'],
+  ] as const) {
+    const sample = read(a, date, 'day', zones[0]);
+    for (const locale of ['en', 'kn', 'hi'] as const) {
+      const view = sample.render(locale);
+      expect(view.details.tones.vedic).toBe(label('tone/' + tone, locale));
+      expect(view.tone).toBe(view.details.tones.vedic);
+      const key = date.endsWith('06')
+        ? 'chandrashtama-relieved'
+        : 'chandrashtama';
+      expect(
+        texts(view).some((t) =>
+          [1, 2, 3].some((i) =>
+            t.includes(
+              message(
+                'modules/home/copy.yaml#messages/' + key + '-' + i,
+                locale,
+              ),
+            ),
+          ),
+        ),
+      ).toBe(true);
+    }
+  }
+  for (const locale of ['en', 'kn', 'hi'] as const) {
+    const cards = [profiles[1], profiles[2], profiles[4]].map((p) => {
+      const v = read(p, '2027-03-17', 'day', zones[0]).render(locale);
+      return v.bySystem.vedic.map((l) => l.text).join(' ');
+    });
+    expect(new Set(cards).size).toBe(3);
+  }
+});
+
+it('weights the January Jupiter and Saturn stays for all fixtures', () => {
+  for (const person of profiles) {
+    const { facts, reading } = read(person, '2027-01-06', 'month', zones[0]);
+    if (!('slowTestimony' in facts.v)) throw new Error('Expected a month');
+    for (const span of facts.v.slowTestimony)
+      expect(span.end).toBeGreaterThan(span.start);
+    if (['Asha', 'Meera', 'Ravi', 'Dev'].includes(person.name))
+      expect(reading.details.tones.vedic).not.toBe('Take care');
+  }
+});

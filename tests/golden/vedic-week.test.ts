@@ -77,10 +77,10 @@ it('keeps Monday and Sunday inclusive and ranks two dates for the active Antar f
   );
   expect(mercury.days.some((d) => d.split)).toBe(true);
   expect(mercury.bestDays).toEqual([
-    { date: '2026-02-08', area: 'love-marriage', tone: 'Supportive' },
-    { date: '2026-02-02', area: 'love-marriage', tone: 'Steady' },
+    { date: '2026-02-03', area: 'love-marriage', tone: 'Supportive' },
+    { date: '2026-02-05', area: 'love-marriage', tone: 'Supportive' },
   ]);
-  expect(mercury.goGentlyDay).toBe('2026-02-04');
+  expect(mercury.goGentlyDay).toBeNull();
 });
 it('uses a dated Antar transition ahead of transits, including a late local Sunday', () => {
   const at = periods.boundaries.find((b) => b.level === 'antar')!.at;
@@ -93,11 +93,15 @@ it('uses a dated Antar transition ahead of transits, including a late local Sund
     r.highlights.some((h) => h.kind === 'antar' && h.date === '1992-11-08'),
   ).toBe(true);
 });
-it('ranks the earliest Chandrashtama date ahead of a Take care day', () => {
-  const r = engine.computeFacts({ ...asha, localDate: '2026-01-16' });
-  const first = r.days.find((d) => d.segments.some((s) => s.chandrashtama))!;
-  expect(first).toBeDefined();
-  expect(r.goGentlyDay).toBe(first.date);
+it('chooses a sunrise Take care day and excludes that day from the best dates', () => {
+  const r = engine.computeFacts({ ...asha, localDate: '2027-01-06' });
+  expect(r.goGentlyDay).toBe('2027-01-07');
+  expect(r.days.find((d) => d.date === r.goGentlyDay)?.dayTone).toBe(
+    'Take care',
+  );
+  expect(
+    r.bestDays.every((d) => !['2027-01-06', '2027-01-07'].includes(d.date)),
+  ).toBe(true);
 });
 it('keeps Dev’s Moon frame and marks the missing time while withholding SAV and Lagna', () => {
   const dev = engine.computeFacts({

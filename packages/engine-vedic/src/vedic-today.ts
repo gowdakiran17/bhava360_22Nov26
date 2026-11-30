@@ -16,7 +16,7 @@ import { periodsFromSeed } from './vimshottari';
 import { birthWindow, type TimePrecision } from './dasha-common';
 import { ashtakavarga } from './ashtakavarga';
 import { createVedicDashaWindowEngine } from './dasha-window';
-import { vedhaAt } from './gochara';
+import { vedhaAt, transitBindus } from './gochara';
 import { personalElection, electionPolicy } from './muhurta';
 import { computePanchang } from './panchang';
 import {
@@ -32,6 +32,7 @@ import {
   planets,
   defaults,
   distance,
+  rule,
   resource,
 } from './strength-chart';
 
@@ -55,18 +56,67 @@ export function commonData() {
   return (commonCatalogue ??= bundle('admin/catalog'));
 }
 const sign = (lon: number) => Math.floor(lon / 30);
+// Bhava360 synthesis: the leading lunar factor breaks disagreement. Secondary
+// testimony breaks a neutral result; unavailable testimony has no vote.
+interface DayFactors {
+  waxing: boolean;
+  chandra: Direction | null;
+  tara: Direction | null;
+  janma: boolean;
+  eighth: boolean;
+  relieved: boolean;
+  difficultTithi: boolean;
+  bav: Direction | null;
+  linked: boolean;
+  lagnaHouse: number | null;
+}
+export function personalDayTone({
+  waxing,
+  chandra,
+  tara,
+  janma,
+  eighth,
+  relieved,
+  difficultTithi,
+  bav,
+  linked,
+  lagnaHouse,
+}: DayFactors): Tone {
+  if (eighth && relieved) return 'Steady';
+  if (eighth && (tara === 'caution' || difficultTithi)) return 'Take care';
+  if (janma) return 'Steady';
+  const vote = (d: Direction | null) =>
+    d === 'support' ? 1 : d === 'caution' ? -1 : 0;
+  const lunar = waxing
+    ? 2 * vote(chandra) + vote(tara)
+    : vote(chandra) + 2 * vote(tara);
+  const combined = lunar + vote(bav);
+  const result =
+    combined ||
+    (linked ? 1 : 0) ||
+    (lagnaHouse !== null && [1, 4, 5, 7, 9, 10].includes(lagnaHouse) ? 1 : 0);
+  return result > 0 ? 'Supportive' : result < 0 ? 'Take care' : 'Steady';
+}
+export function antarRulership(
+  lord: string,
+  signLord: string,
+  starLord: string,
+  weekdayLord: string | null,
+) {
+  return Object.entries({
+    sign: signLord,
+    star: starLord,
+    weekday: weekdayLord,
+  })
+    .filter(([, ruler]) => ruler === lord)
+    .map(([link]) => link);
+}
 export function createVedicTodayEngine(port: EphemerisPort) {
   const kb = loadCatalogue(),
     common = commonData().resources;
   const policy = common['modules/home/day.yaml'] as DailyTimingPolicy & {
     profile: string;
     factors: { sav: { minimum: number }; tithi: { classes: string[] } };
-    tone_resolution: [
-      Direction | 'any',
-      Direction | 'any',
-      Direction | 'any',
-      Tone,
-    ][];
     chandrashtama_copy: { rule_id: string };
   };
   const tiers =
@@ -78,18 +128,42 @@ export function createVedicTodayEngine(port: EphemerisPort) {
     kb,
     'signs/catalog',
   ).signs;
-  const aspects: Record<string, number[]> = resource(
-    kb,
-    'aspects/full-graha',
-  ).inclusive_distances;
+  const kakshya = rule(kb, 'strength-ashtakavarga.kakshya').calculation;
+  const bindus = resource(kb, 'strength/ashtakavarga/bindu');
+  const weekdays = [
+    'sun',
+    'moon',
+    'mars',
+    'mercury',
+    'jupiter',
+    'venus',
+    'saturn',
+  ];
   const areas: Record<string, { houses: number[] }> = resource(
     kb,
     'transits/qualifiers',
   ).areas;
+  const planetAreas = Object.fromEntries(
+    bodies.map((g) => [
+      g,
+      Object.entries(common)
+        .filter(
+          ([path, doc]) =>
+            path.startsWith('life-areas/') &&
+            path.endsWith('/reading.yaml') &&
+            (doc as { karakas: string[] }).karakas.includes(g),
+        )
+        .map(([path]) => path.split('/')[1]),
+    ]),
+  ) as Record<Graha, string[]>;
   const star = (lon: number) => Math.floor((lon * 3600) / kb.widths.nakshatra);
   const edges = [
     ...new Set([
       ...Array.from({ length: 12 }, (_, i) => 30 * i),
+      ...Array.from(
+        { length: 96 },
+        (_, i) => (i * kakshya.width_arcminutes) / 60,
+      ),
       ...kb.nakshatras.map((_, i) => (i * kb.widths.nakshatra) / 3600),
     ]),
   ];
@@ -201,7 +275,7 @@ export function createVedicTodayEngine(port: EphemerisPort) {
       },
     );
     // Part 28 coarsens uncertain dates. Require the same Antar lord at both
-    // birth-window limits before using its ownership or aspects for this instant.
+    // birth-window limits before using its rulership for this instant.
     const antarLimits =
       stableStar && tier !== 'C'
         ? [lo, hi].map((birth) => {
@@ -218,6 +292,14 @@ export function createVedicTodayEngine(port: EphemerisPort) {
             ).timeline.flatMap((p) => p.children ?? []);
           })
         : [];
+    const dashaDay = antarLimits.length
+      ? dashas.computeFacts({
+          ...input,
+          windowStartUtc: utcAtJulianDay(start),
+          windowEndUtc: utcAtJulianDay(end),
+          viewerTimeZone: city.timeZone,
+        })
+      : null;
     const ordered = [...cuts].sort((a, b) => a - b);
     function segment(a: number, b: number) {
       const at = a <= anchor && anchor < b ? anchor : (a + b) / 2;
@@ -280,41 +362,54 @@ export function createVedicTodayEngine(port: EphemerisPort) {
             : sav >= policy.factors.sav.minimum
               ? 'support'
               : 'neutral';
-      const votes = [chandraDirection, taraDirection, savDirection];
-      const tone: Tone =
-        tara === 1
-          ? 'Steady'
-          : policy.tone_resolution.find((row) =>
-              votes.every((v, i) => row[i] === 'any' || row[i] === v),
-            )![3];
+      const moonLongitude = bodyAt(at, 'moon').longitude;
+      const moonBav =
+        rising !== null && totals
+          ? transitBindus(
+              bindus,
+              kakshya,
+              'moon',
+              defaults.bav,
+              { ...natal, lagna: rising },
+              moonLongitude,
+            )
+          : null;
+      const bavDirection = !moonBav
+        ? null
+        : moonBav.bindus === 4
+          ? moonBav.contributorBit
+            ? 'support'
+            : 'neutral'
+          : moonBav.bindus > 4
+            ? 'support'
+            : 'caution';
+      const lagnaHouse = rising === null ? null : distance(s, rising);
+      const antarLinks: string[] = [];
       let antarFocus: { lord: string; areas: string[] } | null = null;
-      if (tier !== 'C' && stableStar) {
-        const window = dashas.computeFacts({
-          ...input,
-          windowStartUtc: utcAtJulianDay(at),
-          windowEndUtc: utcAtJulianDay(at + 1 / 86400),
-          viewerTimeZone: city.timeZone,
-        });
-        const active = window.periods.filter((p) => p.level === 'antar');
-        const lord = active.length === 1 ? (active[0].lord as Graha) : null;
+      if (dashaDay) {
         const instant = utcNanoseconds(utcAtJulianDay(at));
-        const stableLord =
-          lord &&
-          antarLimits.every((rows) =>
-            rows.some(
+        const lords = antarLimits.map(
+          (rows) =>
+            rows.find(
               (p) =>
-                p.lord === lord &&
                 utcNanoseconds(p.startUtc) <= instant &&
                 instant < utcNanoseconds(p.endUtc),
+            )?.lord,
+        );
+        const lord = lords[0] as Graha | undefined;
+        const stableLord = !!lord && lords.every((l) => l === lord);
+        const focus = stableLord ? dashaDay.focus[lord] : null;
+        if (stableLord) {
+          antarLinks.push(
+            ...antarRulership(
+              lord,
+              signs[s].lord,
+              kb.nakshatras[n].lord,
+              rise === null ? null : weekdays[weekday],
             ),
           );
-        const focus = stableLord ? window.focus[lord] : null;
-        if (
-          lord &&
-          focus?.owned.length &&
-          (signs[s].lord === lord ||
-            aspects[lord].includes(distance(s, positions[lord])))
-        ) {
+        }
+        if (lord && focus?.owned.length && antarLinks.length) {
           const keys = Object.keys(areas).filter((key) =>
             areas[key].houses.some((h) => focus.owned.includes(h)),
           );
@@ -323,7 +418,32 @@ export function createVedicTodayEngine(port: EphemerisPort) {
       }
       const moonOverNatal =
         tier === 'C' ? null : bodies.filter((g) => natal[g] === s);
+      const contactAreas = Object.fromEntries(
+        (moonOverNatal ?? []).map((g) => {
+          const matches = planetAreas[g];
+          return [
+            g,
+            matches.find((a) => antarFocus?.areas.includes(a)) ??
+              matches.find(
+                (a) => id && kb.rules[id].rule.life_areas.includes(a),
+              ) ??
+              matches[0],
+          ];
+        }),
+      ) as Record<string, string>;
       const chandrashtama = house === 8;
+      const tone = personalDayTone({
+        waxing: tithi <= 15,
+        chandra: chandraDirection,
+        tara: taraDirection,
+        janma: tara === 1,
+        eighth: chandrashtama,
+        relieved: reliefs.includes('chandra'),
+        difficultTithi: tithi === 30 || tithiClass === 'Rikta',
+        bav: bavDirection,
+        linked: antarLinks.length > 0,
+        lagnaHouse,
+      });
       const ruleIds = [
         ...(id ? [id] : []),
         ...(chandrashtama ? [policy.chandrashtama_copy.rule_id as string] : []),
@@ -333,6 +453,11 @@ export function createVedicTodayEngine(port: EphemerisPort) {
         endUtc: utcAtJulianDay(b),
         moonSign: s + 1,
         moonStar: n + 1,
+        moonBav,
+        bavDirection,
+        lagnaHouse,
+        antarLinks,
+        contactAreas,
         chandraHouse: house,
         chandrashtama,
         vedha,
@@ -363,7 +488,11 @@ export function createVedicTodayEngine(port: EphemerisPort) {
         anchor: rise === null ? 'local-noon' : 'sunrise',
         anchorUtc: utcAtJulianDay(anchor),
         defaults: {
-          toneSplits: 'moon-sign-or-nakshatra',
+          toneSplits: 'moon-sign-star-or-kakshya',
+          primaryWeight: 2,
+          secondaryWeight: 1,
+          bavWeight: 1,
+          anchorPaksha: tithi <= 15 ? 'shukla' : 'krishna',
           janma: 'Steady',
           tithiClass: '(tithi - 1) modulo five',
         },
@@ -372,6 +501,12 @@ export function createVedicTodayEngine(port: EphemerisPort) {
       vara: rise === null ? null : weekday,
       tithi,
       tithiClass,
+      sunriseActivities: dailyActivities(
+        kb,
+        policy.activities,
+        tithiClass,
+        selected,
+      ),
       dayTone: selected.tone,
       split: segments.some((v) => v.tone !== selected.tone),
       segments,
@@ -382,7 +517,11 @@ export function createVedicTodayEngine(port: EphemerisPort) {
         startUtc: v.startUtc,
         chandra: { tag: 'CLASSICAL', direction: v.chandraDirection },
         tara: { tag: 'CLASSICAL', direction: v.taraDirection },
-        sav: { tag: 'MODERN', direction: v.savDirection },
+        moonBav: { tag: 'CLASSICAL', ...v.moonBav, direction: v.bavDirection },
+        antar: { tag: 'MODERN', links: v.antarLinks, focus: v.antarFocus },
+        lagna: { tag: 'MODERN', house: v.lagnaHouse },
+        moonOverNatal: { tag: 'POPULAR', planets: v.moonOverNatal },
+        lead: tithi <= 15 ? 'chandra' : 'tara',
         tone: { tag: 'MODERN/POPULAR', value: v.tone },
         ruleIds: v.ruleIds,
       })),
@@ -478,29 +617,61 @@ export function projectVedicToday(
 ) {
   const { copy, messages, rules, readings } = dailyCopy(locale, variant);
   return {
-    segments: result.segments.map((s) => {
-      const text = new Set<string>([copy(s.tone + '-' + variant)]);
-      for (const id of s.ruleIds) {
-        if (id === 'vedic.transits.chandrashtama-day')
-          text.add(
-            copy(
-              (s.reliefs.includes('chandra')
-                ? 'chandrashtama-softened'
-                : 'chandrashtama') +
-                '-' +
-                variant,
-            ),
-          );
-        if (approved.has(id)) {
-          const value = messages[readings[rules[id]?.public_key]?.user_text];
-          if (typeof value === 'string') text.add(value);
+    segments: result.segments
+      .filter(
+        (s) =>
+          utcNanoseconds(s.startUtc) <=
+            utcNanoseconds(result.convention.anchorUtc) &&
+          utcNanoseconds(result.convention.anchorUtc) <
+            utcNanoseconds(s.endUtc),
+      )
+      .map((s) => {
+        const text = new Set<string>([copy(s.tone + '-' + variant)]);
+        for (const id of s.ruleIds) {
+          if (id === 'vedic.transits.chandrashtama-day')
+            text.add(
+              copy(
+                (s.reliefs.includes('chandra')
+                  ? 'chandrashtama-relieved'
+                  : 'chandrashtama') +
+                  '-' +
+                  variant,
+              ),
+            );
+          if (approved.has(id)) {
+            const value = messages[readings[rules[id]?.public_key]?.user_text];
+            if (typeof value === 'string') text.add(value);
+          }
         }
-      }
-      return {
-        startLocal: localScheduleTime(s.startUtc, result.convention.timeZone),
-        user_text: [...text],
-      };
-    }),
+        if (approved.has('vedic.transits.over-natal-graha')) {
+          const keys = commonData().public_keys;
+          const { entries } = todayCopy!;
+          for (const g of s.moonOverNatal ?? []) {
+            const planetKey =
+              entries[
+                keys[
+                  'modules/home/composer.yaml#planet-forms/' + g + '/nominative'
+                ]
+              ]?.label ??
+              entries[keys['glossary/entries/' + g + '.yaml']]?.term;
+            const areaKey =
+              entries[keys['life-areas/catalog.yaml#' + s.contactAreas[g]]]
+                ?.label;
+            if (planetKey && areaKey) {
+              text.add(
+                copy('over-natal-graha-named')
+                  .replace('{planet}', messages[planetKey])
+                  .replace('{area}', messages[areaKey]),
+              );
+              break;
+            }
+          }
+        }
+        return {
+          startLocal: localScheduleTime(s.startUtc, result.convention.timeZone),
+          user_text: [...text],
+        };
+      }),
   };
 }
 
