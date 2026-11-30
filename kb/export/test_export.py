@@ -235,7 +235,11 @@ class EngineExport(unittest.TestCase):
             'lunation-full': ['target'], 'month-area': ['area'],
         }
         expected = {f'{k}-{i}': v for k, v in slots.items() for i in (1, 2, 3)}
-        expected.update({'headline-day': ['area','action'], 'headline-contact': ['when','mover','target','action'],
+        expected.update({'headline-day': ['area','action'], 'headline-moon-area': ['area','pairText'], 'gentle-pace': [],
+                         'headline-month-slow': ['month','mainReading','date','nextReading'],
+                         'headline-month-span': ['month','mainReading'],
+                         **{key: ['when','mover','target','pairText'] for key in
+                            ['headline-contact','headline-contact-tension','headline-contact-harmonious']},
                          'lunation-personal': ['date','target'], 'lunation-personal-full': ['date','target'],
                          'pair-fallback': ['mover','target'], 'go-gently-day-4': ['day'],
                          'best-days-4': ['area','day1','day2']})
@@ -259,7 +263,7 @@ class EngineExport(unittest.TestCase):
         western = 'western/profile.yaml'
         daily = 'modules/home/copy.yaml'
         forms = self.source[composer]['planet-forms']
-        self.assertEqual(set(forms), set('sun moon mercury mars venus jupiter saturn'.split()))
+        self.assertEqual(set(forms), set('sun moon mercury mars venus jupiter saturn asc mc'.split()))
         samples = []
         for planet, cases in forms.items():
             self.assertEqual(set(cases), {'nominative', 'genitive'})
