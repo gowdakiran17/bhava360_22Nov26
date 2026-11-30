@@ -80,11 +80,11 @@ def timing_reference(d, rise, lat, lon, kb, policy):
     merged=[]
     for kind,a,b in sorted(avoid,key=lambda row:row[1]):
         kind='yama' if kind=='yamaganda' else kind
-        if merged and a<merged[-1][2]:
+        if merged and a<=merged[-1][2]:
             old,left,right=merged.pop()
             merged.append(('+'.join(sorted(set(old.split('+')+[kind]))),left,max(b,right)))
         else: merged.append((kind,a,b))
-    avoid=[r for r in merged if r[1]>start and r[2]<start+1]
+    avoid=[(kind,max(a,rise),min(b,sunset)) for kind,a,b in merged if max(a,rise)<min(b,sunset)]
     return dict(best=[start+m/1440 for m in best] if best else None, avoid=avoid)
 
 
@@ -149,7 +149,7 @@ def main():
             total=(2*values[chandra]+values[td] if tithi<=15 else 2*values[td]+values[chandra])+bv
             # Asha's active Antar on these January 2026 dates is the Sun.
             linked=(s==4 or n%9==2 or d.weekday()==6)
-            if total==0 and (linked or (s-natal['lagna'])%12+1 in (1,4,5,7,9,10)): total=1
+            if total==0 and td!="caution" and (linked or (s-natal['lagna'])%12+1 in (1,4,5,7,9,10)): total=1
             tone='Steady' if softened or tara==1 else 'Take care' if house==8 and (td=='caution' or tithi==30 or tithi%5==4) else (
                 'Supportive' if total>0 else 'Take care' if total<0 else 'Steady')
             rows.append(dict(start=a, end=b, house=house, star=n+1, tara=tara, sav=sav,bav=bav,kakshyaLord=lord,contributed=lord in contributors,

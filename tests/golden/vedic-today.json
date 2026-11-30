@@ -405,7 +405,7 @@
           "contributed": false,
           "blocked": false,
           "softened": false,
-          "tone": "Supportive"
+          "tone": "Steady"
         },
         {
           "start": 2461044.903812278,
@@ -462,13 +462,8 @@
             2461044.847176915
           ],
           [
-            "gulika",
+            "gulika+rahu",
             2461044.9064967097,
-            2461044.9658165043
-          ],
-          [
-            "rahu",
-            2461044.9658165043,
             2461045.0251362985
           ]
         ]
@@ -659,6 +654,11 @@
         ],
         "avoid": [
           [
+            "vishti",
+            2461046.551033994,
+            2461046.6056808024
+          ],
+          [
             "yama",
             2461046.6697555003,
             2461046.729116253
@@ -779,13 +779,8 @@
             2461047.670012841
           ],
           [
-            "gulika",
+            "gulika+rahu",
             2461047.7293960345,
-            2461047.7887792275
-          ],
-          [
-            "rahu",
-            2461047.7887792275,
             2461047.8481624206
           ]
         ]
@@ -809,7 +804,7 @@
           "contributed": true,
           "blocked": false,
           "softened": false,
-          "tone": "Supportive"
+          "tone": "Steady"
         },
         {
           "start": 2461053.360632875,
@@ -823,7 +818,7 @@
           "contributed": true,
           "blocked": false,
           "softened": false,
-          "tone": "Supportive"
+          "tone": "Steady"
         },
         {
           "start": 2461053.677271697,
@@ -862,7 +857,7 @@
         "avoid": [
           [
             "gulika+vishti+yama",
-            2461053.354231716,
+            2461053.5522902166,
             2461053.908623462
           ],
           [
@@ -872,7 +867,7 @@
           ]
         ]
       },
-      "tomorrow": "tomorrow-change"
+      "tomorrow": "tomorrow-tone"
     },
     {
       "date": "2026-01-16",
@@ -1043,6 +1038,11 @@
           2461057.807366134
         ],
         "avoid": [
+          [
+            "gulika+rahu+vishti",
+            2461057.552752233,
+            2461057.7405473976
+          ],
           [
             "yama",
             2461057.8511278983,

@@ -326,6 +326,6 @@ messages:
     hi: स्थिर। आज नई शुरुआत की जगह हाथ में लिया काम पूरा करना सहज हो सकता है। आप अपनी गति बनाए रख सकते हैं।
   over-natal-graha-named:
     en: Today the Moon passes the sign of your birth {planet}, so a familiar {area} theme may come up again.
-    kn: ಇಂದು ಚಂದ್ರನು ನಿಮ್ಮ ಜನ್ಮದ {planet} ಇರುವ ರಾಶಿಯಲ್ಲಿ ಸಾಗುತ್ತಾನೆ; {area} ಕುರಿತ ಪರಿಚಿತ ವಿಚಾರ ಮತ್ತೆ ಗಮನಕ್ಕೆ ಬರಬಹುದು.
+    kn: ಇಂದು ಚಂದ್ರನು ನಿಮ್ಮ ಜನ್ಮದ {planet} ಇರುವ ರಾಶಿಯಲ್ಲಿ ಸಾಗುತ್ತಾನೆ; {area} ವಿಷಯದ ಪರಿಚಿತ ವಿಚಾರವೊಂದು ಮತ್ತೆ ಗಮನಕ್ಕೆ ಬರಬಹುದು.
     hi: आज चंद्रमा आपकी जन्म-कुंडली में {planet} वाली राशि से गुज़रता है; {area} से जुड़ी कोई पुरानी बात फिर सामने आ सकती है।
 period_v3: {approval: draft, native_review: {kn: pending, hi: pending}, tag: MODERN/POPULAR, verification: editorial-no-classical-claim, locator: bhava360-period-v3}

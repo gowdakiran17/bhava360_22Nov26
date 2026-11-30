@@ -7,7 +7,7 @@ import { limbInterval } from './panchang';
 import { motion, transitWindows } from './transit-windows';
 
 type Range = ReturnType<typeof interval>;
-type NamedRange = Range & { kind: string };
+type NamedRange = Range & { kind: string; yamaganda?: Range };
 export interface DailyTimingPolicy {
   best_time: { candidates: string[]; minimum_minutes: number };
   activities: {
@@ -67,7 +67,7 @@ export function displayWindows(ranges: NamedRange[], bounds: Range) {
   const merged: NamedRange[] = [];
   for (const r of sorted) {
     const prior = merged.at(-1);
-    if (prior && utcNanoseconds(r.startUtc) < utcNanoseconds(prior.endUtc)) {
+    if (prior && utcNanoseconds(r.startUtc) <= utcNanoseconds(prior.endUtc)) {
       if (utcNanoseconds(r.endUtc) > utcNanoseconds(prior.endUtc))
         prior.endUtc = r.endUtc;
       prior.kind = [...new Set([...prior.kind.split('+'), r.kind])]
@@ -75,11 +75,19 @@ export function displayWindows(ranges: NamedRange[], bounds: Range) {
         .join('+');
     } else merged.push({ ...r });
   }
-  return merged.filter(
-    (r) =>
-      utcNanoseconds(r.startUtc) > utcNanoseconds(bounds.startUtc) &&
-      utcNanoseconds(r.endUtc) < utcNanoseconds(bounds.endUtc),
-  );
+  return merged.flatMap((r) => {
+    const startUtc =
+      utcNanoseconds(r.startUtc) < utcNanoseconds(bounds.startUtc)
+        ? bounds.startUtc
+        : r.startUtc;
+    const endUtc =
+      utcNanoseconds(r.endUtc) > utcNanoseconds(bounds.endUtc)
+        ? bounds.endUtc
+        : r.endUtc;
+    return utcNanoseconds(startUtc) < utcNanoseconds(endUtc)
+      ? [{ ...r, startUtc, endUtc }]
+      : [];
+  });
 }
 export function dailyWindows(
   port: EphemerisPort,
@@ -133,9 +141,21 @@ export function dailyWindows(
       });
     cursor = k.end;
   }
+  const daylight = interval(rise ?? day.start, set ?? day.end);
+  const merged = displayWindows(avoidWindows, daylight);
+  const yama = avoidWindows.find((w) => w.kind === 'yama');
+  // Preserve the exact daylight eighth inside a longer combined exclusion.
+  if (yama) {
+    const outer = merged.find((w) => w.kind.split('+').includes('yama'));
+    if (
+      outer &&
+      (outer.startUtc !== yama.startUtc || outer.endUtc !== yama.endUtc)
+    )
+      outer.yamaganda = { startUtc: yama.startUtc, endUtc: yama.endUtc };
+  }
   return {
     bestTime: selectBestTime(candidates, avoidWindows, policy.best_time),
-    avoidWindows: displayWindows(avoidWindows, interval(day.start, day.end)),
+    avoidWindows: merged,
   };
 }
 

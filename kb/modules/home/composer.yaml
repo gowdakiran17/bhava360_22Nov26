@@ -195,10 +195,38 @@ messages:
     en: Today's Moon may highlight {area}. You can {action}.
     kn: ಇಂದಿನ ಚಂದ್ರ ಸಂಚಾರ {area} ವಿಷಯದತ್ತ ಗಮನ ಸೆಳೆಯಬಹುದು. {action}.
     hi: आज चंद्रमा का गोचर {area} की ओर ध्यान दिला सकता है। {action}।
+  headline-moon-area:
+    en: "Today's Moon may highlight {area}. {pairText}"
+    kn: "ಇಂದಿನ ಚಂದ್ರ ಸಂಚಾರ {area} ವಿಷಯದತ್ತ ಗಮನ ಸೆಳೆಯಬಹುದು. {pairText}"
+    hi: "आज चंद्रमा का गोचर {area} की ओर ध्यान दिला सकता है। {pairText}"
   headline-contact:
-    en: '{when}, {mover} meets your birth {target}. You can {action}.'
-    kn: '{when}: ನಿಮ್ಮ ಜನ್ಮ ಕುಂಡಲಿಯ {target} ಮೇಲೆ {mover} ಸಂಚಾರ. {action}.'
-    hi: '{when} {mover} आपकी जन्म-कुंडली के {target} से जुड़ता है। {action}।'
+    en: "{when}, {mover} meets your birth {target}. {pairText}"
+    kn: "{when}: ನಿಮ್ಮ ಜನ್ಮ ಕುಂಡಲಿಯ {target} ಮೇಲೆ {mover} ಸಂಚಾರ. {pairText}"
+    hi: "{when} पर {mover} आपकी जन्म-कुंडली के {target} के ऊपर से गुज़रता है। {pairText}"
+  headline-contact-harmonious:
+    en: "{when}, {mover} flows easily with your birth {target}. {pairText}"
+    kn: "{when}: {mover} ಮತ್ತು ನಿಮ್ಮ ಜನ್ಮದ {target} ನಡುವೆ ಸುಗಮ ಸಂಬಂಧ. {pairText}"
+    hi: "{when} पर {mover} का आपकी जन्म-कुंडली के {target} से सहज संबंध बनता है। {pairText}"
+  headline-contact-tension:
+    en: "{when}, {mover} asks for balance with your birth {target}. {pairText}"
+    kn: "{when}: {mover} ಮತ್ತು ನಿಮ್ಮ ಜನ್ಮದ {target} ನಡುವೆ ಸಮತೋಲನ ಬೇಡುವ ಸಂಬಂಧ. {pairText}"
+    hi: "{when} पर {mover} का आपकी जन्म-कुंडली के {target} से ऐसा संबंध बनता है जो संतुलन माँगता है। {pairText}"
+  headline-month-slow:
+    en: "For most of {month}, {mainReading} From about {date}, {nextReading}"
+    kn: "{month}ಯ ಹೆಚ್ಚಿನ ಭಾಗದಲ್ಲಿ {mainReading} ಸುಮಾರು {date}ರಿಂದ {nextReading}"
+    hi: "{month} के ज़्यादातर हिस्से में {mainReading} लगभग {date} से {nextReading}"
+  headline-month-span:
+    en: "For most of {month}, {mainReading}"
+    kn: "{month}ಯ ಹೆಚ್ಚಿನ ಭಾಗದಲ್ಲಿ {mainReading}"
+    hi: "{month} के ज़्यादातर हिस्से में {mainReading}"
+  avoid-inner:
+    en: Within that stretch, you may keep {start} to {end} for familiar tasks.
+    kn: ಈ ಅವಧಿಯಲ್ಲಿ {start} ರಿಂದ {end} ವರೆಗೆ ಪರಿಚಿತ ಕೆಲಸಗಳಿಗೆ ಸಮಯ ಇಟ್ಟುಕೊಳ್ಳಬಹುದು.
+    hi: इस अवधि में {start} से {end} तक परिचित कामों के लिए समय रख सकते हैं।
+  gentle-pace:
+    en: A slower pace may suit the day.
+    kn: ಆ ದಿನಕ್ಕೆ ನಿಧಾನಗತಿ ಹೊಂದಬಹುದು.
+    hi: उस दिन धीमी गति ठीक रह सकती है।
   lunation-personal:
     en: The New Moon on {date} falls close to your birth {target}. You can set one fresh intention.
     kn: '{date}ರ ಅಮಾವಾಸ್ಯೆ ನಿಮ್ಮ ಜನ್ಮದ {target} ಸಮೀಪ ಬರುತ್ತದೆ. ಹೊಸ ಸಂಕಲ್ಪವೊಂದನ್ನು ಮಾಡಬಹುದು.'
@@ -213,11 +241,11 @@ messages:
     hi: इस महीने {mover} और आपकी जन्म-कुंडली का {target} अलग-अलग दिशा में खींच सकते हैं; पहले क्या करना है, यह तय करने से पहले दोनों ज़रूरतें पहचान सकते हैं।
   go-gently-day-4:
     en: On {day} you can keep plans simple and finish what is already in hand.
-    kn: '{day} ಯೋಜನೆಗಳನ್ನು ಸರಳವಾಗಿಟ್ಟು ಕೈಯಲ್ಲಿರುವ ಕೆಲಸವನ್ನು ಮುಗಿಸಬಹುದು.'
+    kn: '{day}ರಂದು ಯೋಜನೆಗಳನ್ನು ಸರಳವಾಗಿಟ್ಟು ಕೈಯಲ್ಲಿರುವ ಕೆಲಸವನ್ನು ಮುಗಿಸಬಹುದು.'
     hi: '{day} को योजनाएँ सरल रखकर हाथ में लिया काम पूरा कर सकते हैं।'
   best-days-4:
     en: You may find room for {area} on {day1}, with a follow-up on {day2}.
-    kn: '{area} ವಿಷಯಕ್ಕೆ {day1} ಸಮಯ ಸಿಗಬಹುದು; {day2} ಮತ್ತೆ ಗಮನಿಸಬಹುದು.'
+    kn: '{area} ವಿಷಯಕ್ಕೆ {day1}ರಂದು ಸಮಯ ಸಿಗಬಹುದು; {day2}ರಂದು ಮತ್ತೆ ಗಮನಿಸಬಹುದು.'
     hi: '{area} के लिए {day1} को समय मिल सकता है; {day2} को उस पर लौट सकते हैं।'
 period_v3: {approval: draft, native_review: {kn: pending, hi: pending}, tag: MODERN/POPULAR, verification: editorial-no-classical-claim, locator: bhava360-period-v3}
 planet-forms:
@@ -284,3 +312,9 @@ planet-forms:
       en: Saturn's
       kn: ಶನಿಯ
       hi: शनि का
+  asc:
+    nominative: {en: self-expression point, kn: ವ್ಯಕ್ತಿತ್ವ ಬಿಂದು, hi: व्यक्तित्व बिंदु}
+    genitive: {en: self-expression point's, kn: ವ್ಯಕ್ತಿತ್ವ ಬಿಂದುವಿನ, hi: व्यक्तित्व बिंदु का}
+  mc:
+    nominative: {en: career point, kn: ವೃತ್ತಿ ಬಿಂದು, hi: करियर बिंदु}
+    genitive: {en: career point's, kn: ವೃತ್ತಿ ಬಿಂದುವಿನ, hi: करियर बिंदु का}

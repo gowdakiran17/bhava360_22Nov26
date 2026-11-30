@@ -3618,6 +3618,7 @@ floor
 flourish
 flow
 flower
+flows
 fluid
 flute
 focus
@@ -5211,6 +5212,7 @@ mahindra
 mahipaala
 mahipal
 main
+mainreading
 maintain
 maintained
 maintaining
@@ -5734,6 +5736,7 @@ newcomer
 newly
 newsite
 next
+nextreading
 nfc
 nfd
 nfkc
@@ -6084,6 +6087,7 @@ pair
 paired
 pairings
 pairs
+pairtext
 pakka
 paksha
 palm
@@ -10883,6 +10887,7 @@ zones
 महीना
 महीने
 माँग
+माँगता
 माँगना
 माँगने
 माँगे
@@ -13342,6 +13347,7 @@ zones
 ನಿಜವಾದ
 ನಿತ್ಯ
 ನಿತ್ಯದ
+ನಿಧಾನಗತಿ
 ನಿಧಾನವಾಗಿ
 ನಿಧಾನವಾದ
 ನಿಧಾನವೆನಿಸಿದಾಗ
@@ -13924,6 +13930,7 @@ zones
 ಬಾಳಿಕೆಯ
 ಬಿಂದು
 ಬಿಂದುವಾಗಬಹುದು
+ಬಿಂದುವಿನ
 ಬಿಂದುವಿನಲ್ಲಿ
 ಬಿಂಬಿಸಬಹುದು
 ಬಿಂಬಿಸುತ್ತದೆ
@@ -14467,6 +14474,7 @@ zones
 ಯೋಜಿಸುವುದು
 ಯೌವನದ
 ರ
+ರಂದು
 ರಕ್ಷಕ
 ರಕ್ಷಿತ
 ರಚನೆ
@@ -14602,6 +14610,7 @@ zones
 ವಿಚಾರದ
 ವಿಚಾರದಲ್ಲಿ
 ವಿಚಾರವನ್ನು
+ವಿಚಾರವೊಂದು
 ವಿಚಾರಿಸಬಹುದು
 ವಿಚಾರಿಸುವುದು
 ವಿಚ್ಛೇದನ
@@ -15098,6 +15107,7 @@ zones
 ಸಿಹಿ
 ಸೀಮಿತಗೊಳಿಸುವ
 ಸುಂದರ
+ಸುಗಮ
 ಸುಗಮವಾಗಬಹುದು
 ಸುತ್ತ
 ಸುತ್ತಮುತ್ತ

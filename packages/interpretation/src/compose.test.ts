@@ -67,7 +67,14 @@ it('prefers a personal exact contact to the sunrise Moon, with its time and one 
     vedic: 'Supportive',
     western: 'Take care',
   });
-  expect(result.tone).toBe('Supportive');
+  expect(result.tone).toBe('Steady');
+  expect(result.headline.text).toContain('flows easily');
+  expect(result.bySystem.western).toEqual([]);
+  expect(
+    run([{ ...exact, contact: { mover: 'moon', target: 'venus' } }], {
+      approvedReadingIds,
+    }).tone,
+  ).toBe('Steady');
   expect(
     run([moon, { ...exact, window }], { approvedReadingIds }).admin.evidence
       .headline.sources,

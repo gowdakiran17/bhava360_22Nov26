@@ -13,6 +13,7 @@ conditions:
     value: 11
 meaning: Being with a familiar group may feel sustaining.
 life_areas:
+- friends-gains
 - money
 - career
 - family-home
@@ -47,6 +48,7 @@ evidence:
   time_scope: transit
   reference: moon
   area_strength:
+    friends-gains: core
     money: related
     career: related
     family-home: related

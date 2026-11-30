@@ -5,7 +5,11 @@ import { dates, profiles, tierCAsha, zones } from './fixtures';
 import { makeHarness } from './harness';
 import { projectPeriod } from '../../packages/interpretation/src';
 import { utcNanoseconds, localScheduleTime } from '../../packages/core/src';
-import { label, message } from '../../packages/interpretation/src/period-copy';
+import {
+  label,
+  message,
+  reading as catalogueReading,
+} from '../../packages/interpretation/src/period-copy';
 import type { Signal } from '../../packages/interpretation/src';
 
 let read: Awaited<ReturnType<typeof makeHarness>>;
@@ -84,9 +88,9 @@ it.each(dates)(
     for (const period of periods) {
       await yieldToRunner();
       const headlines = {
-        en: new Set<string>(),
-        kn: new Set<string>(),
-        hi: new Set<string>(),
+        en: new Map<string, string>(),
+        kn: new Map<string, string>(),
+        hi: new Map<string, string>(),
       };
       const samples = profiles.map((p) => {
         const { reading, visible, facts, render } = read(
@@ -98,13 +102,54 @@ it.each(dates)(
         for (const locale of ['en', 'kn', 'hi'] as const) {
           const view = locale === 'en' ? reading : render(locale);
           const context = [p.name, date, period, locale].join(' ');
-          expect
-            .soft(
-              headlines[locale].has(view.headline.text),
-              context + ' duplicate headline: ' + view.headline.text,
-            )
-            .toBe(false);
-          headlines[locale].add(view.headline.text);
+          // The B3 headline deliberately shares wording when the selected house spans match.
+          const headline = view.admin.evidence.headline;
+          const signature = JSON.stringify(
+            headline.sources.map((s) => [s.factor, s.readingId, s.window]),
+          );
+          if (headlines[locale].has(view.headline.text)) {
+            expect
+              .soft(headline.messageKey, context)
+              .toMatch(/^headline-month-(slow|span)$|^headline-moon-area$/);
+            expect
+              .soft(headlines[locale].get(view.headline.text), context)
+              .toBe(signature);
+          }
+          headlines[locale].set(view.headline.text, signature);
+          if (
+            period === 'month' &&
+            headline.sources[0]?.factor === 'slow-span'
+          ) {
+            expect(
+              view.headline.text.split(/[.!?।]+/u).filter((x) => x.trim()),
+            ).toHaveLength(headline.sources.length);
+            expect(view.tone).toBe(view.details.tones.vedic);
+          }
+          const contact = headline.sources[0];
+          if (
+            contact?.contact &&
+            headline.messageKey.startsWith('headline-contact')
+          ) {
+            const family = {
+              sextile: '-harmonious',
+              trine: '-harmonious',
+              opposition: '-tension',
+              square: '-tension',
+              conjunction: '',
+            }[contact.factor];
+            expect(headline.messageKey).toBe('headline-contact' + family);
+            if (contact.readingId?.startsWith('western.transit-pairs.')) {
+              const pairText = catalogueReading(
+                'western',
+                contact.readingId,
+                locale,
+              )!;
+              expect(view.headline.text.endsWith(pairText)).toBe(true);
+              expect(
+                view.bySystem.western.some((l) => l.text === pairText),
+              ).toBe(false);
+            }
+          }
           const lines = texts(projectPeriod(view));
           expect
             .soft(new Set(lines).size, context + ' duplicate line')
@@ -128,6 +173,18 @@ it.each(dates)(
                 utcNanoseconds(s.startUtc) <= at &&
                 at < utcNanoseconds(s.endUtc),
             )!;
+            const vedic = day.dayTone,
+              western = facts.w.tone;
+            const opposite =
+              (vedic === 'Supportive' && western === 'Take care') ||
+              (vedic === 'Take care' && western === 'Supportive');
+            expect(view.tone).toBe(
+              label(
+                'tone/' +
+                  (opposite && !sunrise.chandrashtama ? 'Steady' : vedic),
+                locale,
+              ),
+            );
             if (sunrise.chandrashtama) {
               const key = sunrise.reliefs.includes('chandra')
                 ? 'chandrashtama-relieved'
@@ -383,3 +440,54 @@ it('weights the January Jupiter and Saturn stays for all fixtures', () => {
       expect(reading.details.tones.vedic).not.toBe('Take care');
   }
 });
+
+it('renders the daylight eighth, aspect families, and slow spans in the January pack', () => {
+  for (const p of profiles) {
+    const wed = read(p, '2027-01-06', 'day', zones[0]);
+    const month = read(p, '2027-01-06', 'month', zones[0]);
+    const week = read(p, '2027-01-07', 'week', zones[0]);
+    for (const locale of ['en', 'kn', 'hi'] as const) {
+      const day = wed.render(locale);
+      expect(day.avoid.some((r) => /8:08.*9:34/u.test(r.text))).toBe(true);
+      const m = month.render(locale);
+      expect(m.admin.evidence.headline.messageKey).toBe('headline-month-slow');
+      expect(m.tone).toBe(label('tone/Steady', locale));
+      expect(
+        m.headline.text.split(/[.!?।]+/u).filter((s) => s.trim()),
+      ).toHaveLength(2);
+      const w = week.render(locale);
+      const counts = new Map<string, number>();
+      for (const d of w.strip)
+        if (d.tone) counts.set(d.tone, (counts.get(d.tone) ?? 0) + 1);
+      const sorted = [...counts].sort((a, b) => b[1] - a[1]);
+      expect(w.tone).toBe(
+        sorted[0][1] === sorted[1]?.[1]
+          ? label('tone/Steady', locale)
+          : sorted[0][0],
+      );
+      if (p.name === 'Meera' && locale === 'kn')
+        expect(w.headline.text).toContain('ರಂದು');
+    }
+  }
+  const asha = read(profiles[0], '2027-01-04', 'day', zones[0]);
+  const ravi = read(profiles[1], '2027-01-08', 'day', zones[0]);
+  for (const locale of ['en', 'kn', 'hi'] as const) {
+    const a = asha.render(locale),
+      r = ravi.render(locale);
+    expect(a.tone).toBe(label('tone/Steady', locale));
+    expect(a.admin.evidence.headline.messageKey).toBe(
+      'headline-contact-tension',
+    );
+    expect(a.headline.text).toContain(
+      {
+        en: 'asks for balance',
+        kn: 'ವ್ಯಕ್ತಿತ್ವ ಬಿಂದುವಿನ ನಡುವೆ ಸಮತೋಲನ',
+        hi: 'संतुलन माँगता है',
+      }[locale],
+    );
+    expect(r.headline.text).toContain(
+      label('life-areas/catalog.yaml#friends-gains', locale),
+    );
+    expect(r.admin.headlineArea).toBe('friends-gains');
+  }
+}, 60000);

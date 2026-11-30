@@ -63,6 +63,7 @@ type Evidence = {
   sources: readonly Signal[];
 };
 const utility = new Set([
+  'slow-span',
   'best-time',
   'avoid-window',
   'tomorrow-change',
@@ -302,7 +303,7 @@ export function composePeriod(input: ComposePeriodInput) {
   function contactCopy(i: Item) {
     const c = i.s.contact;
     if (!c) return null;
-    const target = name(c.target);
+    const target = name(c.target, lunation(i));
     if (!target) return null;
     if (lunation(i)) {
       if (!personal(c.target)) return null;
@@ -374,14 +375,20 @@ export function composePeriod(input: ComposePeriodInput) {
       };
     }
     if (period === 'day' && i.s.factor === 'moon-over-natal') {
-      const g = i.s.evidence.at(-1)!;
-      const planet =
-        label(
-          'modules/home/composer.yaml#planet-forms/' + g + '/nominative',
-          locale,
-        ) ??
-        name(g) ??
-        glossaryTerm(g, locale);
+      const grahas = i.s.evidence.slice(i.s.evidence.indexOf(key) + 1);
+      const names = grahas.map(
+        (g) =>
+          label(
+            'modules/home/composer.yaml#planet-forms/' + g + '/nominative',
+            locale,
+          ) ??
+          name(g) ??
+          glossaryTerm(g, locale),
+      );
+      if (!names.every((v): v is string => !!v)) return null;
+      const planet = new Intl.ListFormat(locale, {
+        type: 'conjunction',
+      }).format(names);
       const area = representativeArea(i);
       if (!planet || !area) return null;
       return {
@@ -398,7 +405,10 @@ export function composePeriod(input: ComposePeriodInput) {
     return text && !text.includes('{') ? { key, text } : null;
   }
   const representativeArea = (i: Item) =>
-    i.areas.find((a) => a !== 'friends-gains');
+    i.s.readingId === 'vedic.transits.moon-moon-house-11' &&
+    i.areas.includes('friends-gains')
+      ? 'friends-gains'
+      : i.areas[0];
   function priority(i: Item) {
     const s = i.s,
       c = s.contact;
@@ -440,7 +450,62 @@ export function composePeriod(input: ComposePeriodInput) {
   let lead: Item | undefined,
     headline: Line | undefined,
     headlineArea: string | undefined;
+  if (period === 'month') {
+    // Background intervals split whenever either slow planet changes house.
+    // Choose the longest shared interval, then its supportive placement.
+    const spans = eligible
+      .filter((i) => i.s.factor === 'slow-span' && allowed(i.s))
+      .sort((a, b) => {
+        const duration = (x: Item) =>
+          x.until.epochNanoseconds - x.at.epochNanoseconds;
+        return (
+          Number(duration(b) - duration(a)) ||
+          Number(b.s.direction === 'support') -
+            Number(a.s.direction === 'support') ||
+          Temporal.Instant.compare(a.at, b.at) ||
+          cmp(a.id, b.id)
+        );
+      });
+    const main = spans[0];
+    if (main) {
+      const after = eligible
+        .filter(
+          (i) =>
+            i.s.factor === 'moon-sign-ingress' &&
+            allowed(i.s) &&
+            Temporal.Instant.compare(i.at, main.until) >= 0,
+        )
+        .sort((a, b) => Temporal.Instant.compare(a.at, b.at))[0];
+      const clause = (i: Item) => {
+        const sentence = body(i)?.text.match(/^[^.!?।]+[.!?।]?/u)?.[0];
+        return sentence && locale === 'en' && !/^I\b/.test(sentence)
+          ? sentence[0].toLowerCase() + sentence.slice(1)
+          : sentence;
+      };
+      const mainReading = clause(main),
+        nextReading = after && clause(after);
+      if (mainReading) {
+        const key = nextReading ? 'headline-month-slow' : 'headline-month-span';
+        const month = date.toLocaleString(locale, { month: 'long' });
+        headline = record(
+          'headline',
+          key,
+          0,
+          after && nextReading ? [main, after] : [main],
+          copy(key, {
+            month,
+            mainReading,
+            ...(after && nextReading
+              ? { date: formatDate(civil(after.at)), nextReading }
+              : {}),
+          }),
+        );
+        lead = main;
+      }
+    }
+  }
   for (const { i } of headlineCandidates) {
+    if (headline) break;
     const area = headArea(i);
     if (period === 'week' && !area) continue;
     const c = i.s.contact;
@@ -453,14 +518,23 @@ export function composePeriod(input: ComposePeriodInput) {
       );
       if (tara) rows.push(tara);
       key = 'headline-day';
-      text = copy(key, { area: areaLabel(area), action: areaAction(area) });
+      if (area === 'friends-gains') {
+        const reflection = body(i);
+        if (!reflection) continue;
+        key = 'headline-moon-area';
+        text = copy(key, { area: areaLabel(area), pairText: reflection.text });
+      } else
+        text = copy(key, { area: areaLabel(area), action: areaAction(area) });
       const moonReading = tara && body(i);
-      if (moonReading) text += ' ' + moonReading.text;
+      if (moonReading && !text.includes(moonReading.text))
+        text += ' ' + moonReading.text;
     } else if (i.s.factor === 'go-gently-day') {
       key = 'go-gently-day-4';
       text = copy(key, { day: formatDate(civil(i.at)) });
       const companion = body(i);
-      if (companion) {
+      if (i.s.readingId === 'vedic.transits.moon-moon-house-11') {
+        text += ' ' + copy('gentle-pace');
+      } else if (companion) {
         if (companion.key.startsWith('easy-') && allowed(i.s)) {
           const readingText = reading('vedic', i.s.readingId!, locale);
           if (readingText) text += ' ' + readingText;
@@ -472,7 +546,11 @@ export function composePeriod(input: ComposePeriodInput) {
         .filter((day) => representativeArea(day))
         .slice(0, 2);
       const focus = days[0] && representativeArea(days[0]);
-      if (focus && days.length === 2) {
+      if (
+        focus &&
+        days.length === 2 &&
+        i.s.readingId !== 'vedic.transits.moon-moon-house-11'
+      ) {
         rows.push(...days);
         text +=
           ' ' +
@@ -487,35 +565,41 @@ export function composePeriod(input: ComposePeriodInput) {
       if (!result) continue;
       ({ key, text } = result);
     } else if (c && area) {
+      const conjunction = i.s.factor === 'conjunction';
       const target = name(c.target, true),
-        mover = name(c.mover, true);
-      if (!target || !mover) continue;
-      key = 'headline-contact';
+        mover = name(c.mover, conjunction);
+      const pair = contactCopy(i);
+      if (!target || !mover || !pair) continue;
+      key = conjunction
+        ? 'headline-contact'
+        : ['sextile', 'trine'].includes(i.s.factor)
+          ? 'headline-contact-harmonious'
+          : 'headline-contact-tension';
+      const day = formatDate(civil(i.at)),
+        time = formatTime(i.at);
+      const when =
+        period === 'day'
+          ? time
+          : locale === 'en'
+            ? 'On ' + day + ' at ' + time
+            : locale === 'hi'
+              ? day + ' को ' + time
+              : day + 'ರ ' + time.replace(/ (\S+)$/u, 'ಕ್ಕೆ ($1)');
       text = copy(key, {
-        when:
-          period === 'day'
-            ? formatTime(i.at)
-            : formatDate(civil(i.at)) + ' ' + formatTime(i.at),
-        mover,
+        when,
+        mover:
+          locale === 'en' && ['sun', 'moon'].includes(c.mover)
+            ? 'the ' + mover
+            : mover,
         target,
-        action: areaAction(area),
+        pairText: pair.text,
       });
     } else if (i.s.system === 'vedic' && i.s.window.exactUtc) {
       key = 'headline-boundary';
       text = copy(key + '-1', { date: formatDate(civil(i.at)) });
       const interpretation = body(i);
-      if (interpretation) text += ' ' + interpretation.text;
-      const active = topics.find(
-        (t) =>
-          t.s.factor === 'antar' &&
-          Temporal.Instant.compare(t.at, i.at) <= 0 &&
-          Temporal.Instant.compare(t.until, i.at) > 0 &&
-          body(t),
-      );
-      if (active) {
-        rows.push(active);
-        text += ' ' + body(active)!.text;
-      }
+      if (interpretation)
+        text += ' ' + interpretation.text.split(/(?<=[.!?।])\s/u)[0];
     } else continue;
     if (
       period === 'week' &&
@@ -540,31 +624,56 @@ export function composePeriod(input: ComposePeriodInput) {
   }
   headline ??= line('headline', 'quiet-' + period, []);
   const quiet = !lead;
-  // Keep the ranked contact as the headline. The sunrise eighth-house rule
-  // governs the day's tone even when a Western contact is exact.
+  const sunrise = topics.find((i) => i.s.factor === 'chandra' && i.s.dayAnchor);
   const toneSource =
-    (period === 'day' &&
-      topics.find(
-        (i) =>
-          i.s.factor === 'chandra' &&
-          i.s.dayAnchor &&
-          i.s.evidence.includes('vedic.transits.chandrashtama-day'),
-      )) ||
-    lead;
-  const toneValue =
-    toneSource?.s.evidence.find((e) =>
-      ['Supportive', 'Steady', 'Take care'].includes(e),
-    ) ??
-    (toneSource?.s.direction === 'support'
-      ? 'Supportive'
-      : toneSource?.s.direction === 'caution'
-        ? 'Take care'
-        : 'Steady');
+    period === 'day'
+      ? (sunrise ??
+        eligible.find(
+          (i) =>
+            i.s.window.exactUtc &&
+            (lunation(i) ||
+              ['jupiter', 'saturn'].includes(i.s.contact?.mover ?? '')),
+        ))
+      : lead;
+  let toneValue: SystemTone = input.tones.vedic ?? 'Steady';
+  if (period === 'week') {
+    const days = items.filter((i) => i.s.factor === 'day-tone');
+    const counts = (['Supportive', 'Steady', 'Take care'] as const)
+      .map((t) => ({
+        t,
+        n: days.filter((i) => i.s.evidence.includes(t)).length,
+      }))
+      .sort((a, b) => b.n - a.n);
+    if (days.length)
+      toneValue = counts[0].n > counts[1].n ? counts[0].t : 'Steady';
+  } else if (period === 'day') {
+    const west = input.tones.western;
+    if (!input.tones.vedic && toneSource)
+      toneValue =
+        toneSource.s.direction === 'support'
+          ? 'Supportive'
+          : toneSource.s.direction === 'caution'
+            ? 'Take care'
+            : 'Steady';
+    // The sunrise eighth-house safety cap from 36b has precedence over a western disagreement.
+    if (
+      !sunrise?.s.evidence.includes('vedic.transits.chandrashtama-day') &&
+      west &&
+      west !== toneValue &&
+      west !== 'Steady' &&
+      toneValue !== 'Steady'
+    )
+      toneValue = 'Steady';
+  }
   const tone = record(
     'tone',
     'tone/' + toneValue,
     0,
-    toneSource ? [toneSource] : [],
+    period === 'week'
+      ? items.filter((i) => i.s.factor === 'day-tone')
+      : toneSource
+        ? [toneSource]
+        : [],
     label('tone/' + toneValue, locale)!,
   ).text;
   const shown = new Set([headline.text]);
@@ -604,13 +713,19 @@ export function composePeriod(input: ComposePeriodInput) {
   const ordered =
     period === 'day'
       ? [...topics].sort((a, b) => dayOrder(a) - dayOrder(b) || rank(a, b))
-      : period === 'week' && headlineArea
+      : period === 'month' && lead?.s.factor === 'slow-span'
         ? [...topics].sort(
             (a, b) =>
-              Number(b.areas.includes(headlineArea)) -
-                Number(a.areas.includes(headlineArea)) || rank(a, b),
+              Number(b.s.factor === 'antar') - Number(a.s.factor === 'antar') ||
+              rank(a, b),
           )
-        : topics;
+        : period === 'week' && headlineArea
+          ? [...topics].sort(
+              (a, b) =>
+                Number(b.areas.includes(headlineArea)) -
+                  Number(a.areas.includes(headlineArea)) || rank(a, b),
+            )
+          : topics;
   for (const i of ordered) {
     const sys = i.s.system,
       result = body(i);
@@ -618,7 +733,12 @@ export function composePeriod(input: ComposePeriodInput) {
       !budget[sys] ||
       !result ||
       shown.has(result.text) ||
-      headline.text.includes(result.text)
+      headline.text
+        .toLocaleLowerCase(locale)
+        .includes(result.text.toLocaleLowerCase(locale)) ||
+      (i.s.readingId != null &&
+        evidence.headline.sources.some((s) => s.readingId === i.s.readingId) &&
+        period === 'month')
     )
       continue;
     const contact = contactIdentity(i.s);
@@ -631,7 +751,10 @@ export function composePeriod(input: ComposePeriodInput) {
       !highlights.length;
     const highlightArea = matched
       ? headlineArea
-      : period !== 'week' && bySystem[sys].length && !highlights.length
+      : period !== 'week' &&
+          i.s.factor !== 'antar' &&
+          bySystem[sys].length &&
+          !highlights.length
         ? representativeArea(i)
         : undefined;
     const path = highlightArea
@@ -665,7 +788,18 @@ export function composePeriod(input: ComposePeriodInput) {
       ? items
           .filter((i) => i.s.factor === 'avoid-window')
           .sort((a, b) => Temporal.Instant.compare(a.at, b.at))
-          .map((i, n) => timed('avoid.' + n, i))
+          .map((i, n) => {
+            const row = timed('avoid.' + n, i);
+            const [, , kind, a, b] = i.s.evidence;
+            if (kind?.split('+').includes('yama') && a && b)
+              row.text +=
+                ' ' +
+                copy('avoid-inner', {
+                  start: formatTime(Temporal.Instant.from(a)),
+                  end: formatTime(Temporal.Instant.from(b)),
+                });
+            return row;
+          })
       : [];
   const strip =
     period === 'week'
