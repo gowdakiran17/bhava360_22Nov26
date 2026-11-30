@@ -188,7 +188,10 @@ it.each(dates)(
             if (view.tone !== view.details.tones.vedic) {
               expect(view.tone).toBe(label('tone/Steady', locale));
               expect(opposed.length).toBeGreaterThan(0);
-              expect(sunrise.chandrashtama || sunrise.tara === 7).toBe(false);
+              expect(
+                sunrise.chandrashtama ||
+                  (sunrise.tara === 7 && vedic === 'Take care'),
+              ).toBe(false);
             }
             if (sunrise.chandrashtama) {
               const key = sunrise.reliefs.includes('chandra')

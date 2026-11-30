@@ -13,7 +13,7 @@ import {
   fromNumerology,
   fromWesternHoroscope,
   fromVedicToday,
-  fromVedicWeek,
+  combinedWeekSignals,
   fromVedicMonth,
   type PeriodKind,
   type ComposePeriodInput,
@@ -48,7 +48,11 @@ export async function makeHarness() {
       'segments' in v
         ? fromVedicToday(v)
         : 'days' in v
-          ? fromVedicWeek(v)
+          ? combinedWeekSignals(v, zone, (date) =>
+              fromWesternHoroscope(western.computeFacts({
+                ...person, localDate: date, period: 'day', viewerTimeZone: zone,
+              })).signals,
+            )
           : fromVedicMonth(v);
     const w = western.computeFacts({
       ...person,
