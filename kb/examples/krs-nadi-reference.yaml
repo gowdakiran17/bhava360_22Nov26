@@ -1,0 +1,19 @@
+synthetic: true
+approval: draft
+profile: krs-nadi-v1
+r1:
+  Asha:
+    ascendant: 312.29807767153795
+    d9_houses_in_d1_house_order: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1]
+  synthetic_boundary:
+    note: Independent test longitude for the low-confidence case.
+    ascendant: 313.1
+    d1_house: 2
+    d9_house: 3
+r2:
+  Ravi:
+    note: Invented boundary probes; these are not measured natal positions.
+    ascendant: 10
+    cases:
+    - {longitude: 0, houses: [1, 12]}
+    - {longitude: 29, houses: [1, 2]}

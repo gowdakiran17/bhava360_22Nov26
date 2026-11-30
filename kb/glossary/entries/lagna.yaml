@@ -27,6 +27,8 @@ used_by:
 - kp.number-horary.arc
 - kp.ruling-planets.repeated-lord
 - lal-kitab.fixed-houses.house-reference
+- nadi.krs-nadi.r1-sign-d9-house
+- nadi.krs-nadi.r2-edge-feet
 - nadi.nakshatra-nadi.area-polarity-sets
 - nadi.nakshatra-nadi.hit-grids
 - nadi.nakshatra-nadi.house-meanings-by-life-area

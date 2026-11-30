@@ -19,6 +19,48 @@ groups:
   not: single child
 unknown: Missing, unstable or incompatible evidence yields unknown. Evaluate using the three-valued rules in the KB README.
 facts:
+  krs.nadi.d9_house:
+    type: integer
+    producer: nadi.krs-nadi
+    origin: Whole-sign D9 house of the selected D1 house sign.
+    dependencies:
+    - D1 house number
+    - Lahiri ascendant longitude
+    - declared precision
+    unknown_if: Birth time is not exact or the ascendant is unavailable.
+  krs.nadi.r1_low_confidence:
+    type: boolean
+    producer: nadi.krs-nadi
+    origin: Distance of D1 ascendant to nearest navamsa boundary is at most half a degree.
+    dependencies:
+    - Lahiri ascendant longitude
+    - declared precision
+    unknown_if: Birth time is not exact or the ascendant is unavailable.
+  krs.nadi.edge:
+    type: boolean
+    producer: nadi.krs-nadi
+    origin: Selected graha lies within the configured distance of a sign edge.
+    dependencies:
+    - graha longitude
+    - graha identity
+    - edge threshold
+    unknown_if: Missing longitude or unknown birth time for the Moon.
+  krs.nadi.sign_feet:
+    type: array
+    producer: nadi.krs-nadi
+    origin: Occupied sign and, at an eligible boundary, the neighbouring sign.
+    dependencies:
+    - krs.nadi.edge
+    - graha longitude
+    unknown_if: Longitude unavailable or unknown birth time for the Moon.
+  krs.nadi.house_feet:
+    type: array
+    producer: nadi.krs-nadi
+    origin: Map each eligible sign foot to a whole-sign house.
+    dependencies:
+    - krs.nadi.sign_feet
+    - D1 lagna sign
+    unknown_if: Unknown birth time or unavailable lagna or sign feet.
   d1.sun.opposite_nakshatra:
     type: enum
     producer: vedic.krs-lens

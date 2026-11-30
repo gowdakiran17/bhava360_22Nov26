@@ -50,3 +50,7 @@ krs_batch_1:
 - vedic.nakshatras-krs.uttara-bhadrapada
 - vedic.nakshatras-krs.uttara-phalguni
 - vedic.nakshatras-krs.vishakha
+
+krs_nadi_batch_1:
+- nadi.krs-nadi.r1-sign-d9-house
+- nadi.krs-nadi.r2-edge-feet

@@ -388,7 +388,7 @@ def main():
             continue
         rid=data['id']
         expected_fields = set(template)
-        is_krs = data.get('feature_gate') in ('krs-nakshatra', 'bhrigu-nandi-nadi')
+        is_krs = data.get('feature_gate') in ('krs-nakshatra', 'bhrigu-nandi-nadi', 'krs-nadi')
         if is_krs:
             expected_fields.update(('krs', 'status'))
             if 'user_text' not in data:
@@ -396,7 +396,8 @@ def main():
         if data['system']=='nadi':
             expected_fields.update(('status','native_review_needed'))
         if 'tag' in data:
-            require(data['tag'] in ('CLASSICAL','MODERN','MODERN/POPULAR'),rid+' tradition tag')
+            require(data['tag'] in ('CLASSICAL','MODERN','MODERN/POPULAR') or
+                    (data['tag']=='KRS-specific' and data.get('feature_gate')=='krs-nadi'),rid+' tradition tag')
             expected_fields.add('tag')
         if data['system']=='lal-kitab':
             expected_fields.add('native_review_needed')
@@ -594,6 +595,8 @@ def main():
     validate_nadi(rules,read,require)
     from krs_lens import validate as validate_krs
     validate_krs(rules, read, require, ROOT)
+    from krs_nadi import validate as validate_krs_nadi
+    validate_krs_nadi(rules, read, require, ROOT)
     from gochara import validate_gochara
     validate_gochara(rules,read,evaluate,require)
     from other_dashas import validate_other_dashas

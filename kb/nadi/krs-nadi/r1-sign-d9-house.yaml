@@ -1,0 +1,106 @@
+id: nadi.krs-nadi.r1-sign-d9-house
+system: nadi
+topic: krs-nadi
+title: D1 sign in a D9 house
+doctrine_profile: krs-nadi-v1
+approval: draft
+status: held
+visibility: admin-only
+feature_gate: krs-nadi
+tag: KRS-specific
+rule: Select the sign of a D1 whole-sign house. Locate that same sign among the houses counted from the D9 ascendant.
+conditions:
+  all:
+  - fact: krs.nadi.d9_house
+    op: in
+    value:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+meaning: The selected house pair can index a private preview. Unlisted pairs have no preview.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: KRS Nadi video (untitled c)
+  verse: null
+  other_locator: 'KRS Nadi course video: KRS Nadi video (untitled c) @00:11'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: KRS Nadi video (untitled c)
+  verse: null
+  other_locator: 'KRS Nadi course video: KRS Nadi video (untitled c) @00:27'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: KRS Nadi Navamsa 4
+  verse: null
+  other_locator: 'KRS Nadi course video: KRS Nadi Navamsa 4 @01:34'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+- book: KRS Nadi course video
+  work_id: krs-nadi-course
+  edition: krs-nadi-course-private
+  chapter: KRS Nadi Navamsa 4
+  verse: null
+  other_locator: 'KRS Nadi course video: KRS Nadi Navamsa 4 @01:50'
+  verification: locator_medium
+  locator_note: Timestamp supplied for private review; not independently verified.
+confidence: medium
+review_notes: Private method awaiting review.
+native_review:
+  kn: pending
+  hi: pending
+native_review_needed: true
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: natal
+  reference: lagna
+  area_strength: {}
+krs:
+  input: D1 house sign only; disregard occupants and lord
+  d9_lagna_sign_index: floor((9 * sidereal ascendant modulo 360) / 30)
+  d9_house: 1 + ((D1 house sign index - D9 lagna sign index) modulo 12)
+  required_precision: exact
+  low_confidence_edge_degrees: 0.5
+  pair_lines:
+  - d1_house: 7
+    d9_house: 3
+    en: Partnerships can grow through everyday effort and open talk.
+    kn: ದಿನನಿತ್ಯದ ಪ್ರಯತ್ನ ಮತ್ತು ಮುಕ್ತ ಮಾತುಕತೆಯಿಂದ ಪಾಲುದಾರಿಕೆ ಬೆಳೆಯಬಹುದು.
+    hi: रोज़ की कोशिश और खुली बातचीत से साझेदारी बढ़ सकती है।
+  - d1_house: 4
+    d9_house: 12
+    en: You may find comfort in a place away from where you grew up.
+    kn: ನೀವು ಬೆಳೆದ ಊರಿನಿಂದ ದೂರದ ಸ್ಥಳದಲ್ಲೂ ನೆಮ್ಮದಿ ಸಿಗಬಹುದು.
+    hi: जहाँ आप पले-बढ़े हैं, वहाँ से दूर भी आपको सुकून मिल सकता है।
+  - d1_house: 2
+    d9_house: 8
+    en: Simple, steady saving habits can help.
+    kn: ನಿಯಮಿತವಾಗಿ ಸ್ವಲ್ಪ ಉಳಿತಾಯ ಮಾಡುವ ಅಭ್ಯಾಸ ನೆರವಾಗಬಹುದು.
+    hi: थोड़ी-थोड़ी बचत की आदत मदद कर सकती है।
+  - d1_house: 6
+    d9_house: 2
+    en: Patience in family conversations can help.
+    kn: ಕುಟುಂಬದವರ ಜೊತೆ ಮಾತನಾಡುವಾಗ ತಾಳ್ಮೆ ನೆರವಾಗಬಹುದು.
+    hi: परिवार में बातचीत के दौरान धैर्य मदद कर सकता है।
