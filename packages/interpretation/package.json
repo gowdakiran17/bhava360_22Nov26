@@ -5,6 +5,7 @@
   "exports": "./src/index.ts",
   "type": "module",
   "dependencies": {
+    "@bhava360/core": "workspace:*",
     "@bhava360/engine-numerology": "workspace:*",
     "@bhava360/engine-vedic": "workspace:*",
     "@bhava360/engine-western": "workspace:*",

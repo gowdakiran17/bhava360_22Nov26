@@ -226,7 +226,7 @@ function segments(add: Add, segments: Today['segments'], anchorUtc?: string) {
         rows: ['transit-strength'],
         ids: ['vedic.transits.over-natal-graha'],
         evidence: grahas,
-        areas: [s.contactAreas[grahas[0]]].filter(Boolean),
+        areas: grahas.map((g) => s.contactAreas[g]).filter(Boolean),
         tag: 'POPULAR',
         dayAnchor,
       });
