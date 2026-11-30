@@ -28,3 +28,10 @@ export function toPublicProjection(reading: { text: string; evidence: readonly s
 }
 export { resolveBirth, gregorianDay, startOfCivilDay, calendarWindow } from './birth';
 export * from './ephemeris';
+
+// Kannada and Hindi separate earlier items with commas and the last with a conjunction.
+export function localizedList(items: readonly string[], locale: 'en' | 'kn' | 'hi') {
+  if (items.length < 2) return items.join('');
+  if (locale === 'en') return new Intl.ListFormat('en', {type:'conjunction'}).format(items);
+  return items.slice(0,-1).join(', ') + (locale === 'kn' ? ' ಮತ್ತು ' : ' और ') + items.at(-1);
+}

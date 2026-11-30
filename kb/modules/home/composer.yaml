@@ -215,6 +215,10 @@ messages:
     en: "For most of {month}, {mainReading} From about {date}, {nextReading}"
     kn: "{month}ಯ ಹೆಚ್ಚಿನ ಭಾಗದಲ್ಲಿ {mainReading} ಸುಮಾರು {date}ರಿಂದ {nextReading}"
     hi: "{month} के ज़्यादातर हिस्से में {mainReading} लगभग {date} से {nextReading}"
+  headline-month-slow-change:
+    en: "For most of {month}, {mainReading} From about {date}, as {mover} changes sign, {nextReading}"
+    kn: "{month}ಯ ಹೆಚ್ಚಿನ ಭಾಗದಲ್ಲಿ {mainReading} ಸುಮಾರು {date}ರಿಂದ {mover} ರಾಶಿ ಬದಲಿಸಿದ ನಂತರ, {nextReading}"
+    hi: "{month} के ज़्यादातर हिस्से में {mainReading} लगभग {date} से, जब {mover} राशि बदलता है, {nextReading}"
   headline-month-span:
     en: "For most of {month}, {mainReading}"
     kn: "{month}ಯ ಹೆಚ್ಚಿನ ಭಾಗದಲ್ಲಿ {mainReading}"

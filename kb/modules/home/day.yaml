@@ -52,3 +52,16 @@ chandrashtama_copy:
   softened: [chandrashtama-softened-1, chandrashtama-softened-2, chandrashtama-softened-3]
   selection: Use one daily sentence per contact. For named relief use the relieved set in v3; the softened set remains available to current readers. Require the same person's supportive Tara under vedic/muhurta/ranking-policy.yaml (reliefs.chandra). This neutralises only the corresponding Chandra caution.
 period_v3: {approval: draft, native_review: {kn: pending, hi: pending}, tag: MODERN/POPULAR, verification: editorial-no-classical-claim, locator: bhava360-period-v3}
+
+# Editorial life-area labels for the daily Moon crossing a natal graha.
+# For an unmapped graha, use the available house reading's life area.
+over_natal_areas:
+  sun: career
+  moon: family-home
+  mercury: learning
+  venus: love-marriage
+  mars: career
+  jupiter: learning
+  saturn: career
+  rahu: travel-relocation
+  ketu: spirituality

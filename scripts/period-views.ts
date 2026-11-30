@@ -81,17 +81,20 @@ export async function* views(mode: 'pack' | 'sweep'): AsyncGenerator<View> {
           locale,
           useHistory ? history[locale] : [],
         );
-        if (useHistory)
-          for (const { messageKey, variant, localDate } of Object.values(
-            reading.admin.evidence,
-          ))
-            history[locale].push({ messageKey, variant, localDate });
+        const lines = linesOf(reading);
+        if (useHistory) {
+          for (const {path,text,evidence} of lines) {
+            if (!path.endsWith('.text')) continue;
+            const {messageKey,variant,localDate} = evidence;
+            history[locale].push({messageKey,variant,localDate,text});
+          }
+        }
         yield {
           name: p === tierCAsha ? 'Asha (Tier C)' : p.name,
           date,
           period,
           locale,
-          lines: linesOf(reading),
+          lines,
         };
       }
     }

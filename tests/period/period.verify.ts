@@ -110,7 +110,9 @@ it.each(dates)(
           if (headlines[locale].has(view.headline.text)) {
             expect
               .soft(headline.messageKey, context)
-              .toMatch(/^headline-month-(slow|span)$|^headline-moon-area$/);
+              .toMatch(
+                /^headline-month-(slow(?:-change)?|span)$|^headline-moon-area$/,
+              );
             expect
               .soft(headlines[locale].get(view.headline.text), context)
               .toBe(signature);
@@ -173,18 +175,21 @@ it.each(dates)(
                 utcNanoseconds(s.startUtc) <= at &&
                 at < utcNanoseconds(s.endUtc),
             )!;
-            const vedic = day.dayTone,
-              western = facts.w.tone;
-            const opposite =
-              (vedic === 'Supportive' && western === 'Take care') ||
-              (vedic === 'Take care' && western === 'Supportive');
-            expect(view.tone).toBe(
-              label(
-                'tone/' +
-                  (opposite && !sunrise.chandrashtama ? 'Steady' : vedic),
-                locale,
-              ),
+            const vedic = day.dayTone;
+            const opposed = view.admin.signals.filter(
+              (s) =>
+                s.system === 'western' &&
+                s.contact &&
+                s.contact.mover !== 'moon' &&
+                (vedic === 'Supportive'
+                  ? s.direction === 'caution'
+                  : s.direction === 'support'),
             );
+            if (view.tone !== view.details.tones.vedic) {
+              expect(view.tone).toBe(label('tone/Steady', locale));
+              expect(opposed.length).toBeGreaterThan(0);
+              expect(sunrise.chandrashtama || sunrise.tara === 7).toBe(false);
+            }
             if (sunrise.chandrashtama) {
               const key = sunrise.reliefs.includes('chandra')
                 ? 'chandrashtama-relieved'
@@ -450,7 +455,11 @@ it('renders the daylight eighth, aspect families, and slow spans in the January 
       const day = wed.render(locale);
       expect(day.avoid.some((r) => /8:08.*9:34/u.test(r.text))).toBe(true);
       const m = month.render(locale);
-      expect(m.admin.evidence.headline.messageKey).toBe('headline-month-slow');
+      expect(m.admin.evidence.headline.messageKey).toBe(
+        p.name === 'Asha'
+          ? 'headline-month-slow-change'
+          : 'headline-month-slow',
+      );
       expect(m.tone).toBe(label('tone/Steady', locale));
       expect(
         m.headline.text.split(/[.!?।]+/u).filter((s) => s.trim()),
@@ -474,7 +483,7 @@ it('renders the daylight eighth, aspect families, and slow spans in the January 
   for (const locale of ['en', 'kn', 'hi'] as const) {
     const a = asha.render(locale),
       r = ravi.render(locale);
-    expect(a.tone).toBe(label('tone/Steady', locale));
+    expect(a.tone).toBe(label('tone/Supportive', locale));
     expect(a.admin.evidence.headline.messageKey).toBe(
       'headline-contact-tension',
     );
@@ -491,3 +500,55 @@ it('renders the daylight eighth, aspect families, and slow spans in the January 
     expect(r.admin.headlineArea).toBe('friends-gains');
   }
 }, 60000);
+
+it('keeps the three January cautions and the localized month and contact copy', () => {
+  for (const [index, date] of [
+    [1, '09'],
+    [2, '10'],
+    [3, '10'],
+  ] as const) {
+    const day = read(profiles[index], '2027-01-' + date, 'day', zones[0]);
+    for (const locale of ['en', 'kn', 'hi'] as const) {
+      const r = day.render(locale);
+      expect(r.details.tones.vedic).toBe(label('tone/Take care', locale));
+      expect(r.details.tones.western).toBe(label('tone/Supportive', locale));
+      expect(r.tone).toBe(r.details.tones.vedic);
+    }
+  }
+  for (const p of [profiles[1], profiles[2]]) {
+    const month = read(p, '2027-01-04', 'month', zones[0]);
+    for (const locale of ['en', 'kn', 'hi'] as const) {
+      const lines = Object.entries(month.render(locale).admin.evidence)
+        .filter(([k]) => k.startsWith('bySystem.vedic.'))
+        .map(([, v]) => v.sources[0]);
+      expect(lines.map((s) => s.readingId)).toContain(
+        'vedic.transits.sade-sati-closing',
+      );
+      expect(lines.map((s) => s.factor)).toContain('antar');
+      expect(lines.map((s) => s.factor)).not.toContain('pratyantar');
+    }
+  }
+  const jan = read(profiles[0], '2027-01-04', 'month', zones[0]);
+  expect(jan.render('en').headline.text).toBe(
+    'For most of January, steady contributions to a group may bring lasting gains. From about January 25, as Jupiter changes sign, you may want to break a large learning goal into shorter steps.',
+  );
+  expect(jan.render('kn').headline.text).toBe(
+    'ಜನವರಿಯ ಹೆಚ್ಚಿನ ಭಾಗದಲ್ಲಿ ತಂಡಕ್ಕೆ ನಿಯಮಿತವಾಗಿ ನೆರವಾದರೆ ದೀರ್ಘಕಾಲದ ಪ್ರಯೋಜನ ಸಿಗಬಹುದು. ಸುಮಾರು ಜನವರಿ 25ರಿಂದ ಗುರು ರಾಶಿ ಬದಲಿಸಿದ ನಂತರ, ದೊಡ್ಡ ಕಲಿಕೆಯ ಗುರಿಯನ್ನು ಸಣ್ಣ ಹಂತಗಳಾಗಿ ಹಂಚಿಕೊಳ್ಳಬಹುದು.',
+  );
+  expect(jan.render('hi').headline.text).toBe(
+    'जनवरी के ज़्यादातर हिस्से में समूह में नियमित योगदान से लंबे समय तक लाभ मिल सकता है। लगभग 25 जनवरी से, जब गुरु राशि बदलता है, सीखने के बड़े लक्ष्य को छोटे चरणों में बाँट सकते हैं।',
+  );
+  const meera = read(profiles[2], '2027-01-06', 'day', zones[0]);
+  for (const [locale, names] of [
+    ['kn', 'ಸೂರ್ಯ, ಬುಧ, ಶುಕ್ರ ಮತ್ತು ಕೇತು'],
+    ['hi', 'सूर्य, बुध, शुक्र और केतु'],
+  ] as const) {
+    expect(texts(projectPeriod(meera.render(locale))).join(' ')).toContain(
+      names,
+    );
+  }
+  const asha = read(profiles[0], '2027-01-07', 'day', zones[0]);
+  expect(asha.reading.admin.evidence.headline.messageKey).toMatch(
+    /^chandrashtama-[123]$/,
+  );
+});

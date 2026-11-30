@@ -1,3 +1,4 @@
+import { localizedList } from '@bhava360/core';
 import { expect, it } from 'vitest';
 import {
   composePeriod,
@@ -67,7 +68,7 @@ it('prefers a personal exact contact to the sunrise Moon, with its time and one 
     vedic: 'Supportive',
     western: 'Take care',
   });
-  expect(result.tone).toBe('Steady');
+  expect(result.tone).toBe('Supportive');
   expect(result.headline.text).toContain('flows easily');
   expect(result.bySystem.western).toEqual([]);
   expect(
@@ -283,4 +284,65 @@ it('requires approved readings in the body and rejects out-of-window signals', (
       }),
     ]).quiet,
   ).toBe(true);
+});
+
+it('allows a non-Moon softening vote and protects the sunrise caution grades', () => {
+  const sunrise = signal({ dayAnchor: true, direction: 'caution' });
+  const options = {
+    approvedReadingIds,
+    tones: { vedic: 'Take care', western: 'Supportive' } as const,
+  };
+  const moon = { ...exact, contact: { mover: 'moon', target: 'sun' } };
+  expect(run([sunrise, moon], options).tone).toBe('Take care');
+  expect(run([sunrise, moon, exact], options).tone).toBe('Steady');
+  for (const [grade, expected] of [
+    [3, 'Steady'],
+    [5, 'Steady'],
+    [7, 'Take care'],
+  ] as const) {
+    const tara = signal({
+      dayAnchor: true,
+      factor: 'tara',
+      evidence: ['vedic-today', 'tara', String(grade)],
+    });
+    expect(run([sunrise, tara, moon, exact], options).tone).toBe(expected);
+  }
+  expect(
+    run(
+      [{ ...sunrise, evidence: ['vedic.transits.chandrashtama-day'] }, exact],
+      options,
+    ).tone,
+  ).toBe('Take care');
+});
+
+it('joins Indic planet names without a final comma for pairs and longer lists', () => {
+  expect(localizedList(['ಸೂರ್ಯ', 'ಬುಧ', 'ಶುಕ್ರ', 'ಕೇತು'], 'kn')).toBe(
+    'ಸೂರ್ಯ, ಬುಧ, ಶುಕ್ರ ಮತ್ತು ಕೇತು',
+  );
+  expect(localizedList(['सूर्य', 'बुध', 'शुक्र', 'केतु'], 'hi')).toBe(
+    'सूर्य, बुध, शुक्र और केतु',
+  );
+  expect(localizedList(['मंगल', 'शनि'], 'hi')).toBe('मंगल और शनि');
+});
+it('keeps the Saturn phase and antar when the slow headline uses the first Vedic slot', () => {
+  const make = (factor: string, readingId: string, body = '') =>
+    signal({
+      factor,
+      readingId,
+      layer: 'chapter',
+      evidence: [factor, readingId, body],
+    });
+  const rows = [
+    make('slow-span', 'vedic.transits.jupiter-moon-house-7', 'jupiter'),
+    make('closing', 'vedic.transits.sade-sati-closing'),
+    make('antar', 'vedic.dashas-vimshottari.mercury-ketu-antar'),
+    make('pratyantar', 'vedic.dashas-vimshottari.pratyantar-mars'),
+  ];
+  const r = run(rows, {
+    period: 'month',
+    approvedReadingIds: new Set(rows.map((s) => s.readingId!)),
+  });
+  expect(r.admin.evidence.headline.sources).toEqual([rows[0]]);
+  expect(r.admin.evidence['bySystem.vedic.0'].sources).toEqual([rows[1]]);
+  expect(r.admin.evidence['bySystem.vedic.1'].sources).toEqual([rows[2]]);
 });

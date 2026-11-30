@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import {
+  localizedList,
   birthEpoch,
   startOfCivilDay,
   resolveBirth,
@@ -117,6 +118,7 @@ export function createVedicTodayEngine(port: EphemerisPort) {
     common = commonData().resources;
   const policy = common['modules/home/day.yaml'] as DailyTimingPolicy & {
     profile: string;
+    over_natal_areas: Partial<Record<Graha, string>>;
     factors: { sav: { minimum: number }; tithi: { classes: string[] } };
     chandrashtama_copy: { rule_id: string };
   };
@@ -144,19 +146,6 @@ export function createVedicTodayEngine(port: EphemerisPort) {
     kb,
     'transits/qualifiers',
   ).areas;
-  const planetAreas = Object.fromEntries(
-    bodies.map((g) => [
-      g,
-      Object.entries(common)
-        .filter(
-          ([path, doc]) =>
-            path.startsWith('life-areas/') &&
-            path.endsWith('/reading.yaml') &&
-            (doc as { karakas: string[] }).karakas.includes(g),
-        )
-        .map(([path]) => path.split('/')[1]),
-    ]),
-  ) as Record<Graha, string[]>;
   const star = (lon: number) => Math.floor((lon * 3600) / kb.widths.nakshatra);
   const edges = [
     ...new Set([
@@ -420,23 +409,10 @@ export function createVedicTodayEngine(port: EphemerisPort) {
       const moonOverNatal =
         tier === 'C' ? null : bodies.filter((g) => natal[g] === s);
       const contactAreas = Object.fromEntries(
-        (moonOverNatal ?? []).map((g) => {
-          if (
-            moonOverNatal?.includes('saturn') ||
-            (moonOverNatal?.includes('sun') &&
-              moonOverNatal.includes('mercury'))
-          )
-            return [g, 'career'];
-          const matches = planetAreas[g];
-          return [
-            g,
-            matches.find((a) => antarFocus?.areas.includes(a)) ??
-              matches.find(
-                (a) => id && kb.rules[id].rule.life_areas.includes(a),
-              ) ??
-              matches[0],
-          ];
-        }),
+        (moonOverNatal ?? []).map((g) => [
+          g,
+          policy.over_natal_areas[g] ?? (id && kb.rules[id].rule.life_areas[0]),
+        ]),
       ) as Record<string, string>;
       const chandrashtama = house === 8;
       const tone = personalDayTone({
@@ -664,20 +640,25 @@ export function projectVedicToday(
               entries[keys['glossary/entries/' + g + '.yaml']]?.term;
             return key && messages[key];
           });
-          const areaKey =
-            entries[
-              keys['life-areas/catalog.yaml#' + s.contactAreas[grahas[0]]]
-            ]?.label;
-          if (grahas.length && areaKey && names.every((v): v is string => !!v))
+          const areaLabels = [
+            ...new Set(grahas.map((g) => s.contactAreas[g])),
+          ].flatMap((area) => {
+            const key = entries[keys['life-areas/catalog.yaml#' + area]]?.label;
+            return key ? [messages[key] as string] : [];
+          });
+          if (
+            grahas.length &&
+            areaLabels.length &&
+            names.every((v): v is string => !!v)
+          )
             text.add(
-              copy('over-natal-graha-named')
-                .replace(
-                  '{planet}',
-                  new Intl.ListFormat(locale, { type: 'conjunction' }).format(
-                    names,
-                  ),
-                )
-                .replace('{area}', messages[areaKey]),
+              copy(
+                areaLabels.length === 1
+                  ? 'over-natal-graha-named'
+                  : 'over-natal-graha-areas',
+              )
+                .replace('{planet}', localizedList(names, locale))
+                .replace('{area}', localizedList(areaLabels, locale)),
             );
         }
         return {
