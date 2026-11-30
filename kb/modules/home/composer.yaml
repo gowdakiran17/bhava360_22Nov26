@@ -219,6 +219,10 @@ messages:
     en: "For most of {month}, {mainReading}"
     kn: "{month}ಯ ಹೆಚ್ಚಿನ ಭಾಗದಲ್ಲಿ {mainReading}"
     hi: "{month} के ज़्यादातर हिस्से में {mainReading}"
+  avoid-inner:
+    en: Within that stretch, you may keep {start} to {end} for familiar tasks.
+    kn: ಈ ಅವಧಿಯಲ್ಲಿ {start} ರಿಂದ {end} ವರೆಗೆ ಪರಿಚಿತ ಕೆಲಸಗಳಿಗೆ ಸಮಯ ಇಟ್ಟುಕೊಳ್ಳಬಹುದು.
+    hi: इस अवधि में {start} से {end} तक परिचित कामों के लिए समय रख सकते हैं।
   gentle-pace:
     en: A slower pace may suit the day.
     kn: ಆ ದಿನಕ್ಕೆ ನಿಧಾನಗತಿ ಹೊಂದಬಹುದು.
