@@ -243,7 +243,8 @@ class EngineExport(unittest.TestCase):
                             ['headline-contact','headline-contact-tension','headline-contact-harmonious']},
                          'lunation-personal': ['date','target'], 'lunation-personal-full': ['date','target'],
                          'pair-fallback': ['mover','target'], 'go-gently-day-4': ['day'],
-                         'best-days-4': ['area','day1','day2']})
+                         'best-days-4': ['area','day1','day2'],
+                         'best-day-area': ['day','area'], 'easiest-week-day': ['day','area']})
         self.assertEqual(set(messages), set(expected))
         for locale in ('en', 'kn', 'hi'):
             self.assertEqual(len({m[locale] for m in messages.values()}), len(messages))

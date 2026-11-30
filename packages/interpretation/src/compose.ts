@@ -459,26 +459,30 @@ export function composePeriod(input: ComposePeriodInput) {
   function body(i: Item) {
     if (i.s.system === 'western') {
       const pair = contactCopy(i);
-      if (pair || i !== decision?.decidingVoter || !i.s.contact) return pair;
+      if (i !== decision?.decidingVoter || !i.s.contact || lunation(i))
+        return pair;
       // A voter without an authored pair still has a public contact caption.
       // Only localized point labels and the observed aspect reach this line.
       const mover = name(i.s.contact.mover),
         target = name(i.s.contact.target, true);
-      if (!mover || !target) return null;
+      if (!mover || !target) return pair;
       const key = ['return', 'conjunction'].includes(i.s.factor)
         ? 'headline-contact'
         : i.s.direction === 'support'
           ? 'headline-contact-harmonious'
           : 'headline-contact-tension';
-      return {
-        key,
-        text: copy(key, {
-          when: formatDate(localDate),
-          mover,
-          target,
-          pairText: '',
-        }).trim(),
-      };
+      // The date or time belongs to the headline only. Reuse its localized aspect clause.
+      const template = message(
+        'modules/home/composer.yaml#messages/' + key,
+        locale,
+      );
+      const untimed = template.replace(/^\{when\}(?:,|:| पर)\s*/u, '');
+      const text = untimed
+        .replace('{mover}', mover)
+        .replace('{target}', target)
+        .replace('{pairText}', pair?.text ?? '')
+        .trim();
+      return { key: pair?.key ?? key, text };
     }
     if (
       i.s.factor === 'sunrise-activity' ||
@@ -497,6 +501,13 @@ export function composePeriod(input: ComposePeriodInput) {
       return dailyVariant(key);
     }
     if (i === decision?.tara && care && i.s.direction === 'caution') {
+      if (i.s.evidence.at(-1) === '7') {
+        const key = 'star-caution-1';
+        return {
+          key,
+          text: message('modules/home/copy.yaml#messages/' + key, locale),
+        };
+      }
       return dailyVariant('star-caution', 2);
     }
     if (!allowed(i.s)) return null;
@@ -513,6 +524,7 @@ export function composePeriod(input: ComposePeriodInput) {
     }
     if (period === 'day' && i.s.factor === 'moon-over-natal') {
       const grahas = i.s.evidence.slice(i.s.evidence.indexOf(key) + 1);
+      if (!grahas.length || grahas.includes('moon')) return null;
       const names = grahas.map(
         (g) =>
           label(
@@ -535,7 +547,14 @@ export function composePeriod(input: ComposePeriodInput) {
           .replace(
             '{area}',
             areaList(
-              i.s.lifeAreas.filter((a) => i.areas.includes(a)).map(areaLabel),
+              i.s.lifeAreas
+                .filter((a) => i.areas.includes(a))
+                .map((a) =>
+                  message(
+                    'modules/home/copy.yaml#messages/area-noun-' + a,
+                    locale,
+                  ),
+                ),
               locale,
             ),
           ),
@@ -593,9 +612,41 @@ export function composePeriod(input: ComposePeriodInput) {
             representativeArea(t),
         )?.areas[0]
       : undefined);
+  const supportiveDates = new Set(
+    eligible
+      .filter(
+        (i) => i.s.factor === 'day-tone' && i.s.evidence.includes('Supportive'),
+      )
+      .map((i) => civil(i.at)),
+  );
   const recommended = eligible
-    .filter((i) => i.s.factor === 'best-day')
-    .sort((a, b) => Temporal.Instant.compare(a.at, b.at));
+    .filter(
+      (i) =>
+        i.s.factor === 'best-day' &&
+        supportiveDates.has(civil(i.at)) &&
+        representativeArea(i),
+    )
+    .sort((a, b) => Temporal.Instant.compare(a.at, b.at))
+    .slice(0, defaults.bestDays);
+  const bestDays = recommended.map((i) => civil(i.at));
+  const sharedArea =
+    recommended.length === 2 &&
+    representativeArea(recommended[0]) === representativeArea(recommended[1]);
+  const bestKey = sharedArea ? 'best-days-4' : 'best-day-area';
+  const bestText = sharedArea
+    ? copy(bestKey, {
+        day1: formatDate(bestDays[0]),
+        day2: formatDate(bestDays[1]),
+        area: areaLabel(representativeArea(recommended[0])!),
+      })
+    : recommended
+        .map((i) =>
+          copy(bestKey, {
+            day: formatDate(civil(i.at)),
+            area: areaLabel(representativeArea(i)!),
+          }),
+        )
+        .join(' ');
   let lead: Item | undefined,
     headline: Line | undefined,
     headlineArea: string | undefined;
@@ -709,19 +760,26 @@ export function composePeriod(input: ComposePeriodInput) {
       const moonReading = tara && body(i);
       if (moonReading && !text.includes(moonReading.text))
         text += ' ' + moonReading.text;
-      if (repeated(text)) {
+      if (repeated(text) || (moonReading && repeated(moonReading.text))) {
         const activity = topics.find((t) => t.s.factor === 'sunrise-activity');
         const alternative = activity && body(activity);
-        if (activity && alternative) {
+        const options = [
+          ...(activity && alternative
+            ? [{ item: activity, text: alternative.text }]
+            : []),
+          ...(care ? [{ item: i, text: dailyVariant('Take care').text }] : []),
+          ...(body(i) ? [{ item: i, text: body(i)!.text }] : []),
+        ];
+        for (const option of options) {
           const replacement = copy('headline-moon-area', {
             area: areaLabel(area),
-            pairText: alternative.text,
+            pairText: option.text,
           });
-          if (!repeated(replacement)) {
-            key = 'headline-moon-area';
-            text = replacement;
-            rows.push(activity);
-          }
+          if (repeated(replacement) || repeated(option.text)) continue;
+          key = 'headline-moon-area';
+          text = replacement;
+          if (option.item !== i) rows.push(option.item);
+          break;
         }
       }
     } else if (i.s.factor === 'go-gently-day') {
@@ -737,24 +795,12 @@ export function composePeriod(input: ComposePeriodInput) {
         }
         text += ' ' + companion.text;
       }
-      // The weekly engine ranks these dates against the active antar's focus.
-      const days = recommended
-        .filter((day) => representativeArea(day))
-        .slice(0, 2);
-      const focus = days[0] && representativeArea(days[0]);
       if (
-        focus &&
-        days.length === 2 &&
+        recommended.length === 2 &&
         i.s.readingId !== 'vedic.transits.moon-moon-house-11'
       ) {
-        rows.push(...days);
-        text +=
-          ' ' +
-          copy('best-days-4', {
-            day1: formatDate(civil(days[0].at)),
-            day2: formatDate(civil(days[1].at)),
-            area: areaLabel(focus),
-          });
+        rows.push(...recommended);
+        text += ' ' + bestText;
       }
     } else if (lunation(i)) {
       const result = contactCopy(i);
@@ -817,6 +863,30 @@ export function composePeriod(input: ComposePeriodInput) {
     lead = i;
     headlineArea = area;
     break;
+  }
+  if (!headline && period === 'week') {
+    const strongest = eligible
+      .filter((i) => i.s.factor === 'day-tone' && representativeArea(i))
+      .sort((a, b) => {
+        const strength = (i: Item) =>
+          i.s.direction === 'support' ? 0 : i.s.direction === 'caution' ? 2 : 1;
+        return (
+          strength(a) - strength(b) || Temporal.Instant.compare(a.at, b.at)
+        );
+      })[0];
+    if (strongest) {
+      lead = strongest;
+      headline = record(
+        'headline',
+        'easiest-week-day',
+        0,
+        [strongest],
+        copy('easiest-week-day', {
+          day: formatDate(civil(strongest.at)),
+          area: areaLabel(representativeArea(strongest)!),
+        }),
+      );
+    }
   }
   headline ??= line('headline', 'quiet-' + period, []);
   const quiet = !lead;
@@ -1075,38 +1145,13 @@ export function composePeriod(input: ComposePeriodInput) {
         })
       : [];
 
-  const bestDays =
-    period === 'week'
-      ? [...new Set(recommended.map((i) => civil(i.at)))].slice(
-          0,
-          defaults.bestDays,
-        )
-      : [];
   const gentle =
     period === 'week'
       ? items.find((i) => i.s.factor === 'go-gently-day')
       : undefined;
-  const bestArea =
-    headlineArea &&
-    recommended.some(
-      (i) => bestDays.includes(civil(i.at)) && i.areas.includes(headlineArea),
-    )
-      ? headlineArea
-      : recommended.find((i) => i.areas.length)?.areas[0];
-  const bestDaysLine =
-    bestDays.length === 2 && bestArea
-      ? record(
-          'bestDays',
-          'best-days-4',
-          4,
-          recommended.filter((i) => bestDays.includes(civil(i.at))),
-          copy('best-days-4', {
-            day1: formatDate(bestDays[0]),
-            day2: formatDate(bestDays[1]),
-            area: areaLabel(bestArea),
-          }),
-        )
-      : null;
+  const bestDaysLine = bestText
+    ? record('bestDays', bestKey, sharedArea ? 4 : 0, recommended, bestText)
+    : null;
   for (const [n, day] of bestDays.entries())
     evidence['bestDays.' + n] = {
       messageKey: 'best-day',

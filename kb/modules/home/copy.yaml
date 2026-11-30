@@ -3,6 +3,9 @@ approval: draft
 native_review:
   kn: pending
   hi: pending
+native_reviewed_messages:
+  kn: [star-caution-1, star-caution-2, over-natal-graha-areas]
+  hi: [star-caution-1, star-caution-2, over-natal-graha-areas]
 messages:
   Supportive-1:
     en: A small step may come easily today.
@@ -327,17 +330,65 @@ messages:
   star-caution-1:
     en: Today may suit familiar tasks more than new beginnings.
     kn: ಇಂದು ಹೊಸ ಆರಂಭಗಳಿಗಿಂತ ಪರಿಚಿತ ಕೆಲಸಗಳು ಹೆಚ್ಚು ಸೂಕ್ತವಾಗಬಹುದು.
-    hi: आज नई शुरुआत से ज़्यादा जाने-पहचाने काम सहज रह सकते हैं।
+    hi: आज नई शुरुआत की बजाय जाने-पहचाने काम ज़्यादा सहज लग सकते हैं।
   star-caution-2:
     en: You can keep today's plans modest and leave room to adjust.
-    kn: ಇಂದಿನ ಯೋಜನೆಗಳನ್ನು ಸರಳವಾಗಿಟ್ಟು ಬದಲಾವಣೆಗೆ ಅವಕಾಶ ಇಡಬಹುದು.
-    hi: आज की योजनाएँ सीमित रखकर बदलाव की गुंजाइश रख सकते हैं।
+    kn: ಇಂದಿನ ಯೋಜನೆಗಳನ್ನು ಸರಳವಾಗಿಟ್ಟುಕೊಂಡು, ಬದಲಾವಣೆಗಳಿಗೂ ಸ್ವಲ್ಪ ಜಾಗ ಬಿಡಬಹುದು.
+    hi: आज योजनाएँ थोड़ी सीमित रखने से बदलाव के लिए जगह बनी रह सकती है।
   over-natal-graha-areas:
     en: Today the Moon passes the sign of your birth {planet}. Familiar themes around {area} may come up again.
-    kn: ಇಂದು ಚಂದ್ರನು ನಿಮ್ಮ ಜನ್ಮದ {planet} ಇರುವ ರಾಶಿಯಲ್ಲಿ ಸಾಗುತ್ತಾನೆ. {area} ಮುಂತಾದ ಪರಿಚಿತ ವಿಚಾರಗಳು ಮತ್ತೆ ಗಮನಕ್ಕೆ ಬರಬಹುದು.
-    hi: आज चंद्रमा आपकी जन्म-कुंडली में {planet} वाली राशि से गुज़रता है। {area} जैसी कुछ परिचित बातें फिर सामने आ सकती हैं।
+    kn: ಇಂದು ಚಂದ್ರನು ನಿಮ್ಮ ಜನ್ಮ ಜಾತಕದಲ್ಲಿ {planet} ಇರುವ ರಾಶಿಯಲ್ಲಿ ಸಂಚರಿಸುತ್ತಿದ್ದಾನೆ. {area} ವಿಷಯದಲ್ಲಿ ಪರಿಚಿತ ವಿಚಾರಗಳು ಮತ್ತೆ ಗಮನಕ್ಕೆ ಬರಬಹುದು.
+    hi: आज चंद्रमा आपकी जन्म कुंडली में {planet} वाली राशि से गुज़र रहा है। {area} से जुड़ी कुछ जानी-पहचानी बातें फिर सामने आ सकती हैं।
   over-natal-graha-named:
     en: Today the Moon passes the sign of your birth {planet}, so a familiar {area} theme may come up again.
     kn: ಇಂದು ಚಂದ್ರನು ನಿಮ್ಮ ಜನ್ಮದ {planet} ಇರುವ ರಾಶಿಯಲ್ಲಿ ಸಾಗುತ್ತಾನೆ; {area} ವಿಷಯದ ಪರಿಚಿತ ವಿಚಾರವೊಂದು ಮತ್ತೆ ಗಮನಕ್ಕೆ ಬರಬಹುದು.
     hi: आज चंद्रमा आपकी जन्म-कुंडली में {planet} वाली राशि से गुज़रता है; {area} से जुड़ी कोई पुरानी बात फिर सामने आ सकती है।
+  area-noun-career:
+    en: work
+    kn: ಕೆಲಸ
+    hi: काम
+  area-noun-learning:
+    en: learning
+    kn: ಕಲಿಕೆ
+    hi: पढ़ाई
+  area-noun-family-home:
+    en: family
+    kn: ಕುಟುಂಬ
+    hi: परिवार
+  area-noun-friends-gains:
+    en: friendship
+    kn: ಸ್ನೇಹ
+    hi: दोस्ती
+  area-noun-love-marriage:
+    en: relationships
+    kn: ಸಂಬಂಧಗಳು
+    hi: रिश्ते
+  area-noun-money:
+    en: money
+    kn: ಹಣ
+    hi: पैसा
+  area-noun-health:
+    en: health
+    kn: ಆರೋಗ್ಯ
+    hi: स्वास्थ्य
+  area-noun-travel-relocation:
+    en: travel
+    kn: ಪ್ರಯಾಣ
+    hi: यात्रा
+  area-noun-property-vehicles:
+    en: property
+    kn: ಆಸ್ತಿ
+    hi: संपत्ति
+  area-noun-children:
+    en: children
+    kn: ಮಕ್ಕಳು
+    hi: बच्चे
+  area-noun-business:
+    en: business
+    kn: ವ್ಯಾಪಾರ
+    hi: व्यवसाय
+  area-noun-spirituality:
+    en: reflection
+    kn: ಚಿಂತನೆ
+    hi: चिंतन
 period_v3: {approval: draft, native_review: {kn: pending, hi: pending}, tag: MODERN/POPULAR, verification: editorial-no-classical-claim, locator: bhava360-period-v3}

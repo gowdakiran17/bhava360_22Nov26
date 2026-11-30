@@ -220,7 +220,7 @@ function segments(add: Add, segments: Today['segments'], anchorUtc?: string) {
         evidence: [s.antarFocus.lord, ...s.antarLinks],
         tag: 'MODERN',
       });
-    const grahas = s.moonOverNatal ?? [];
+    const grahas = (s.moonOverNatal ?? []).filter((g) => g !== 'moon');
     if (grahas.length) {
       add('moon-over-natal', 'daily', anchor(grahas[0]), s, {
         rows: ['transit-strength'],
@@ -302,21 +302,29 @@ export function fromVedicWeek(
       startUtc: day.segments[0].startUtc,
       endUtc: day.segments.at(-1)!.endUtc,
     };
+    const segment = day.segments.find(
+      (s) =>
+        Temporal.Instant.compare(s.startUtc, day.anchorUtc) <= 0 &&
+        Temporal.Instant.compare(day.anchorUtc, s.endUtc) < 0,
+    );
+    const ids =
+      segment?.ruleIds.filter((id) =>
+        id.startsWith('vedic.transits.moon-moon-house-'),
+      ) ?? [];
+    const tone = overallTone?.(day) ?? day.dayTone;
     add('day-tone', 'daily', 'luminary', window, {
-      evidence: [overallTone?.(day) ?? day.dayTone],
+      ids,
+      evidence: [tone],
+      direction:
+        day.dayTone === 'Supportive'
+          ? 'support'
+          : day.dayTone === 'Take care'
+            ? 'caution'
+            : 'neutral',
     });
-    const best = f.bestDays?.find((d) => d.date === day.date);
-    if (best)
-      add('best-day', 'daily', 'luminary', window, {
-        areas: best.area ? [best.area] : [],
-        evidence: [best.tone],
-      });
+    if (f.bestDays?.some((d) => d.date === day.date))
+      add('best-day', 'daily', 'luminary', window, { ids, evidence: [tone] });
     if (day.date === f.goGentlyDay) {
-      const segment = day.segments.find(
-        (s) =>
-          Temporal.Instant.compare(s.startUtc, day.anchorUtc) <= 0 &&
-          Temporal.Instant.compare(day.anchorUtc, s.endUtc) < 0,
-      );
       add('go-gently-day', 'daily', 'luminary', window, {
         ids: segment?.ruleIds,
         direction: 'caution',

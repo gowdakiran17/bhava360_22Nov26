@@ -102,7 +102,8 @@ it.each(dates)(
         for (const locale of ['en', 'kn', 'hi'] as const) {
           const view = locale === 'en' ? reading : render(locale);
           const context = [p.name, date, period, locale].join(' ');
-          // The B3 headline deliberately shares wording when the selected house spans match.
+          // Identical dated evidence can share a headline, including a weekly caution
+          // when neither profile has a second supportive day to append.
           const headline = view.admin.evidence.headline;
           const signature = JSON.stringify(
             headline.sources.map((s) => [s.factor, s.readingId, s.window]),
@@ -111,7 +112,7 @@ it.each(dates)(
             expect
               .soft(headline.messageKey, context)
               .toMatch(
-                /^headline-month-(slow(?:-change)?|span)$|^headline-moon-area$/,
+                /^headline-month-(slow(?:-change)?|span)$|^(headline-moon-area|go-gently-day-4|easiest-week-day)$/,
               );
             expect
               .soft(headlines[locale].get(view.headline.text), context)
