@@ -20,3 +20,6 @@ export const matrix: Record<string, Record<string, string>> = bundle('catalog')
   .resources['shared/confidence/output-matrix.yaml'].rows;
 export const numberAreas: Record<string, { life_areas: string[] }> =
   bundle('numerology').resources['numerology/areas.yaml']?.values ?? {};
+
+export const planetAreas: Record<string, string[]> =
+  western.resources['western/areas.yaml'].planet_fallback;

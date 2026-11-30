@@ -161,11 +161,11 @@ it('uses Rising and the generic aspect reading only as a fallback', () => {
   const result = { admin: { ...base.admin, lines: [line], alsoPassing: [] } };
   const both = new Set(all);
   let words = projectWesternHoroscope(result, 'en', both).lines[0].user_text;
-  expect(words).toContain('your Rising');
+  expect(words).toContain('your self-expression point');
   both.delete(line.readingId);
   const fallback = projectWesternHoroscope(result, 'en', both).lines[0]
     .user_text;
-  expect(fallback).toContain('your Rising');
+  expect(fallback).toContain('your self-expression point');
   expect(fallback).not.toBe(words);
   both.delete('western.transits.natal-contact-square');
   expect(projectWesternHoroscope(result, 'en', both).lines).toEqual([]);

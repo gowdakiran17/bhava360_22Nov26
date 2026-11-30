@@ -112,7 +112,7 @@ class EngineExport(unittest.TestCase):
                                           slots.get(group, []))
         asc = self.rules[labels['natal_point'].replace('<point>', 'asc')]['user_text']
         self.assertEqual(asc['en'], 'self-expression point')
-        self.assertEqual(self.rules[labels['asc_display']]['user_text'], {'en':'Rising', 'kn':'ಉದಯ', 'hi':'उदय'})
+        self.assertEqual(self.rules[labels['asc_display']]['user_text'], self.rules['western.labels.natal-point-asc']['user_text'])
         for field, text in [(labels['house']['2'], 'first house'), ('unrelated', 'first house'),
                             (labels['house']['1'], 'A reading about the first house')]:
             with self.assertRaises(ValueError):
@@ -229,9 +229,9 @@ class EngineExport(unittest.TestCase):
             'agreement': ['area'], 'gentle-conflict': ['area'], 'quiet-day': [],
             'quiet-week': [], 'quiet-month': [], 'best-time': ['start', 'end'],
             'avoid-window': ['start', 'end'], 'add-birth-time': [],
-            'headline-boundary': ['date'], 'headline-change': [], 'headline-continuity': [],
+            'headline-boundary': ['date'],
             'go-gently-day': ['day'], 'best-days': ['day1', 'day2', 'area'],
-            'chapter-background': [], 'numerology-support': ['area'], 'lunation-new': ['target'],
+            'numerology-support': ['area'], 'lunation-new': ['target'],
             'lunation-full': ['target'], 'month-area': ['area'],
         }
         expected = {f'{k}-{i}': v for k, v in slots.items() for i in (1, 2, 3)}

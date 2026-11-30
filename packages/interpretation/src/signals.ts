@@ -8,7 +8,13 @@ import type {
 import type { createWesternHoroscopeEngine } from '@bhava360/engine-western';
 import type { createNumerologyEngine } from '@bhava360/engine-numerology';
 import { Temporal } from '@js-temporal/polyfill';
-import { rules, matrix, numberAreas, aspectFamilies } from './signal-catalogue';
+import {
+  rules,
+  matrix,
+  numberAreas,
+  aspectFamilies,
+  planetAreas,
+} from './signal-catalogue';
 
 export type PeriodKind = 'day' | 'week' | 'month';
 export type SystemTone = 'Supportive' | 'Steady' | 'Take care';
@@ -34,6 +40,9 @@ export interface Signal {
   evidence: string[];
   readingId: string | null;
   tag: string;
+  /** The actual sunrise (or polar working anchor) lies in this segment. */
+  dayAnchor?: boolean;
+  contact?: { mover: string; target: string };
 }
 const defaults = {
   layerMap: {
@@ -89,6 +98,8 @@ type Detail = {
   direction?: string | null;
   rows?: string[];
   exactBounds?: boolean;
+  dayAnchor?: boolean;
+  contact?: Signal['contact'];
   tag?: string;
   evidence?: string[];
 };
@@ -130,6 +141,10 @@ function collector(
       (readingId ? rules[readingId]?.rule.evidence.direction : null);
     result.signals.push({
       system,
+      ...(detail.dayAnchor !== undefined
+        ? { dayAnchor: detail.dayAnchor }
+        : {}),
+      ...(detail.contact ? { contact: detail.contact } : {}),
       factor,
       layer,
       personalAnchor,
@@ -156,11 +171,17 @@ function collector(
   return { result, add };
 }
 type Add = ReturnType<typeof collector>['add'];
-function segments(add: Add, segments: Today['segments']) {
+function segments(add: Add, segments: Today['segments'], anchorUtc?: string) {
   for (const s of segments) {
+    const dayAnchor =
+      anchorUtc === undefined
+        ? undefined
+        : Temporal.Instant.compare(anchorUtc, s.startUtc) >= 0 &&
+          Temporal.Instant.compare(anchorUtc, s.endUtc) < 0;
     if (s.chandraHouse !== null && s.chandraDirection)
       add('chandra', 'daily', 'luminary', s, {
         ids: s.ruleIds,
+        dayAnchor,
         evidence: [s.tone, ...s.reliefs],
         direction: s.chandraDirection,
         rows: ['chandra-bala'],
@@ -169,6 +190,7 @@ function segments(add: Add, segments: Today['segments']) {
     if (s.tara !== null && s.taraDirection)
       add('tara', 'daily', 'janma-star', s, {
         direction: s.taraDirection,
+        dayAnchor,
         rows: ['tara-bala'],
         evidence: ['vedic/muhurta/ranking-policy.yaml', String(s.tara)],
         tag: s.tara === 1 ? 'MODERN/POPULAR' : 'CLASSICAL',
@@ -196,7 +218,7 @@ function segments(add: Add, segments: Today['segments']) {
 }
 export function fromVedicToday(
   f: Tiered<Today, 'dayTone' | 'segments' | 'bestTime' | 'avoidWindows'> &
-    Partial<Pick<Today, 'tomorrow'>>,
+    Partial<Pick<Today, 'tomorrow'>> & { convention: { anchorUtc?: string } },
 ) {
   const { result, add } = collector(
     'vedic',
@@ -204,7 +226,7 @@ export function fromVedicToday(
     f.convention.tier,
     f.dayTone,
   );
-  segments(add, f.segments);
+  segments(add, f.segments, f.convention.anchorUtc);
   if (f.tomorrow && f.segments.length)
     add(f.tomorrow, 'daily', 'luminary', f.segments.at(-1)!, {
       rows: ['daily-panchang'],
@@ -241,8 +263,16 @@ export function fromVedicWeek(
         areas: best.area ? [best.area] : [],
         evidence: [best.tone],
       });
-    if (day.date === f.goGentlyDay)
-      add('go-gently-day', 'daily', 'luminary', window);
+    if (day.date === f.goGentlyDay) {
+      const segment =
+        day.segments.find((s) => s.chandrashtama) ??
+        day.segments.find((s) => s.tone === 'Take care');
+      add('go-gently-day', 'daily', 'luminary', window, {
+        ids: segment?.ruleIds,
+        direction: 'caution',
+        evidence: [day.dayTone],
+      });
+    }
   }
   for (const mover of f.fastMovers) {
     for (const e of mover.events)
@@ -362,7 +392,28 @@ export function fromVedicMonth(
     f.tone,
   );
   for (const p of f.theme) period(add, p, f.month, f.month.timeZone);
-  for (const b of f.background) {
+  for (const [index, b] of f.background.entries()) {
+    const previous = f.background[index - 1];
+    for (const body of ['saturn', 'jupiter'] as const) {
+      const field = body === 'saturn' ? 'saturnHouse' : 'jupiterHouse';
+      const house = b[field];
+      if (
+        previous &&
+        previous[field] !== null &&
+        house !== null &&
+        previous[field] !== house
+      ) {
+        const slug =
+          body === 'saturn' && house === 1
+            ? 'saturn-moon'
+            : body + '-moon-house-' + house;
+        add('moon-sign-ingress', 'trigger', 'luminary', instant(b.startUtc), {
+          ids: ['vedic.transits.' + slug],
+          rows: ['moon-transits'],
+          evidence: [body],
+        });
+      }
+    }
     if (b.jupiterHouse !== null)
       add('jupiter-phase', 'chapter', 'luminary', b, {
         ids: ['vedic.transits.jupiter-moon-house-' + b.jupiterHouse],
@@ -543,7 +594,9 @@ export function fromWesternHoroscope({
       window,
       {
         ids,
-        areas,
+        areas: areas?.length
+          ? areas
+          : (planetAreas[mover] ?? planetAreas[target]),
         rows: [
           ...(personalAnchor === 'angle' || personalAnchor === 'lagna-lord'
             ? ['western-asc-mc']
@@ -551,6 +604,7 @@ export function fromWesternHoroscope({
           ...(houseBased ? ['western-houses'] : []),
         ],
         evidence: [mover, target],
+        contact: { mover, target },
       },
     );
   }
@@ -570,37 +624,49 @@ export function fromWesternHoroscope({
       for (const t of p.peakUtc)
         contact(s.mover, s.target, s.aspect, { ...p, exactUtc: t }, s.ruleIds);
     }
-  for (const line of f.lines) {
-    if (line.periods) continue; // Dated passes and peaks come from the series above.
-    const item = f.items.find(
-      (i) =>
-        i.mover === line.mover &&
-        i.target === line.target &&
-        i.aspect === line.aspect &&
-        i.readingId === line.readingId,
-    );
-    for (const o of line.occurrences) {
-      const utc = Temporal.Instant.from(o.exactLocal).toString();
+  for (const item of f.items.filter((i) => i.kind === 'contact')) {
+    for (const o of item.occurrences)
       contact(
-        line.mover,
-        line.target,
-        line.aspect,
-        instant(utc),
-        [line.readingId],
+        item.mover,
+        item.target,
+        item.aspect,
+        instant(Temporal.Instant.from(o.exactLocal).toString()),
+        [item.readingId],
         o.areas,
         o.moonHouse !== null,
       );
-    }
-    for (const w of item?.windows ?? [])
+    for (const w of item.windows ?? [])
       contact(
-        line.mover,
-        line.target,
-        line.aspect,
+        item.mover,
+        item.target,
+        item.aspect,
         w,
-        [line.readingId],
-        item?.areas,
+        [item.readingId],
+        item.areas,
       );
-    if (!item && line.aspect === 'return' && f.returnTheme)
+  }
+  for (const line of f.lines) {
+    if (
+      !line.periods &&
+      !f.items.some(
+        (i) =>
+          i.mover === line.mover &&
+          i.target === line.target &&
+          i.aspect === line.aspect,
+      )
+    ) {
+      for (const o of line.occurrences)
+        contact(
+          line.mover,
+          line.target,
+          line.aspect,
+          instant(Temporal.Instant.from(o.exactLocal).toString()),
+          [line.readingId],
+          o.areas,
+          o.moonHouse !== null,
+        );
+    }
+    if (line.aspect === 'return' && f.returnTheme)
       contact(
         line.mover,
         line.target,

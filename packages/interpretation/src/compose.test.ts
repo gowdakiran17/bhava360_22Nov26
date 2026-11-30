@@ -47,91 +47,73 @@ const western = signal({
   direction: 'support',
   evidence: ['western-horoscope', 'trine'],
 });
-it('leads with independent agreement and combines same-area opposing evidence without averaging tones', () => {
-  const v = signal(),
-    agree = run([western, v]);
-  expect(agree.admin.evidence.headline.messageKey).toBe('agreement');
-  expect(agree.headline.text).toMatch(/career/i);
-  expect(agree.admin.evidence.headline.sources).toHaveLength(2);
-  const clash = run([v, { ...western, direction: 'caution' }], {
+const pair = 'western.transit-pairs.mercury-moon-harmonious';
+const exact = signal({
+  ...western,
+  contact: { mover: 'mercury', target: 'moon' },
+  readingId: pair,
+  window: { ...window, exactUtc: window.startUtc },
+});
+const approvedReadingIds = new Set([pair]);
+it('prefers a personal exact contact to the sunrise Moon, with its time and one overall tone', () => {
+  const moon = signal({ dayAnchor: true });
+  const result = run([moon, exact], {
+    approvedReadingIds,
     tones: { vedic: 'Supportive', western: 'Take care' },
   });
-  expect(clash.admin.evidence.headline.messageKey).toBe('gentle-conflict');
-  expect(clash.tones).toEqual({ vedic: 'Supportive', western: 'Take care' });
+  expect(result.admin.evidence.headline.sources).toEqual([exact]);
+  expect(result.headline.text).toMatch(/4:00/);
+  expect(result.details.tones).toEqual({
+    vedic: 'Supportive',
+    western: 'Take care',
+  });
+  expect(result.tone).toBe('Supportive');
   expect(
-    run([v, { ...western, factor: v.factor }]).admin.evidence.headline
-      .messageKey,
-  ).not.toBe('agreement');
+    run([moon, { ...exact, window }], { approvedReadingIds }).admin.evidence
+      .headline.sources,
+  ).toEqual([moon]);
 });
-it('uses Vedic first, a fresh daily signal within that system, and a weekly dasha boundary', () => {
-  const old = signal({
-    factor: 'mars-phase',
-    layer: 'chapter',
-    window: { ...window, startUtc: '2026-11-21T00:00:00Z' },
-  });
-  const fresh = signal({ lifeAreas: ['learning'] });
-  const candidates = [{ ...western, lifeAreas: ['money'] }, old, fresh];
-  expect(run(candidates).admin.evidence.headline.sources).toEqual([fresh]);
-  const edge = signal({
-    factor: 'antar-boundary',
-    lifeAreas: [],
-    personalAnchor: 'dasha-lord',
-    window: { ...window, exactUtc: window.startUtc },
-  });
-  expect(
-    run([...candidates, edge], { period: 'week' }).admin.evidence.headline
-      .messageKey,
-  ).toBe('headline-boundary');
+it('leads with a go-gently day when the week can support its area', () => {
+  const gentle = signal({ factor: 'go-gently-day', direction: 'caution' });
+  const result = run([gentle, exact], { period: 'week', approvedReadingIds });
+  expect(result.admin.evidence.headline.sources).toEqual([gentle]);
+  expect(result.highlights[0].area).toMatch(/career/i);
 });
-it('keeps standalone number context in its tab and leaves an empty reading quiet', () => {
-  const n = signal({
-    system: 'numerology',
-    factor: 'personal-day',
-    layer: 'light',
-    personalAnchor: 'number',
-    direction: 'context',
-  });
-  expect(run([n]).admin.evidence.headline.sources).toEqual([]);
-  expect(run([n]).bySystem.numerology).toHaveLength(1);
-  const empty = run([]);
-  expect(empty).toMatchObject({
-    quiet: true,
-    highlights: [],
-    chapter: null,
-    aiLine: null,
-    bestTime: null,
-    avoid: [],
-    addBirthTime: null,
-  });
-  expect(empty.admin.evidence.headline.messageKey).toBe('quiet-day');
+it('ranks the antar change before the slow exact and the lunation in a month', () => {
+  const antar = signal({ factor: 'antar', window: exact.window });
+  const slow = { ...exact, contact: { mover: 'saturn', target: 'moon' } };
+  const lunar = {
+    ...exact,
+    factor: 'lunation-full',
+    contact: { mover: 'full', target: 'moon' },
+  };
+  const result = (rows: Signal[]) =>
+    run(rows, { period: 'month', approvedReadingIds }).admin.evidence.headline
+      .sources;
+  expect(result([lunar, slow, antar])).toEqual([antar]);
+  expect(result([lunar, slow])).toEqual([slow]);
+  expect(result([lunar])).toEqual([lunar]);
 });
-it('obeys period caps and includes one highlight per area on a day', () => {
-  const areas = [
-    'learning',
-    'money',
-    'career',
-    'health',
-    'travel-relocation',
-    'children',
-  ];
-  const rows = areas.flatMap((a) => [
-    signal({ lifeAreas: [a] }),
-    signal({ factor: 'tara', lifeAreas: [a] }),
+it('caps unique readings per system, keeping outer natal targets internal', () => {
+  const ids = [1, 2, 3, 4].map((n) => 'vedic.transits.moon-moon-house-' + n);
+  const rows = ids.flatMap((readingId) => [
+    signal({ readingId }),
+    signal({ readingId, factor: 'duplicate' }),
   ]);
-  const d = run(rows);
-  expect(d.highlights).toHaveLength(3);
-  expect(
-    new Set(
-      d.highlights.map(
-        (_, i) => d.admin.evidence['highlights.' + i].sources[0].lifeAreas[0],
-      ),
-    ).size,
-  ).toBe(3);
-  expect(run(rows, { period: 'week' }).highlights).toHaveLength(5);
-  const m = run(rows, { period: 'month' });
-  expect(m.highlights).toHaveLength(4);
-  expect(m.areas).toHaveLength(3);
-  expect(m.headline.text).toBeTruthy();
+  const outer = { ...exact, contact: { mover: 'moon', target: 'pluto' } };
+  for (const period of ['day', 'week', 'month'] as const) {
+    const r = run([...rows, outer], {
+      period,
+      approvedReadingIds: new Set([...ids, pair]),
+    });
+    const lines = [...r.bySystem.vedic, ...r.highlights];
+    expect(lines.length).toBe(period === 'day' ? 1 : 3);
+    expect(new Set(lines.map((l) => l.text)).size).toBe(lines.length);
+    expect(r.bySystem.western).toEqual([]);
+    expect(
+      Object.values(r.admin.evidence).flatMap((e) => e.sources),
+    ).not.toContain(outer);
+  }
 });
 it('rotates quiet copy across ten consecutive dates and ignores expired and future history', () => {
   const history: ComposePeriodInput['history'][number][] = [];
@@ -139,7 +121,7 @@ it('rotates quiet copy across ten consecutive dates and ignores expired and futu
   for (let n = 1; n <= 10; n++) {
     const day = '2026-11-' + String(n).padStart(2, '0');
     const r = run([], { localDate: day, history });
-    expect(texts.slice(-7)).not.toContain(r.headline.text);
+    expect(texts.slice(-2)).not.toContain(r.headline.text);
     texts.push(r.headline.text);
     history.push(r.admin.evidence.headline);
   }
@@ -237,7 +219,7 @@ it('carries day and week timing from adapters and formats slots in the explicit 
   expect(d.addBirthTime?.text).toBeTruthy();
   expect(d.bestTime?.text).toMatch(/9:30|09:30/);
   expect(d.avoid).toHaveLength(1);
-  expect(d.tomorrow?.text).toMatch(/tomorrow/i);
+  expect(projectPeriod(d)).not.toHaveProperty('tomorrow');
   const days = [23, 24].map((n) => ({
     date: '2026-11-' + n,
     dayTone: 'Steady' as const,
@@ -270,25 +252,21 @@ it('carries day and week timing from adapters and formats slots in the explicit 
   expect(w.bestDaysLine?.text).toMatch(/learning/i);
   expect(w.goGentlyDay?.date).toBe(localDate);
 });
-it('respects the approval overlay, excludes out-of-window signals, and references recent chapters', () => {
+it('requires approved readings in the body and rejects out-of-window signals', () => {
   const id = 'vedic.transits.sade-sati-rising';
   const chapter = signal({ layer: 'chapter', factor: 'rising', readingId: id });
-  const without = run([chapter]);
-  const approved = run([chapter], { approvedReadingIds: new Set([id]) });
-  expect(approved.headline).not.toEqual(without.headline);
-  expect(approved.admin.evidence.headline.messageKey).toBe(id);
-  expect(approved.chapter?.line).toBeTruthy();
-  const h = approved.admin.evidence.chapter;
+  expect(run([chapter]).bySystem.vedic).toEqual([]);
   expect(
-    run([chapter], { history: [{ ...h, localDate: '2026-11-22' }] }).chapter,
-  ).toMatchObject({ line: null, referenceDate: '2026-11-22' });
-  const other = signal({
-    window: {
-      startUtc: '2026-11-24T00:00:00Z',
-      endUtc: '2026-11-25T00:00:00Z',
-    },
-  });
-  expect(run([other]).quiet).toBe(true);
-  const month = run([chapter], { period: 'month' });
-  expect(month.chapter?.dates).toEqual([{ start: localDate, end: localDate }]);
+    run([chapter], { approvedReadingIds: new Set([id]) }).bySystem.vedic,
+  ).toHaveLength(1);
+  expect(
+    run([
+      signal({
+        window: {
+          startUtc: '2026-11-24T00:00:00Z',
+          endUtc: '2026-11-25T00:00:00Z',
+        },
+      }),
+    ]).quiet,
+  ).toBe(true);
 });

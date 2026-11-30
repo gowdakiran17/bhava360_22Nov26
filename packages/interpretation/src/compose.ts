@@ -18,15 +18,18 @@ export interface ComposePeriodInput {
 }
 const systems = ['vedic', 'western', 'numerology'] as const;
 const defaults = {
-  leadSystem: 'vedic',
   rank: [
+    'personal target',
     'layer',
-    'personal-anchor',
-    'closeness',
-    'agreement-count',
-    'date',
-    'id',
+    'personal anchor',
+    'proximity',
+    'identity',
   ],
+  caps: {
+    day: { vedic: 2, western: 2, numerology: 1 },
+    week: { vedic: 3, western: 3, numerology: 3 },
+    month: { vedic: 3, western: 3, numerology: 3 },
+  },
   layers: {
     day: ['trigger', 'daily', 'base', 'chapter', 'light'],
     week: ['base', 'trigger', 'chapter', 'daily', 'light'],
@@ -41,10 +44,7 @@ const defaults = {
     'janma-star': 1,
     number: 2,
   },
-  highlightCaps: { day: 3, week: 5, month: 4 },
   bestDays: 2,
-  goGentlyDays: 1,
-  monthAreas: 3,
   historyDays: 7,
   exhaustedVariants: 'least recently shown',
   defaultTimeZone: 'UTC',
@@ -101,10 +101,9 @@ function identity(s: Signal) {
     s.lifeAreas,
     s.evidence,
     s.tag,
+    s.dayAnchor,
+    s.contact,
   ]);
-}
-function independent(a: Signal, b: Signal) {
-  return a.system !== b.system && a.factor !== b.factor;
 }
 type Item = {
   s: Signal;
@@ -113,7 +112,6 @@ type Item = {
   id: string;
   areas: string[];
   distance: bigint;
-  fresh: boolean;
 };
 type Line = { text: string };
 type DatedLine = Line & { date: string; area?: string };
@@ -139,8 +137,7 @@ export function composePeriod(input: ComposePeriodInput) {
     today = date.toZonedDateTime(timeZone).toInstant();
   if (!['en', 'kn', 'hi'].includes(locale))
     throw new RangeError('Unsupported composer locale');
-  const yesterday = date.subtract({ days: 1 }).toString(),
-    earliest = date.subtract({ days: defaults.historyDays }).toString();
+  const earliest = date.subtract({ days: defaults.historyDays }).toString();
   const history = input.history.filter(
     (h) => h.localDate >= earliest && h.localDate <= localDate,
   );
@@ -195,76 +192,36 @@ export function composePeriod(input: ComposePeriodInput) {
       id,
       areas,
       distance: delta < 0n ? -delta : delta,
-      fresh:
-        Temporal.Instant.compare(exact ?? a, today) >= 0 &&
-        !history.some(
-          (h) => h.localDate === yesterday && h.messageKey === s.readingId,
-        ),
     });
   }
-  const topics = items.filter((i) => !utility.has(i.s.factor));
-  const groups = new Map<string, Item[]>();
-  for (const i of topics)
-    for (const area of i.areas) {
-      const g = groups.get(area) ?? [];
-      g.push(i);
-      groups.set(area, g);
-    }
-  // Repeated daily segments of one factor supply one independent testimony.
-  const areaFactors = new Map<string, Signal[]>();
-  const disagreements = new Set<string>(),
-    agreements = new Set<string>();
-  for (const [area, group] of groups) {
-    const unique = new Map(
-      group.map(({ s }) => [
-        JSON.stringify([s.system, s.factor, s.direction]),
-        s,
-      ]),
-    );
-    const factors = [...unique.values()];
-    areaFactors.set(area, factors);
-    if (
-      factors.some((s) => s.direction === 'support') &&
-      factors.some((s) => s.direction === 'caution')
-    )
-      disagreements.add(area);
-    else if (factors.some((a) => factors.some((b) => independent(a, b))))
-      agreements.add(area);
-  }
-  const supportCount = new Map(
-    topics.map((i) => {
-      const corroborating = new Set<System>();
-      for (const area of i.areas)
-        for (const other of areaFactors.get(area)!) {
-          if (
-            independent(i.s, other) &&
-            (other.direction === i.s.direction ||
-              other.direction === 'context' ||
-              i.s.direction === 'context')
-          )
-            corroborating.add(other.system);
-        }
-      return [i, corroborating.size] as const;
-    }),
-  );
+  const personal = (target: string | undefined) =>
+    !!target &&
+    ['sun', 'moon', 'mercury', 'venus', 'mars', 'asc', 'mc'].includes(target);
+  const slow = (mover: string | undefined) =>
+    !!mover &&
+    ['saturn', 'jupiter', 'uranus', 'neptune', 'pluto'].includes(mover);
+  const eligible = items.filter(({ s }) => {
+    if (s.system === 'numerology')
+      return period === 'day'
+        ? s.factor === 'personal-day'
+        : s.factor !== 'personal-day';
+    if (!s.contact) return true;
+    if (['uranus', 'neptune', 'pluto'].includes(s.contact.target)) return false;
+    if (period === 'day' && slow(s.contact.mover) && !s.window.exactUtc)
+      return false;
+    return true;
+  });
   const layers: readonly string[] = defaults.layers[period];
-  function rank(a: Item, b: Item) {
-    return (
-      layers.indexOf(a.s.layer) - layers.indexOf(b.s.layer) ||
-      defaults.anchorTiers[a.s.personalAnchor] -
-        defaults.anchorTiers[b.s.personalAnchor] ||
-      (a.distance < b.distance ? -1 : a.distance > b.distance ? 1 : 0) ||
-      (supportCount.get(b) ?? 0) - (supportCount.get(a) ?? 0) ||
-      Temporal.Instant.compare(a.at, b.at) ||
-      cmp(a.id, b.id)
-    );
-  }
-  items.sort(rank);
-  topics.sort(rank);
-  for (const g of groups.values()) g.sort(rank);
-  const areaOrder = [...groups.keys()].sort(
-    (a, b) => rank(groups.get(a)![0], groups.get(b)![0]) || cmp(a, b),
-  );
+  const rank = (a: Item, b: Item) =>
+    Number(personal(b.s.contact?.target)) -
+      Number(personal(a.s.contact?.target)) ||
+    layers.indexOf(a.s.layer) - layers.indexOf(b.s.layer) ||
+    defaults.anchorTiers[a.s.personalAnchor] -
+      defaults.anchorTiers[b.s.personalAnchor] ||
+    (a.distance < b.distance ? -1 : a.distance > b.distance ? 1 : 0) ||
+    cmp(a.id, b.id);
+  eligible.sort(rank);
+  const topics = eligible.filter((i) => !utility.has(i.s.factor));
   const areaLabel = (a: string) =>
     label('life-areas/catalog.yaml#' + a, locale)!;
   const sources = (rows: Item[]) => rows.map((i) => i.s);
@@ -283,198 +240,307 @@ export function composePeriod(input: ComposePeriodInput) {
     };
     return { text };
   }
+  const copy = (key: string, slots: Record<string, string> = {}) =>
+    message('modules/home/composer.yaml#messages/' + key, locale).replace(
+      /\{(\w+)\}/g,
+      (_, k: string) => {
+        if (!Object.hasOwn(slots, k)) throw new Error('Missing copy slot ' + k);
+        return slots[k];
+      },
+    );
   function line(
     path: string,
     key: string,
     rows: Item[],
     slots: Record<string, string> = {},
-    home = false,
   ) {
-    // A quiet day can recur every day. Its three primary variants share a
-    // reserve of six public routine/pace suggestions for a full seven-day rotation.
-    let stockKey = key;
-    if (
-      key === 'quiet-day' &&
-      new Set(history.filter((h) => h.messageKey === key).map((h) => h.variant))
-        .size >= 3
-    ) {
-      stockKey =
-        ['Steady', 'Take care'].find(
-          (k) =>
-            new Set(
-              history
-                .filter((h) => h.messageKey === 'routine/' + k)
-                .map((h) => h.variant),
-            ).size < 3,
-        ) ?? key;
-      if (stockKey !== key) key = 'routine/' + stockKey;
-    }
-    const variant = home ? 0 : rotation(personId, localDate, key, history);
-    const name =
-      'modules/home/' +
-      (home || stockKey !== key ? 'copy' : 'composer') +
-      '.yaml#messages/' +
-      stockKey +
-      (home ? '' : '-' + variant);
-    const text = message(name, locale).replace(/\{(\w+)\}/g, (_, k: string) => {
-      if (!Object.hasOwn(slots, k)) throw new Error('Missing copy slot ' + k);
-      return slots[k];
-    });
-    return record(path, key, variant, rows, text);
+    const variant = rotation(personId, localDate, key, history);
+    return record(path, key, variant, rows, copy(key + '-' + variant, slots));
   }
-  function areaLine(path: string, area: string, key: string) {
-    const group = groups.get(area)!;
-    const rendered = line(path, key, group, { area: areaLabel(area) });
-    if (key !== 'gentle-conflict') return rendered;
-    const tones: Partial<Record<System, string>> = {};
-    for (const system of systems) {
-      const tone = input.tones[system];
-      if (tone && group.some((i) => i.s.system === system))
-        tones[system] = label('tone/' + tone, locale);
-    }
-    return { ...rendered, tones };
+  function areaAction(area: string) {
+    const text = message(
+      'life-areas/' + area + '/reading.yaml',
+      locale,
+    ).replace(/[.!।]+$/u, '');
+    if (locale !== 'en') return text;
+    const phrase = text.replace(/^You (?:can|may|might) /, '');
+    return phrase.charAt(0).toLowerCase() + phrase.slice(1);
   }
-  const boundary = (i: Item) =>
-    ['maha-boundary', 'antar-boundary'].includes(i.s.factor);
-  const priorChapter = history
-    .filter(
-      (h) => h.messageKey === 'chapter-background' && h.localDate > earliest,
-    )
-    .sort((a, b) => cmp(b.localDate, a.localDate))[0];
-  function single(path: string, i: Item) {
-    if (period === 'day' && priorChapter && i.s.layer === 'chapter')
-      return line(path, 'headline-continuity', [i]);
-    const s = i.s;
-    if (boundary(i))
-      return line(path, 'headline-boundary', [i], {
-        date: formatDate(civil(i.at)),
-      });
-    if (i.areas.includes('health'))
-      return line(path, 'Steady-2', [i], {}, true); // Routine and pace only in wellbeing copy.
-    if (
-      s.system === 'western' &&
-      ['lunation-new', 'lunation-full'].includes(s.factor)
-    ) {
-      const target = s.evidence.at(-1);
-      const name =
-        target &&
-        reading('western', 'western.labels.natal-point-' + target, locale);
-      if (name) return line(path, s.factor, [i], { target: name });
+  function name(point: string, genitive = false) {
+    return (
+      (locale === 'kn' &&
+        genitive &&
+        label(
+          'modules/home/composer.yaml#planet-forms/' + point + '/genitive',
+          locale,
+        )) ||
+      reading('western', 'western.labels.natal-point-' + point, locale)
+    );
+  }
+  const allowed = (s: Signal) =>
+    s.readingId?.startsWith(s.system + '.') &&
+    input.approvedReadingIds?.has(s.readingId);
+  const lunation = (i: Item) =>
+    ['lunation-new', 'lunation-full'].includes(i.s.factor);
+  function contactCopy(i: Item) {
+    const c = i.s.contact;
+    if (!c) return null;
+    const target = name(c.target);
+    if (!target) return null;
+    if (lunation(i)) {
+      if (!personal(c.target)) return null;
+      const key =
+        i.s.factor === 'lunation-new'
+          ? 'lunation-personal'
+          : 'lunation-personal-full';
+      return {
+        key,
+        text: copy(key, { date: formatDate(civil(i.at)), target }),
+      };
     }
-    if (
-      s.readingId &&
-      s.readingId.startsWith(s.system + '.') &&
-      input.approvedReadingIds?.has(s.readingId)
-    ) {
-      const text = reading(s.system, s.readingId, locale);
-      if (text && !text.includes('{'))
-        return record(path, s.readingId, 0, [i], text);
+    if (!allowed(i.s)) return null;
+    const key = i.s.readingId!;
+    if (key.startsWith('western.transits.natal-contact-')) {
+      const mover = name(c.mover);
+      return key === 'western.transits.natal-contact-square' &&
+        period === 'month' &&
+        mover
+        ? {
+            key: 'pair-fallback',
+            text: copy('pair-fallback', { mover, target }),
+          }
+        : null;
     }
-    if (s.layer === 'light') {
-      const area = i.areas.find((a) =>
-        groups.get(a)?.some((j) => j.s.system !== 'numerology'),
+    const text = reading('western', key, locale);
+    return text && !text.includes('{') ? { key, text } : null;
+  }
+  function body(i: Item) {
+    if (i.s.system === 'western') return contactCopy(i);
+    if (!allowed(i.s)) return null;
+    const key = i.s.readingId!;
+    const text = reading(i.s.system, key, locale);
+    return text && !text.includes('{') ? { key, text } : null;
+  }
+  const representativeArea = (i: Item) =>
+    i.areas.find((a) => a !== 'friends-gains');
+  function priority(i: Item) {
+    const s = i.s,
+      c = s.contact;
+    const exact =
+      !!s.window.exactUtc &&
+      personal(c?.target) &&
+      !lunation(i) &&
+      !!contactCopy(i);
+    if (period === 'day')
+      return exact
+        ? 0
+        : s.factor === 'chandra' && s.dayAnchor !== false
+          ? 1
+          : Infinity;
+    if (period === 'week')
+      return s.factor === 'go-gently-day' ? 0 : exact ? 1 : Infinity;
+    if (['antar', 'antar-boundary'].includes(s.factor) && s.window.exactUtc)
+      return 0;
+    if (s.factor === 'moon-sign-ingress') return 1;
+    if (exact && slow(c?.mover)) return 2;
+    return lunation(i) && personal(c?.target) ? 3 : Infinity;
+  }
+  const headlineCandidates = eligible
+    .map((i) => ({ i, priority: priority(i) }))
+    .filter((c) => Number.isFinite(c.priority))
+    .sort((a, b) => a.priority - b.priority || rank(a.i, b.i));
+  const headArea = (i: Item) =>
+    representativeArea(i) ??
+    (i.s.contact
+      ? topics.find(
+          (t) =>
+            t.s.contact?.target === i.s.contact?.target &&
+            representativeArea(t),
+        )?.areas[0]
+      : undefined);
+  const recommended = eligible.filter((i) => i.s.factor === 'best-day');
+  let lead: Item | undefined,
+    headline: Line | undefined,
+    headlineArea: string | undefined;
+  for (const { i } of headlineCandidates) {
+    const area = headArea(i);
+    if (period === 'week' && !area) continue;
+    const c = i.s.contact;
+    const rows = [i];
+    let key: string, text: string;
+    if (i.s.factor === 'chandra' && area) {
+      const tara = topics.find(
+        (t) =>
+          t.s.factor === 'tara' && t.s.window.startUtc === i.s.window.startUtc,
       );
-      if (area) return areaLine(path, area, 'numerology-support');
-    }
-    return line(
-      path,
-      s.layer === 'trigger' ? 'headline-change' : 'headline-continuity',
-      [i],
-    );
-  }
-  const leaders = topics
-    .filter((i) => i.s.system !== 'numerology')
-    .sort(
-      (a, b) =>
-        (period === 'week' ? Number(boundary(b)) - Number(boundary(a)) : 0) ||
-        systems.indexOf(a.s.system) - systems.indexOf(b.s.system) ||
-        (period === 'day' ? Number(b.fresh) - Number(a.fresh) : 0) ||
-        rank(a, b),
-    );
-  const agreement = areaOrder.find((a) => agreements.has(a));
-  const opposing = areaOrder.find((a) => disagreements.has(a));
-  const lead = leaders[0];
-  const quiet = !lead;
-  const headline = agreement
-    ? areaLine('headline', agreement, 'agreement')
-    : !lead
-      ? line('headline', 'quiet-' + period, [])
-      : opposing && lead.areas.includes(opposing) && !boundary(lead)
-        ? areaLine('headline', opposing, 'gentle-conflict')
-        : single('headline', lead);
-  const tones: Partial<Record<System, string>> = {};
-  for (const system of systems) {
-    const tone = input.tones[system];
-    if (tone) {
-      const text = label('tone/' + tone, locale);
-      if (text) {
-        tones[system] = text;
-        record(
-          'tones.' + system,
-          'tone/' + tone,
-          0,
-          topics.filter((i) => i.s.system === system),
-          text,
-        );
+      if (tara) rows.push(tara);
+      key = 'headline-day';
+      text = copy(key, { area: areaLabel(area), action: areaAction(area) });
+      const moonReading = tara && body(i);
+      if (moonReading) text += ' ' + moonReading.text;
+    } else if (i.s.factor === 'go-gently-day') {
+      key = 'go-gently-day-4';
+      text = copy(key, { day: formatDate(civil(i.at)) });
+      const companion = body(i);
+      if (companion) text += ' ' + companion.text;
+      // The weekly engine ranks these dates against the active antar's focus.
+      const days = recommended
+        .filter((day) => representativeArea(day))
+        .slice(0, 2);
+      const focus = days[0] && representativeArea(days[0]);
+      if (focus && days.length === 2) {
+        rows.push(...days);
+        text +=
+          ' ' +
+          copy('best-days-4', {
+            day1: formatDate(civil(days[0].at)),
+            day2: formatDate(civil(days[1].at)),
+            area: areaLabel(focus),
+          });
       }
-    }
-  }
-  const highlights: DatedLine[] = [];
-  const used = new Set<string>();
-  const highlightOrder = topics
-    .slice()
-    .sort(
-      (a, b) =>
-        Number(b.areas.some((k) => disagreements.has(k))) -
-          Number(a.areas.some((k) => disagreements.has(k))) || rank(a, b),
-    );
-  for (const i of highlightOrder) {
-    const a =
-      i.areas.find((k) => !used.has(k) && disagreements.has(k)) ??
-      i.areas.find((k) => !used.has(k));
-    if (period === 'day' && !a) continue;
-    if (a) used.add(a);
-    const path = 'highlights.' + highlights.length;
-    const row =
-      a && disagreements.has(a)
-        ? areaLine(path, a, 'gentle-conflict')
-        : a && agreements.has(a)
-          ? areaLine(path, a, 'agreement')
-          : single(path, i);
-    const date = civil(i.at),
-      area = a ? areaLabel(a) : undefined;
+    } else if (lunation(i)) {
+      const result = contactCopy(i);
+      if (!result) continue;
+      ({ key, text } = result);
+    } else if (c && area) {
+      const target = name(c.target, true),
+        mover = name(c.mover, true);
+      if (!target || !mover) continue;
+      key = 'headline-contact';
+      text = copy(key, {
+        when:
+          period === 'day'
+            ? formatTime(i.at)
+            : formatDate(civil(i.at)) + ' ' + formatTime(i.at),
+        mover,
+        target,
+        action: areaAction(area),
+      });
+    } else if (i.s.system === 'vedic' && i.s.window.exactUtc) {
+      key = 'headline-boundary';
+      text = copy(key + '-1', { date: formatDate(civil(i.at)) });
+      const interpretation = body(i);
+      if (interpretation) text += ' ' + interpretation.text;
+      const active = topics.find(
+        (t) =>
+          t.s.factor === 'antar' &&
+          Temporal.Instant.compare(t.at, i.at) <= 0 &&
+          Temporal.Instant.compare(t.until, i.at) > 0 &&
+          body(t),
+      );
+      if (active) {
+        rows.push(active);
+        text += ' ' + body(active)!.text;
+      }
+    } else continue;
     if (
-      highlights.some(
-        (h) => h.date === date && h.text === row.text && h.area === area,
-      )
-    ) {
-      delete evidence[path];
+      period === 'week' &&
+      !topics.some((t) => {
+        if (
+          !t.areas.includes(area!) ||
+          (i.s.contact &&
+            t.s.contact?.mover === i.s.contact.mover &&
+            t.s.contact?.target === i.s.contact.target &&
+            t.s.factor === i.s.factor)
+        )
+          return false;
+        const candidate = body(t);
+        return candidate && !text.includes(candidate.text);
+      })
+    )
       continue;
-    }
-    highlights.push({ ...row, date, ...(area ? { area } : {}) });
-    if (highlights.length === defaults.highlightCaps[period]) break;
+    headline = record('headline', key, 0, rows, text);
+    lead = i;
+    headlineArea = area;
+    break;
   }
+  headline ??= line('headline', 'quiet-' + period, []);
+  const quiet = !lead;
+  const toneValue =
+    lead?.s.evidence.find((e) =>
+      ['Supportive', 'Steady', 'Take care'].includes(e),
+    ) ??
+    (lead?.s.direction === 'support'
+      ? 'Supportive'
+      : lead?.s.direction === 'caution'
+        ? 'Take care'
+        : 'Steady');
+  const tone = record(
+    'tone',
+    'tone/' + toneValue,
+    0,
+    lead ? [lead] : [],
+    label('tone/' + toneValue, locale)!,
+  ).text;
+  const shown = new Set([headline.text]);
+  const highlights: DatedLine[] = [];
   const bySystem: Record<System, Line[]> = {
     vedic: [],
     western: [],
     numerology: [],
   };
-  for (const system of systems) {
-    const paths = new Map<string, string>();
-    for (const i of topics.filter((i) => i.s.system === system)) {
-      const path = 'bySystem.' + system + '.' + bySystem[system].length;
-      const rendered = single(path, i),
-        prior = paths.get(rendered.text);
-      if (prior) {
-        evidence[prior].sources = [
-          ...new Set([...evidence[prior].sources, ...evidence[path].sources]),
-        ];
-        delete evidence[path];
-      } else {
-        bySystem[system].push(rendered);
-        paths.set(rendered.text, path);
-      }
-    }
+  const budget = { ...defaults.caps[period] };
+  if (lead) budget[lead.s.system]--;
+  const tones: Partial<Record<System, string>> = {};
+  for (const sys of systems) {
+    const value = input.tones[sys];
+    if (value)
+      tones[sys] = record(
+        'details.tones.' + sys,
+        'tone/' + value,
+        0,
+        eligible.filter((i) => i.s.system === sys).slice(0, 1),
+        label('tone/' + value, locale)!,
+      ).text;
+  }
+  const contactIdentity = (s: Signal) =>
+    s.contact && JSON.stringify([s.contact.mover, s.contact.target, s.factor]);
+  const contactIds = new Set([lead && contactIdentity(lead.s)]);
+  // Reserve a matching highlight before the remaining weekly slots are filled.
+  const ordered =
+    period === 'week' && headlineArea
+      ? [...topics].sort(
+          (a, b) =>
+            Number(b.areas.includes(headlineArea)) -
+              Number(a.areas.includes(headlineArea)) || rank(a, b),
+        )
+      : topics;
+  for (const i of ordered) {
+    const sys = i.s.system,
+      result = body(i);
+    if (
+      !budget[sys] ||
+      !result ||
+      shown.has(result.text) ||
+      headline.text.includes(result.text)
+    )
+      continue;
+    const contact = contactIdentity(i.s);
+    if (contact && contactIds.has(contact)) continue;
+    if (contact) contactIds.add(contact);
+    const matched =
+      period === 'week' &&
+      headlineArea &&
+      i.areas.includes(headlineArea) &&
+      !highlights.length;
+    const highlightArea = matched
+      ? headlineArea
+      : period !== 'week' && bySystem[sys].length && !highlights.length
+        ? representativeArea(i)
+        : undefined;
+    const path = highlightArea
+      ? 'highlights.' + highlights.length
+      : 'bySystem.' + sys + '.' + bySystem[sys].length;
+    const row = record(path, result.key, 0, [i], result.text);
+    if (highlightArea)
+      highlights.push({
+        ...row,
+        date: civil(i.at),
+        area: areaLabel(highlightArea),
+      });
+    else bySystem[sys].push(row);
+    shown.add(result.text);
+    budget[sys]--;
   }
   const timed = (path: string, i: Item) => ({
     ...line(path, i.s.factor, [i], {
@@ -495,42 +561,6 @@ export function composePeriod(input: ComposePeriodInput) {
           .sort((a, b) => Temporal.Instant.compare(a.at, b.at))
           .map((i, n) => timed('avoid.' + n, i))
       : [];
-  const tomorrow =
-    period === 'day'
-      ? items.find(
-          (i) =>
-            i.s.factor === 'tomorrow-change' || i.s.factor === 'tomorrow-tone',
-        )
-      : undefined;
-  const chapters = topics.filter((i) => i.s.layer === 'chapter');
-  const chapter = chapters.length
-    ? {
-        line:
-          period === 'day' && priorChapter
-            ? null
-            : line('chapter', 'chapter-background', chapters),
-        referenceDate:
-          period === 'day' && priorChapter ? priorChapter.localDate : null,
-        dates:
-          period === 'month'
-            ? chapters.map((i) => ({
-                start: civil(i.at),
-                end: civil(
-                  i.until.epochNanoseconds > i.at.epochNanoseconds
-                    ? i.until.subtract({ nanoseconds: 1 })
-                    : i.at,
-                ),
-              }))
-            : [],
-      }
-    : null;
-  if (chapter && !chapter.line)
-    evidence.chapter = {
-      messageKey: 'chapter-reference',
-      variant: 0,
-      localDate,
-      sources: sources(chapters),
-    };
   const strip =
     period === 'week'
       ? Array.from({ length: 7 }, (_, offset) => {
@@ -552,7 +582,7 @@ export function composePeriod(input: ComposePeriodInput) {
           };
         })
       : [];
-  const recommended = items.filter((i) => i.s.factor === 'best-day');
+
   const bestDays =
     period === 'week'
       ? [...new Set(recommended.map((i) => civil(i.at)))].slice(
@@ -564,18 +594,25 @@ export function composePeriod(input: ComposePeriodInput) {
     period === 'week'
       ? items.find((i) => i.s.factor === 'go-gently-day')
       : undefined;
-  const bestArea = recommended.find((i) => i.areas.length)?.areas[0];
+  const bestArea =
+    headlineArea &&
+    recommended.some(
+      (i) => bestDays.includes(civil(i.at)) && i.areas.includes(headlineArea),
+    )
+      ? headlineArea
+      : recommended.find((i) => i.areas.length)?.areas[0];
   const bestDaysLine =
     bestDays.length === 2 && bestArea
-      ? line(
+      ? record(
           'bestDays',
-          'best-days',
+          'best-days-4',
+          4,
           recommended.filter((i) => bestDays.includes(civil(i.at))),
-          {
+          copy('best-days-4', {
             day1: formatDate(bestDays[0]),
             day2: formatDate(bestDays[1]),
             area: areaLabel(bestArea),
-          },
+          }),
         )
       : null;
   for (const [n, day] of bestDays.entries())
@@ -586,49 +623,48 @@ export function composePeriod(input: ComposePeriodInput) {
       sources: sources(recommended.filter((i) => civil(i.at) === day)),
     };
 
-  const monthAreas =
-    period === 'month'
-      ? areaOrder.slice(0, defaults.monthAreas).map((a, n) => ({
-          area: areaLabel(a),
-          ...areaLine(
-            'areas.' + n,
-            a,
-            disagreements.has(a) ? 'gentle-conflict' : 'month-area',
-          ),
-        }))
-      : [];
   return {
     period,
     localDate,
     headline,
-    tones,
+    tone,
+    details: { tones },
     highlights,
-    bestTime: best ? timed('bestTime', best) : null,
-    avoid,
-    chapter,
     bySystem,
     quiet,
+    bestTime: best ? timed('bestTime', best) : null,
+    avoid,
     addBirthTime:
       tier === 'C' ? line('addBirthTime', 'add-birth-time', []) : null,
     aiLine: null,
-    tomorrow: tomorrow
-      ? line('tomorrow', tomorrow.s.factor, [tomorrow], {}, true)
-      : null,
     strip,
     bestDays,
-    bestDaysLine,
-    goGentlyDay: gentle
-      ? {
-          date: civil(gentle.at),
-          ...line('goGentlyDay', 'go-gently-day', [gentle], {
-            day: formatDate(civil(gentle.at)),
-          }),
-        }
-      : null,
-
-    areas: monthAreas,
+    bestDaysLine:
+      bestDaysLine && !headline.text.includes(bestDaysLine.text)
+        ? bestDaysLine
+        : null,
+    goGentlyDay:
+      gentle && lead !== gentle
+        ? {
+            date: civil(gentle.at),
+            ...record(
+              'goGentlyDay',
+              'go-gently-day-4',
+              4,
+              [gentle],
+              copy('go-gently-day-4', { day: formatDate(civil(gentle.at)) }),
+            ),
+          }
+        : null,
     convention: { defaults },
-    admin: { evidence },
+    admin: {
+      evidence,
+      headlineArea,
+      ranking: 'MODERN',
+      signals: items
+        .map((i) => i.s)
+        .sort((a, b) => cmp(identity(a), identity(b))),
+    },
   };
 }
 // Explicit product allowlist. Diagnostics and future admin fields stay on the server.
@@ -637,20 +673,18 @@ export function projectPeriod(r: ReturnType<typeof composePeriod>) {
     period: r.period,
     localDate: r.localDate,
     headline: r.headline,
-    tones: r.tones,
+    tone: r.tone,
+    details: r.details,
     highlights: r.highlights,
     bestTime: r.bestTime,
     avoid: r.avoid,
-    chapter: r.chapter,
     bySystem: r.bySystem,
     quiet: r.quiet,
     addBirthTime: r.addBirthTime,
     aiLine: r.aiLine,
-    tomorrow: r.tomorrow,
     strip: r.strip,
     bestDays: r.bestDays,
     bestDaysLine: r.bestDaysLine,
     goGentlyDay: r.goGentlyDay,
-    areas: r.areas,
   };
 }
