@@ -32,3 +32,5 @@ used_by:
 - vedic.strength-ashtakavarga.sun-bav
 - vedic.strength-ashtakavarga.venus-bav
 - vedic.transits.raw-bav-kakshya
+- western.labels.natal-point-asc
+- western.labels.natal-point-mc

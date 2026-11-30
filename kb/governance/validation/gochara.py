@@ -149,7 +149,9 @@ def validate_gochara(rules, read, evaluate, require):
                 require(value == s['expected_moon_houses'][i] and value != house(sign,s['natal_lagna_sign']), g)
                 values = {key:value, 'transit.saturn.over_moon_sign':value==1}
                 require([slug for slug in slugs if fires(slug,values)] == [slugs[i]], (g,at))
-                require(rules[PREFIX+slugs[i]]['life_areas']==rules[f'vedic.houses.house-{value}']['life_areas'],slugs[i])
+                expected_areas = (['friends-gains', 'money'] if (g, value) == ('sun', 11)
+                                  else rules[f'vedic.houses.house-{value}']['life_areas'])
+                require(rules[PREFIX+slugs[i]]['life_areas'] == expected_areas, slugs[i])
                 if g=='saturn':
                     for h, slug in phase.items():
                         require(fires(slug,values) == (value==h), (slug,at))

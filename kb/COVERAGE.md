@@ -208,3 +208,5 @@ The daily Janma tone is steady. The registry contains 3,149 rules and 1,032 fact
 Two held, admin-only drafts cover D1 sign mapping into D9 houses and sign-edge placement. Four house pairs have draft EN/KN/HI preview lines. Five derived facts bring the corpus to 3,151 rules and 1,037 fact keys. The one-degree edge includes both endpoints; the two-degree option is for admin review.
 
 The second KRS Nadi batch adds eight held rules and seven derived facts, bringing the registry to 3,159 rules and 1,044 fact keys. Three interpretations have private EN/KN/HI previews.
+
+Period v3 adds seven composer templates, four daily messages, two point tooltips, fourteen planet forms and the friends-gains area label. The existing 3,162 reading rules remain in place.

@@ -21,15 +21,16 @@ sources:
   edition: bhava360-western-conventions-v1
   chapter: null
   verse: null
-  other_locator: western.labels.natal-point-asc
+  other_locator: bhava360-period-v3
+  tag: MODERN/POPULAR
   supports: Consumer display wording.
   verification: editorial-no-classical-claim
 confidence: medium
 review_notes: Kannada and Hindi label wording awaits native review.
 user_text:
-  en: rising
-  kn: ಉದಯ
-  hi: उदय
+  en: self-expression point
+  kn: ವ್ಯಕ್ತಿತ್ವ ಬಿಂದು
+  hi: व्यक्तित्व बिंदु
 native_review:
   kn: pending
   hi: pending

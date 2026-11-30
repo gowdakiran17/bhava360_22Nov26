@@ -49,9 +49,9 @@ messages:
     kn: ನಿಧಾನವಾದ, ಸ್ಥಿರವಾದ ಹಂತವನ್ನು ಗಮನಿಸಬಹುದು.
     hi: आप एक धीमा और स्थिर दौर महसूस कर सकते हैं।
   phase-3:
-    en: A slower, steadier phase may be taking shape.
-    kn: ನಿಧಾನವಾದ, ಸ್ಥಿರವಾದ ಹಂತ ಆರಂಭವಾಗುತ್ತಿರಬಹುದು.
-    hi: एक धीमा और स्थिर दौर उभर सकता है।
+    en: "A long, demanding stretch may be easing; you can tidy up what remains at your own pace."
+    kn: "ದೀರ್ಘಕಾಲದ ಶ್ರಮದ ಹಂತ ಸಡಿಲವಾಗುತ್ತಿರಬಹುದು; ಉಳಿದ ಕೆಲಸಗಳನ್ನು ನಿಮ್ಮದೇ ಗತಿಯಲ್ಲಿ ಮುಗಿಸಬಹುದು."
+    hi: "एक लंबा, मेहनत भरा दौर अब हल्का हो सकता है; बचे हुए काम अपनी गति से निपटा सकते हैं।"
   good-travel-1:
     en: You can make time for a journey.
     kn: ಪ್ರಯಾಣ ಮಾಡಲು ಸಮಯ ಮೀಸಲಿಡಬಹುದು.
@@ -312,3 +312,20 @@ messages:
     en: You can take the next small step when you feel ready.
     kn: ಸಿದ್ಧವೆನಿಸಿದಾಗ ಮುಂದಿನ ಸಣ್ಣ ಹೆಜ್ಜೆ ಇಡಬಹುದು.
     hi: जब तैयार महसूस करें तब अगला छोटा कदम उठा सकते हैं।
+  chandrashtama-relieved-1:
+    en: Steady. A familiar routine may help today. If a new start can wait, you can keep it for another day.
+    kn: ಸ್ಥಿರ. ಇಂದು ಪರಿಚಿತ ದಿನಚರಿ ನೆರವಾಗಬಹುದು. ಹೊಸ ಆರಂಭ ಕಾಯಬಹುದಾದರೆ ಅದನ್ನು ಮತ್ತೊಂದು ದಿನಕ್ಕೆ ಇಡಬಹುದು.
+    hi: स्थिर। आज जाना-पहचाना रूटीन मदद कर सकता है। अगर कोई नई शुरुआत रुक सकती है, तो उसे किसी और दिन के लिए रख सकते हैं।
+  chandrashtama-relieved-2:
+    en: Steady. You can keep to plans you already know well today.
+    kn: ಸ್ಥಿರ. ಇಂದು ನಿಮಗೆ ಚೆನ್ನಾಗಿ ಪರಿಚಿತವಾದ ಯೋಜನೆಗಳನ್ನು ಅನುಸರಿಸಬಹುದು.
+    hi: स्थिर। आज आप अपनी जानी-पहचानी योजनाओं पर चल सकते हैं।
+  chandrashtama-relieved-3:
+    en: Steady. Today may suit finishing over starting; you can move at an even pace.
+    kn: ಸ್ಥಿರ. ಇಂದು ಹೊಸ ಕೆಲಸ ಆರಂಭಿಸುವ ಬದಲು ಕೈಯಲ್ಲಿರುವುದನ್ನು ಮುಗಿಸುವುದು ಸೂಕ್ತವಾಗಬಹುದು. ಸಮವಾದ ಗತಿಯಲ್ಲಿ ಸಾಗಬಹುದು.
+    hi: स्थिर। आज नई शुरुआत की जगह हाथ में लिया काम पूरा करना सहज हो सकता है। आप अपनी गति बनाए रख सकते हैं।
+  over-natal-graha-named:
+    en: Today the Moon passes the sign of your birth {planet}, so a familiar {area} theme may come up again.
+    kn: ಇಂದು ಚಂದ್ರನು ನಿಮ್ಮ ಜನ್ಮದ {planet} ಇರುವ ರಾಶಿಯಲ್ಲಿ ಸಾಗುತ್ತಾನೆ; {area} ಕುರಿತ ಪರಿಚಿತ ವಿಚಾರ ಮತ್ತೆ ಗಮನಕ್ಕೆ ಬರಬಹುದು.
+    hi: आज चंद्रमा आपकी जन्म-कुंडली में {planet} वाली राशि से गुज़रता है; {area} से जुड़ी कोई पुरानी बात फिर सामने आ सकती है।
+period_v3: {approval: draft, native_review: {kn: pending, hi: pending}, tag: MODERN/POPULAR, verification: editorial-no-classical-claim, locator: bhava360-period-v3}

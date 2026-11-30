@@ -111,8 +111,8 @@ class EngineExport(unittest.TestCase):
                     self.assertCountEqual([field for _,field,_,_ in Formatter().parse(text) if field],
                                           slots.get(group, []))
         asc = self.rules[labels['natal_point'].replace('<point>', 'asc')]['user_text']
-        self.assertEqual(asc['en'], 'rising')
-        self.assertEqual(self.rules[labels['asc_display']]['user_text'], dict(asc, en='Rising'))
+        self.assertEqual(asc['en'], 'self-expression point')
+        self.assertEqual(self.rules[labels['asc_display']]['user_text'], {'en':'Rising', 'kn':'ಉದಯ', 'hi':'उदय'})
         for field, text in [(labels['house']['2'], 'first house'), ('unrelated', 'first house'),
                             (labels['house']['1'], 'A reading about the first house')]:
             with self.assertRaises(ValueError):
@@ -234,7 +234,12 @@ class EngineExport(unittest.TestCase):
             'chapter-background': [], 'numerology-support': ['area'], 'lunation-new': ['target'],
             'lunation-full': ['target'], 'month-area': ['area'],
         }
-        self.assertEqual(set(messages), {f'{k}-{i}' for k in slots for i in (1, 2, 3)})
+        expected = {f'{k}-{i}': v for k, v in slots.items() for i in (1, 2, 3)}
+        expected.update({'headline-day': ['area','action'], 'headline-contact': ['when','mover','target','action'],
+                         'lunation-personal': ['date','target'], 'lunation-personal-full': ['date','target'],
+                         'pair-fallback': ['mover','target'], 'go-gently-day-4': ['day'],
+                         'best-days-4': ['area','day1','day2']})
+        self.assertEqual(set(messages), set(expected))
         for locale in ('en', 'kn', 'hi'):
             self.assertEqual(len({m[locale] for m in messages.values()}), len(messages))
         bindings = self.docs['admin/catalog.json']['public_keys']
@@ -245,7 +250,34 @@ class EngineExport(unittest.TestCase):
             for locale in self.manifest['locales']['required'] + self.manifest['locales']['planned']:
                 text = self.docs[f'public/locales/{locale}.json']['messages'][entry['user_text']]
                 self.assertEqual(text, translations.get(locale, translations['en']))
-                self.assertCountEqual(re.findall(r'\{(\w+)\}', text), slots[key.rsplit('-', 1)[0]])
+                self.assertCountEqual(re.findall(r'\{(\w+)\}', text), expected[key])
+
+    def test_v3_period_labels_and_daily_copy(self):
+        catalog = self.docs['admin/catalog.json']['public_keys']
+        entries = self.docs['public/catalog.json']['entries']
+        composer = 'modules/home/composer.yaml'
+        western = 'western/profile.yaml'
+        daily = 'modules/home/copy.yaml'
+        forms = self.source[composer]['planet-forms']
+        self.assertEqual(set(forms), set('sun moon mercury mars venus jupiter saturn'.split()))
+        samples = []
+        for planet, cases in forms.items():
+            self.assertEqual(set(cases), {'nominative', 'genitive'})
+            samples.extend((f'{composer}#planet-forms/{planet}/{case}', 'label', text)
+                           for case, text in cases.items())
+        tips = self.source[western]['point_tooltips']
+        self.assertEqual(set(tips), {'asc', 'mc'})
+        samples.extend((f'{western}#point_tooltips/{point}', 'label', text) for point, text in tips.items())
+        for key in ['over-natal-graha-named', *(f'chandrashtama-relieved-{i}' for i in range(1,4))]:
+            text = self.source[daily]['messages'][key]
+            for value in text.values():
+                self.assertCountEqual(re.findall(r'\{(\w+)\}', value),
+                                      ['planet','area'] if key == 'over-natal-graha-named' else [])
+            samples.append((f'{daily}#messages/{key}', 'user_text', text))
+        for name, field, text in samples:
+            message = entries[catalog[name]][field]
+            for locale in ('en', 'kn', 'hi'):
+                self.assertEqual(self.docs[f'public/locales/{locale}.json']['messages'][message], text[locale])
 
     def test_confidence_copy_is_the_only_public_confidence_resource(self):
         path = 'shared/confidence/copy.yaml'

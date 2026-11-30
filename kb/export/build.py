@@ -148,6 +148,13 @@ def public_resources(docs, messages):
         for key, translations in docs[copy_path]['messages'].items():
             name = f'{copy_path}#messages/{key}'
             bind(name, {'user_text':messages.add(name, translations)})
+    for point, translations in docs['western/profile.yaml']['point_tooltips'].items():
+        name = 'western/profile.yaml#point_tooltips/' + point
+        bind(name, {'label': messages.add(name, translations)})
+    for planet, forms in docs['modules/home/composer.yaml']['planet-forms'].items():
+        for case, translations in forms.items():
+            name = f'modules/home/composer.yaml#planet-forms/{planet}/{case}'
+            bind(name, {'label': messages.add(name, translations)})
     for rid, areas in docs['tarot/spreads/area-lines.yaml']['lines'].items():
         for area, translations in areas.items():
             name = f'tarot/spreads/area-lines.yaml#{rid}/{area}'

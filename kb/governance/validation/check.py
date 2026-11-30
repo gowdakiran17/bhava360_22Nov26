@@ -538,7 +538,10 @@ def main():
     validate_houses(rules, areas['areas'])
     validate_outer_profiles(rules)
     validate_states(rules, facts)
-    for area in areas['areas']:
+    for area, entry in areas['areas'].items():
+        if entry.get('tag_only'):
+            require(entry['release']=='R2', area+' tag-only release')
+            continue
         recipe=read(f'life-areas/{area}/reading.yaml')
         require(set(recipe['slots'])==set(recipe['slot_bindings'])==set(areas['detail_slots']),area)
         for slot in recipe['slot_bindings'].values():

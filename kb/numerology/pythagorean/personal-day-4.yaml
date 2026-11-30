@@ -29,7 +29,8 @@ sources:
   edition: bhava360-number-themes-v1
   chapter: null
   verse: null
-  other_locator: numerology.pythagorean.personal-day-4
+  other_locator: bhava360-period-v3
+  tag: MODERN/POPULAR
   supports: Editorial cycle reflection.
   verification: editorial-no-classical-claim
 confidence: medium
@@ -37,8 +38,8 @@ review_notes: The engine can use numerology.pythagorean.personal-day as its gene
   is pending.
 user_text:
   en: You can put a tool back in its usual place. That small habit can make starting work easier.
-  kn: ಮುಂದೆ ಹುಡುಕುವ ಜಾಗದಲ್ಲೇ ಉಪಕರಣವನ್ನು ಇಡಬಹುದು. ಈ ಸಣ್ಣ ಅಭ್ಯಾಸದಿಂದ ಕೆಲಸ ಆರಂಭಿಸುವುದು ಸುಲಭವಾಗಬಹುದು.
-  hi: आप औज़ार वहीं रख सकते हैं जहाँ अगली बार उसे ढूँढ़ेंगे। इससे काम शुरू करना आसान हो सकता है।
+  kn: "ಉಪಕರಣವನ್ನು ಅದರ ಎಂದಿನ ಜಾಗದಲ್ಲೇ ಮತ್ತೆ ಇಡಬಹುದು. ಈ ಸಣ್ಣ ಅಭ್ಯಾಸದಿಂದ ಕೆಲಸ ಆರಂಭಿಸುವುದು ಸುಲಭವಾಗಬಹುದು."
+  hi: "आप कोई औज़ार उसकी तय जगह पर वापस रख सकते हैं। यह छोटी आदत काम शुरू करना आसान बना सकती है।"
 native_review:
   kn: pending
   hi: pending

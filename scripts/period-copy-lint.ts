@@ -12,7 +12,7 @@ const shared = [
   ],
   [
     'technical term',
-    /\b(?:chandr[aā]s?h?t?a?ma|chandrashtama|tara|tārā|vedha|orbs?|aspects?|kaksh?ya|kakṣyā)\b/iu,
+    /\b(?:chandr[aā]s?h?t?a?ma|chandrashtama|tara|tārā|vedha|orbs?|aspects?|natal points?|midheaven|rising|kaksh?ya|kakṣyā)\b/iu,
   ],
   [
     'score or percentage',
@@ -30,6 +30,7 @@ const shared = [
 const local: Record<Locale, ReadonlyArray<readonly [string, RegExp]>> = {
   en: [],
   kn: [
+    ['legacy reading label', /ವಾಚನ/u],
     [
       'fear wording',
       /ಕೆಟ್ಟ|ಅಪಾಯ|ಭಯಾನಕ|ದುರದೃಷ್ಟ|ದುರ್ಬಲ|ಮಾರಕ|ವಿನಾಶ|ಪಾಪಗ್ರಹ|ಶಾಪ|ನೈಧನ/u,
@@ -43,6 +44,8 @@ const local: Record<Locale, ReadonlyArray<readonly [string, RegExp]>> = {
     ['remedy or gem', /ರತ್ನ|ಸ್ಫಟಿಕ|ಪರಿಹಾರ|ಯಂತ್ರಪೂಜೆ/u],
   ],
   hi: [
+    // In educational prose पाठ can also mean a lesson.
+    ['legacy reading label', /(?<!सीखा )पाठ(?:ों)?(?![\p{L}\p{M}]| की योजना)/u],
     [
       'fear wording',
       /बुरा|बुरी|बुरे|खतर|ख़तर|विनाश|अशुभ|दुर्भाग्य|कमज़ोर|कमजोर|मारक|शाप|श्राप|पापग्रह|नैधन/u,
@@ -80,6 +83,10 @@ export function lintText(
   const hits = [...shared, ...local[locale]]
     .filter(([, pattern]) => pattern.test(text))
     .map(([reason]) => reason);
+  if (/^(?:सहायक|ಬೆಂಬಲದಾಯಕ)$/u.test(text.trim()) ||
+      (toneLabel && /सहायक|ಬೆಂಬಲದಾಯಕ/u.test(text))) hits.push('legacy tone label');
+  if (/[{}]/u.test(text.replace(/\{(?:area|action|when|mover|target|date|day|day1|day2|start|end|planet)\}/gu, '')))
+    hits.push('unknown template slot');
   if (toneLabel && text === label('tone/Take care', locale)) return hits;
   for (const sentence of text.split(/[.!?।\n]+/u)) {
     if (advice[locale].test(sentence.trim()) && !modal[locale].test(sentence))
@@ -96,6 +103,18 @@ function* translations(
   for (const locale of locales) yield { key, locale, text: values?.[locale] };
 }
 export function* kbCopy(repo = root): Generator<Copy> {
+  const readYaml = (name: string) =>
+    parse(readFileSync(join(repo, 'kb', name), 'utf8'));
+  for (const locale of locales) {
+    const strings = JSON.parse(readFileSync(join(repo, 'packages/i18n/src', locale + '.json'), 'utf8'));
+    yield { key: 'tone/app-supportive', locale, text: strings.supportive };
+  }
+  for (const tone of readYaml('shared/localization/reading.yaml').tones)
+    yield* translations('tone/' + tone.en, tone);
+  for (const name of ['asc', 'mc'])
+    yield* translations('tooltip/' + name, readYaml('western/profile.yaml').point_tooltips[name]);
+  for (const [name, area] of Object.entries(readYaml('life-areas/catalog.yaml').areas))
+    yield* translations('area/' + name, area as Record<string, unknown>);
   for (const folder of [
     'modules/home',
     'western/transit-pairs',
@@ -133,7 +152,7 @@ async function main() {
       findings.set(message, (findings.get(message) ?? 0) + 1);
     }
   }
-  for (const copy of kbCopy()) check(copy);
+  for (const copy of kbCopy()) check(copy, copy.key.startsWith('tone/'));
   for (const mode of ['pack', 'sweep'] as const)
     for await (const view of views(mode)) {
       for (const { text, evidence, path } of view.lines)

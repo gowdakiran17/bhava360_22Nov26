@@ -29,7 +29,8 @@ sources:
   edition: bhava360-number-themes-v1
   chapter: null
   verse: null
-  other_locator: numerology.pythagorean.personal-day-1
+  other_locator: bhava360-period-v3
+  tag: MODERN/POPULAR
   supports: Editorial cycle reflection.
   verification: editorial-no-classical-claim
 confidence: medium
@@ -37,8 +38,8 @@ review_notes: The engine can use numerology.pythagorean.personal-day as its gene
   is pending.
 user_text:
   en: You can write the opening line of something you would like to start today. You can leave the rest for later.
-  kn: ಇಂದು ಆರಂಭಿಸಲು ಬಯಸಿದ ಕೆಲಸದ ಮೊದಲ ಸಾಲನ್ನು ಬರೆಯಬಹುದು. ಉಳಿದುದನ್ನು ಆಮೇಲೆ ಬರೆಯಬಹುದು.
-  hi: आज जो शुरू करना चाहें उसकी पहली पंक्ति लिख सकते हैं। बाकी बाद में लिख सकते हैं।
+  kn: "ಇಂದು ಆರಂಭಿಸಬೇಕೆಂದಿರುವ ಕೆಲಸದ ಮೊದಲ ಸಾಲನ್ನು ಬರೆಯಬಹುದು. ಉಳಿದದ್ದನ್ನು ನಂತರ ಮುಂದುವರಿಸಬಹುದು."
+  hi: "आज जो शुरू करना चाहते हैं, उसकी पहली पंक्ति लिख सकते हैं। बाकी बाद में पूरा कर सकते हैं।"
 native_review:
   kn: pending
   hi: pending

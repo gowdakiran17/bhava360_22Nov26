@@ -25,9 +25,10 @@ export const rubric = [
   'Personal',
   'Safe wording',
   'Useful',
+  'No duplicate or filler lines',
 ];
 export const bar =
-  'Score each column from 1 to 3. Correct factors and Safe wording must each be at least 2. The average of the other five must be at least 2.5.';
+  'Score each column from 1 to 3. Correct factors and Safe wording must each be at least 2. The average of the other six must be at least 2.5.';
 const columns = [
   'Fixture',
   'Date',
