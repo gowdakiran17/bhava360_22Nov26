@@ -1,7 +1,7 @@
 id: western.labels.natal-point-asc-display
 system: western
 topic: labels
-title: Rising
+title: self-expression point
 doctrine_profile: western-editorial-v1
 approval: draft
 rule: Use the title form of the rising point in a contact caption.
@@ -10,7 +10,7 @@ conditions:
   - fact: western.contact-named
     op: eq
     value: true
-meaning: Rising
+meaning: self-expression point
 life_areas: []
 strength_notes: []
 exceptions: []
