@@ -263,8 +263,8 @@ it('carries day and week timing from adapters and formats slots in the explicit 
   expect(w.strip).toHaveLength(7);
   expect(w.strip[0].tone).toBe('Steady');
   expect(w.strip[2].tone).toBeNull();
-  expect(w.bestDays).toEqual(days.map((d) => d.date));
-  expect(w.bestDaysLine?.text).toMatch(/learning/i);
+  expect(w.bestDays).toEqual([]);
+  expect(w.bestDaysLine).toBeNull();
   expect(w.goGentlyDay?.date).toBe(localDate);
 });
 it('requires approved readings in the body and rejects out-of-window signals', () => {
@@ -426,4 +426,42 @@ it('keeps a repeated sunrise house caution alongside the Western headline', () =
   });
   expect(day.bySystem.vedic).toContainEqual(original);
   expect(day.admin.evidence['bySystem.vedic.0'].sources).toContain(source);
+});
+
+it('pins the adverse seventh star even when yesterday used its first caution', () => {
+  const tara = signal({
+    factor: 'tara',
+    dayAnchor: true,
+    direction: 'caution',
+    evidence: ['tara', '7'],
+  });
+  const first = run([tara], { tones: { vedic: 'Take care' } });
+  const result = run([tara], {
+    tones: { vedic: 'Take care' },
+    history: [
+      {
+        localDate: '2026-11-22',
+        messageKey: 'star-caution-1',
+        text: first.bySystem.vedic[0].text,
+        variant: 1,
+      },
+    ],
+  });
+  expect(result.admin.evidence['bySystem.vedic.0'].messageKey).toBe(
+    'star-caution-1',
+  );
+});
+it('excludes a natal Moon from the generic over-natal planet sentence', () => {
+  const id = 'vedic.transits.over-natal-graha';
+  const result = run(
+    [
+      signal({
+        factor: 'moon-over-natal',
+        readingId: id,
+        evidence: [id, 'moon'],
+      }),
+    ],
+    { approvedReadingIds: new Set([id]) },
+  );
+  expect(result.bySystem.vedic).toEqual([]);
 });

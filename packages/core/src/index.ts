@@ -38,5 +38,5 @@ export function localizedList(items: readonly string[], locale: 'en' | 'kn' | 'h
 
 export function areaList(labels: readonly string[], locale: 'en' | 'kn' | 'hi') {
   const areas = labels.slice(0, 2);
-  return locale === 'en' ? localizedList(areas, locale) : areas.join(', ');
+  return localizedList(areas, locale);
 }

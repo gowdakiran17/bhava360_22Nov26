@@ -630,7 +630,7 @@ export function projectVedicToday(
         if (approved.has('vedic.transits.over-natal-graha')) {
           const keys = commonData().public_keys;
           const { entries } = todayCopy!;
-          const grahas = s.moonOverNatal ?? [];
+          const grahas = (s.moonOverNatal ?? []).filter(g => g !== 'moon');
           const names = grahas.map((g) => {
             const key =
               entries[
@@ -645,7 +645,7 @@ export function projectVedicToday(
             ...new Set(grahas.map((g) => s.contactAreas[g])),
           ].flatMap((area) => {
             const key = entries[keys['life-areas/catalog.yaml#' + area]]?.label;
-            return key ? [messages[key] as string] : [];
+            return key ? [copy('area-noun-' + area)] : [];
           });
           if (
             grahas.length &&
