@@ -3,6 +3,8 @@ import { beforeAll, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
 import { dates, profiles, tierCAsha, zones } from './fixtures';
 import { makeHarness } from './harness';
+import { projectPeriod } from '../../packages/interpretation/src';
+import { label } from '../../packages/interpretation/src/period-copy';
 import type { Signal } from '../../packages/interpretation/src';
 
 let read: Awaited<ReturnType<typeof makeHarness>>;
@@ -80,8 +82,74 @@ it.each(dates)(
   async (date) => {
     for (const period of periods) {
       await yieldToRunner();
+      const headlines = {
+        en: new Set<string>(),
+        kn: new Set<string>(),
+        hi: new Set<string>(),
+      };
       const samples = profiles.map((p) => {
-        const { reading, visible, facts } = read(p, date, period, zones[0]);
+        const { reading, visible, facts, render } = read(
+          p,
+          date,
+          period,
+          zones[0],
+        );
+        for (const locale of ['en', 'kn', 'hi'] as const) {
+          const view = locale === 'en' ? reading : render(locale);
+          const context = [p.name, date, period, locale].join(' ');
+          expect
+            .soft(
+              headlines[locale].has(view.headline.text),
+              context + ' duplicate headline: ' + view.headline.text,
+            )
+            .toBe(false);
+          headlines[locale].add(view.headline.text);
+          const lines = texts(projectPeriod(view));
+          expect
+            .soft(new Set(lines).size, context + ' duplicate line')
+            .toBe(lines.length);
+          expect
+            .soft(lines.join(' '), context)
+            .not.toMatch(/\b(natal point|midheaven|rising)\b/i);
+          const counts = { vedic: 0, western: 0, numerology: 0 };
+          const lead = view.admin.evidence.headline.sources[0];
+          if (lead) counts[lead.system]++;
+          for (const [path, item] of Object.entries(view.admin.evidence)) {
+            expect
+              .soft(item.messageKey, context)
+              .not.toMatch(
+                /headline-continuity|Steady-2|chapter-background|tomorrow-(tone|change)|headline-change/,
+              );
+            if (/^(bySystem|highlights)\./.test(path))
+              counts[item.sources[0].system]++;
+            for (const signal of item.sources) {
+              expect
+                .soft(['uranus', 'neptune', 'pluto'])
+                .not.toContain(signal.contact?.target);
+              if (period !== 'day')
+                expect.soft(signal.factor).not.toBe('personal-day');
+            }
+          }
+          for (const sys of ['vedic', 'western', 'numerology'] as const)
+            expect
+              .soft(counts[sys], context + ' ' + sys)
+              .toBeLessThanOrEqual(
+                period === 'day' ? (sys === 'numerology' ? 1 : 2) : 3,
+              );
+          if (period === 'week' && view.admin.headlineArea) {
+            const area = label(
+              'life-areas/catalog.yaml#' + view.admin.headlineArea,
+              locale,
+            )!;
+            expect
+              .soft(
+                view.highlights.some((h) => h.area === area) ||
+                  !!view.bestDaysLine?.text.includes(area),
+                context + ' area ' + area,
+              )
+              .toBe(true);
+          }
+        }
         const evidence = Object.values(reading.admin.evidence).flatMap(
           (e) => e.sources,
         );
@@ -194,6 +262,22 @@ it.each(
     expect(
       texts(visible).filter((t) => t === visible.addBirthTime?.text),
     ).toHaveLength(1);
+    if (p.name === 'Dev' && period === 'day') {
+      const contacts = signals.flatMap((s) => (s.contact ? [s] : []));
+      expect(contacts.length).toBeGreaterThan(0);
+      expect(
+        contacts.every(
+          (s) =>
+            ['uranus', 'neptune', 'pluto'].includes(s.contact!.target) ||
+            (!s.window.exactUtc &&
+              ['jupiter', 'saturn', 'uranus', 'neptune', 'pluto'].includes(
+                s.contact!.mover,
+              )),
+        ),
+      ).toBe(true);
+      expect(visible.bySystem.western).toEqual([]);
+      return;
+    }
     expect(
       visible.bySystem.western.length,
       'expected a planet-only Western reading',
