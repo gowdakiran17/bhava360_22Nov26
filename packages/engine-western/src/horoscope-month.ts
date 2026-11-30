@@ -122,9 +122,11 @@ function lunations(
               const distance = Math.abs(signed(longitude - node.longitude));
               const eclipsePossible =
                 Math.min(distance, 180 - distance) <= nodeOrb;
-              return targets.flatMap(([target, lon]) => {
+              return targets.flatMap(([target, lon, arc]) => {
                 const orbDegrees = Math.abs(signed(longitude - lon));
-                return orbDegrees <= lunationOrb
+                const uncertainty =
+                  natal.convention.timePrecision === '±1 h' ? (arc ?? 0) : 0;
+                return orbDegrees + uncertainty <= lunationOrb
                   ? [
                       {
                         kind,

@@ -34,12 +34,18 @@ export function timedContacts(
   at: (t: number) => Motion,
   grid: ReturnType<typeof motionGrid>,
   now: number,
+  coverage: 'possible' | 'whole-interval' = 'possible',
 ) {
   const contacts: TimedContact[] = [];
   const current = at(now);
   for (const [target, lon, arc] of targets)
     for (const aspect of aspects) {
-      const orb = baseOrb + (arc ?? 0);
+      // Intersection of all admissible orbs around the natal interval.
+      const orb =
+        coverage === 'whole-interval'
+          ? baseOrb - (arc ?? 0)
+          : baseOrb + (arc ?? 0);
+      if (orb < 0) continue;
       const angle = method().orbs[aspect].angle;
       for (const orientedAngle of angle === 0 || angle === 180
         ? [angle]

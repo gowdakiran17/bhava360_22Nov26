@@ -15,7 +15,8 @@
     "db:down": "pnpm --filter @bhava360/db exec tsx src/cli.ts down",
     "db:seed": "pnpm --filter @bhava360/db exec tsx src/cli.ts seed",
     "api:docs": "node scripts/admin-docs.mjs",
-    "admin:bootstrap": "pnpm --filter @bhava360/db exec tsx src/bootstrap-owner.ts"
+    "admin:bootstrap": "pnpm --filter @bhava360/db exec tsx src/bootstrap-owner.ts",
+    "period:verify": "vitest run --config tests/period/vitest.config.ts"
   },
   "devDependencies": {
     "@types/node": "^22",
