@@ -12,3 +12,15 @@ From the repository root, activate the project Python environment and run `pytho
 | --- | --- |
 | The 30 synthetic verification dates in dates.json. Reproduce the calendar with `python tests/period/scan_dates.py`. | draft |
 | Identical complete reading texts should occur only for identical evidence. Report the observed pair count as an internal metric. | draft |
+
+## Copy lint and Jyoti review
+
+Run `pnpm period:lint` to check source copy and composed consumer lines in English, Kannada and Hindi. Findings include the key, locale, text and reason. A finding exits with status 1. `pnpm period:verify` includes this gate. The advice check looks for unqualified instructions sentence by sentence. Native reviewers still assess idiom and tone.
+
+Run `pnpm period:pack` to generate separate Markdown and CSV files for each language in the ignored `review-pack/` directory. Each file contains 45 views. The seven daily readings carry each fixture's copy history through the first complete Monday–Sunday week of the fixture calendar. The weekly and monthly views cover that same week and month. The pack uses a synthetic approval overlay. Numbered evidence chains are internal review material.
+
+| KB additions for Jyoti's review | Approval |
+| --- | --- |
+| Default lint vocabulary and advice patterns in the three required locales | draft |
+| Seven rubric columns and review bar printed by the pack generator | draft |
+| Revise the opening instruction in `numerology.pythagorean.personal-day-1` (writing an opening line) and `personal-day-4` (putting a tool away) in EN, KN and HI. Each opening sentence needs its own optional wording. | draft |

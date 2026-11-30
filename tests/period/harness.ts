@@ -16,6 +16,7 @@ import {
   fromVedicWeek,
   fromVedicMonth,
   type PeriodKind,
+  type ComposePeriodInput,
 } from '../../packages/interpretation/src';
 import type { profiles } from './fixtures';
 
@@ -63,21 +64,27 @@ export async function makeHarness() {
     const ns = fromNumerology(n, calendarWindow(localDate, period, zone)),
       ws = fromWesternHoroscope(w);
     const signals = [...vs.signals, ...ws.signals, ...ns.signals];
-    const reading = composePeriod({
-      period,
-      localDate,
-      timeZone: zone,
-      personId: person.name,
-      locale: 'en',
-      history: [],
-      signals,
-      tier: vs.tier,
-      tones: { ...vs.tones, ...ws.tones, ...ns.tones },
-      approvedReadingIds: new Set(
-        signals.flatMap((s) => (s.readingId ? [s.readingId] : [])),
-      ),
-    });
+    const render = (
+      locale: ComposePeriodInput['locale'],
+      history: ComposePeriodInput['history'] = [],
+    ) =>
+      composePeriod({
+        period,
+        localDate,
+        timeZone: zone,
+        personId: person.name,
+        locale,
+        history,
+        signals,
+        tier: vs.tier,
+        tones: { ...vs.tones, ...ws.tones, ...ns.tones },
+        approvedReadingIds: new Set(
+          signals.flatMap((s) => (s.readingId ? [s.readingId] : [])),
+        ),
+      });
+    const reading = render('en');
     return {
+      render,
       facts: { v, w: w.admin, n: n.admin },
       signals,
       reading,
