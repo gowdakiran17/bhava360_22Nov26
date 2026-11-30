@@ -1,5 +1,6 @@
-import { localizedList } from '@bhava360/core';
+import { localizedList, areaList } from '@bhava360/core';
 import { Temporal } from '@js-temporal/polyfill';
+import { fromVedicToday, fromVedicWeek } from './signals';
 import type { PeriodKind, Signal, SystemTone } from './signals';
 import {
   glossaryTerm,
@@ -129,8 +130,18 @@ type Item = {
 type Line = { text: string };
 type DatedLine = Line & { date: string; area?: string };
 
-export function composePeriod(input: ComposePeriodInput) {
-  const { localDate, period, personId, locale, tier, timeZone = 'UTC' } = input;
+const personal = (target: string | undefined) =>
+  !!target &&
+  ['sun', 'moon', 'mercury', 'venus', 'mars', 'asc', 'mc'].includes(target);
+const slow = (mover: string | undefined) =>
+  !!mover &&
+  ['saturn', 'jupiter', 'uranus', 'neptune', 'pluto'].includes(mover);
+type SelectionInput = Pick<
+  ComposePeriodInput,
+  'localDate' | 'period' | 'timeZone' | 'tier' | 'signals'
+>;
+function selectItems(input: SelectionInput) {
+  const { localDate, period, timeZone = 'UTC', tier } = input;
   const date = Temporal.PlainDate.from(localDate);
   const first =
     period === 'week'
@@ -148,6 +159,153 @@ export function composePeriod(input: ComposePeriodInput) {
   const start = first.toZonedDateTime(timeZone).toInstant(),
     end = next.toZonedDateTime(timeZone).toInstant(),
     today = date.toZonedDateTime(timeZone).toInstant();
+  const items: Item[] = [];
+  const seen = new Set<string>();
+  for (const s of input.signals) {
+    if (tier === 'C' && s.needs.birthTime) continue;
+    const a = Temporal.Instant.from(s.window.startUtc),
+      b = Temporal.Instant.from(s.window.endUtc);
+    const exact = s.window.exactUtc
+      ? Temporal.Instant.from(s.window.exactUtc)
+      : null;
+    if (
+      exact
+        ? Temporal.Instant.compare(exact, start) < 0 ||
+          Temporal.Instant.compare(exact, end) >= 0
+        : Temporal.Instant.compare(a, end) >= 0 ||
+          Temporal.Instant.compare(b, start) <= 0 ||
+          Temporal.Instant.compare(a, b) >= 0
+    )
+      continue;
+    const id = identity(s);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const at = exact ?? (Temporal.Instant.compare(a, start) < 0 ? start : a);
+    const delta = at.epochNanoseconds - today.epochNanoseconds;
+    const areas = [
+      ...new Set(
+        s.lifeAreas.filter((k) => label('life-areas/catalog.yaml#' + k, 'en')),
+      ),
+    ].sort();
+    items.push({
+      s,
+      at,
+      until: exact ?? (Temporal.Instant.compare(b, end) > 0 ? end : b),
+      id,
+      areas,
+      distance: delta < 0n ? -delta : delta,
+    });
+  }
+  const eligible = items.filter(({ s }) => {
+    if (s.system === 'numerology')
+      return period === 'day'
+        ? s.factor === 'personal-day'
+        : s.factor !== 'personal-day';
+    if (!s.contact) return true;
+    if (['uranus', 'neptune', 'pluto'].includes(s.contact.target)) return false;
+    if (period === 'day' && slow(s.contact.mover) && !s.window.exactUtc)
+      return false;
+    return true;
+  });
+  const layers: readonly string[] = defaults.layers[period];
+  const rank = (a: Item, b: Item) =>
+    Number(personal(b.s.contact?.target)) -
+      Number(personal(a.s.contact?.target)) ||
+    layers.indexOf(a.s.layer) - layers.indexOf(b.s.layer) ||
+    defaults.anchorTiers[a.s.personalAnchor] -
+      defaults.anchorTiers[b.s.personalAnchor] ||
+    (a.distance < b.distance ? -1 : a.distance > b.distance ? 1 : 0) ||
+    cmp(a.id, b.id);
+  eligible.sort(rank);
+  return { items, eligible, rank, date, first, today };
+}
+function dayDecision(eligible: Item[], vedic?: SystemTone) {
+  const sunrise = eligible.find(
+    (i) => i.s.factor === 'chandra' && i.s.dayAnchor,
+  );
+  const tara = eligible.find((i) => i.s.factor === 'tara' && i.s.dayAnchor);
+  const source =
+    sunrise ??
+    eligible.find(
+      (i) =>
+        i.s.window.exactUtc &&
+        (i.s.factor.startsWith('lunation-') ||
+          ['jupiter', 'saturn'].includes(i.s.contact?.mover ?? '')),
+    );
+  const tone =
+    vedic ??
+    (source?.s.direction === 'support'
+      ? 'Supportive'
+      : source?.s.direction === 'caution'
+        ? 'Take care'
+        : 'Steady');
+  const voter = eligible.find(
+    (i) =>
+      i.s.system === 'western' &&
+      i.s.contact &&
+      i.s.contact.mover !== 'moon' &&
+      (i.s.factor.startsWith('lunation-') ||
+        [
+          'sextile',
+          'trine',
+          'square',
+          'opposition',
+          'conjunction',
+          'return',
+        ].includes(i.s.factor)) &&
+      i.s.direction !== 'context',
+  );
+  const hard =
+    sunrise?.s.evidence.includes('vedic.transits.chandrashtama-day') ||
+    (tone === 'Take care' && tara?.s.evidence.at(-1) === '7');
+  const opposed =
+    (tone === 'Take care' && voter?.s.direction === 'support') ||
+    (tone === 'Supportive' && voter?.s.direction === 'caution');
+  return {
+    tone: !hard && opposed ? ('Steady' as const) : tone,
+    source,
+    tara,
+    decidingVoter: !hard && opposed ? voter : undefined,
+  };
+}
+// Week assembly uses the same civil-day bounds, eligibility, rank and hard cautions as a standalone day.
+export function combinedWeekSignals(
+  facts: Parameters<typeof fromVedicWeek>[0],
+  timeZone: string,
+  westernForDay: (date: string) => readonly Signal[],
+) {
+  return fromVedicWeek(facts, (day) => {
+    const vedic = fromVedicToday({
+      convention: { tier: facts.convention.tier, anchorUtc: day.anchorUtc },
+      segments: day.segments,
+      dayTone: day.dayTone,
+      bestTime: null,
+      avoidWindows: [],
+    });
+    return overallDayTone(
+      {
+        localDate: day.date,
+        timeZone,
+        tier: vedic.tier,
+        signals: [...vedic.signals, ...westernForDay(day.date)],
+      },
+      day.dayTone,
+    );
+  });
+}
+function overallDayTone(
+  input: Omit<SelectionInput, 'period'>,
+  vedic: SystemTone,
+) {
+  return dayDecision(selectItems({ ...input, period: 'day' }).eligible, vedic)
+    .tone;
+}
+export function composePeriod(input: ComposePeriodInput) {
+  const { localDate, period, personId, locale, tier, timeZone = 'UTC' } = input;
+  const { items, eligible, rank, date, first, today } = selectItems(input);
+  const decision =
+    period === 'day' ? dayDecision(eligible, input.tones.vedic) : undefined;
+  const care = decision?.tone === 'Take care';
   if (!['en', 'kn', 'hi'].includes(locale))
     throw new RangeError('Unsupported composer locale');
   const earliest = date.subtract({ days: defaults.historyDays }).toString();
@@ -162,16 +320,23 @@ export function composePeriod(input: ComposePeriodInput) {
           .map((h) => h.text!)
       : [],
   );
-  function dailyVariant(base: string) {
+  const repeated = (text: string) =>
+    !!text &&
+    (priorLines.has(text) ||
+      [...priorLines].some((prior) => prior.endsWith(' ' + text)));
+  function dailyVariant(base: string, count = 3) {
     const first = rotation(personId, localDate, base, history);
-    const choices = [first, (first % 3) + 1, ((first + 1) % 3) + 1].map((n) => {
+    const choices = Array.from(
+      { length: count },
+      (_, i) => ((first - 1 + i) % count) + 1,
+    ).map((n) => {
       const key = base + '-' + n;
       return {
         key,
         text: message('modules/home/copy.yaml#messages/' + key, locale),
       };
     });
-    return choices.find((c) => !priorLines.has(c.text)) ?? choices[0];
+    return choices.find((c) => !repeated(c.text)) ?? choices[0];
   }
   const civil = (at: Temporal.Instant) =>
     at.toZonedDateTimeISO(timeZone).toPlainDate().toString();
@@ -198,72 +363,6 @@ export function composePeriod(input: ComposePeriodInput) {
     return parts[part] + ' ' + clock + ' ' + zone;
   };
   const evidence: Record<string, Evidence> = {};
-  const items: Item[] = [];
-  const seen = new Set<string>();
-  for (const s of input.signals) {
-    if (tier === 'C' && s.needs.birthTime) continue;
-    const a = Temporal.Instant.from(s.window.startUtc),
-      b = Temporal.Instant.from(s.window.endUtc);
-    const exact = s.window.exactUtc
-      ? Temporal.Instant.from(s.window.exactUtc)
-      : null;
-    if (
-      exact
-        ? Temporal.Instant.compare(exact, start) < 0 ||
-          Temporal.Instant.compare(exact, end) >= 0
-        : Temporal.Instant.compare(a, end) >= 0 ||
-          Temporal.Instant.compare(b, start) <= 0 ||
-          Temporal.Instant.compare(a, b) >= 0
-    )
-      continue;
-    const id = identity(s);
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const at = exact ?? (Temporal.Instant.compare(a, start) < 0 ? start : a);
-    const delta = at.epochNanoseconds - today.epochNanoseconds;
-    const areas = [
-      ...new Set(
-        s.lifeAreas.filter((k) =>
-          label('life-areas/catalog.yaml#' + k, locale),
-        ),
-      ),
-    ].sort();
-    items.push({
-      s,
-      at,
-      until: exact ?? (Temporal.Instant.compare(b, end) > 0 ? end : b),
-      id,
-      areas,
-      distance: delta < 0n ? -delta : delta,
-    });
-  }
-  const personal = (target: string | undefined) =>
-    !!target &&
-    ['sun', 'moon', 'mercury', 'venus', 'mars', 'asc', 'mc'].includes(target);
-  const slow = (mover: string | undefined) =>
-    !!mover &&
-    ['saturn', 'jupiter', 'uranus', 'neptune', 'pluto'].includes(mover);
-  const eligible = items.filter(({ s }) => {
-    if (s.system === 'numerology')
-      return period === 'day'
-        ? s.factor === 'personal-day'
-        : s.factor !== 'personal-day';
-    if (!s.contact) return true;
-    if (['uranus', 'neptune', 'pluto'].includes(s.contact.target)) return false;
-    if (period === 'day' && slow(s.contact.mover) && !s.window.exactUtc)
-      return false;
-    return true;
-  });
-  const layers: readonly string[] = defaults.layers[period];
-  const rank = (a: Item, b: Item) =>
-    Number(personal(b.s.contact?.target)) -
-      Number(personal(a.s.contact?.target)) ||
-    layers.indexOf(a.s.layer) - layers.indexOf(b.s.layer) ||
-    defaults.anchorTiers[a.s.personalAnchor] -
-      defaults.anchorTiers[b.s.personalAnchor] ||
-    (a.distance < b.distance ? -1 : a.distance > b.distance ? 1 : 0) ||
-    cmp(a.id, b.id);
-  eligible.sort(rank);
   const topics = eligible.filter((i) => !utility.has(i.s.factor));
   const areaLabel = (a: string) =>
     label('life-areas/catalog.yaml#' + a, locale)!;
@@ -358,7 +457,29 @@ export function composePeriod(input: ComposePeriodInput) {
     return text && !text.includes('{') ? { key, text } : null;
   }
   function body(i: Item) {
-    if (i.s.system === 'western') return contactCopy(i);
+    if (i.s.system === 'western') {
+      const pair = contactCopy(i);
+      if (pair || i !== decision?.decidingVoter || !i.s.contact) return pair;
+      // A voter without an authored pair still has a public contact caption.
+      // Only localized point labels and the observed aspect reach this line.
+      const mover = name(i.s.contact.mover),
+        target = name(i.s.contact.target, true);
+      if (!mover || !target) return null;
+      const key = ['return', 'conjunction'].includes(i.s.factor)
+        ? 'headline-contact'
+        : i.s.direction === 'support'
+          ? 'headline-contact-harmonious'
+          : 'headline-contact-tension';
+      return {
+        key,
+        text: copy(key, {
+          when: formatDate(localDate),
+          mover,
+          target,
+          pairText: '',
+        }).trim(),
+      };
+    }
     if (
       i.s.factor === 'sunrise-activity' ||
       (i.s.factor === 'go-gently-day' &&
@@ -367,12 +488,16 @@ export function composePeriod(input: ComposePeriodInput) {
       const key = i.s.evidence.at(-1);
       if (
         !key ||
+        (care && key.startsWith('good-')) ||
         !/^(good|easy)-(travel|starting-work|important-talk|family-visit|focused-work)$/.test(
           key,
         )
       )
         return null;
       return dailyVariant(key);
+    }
+    if (i === decision?.tara && care && i.s.direction === 'caution') {
+      return dailyVariant('star-caution', 2);
     }
     if (!allowed(i.s)) return null;
     const key = i.s.readingId!;
@@ -407,7 +532,13 @@ export function composePeriod(input: ComposePeriodInput) {
         key: copyKey,
         text: message('modules/home/copy.yaml#messages/' + copyKey, locale)
           .replace('{planet}', localizedList(names, locale))
-          .replace('{area}', localizedList(i.areas.map(areaLabel), locale)),
+          .replace(
+            '{area}',
+            areaList(
+              i.s.lifeAreas.filter((a) => i.areas.includes(a)).map(areaLabel),
+              locale,
+            ),
+          ),
       };
     }
     const text = reading(i.s.system, key, locale);
@@ -578,7 +709,7 @@ export function composePeriod(input: ComposePeriodInput) {
       const moonReading = tara && body(i);
       if (moonReading && !text.includes(moonReading.text))
         text += ' ' + moonReading.text;
-      if (priorLines.has(text)) {
+      if (repeated(text)) {
         const activity = topics.find((t) => t.s.factor === 'sunrise-activity');
         const alternative = activity && body(activity);
         if (activity && alternative) {
@@ -586,7 +717,7 @@ export function composePeriod(input: ComposePeriodInput) {
             area: areaLabel(area),
             pairText: alternative.text,
           });
-          if (!priorLines.has(replacement)) {
+          if (!repeated(replacement)) {
             key = 'headline-moon-area';
             text = replacement;
             rows.push(activity);
@@ -689,18 +820,7 @@ export function composePeriod(input: ComposePeriodInput) {
   }
   headline ??= line('headline', 'quiet-' + period, []);
   const quiet = !lead;
-  const sunrise = topics.find((i) => i.s.factor === 'chandra' && i.s.dayAnchor);
-  const toneSource =
-    period === 'day'
-      ? (sunrise ??
-        eligible.find(
-          (i) =>
-            i.s.window.exactUtc &&
-            (lunation(i) ||
-              ['jupiter', 'saturn'].includes(i.s.contact?.mover ?? '')),
-        ))
-      : lead;
-  let toneValue: SystemTone = input.tones.vedic ?? 'Steady';
+  let toneValue: SystemTone = decision?.tone ?? input.tones.vedic ?? 'Steady';
   if (period === 'week') {
     const days = items.filter((i) => i.s.factor === 'day-tone');
     const counts = (['Supportive', 'Steady', 'Take care'] as const)
@@ -711,51 +831,6 @@ export function composePeriod(input: ComposePeriodInput) {
       .sort((a, b) => b.n - a.n);
     if (days.length)
       toneValue = counts[0].n > counts[1].n ? counts[0].t : 'Steady';
-  } else if (period === 'day') {
-    // Keep the displayed Western chip independent. Only a dated non-Moon
-    // contact can supply the Western side of the cross-system vote.
-    const voter = eligible.find(
-      (i) =>
-        i.s.system === 'western' &&
-        i.s.contact &&
-        i.s.contact.mover !== 'moon' &&
-        (lunation(i) ||
-          [
-            'sextile',
-            'trine',
-            'square',
-            'opposition',
-            'conjunction',
-            'return',
-          ].includes(i.s.factor)) &&
-        i.s.direction !== 'context',
-    );
-    const west =
-      voter?.s.direction === 'support'
-        ? 'Supportive'
-        : voter?.s.direction === 'caution'
-          ? 'Take care'
-          : null;
-    const naidhana = topics.some(
-      (i) =>
-        i.s.factor === 'tara' && i.s.dayAnchor && i.s.evidence.at(-1) === '7',
-    );
-    if (!input.tones.vedic && toneSource)
-      toneValue =
-        toneSource.s.direction === 'support'
-          ? 'Supportive'
-          : toneSource.s.direction === 'caution'
-            ? 'Take care'
-            : 'Steady';
-    // The sunrise eighth-house safety cap from 36b has precedence over a western disagreement.
-    if (
-      !naidhana &&
-      !sunrise?.s.evidence.includes('vedic.transits.chandrashtama-day') &&
-      west &&
-      west !== toneValue &&
-      toneValue !== 'Steady'
-    )
-      toneValue = 'Steady';
   }
   const tone = record(
     'tone',
@@ -763,9 +838,17 @@ export function composePeriod(input: ComposePeriodInput) {
     0,
     period === 'week'
       ? items.filter((i) => i.s.factor === 'day-tone')
-      : toneSource
-        ? [toneSource]
-        : [],
+      : decision
+        ? [
+            decision.source,
+            care && decision.tara?.s.direction === 'caution'
+              ? decision.tara
+              : undefined,
+            decision.decidingVoter,
+          ].filter((i): i is Item => !!i)
+        : lead
+          ? [lead]
+          : [],
     label('tone/' + toneValue, locale)!,
   ).text;
   const shown = new Set([headline.text]);
@@ -792,10 +875,47 @@ export function composePeriod(input: ComposePeriodInput) {
   const contactIdentity = (s: Signal) =>
     s.contact && JSON.stringify([s.contact.mover, s.contact.target, s.factor]);
   const contactIds = new Set([lead && contactIdentity(lead.s)]);
-  // Reserve a matching highlight before the remaining weekly slots are filled.
+  const source = decision?.source;
+  const houseCaution =
+    care &&
+    source &&
+    (source.s.direction === 'caution' ||
+      source.s.evidence.includes('vedic.transits.chandrashtama-day')) &&
+    body(source)
+      ? source
+      : undefined;
+  const star =
+    care && decision?.tara?.s.direction === 'caution'
+      ? decision.tara
+      : undefined;
+  const easy =
+    care &&
+    topics.find(
+      (i) =>
+        i.s.factor === 'sunrise-activity' &&
+        i.s.evidence.at(-1)?.startsWith('easy-'),
+    );
+  const requiredCaution = houseCaution ?? star ?? (easy || undefined);
+  if (care && !requiredCaution) {
+    const fallback = dailyVariant('Take care');
+    bySystem.vedic.push(
+      record(
+        'bySystem.vedic.0',
+        fallback.key,
+        0,
+        source ? [source] : [],
+        fallback.text,
+      ),
+    );
+    shown.add(fallback.text);
+    budget.vedic--;
+  }
+  const required = (i: Item) =>
+    i === requiredCaution || i === decision?.decidingVoter;
   const dayOrder = (i: Item) =>
-    i.s.factor === 'chandra' &&
-    i.s.evidence.includes('vedic.transits.chandrashtama-day')
+    required(i) ||
+    (i.s.factor === 'chandra' &&
+      i.s.evidence.includes('vedic.transits.chandrashtama-day'))
       ? 0
       : i.s.factor === 'moon-over-natal'
         ? 1
@@ -847,23 +967,23 @@ export function composePeriod(input: ComposePeriodInput) {
   // Fill each system's available slots with fresh evidence first. A required
   // caution keeps its place even when it carries over from the previous day.
   const repeat = (i: Item) =>
-    dayOrder(i) !== 0 && priorLines.has(body(i)?.text ?? '');
+    dayOrder(i) !== 0 && repeated(body(i)?.text ?? '');
   const candidates = priorLines.size
     ? [...ordered].sort((a, b) => Number(repeat(a)) - Number(repeat(b)))
     : ordered;
-  const freshSystems = new Set<System>();
-  if (lead && !priorLines.has(headline.text)) freshSystems.add(lead.s.system);
+
   for (const i of candidates) {
     const sys = i.s.system,
       result = body(i);
     if (
+      (i === star && i !== requiredCaution) ||
       !budget[sys] ||
       !result ||
       shown.has(result.text) ||
       (sys !== 'numerology' &&
         dayOrder(i) !== 0 &&
-        freshSystems.has(sys) &&
-        priorLines.has(result.text)) ||
+        bySystem[sys].length > 0 &&
+        repeated(result.text)) ||
       headline.text
         .toLocaleLowerCase(locale)
         .includes(result.text.toLocaleLowerCase(locale)) ||
@@ -900,7 +1020,6 @@ export function composePeriod(input: ComposePeriodInput) {
         area: areaLabel(highlightArea),
       });
     else bySystem[sys].push(row);
-    if (!priorLines.has(result.text)) freshSystems.add(sys);
     shown.add(result.text);
     budget[sys]--;
   }

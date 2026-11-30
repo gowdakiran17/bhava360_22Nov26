@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import {
   localizedList,
+  areaList,
   birthEpoch,
   startOfCivilDay,
   resolveBirth,
@@ -658,7 +659,7 @@ export function projectVedicToday(
                   : 'over-natal-graha-areas',
               )
                 .replace('{planet}', localizedList(names, locale))
-                .replace('{area}', localizedList(areaLabels, locale)),
+                .replace('{area}', areaList(areaLabels, locale)),
             );
         }
         return {

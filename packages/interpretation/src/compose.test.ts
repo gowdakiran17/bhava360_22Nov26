@@ -346,3 +346,84 @@ it('keeps the Saturn phase and antar when the slow headline uses the first Vedic
   expect(r.admin.evidence['bySystem.vedic.0'].sources).toEqual([rows[1]]);
   expect(r.admin.evidence['bySystem.vedic.1'].sources).toEqual([rows[2]]);
 });
+
+it('keeps the adverse star reflection on a repeat day and rotates a previous headline tail', () => {
+  const tara = signal({
+    factor: 'tara',
+    dayAnchor: true,
+    direction: 'caution',
+    evidence: ['tara', '5'],
+  });
+  const activity = signal({
+    factor: 'sunrise-activity',
+    evidence: ['good-travel'],
+  });
+  const options = { tones: { vedic: 'Take care' } as const };
+  const first = run([tara, activity], options);
+  const caution = first.bySystem.vedic[0].text;
+  expect(first.admin.evidence['bySystem.vedic.0'].messageKey).toMatch(
+    /^star-caution-/,
+  );
+  const next = run([tara, activity], {
+    ...options,
+    history: [
+      {
+        messageKey: 'headline-day',
+        variant: 0,
+        localDate: '2026-11-22',
+        text: 'Earlier headline. ' + caution,
+      },
+    ],
+  });
+  expect(next.bySystem.vedic).toHaveLength(1);
+  expect(next.bySystem.vedic[0].text).not.toBe(caution);
+  const easy = run([tara, { ...activity, evidence: ['easy-travel'] }], options);
+  expect(
+    Object.values(easy.admin.evidence).some((e) =>
+      e.messageKey.startsWith('easy-travel-'),
+    ),
+  ).toBe(true);
+});
+
+it('lets a Western caution temper a supportive Naidhana day and cites its deciding contact', () => {
+  const tara = signal({
+    factor: 'tara',
+    dayAnchor: true,
+    evidence: ['tara', '7'],
+  });
+  const voter = {
+    ...exact,
+    direction: 'caution' as const,
+    factor: 'opposition',
+  };
+  const day = run([tara, voter], {
+    tones: { vedic: 'Supportive' },
+    approvedReadingIds,
+  });
+  expect(day.tone).toBe('Steady');
+  expect(day.admin.evidence.tone.sources).toContain(voter);
+});
+
+it('keeps a repeated sunrise house caution alongside the Western headline', () => {
+  const readingId = 'vedic.transits.moon-moon-house-9';
+  const source = signal({ readingId, dayAnchor: true, direction: 'caution' });
+  const moon = { ...exact, contact: { mover: 'moon', target: 'sun' } };
+  const options = {
+    tones: { vedic: 'Take care' } as const,
+    approvedReadingIds: new Set([readingId, pair]),
+  };
+  const original = run([source, moon], options).bySystem.vedic[0];
+  const day = run([source, moon], {
+    ...options,
+    history: [
+      {
+        localDate: '2026-11-22',
+        variant: 0,
+        messageKey: readingId,
+        text: original.text,
+      },
+    ],
+  });
+  expect(day.bySystem.vedic).toContainEqual(original);
+  expect(day.admin.evidence['bySystem.vedic.0'].sources).toContain(source);
+});

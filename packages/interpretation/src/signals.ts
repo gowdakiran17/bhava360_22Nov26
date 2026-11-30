@@ -287,6 +287,7 @@ export function fromVedicToday(
 export function fromVedicWeek(
   f: Tiered<Week, 'days' | 'fastMovers' | 'highlights'> &
     Partial<Pick<Week, 'bestDays' | 'goGentlyDay' | 'tone'>>,
+  overallTone?: (day: Week['days'][number]) => SystemTone,
 ) {
   const { result, add } = collector(
     'vedic',
@@ -301,7 +302,9 @@ export function fromVedicWeek(
       startUtc: day.segments[0].startUtc,
       endUtc: day.segments.at(-1)!.endUtc,
     };
-    add('day-tone', 'daily', 'luminary', window, { evidence: [day.dayTone] });
+    add('day-tone', 'daily', 'luminary', window, {
+      evidence: [overallTone?.(day) ?? day.dayTone],
+    });
     const best = f.bestDays?.find((d) => d.date === day.date);
     if (best)
       add('best-day', 'daily', 'luminary', window, {

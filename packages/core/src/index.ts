@@ -35,3 +35,8 @@ export function localizedList(items: readonly string[], locale: 'en' | 'kn' | 'h
   if (locale === 'en') return new Intl.ListFormat('en', {type:'conjunction'}).format(items);
   return items.slice(0,-1).join(', ') + (locale === 'kn' ? ' ಮತ್ತು ' : ' और ') + items.at(-1);
 }
+
+export function areaList(labels: readonly string[], locale: 'en' | 'kn' | 'hi') {
+  const areas = labels.slice(0, 2);
+  return locale === 'en' ? localizedList(areas, locale) : areas.join(', ');
+}
