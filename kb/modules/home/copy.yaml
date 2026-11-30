@@ -324,10 +324,18 @@ messages:
     en: Steady. Today may suit finishing over starting; you can move at an even pace.
     kn: ಸ್ಥಿರ. ಇಂದು ಹೊಸ ಕೆಲಸ ಆರಂಭಿಸುವ ಬದಲು ಕೈಯಲ್ಲಿರುವುದನ್ನು ಮುಗಿಸುವುದು ಸೂಕ್ತವಾಗಬಹುದು. ಸಮವಾದ ಗತಿಯಲ್ಲಿ ಸಾಗಬಹುದು.
     hi: स्थिर। आज नई शुरुआत की जगह हाथ में लिया काम पूरा करना सहज हो सकता है। आप अपनी गति बनाए रख सकते हैं।
+  star-caution-1:
+    en: Today may suit familiar tasks more than new beginnings.
+    kn: ಇಂದು ಹೊಸ ಆರಂಭಗಳಿಗಿಂತ ಪರಿಚಿತ ಕೆಲಸಗಳು ಹೆಚ್ಚು ಸೂಕ್ತವಾಗಬಹುದು.
+    hi: आज नई शुरुआत से ज़्यादा जाने-पहचाने काम सहज रह सकते हैं।
+  star-caution-2:
+    en: You can keep today's plans modest and leave room to adjust.
+    kn: ಇಂದಿನ ಯೋಜನೆಗಳನ್ನು ಸರಳವಾಗಿಟ್ಟು ಬದಲಾವಣೆಗೆ ಅವಕಾಶ ಇಡಬಹುದು.
+    hi: आज की योजनाएँ सीमित रखकर बदलाव की गुंजाइश रख सकते हैं।
   over-natal-graha-areas:
     en: Today the Moon passes the sign of your birth {planet}. Familiar themes around {area} may come up again.
-    kn: ಇಂದು ಚಂದ್ರನು ನಿಮ್ಮ ಜನ್ಮದ {planet} ಇರುವ ರಾಶಿಯಲ್ಲಿ ಸಾಗುತ್ತಾನೆ. {area} ಕುರಿತ ಪರಿಚಿತ ವಿಚಾರಗಳು ಮತ್ತೆ ಗಮನಕ್ಕೆ ಬರಬಹುದು.
-    hi: आज चंद्रमा आपकी जन्म-कुंडली में {planet} वाली राशि से गुज़रता है। {area} से जुड़ी कुछ परिचित बातें फिर सामने आ सकती हैं।
+    kn: ಇಂದು ಚಂದ್ರನು ನಿಮ್ಮ ಜನ್ಮದ {planet} ಇರುವ ರಾಶಿಯಲ್ಲಿ ಸಾಗುತ್ತಾನೆ. {area} ಮುಂತಾದ ಪರಿಚಿತ ವಿಚಾರಗಳು ಮತ್ತೆ ಗಮನಕ್ಕೆ ಬರಬಹುದು.
+    hi: आज चंद्रमा आपकी जन्म-कुंडली में {planet} वाली राशि से गुज़रता है। {area} जैसी कुछ परिचित बातें फिर सामने आ सकती हैं।
   over-natal-graha-named:
     en: Today the Moon passes the sign of your birth {planet}, so a familiar {area} theme may come up again.
     kn: ಇಂದು ಚಂದ್ರನು ನಿಮ್ಮ ಜನ್ಮದ {planet} ಇರುವ ರಾಶಿಯಲ್ಲಿ ಸಾಗುತ್ತಾನೆ; {area} ವಿಷಯದ ಪರಿಚಿತ ವಿಚಾರವೊಂದು ಮತ್ತೆ ಗಮನಕ್ಕೆ ಬರಬಹುದು.
