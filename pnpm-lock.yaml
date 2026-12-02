@@ -206,6 +206,9 @@ importers:
 
   packages/interpretation:
     dependencies:
+      '@bhava360/ai':
+        specifier: workspace:*
+        version: link:../ai
       '@bhava360/core':
         specifier: workspace:*
         version: link:../core

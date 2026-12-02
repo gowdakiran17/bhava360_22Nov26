@@ -828,3 +828,30 @@ export function fromNumerology(
   if (result.signals.length) result.tones.numerology = 'Steady';
   return result;
 }
+
+export function fromVedicNatalReadings(
+  matches: readonly import('@bhava360/engine-vedic').NatalMatch[],
+  window: Window,
+  tier: string,
+) {
+  const { result, add } = collector('vedic', 'vedic-natal-readings', tier);
+  for (const match of matches)
+    add(
+      match.factor,
+      match.layer,
+      match.factor === 'chapter-lord'
+        ? 'dasha-lord'
+        : match.factor === 'birth-star'
+          ? 'janma-star'
+          : 'lagna-lord',
+      window,
+      {
+        ids: [match.ruleId],
+        areas: match.lifeAreas,
+        evidence: match.evidence,
+        rows: match.factor === 'birth-star' ? [] : ['lagna-transits'],
+        tag: 'CLASSICAL',
+      },
+    );
+  return result;
+}

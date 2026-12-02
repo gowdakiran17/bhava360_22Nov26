@@ -27,6 +27,9 @@ export interface ComposePeriodInput {
   history: readonly History[];
   tier?: 'A' | 'B' | 'C';
   timeZone?: string;
+  homeDayBudget?: 3;
+  /** Home already displays the month above its single-sentence headline. */
+  compactMonthHeadline?: boolean;
   approvedReadingIds?: ReadonlySet<string>;
 }
 const systems = ['vedic', 'western', 'numerology'] as const;
@@ -701,20 +704,23 @@ export function composePeriod(input: ComposePeriodInput) {
             ? 'headline-month-slow'
             : 'headline-month-span';
         const month = date.toLocaleString(locale, { month: 'long' });
-        headline = record(
-          'headline',
-          key,
-          0,
-          after && nextReading ? [main, after] : [main],
-          copy(key, {
-            month,
-            mainReading,
-            ...(changedMover ? { mover: changedMover } : {}),
-            ...(after && nextReading
-              ? { date: formatDate(civil(after.at)), nextReading }
-              : {}),
-          }),
-        );
+        const compact = input.compactMonthHeadline && body(main);
+        headline = compact
+          ? record('headline', compact.key, 0, [main], compact.text)
+          : record(
+              'headline',
+              key,
+              0,
+              after && nextReading ? [main, after] : [main],
+              copy(key, {
+                month,
+                mainReading,
+                ...(changedMover ? { mover: changedMover } : {}),
+                ...(after && nextReading
+                  ? { date: formatDate(civil(after.at)), nextReading }
+                  : {}),
+              }),
+            );
         lead = main;
       }
     }
@@ -929,6 +935,8 @@ export function composePeriod(input: ComposePeriodInput) {
     numerology: [],
   };
   const budget = { ...defaults.caps[period] };
+  if (period === 'day' && input.homeDayBudget)
+    budget.vedic = input.homeDayBudget;
   if (lead) budget[lead.s.system]--;
   const tones: Partial<Record<System, string>> = {};
   for (const sys of systems) {
@@ -990,8 +998,12 @@ export function composePeriod(input: ComposePeriodInput) {
       : i.s.factor === 'moon-over-natal'
         ? 1
         : i.s.factor === 'sunrise-activity'
-          ? 3
-          : 2;
+          ? input.homeDayBudget
+            ? 2
+            : 3
+          : input.homeDayBudget && !['chandra', 'tara'].includes(i.s.factor)
+            ? 3
+            : 2;
   const saturnPhase = (s: Signal) =>
     s.system === 'vedic' &&
     [
