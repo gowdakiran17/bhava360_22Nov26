@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import {
@@ -8,17 +8,13 @@ import {
   Card,
   Chip,
   ComingSoon,
-  CrescentMoon,
-  Diya,
-  Hero,
   Icon,
-  Lotus,
   SegmentedControl,
   Sheet,
-  SunOrb,
   useTheme,
   type NavItem,
 } from '@bhava360/ui';
+import { Home } from './home/home';
 const routes = {
   home: '/',
   chart: '/chart',
@@ -26,15 +22,6 @@ const routes = {
   ask: '/ask',
   more: '/more',
 } as const;
-const sections = [
-  ['homeToday', 'learning', <SunOrb />],
-  ['homeLife', 'family-home', <Lotus />],
-  ['homeMonth', 'career', <Icon name="planning" />],
-  ['homeWeek', 'health', <Icon name="clock" />],
-  ['homeUpcoming', 'money', <CrescentMoon />],
-  ['homeAsk', 'love-marriage', <Icon name="ask" />],
-  ['homeExtras', 'learning', <Diya />],
-] as const;
 const languages = {
   en: catalogue('en').english,
   kn: catalogue('kn').kannada,
@@ -63,23 +50,8 @@ export function Shell({
     more: c.navMore,
   };
   const title = active ? labels[active] : c.offlineTitle;
-  const [sheet, setSheet] = useState(''),
-    [date, setDate] = useState('');
+  const [sheet, setSheet] = useState('');
   const { choice, choose } = useTheme();
-  useEffect(() => {
-    const formatter = new Intl.DateTimeFormat(locale, {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-    function update() {
-      setDate(formatter.format(new Date()));
-    }
-    update();
-    const timer = setInterval(update, 60000);
-    return () => clearInterval(timer);
-  }, [locale]);
   function changeLocale(value: Locale) {
     const localHTTP =
       location.protocol === 'http:' &&
@@ -117,17 +89,10 @@ export function Shell({
   return (
     <main className="phone-shell" lang={locale}>
       {active === 'home' ? (
-        <Hero
-          greeting={c.homeGreeting}
-          detail={date}
-          bar={bar}
-          art={
-            <>
-              <SunOrb />
-              <CrescentMoon />
-              <Lotus />
-            </>
-          }
+        <Home
+          locale={locale}
+          planningHref={hrefs.planning}
+          askHref={hrefs.ask}
         />
       ) : (
         <header className="tab-header">
@@ -135,79 +100,67 @@ export function Shell({
           <h1>{title}</h1>
         </header>
       )}
-      <div className="shell-content">
-        {active === 'home' ? (
-          <>
-            {sections.map(([key, area, icon]) => (
-              <ComingSoon
-                key={key}
-                title={c[key]}
-                heading="h2"
-                text={c.comingSoon}
-                areaKey={area}
-                icon={icon}
-              />
-            ))}
-            <footer>{c.footer}</footer>
-          </>
-        ) : active === 'more' ? (
-          <>
-            <Card title={c.settingsLanguage}>
-              <div className="cluster">
-                {(Object.keys(languages) as Locale[]).map((code) => (
-                  <Chip
-                    key={code}
-                    lang={code}
-                    selected={code === locale}
-                    onClick={() => changeLocale(code)}
-                  >
-                    {languages[code]}
-                  </Chip>
-                ))}
-              </div>
-            </Card>
-            <Card title={c.settingsAppearance}>
-              <SegmentedControl
-                label={c.settingsAppearance}
-                value={choice}
-                onChange={choose}
-                options={[
-                  { key: 'system', label: c.themeSystem },
-                  { key: 'light', label: c.themeLight },
-                  { key: 'dark', label: c.themeDark },
-                ]}
-              />
-            </Card>
-            <Card>
-              <div className="settings-list">
-                {[
-                  c.settingsProfiles,
-                  c.settingsNotifications,
-                  c.settingsPrivacy,
-                  c.settingsHelp,
-                ].map((label) => (
-                  <button
-                    type="button"
-                    key={label}
-                    onClick={() => setSheet(label)}
-                  >
-                    {label}
-                    <span aria-hidden="true">›</span>
-                  </button>
-                ))}
-              </div>
-            </Card>
-          </>
-        ) : (
-          <ComingSoon
-            heading="h2"
-            title={title}
-            text={active ? c.comingSoon : c.offlineBody}
-            areaKey={active === 'ask' ? 'love-marriage' : 'career'}
-            icon={<Icon name={active || 'home'} />}
-          />
-        )}
-      </div>
+      {active !== 'home' && (
+        <div className="shell-content">
+          {active === 'more' ? (
+            <>
+              <Card title={c.settingsLanguage}>
+                <div className="cluster">
+                  {(Object.keys(languages) as Locale[]).map((code) => (
+                    <Chip
+                      key={code}
+                      lang={code}
+                      selected={code === locale}
+                      onClick={() => changeLocale(code)}
+                    >
+                      {languages[code]}
+                    </Chip>
+                  ))}
+                </div>
+              </Card>
+              <Card title={c.settingsAppearance}>
+                <SegmentedControl
+                  label={c.settingsAppearance}
+                  value={choice}
+                  onChange={choose}
+                  options={[
+                    { key: 'system', label: c.themeSystem },
+                    { key: 'light', label: c.themeLight },
+                    { key: 'dark', label: c.themeDark },
+                  ]}
+                />
+              </Card>
+              <Card>
+                <div className="settings-list">
+                  {[
+                    c.settingsProfiles,
+                    c.settingsNotifications,
+                    c.settingsPrivacy,
+                    c.settingsHelp,
+                  ].map((label) => (
+                    <button
+                      type="button"
+                      key={label}
+                      onClick={() => setSheet(label)}
+                    >
+                      {label}
+                      <span aria-hidden="true">›</span>
+                    </button>
+                  ))}
+                </div>
+              </Card>
+            </>
+          ) : (
+            <ComingSoon
+              heading="h2"
+              title={title}
+              text={active ? c.comingSoon : c.offlineBody}
+              areaKey={active === 'ask' ? 'love-marriage' : 'career'}
+              icon={<Icon name={active || 'home'} />}
+            />
+          )}
+        </div>
+      )}
       <BottomNav
         floating
         active={active}

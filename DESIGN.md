@@ -6,7 +6,7 @@ The consumer shell and shared components use the approved Home v12 visual system
 
 The development gallery demonstrates the primitives in all three languages. Controls use native buttons, radios and modal dialogs. Tone always has a distinct icon and a localized word. The staff origin retains its separate English shell.
 
-The signed-out shell uses the shared hero, brand app bar, illustrated section placeholders and fixed tab links. Home follows the seven-section v10 order. More owns language and appearance. Offline navigation offers a localized reconnect message.
+Home v12.1 presents Today, Week and Month using a frozen local Asha sample until the prediction API step. Its shared profile control, hero and five-tab navigation frame the feed. Other profiles retain each section with an empty state. More owns language and appearance. Offline navigation offers a localized reconnect message.
 
 ## Shared controls and gallery
 

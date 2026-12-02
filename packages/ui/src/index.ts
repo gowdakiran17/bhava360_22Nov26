@@ -6,3 +6,4 @@ export * from './patterns';
 export * from './notes';
 export * from './glyph-icon';
 export * from './glyphs';
+export * from './home-art';

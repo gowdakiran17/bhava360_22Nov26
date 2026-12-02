@@ -22,19 +22,13 @@ for (const lang of ['en', 'kn', 'hi'] as const)
           await page.evaluate(() => document.fonts.ready);
           await expect(page.locator('html')).toHaveAttribute('lang', lang);
           if (route === '/') {
-            await expect(page.locator('.hero-copy p')).not.toBeEmpty();
-            await expect(page.locator('.shell-content h2')).toHaveText([
-              c.homeToday,
-              c.homeLife,
-              c.homeMonth,
-              c.homeWeek,
-              c.homeUpcoming,
-              c.homeAsk,
-              c.homeExtras,
+            await expect(page.locator('.hero-copy p')).toHaveText(c.sampleHeroDate);
+            await expect(page.locator('.home-section h2')).toHaveText([
+              c.homeToday,c.homeGoodTimes,c.homeLife,c.homeAhead,c.homeAsk,c.homePanchang,
             ]);
-            await expect(page.getByTestId('ComingSoon')).toHaveCount(7);
-            await expect(page.locator('main')).not.toContainText(/✦|sample/i);
-            await expect(page.getByTestId('ToneTag')).toHaveCount(0);
+            await expect(page.locator('.period .reading')).toContainText(c.aiBadge);
+            await expect(page.locator('.period [data-testid="ToneTag"]')).toHaveCount(3);
+            await expect(page.locator('.home-content')).not.toContainText(/sample/i);
           }
           if (route !== '/offline')
             await expect(
