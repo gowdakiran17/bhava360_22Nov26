@@ -27,3 +27,7 @@ is available at `/dev/gallery/home` in test/development and in sample tests.
 ## Chart tab v1
 
 `/chart` uses the signed-in shell and a local Bengaluru design fixture for Asha, born 20 January 1999. South / D1 shows the twelve fixed sign boxes. The Venus and career-house sheets expand the approved sample. Other profiles retain the section frames. North, D9 and the full timeline show a coming-soon state. The Chart tab makes no prediction requests. New Kannada and Hindi `chart*` catalogue entries are drafts pending native review.
+
+## More hub v1
+
+`/more` follows the approved phone design using only the local Asha sample. Unavailable features open a Coming soon sheet, and Technical details stays locked. Language and Appearance remain between Other systems and Support while the Me screen is in development. The existing locale preference update is the sole consumer request. The new Kannada and Hindi `more*` entries are drafts pending native review.

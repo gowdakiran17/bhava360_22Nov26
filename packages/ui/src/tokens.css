@@ -71,6 +71,22 @@
   --shelf: #FFFFFF;
   --lead1: #E4EEFB;
   --lead2: #F4ECFA;
+  --more-page: #FFF7E6;
+  --more-header: #FFF6E0;
+  --more-panel: #FFFDFC;
+  --more-avatar-start: #5A2E5E;
+  --more-avatar-end: #936859;
+  --more-avatar-text: #FFFCFF;
+  --more-orb-deep: #936B78;
+  --more-orb-core: #FFFEFA;
+  --more-panchang-tint: #F7EDCF;
+  --more-tile-line: #EEDFC0;
+  --more-icon-panel: #FFFFFFB8;
+  --more-status-bg: #FFFDFA;
+  --more-art-line: #D8B775;
+  --more-art-pink: #F7E7F3;
+  --more-art-gold: #F8EFD8;
+  --more-art-blue: #E6EFF7;
   color-scheme: light;
   --hero-background: radial-gradient(120% 70% at 85% 18%, color-mix(in srgb, var(--heroglow) 55%, transparent) 0%, transparent 55%), linear-gradient(170deg, var(--hero1) 0%, var(--hero2) 100%);
 }
@@ -147,6 +163,22 @@
   --shelf: #241C40;
   --lead1: #1C2A50;
   --lead2: #2E1F4C;
+  --more-page: #141024;
+  --more-header: #191429;
+  --more-panel: #1D1733;
+  --more-avatar-start: #E6C7EB;
+  --more-avatar-end: #EBC4B8;
+  --more-avatar-text: #201530;
+  --more-orb-deep: #E7C6D6;
+  --more-orb-core: #FFFEFA;
+  --more-panchang-tint: #302046;
+  --more-tile-line: #3F3366;
+  --more-icon-panel: #15122999;
+  --more-status-bg: #1E1834;
+  --more-art-line: #A17C51;
+  --more-art-pink: #452852;
+  --more-art-gold: #3D2D5C;
+  --more-art-blue: #332C5C;
   color-scheme: dark;
   --hero-background: radial-gradient(70% 45% at 70% 22%, color-mix(in srgb, var(--glow2) 25%, transparent) 0%, transparent 70%), linear-gradient(170deg, var(--hero1) 0%, var(--hero2) 100%);
 }
@@ -224,6 +256,22 @@
   --shelf: #241C40;
   --lead1: #1C2A50;
   --lead2: #2E1F4C;
+  --more-page: #141024;
+  --more-header: #191429;
+  --more-panel: #1D1733;
+  --more-avatar-start: #E6C7EB;
+  --more-avatar-end: #EBC4B8;
+  --more-avatar-text: #201530;
+  --more-orb-deep: #E7C6D6;
+  --more-orb-core: #FFFEFA;
+  --more-panchang-tint: #302046;
+  --more-tile-line: #3F3366;
+  --more-icon-panel: #15122999;
+  --more-status-bg: #1E1834;
+  --more-art-line: #A17C51;
+  --more-art-pink: #452852;
+  --more-art-gold: #3D2D5C;
+  --more-art-blue: #332C5C;
   color-scheme: dark;
   --hero-background: radial-gradient(70% 45% at 70% 22%, color-mix(in srgb, var(--glow2) 25%, transparent) 0%, transparent 70%), linear-gradient(170deg, var(--hero1) 0%, var(--hero2) 100%);
   }

@@ -123,7 +123,7 @@ test('tab history, settings, signed-out language persistence and sheets', async 
   await page.getByRole('radio', { name: 'Dark', exact: true }).check();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByRole('button', { name: /^Help and feedback/ }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Coming soon');
   const close = dialog.getByRole('button', { name: 'Close' });
