@@ -1,0 +1,217 @@
+.signin {
+  width: min(100%, 390px);
+  margin-inline: auto;
+  padding: 20px 16px 38px;
+}
+.signin-brand {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  text-align: center;
+  color: var(--plum);
+  font:
+    600 28px/1.2 Fraunces,
+    serif;
+}
+.signin-brand a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border: 1px solid var(--chipline);
+  border-radius: 50%;
+  background: var(--card2);
+  text-decoration: none;
+}
+.signin-brand em,
+.signin h1 em {
+  color: var(--goldtext);
+}
+.signin-brand em {
+  font-style: normal;
+}
+.signin-moon {
+  display: block;
+  width: 112px;
+  margin: 14px auto 20px;
+  filter: drop-shadow(0 5px 5px var(--shadow));
+}
+.signin-card {
+  padding: 23px 22px;
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+.signin-step,
+.signin-track,
+.signin-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.signin-step {
+  text-transform: uppercase;
+  letter-spacing: 0.095em;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--goldtext);
+}
+.signin-step span:last-child {
+  color: var(--muted);
+}
+.signin-track {
+  margin: 10px 0 21px;
+}
+.signin-track span {
+  flex: 1;
+  height: 4px;
+  border-radius: 5px;
+  background: var(--chipline);
+}
+.signin-track span:first-child,
+.signin-track[data-second='true'] span {
+  background: var(--gold);
+}
+.signin h1 {
+  font:
+    600 29px/1.13 Fraunces,
+    serif;
+  margin: 0;
+}
+.signin p {
+  margin: 12px 0;
+  color: var(--ink2);
+}
+.signin-phone {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 8px;
+  margin-top: 20px;
+}
+.signin-phone span,
+.signin input {
+  min-height: 50px;
+  border: 1px solid var(--chipline);
+  border-radius: 15px;
+  background: var(--card2);
+  color: var(--ink);
+  min-width: 0;
+}
+.signin-phone span {
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+.signin-phone input {
+  padding-inline: 12px;
+  font-size: 1.1rem;
+}
+.signin p.signin-valid {
+  min-height: 1.2em;
+  font-size: 0.78rem;
+  color: var(--good);
+}
+.signin-otp {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  margin: 17px 0 20px;
+}
+.signin-otp input {
+  width: 100%;
+  text-align: center;
+  padding: 0;
+  font:
+    600 24px Fraunces,
+    serif;
+}
+.signin button {
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.signin button:disabled {
+  cursor: default;
+}
+.signin-primary {
+  background: var(--ask-bubble);
+  color: var(--ask-on-bubble);
+  border: 1px solid var(--ask-bubble);
+  border-radius: var(--r-pill);
+  width: 100%;
+  padding: 10px;
+}
+.signin-primary:disabled {
+  background: var(--card2);
+  color: var(--muted);
+  border-color: var(--chipline);
+}
+.signin-actions {
+  margin-top: 10px;
+}
+.signin-actions button,
+.signin-test-code button {
+  padding: 3px;
+  border: 0;
+  background: transparent;
+  color: var(--plum);
+  font-size: 0.77rem;
+}
+.signin-actions button:disabled {
+  color: var(--muted);
+}
+.signin-test-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 1px 10px;
+  background: var(--plumfill);
+  border-radius: 12px;
+  font-size: 0.8rem;
+}
+.signin-test-code strong {
+  letter-spacing: 0.1em;
+}
+.signin p.signin-error {
+  border-inline-start: 3px solid var(--care);
+  padding-inline-start: 8px;
+  color: var(--care);
+}
+.signin-fixtures {
+  font-size: 0.76rem;
+}
+.signin-fixtures div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.signin-fixtures button {
+  background: var(--chip);
+  border: 1px solid var(--chipline);
+  border-radius: var(--r-pill);
+  color: var(--plum);
+  padding-inline: 10px;
+}
+.signin-fixtures button[aria-pressed='true'] {
+  background: var(--ask-bubble);
+  color: var(--ask-on-bubble);
+}
+.signin-benefits {
+  color: var(--ink2);
+  padding-inline-start: 22px;
+  margin: 21px 0 0;
+}
+.signin-benefits li {
+  padding: 3px;
+  font-size: 0.84rem;
+}
+.signin-benefits li::marker {
+  color: var(--goldtext);
+  content: '◆ ';
+}
+.signin :focus-visible {
+  outline: 2px solid var(--goldtext);
+  outline-offset: 2px;
+}

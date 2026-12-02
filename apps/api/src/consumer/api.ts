@@ -65,16 +65,24 @@ export async function consumer(
       req.method === 'POST' &&
       (route === 'otp/request' || route === 'otp/verify')
     ) {
-      const token = await otp(
+      const result = await otp(
         pool,
         settings,
         route === 'otp/request' ? 'request' : 'verify',
         body,
         peerIp && isIP(peerIp) ? peerIp : 'shared-ingress',
       );
-      if (!token) return json({ accepted: true }, 202);
+      if (result.mode === 'request') {
+        return json(
+          settings.environment === 'test' && result.code
+            ? { accepted: true, test_code: result.code }
+            : { accepted: true },
+          202,
+        );
+      }
       return json({ authenticated: true }, 200, {
-        'set-cookie': cookie + '=' + token + attributes + '; Max-Age=2592000',
+        'set-cookie':
+          cookie + '=' + result.token + attributes + '; Max-Age=2592000',
       });
     }
     if (req.method === 'GET' && route === 'flags') {

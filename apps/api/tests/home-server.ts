@@ -39,21 +39,24 @@ async function serve() {
   try {
     await run('up', url);
     await run('seed', url, 'test');
-    const pool = new Pool({ connectionString: url }),
-      client = await pool.connect();
-    const code = await issueFixtureCode(
-      client,
-      {
-        environment: 'test',
-        secret,
-        webOrigin,
-        delivery: new FixtureMailbox(),
-      },
-      { channel: 'email', identifier: 'asha@example.test' },
-      '127.0.0.1',
-    );
-    client.release();
-    await pool.end();
+    let code: string | undefined;
+    if (!process.argv.includes('--request-in-app')) {
+      const pool = new Pool({ connectionString: url }),
+        client = await pool.connect();
+      code = await issueFixtureCode(
+        client,
+        {
+          environment: 'test',
+          secret,
+          webOrigin,
+          delivery: new FixtureMailbox(),
+        },
+        { channel: 'email', identifier: 'asha@example.test' },
+        '127.0.0.1',
+      );
+      client.release();
+      await pool.end();
+    }
     const api = spawn(
       process.execPath,
       [
@@ -77,6 +80,7 @@ async function serve() {
       },
     );
     try {
+      let ready = false;
       for (let i = 0; i < 100; i++) {
         if (api.exitCode !== null) throw new Error('API exited during startup');
         if (
@@ -84,12 +88,15 @@ async function serve() {
             (r) => r.ok,
             () => false,
           )
-        )
+        ) {
+          ready = true;
           break;
+        }
         await new Promise((r) => setTimeout(r, 100));
       }
-      // The code travels over a private pipe to the test parent only.
-      process.stdout.write(JSON.stringify({ code }) + '\n');
+      if (!ready) throw new Error('Fixture API did not become ready');
+      // The optional pre-issued code travels over a private pipe to the test parent only.
+      process.stdout.write(JSON.stringify({ ready, code }) + '\n');
       process.stdin.resume();
       await once(process.stdin, 'end');
     } finally {
