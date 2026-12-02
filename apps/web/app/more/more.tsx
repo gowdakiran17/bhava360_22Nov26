@@ -1,0 +1,321 @@
+'use client';
+
+import { useState, type ReactNode } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { catalogue, type Locale } from '@bhava360/i18n';
+import {
+  Avatar,
+  BottomNav,
+  Button,
+  Chip,
+  GlyphIcon,
+  Sheet,
+  ThemeToggle,
+} from '@bhava360/ui';
+import {
+  AboutArt,
+  CompatibilityArt,
+  TileArt,
+  type TileArtName,
+} from './illustrations';
+import { changeLocale } from './locale';
+import { moreSample } from './sample';
+import './more.css';
+
+const languages = {
+  en: catalogue('en').english,
+  kn: catalogue('kn').kannada,
+  hi: catalogue('hi').hindi,
+};
+
+type TileProps = {
+  art: TileArtName;
+  title: string;
+  description: string;
+  status: string;
+  tone?: 'open' | 'phase';
+} & ({ href: string; onClick?: never } | { href?: never; onClick: () => void });
+
+function Status({
+  children,
+  tone,
+}: {
+  children: ReactNode;
+  tone?: TileProps['tone'] | 'admin';
+}) {
+  return (
+    <span className="more-status" data-tone={tone}>
+      {children}
+    </span>
+  );
+}
+
+function Tile({
+  art,
+  title,
+  description,
+  status,
+  tone,
+  href,
+  onClick,
+}: TileProps) {
+  const content = (
+    <>
+      <span className="more-tile-top">
+        <TileArt name={art} />
+        <Status tone={tone}>{status}</Status>
+      </span>
+      <strong>{title}</strong>
+      <span className="more-description">{description}</span>
+    </>
+  );
+  return href ? (
+    <a className="more-tile" data-art={art} href={href}>
+      {content}
+    </a>
+  ) : (
+    <button
+      className="more-tile"
+      data-art={art}
+      type="button"
+      onClick={onClick}
+    >
+      {content}
+    </button>
+  );
+}
+
+export function MoreHub({ locale }: { locale: Locale }) {
+  const c = catalogue(locale);
+  const path = usePathname();
+  const query = useSearchParams();
+  const router = useRouter();
+  const [sheet, setSheet] = useState('');
+  function localized(href: string) {
+    return href + (query.has('lang') ? '?lang=' + locale : '');
+  }
+  const hrefs = {
+    home: localized('/'),
+    chart: localized('/chart'),
+    planning: localized('/planning'),
+    ask: localized('/ask'),
+    more: localized('/more'),
+  };
+  const labels = {
+    home: c.navHome,
+    chart: c.navChart,
+    planning: c.navPlanning,
+    ask: c.navAsk,
+    more: c.navMore,
+  };
+  const explore = [
+    {
+      art: 'reports',
+      title: c.moreReports,
+      description: c.moreReportsDescription,
+    },
+    { art: 'learn', title: c.moreLearn, description: c.moreLearnDescription },
+    {
+      art: 'festivals',
+      title: c.moreFestivals,
+      description: c.moreFestivalsDescription,
+    },
+  ] as const;
+  const systems = [
+    {
+      art: 'numerology',
+      title: c.moreNumerology,
+      description: c.moreNumerologyDescription,
+    },
+    {
+      art: 'western',
+      title: c.moreWestern,
+      description: c.moreWesternDescription,
+    },
+  ] as const;
+
+  return (
+    <main className="phone-shell more-page" lang={locale}>
+      <header className="more-header">
+        <h1>{c.navMore}</h1>
+        <a className="more-ask" href={hrefs.ask} aria-label={c.moreAskBhava}>
+          <span aria-hidden="true" />
+        </a>
+      </header>
+      <div className="more-content">
+        <a className="more-profile" href={localized(moreSample.profileHref)}>
+          <Avatar name={moreSample.avatarName} />
+          <span className="more-profile-copy">
+            <strong className="display">{c.moreSampleName}</strong>
+            <span className="more-description">{c.moreProfileDescription}</span>
+          </span>
+          <GlyphIcon name="chev" size={16} />
+        </a>
+
+        <section
+          className="more-compatibility"
+          aria-labelledby="more-compatibility"
+        >
+          <div className="more-eyebrow">
+            <GlyphIcon name="spark" size={13} />
+            {c.comingSoon}
+          </div>
+          <h2 id="more-compatibility">{c.moreCompatibility}</h2>
+          <p className="more-description">{c.moreCompatibilityDescription}</p>
+          <CompatibilityArt />
+          <Button
+            variant="secondary"
+            className="button more-reminder"
+            onClick={() => setSheet(c.moreTellMe)}
+          >
+            <GlyphIcon name="bell" size={17} />
+            {c.moreTellMe}
+          </Button>
+        </section>
+
+        <section aria-labelledby="more-explore">
+          <h2 className="more-section-heading" id="more-explore">
+            {c.moreExplore}
+          </h2>
+          <div className="more-grid">
+            <Tile
+              art="panchang"
+              title={c.morePanchang}
+              description={c.morePanchangDescription}
+              status={c.moreOpen}
+              tone="open"
+              href={localized('/planning/panchang')}
+            />
+            {explore.map((tile) => (
+              <Tile
+                key={tile.art}
+                {...tile}
+                status={c.comingSoon}
+                onClick={() => setSheet(tile.title)}
+              />
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="more-systems">
+          <div className="more-section-heading">
+            <h2 id="more-systems">{c.moreOtherSystems}</h2>
+            <span className="more-description">{c.morePhaseOne}</span>
+          </div>
+          <div className="more-grid">
+            {systems.map((tile) => (
+              <Tile
+                key={tile.art}
+                {...tile}
+                status={c.morePhaseOne}
+                tone="phase"
+                onClick={() => setSheet(tile.title)}
+              />
+            ))}
+          </div>
+          <p className="more-systems-note more-description">
+            {c.moreSystemsNote}
+          </p>
+        </section>
+
+        <section className="more-preferences" aria-labelledby="more-language">
+          <h2 className="more-section-heading" id="more-language">
+            {c.settingsLanguage}
+          </h2>
+          <div className="more-language">
+            {(Object.keys(languages) as Locale[]).map((code) => (
+              <Chip
+                key={code}
+                lang={code}
+                selected={code === locale}
+                onClick={() => changeLocale(code, path, query, router)}
+              >
+                {languages[code]}
+              </Chip>
+            ))}
+          </div>
+        </section>
+
+        <section className="more-preferences" aria-labelledby="more-appearance">
+          <h2 className="more-section-heading" id="more-appearance">
+            {c.settingsAppearance}
+          </h2>
+          <ThemeToggle locale={locale} />
+        </section>
+
+        <section aria-labelledby="more-support">
+          <h2 className="more-section-heading" id="more-support">
+            {c.moreSupport}
+          </h2>
+          <div className="more-support-card">
+            <button
+              className="more-support-row"
+              type="button"
+              onClick={() => setSheet(c.moreHelp)}
+            >
+              <span className="more-support-icon more-help-icon">
+                <GlyphIcon name="help" size={19} />
+              </span>
+              <span className="more-support-copy">
+                <strong>{c.moreHelp}</strong>
+                <span className="more-description">
+                  {c.moreHelpDescription}
+                </span>
+              </span>
+              <GlyphIcon name="chev" size={16} />
+            </button>
+            <button
+              className="more-support-row"
+              type="button"
+              onClick={() => setSheet(c.moreAbout)}
+            >
+              <span className="more-support-icon more-about-icon">
+                <AboutArt />
+              </span>
+              <span className="more-support-copy">
+                <strong>{c.moreAbout}</strong>
+                <span className="more-description">
+                  {c.moreAboutDescription}
+                </span>
+              </span>
+              <GlyphIcon name="chev" size={16} />
+            </button>
+            <button
+              className="more-support-row"
+              type="button"
+              aria-disabled="true"
+            >
+              <span className="more-support-icon">
+                <GlyphIcon name="lockx" size={18} />
+              </span>
+              <span className="more-support-copy">
+                <strong>{c.moreTechnical}</strong>
+                <span className="more-description">
+                  {c.moreTechnicalDescription}
+                </span>
+              </span>
+              <Status tone="admin">{c.moreAdminOnly}</Status>
+            </button>
+          </div>
+        </section>
+
+        <footer className="more-footer">{c.footer}</footer>
+      </div>
+      <BottomNav
+        floating
+        active="more"
+        hrefs={hrefs}
+        labels={labels}
+        label={c.navigation}
+      />
+      <Sheet
+        open={!!sheet}
+        title={sheet}
+        onClose={() => setSheet('')}
+        closeLabel={c.closeSheet}
+      >
+        <p>{c.comingSoon}</p>
+      </Sheet>
+    </main>
+  );
+}

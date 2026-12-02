@@ -1,0 +1,61 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { catalogue, type Locale } from '@bhava360/i18n';
+import { ThemeProvider } from '@bhava360/ui';
+import { describe, expect, it, vi } from 'vitest';
+import { Me } from './me';
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/more/me',
+  useRouter: () => ({}),
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+function renderMe(locale: Locale = 'en') {
+  return renderToStaticMarkup(
+    <ThemeProvider><Me locale={locale} /></ThemeProvider>,
+  );
+}
+
+describe('Me', () => {
+  it('renders the approved Asha sample and every section', () => {
+    const html = renderMe();
+    for (const text of [
+      'Me', 'Asha', 'Born 20 Jan 1999 · 2:00 PM · Bengaluru', 'Taurus rising',
+      'Moon in Aquarius', 'Shatabhisha star', 'Edit birth details',
+      'About you', '✦ AI', 'Jupiter–Mars', 'until 4 Sep 2027',
+      'Profiles', '3 of 5', 'Ravi', 'Meera', 'Switch profile', 'Saved',
+      'Reminders', 'Language', 'Theme', '4 of 5 free questions left',
+      'Privacy and data', 'Technical details', 'Admin only', 'Sign out',
+      'Signed in as asha.sample@example.com', 'Guidance for reflection, not a guarantee.',
+    ]) expect(html).toContain(text);
+    expect(html).not.toContain('SAMPLE');
+    expect(html).not.toContain('Sample wording');
+    expect(html).not.toContain('type="date"');
+  });
+
+  it('renders the approved switch defaults and a locked technical row', () => {
+    const html = renderMe();
+    for (const name of ['Today for you', 'Good-time reminders', 'Weekly outlook']) {
+      expect(html).toContain(`role="switch" aria-checked="true" aria-label="${name}"`);
+    }
+    for (const name of ['Festival reminders', 'Improve answers with my questions']) {
+      expect(html).toContain(`role="switch" aria-checked="false" aria-label="${name}"`);
+    }
+    expect(html).toContain('class="me-row me-locked" aria-disabled="true"');
+  });
+
+  it('links to More and Ask, with More current', () => {
+    const html = renderMe();
+    expect(html).toContain('href="/more" aria-label="Back"');
+    expect(html).toContain('href="/ask" aria-label="Ask Bhava AI"');
+    expect(html).toContain('href="/more" aria-current="page"');
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+  });
+
+  it.each(['kn', 'hi'] as const)('renders the localized %s view and document region', (locale) => {
+    const html = renderMe(locale);
+    expect(html).toContain(`class="phone-shell me-shell" lang="${locale}"`);
+    expect(html).toContain(catalogue(locale).meAboutReading);
+    expect(html).toContain(catalogue(locale).mePrivacyConsent);
+  });
+});
