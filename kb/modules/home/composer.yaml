@@ -11,6 +11,38 @@ provenance:
 # Format date, day, day1, day2, start and end for the viewer at display time.
 # Introduce the chapter background once per period; later cards refer back to it.
 messages:
+  home-anchor-headline:
+    en: 'As {mover} moves through the sign of your natal {target}, it may put {area} in focus.'
+    kn: 'ಜನ್ಮಕಾಲದ {target} ಇರುವ ರಾಶಿಯಲ್ಲಿ {mover} ಸಂಚಾರದಿಂದ {area} ವಿಷಯ ಗಮನಕ್ಕೆ ಬರಬಹುದು.'
+    hi: 'जन्म के {target} की राशि में {mover} का गोचर {area} की ओर ध्यान दिला सकता है।'
+  home-area-why:
+    en: 'The transit of {movers} may bring {area} into focus.'
+    kn: '{movers} ಸಂಚಾರದಿಂದ {area} ವಿಷಯ ಗಮನಕ್ಕೆ ಬರಬಹುದು.'
+    hi: '{movers} का गोचर {area} की ओर ध्यान दिला सकता है।'
+  home-chapter-contact:
+    en: 'As {mover} crosses the sign of your chapter ruler {target}, you may notice a connection with {area}.'
+    kn: 'ಈ ಅವಧಿಯ ಅಧಿಪತಿ {target} ಇರುವ ರಾಶಿಯಲ್ಲಿ {mover} ಸಂಚರಿಸುವಾಗ {area} ವಿಷಯ ಗಮನಕ್ಕೆ ಬರಬಹುದು.'
+    hi: 'इस अवधि के स्वामी {target} की राशि से {mover} का गोचर {area} की ओर ध्यान दिला सकता है।'
+  home-natal-contact:
+    en: 'As {mover} passes your birth placement of {target}, you may pause to consider {area}.'
+    kn: 'ಜನ್ಮಕಾಲದ {target} ಇರುವ ರಾಶಿಯಲ್ಲಿ {mover} ಸಂಚರಿಸುವಾಗ {area} ಕುರಿತು ಯೋಚಿಸಬಹುದು.'
+    hi: 'जन्म के {target} की राशि से {mover} के गुज़रने पर आप {area} के बारे में सोच सकते हैं।'
+  home-best-focus:
+    en: 'You may use this time for {area}.'
+    kn: 'ಈ ಸಮಯವನ್ನು {area} ವಿಷಯಕ್ಕೆ ಬಳಸಬಹುದು.'
+    hi: 'आप इस समय को {area} के लिए रख सकते हैं।'
+  home-star-support:
+    en: 'With {ruler} ruling this star, its supportive link to your birth star may offer a starting point: {reflection}'
+    kn: 'ಈ ನಕ್ಷತ್ರದ ಅಧಿಪತಿ {ruler}; ಜನ್ಮ ನಕ್ಷತ್ರದೊಂದಿಗಿನ ಅನುಕೂಲ ಸಂಬಂಧದಲ್ಲಿ ಹೀಗೆ ಯೋಚಿಸಬಹುದು: {reflection}'
+    hi: 'इस नक्षत्र के स्वामी {ruler} और जन्म नक्षत्र से इसके अनुकूल संबंध को देखते हुए आप इस बात पर विचार कर सकते हैं: {reflection}'
+  home-star-caution:
+    en: 'With {ruler} ruling this star, its link to your birth star may invite a gentler pace: {reflection}'
+    kn: 'ಈ ನಕ್ಷತ್ರದ ಅಧಿಪತಿ {ruler}; ಜನ್ಮ ನಕ್ಷತ್ರದೊಂದಿಗಿನ ಸಂಬಂಧವನ್ನು ಗಮನಿಸಿ ನಿಧಾನವಾಗಿ ಮುಂದುವರಿಯಬಹುದು: {reflection}'
+    hi: 'इस नक्षत्र के स्वामी {ruler} हैं। जन्म नक्षत्र से इसके संबंध को देखते हुए आप सहज गति रख सकते हैं: {reflection}'
+  home-star-neutral:
+    en: 'With {ruler} ruling this star, its steady link to your birth star may leave room for reflection: {reflection}'
+    kn: 'ಈ ನಕ್ಷತ್ರದ ಅಧಿಪತಿ {ruler}; ಜನ್ಮ ನಕ್ಷತ್ರದೊಂದಿಗಿನ ಸ್ಥಿರ ಸಂಬಂಧದಲ್ಲಿ ಹೀಗೆ ಯೋಚಿಸಬಹುದು: {reflection}'
+    hi: 'इस नक्षत्र के स्वामी {ruler} और जन्म नक्षत्र से इसके स्थिर संबंध को देखते हुए आप इस बात पर विचार कर सकते हैं: {reflection}'
   agreement-1:
     en: Several readings may draw your attention to {area}.
     kn: "ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಪದ್ಧತಿಗಳು {area} ಕಡೆಗೆ ಗಮನ ಸೆಳೆಯಬಹುದು."
