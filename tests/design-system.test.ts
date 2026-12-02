@@ -78,3 +78,56 @@ it.each(['light', 'dark'])('%s token text pairs meet AA', (theme) => {
       ).toBeGreaterThanOrEqual(4.5);
     }
 });
+
+it('has the same base palette for both explicit themes and the system fallback', () => {
+  const declarations = (block: string) =>
+    Object.fromEntries(
+      [...block.matchAll(/(--[\w-]+):\s*(#[a-f\d]+);/gi)].map((m) => [
+        m[1],
+        m[2],
+      ]),
+    );
+  const explicit = (name: string) =>
+    declarations(
+      tokens.split('[data-theme="' + name + '"] {')[1].split('}')[0],
+    );
+  const light = explicit('light'),
+    dark = explicit('dark');
+  expect(Object.keys(light).sort()).toEqual(Object.keys(dark).sort());
+  expect(
+    declarations(
+      tokens.split('@media (prefers-color-scheme: dark)')[1].split('}')[0],
+    ),
+  ).toEqual(dark);
+  expect(tokens).toMatch(/--tap:\s*44px/);
+});
+
+it.each(['light', 'dark'])('keeps all fit and note roles AA in %s', (theme) => {
+  const palette = Object.fromEntries(
+    [
+      ...tokens
+        .split('[data-theme="' + theme + '"] {')[1]
+        .split('}')[0]
+        .matchAll(/--([\w-]+):\s*#([a-f\d]+);/gi),
+    ].map((m) => [m[1], luminance(m[2])]),
+  );
+  function resolve(token: string) {
+    const alias = tokens.match(
+      new RegExp('--' + token + ':\\s*var\\(--([\\w-]+)\\)'),
+    )?.[1];
+    if (!alias) throw new Error('Unresolved ' + token);
+    return palette[alias];
+  }
+  for (const role of [
+    'fit-harmonious',
+    'fit-neutral',
+    'fit-different',
+    'ai',
+    'trad',
+  ]) {
+    const [bright, dim] = [resolve(role + '-fg'), resolve(role + '-bg')].sort(
+      (a, b) => b - a,
+    );
+    expect((bright + 0.05) / (dim + 0.05), role).toBeGreaterThanOrEqual(4.5);
+  }
+});

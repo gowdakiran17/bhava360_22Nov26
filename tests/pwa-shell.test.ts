@@ -1,4 +1,5 @@
-import { it, expect } from 'vitest';
+import { it, expect, vi } from 'vitest';
+import https from 'node:https';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
@@ -69,6 +70,35 @@ it('relays consumer requests and multiple cookies using their original host', as
   } finally {
     stub.close();
     await once(stub, 'close');
+  }
+});
+it('uses the upstream TLS name while forwarding the consumer host and origin', async () => {
+  const transport = vi.spyOn(https, 'request').mockImplementationOnce(() => {
+    throw new Error('Test transport intercepted');
+  });
+  try {
+    await proxy(
+      new Request('https://web.example.test/consumer/flags', {
+        headers: {
+          host: 'web.example.test',
+          origin: 'https://web.example.test',
+        },
+      }),
+      'https://api.example.test:8443',
+    );
+    expect(transport).toHaveBeenCalledWith(
+      new URL('https://api.example.test:8443'),
+      expect.objectContaining({
+        servername: 'api.example.test',
+        headers: expect.objectContaining({
+          host: 'web.example.test',
+          origin: 'https://web.example.test',
+        }),
+      }),
+      expect.any(Function),
+    );
+  } finally {
+    transport.mockRestore();
   }
 });
 it('localizes an unavailable upstream', async () => {

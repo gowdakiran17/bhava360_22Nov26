@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-test('production worker controls Home, keeps private data off disk and serves offline navigation', async ({
+test('first visit installs offline styles and serves styled navigation without caching private data', async ({
   page,
   context,
 }) => {
@@ -8,7 +8,13 @@ test('production worker controls Home, keeps private data off disk and serves of
   await expect
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
     .toBe(true);
-  await page.reload();
+  const styles: string[] = await page.evaluate(async () => {
+    const dictionary = await (await caches.match('/offline'))!.json();
+    return dictionary.styles.map(
+      (path: string) => new URL(path, location.origin).href,
+    );
+  });
+  expect(styles.length).toBeGreaterThan(0);
   await page.evaluate(() => fetch('/consumer/flags').then((r) => r.text()));
   const records = await page.evaluate(async () => {
     const results = [];
@@ -22,6 +28,11 @@ test('production worker controls Home, keeps private data off disk and serves of
     }
     return results;
   });
+  for (const style of styles)
+    expect(records).toContainEqual({
+      url: style,
+      type: expect.stringContaining('text/css'),
+    });
   expect(records.length).toBeGreaterThan(1);
   expect(
     records.filter(
@@ -31,6 +42,7 @@ test('production worker controls Home, keeps private data off disk and serves of
   await context.setOffline(true);
   await page.goto('/planning');
   await expect(page.getByRole('heading', { name: 'Offline' })).toBeVisible();
+  await expect(page.locator('main')).toHaveCSS('max-width', '390px');
   await expect(page.locator('main')).toContainText('You appear to be offline.');
 });
 
