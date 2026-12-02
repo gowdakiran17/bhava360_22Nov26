@@ -360,7 +360,8 @@ button.chip,
   transform: translateX(-50%);
   width: min(calc(100% - 16px), 374px);
 }
-.bottom-nav button {
+.bottom-nav :is(button, a) {
+  text-decoration: none;
   position: relative;
   display: flex;
   flex: 1;

@@ -1,0 +1,74 @@
+.phone-shell {
+  max-width: 390px;
+  margin: auto;
+  padding-bottom: calc(86px + env(safe-area-inset-bottom));
+}
+.shell-content {
+  display: grid;
+  gap: var(--gap);
+  padding: var(--gutter);
+}
+.shell-brand {
+  font-size: var(--fs-section);
+  color: var(--plum);
+  background: var(--card);
+  border: 1px solid var(--chipline);
+  border-radius: var(--r-pill);
+  padding: 8px 16px;
+}
+.tab-header {
+  padding: 16px;
+  background: var(--hero-background);
+  border-radius: 0 0 var(--r-card) var(--r-card);
+  box-shadow: var(--shadow-hero);
+}
+.tab-header h1 {
+  margin-top: 20px;
+}
+.shell-content > .coming {
+  min-height: 92px;
+  box-shadow: var(--shadow-card);
+  border-radius: var(--r-card);
+  padding: 18px;
+  gap: 16px;
+  color: var(--ink2);
+}
+.shell-content > .coming > svg {
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  border-radius: var(--r-pill);
+  background: var(--card2);
+  color: var(--goldtext);
+}
+.shell-content > .coming h2 {
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.shell-content footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+}
+.settings-list button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 8px 0;
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  text-align: start;
+}
+.settings-list button + button {
+  border-top: 1px solid var(--hair);
+}
+.settings-list span {
+  color: var(--plum);
+  font-size: var(--fs-section);
+}
+.phone-shell .hero-copy p {
+  min-height: 1.65em;
+}

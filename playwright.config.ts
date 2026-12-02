@@ -10,6 +10,10 @@ const executablePath = existsSync(chromium.executablePath())
 export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.pw.ts',
+  projects: [
+    { name: 'phone', testIgnore: '**/production-worker.pw.ts' },
+    { name: 'production-pwa', testMatch: '**/production-worker.pw.ts' },
+  ],
   workers: 1,
   timeout: 60000,
   use: {
@@ -20,9 +24,10 @@ export default defineConfig({
   },
   webServer: {
     command:
-      'pnpm --filter @bhava360/web exec next dev -H 127.0.0.1 -p ' + port,
+      'pnpm --filter @bhava360/web build && pnpm --filter @bhava360/web exec next start -H 127.0.0.1 -p ' +
+      port,
     env: { APP_ENV: 'test' },
     url: 'http://127.0.0.1:' + port,
-    timeout: 120000,
+    timeout: 240000,
   },
 });
