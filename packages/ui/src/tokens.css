@@ -71,6 +71,20 @@
   --shelf: #FFFFFF;
   --lead1: #E4EEFB;
   --lead2: #F4ECFA;
+  --ask-surface: #FDFAF3;
+  --ask-bubble: #633857;
+  --ask-bubble-end: #572C5D;
+  --ask-on-bubble: #FFFFFF;
+  --ask-send-end: #976B61;
+  --ask-orb-end: #673C67;
+  --ask-orb-star: #FFFDF7;
+  --ask-sky-glow: #F0CF85;
+  --ask-today: #F6EBCD;
+  --ask-chrome: #FCF9F0;
+  --ask-bar: #F1E6CD;
+  --ask-bar-quiet: #947390;
+  --ask-bubble-shadow: #60355740;
+  --ask-shimmer: #F2DCAA;
   color-scheme: light;
   --hero-background: radial-gradient(120% 70% at 85% 18%, color-mix(in srgb, var(--heroglow) 55%, transparent) 0%, transparent 55%), linear-gradient(170deg, var(--hero1) 0%, var(--hero2) 100%);
 }
@@ -147,6 +161,20 @@
   --shelf: #241C40;
   --lead1: #1C2A50;
   --lead2: #2E1F4C;
+  --ask-surface: #18142D;
+  --ask-bubble: #E8C6E0;
+  --ask-bubble-end: #E6C8EC;
+  --ask-on-bubble: #201831;
+  --ask-send-end: #E6C1B5;
+  --ask-orb-end: #EBCBDE;
+  --ask-orb-star: #FFFDF7;
+  --ask-sky-glow: #6B5A74;
+  --ask-today: #291E43;
+  --ask-chrome: #1C1732;
+  --ask-bar: #30284F;
+  --ask-bar-quiet: #AB8FBC;
+  --ask-bubble-shadow: #C3A2D042;
+  --ask-shimmer: #655052;
   color-scheme: dark;
   --hero-background: radial-gradient(70% 45% at 70% 22%, color-mix(in srgb, var(--glow2) 25%, transparent) 0%, transparent 70%), linear-gradient(170deg, var(--hero1) 0%, var(--hero2) 100%);
 }
@@ -224,6 +252,20 @@
   --shelf: #241C40;
   --lead1: #1C2A50;
   --lead2: #2E1F4C;
+  --ask-surface: #18142D;
+  --ask-bubble: #E8C6E0;
+  --ask-bubble-end: #E6C8EC;
+  --ask-on-bubble: #201831;
+  --ask-send-end: #E6C1B5;
+  --ask-orb-end: #EBCBDE;
+  --ask-orb-star: #FFFDF7;
+  --ask-sky-glow: #6B5A74;
+  --ask-today: #291E43;
+  --ask-chrome: #1C1732;
+  --ask-bar: #30284F;
+  --ask-bar-quiet: #AB8FBC;
+  --ask-bubble-shadow: #C3A2D042;
+  --ask-shimmer: #655052;
   color-scheme: dark;
   --hero-background: radial-gradient(70% 45% at 70% 22%, color-mix(in srgb, var(--glow2) 25%, transparent) 0%, transparent 70%), linear-gradient(170deg, var(--hero1) 0%, var(--hero2) 100%);
   }
