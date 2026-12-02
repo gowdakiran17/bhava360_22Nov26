@@ -25,6 +25,7 @@ it('renders the Asha sample, local navigation and mockup sections in order', () 
   expect(html).toContain('<h1>More</h1>');
   expect(html).toContain('href="/ask" aria-label="Ask Bhava AI"');
   expect(html).toContain('href="/more/me"');
+  expect(html).toContain('href="/more/compatibility"');
   expect(html).toContain('href="/planning/panchang"');
   expect(html).toContain('href="/more" aria-current="page"');
 
@@ -33,7 +34,7 @@ it('renders the Asha sample, local navigation and mockup sections in order', () 
     c.moreProfileDescription,
     c.moreCompatibility,
     c.moreCompatibilityDescription,
-    c.moreTellMe,
+    c.compatOpen,
     c.moreExplore,
     c.morePanchang,
     c.moreReports,

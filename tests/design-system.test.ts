@@ -64,7 +64,7 @@ it.each(['light', 'dark'])('%s token text pairs meet AA', (theme) => {
     card: ['plum'],
     goldtext: ['chip', 'ask-surface', 'ask-today', 'page', 'me-about-start', 'more-status-bg', 't-love', 'more-panel'],
     'ask-on-bubble': ['ask-bubble', 'ask-bubble-end', 'ask-send-end', 'plum'],
-    good: ['goodbg', 'card', 'card2'],
+    good: ['goodbg', 'gt', 'card', 'card2'],
     calm: ['calmbg', 'card', 'card2'],
     care: ['carebg', 'card'],
   };

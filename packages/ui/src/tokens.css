@@ -123,6 +123,13 @@
   --more-art-pink: #F7E7F3;
   --more-art-gold: #F8EFD8;
   --more-art-blue: #E6EFF7;
+  --compat-glance-top: #FFF2D0;
+  --compat-glance-end: #F3E2C4;
+  --compat-sun-wash: #F6CE7566;
+  --compat-medallion: #F7E8F4;
+  --compat-numerology-ink: #7A5A1A;
+  --compat-ideas-top: #F5EDF9;
+  --compat-scrim: #25193585;
   color-scheme: light;
   --hero-background: radial-gradient(120% 70% at 85% 18%, color-mix(in srgb, var(--heroglow) 55%, transparent) 0%, transparent 55%), linear-gradient(170deg, var(--hero1) 0%, var(--hero2) 100%);
 }
@@ -251,6 +258,13 @@
   --more-art-pink: #452852;
   --more-art-gold: #3D2D5C;
   --more-art-blue: #332C5C;
+  --compat-glance-top: #2B2055;
+  --compat-glance-end: #1C1533;
+  --compat-sun-wash: #E5AD5366;
+  --compat-medallion: #452952;
+  --compat-numerology-ink: #9EDDB8;
+  --compat-ideas-top: #2F214A;
+  --compat-scrim: #100D1CAB;
   color-scheme: dark;
   --hero-background: radial-gradient(70% 45% at 70% 22%, color-mix(in srgb, var(--glow2) 25%, transparent) 0%, transparent 70%), linear-gradient(170deg, var(--hero1) 0%, var(--hero2) 100%);
 }
@@ -380,6 +394,13 @@
   --more-art-pink: #452852;
   --more-art-gold: #3D2D5C;
   --more-art-blue: #332C5C;
+  --compat-glance-top: #2B2055;
+  --compat-glance-end: #1C1533;
+  --compat-sun-wash: #E5AD5366;
+  --compat-medallion: #452952;
+  --compat-numerology-ink: #9EDDB8;
+  --compat-ideas-top: #2F214A;
+  --compat-scrim: #100D1CAB;
   color-scheme: dark;
   --hero-background: radial-gradient(70% 45% at 70% 22%, color-mix(in srgb, var(--glow2) 25%, transparent) 0%, transparent 70%), linear-gradient(170deg, var(--hero1) 0%, var(--hero2) 100%);
   }

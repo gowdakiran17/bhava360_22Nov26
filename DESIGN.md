@@ -42,6 +42,10 @@ soon sheet. The Ask strings in Kannada and Hindi are drafts pending native revie
 
 `/more/me` follows the approved Me phone design with a frozen Asha sample. Profile switching, reminders and answer-improvement consent use local state. Ravi and Meera keep the profile layout with Coming soon in the reading areas. Account and saved-item actions open Coming soon. Language uses the existing preference flow and theme uses the shared provider. The new Kannada and Hindi `me*` entries are drafts pending native review.
 
+## Compatibility v1
+
+`/more/compatibility` uses the approved Asha and Ravi samples, qualitative bands, and the Gana sheet. The More card opens the route. Other check details and follow-on actions show Coming soon. The route uses the shared locale resolver and makes no compatibility or prediction requests. The new Kannada and Hindi `compat*` entries are drafts pending native review.
+
 ## More hub v1
 
 `/more` follows the approved phone design using only the local Asha sample. Unavailable features open a Coming soon sheet, and Technical details stays locked. Language and Appearance remain between Other systems and Support while the Me screen is in development. The existing locale preference update is the sole consumer request. The new Kannada and Hindi `more*` entries are drafts pending native review.
