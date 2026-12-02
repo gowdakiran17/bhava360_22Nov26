@@ -1,7 +1,7 @@
 import { strategy, cacheable } from './sw-routes.js';
 
 const prefix = 'bhava-shell-';
-const name = prefix + 'f2-v1';
+const name = prefix + 'f2-v2';
 const offline = '/offline';
 const offlineKey = new Request(new URL(offline, self.location.origin), {
   headers: { accept: 'application/json' },

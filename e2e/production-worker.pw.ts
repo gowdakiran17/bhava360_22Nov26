@@ -33,3 +33,44 @@ test('production worker controls Home, keeps private data off disk and serves of
   await expect(page.getByRole('heading', { name: 'Offline' })).toBeVisible();
   await expect(page.locator('main')).toContainText('You appear to be offline.');
 });
+
+test('published install and Apple icons decode at their declared sizes offline', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const manifestURL = await page
+    .locator('link[rel="manifest"]')
+    .getAttribute('href');
+  const manifest = await (await page.request.get(manifestURL!)).json();
+  const icons = [
+    { src: '/icons/app_icon_192.png', sizes: '192x192', purpose: 'any' },
+    { src: '/icons/app_icon_512.png', sizes: '512x512', purpose: 'any' },
+    {
+      src: '/icons/app_icon_maskable_512.png',
+      sizes: '512x512',
+      purpose: 'maskable',
+    },
+  ];
+  expect(manifest.icons).toEqual(
+    icons.map((icon) => ({ ...icon, type: 'image/png' })),
+  );
+  const apple = '/icons/app_icon_180.png';
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
+    'href',
+    apple,
+  );
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await page.context().setOffline(true);
+  for (const icon of [...icons, { src: apple, sizes: '180x180' }]) {
+    const dimensions = await page.evaluate(async (src) => {
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      return image.naturalWidth + 'x' + image.naturalHeight;
+    }, icon.src);
+    expect(dimensions).toBe(icon.sizes);
+  }
+});
