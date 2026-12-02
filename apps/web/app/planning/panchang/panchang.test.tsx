@@ -108,6 +108,7 @@ it('renders the approved Tithi details and keeps technical content locked', () =
   expect(html).toContain('aria-disabled="true"');
 });
 
-it('leaves the Planning route on the existing shell entry point', () => {
-  expect(PlanningPage).toBe(HomePage);
+it('hands the Planning tab to Planner and leaves Panchang on its own route', () => {
+  expect(PlanningPage).not.toBe(HomePage);
+  expect(PlanningPage.name).toBe('PlannerPage');
 });
