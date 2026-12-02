@@ -155,7 +155,7 @@
   "homeFocus": "ಗಮನ:",
   "homeUntil": "{date} ರವರೆಗೆ",
   "homeBegan": "{date} ರಂದು ಪ್ರಾರಂಭ",
-  "homeAboutMonths": "{date} ರಲ್ಲಿ {total} ತಿಂಗಳಲ್ಲಿ ಸುಮಾರು {done}",
+  "homeAboutMonths": "{total} ತಿಂಗಳಲ್ಲಿ ಸುಮಾರು {done} ತಿಂಗಳು ಕಳೆದಿವೆ",
   "homeAboutMonthsAria": "ಈ ಅವಧಿಯ {total} ತಿಂಗಳಲ್ಲಿ ಸುಮಾರು {done} ತಿಂಗಳು ಕಳೆದಿವೆ",
   "homeAreaWork": "ಕೆಲಸ",
   "homeAreaMoney": "ಹಣ",

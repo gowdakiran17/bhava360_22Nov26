@@ -4,15 +4,13 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import {
   AppBar,
   Hero,
-  SunOrb,
-  CrescentMoon,
-  Lotus,
+  HomeSky,
   Tabs,
   Card,
   Sheet,
   AIBadge,
   ProfileSwitcher,
-  GlyphIcon,
+  AskMedallion,
   Skeleton,
   EmptyState,
 } from '@bhava360/ui';
@@ -51,7 +49,7 @@ export function Home({
         <header className="home-heading">
           {key === 'ask' && (
             <span className="ask-icon">
-              <GlyphIcon name="nav-ask" />
+              <AskMedallion />
             </span>
           )}
           <h2>{title}</h2>
@@ -88,13 +86,7 @@ export function Home({
           </>
         }
         detail={ready ? c.sampleHeroDate : ''}
-        art={
-          <>
-            <SunOrb />
-            <CrescentMoon />
-            <Lotus />
-          </>
-        }
+        art={<HomeSky />}
         bar={
           <AppBar
             profile={profile}

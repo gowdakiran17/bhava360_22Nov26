@@ -20,11 +20,14 @@
   color: var(--goldtext);
 }
 .home-feed .hero-art {
-  width: 110px;
+  width: 150px;
+  bottom: 0;
+  right: 0;
 }
-.home-feed .hero-art > svg:last-child {
-  width: 38px;
-  right: 38px;
+.home-feed .hero-art > svg.home-sky {
+  position: static;
+  display: block;
+  width: 100%;
 }
 .home-content {
   padding: 16px;
@@ -285,11 +288,26 @@
   font-weight: 700;
   white-space: nowrap;
 }
+.time-track span::before {
+  content: '';
+  position: absolute;
+  top: calc(100% + 17px);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-sizing: content-box;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  z-index: 1;
+}
 .time-track span::after {
   content: '';
   position: absolute;
   left: 50%;
   top: 100%;
+  transform: translateX(-50%);
   height: 24px;
   border-left: 2px solid var(--ink);
 }
@@ -331,7 +349,10 @@
 .week-note.Care {
   background: var(--carebg);
 }
-.home-feed small,
+.home-feed
+  :is(.time-row, .mini-week, .week-note, .flow, .half-month, .panchang-cells)
+  small,
+.date-tile small:first-child,
 .home-section.life h2 {
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -364,28 +385,22 @@
 }
 .life-art {
   position: absolute;
-  right: 12px;
-  top: 12px;
-  width: 72px;
-  height: 70px;
-  background: linear-gradient(
-    160deg,
-    transparent 62%,
-    var(--goodbg) 62%,
-    var(--leaf)
-  );
-  overflow: hidden;
-  border-radius: 12px;
+  right: 16px;
+  top: 10px;
+  width: 84px;
+  height: 76px;
 }
-.life-art svg:first-child {
-  width: 52px;
-  float: right;
+.life-axis {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  font-weight: 600;
 }
-.life-art svg:last-child {
-  width: 24px;
-  position: absolute;
-  bottom: 0;
-  right: 8px;
+.life-axis span:nth-child(2) {
+  text-align: center;
+}
+.life-axis span:last-child {
+  text-align: end;
 }
 .until,
 .focus {
@@ -418,8 +433,25 @@
   margin-top: 6px;
   align-items: baseline;
 }
+.home-section [data-row-tone='Supportive'] {
+  --row-fg: var(--good);
+  --row-bg: var(--goodbg);
+}
+.home-section [data-row-tone='Steady'] {
+  --row-fg: var(--calm);
+  --row-bg: var(--calmbg);
+}
+.home-section [data-row-tone='Take care'] {
+  --row-fg: var(--care);
+  --row-bg: var(--carebg);
+}
 .life-point svg {
-  color: var(--plum);
+  color: var(--row-fg);
+  background: var(--row-bg);
+  box-sizing: content-box;
+  padding: 5px;
+  border-radius: 8px;
+  align-self: flex-start;
 }
 .focus,
 .week-note {
@@ -437,7 +469,7 @@
   font-size: var(--fs-small);
 }
 .date-rows svg {
-  color: var(--plum);
+  color: var(--row-fg);
 }
 .date-tile {
   display: grid;
@@ -447,6 +479,17 @@
   border-radius: 12px;
   background: var(--card2);
   padding: 3px;
+}
+.ahead .date-tile {
+  min-width: 54px;
+  padding: 4px;
+  align-content: center;
+  line-height: 1.15;
+}
+.date-tile small:last-child {
+  color: var(--ink2);
+  font-weight: 600;
+  font-size: var(--fs-tiny);
 }
 .date-tile b {
   font-size: 18px;
@@ -544,6 +587,9 @@
 .mini-week li {
   text-align: center;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: var(--r-cell);
+  padding-inline: 0;
   justify-items: center;
   align-content: start;
   gap: 3px;
@@ -555,11 +601,17 @@
 }
 .mini-week li span:not(.sr-only),
 .mini-week li small {
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+}
+.mini-week:lang(kn) li :is(span:not(.sr-only), small) {
   max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 10.5px;
+}
+.reading-head[data-period='Week']:lang(en) {
+  text-wrap: balance;
 }
 .tone-key {
   display: flex;
@@ -691,34 +743,4 @@
 }
 .today-detail .detail-body h3 {
   line-height: 1.25;
-}
-.home-feed .life-art {
-  width: 82px;
-  background: radial-gradient(
-    ellipse at 62% 25%,
-    var(--glow1),
-    transparent 57%
-  );
-}
-.life-art svg:nth-child(2) {
-  position: absolute;
-  inset: auto 0 0;
-  width: 100%;
-}
-.home-feed .life-art svg:last-child {
-  width: 18px;
-  bottom: 0;
-}
-.home-feed .hero .ds-bar button:last-child {
-  position: relative;
-}
-.home-feed .hero .ds-bar button:last-child:after {
-  content: '';
-  position: absolute;
-  top: 9px;
-  right: 10px;
-  border-radius: 50%;
-  width: 5px;
-  height: 5px;
-  background: var(--plum);
 }

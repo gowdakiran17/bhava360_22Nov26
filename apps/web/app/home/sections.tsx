@@ -1,5 +1,5 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { Icon, SunOrb, Lotus } from '@bhava360/ui';
+import { Icon, LifeLandscape, PeriodMark } from '@bhava360/ui';
 import { SendIcon } from './illustrations';
 import { day, clock, fill } from './sample';
 export function GoodTimes({ locale }: { locale: Locale }) {
@@ -67,32 +67,13 @@ export function Life({
   open: (label: string) => void;
 }) {
   const c = catalogue(locale),
-    months = { done: '2', total: '11', date: c.sampleLifeUntil };
+    months = { done: '2', total: '11' };
   return (
     <>
-      <div className="life-art" aria-hidden="true">
-        <SunOrb />
-        <svg viewBox="0 0 80 34" aria-hidden="true">
-          <path fill="var(--goodbg)" d="M0 20Q19 3 39 12T80 8v26H0Z" />
-          <path fill="var(--leaf)" d="M0 29Q24 12 48 17T80 10v24H0Z" />
-          <path
-            fill="none"
-            stroke="var(--paper)"
-            strokeWidth="5"
-            d="M16 34c5-7 28-8 21-14s18-6 14-15"
-          />
-          <path
-            fill="none"
-            strokeDasharray="2 2"
-            stroke="var(--goldtext)"
-            d="M16 34c5-7 28-8 21-14s18-6 14-15"
-          />
-        </svg>
-        <Lotus />
-      </div>
+      <LifeLandscape />
       <h3 className="display life-title">{c.sampleLifeTitle}</h3>
       <b className="until">
-        <Icon name="clock" /> {fill(c.homeUntil, { date: c.sampleLifeUntil })}
+        <PeriodMark /> {fill(c.homeUntil, { date: c.sampleLifeUntil })}
       </b>
       <p>{c.sampleLifePart}</p>
       <div
@@ -102,13 +83,14 @@ export function Life({
       >
         <i />
       </div>
-      <div className="axis">
+      <div className="axis life-axis">
         <span>{fill(c.homeBegan, { date: c.sampleLifeBegan })}</span>
         <span>{fill(c.homeAboutMonths, months)}</span>
+        <span>{c.sampleLifeUntil}</span>
       </div>
       <h3>{c.homeThisPeriodMayBring}</h3>
       {(['Supportive', 'Steady', 'Take care'] as const).map((t, i) => (
-        <div className="life-point" key={t}>
+        <div className="life-point" data-row-tone={t} key={t}>
           <Icon name={t} />
           <p>
             {[c.sampleLifeTheme1, c.sampleLifeTheme2, c.sampleLifeTheme3][i]}

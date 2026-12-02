@@ -155,7 +155,7 @@
   "homeFocus": "ध्यान:",
   "homeUntil": "{date} तक",
   "homeBegan": "{date} में शुरू",
-  "homeAboutMonths": "{date} में {total} महीनों में लगभग {done}",
+  "homeAboutMonths": "{total} महीनों में से लगभग {done} बीत चुके हैं",
   "homeAboutMonthsAria": "इस अवधि के {total} महीनों में से लगभग {done} महीने बीत चुके हैं",
   "homeAreaWork": "काम",
   "homeAreaMoney": "धन",

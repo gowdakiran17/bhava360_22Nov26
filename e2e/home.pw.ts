@@ -47,6 +47,26 @@ for (const lang of ['en', 'kn'] as const)
         await expect(page.locator('.time-track')).toContainText('Now 9:40 AM');
       await capture('today');
       await capture('today-full', true);
+      async function captureSection(selector: string, name: string) {
+        await page
+          .locator(selector)
+          .evaluate((el) =>
+            window.scrollTo(
+              0,
+              window.scrollY + el.getBoundingClientRect().top - 16,
+            ),
+          );
+        await capture(name);
+      }
+      if (lang === 'en') {
+        await expect(page.locator('.life-axis span')).toHaveText([
+          'Began Sep 2026',
+          'About 2 of 11 months in',
+          '4 Sep 2027',
+        ]);
+        await captureSection('.home-section.times', 'good-times');
+        await captureSection('.home-section.life', 'life-card');
+      }
       await axe();
       await page.getByRole('button', { name: c.homeReadMoreToday }).click();
       const dialog = page.getByRole('dialog', { name: c.homeDetailTitle });
@@ -68,10 +88,36 @@ for (const lang of ['en', 'kn'] as const)
         await expect(page.locator('.period')).toContainText(
           c[`sample${period}Headline`],
         );
-        if (period === 'Week')
-          await expect(
-            page.locator('.mini-week span:not(.sr-only)').first(),
-          ).toHaveCSS('white-space', 'nowrap');
+        if (period === 'Week') {
+          if (lang === 'kn')
+            await expect(
+              page.locator('.mini-week span:not(.sr-only)').first(),
+            ).toHaveCSS('text-overflow', 'ellipsis');
+          else {
+            for (const word of [
+              c.sampleWeekWordRoutine,
+              c.sampleWeekWordErrands,
+            ]) {
+              const label = page
+                .locator('.mini-week')
+                .getByText(word, { exact: true });
+              expect(
+                await label.evaluate((el) => {
+                  const range = document.createRange();
+                  range.selectNodeContents(el);
+                  const text = range.getBoundingClientRect(),
+                    cell = el.parentElement!.getBoundingClientRect();
+                  return (
+                    range.getClientRects().length === 1 &&
+                    text.left >= cell.left &&
+                    text.right <= cell.right
+                  );
+                }),
+              ).toBe(true);
+            }
+            await captureSection('.mini-week', 'week-strip');
+          }
+        }
         await page.evaluate(() => window.scrollTo(0, 0));
         await capture(period.toLowerCase());
         await capture(period.toLowerCase() + '-full', true);

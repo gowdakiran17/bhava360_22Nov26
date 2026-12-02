@@ -1,7 +1,7 @@
-import { AreaMedallion, FeedbackIcon } from './illustrations';
+import { FeedbackIcon } from './illustrations';
 import { useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { AIBadge, Icon, ToneTag, type Tone } from '@bhava360/ui';
+import { AreaMedallion, AIBadge, Icon, ToneTag, type Tone } from '@bhava360/ui';
 import {
   ahead,
   areas,
@@ -54,7 +54,7 @@ export function DateRows({
   return (
     <div className="date-rows">
       {(month ? dates : ahead).map(([n, key, tone]) => (
-        <div key={n}>
+        <div key={n} data-row-tone={tone}>
           <span className="date-tile">
             <small>{weekday(locale, n)}</small>
             <b className="display">{n}</b>
@@ -131,7 +131,9 @@ export function PeriodReading({
     [feedback, setFeedback] = useState<string>();
   return (
     <>
-      <h3 className="display reading-head">{c[`sample${period}Headline`]}</h3>
+      <h3 data-period={period} className="display reading-head">
+        {c[`sample${period}Headline`]}
+      </h3>
       <p className="reading">
         <AIBadge label={c.aiBadge} /> {c[`sample${period}Reading`]}
       </p>
@@ -165,7 +167,7 @@ export function PeriodReading({
           )
         }
       >
-        {c[`homeReadMore${period}`]} ›
+        {c[`homeReadMore${period}`]} <span aria-hidden="true">&gt;</span>
       </button>
       <div className="feedback">
         <span>{c.homeUseful}</span>

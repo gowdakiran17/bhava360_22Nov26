@@ -155,7 +155,7 @@
   "homeFocus": "Focus:",
   "homeUntil": "Until {date}",
   "homeBegan": "Began {date}",
-  "homeAboutMonths": "About {done} of {total} months in {date}",
+  "homeAboutMonths": "About {done} of {total} months in",
   "homeAboutMonthsAria": "About {done} of {total} months of this period have passed",
   "homeAreaWork": "Work",
   "homeAreaMoney": "Money",
