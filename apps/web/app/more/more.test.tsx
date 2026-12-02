@@ -1,0 +1,114 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { expect, it, vi } from 'vitest';
+import { catalogue, type Locale } from '@bhava360/i18n';
+import { ThemeProvider } from '@bhava360/ui';
+import { MoreHub } from './more';
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/more',
+  useRouter: () => ({ refresh: vi.fn(), replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+const c = catalogue('en');
+
+function renderMore(locale: Locale) {
+  return renderToStaticMarkup(
+    <ThemeProvider>
+      <MoreHub locale={locale} />
+    </ThemeProvider>,
+  );
+}
+
+it('renders the Asha sample, local navigation and mockup sections in order', () => {
+  const html = renderMore('en');
+  expect(html).toContain('<h1>More</h1>');
+  expect(html).toContain('href="/ask" aria-label="Ask Bhava AI"');
+  expect(html).toContain('href="/more/me"');
+  expect(html).toContain('href="/planning/panchang"');
+  expect(html).toContain('href="/more" aria-current="page"');
+
+  const ordered = [
+    c.moreSampleName,
+    c.moreProfileDescription,
+    c.moreCompatibility,
+    c.moreCompatibilityDescription,
+    c.moreTellMe,
+    c.moreExplore,
+    c.morePanchang,
+    c.moreReports,
+    c.moreLearn,
+    c.moreFestivals,
+    c.moreOtherSystems,
+    c.moreNumerology,
+    c.moreWestern,
+    c.moreSystemsNote,
+    c.settingsLanguage,
+    c.settingsAppearance,
+    c.moreSupport,
+    c.moreHelp,
+    c.moreAbout,
+    c.moreTechnical,
+    c.moreAdminOnly,
+    c.footer,
+  ];
+  let position = -1;
+  for (const label of ordered) {
+    const next = html.indexOf('>' + label + '<', position + 1);
+    expect(next, label).toBeGreaterThan(position);
+    position = next;
+  }
+  expect(html).not.toContain('MADE-UP PERSON');
+  expect(html).not.toContain('Sample for a made-up person.');
+});
+
+it('retains every tile status and exposes the technical lock', () => {
+  const html = renderMore('en');
+  expect(
+    html.match(/class="more-status" data-tone="open">Open</g),
+  ).toHaveLength(1);
+  expect(html.match(/class="more-status">Coming soon</g)).toHaveLength(3);
+  expect(
+    html.match(/class="more-status" data-tone="phase">Phase one</g),
+  ).toHaveLength(2);
+  expect(html).toContain(
+    'class="more-support-row" type="button" aria-disabled="true"',
+  );
+  for (const label of [
+    c.morePanchangDescription,
+    c.moreReportsDescription,
+    c.moreLearnDescription,
+    c.moreFestivalsDescription,
+    c.moreNumerologyDescription,
+    c.moreWesternDescription,
+    c.moreHelpDescription,
+    c.moreAboutDescription,
+    c.moreTechnicalDescription,
+  ]) {
+    expect(html).toContain(label);
+  }
+});
+
+it.each(['en', 'kn', 'hi'] as const)(
+  'renders %s with preferences and makes no fetch',
+  (locale) => {
+    const fetch = vi.spyOn(globalThis, 'fetch');
+    try {
+      const local = catalogue(locale);
+      const html = renderMore(locale);
+      expect(html).toMatch(
+        new RegExp('<button lang="' + locale + '"[^>]* aria-pressed="true"'),
+      );
+      expect(html).toContain(local.moreSampleName);
+      expect(html).toContain(
+        'role="radiogroup" aria-label="' + local.settingsAppearance + '"',
+      );
+      expect(html).toContain(local.themeSystem);
+      expect(html).toContain(local.themeLight);
+      expect(html).toContain(local.themeDark);
+      expect(fetch).not.toHaveBeenCalled();
+    } finally {
+      fetch.mockRestore();
+    }
+  },
+);

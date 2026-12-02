@@ -30,7 +30,9 @@ for (const lang of ['en', 'kn', 'hi'] as const)
             await expect(page.locator('.period [data-testid="ToneTag"]')).toHaveCount(0);
             await expect(page.locator('.home-content')).not.toContainText(/sample/i);
           }
-          if (route !== '/offline')
+          if (route === '/ask')
+            await expect(page.getByRole('navigation')).toHaveCount(0);
+          else if (route !== '/offline')
             await expect(
               page.getByRole('navigation').locator('[aria-current="page"]'),
             ).toHaveAttribute('href', route + '?lang=' + lang);
@@ -123,7 +125,7 @@ test('tab history, settings, signed-out language persistence and sheets', async 
   await page.getByRole('radio', { name: 'Dark', exact: true }).check();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByRole('button', { name: /^Help and feedback/ }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Coming soon');
   const close = dialog.getByRole('button', { name: 'Close' });

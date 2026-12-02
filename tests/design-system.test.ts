@@ -57,12 +57,13 @@ it.each(['light', 'dark'])('%s token text pairs meet AA', (theme) => {
     ]),
   );
   const pairs: Record<string, string[]> = {
-    ink: ['card', 'card2', 'page', 'hero1', 'hero2'],
-    ink2: ['card', 'card2', 'hero1', 'hero2', 'goodbg', 'calmbg', 'carebg'],
+    ink: ['card', 'card2', 'page', 'hero1', 'hero2', 'ask-surface', 'ask-today', 'ask-chrome', 'me-page-top', 'me-hero-top', 'me-about-start', 'me-option-selected', 'more-page', 'more-header', 'more-panel', 'more-panchang-tint'],
+    ink2: ['card', 'card2', 'hero1', 'hero2', 'goodbg', 'calmbg', 'carebg', 'pan-ai-surface', 'me-hero-top', 'me-option-selected', 'more-panel', 'more-page', 'more-panchang-tint', 'more-status-bg'],
     muted: ['card', 'card2', 'navbg'],
-    plum: ['card', 'navon', 'plumfill'],
+    plum: ['card', 'navon', 'plumfill', 'more-panel'],
     card: ['plum'],
-    goldtext: ['chip'],
+    goldtext: ['chip', 'ask-surface', 'ask-today', 'page', 'me-about-start', 'more-status-bg', 't-love', 'more-panel'],
+    'ask-on-bubble': ['ask-bubble', 'ask-bubble-end', 'ask-send-end', 'plum'],
     good: ['goodbg', 'card', 'card2'],
     calm: ['calmbg', 'card', 'card2'],
     care: ['carebg', 'card'],
