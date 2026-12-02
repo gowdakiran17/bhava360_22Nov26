@@ -32,7 +32,13 @@ function template(key: string, locale: Locale, slots: Record<string, string>) {
   );
 }
 const noun = (area: string, locale: Locale) =>
-  message('modules/home/copy.yaml#messages/area-noun-' + area, locale);
+  message(
+    'modules/home/copy.yaml#messages/' +
+      (locale === 'hi' && area === 'money'
+        ? 'home-money-postposition'
+        : 'area-noun-' + area),
+    locale,
+  );
 const planet = (body: string, locale: Locale) =>
   label(
     'modules/home/composer.yaml#planet-forms/' + body + '/nominative',
@@ -43,6 +49,22 @@ export function homeSentences(text: string, locale: Locale) {
     new Intl.Segmenter(locale, { granularity: 'sentence' }).segment(text),
     (s) => s.segment.trim(),
   ).filter(Boolean);
+}
+/** Reserve complete localized sentences in one visible period. */
+export function homeCopySelection(locale: Locale) {
+  const seen = new Set<string>();
+  return (text?: string | null) => {
+    const fresh = homeSentences(text ?? '', locale).filter((sentence) => {
+      const key = sentence
+        .normalize('NFC')
+        .replace(/\s+/gu, ' ')
+        .toLocaleLowerCase(locale);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return fresh.join(' ') || null;
+  };
 }
 export function homeSignals(period: Signal[], extras: Signal[]) {
   // Preserve daily strip/window events even when their reading ID recurs on another day.
@@ -63,10 +85,11 @@ export function homeContent(
   approved: ReadonlySet<string>,
   locale: Locale,
   moonHeadlineArea?: string,
+  take = homeCopySelection(locale),
 ) {
   const text = (id: string) =>
     approved.has(id) ? reading('vedic', id, locale) : undefined;
-  const selected = new Set<string>();
+
   const chapterContacts = transits.dashaLinks.filter((contact) =>
     contact.levels.some((level) => level !== 'pratyantar'),
   );
@@ -105,7 +128,7 @@ export function homeContent(
         (a, b) =>
           Number(b.evidence.includes('antar')) -
           Number(a.evidence.includes('antar')),
-      )[0];
+      );
     const contactTargets = new Set<string>(
       chapterContacts.map((c) => c.target),
     );
@@ -117,12 +140,7 @@ export function homeContent(
             Number(contactTargets.has(a.evidence[0])) ||
           Number(b.factor === 'placement') - Number(a.factor === 'placement') ||
           a.ruleId.localeCompare(b.ruleId),
-      )[0];
-    const ids = [chapter?.ruleId, chips[0]?.rule, anchor?.ruleId];
-    const sentences = ids.flatMap((id) =>
-      id ? [homeSentences(text(id)!, locale)[0]] : [],
-    );
-    if (chips[0]) selected.add(chips[0].rule);
+      );
     const movers = [...new Set(chips.map((c) => c.body))]
       .slice(0, 2)
       .flatMap((g) => planet(g, locale) ?? []);
@@ -137,13 +155,17 @@ export function homeContent(
       net,
       supportCount: support.length,
       tone,
-      text: [...new Set(sentences)].join(' ') || null,
+      groups: [
+        chapter.map((n) => n.ruleId),
+        chips.map((c) => c.rule),
+        anchor.map((n) => n.ruleId),
+      ],
       why,
       chips,
     };
   });
-  const candidates = [...chapterContacts, ...transits.natalLinks].filter((c) =>
-    approved.has(c.rule),
+  const candidates = [...chapterContacts, ...transits.natalLinks].filter(
+    (c) => approved.has(c.rule) && c.body !== c.target,
   );
   const forContact = (c: Contact) =>
     ranked.find((a) =>
@@ -171,36 +193,55 @@ export function homeContent(
       : null;
   const whyArea = area ?? moonHeadlineArea;
   const whyMover = mover ?? (moonHeadlineArea && planet('moon', locale));
-  const spare = ranked
-    .flatMap((r) => r.chips)
-    .find((c) => !selected.has(c.rule));
+  const why =
+    whyArea && whyMover
+      ? take(
+          template('home-area-why', locale, {
+            movers: whyMover,
+            area: noun(whyArea, locale),
+          }),
+        )
+      : null;
+  // Some catalogue lines change the opening clause but give exactly the same advice.
+  const usedAdvice = new Set<string>();
+  function nextReading(ids: string[]) {
+    for (const id of ids) {
+      const first = homeSentences(text(id) ?? '', locale)[0];
+      const clauses = first?.split(', ');
+      const advice = clauses && clauses.length > 1 ? clauses.at(-1) : undefined;
+      if (advice && usedAdvice.has(advice)) continue;
+      const fresh = take(first);
+      if (fresh) {
+        if (advice) usedAdvice.add(advice);
+        return fresh;
+      }
+    }
+    return null;
+  }
+  const areas = ranked.map((r) => ({
+    area: r.area,
+    tone: r.tone,
+    text: r.groups.map(nextReading).filter(Boolean).join(' ') || null,
+    why: take(r.why),
+  }));
+  // A multi-area rule may describe its other topic in the actual sentence.
+  // Keep the extra example only when its catalogue scope is unambiguous.
+  const spareRows = area ? ranked.filter((r) => r.area === area) : ranked;
+  const spare = nextReading(
+    spareRows.flatMap((r) =>
+      r.chips
+        .filter((c) => !area || rules[c.rule].rule.life_areas.length === 1)
+        .map((c) => c.rule),
+    ),
+  );
   const strongest = ranked
     .filter((a) => a.supportCount && a.chips.length)
     .sort((a, b) => b.net - a.net || b.supportCount - a.supportCount)[0];
   return {
-    areas: ranked.map(({ area, text, tone, why }) => ({
-      area,
-      text,
-      tone,
-      why,
-    })),
-    contactLine,
-    anchorHeadline:
-      area && mover && target
-        ? template('home-anchor-headline', locale, {
-            area: noun(area, locale),
-            mover,
-            target,
-          })
-        : null,
-    why:
-      whyArea && whyMover
-        ? template('home-area-why', locale, {
-            movers: whyMover,
-            area: noun(whyArea, locale),
-          })
-        : null,
-    spare: spare ? homeSentences(text(spare.rule)!, locale)[0] : null,
+    areas,
+    contactLine: take(contactLine),
+    why,
+    spare,
     bestFocus: strongest
       ? template('home-best-focus', locale, {
           area: noun(strongest.area, locale),
@@ -221,7 +262,13 @@ export function homeStar(
 ) {
   const id = 'vedic.star-readings.lord-' + ruler;
   const reflection = approved.has(id) && reading('vedic', id, locale),
-    name = planet(ruler, locale);
+    name =
+      ruler === 'sun' || ruler === 'moon'
+        ? message(
+            'modules/home/copy.yaml#messages/home-star-ruler-' + ruler,
+            locale,
+          )
+        : planet(ruler, locale);
   return reflection && name && direction
     ? template('home-star-' + direction, locale, { ruler: name, reflection })
     : null;

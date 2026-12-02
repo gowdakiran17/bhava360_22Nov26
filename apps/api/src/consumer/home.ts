@@ -27,6 +27,7 @@ import {
   homeStar,
   homeSignals,
   homeSentences,
+  homeCopySelection,
   phrase,
 } from '@bhava360/interpretation';
 import { invalid } from './common';
@@ -190,6 +191,7 @@ export async function buildHome(
         ...natalSignals,
       ]),
       homeDayBudget: 3,
+      compactMonthHeadline: true,
       tier: s.tier,
       tones: s.tones,
       approvedReadingIds: approved,
@@ -214,8 +216,13 @@ export async function buildHome(
     locale,
     approved,
   );
-  const seen = new Set<string>();
-  const sentences = new Intl.Segmenter(locale, { granularity: 'sentence' });
+  const take = homeCopySelection(locale);
+  const headline =
+    take(homeSentences(projected.headline.text, locale)[0]) ?? '';
+  const baseLines = projected.bySystem.vedic.flatMap((l) =>
+    homeSentences(l.text, locale),
+  );
+  const dailyLine = take(baseLines[0]);
   // Use the Moon fallback only when this very area supplied the public headline.
   const moonHeadlineArea = composed.admin.evidence.headline.sources
     .filter(
@@ -232,21 +239,8 @@ export async function buildHome(
     approved,
     locale,
     moonHeadlineArea,
+    take,
   );
-  const themes = [...chapter.user_text, ...content.antarThemes]
-    .map((line) => {
-      const unique: string[] = [];
-      for (const { segment } of sentences.segment(line)) {
-        const text = segment.trim();
-        if (text && !seen.has(text)) {
-          seen.add(text);
-          unique.push(text);
-        }
-      }
-      return unique.join(' ');
-    })
-    .filter(Boolean)
-    .slice(0, 3);
   const publicTerm = (name: string) =>
     glossaryTerm(name.toLowerCase().replaceAll(' ', '-'), locale) ?? name;
   const focus = [
@@ -291,33 +285,37 @@ export async function buildHome(
         (t) => label('tone/' + t, locale) === tone,
       ) ?? null,
   }));
-  const highlights = projected.highlights.map(({ date, text }) => ({
-    date,
-    text,
-  }));
-  const baseLines = projected.bySystem.vedic.flatMap((l) =>
-    homeSentences(l.text, locale),
+  const paragraph = [dailyLine, content.contactLine, content.spare].filter(
+    (s): s is string => !!s,
   );
-  const paragraph = [
-    ...new Set(
-      [baseLines[0], content.contactLine, content.spare].filter(
-        (s): s is string => !!s,
-      ),
-    ),
-  ].slice(0, 4);
-  if (paragraph.length < 2 && baseLines[1] && !paragraph.includes(baseLines[1]))
-    paragraph.push(baseLines[1]);
-  if (!paragraph.length && highlights.length)
-    paragraph.push(...homeSentences(highlights[0].text, locale).slice(0, 2));
+  if (paragraph.length < 2) {
+    const extra = baseLines
+      .slice(1)
+      .map((s) => s.trim())
+      .find((s) => !paragraph.includes(s));
+    const fresh = take(extra);
+    if (fresh) paragraph.push(fresh);
+  }
+  if (!paragraph.length) {
+    const fallback = take(projected.highlights[0]?.text);
+    if (fallback) paragraph.push(fallback);
+  }
+  const themes = [...chapter.user_text, ...content.antarThemes]
+    .map(take)
+    .filter((s): s is string => !!s)
+    .slice(0, 3);
+  const bestDaysLine = take(projected.bestDaysLine?.text) ?? undefined;
+  const gentle = projected.goGentlyDay;
+  const goGentlyDay = gentle && { ...gentle, text: take(gentle.text) ?? '' };
+  const highlights = projected.highlights.flatMap(({ date, text }) => {
+    const fresh = take(text);
+    return fresh ? [{ date, text: fresh }] : [];
+  });
   const phrased = await phrase(paragraph, locale, phrasingPort, context);
   return {
     ...meta,
     feed: {
-      headline: content.anchorHeadline
-        ? homeSentences(projected.headline.text, locale)[0] +
-          ' ' +
-          content.anchorHeadline
-        : projected.headline.text,
+      headline,
       why: content.why,
       reading: phrased.text || null,
       aiLine: phrased.aiLine,
@@ -325,38 +323,44 @@ export async function buildHome(
       strip,
       highlights,
       bestDays: projected.bestDays,
-      bestDaysLine: projected.bestDaysLine?.text,
-      goGentlyDay: projected.goGentlyDay,
+      bestDaysLine,
+      goGentlyDay,
       ahead: highlights.filter((h) => h.date > localDate).slice(0, 3),
       times: {
         best: windows.bestTime && {
           ...windows.bestTime,
           kind: bestKind,
           text:
-            [dayReading.bestTime?.text, dayFocus].filter(Boolean).join(' ') ||
-            undefined,
+            take(
+              [dayReading.bestTime?.text, dayFocus].filter(Boolean).join(' '),
+            ) || undefined,
         },
         avoid: windows.avoidWindows.map((w, i) => ({
           ...w,
           kind: today.avoidWindows[i].kind,
-          text: dayReading.avoid.find(
-            (a) => Date.parse(a.startUtc) === Date.parse(w.startUtc),
-          )?.text,
+          text:
+            take(
+              dayReading.avoid.find(
+                (a) => Date.parse(a.startUtc) === Date.parse(w.startUtc),
+              )?.text,
+            ) ?? undefined,
         })),
-        noWindow: windows.noWindow,
+        noWindow: take(windows.noWindow),
       },
       life: periods.length
         ? { periods, user_text: themes, areas: focus }
         : null,
-      addBirthTime: projected.addBirthTime?.text,
+      addBirthTime: take(projected.addBirthTime?.text) ?? undefined,
       panchang: {
         context:
           segment?.moonStar === p.nakshatra.number
-            ? homeStar(
-                p.nakshatra.lord,
-                segment.taraDirection,
-                approved,
-                locale,
+            ? take(
+                homeStar(
+                  p.nakshatra.lord,
+                  segment.taraDirection,
+                  approved,
+                  locale,
+                ),
               )
             : null,
         tithi: { name: publicTerm(p.tithi.name), until: p.tithi.endUtc },

@@ -215,6 +215,9 @@ it.each(['Asha', 'Ravi'])(
       expect(html).toContain(data.feed!.headline);
       expect(html).toContain(data.feed!.reading);
       expect(
+        html.split('class="home-section period"')[1].split('</section>')[0],
+      ).not.toContain('data-testid="AIBadge"');
+      expect(
         html
           .split('class="area-row work"')[1]
           ?.split('class="area-row money"')[0],

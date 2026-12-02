@@ -97,6 +97,15 @@ test('live Home through the consumer proxy with a secure fixture session', async
           }
         }
         await page.evaluate(() => document.fonts.ready);
+        const headlineLines = () =>
+          page
+            .locator('.period .reading-head')
+            .evaluate(
+              (el) =>
+                el.getBoundingClientRect().height /
+                parseFloat(getComputedStyle(el).lineHeight),
+            );
+        expect(await headlineLines()).toBeLessThan(3.1);
         await page.screenshot({
           path: dir + '/' + lang + '-today-' + theme + '.png',
         });
@@ -117,10 +126,19 @@ test('live Home through the consumer proxy with a secure fixture session', async
         await expect(page.locator('.mini-week li')).toHaveCount(7, {
           timeout: 20000,
         });
+        expect(await headlineLines()).toBeLessThan(3.1);
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.screenshot({
           path: dir + '/' + lang + '-week-' + theme + '.png',
         });
+        await page
+          .getByRole('tab', { name: c.homeTabMonth, exact: true })
+          .click();
+        await expect(page.locator('.period .reading-head')).toHaveAttribute(
+          'data-period',
+          'Month',
+        );
+        expect(await headlineLines()).toBeLessThan(3.1);
       }
     }
     await page

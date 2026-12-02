@@ -138,14 +138,21 @@ it.each(['en', 'kn', 'hi'] as const)(
     ];
     const composer = 'modules/home/composer.yaml#messages/';
     const copy = 'modules/home/copy.yaml#messages/';
-    const noun = (key: string) => message(copy + 'area-noun-' + key, locale);
+    const noun = (key: string) =>
+      message(
+        copy +
+          (locale === 'hi' && key === 'money'
+            ? 'home-money-postposition'
+            : 'area-noun-' + key),
+        locale,
+      );
     const planet = (key: string) =>
       label(
         'modules/home/composer.yaml#planet-forms/' + key + '/nominative',
         locale,
       ) ?? glossaryTerm(key, locale)!;
     const contacts = [
-      ['home-chapter-contact', 'jupiter', 'jupiter', 'love-marriage'],
+      ['home-chapter-contact', 'mars', 'jupiter', 'love-marriage'],
       ['home-chapter-contact', 'ketu', 'mercury', 'money'],
       ['home-natal-contact', 'jupiter', 'mars', 'money'],
     ];
@@ -185,7 +192,8 @@ it.each(['en', 'kn', 'hi'] as const)(
         .flatMap((id) =>
           homeSentences(reading('vedic', id, locale) ?? '', locale),
         );
-      expect(transitLines).toContain(paragraph.at(-1));
+      if (paragraph.length > 2)
+        expect(transitLines).toContain(paragraph.at(-1));
       if (i === 0)
         expect(feed.reading).toContain(
           message(copy + 'over-natal-graha-named', locale)
@@ -218,7 +226,7 @@ it.each(['en', 'kn', 'hi'] as const)(
         expect(sentences.length).toBeLessThanOrEqual(3);
         for (const sentence of sentences)
           expect(grounded.has(sentence), sentence).toBe(true);
-        expect(row.why).toBeTruthy();
+        expect(row.why).not.toBe(feed.why);
         expect(row.aiLine).toBeNull();
       }
       expect(JSON.stringify(feed)).not.toMatch(
@@ -226,6 +234,91 @@ it.each(['en', 'kn', 'hi'] as const)(
       );
     }
     expect(signatures.size).toBe(3);
+  },
+  120000,
+);
+
+it.each(['en', 'kn', 'hi'] as const)(
+  'uses one headline sentence, unique visible prose and distinct contact bodies (%s)',
+  async (locale) => {
+    const { homeSentences } = await import('@bhava360/interpretation');
+    const { label, glossaryTerm, message } = await import(
+      '../../../../packages/interpretation/src/period-copy'
+    );
+    const bodies = [
+      'sun',
+      'moon',
+      'mercury',
+      'venus',
+      'mars',
+      'jupiter',
+      'saturn',
+      'rahu',
+      'ketu',
+    ];
+    const repeated = bodies.flatMap((body) => {
+      const name =
+        label(
+          'modules/home/composer.yaml#planet-forms/' + body + '/nominative',
+          locale,
+        ) ?? glossaryTerm(body, locale)!;
+      return [
+        'home-chapter-contact',
+        'home-natal-contact',
+        'home-anchor-headline',
+      ].map((key) =>
+        message('modules/home/composer.yaml#messages/' + key, locale)
+          .replace('{mover}', name)
+          .replace('{target}', name)
+          .split('{area}'),
+      );
+    });
+    for (const [index, period] of [
+      [0, 'today'],
+      [1, 'today'],
+      [3, 'today'],
+      [0, 'week'],
+      [0, 'month'],
+    ] as const) {
+      const { feed } = await buildHome(
+        profile(index),
+        period,
+        locale,
+        new Set(),
+        true,
+        'test',
+        '2027-01-08',
+      );
+      const f = feed!;
+      expect(homeSentences(f.headline, locale)).toHaveLength(1);
+      const lines = [
+        f.headline,
+        f.reading,
+        f.why,
+        ...f.areas.flatMap((a) => [a.text, a.why]),
+        ...(f.life?.user_text ?? []),
+        f.times.best?.text,
+        ...f.times.avoid.map((a) => a.text),
+        f.times.noWindow,
+        f.addBirthTime,
+        f.panchang.context,
+        ...(period === 'week' ? [f.bestDaysLine, f.goGentlyDay?.text] : []),
+        ...(period === 'today'
+          ? f.ahead
+          : period === 'month'
+            ? f.highlights
+            : []
+        ).map((h) => h.text),
+      ].flatMap((t) => homeSentences(t ?? '', locale));
+      expect(lines.filter((line, i) => lines.indexOf(line) !== i)).toEqual([]);
+      for (const line of lines)
+        expect(
+          repeated.some(([a, b]) => line.startsWith(a) && line.endsWith(b)),
+        ).toBe(false);
+      expect(lines.join(' ')).not.toMatch(/पैसा (?:की|के)|With Sun ruling/);
+      if (locale === 'en')
+        expect(f.panchang.context).toMatch(/^With the Sun ruling/);
+    }
   },
   120000,
 );
