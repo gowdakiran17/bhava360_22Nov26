@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import {
   Hero,
@@ -10,8 +10,9 @@ import {
   Sheet,
   ProfileSwitcher,
   EmptyState,
-  Icon,
+  GlyphIcon,
 } from '@bhava360/ui';
+import { GradePill } from './grade';
 import { Kundali } from './kundali';
 import { Locked, Venus, CareerHouse } from './detail';
 import {
@@ -55,13 +56,10 @@ function Strengths({ c }: { c: Copy }) {
         <article key={key} className={'strength-tile ' + key}>
           <header>
             <h3>{c[`chart${key}Title`]}</h3>
-            <b className={'grade ' + (key === 'Learn' ? 'growing' : '')}>
-              <Icon
-                name={key === 'Learn' ? 'Steady' : 'Supportive'}
-                size={13}
-              />
-              {key === 'Learn' ? c.chartGrowing : c.chartStrong}
-            </b>
+            <GradePill
+              c={c}
+              grade={key === 'Learn' ? 'chartGrowing' : 'chartStrong'}
+            />
           </header>
           <p>{c[`chart${key}Text`]}</p>
           <strong>{c[`chart${key}Seen`]}</strong>
@@ -116,13 +114,23 @@ function Periods({ c, open }: { c: Copy; open: (s: string) => void }) {
         <p>{c.chartPeriodText}</p>
       </div>
       <div className="period-next">
-        <b>{c.chartNext}</b>
-        {c.chartNextDate}
-        <b>{c.chartThen}</b>
-        {c.chartThenDate}
+        {[
+          [c.chartNext, c.chartNextDate],
+          [c.chartThen, c.chartThenDate],
+        ].map(([description, date]) => {
+          const [label, value] = description.split(': ');
+          return (
+            <Fragment key={description}>
+              <span>
+                {label}: <b>{value}</b>
+              </span>
+              <span>{date}</span>
+            </Fragment>
+          );
+        })}
       </div>
       <button className="chart-link" onClick={() => open(c.chartTimeline)}>
-        {c.chartTimeline} ›
+        {c.chartTimeline} <GlyphIcon name="chev" size={14} />
       </button>
     </Card>
   );

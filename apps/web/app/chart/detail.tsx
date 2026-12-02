@@ -1,4 +1,7 @@
 import { AIBadge, GlyphIcon } from '@bhava360/ui';
+import { Fragment } from 'react';
+import { GradePill } from './grade';
+import { SendIcon } from '../home/illustrations';
 import type { Copy } from './sample';
 
 export function Locked({ c, detail }: { c: Copy; detail: string }) {
@@ -83,21 +86,21 @@ export function CareerHouse({ c, ask }: { c: Copy; ask: () => void }) {
       title: c.chartHouseStrengths,
       style: 'gain',
       entries: [
-        [c.chartHelpWork, c.chartStrong, c.chartHelpWorkText],
-        [c.chartSystems, c.steady, c.chartSystemsText],
-        [c.chartAbroad, c.chartGrowing, c.chartAbroadText],
+        [c.chartHelpWork, 'chartStrong', c.chartHelpWorkText],
+        [c.chartSystems, 'steady', c.chartSystemsText],
+        [c.chartAbroad, 'chartGrowing', c.chartAbroadText],
       ],
     },
     {
       title: c.chartWatch,
       style: 'watch',
       entries: [
-        [c.chartMood, c.takeCare, c.chartMoodText],
-        [c.chartRecognition, c.takeCare, c.chartRecognitionText],
-        [c.chartRest, c.chartGentle, c.chartRestText],
+        [c.chartMood, 'takeCare', c.chartMoodText],
+        [c.chartRecognition, 'takeCare', c.chartRecognitionText],
+        [c.chartRest, 'chartGentle', c.chartRestText],
       ],
     },
-  ];
+  ] as const;
   return (
     <div className="chart-detail">
       <p className="house-intro">{c.chartHouseIntro}</p>
@@ -121,7 +124,7 @@ export function CareerHouse({ c, ask }: { c: Copy; ask: () => void }) {
             <div key={label}>
               <header>
                 <b>{label}</b>
-                <strong>{grade}</strong>
+                <GradePill c={c} grade={grade} />
               </header>
               <p>{text}</p>
             </div>
@@ -131,18 +134,33 @@ export function CareerHouse({ c, ask }: { c: Copy; ask: () => void }) {
       <section>
         <h3>{c.chartWhen}</h3>
         <ol className="house-events">
-          {(['T1', 'T2', 'T3', 'T4', 'T5', 'T6'] as const).map((id, i) => (
-            <li key={id}>
-              {i === 1 && <b className="now-divider">{c.chartTimeNow}</b>}
-              <small>
-                {c[`chart${id}Date`]}{' '}
-                <span>
-                  {[0, 3, 5].includes(i) ? c.chartPeriod : c.chartTransit}
-                </span>
-              </small>
-              <b>{c[`chart${id}`]}</b>
-              <p>{c[`chart${id}Text`]}</p>
-            </li>
+          {(
+            [
+              ['T1', 'past-period'],
+              ['T2', 'current-transit'],
+              ['T3', 'transit'],
+              ['T4', 'period'],
+              ['T5', 'transit'],
+              ['T6', 'period'],
+            ] as const
+          ).map(([id, event]) => (
+            <Fragment key={id}>
+              {event === 'current-transit' && (
+                <li className="now-divider">
+                  <b>{c.chartTimeNow}</b>
+                </li>
+              )}
+              <li data-event={event}>
+                <small>
+                  {c[`chart${id}Date`]}{' '}
+                  <span>
+                    {event.endsWith('period') ? c.chartPeriod : c.chartTransit}
+                  </span>
+                </small>
+                <b>{c[`chart${id}`]}</b>
+                <p>{c[`chart${id}Text`]}</p>
+              </li>
+            </Fragment>
           ))}
         </ol>
       </section>
@@ -166,7 +184,9 @@ export function CareerHouse({ c, ask }: { c: Copy; ask: () => void }) {
       <button className="career-ask" onClick={ask}>
         <b>{c.chartAskCareer}</b> <AIBadge label={c.aiBadge} />
         <span>“{c.chartQuestion}”</span>
-        <GlyphIcon name="arrow" size={18} />
+        <span className="career-send">
+          <SendIcon />
+        </span>
       </button>
       <Locked c={c} detail={c.chartHouseTech} />
     </div>

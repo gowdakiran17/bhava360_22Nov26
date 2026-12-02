@@ -1,7 +1,7 @@
 .chart-content {
   padding: 16px;
   display: grid;
-  gap: 18px;
+  gap: 13px;
 }
 .chart-feed h2,
 .chart-feed h3,
@@ -128,7 +128,7 @@
 }
 .kundali-cell[aria-pressed='true'],
 .kundali-cell:focus-visible {
-  box-shadow: inset 0 0 0 3px var(--gold);
+  box-shadow: inset 0 0 0 3px var(--plum);
 }
 .kundali-cell small {
   position: absolute;
@@ -224,13 +224,11 @@
 .strength-tile p {
   margin: 6px 0;
 }
-.strength-tile > strong,
-.planet-list strong {
+.strength-tile > strong {
   font-size: 11px;
   color: var(--ink2);
 }
 .grade,
-.house-block header strong,
 .planet-list small {
   display: inline-flex;
   align-items: center;
@@ -242,8 +240,9 @@
   font-size: 10px;
   white-space: nowrap;
 }
-.grade.growing,
-.watch header strong {
+.grade[data-grade='chartGrowing'],
+.grade[data-grade='takeCare'],
+.grade[data-grade='chartGentle'] {
   color: var(--care);
   background: var(--carebg);
 }
@@ -254,7 +253,7 @@
   display: grid;
   grid-template-columns: 44px 1fr;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 9px 14px;
   border-bottom: 1px solid var(--hair);
   align-items: start;
 }
@@ -321,7 +320,9 @@
   color: var(--ink2);
 }
 .chart-link {
-  display: block;
+  display: flex;
+  gap: 3px;
+  align-items: center;
   margin-left: auto;
   color: var(--plum);
   font-weight: 700;
@@ -459,7 +460,7 @@
   background: var(--carebg);
 }
 .house-block > div {
-  margin-top: 10px;
+  margin-top: 7px;
 }
 .house-block > small {
   color: var(--ink2);
@@ -470,9 +471,9 @@
 }
 .house-events li {
   position: relative;
-  padding: 5px 0 10px 14px;
+  padding: 3px 0 6px 14px;
 }
-.house-events li::before {
+.house-events li[data-event]::before {
   content: '';
   position: absolute;
   left: -6px;
@@ -490,10 +491,6 @@
 .career-ask span {
   display: block;
 }
-.now-divider {
-  border-bottom: 1px solid var(--line);
-  margin: 4px 0 10px;
-}
 .right-now {
   display: grid;
   grid-template-columns: 24% 1fr;
@@ -501,6 +498,7 @@
   margin: 4px 0;
 }
 .career-ask {
+  font-size: 12px;
   background: var(--plum);
   color: var(--card);
   text-align: start;
@@ -590,22 +588,120 @@
 }
 .career-ask {
   position: relative;
+  padding-block: 10px;
   padding-right: 48px;
 }
 .career-ask .ai-badge {
   display: inline-flex;
 }
-.career-ask > svg {
+.career-ask .career-send {
   position: absolute;
-  right: 14px;
+  right: 6px;
   top: 50%;
   transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 20%, transparent);
 }
-.house-block.gain > div:nth-of-type(2) header strong {
+.planet-list strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.planet-list small {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.grade {
+  font-size: 11px;
+  line-height: 1.35;
+  flex-shrink: 0;
+}
+.grade[data-grade='steady'] {
   color: var(--calm);
   background: var(--calmbg);
 }
-.house-block.gain > div:nth-of-type(3) header strong {
-  color: var(--care);
-  background: var(--carebg);
+.half-disc {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: linear-gradient(to right, currentColor 50%, transparent 50%);
+}
+.period-ribbon small::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: 8px;
+  border-left: 1px solid var(--ink);
+}
+.period-chapter h3 {
+  font-size: 17px;
+}
+.chart-content footer p {
+  font-size: 11px;
+  color: var(--muted);
+}
+.chart-feed .identity-card {
+  border: 1.5px solid var(--hair);
+  padding-inline-end: 9px;
+}
+.chart-feed .identity-card p {
+  letter-spacing: -0.01em;
+}
+.house-detail .chart-detail {
+  gap: 10px;
+}
+.house-detail .chart-detail p {
+  line-height: 1.43;
+}
+.house-detail .chart-detail .house-block {
+  padding: 12px 14px;
+}
+.house-events li[data-event]::before {
+  box-sizing: border-box;
+  border: 2px solid var(--gold);
+  width: 13px;
+  height: 13px;
+  left: -7px;
+}
+.house-events li[data-event='transit']::before {
+  background: var(--card);
+  border-color: var(--chipline);
+}
+.house-events li[data-event='past-period']::before {
+  background: var(--chip);
+  border-color: var(--chipline);
+}
+.house-events li[data-event='current-transit']::before {
+  background: var(--plum);
+  border-color: var(--plum);
+}
+.house-events .now-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  margin: 0 0 3px -8px;
+  padding: 0;
+}
+.now-divider b {
+  background: var(--ink);
+  color: var(--card);
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 10px;
+}
+.now-divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--muted);
+}
+.house-detail .right-now {
+  padding: 8px 10px;
 }

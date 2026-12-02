@@ -23,6 +23,13 @@ for (const locale of ['en', 'kn'] as const)
       await expect(
         page.getByRole('link', { name: c.navChart }),
       ).toHaveAttribute('aria-current', 'page');
+      // Only English has approved full-length references. Allow small font metric differences.
+      if (locale === 'en') {
+        const height = await page
+          .locator('html')
+          .evaluate((el) => el.scrollHeight);
+        expect(Math.abs(height - 6478 / 2)).toBeLessThan(24);
+      }
       await page.screenshot({ path: prefix + '-390x844.png' });
       await page.screenshot({ path: prefix + '-full.png', fullPage: true });
       async function axe() {
@@ -53,24 +60,28 @@ for (const locale of ['en', 'kn'] as const)
         await button.click();
         const dialog = page.getByRole('dialog', { name: title });
         await expect(dialog).toBeVisible();
-        if (locale === 'en') {
-          await page.screenshot({ path: prefix + '-' + kind + '.png' });
-          await axe();
-          // Capture all scrollable sheet content without changing the delivered viewport.
-          const bounds = await dialog.boundingBox();
-          await page.setViewportSize({
-            width: 390,
-            height: await dialog.evaluate((el) => el.scrollHeight + 100),
-          });
-          await dialog.evaluate((el) => {
-            el.style.height = 'auto';
-            el.style.maxHeight = 'none';
-          });
-          await dialog.screenshot({ path: prefix + '-' + kind + '-full.png' });
-          await dialog.evaluate((el) => el.removeAttribute('style'));
-          await page.setViewportSize({ width: 390, height: 844 });
-          expect(bounds?.width).toBe(390);
+        await page.screenshot({ path: prefix + '-' + kind + '.png' });
+        await axe();
+        // Capture all scrollable sheet content without changing the delivered viewport.
+        const bounds = await dialog.boundingBox();
+        await page.setViewportSize({
+          width: 390,
+          height: await dialog.evaluate((el) => el.scrollHeight + 100),
+        });
+        await dialog.evaluate((el) => {
+          el.style.height = 'auto';
+          el.style.maxHeight = 'none';
+        });
+        if (locale === 'en' && kind === 'house') {
+          const height = await dialog.evaluate(
+            (el) => el.getBoundingClientRect().height,
+          );
+          expect(Math.abs(height - 4456 / 2)).toBeLessThan(24);
         }
+        await dialog.screenshot({ path: prefix + '-' + kind + '-full.png' });
+        await dialog.evaluate((el) => el.removeAttribute('style'));
+        await page.setViewportSize({ width: 390, height: 844 });
+        expect(bounds?.width).toBe(390);
         await page.keyboard.press('Escape');
       }
       await page
