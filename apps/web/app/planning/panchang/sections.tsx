@@ -1,0 +1,436 @@
+import { Fragment, type ReactNode } from 'react';
+import { AIBadge, Card, GlyphIcon, Icon } from '@bhava360/ui';
+import { SendIcon } from '../../home/illustrations';
+import {
+  asha,
+  festivals,
+  formatTime,
+  goodWindows,
+  parts,
+  quietWindows,
+  week,
+  type Copy,
+  type OpenSheet,
+} from './sample';
+
+export function Emphasis({ text }: { text: string }) {
+  return text
+    .split('**')
+    .map((part, index) =>
+      index % 2 ? (
+        <strong key={index}>{part}</strong>
+      ) : (
+        <Fragment key={index}>{part}</Fragment>
+      ),
+    );
+}
+
+export function Chips({
+  labels,
+  calm,
+}: {
+  labels: readonly string[];
+  calm?: string;
+}) {
+  return (
+    <ul className="pan-chips">
+      {labels.map((label) => (
+        <li key={label}>
+          <Icon name="check" size={12} />
+          {label}
+        </li>
+      ))}
+      {calm && (
+        <li className="pan-calm">
+          <Icon name="Steady" size={12} />
+          {calm}
+        </li>
+      )}
+    </ul>
+  );
+}
+
+export function WeekStrip({
+  c,
+  ready,
+  open,
+}: {
+  c: Copy;
+  ready: boolean;
+  open: OpenSheet;
+}) {
+  return (
+    <div className="pan-week">
+      <Card>
+        <div className="pan-week-top">
+          <button
+            type="button"
+            aria-label={c.panPreviousWeek}
+            onClick={() => open(c.panPreviousWeek)}
+          >
+            <GlyphIcon name="back" size={17} />
+          </button>
+          <h2>{c.panWeek}</h2>
+          <button
+            type="button"
+            aria-label={c.panNextWeek}
+            onClick={() => open(c.panNextWeek)}
+          >
+            <GlyphIcon name="chev" size={17} />
+          </button>
+          <button
+            type="button"
+            aria-label={c.panPickDate}
+            onClick={() => open(c.panPickDate)}
+          >
+            <Icon name="planning" size={14} />
+          </button>
+        </div>
+        <div className="pan-week-days">
+          {week.map(([day, date, tone]) => {
+            const name = c[`pan${day}Date`];
+            return (
+              <button
+                type="button"
+                key={day}
+                aria-current={day === 'Th' ? 'date' : undefined}
+                aria-description={ready ? `${name}, ${c[tone]}` : name}
+                onClick={day === 'Th' && ready ? undefined : () => open(name)}
+              >
+                <span className="pan-eyebrow">{c[`pan${day}`]}</span>{' '}
+                <strong>{date}</strong>
+                {ready && <i data-tone={tone} />}
+              </button>
+            );
+          })}
+        </div>
+        <div className="pan-week-legend">
+          {ready ? (
+            <>
+              <strong>{c.panDots}</strong>
+              {(['supportive', 'steady', 'takeCare'] as const).map((tone) => (
+                <span key={tone}>
+                  <i data-tone={tone} />
+                  {c[tone]}
+                </span>
+              ))}
+            </>
+          ) : (
+            c.comingSoon
+          )}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+export function DayCard({ c }: { c: Copy }) {
+  const times = [
+    ['sunrise', c.panSunrise, asha.sunrise],
+    ['sunset', c.panSunset, asha.sunset],
+    ['moonset', c.panMoonset, asha.moonset],
+    ['moon', c.panMoonrise, asha.moonrise, c.panFri],
+  ] as const;
+  return (
+    <Card>
+      <div className="pan-day-summary">
+        <h3 className="display">
+          <time dateTime={asha.date}>{c.panDayDate}</time>
+        </h3>
+        <svg
+          className="pan-phase"
+          role="img"
+          aria-label={c.panMoonAlt}
+          viewBox="0 0 72 72"
+        >
+          <circle cx="36" cy="36" r="36" fill="var(--pan-phase-ring)" />
+          <circle
+            cx="36"
+            cy="36"
+            r="30"
+            fill="var(--moondark)"
+            stroke="var(--chipline)"
+          />
+          <path
+            d="M36 6A30 30 0 0 0 36 66C19 66 19 6 36 6Z"
+            fill="var(--moon1)"
+            stroke="var(--moon2)"
+          />
+        </svg>
+        <p>
+          <strong>{c.panMasa}</strong>
+        </p>
+        <p>{c.panWaning}</p>
+      </div>
+      <div className="pan-day-tiles">
+        {times.map(([icon, label, time, nextDay]) => (
+          <div key={label}>
+            <span className={`pan-icon pan-${icon}`}>
+              <GlyphIcon name={icon === 'moonset' ? 'moon' : icon} size={18} />
+              {icon === 'moonset' && (
+                <svg
+                  width="16"
+                  height="4"
+                  viewBox="0 0 16 4"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M2 1.5h12"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              )}
+            </span>
+            <div>
+              <small className="pan-eyebrow">{label}</small>
+              <strong className="display">
+                {formatTime(time, c)}
+                {nextDay && <small> {nextDay}</small>}
+              </strong>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="pan-daylight">
+        <Emphasis text={c.panDaylight} />
+      </p>
+    </Card>
+  );
+}
+
+export function Suits({ c }: { c: Copy }) {
+  return (
+    <>
+      <h2>
+        {c.panSuits} <AIBadge label={c.aiBadge} />
+      </h2>
+      <p>
+        <Emphasis text={c.panSuitsText} />
+      </p>
+      <Chips
+        labels={[c.panRoutine, c.panFollowups, c.panSkill]}
+        calm={c.panBigStarts}
+      />
+      <p>{c.panSuitsNote}</p>
+    </>
+  );
+}
+
+export function Parts({
+  c,
+  open,
+  openTithi,
+  tithiOpen,
+}: {
+  c: Copy;
+  open: OpenSheet;
+  openTithi: () => void;
+  tithiOpen: boolean;
+}) {
+  return (
+    <Card>
+      {parts.map(([part, glyph]) => (
+        <button
+          key={part}
+          type="button"
+          className="pan-part"
+          data-part={part}
+          data-selected={part === 'Tithi' && tithiOpen}
+          aria-haspopup="dialog"
+          onClick={part === 'Tithi' ? openTithi : () => open(c[`pan${part}`])}
+        >
+          <span className="pan-part-icon display" aria-hidden="true">
+            {part === 'Vara' ? c.panTh : glyph}
+          </span>
+          <span>
+            <small className="pan-eyebrow">{c[`pan${part}`]}</small>
+            <strong>{c[`pan${part}Title`]}</strong>
+            <span>{c[`pan${part}Text`]}</span>
+          </span>
+          <GlyphIcon name="chev" size={16} />
+        </button>
+      ))}
+    </Card>
+  );
+}
+
+export function Glance({ c }: { c: Copy }) {
+  return (
+    <Card>
+      <div className="pan-timeline" role="img" aria-label={c.panGlanceAlt}>
+        <i className="pan-time-yama" />
+        <i className="pan-time-gulika" />
+        <i className="pan-time-morning" />
+        <i className="pan-time-abhijit" />
+        <i className="pan-time-rahu" />
+        <i className="pan-time-afternoon" />
+        <span className="pan-time-now" />
+      </div>
+      <div className="pan-time-ends">
+        <span>
+          {c.panSunrise} {formatTime(asha.sunrise, c)}
+        </span>
+        <span>
+          {c.panSunset} {formatTime(asha.sunset, c)}
+        </span>
+      </div>
+      <div className="pan-time-legend">
+        <span>
+          <i className="pan-time-good" />
+          {c.panGoodTime}
+        </span>
+        <span>
+          <i className="pan-time-quiet" />
+          {c.panWindowRahu}
+        </span>
+        <span>
+          <i className="pan-time-overlap" />
+          {c.panDurmuhurta}
+        </span>
+        <span aria-label={c.panNowAlt}>
+          <i className="pan-time-now" />
+          {c.panNow}
+        </span>
+      </div>
+      <div className="pan-now-note">
+        <GlyphIcon name="clock" size={14} />
+        <p>
+          <Emphasis text={c.panNowNote} />
+        </p>
+      </div>
+    </Card>
+  );
+}
+
+export function Windows({ c, quiet = false }: { c: Copy; quiet?: boolean }) {
+  return (
+    <Card>
+      {(quiet ? quietWindows : goodWindows).map(([name, time, text, tone]) => (
+        <div key={name} className="pan-window" data-window={tone}>
+          <div>
+            <small className="pan-eyebrow">{c[`pan${name}`]}</small>
+            <strong className="display">{formatTime(time, c)}</strong>
+          </div>
+          <p>{c[text]}</p>
+          {tone === 'earlier' && <small>{c.panEarlier}</small>}
+        </div>
+      ))}
+      {quiet && (
+        <p className="pan-also">
+          <Emphasis text={c.panAlso} />
+        </p>
+      )}
+    </Card>
+  );
+}
+
+export function MoonNote({
+  c,
+  open,
+  switchProfile,
+}: {
+  c: Copy;
+  open: OpenSheet;
+  switchProfile: () => void;
+}) {
+  return (
+    <Card>
+      <div className="pan-moon-note">
+        <span>
+          <GlyphIcon name="moon" size={17} />
+        </span>
+        <div>
+          <h3>{c.panMoonTitle}</h3>
+          <strong>{c.panMoonDates}</strong>
+          <p>{c.panMoonText}</p>
+        </div>
+      </div>
+      <div className="pan-moon-actions">
+        <button type="button" onClick={() => open(c.panMoonNext)}>
+          {c.panMoonNext}
+        </button>
+        <button type="button" onClick={switchProfile}>
+          {c.dsSwitch}
+        </button>
+      </div>
+    </Card>
+  );
+}
+
+export function Festivals({ c }: { c: Copy }) {
+  return (
+    <Card>
+      <p>
+        <GlyphIcon name="flame" size={16} />{' '}
+        <span>
+          <Emphasis text={c.panFestivalIntro} />
+        </span>
+      </p>
+      {festivals.map(([festival, day, date]) => (
+        <div className="pan-festival" key={festival}>
+          <span className="pan-festival-date">
+            <small className="pan-eyebrow">{c[day]}</small>
+            <strong className="display">{date}</strong>
+          </span>
+          <div>
+            <h3>
+              {c[`pan${festival}`]}{' '}
+              {festival === 'Ekadashi' && <span>{c.panFast}</span>}
+            </h3>
+            <p>{c[`pan${festival}Text`]}</p>
+          </div>
+        </div>
+      ))}
+    </Card>
+  );
+}
+
+export function Ask({
+  c,
+  open,
+  ready,
+}: {
+  c: Copy;
+  open: OpenSheet;
+  ready: boolean;
+}) {
+  return (
+    <button type="button" className="pan-ask" onClick={() => open(c.panAsk)}>
+      <span className="pan-ask-orb" aria-hidden="true">
+        <GlyphIcon name="spark" size={16} />
+      </span>
+      <span>
+        <strong>{c.panAsk}</strong> {ready && <AIBadge label={c.aiBadge} />}
+        <span>{ready ? c.panQuestion : c.comingSoon}</span>
+      </span>
+      <span className="pan-send" aria-hidden="true">
+        <SendIcon />
+      </span>
+    </button>
+  );
+}
+
+export function Locked({ c, detail }: { c: Copy; detail?: boolean }) {
+  return (
+    <div className="pan-locked" aria-disabled="true">
+      <span className="pan-lock-icon">
+        <GlyphIcon name="lockx" size={18} />
+      </span>
+      <div>
+        {detail ? <strong>{c.panTechnical}</strong> : c.panTechnical}
+        {detail && <p>{c.panTechnicalHint}</p>}
+      </div>
+      <span className="pan-admin pan-eyebrow">{c.chartAdmin}</span>
+    </div>
+  );
+}
+
+export function Soon({ children }: { children: ReactNode }) {
+  return (
+    <Card>
+      <p className="pan-soon">{children}</p>
+    </Card>
+  );
+}
