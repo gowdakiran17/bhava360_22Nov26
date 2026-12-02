@@ -1,0 +1,205 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { expect, it, vi } from 'vitest';
+import { catalogue } from '@bhava360/i18n';
+import { BabyNames } from './baby-names';
+import { Inputs } from './inputs';
+import { Compare, Results, resultsFor } from './results';
+import { sharePreview, shortlist, stars } from './sample';
+import { Detail, Filters, Share } from './sheets';
+
+const c = catalogue('en');
+const noop = () => {};
+
+it('renders the Born sample under its own More navigation with a profile link', () => {
+  const html = renderToStaticMarkup(<BabyNames locale="en" />);
+  for (const text of [
+    c.namesTitle,
+    c.namesDate,
+    c.namesBirthDate,
+    c.namesBirthTime,
+    c.namesPlaceValue,
+    c.namesPadaTime,
+    c.namesConsent,
+    c.namesIdeas,
+  ]) {
+    expect(html).toContain(text.replaceAll("'", '&#x27;'));
+  }
+  expect(html).toContain('href="/more/baby-names/profile?lang=en"');
+  expect(html).toContain('href="/more?lang=en" aria-current="page"');
+  expect(html).not.toContain('SAMPLE · BABY NAMES V1');
+});
+
+it('keeps the synthetic profile, languages, and shortlist entry visible', () => {
+  const html = renderToStaticMarkup(
+    <BabyNames locale="en" initial="profile" />,
+  );
+  for (const text of [
+    c.namesBaby,
+    c.namesAdded,
+    c.namesStarChip,
+    c.namesMoonChip,
+    c.namesEdit,
+    c.namesLastSaved,
+    'ರಾ',
+    'रा',
+  ]) {
+    expect(html).toContain(text);
+  }
+});
+
+it('renders the eight frozen due-week transitions and all 27 selectable stars', () => {
+  function input(mode: 'due' | 'known') {
+    return renderToStaticMarkup(
+      <Inputs
+        c={c}
+        mode={mode}
+        setMode={noop}
+        all={false}
+        setAll={noop}
+        profileHref="/more/baby-names/profile"
+        showResults={noop}
+        notice={noop}
+      />,
+    );
+  }
+  const due = input('due');
+  for (const text of [
+    c.namesDueDate,
+    c.namesWeekDates,
+    c.namesWeekFirst,
+    c.namesWeekEighth,
+    c.namesReminder,
+    c.namesBrowse,
+  ]) {
+    expect(due).toContain(text);
+  }
+  const grid = input('known');
+  expect(stars).toHaveLength(27);
+  for (const [key, sound] of stars) {
+    expect(grid).toContain(c[key]);
+    expect(grid).toContain(sound);
+  }
+  expect(grid).toContain('aria-pressed="true"><strong>Chitra');
+  expect(grid).toContain(c.namesPickPada);
+});
+
+it('keeps exact, all-pada and approved filtered results limited to the fixture', () => {
+  expect(Object.values(resultsFor).map((entries) => entries.length)).toEqual([
+    12, 16, 10,
+  ]);
+  const all = renderToStaticMarkup(
+    <Results
+      c={c}
+      scope="all"
+      setScope={noop}
+      openFilters={noop}
+      openShortlist={noop}
+      openName={noop}
+      notice={noop}
+    />,
+  );
+  for (const text of [
+    'Ponnappa',
+    'Ritvik',
+    'Riyan',
+    'Pada 2 · Po',
+    'Pada 4 · Ri',
+    c.namesInShortlist,
+  ])
+    expect(all).toContain(text);
+  const filters = renderToStaticMarkup(
+    <Filters c={c} notice={noop} apply={noop} clear={noop} />,
+  );
+  for (const text of [
+    c.namesStarting,
+    c.namesStyle,
+    c.namesOrigin,
+    c.namesLength,
+    c.namesFit,
+    c.namesNumbersNote,
+    c.namesShowTen,
+  ])
+    expect(filters).toContain(text);
+});
+
+it.each([
+  ['Rajeev', 'raa-JEEV', '2', '7', c.dsHarmonious],
+  ['Raghav', 'RAA-ghav', '9', '3', c.dsDifferent],
+] as const)(
+  'shows %s with its approved numbers and locked admin row',
+  (name, sound, chaldean, pythagorean, fit) => {
+    const html = renderToStaticMarkup(
+      <Detail c={c} name={name} notice={noop} compare={noop} />,
+    );
+    for (const text of [
+      name,
+      sound,
+      c.namesReview,
+      c.namesHow,
+      c.chartAdmin,
+      fit,
+      '>' + chaldean + '</dd>',
+      '>' + pythagorean + '</dd>',
+    ])
+      expect(html).toContain(text);
+    expect(html).toContain('aria-disabled="true"');
+  },
+);
+
+it('renders only the four saved names and the approved comparison', () => {
+  expect(shortlist.map((entry) => entry.en)).toEqual([
+    'Raghav',
+    'Rajeev',
+    'Ranna',
+    'Rishi',
+  ]);
+  const saved = renderToStaticMarkup(
+    <BabyNames locale="en" initial="shortlist" />,
+  );
+  expect(saved).toContain('3 of 3 picked');
+  const compare = renderToStaticMarkup(
+    <Compare c={c} notice={noop} openShare={noop} />,
+  );
+  expect(compare).toContain(c.namesCompareNote);
+  expect(compare).toMatch(/Rajeev.*Ranna.*Raghav/);
+  expect(compare).not.toContain('Rishi');
+});
+
+it.each(['en', 'kn', 'hi'] as const)(
+  'keeps the %s share preview free of birth date, time, and place',
+  (locale) => {
+    const local = catalogue(locale);
+    const preview = sharePreview(locale, true);
+    for (const secret of [
+      local.namesBirthDate,
+      local.namesBirthTime,
+      local.namesBengaluru,
+    ])
+      expect(preview).not.toContain(secret);
+    for (const entry of shortlist)
+      expect(preview).toContain(entry[locale] + ': ' + local[entry.meaning]);
+    expect(sharePreview(locale, false)).not.toContain(local.namesRajeevMeaning);
+    const html = renderToStaticMarkup(
+      <Share c={local} locale={locale} notice={noop} />,
+    );
+    expect(html).toContain('aria-checked="false"');
+    expect(html).toContain(local.namesSharePrivacy);
+  },
+);
+
+it('renders each entry point without making a request', () => {
+  const fetch = vi.spyOn(globalThis, 'fetch');
+  try {
+    for (const initial of [
+      'input',
+      'profile',
+      'results',
+      'shortlist',
+    ] as const) {
+      renderToStaticMarkup(<BabyNames locale="kn" initial={initial} />);
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  } finally {
+    fetch.mockRestore();
+  }
+});
