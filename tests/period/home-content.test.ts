@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest';
+import { createSwissEphemeris } from '../../packages/ephemeris-swiss/src';
+import {
+  createVedicNatalReadingEngine,
+  createVedicDashaWindowEngine,
+} from '../../packages/engine-vedic/src';
+import { phrase } from '../../packages/interpretation/src';
+import { profiles, tierCAsha } from './fixtures';
+
+it('matches the stable placements, sign lords, birth star and active chapter for each fixture', async () => {
+  const port = await createSwissEphemeris(),
+    matcher = createVedicNatalReadingEngine(port),
+    dashas = createVedicDashaWindowEngine(port);
+  const expected = [
+    ['sun-house-1', 'lord-1-in-house-12', 'mrigashira', 'money'],
+    ['sun-house-9', 'lord-1-in-house-9', 'shatabhisha', 'money'],
+    ['sun-house-5', 'lord-1-in-house-5', 'purva-bhadrapada', 'business'],
+    ['sun-house-12', 'lord-1-in-house-12', 'punarvasu', 'children'],
+  ];
+  for (const [i, profile] of profiles.entries()) {
+    const { periods } = dashas.computeFacts(
+      {
+        ...profile,
+        viewerTimeZone: profile.timeZone,
+        windowStartUtc: '2027-01-08T06:30:00Z',
+        windowEndUtc: '2027-01-08T06:30:00.001Z',
+      },
+      undefined,
+      false,
+    );
+    const found = matcher.computeFacts(profile, periods);
+    if (i === 4) {
+      expect(found).toEqual([]);
+      continue;
+    }
+    const [placement, lord, star, chapter] = expected[i];
+    expect(found.map((x) => x.ruleId)).toEqual(
+      expect.arrayContaining([
+        'vedic.planets-in-houses.' + placement,
+        'vedic.house-lords.' + lord,
+        'vedic.nakshatras.' + star,
+        'vedic.dashas-vimshottari.' + chapter + '-house-lord',
+      ]),
+    );
+    if (i === 0)
+      expect(found).toContainEqual(
+        expect.objectContaining({
+          ruleId: 'vedic.dashas-vimshottari.money-house-lord',
+          evidence: expect.arrayContaining(['maha', 'jupiter']),
+        }),
+      );
+  }
+  expect(
+    matcher.computeFacts(tierCAsha, []).every((m) => m.factor === 'birth-star'),
+  ).toBe(true);
+});
+
+describe('optional Home phrasing', () => {
+  const lines = ['A conversation may help.', 'You can review shared plans.'];
+  const fixture = (text: string) => ({
+    phrase: async () => ({ text, attribution: '✦ AI' as const }),
+  });
+  it('allows a grounded reordering and soft modal, attributing only the successful result', async () => {
+    const text = 'You may review shared plans. A conversation may help.';
+    expect((await phrase(lines, 'en', fixture(text))).aiLine).toBe(text);
+    expect(await phrase(lines, 'en')).toEqual({
+      text: lines.join(' '),
+      aiLine: null,
+    });
+  });
+  it.each([
+    'Mars may help.',
+    'You may wait until Friday.',
+    'You may try 3 options.',
+    'You may face danger.',
+    'Your score may improve.',
+    'You must review shared plans.',
+    'आप बात कर सकते हैं।',
+  ])('rejects an unsupported rewrite: %s', async (addition) => {
+    expect(
+      await phrase(lines, 'en', fixture(lines.join(' ') + ' ' + addition)),
+    ).toEqual({ text: lines.join(' '), aiLine: null });
+  });
+  it('recovers when the fixture port fails', async () => {
+    expect(
+      (
+        await phrase(lines, 'en', {
+          phrase: async () => {
+            throw Error('offline');
+          },
+        })
+      ).aiLine,
+    ).toBeNull();
+  });
+});

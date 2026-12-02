@@ -245,6 +245,15 @@ class EngineExport(unittest.TestCase):
                          'pair-fallback': ['mover','target'], 'go-gently-day-4': ['day'],
                          'best-days-4': ['area','day1','day2'],
                          'best-day-area': ['day','area'], 'easiest-week-day': ['day','area']})
+        expected.update({
+            'home-anchor-headline': ['mover', 'target', 'area'],
+            'home-area-why': ['movers', 'area'],
+            'home-chapter-contact': ['mover', 'target', 'area'],
+            'home-natal-contact': ['mover', 'target', 'area'],
+            'home-best-focus': ['area'],
+            **{f'home-star-{direction}': ['ruler', 'reflection']
+               for direction in ('support', 'neutral', 'caution')},
+        })
         self.assertEqual(set(messages), set(expected))
         for locale in ('en', 'kn', 'hi'):
             self.assertEqual(len({m[locale] for m in messages.values()}), len(messages))

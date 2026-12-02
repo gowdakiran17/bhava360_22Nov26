@@ -100,7 +100,7 @@ export function LiveReading({
       </h3>
       {feed.reading ? (
         <p className="reading">
-          <AIBadge label={c.aiBadge} /> {feed.reading}
+          {feed.aiLine && <AIBadge label={c.aiBadge} />} {feed.reading}
         </p>
       ) : (
         empty
@@ -120,7 +120,18 @@ export function LiveReading({
                   <b>{c[`homeArea${key}`]}</b>
                   {a?.tone && <ToneTag locale={locale} tone={a.tone} />}
                 </header>
-                {a?.text ? <p>{a.text}</p> : empty}
+                {a?.text ? (
+                  <p>
+                    {a.aiLine && <AIBadge label={c.aiBadge} />} {a.text}
+                  </p>
+                ) : (
+                  empty
+                )}
+                {a?.why && (
+                  <p>
+                    <b>{c.homeWhy}</b> {a.why}
+                  </p>
+                )}
               </div>
             </div>
           );
@@ -211,7 +222,7 @@ export function LiveReading({
       <div className="why">
         <Icon name="clock" />
         <p>
-          <b>{c.homeWhy}</b> {c.comingSoon}
+          <b>{c.homeWhy}</b> {feed.why || c.comingSoon}
         </p>
       </div>
       <button
@@ -466,14 +477,17 @@ export function LivePanchang({ data, locale }: { data: Data; locale: Locale }) {
     ],
   ];
   return (
-    <div className="panchang-cells">
-      {cells.map(([label, name, detail]) => (
-        <div key={label}>
-          <small>{label}</small>
-          <b>{name}</b>
-          <p>{detail}</p>
-        </div>
-      ))}
-    </div>
+    <>
+      <div className="panchang-cells">
+        {cells.map(([label, name, detail]) => (
+          <div key={label}>
+            <small>{label}</small>
+            <b>{name}</b>
+            <p>{detail}</p>
+          </div>
+        ))}
+      </div>
+      {p.context && <p>{p.context}</p>}
+    </>
   );
 }

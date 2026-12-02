@@ -9,7 +9,7 @@ import {
   createVedicTransitAreaEngine,
   createVedicDashaWindowEngine,
   projectVedicTodayWindows,
-  projectVedicTransitAreas,
+  createVedicNatalReadingEngine,
   projectVedicDashaWindow,
 } from '@bhava360/engine-vedic';
 import {
@@ -22,7 +22,12 @@ import {
   fromVedicTransitAreas,
   label,
   glossaryTerm,
-  type SystemTone,
+  fromVedicNatalReadings,
+  homeContent,
+  homeStar,
+  homeSignals,
+  homeSentences,
+  phrase,
 } from '@bhava360/interpretation';
 import { invalid } from './common';
 
@@ -40,6 +45,7 @@ async function engines() {
   const port = await createSwissEphemeris();
   return {
     natal: createVedicEngine(port),
+    matcher: createVedicNatalReadingEngine(port),
     today: createVedicTodayEngine(port),
     week: createVedicWeekEngine(port),
     month: createVedicMonthEngine(port),
@@ -57,6 +63,7 @@ export async function buildHome(
   environment: string,
   pin: string | null,
   now = new Date(),
+  phrasingPort?: Parameters<typeof phrase>[2],
 ) {
   const { timeZone, latitude, longitude } = profile;
   const kind = period === 'today' ? 'day' : period;
@@ -125,39 +132,79 @@ export async function buildHome(
     (p) => stable.add(p.level + '/' + p.lord),
     false,
   );
+  const active = life.periods.filter(
+    (p) => p.level !== 'pratyantar' && stable.has(p.level + '/' + p.lord),
+  );
+  const matches = e.matcher.computeFacts(natal, active);
+  const natalSignals = fromVedicNatalReadings(
+    matches,
+    bounds,
+    life.tier,
+  ).signals;
+  const dashaSignals = fromVedicDashaWindow({
+    ...life,
+    periods: active,
+  }).signals;
+  const p = e.natal.computePanchang({ ...timingCity, instantUtc });
+  const segment = today.segments.find(
+    (s) =>
+      Date.parse(s.startUtc) <= Date.parse(instantUtc) &&
+      Date.parse(instantUtc) < Date.parse(s.endUtc),
+  );
+  const starId = 'vedic.star-readings.lord-' + p.nakshatra.lord;
+  const dayBounds = calendarWindow(localDate, 'day', timeZone);
+  const dayAreas =
+    kind === 'day'
+      ? areaFacts
+      : e.areas.computeFacts({
+          ...natal,
+          windowStartUtc: dayBounds.startUtc,
+          windowEndUtc: dayBounds.endUtc,
+          areas: ['career', 'money', 'love-marriage'],
+        });
   const approved = new Set(approvedRules);
   if (environment === 'test') {
+    if (segment?.tara && segment.moonStar === p.nakshatra.number)
+      approved.add(starId);
     for (const signal of [
       ...slice.signals,
       ...daily.signals,
       ...areaSignals,
-      ...fromVedicDashaWindow(life).signals,
+      ...dashaSignals,
+      ...natalSignals,
+      ...fromVedicTransitAreas(dayAreas).signals,
     ])
       if (signal.readingId) approved.add(signal.readingId);
   }
-  function compose(s: typeof slice, p: typeof kind) {
-    return projectPeriod(
-      composePeriod({
-        period: p,
-        localDate,
-        timeZone,
-        personId: profile.id,
-        locale,
-        history: [],
-        signals: s.signals,
-        tier: s.tier,
-        tones: s.tones,
-        approvedReadingIds: approved,
-      }),
-    );
+  function compose(s: typeof slice, p: typeof kind, extra = areaSignals) {
+    return composePeriod({
+      period: p,
+      localDate,
+      timeZone,
+      personId: profile.id,
+      locale,
+      history: [],
+      signals: homeSignals(s.signals, [
+        ...extra,
+        ...dashaSignals,
+        ...natalSignals,
+      ]),
+      homeDayBudget: 3,
+      tier: s.tier,
+      tones: s.tones,
+      approvedReadingIds: approved,
+    });
   }
-  const projected = compose(slice, kind);
-  const dayReading = kind === 'day' ? projected : compose(daily, 'day');
+  const composed = compose(slice, kind);
+  const projected = projectPeriod(composed);
+  const dayReading =
+    kind === 'day'
+      ? projected
+      : projectPeriod(
+          compose(daily, 'day', fromVedicTransitAreas(dayAreas).signals),
+        );
   const windows = projectVedicTodayWindows(today, locale, approved);
-  const p = e.natal.computePanchang({ ...timingCity, instantUtc });
-  const active = life.periods.filter(
-    (p) => p.level !== 'pratyantar' && stable.has(p.level + '/' + p.lord),
-  );
+
   const chapter = projectVedicDashaWindow(
     // Home already displays the structured dates in the chapter axis and Until chip.
     {
@@ -169,7 +216,24 @@ export async function buildHome(
   );
   const seen = new Set<string>();
   const sentences = new Intl.Segmenter(locale, { granularity: 'sentence' });
-  const themes = chapter.user_text
+  // Use the Moon fallback only when this very area supplied the public headline.
+  const moonHeadlineArea = composed.admin.evidence.headline.sources
+    .filter(
+      (s) => s.factor === 'chandra' && s.readingId && approved.has(s.readingId),
+    )
+    .flatMap((s) => s.lifeAreas)
+    .find((area) => {
+      const name = label('life-areas/catalog.yaml#' + area, locale);
+      return name && projected.headline.text.includes(name);
+    });
+  const content = homeContent(
+    areaFacts,
+    matches,
+    approved,
+    locale,
+    moonHeadlineArea,
+  );
+  const themes = [...chapter.user_text, ...content.antarThemes]
     .map((line) => {
       const unique: string[] = [];
       for (const { segment } of sentences.segment(line)) {
@@ -181,7 +245,8 @@ export async function buildHome(
       }
       return unique.join(' ');
     })
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, 3);
   const publicTerm = (name: string) =>
     glossaryTerm(name.toLowerCase().replaceAll(' ', '-'), locale) ?? name;
   const focus = [
@@ -197,22 +262,27 @@ export async function buildHome(
     start: typeof p.startUtc === 'string' ? p.startUtc : null,
     end: typeof p.endUtc === 'string' ? p.endUtc : null,
   }));
-  const areas = projectVedicTransitAreas(areaFacts, locale, approved).map(
-    (a) => {
-      const directions = [...areaSignals, ...slice.signals]
-        .filter((s) => s.lifeAreas.includes(a.area))
-        .map((s) => s.direction);
-      const support = directions.includes('support'),
-        caution = directions.includes('caution');
-      const tone: SystemTone | null = !directions.length
-        ? null
-        : support === caution
-          ? 'Steady'
-          : support
-            ? 'Supportive'
-            : 'Take care';
-      return { area: a.area, text: a.user_text.at(0) ?? null, tone };
-    },
+  const dayFocus =
+    kind === 'day'
+      ? content.bestFocus
+      : homeContent(dayAreas, matches, approved, locale).bestFocus;
+  const areaLabels = content.areas.flatMap(
+    (a) => label('life-areas/catalog.yaml#' + a.area, locale) ?? [],
+  );
+  const context = {
+    firstName: profile.name.trim().split(/\s+/)[0],
+    areaLabels,
+  };
+  const areas = await Promise.all(
+    content.areas.map(async (a) => {
+      const phrased = await phrase(
+        homeSentences(a.text ?? '', locale),
+        locale,
+        phrasingPort,
+        context,
+      );
+      return { ...a, text: phrased.text || null, aiLine: phrased.aiLine };
+    }),
   );
   const strip = projected.strip.map(({ date, tone }) => ({
     date,
@@ -225,15 +295,32 @@ export async function buildHome(
     date,
     text,
   }));
-  const reading =
-    projected.bySystem.vedic.map((line) => line.text).join(' ') ||
-    highlights.find((line) => line.text !== projected.headline.text)?.text ||
-    null;
+  const baseLines = projected.bySystem.vedic.flatMap((l) =>
+    homeSentences(l.text, locale),
+  );
+  const paragraph = [
+    ...new Set(
+      [baseLines[0], content.contactLine, content.spare].filter(
+        (s): s is string => !!s,
+      ),
+    ),
+  ].slice(0, 4);
+  if (paragraph.length < 2 && baseLines[1] && !paragraph.includes(baseLines[1]))
+    paragraph.push(baseLines[1]);
+  if (!paragraph.length && highlights.length)
+    paragraph.push(...homeSentences(highlights[0].text, locale).slice(0, 2));
+  const phrased = await phrase(paragraph, locale, phrasingPort, context);
   return {
     ...meta,
     feed: {
-      headline: projected.headline.text,
-      reading,
+      headline: content.anchorHeadline
+        ? homeSentences(projected.headline.text, locale)[0] +
+          ' ' +
+          content.anchorHeadline
+        : projected.headline.text,
+      why: content.why,
+      reading: phrased.text || null,
+      aiLine: phrased.aiLine,
       areas,
       strip,
       highlights,
@@ -245,7 +332,9 @@ export async function buildHome(
         best: windows.bestTime && {
           ...windows.bestTime,
           kind: bestKind,
-          text: dayReading.bestTime?.text,
+          text:
+            [dayReading.bestTime?.text, dayFocus].filter(Boolean).join(' ') ||
+            undefined,
         },
         avoid: windows.avoidWindows.map((w, i) => ({
           ...w,
@@ -261,6 +350,15 @@ export async function buildHome(
         : null,
       addBirthTime: projected.addBirthTime?.text,
       panchang: {
+        context:
+          segment?.moonStar === p.nakshatra.number
+            ? homeStar(
+                p.nakshatra.lord,
+                segment.taraDirection,
+                approved,
+                locale,
+              )
+            : null,
         tithi: { name: publicTerm(p.tithi.name), until: p.tithi.endUtc },
         nakshatra: {
           name: publicTerm(p.nakshatra.name),

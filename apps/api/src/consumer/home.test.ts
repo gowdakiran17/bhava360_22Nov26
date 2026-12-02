@@ -59,7 +59,7 @@ it('returns personal, allowlisted projections for all periods and birth-time pre
       calendarDate({ instantUtc: dto.instantUtc, timeZone: dto.timeZone }),
     ).toBe(dto.localDate);
     expect(JSON.stringify(dto)).not.toMatch(
-      /"(?:admin|evidence|ruleIds?|score|convention|why|activityWord|halfCards|detailBody)"|vedic\.(?:transits|yogas|dashas)|2026-12-03|9:40 AM|\b(?:doom|curse|danger)\b/i,
+      /"(?:admin|evidence|ruleIds?|score|convention|activityWord|halfCards|detailBody)"|vedic\.(?:transits|yogas|dashas)|2026-12-03|9:40 AM|\b(?:doom|curse|danger)\b/i,
     );
   }
   await expect(
@@ -119,4 +119,113 @@ it.each(['en', 'kn', 'hi'] as const)(
       dto.feed?.life?.periods.find((p) => p.level === 'antar')?.end,
     ).toMatch(/^2028-02-17/);
   },
+);
+
+it.each(['en', 'kn', 'hi'] as const)(
+  'grounds each area in localized Vedic readings and derives its own tone (%s)',
+  async (locale) => {
+    const { homeSentences } = await import('@bhava360/interpretation');
+    const { reading, message, label, glossaryTerm } = await import(
+      '../../../../packages/interpretation/src/period-copy'
+    );
+    const { rules } = await import(
+      '../../../../packages/interpretation/src/signal-catalogue'
+    );
+    const expected = [
+      ['Supportive', 'Supportive', 'Take care'],
+      ['Supportive', 'Supportive', 'Supportive'],
+      ['Steady', 'Steady', 'Take care'],
+    ];
+    const composer = 'modules/home/composer.yaml#messages/';
+    const copy = 'modules/home/copy.yaml#messages/';
+    const noun = (key: string) => message(copy + 'area-noun-' + key, locale);
+    const planet = (key: string) =>
+      label(
+        'modules/home/composer.yaml#planet-forms/' + key + '/nominative',
+        locale,
+      ) ?? glossaryTerm(key, locale)!;
+    const contacts = [
+      ['home-chapter-contact', 'jupiter', 'jupiter', 'love-marriage'],
+      ['home-chapter-contact', 'ketu', 'mercury', 'money'],
+      ['home-natal-contact', 'jupiter', 'mars', 'money'],
+    ];
+    const signatures = new Set<string>();
+    for (const [n, i] of [0, 1, 3].entries()) {
+      const dto = await buildHome(
+        profile(i),
+        'today',
+        locale,
+        new Set(),
+        true,
+        'test',
+        '2027-01-08',
+      );
+      const feed = dto.feed!;
+      expect(feed.areas.map((a) => a.tone)).toEqual(expected[n]);
+      expect(
+        new Set(feed.areas.map((a) => a.text)).size,
+      ).toBeGreaterThanOrEqual(2);
+      signatures.add(JSON.stringify(feed.areas.map((a) => a.text)));
+      const paragraph = homeSentences(feed.reading!, locale);
+      expect(paragraph.length).toBeGreaterThanOrEqual(2);
+      expect(paragraph.length).toBeLessThanOrEqual(4);
+      const [contact, mover, target, area] = contacts[n];
+      const contactLine = message(composer + contact, locale)
+        .replace('{mover}', planet(mover))
+        .replace('{target}', planet(target))
+        .replace('{area}', noun(area));
+      expect(feed.reading).toContain(contactLine);
+      expect(feed.why).toBe(
+        message(composer + 'home-area-why', locale)
+          .replace('{movers}', planet(mover))
+          .replace('{area}', noun(area)),
+      );
+      const transitLines = Object.keys(rules)
+        .filter((id) => id.startsWith('vedic.transits.'))
+        .flatMap((id) =>
+          homeSentences(reading('vedic', id, locale) ?? '', locale),
+        );
+      expect(transitLines).toContain(paragraph.at(-1));
+      if (i === 0)
+        expect(feed.reading).toContain(
+          message(copy + 'over-natal-graha-named', locale)
+            .replace('{planet}', planet('rahu'))
+            .replace('{area}', noun('travel-relocation')),
+        );
+      else {
+        const activity = i === 1 ? 'good-family-visit' : 'easy-travel';
+        expect(
+          [1, 2, 3].map((v) => message(copy + activity + '-' + v, locale)),
+        ).toContain(paragraph[0]);
+      }
+      for (const row of feed.areas) {
+        const grounded = new Set(
+          Object.entries(rules)
+            .filter(
+              ([id, r]) =>
+                /^vedic\.(?:transits|planets-in-houses|house-lords|dashas-vimshottari)\./.test(
+                  id,
+                ) &&
+                !id.endsWith('-watch') &&
+                r.rule.life_areas.includes(row.area),
+            )
+            .flatMap(([id]) =>
+              homeSentences(reading('vedic', id, locale) ?? '', locale),
+            ),
+        );
+        const sentences = homeSentences(row.text!, locale);
+        expect(sentences.length).toBeGreaterThanOrEqual(2);
+        expect(sentences.length).toBeLessThanOrEqual(3);
+        for (const sentence of sentences)
+          expect(grounded.has(sentence), sentence).toBe(true);
+        expect(row.why).toBeTruthy();
+        expect(row.aiLine).toBeNull();
+      }
+      expect(JSON.stringify(feed)).not.toMatch(
+        /\bhouse\s*\d|\b\d+(?:st|nd|rd|th) house|vedic\.|\b(?:score|doom|curse|gemstone|exalted|debilitated|paid remedy)\b|%|प्रतिशत|ಶೇಕಡಾ/iu,
+      );
+    }
+    expect(signatures.size).toBe(3);
+  },
+  120000,
 );

@@ -131,15 +131,27 @@ it.each(['Asha', 'Ravi'])(
         feed: {
           headline: name + ' may plan ahead.',
           reading: name + ' can make time for reflection.',
+          aiLine: null,
+          why: 'Mercury may bring work into focus.',
           areas: [
-            { area: 'career', text: 'Planning may help.', tone: 'Supportive' },
+            {
+              area: 'career',
+              aiLine: null,
+              why: 'Saturn may bring work into focus.',
+              text: 'Planning may help. You can review a shared task.',
+              tone: 'Supportive',
+            },
             {
               area: 'money',
+              aiLine: null,
+              why: null,
               text: complete ? 'You may review expenses.' : null,
               tone: 'Steady',
             },
             {
               area: 'love-marriage',
+              aiLine: null,
+              why: null,
               text: 'A conversation may help.',
               tone: complete ? 'Take care' : null,
             },
@@ -155,6 +167,7 @@ it.each(['Asha', 'Ravi'])(
             noWindow: null,
           },
           panchang: {
+            context: null,
             rise: instant,
             set: afternoon,
             tithi: { name: 'Pratipada', until: afternoon },
@@ -201,6 +214,15 @@ it.each(['Asha', 'Ravi'])(
       ]);
       expect(html).toContain(data.feed!.headline);
       expect(html).toContain(data.feed!.reading);
+      expect(
+        html
+          .split('class="area-row work"')[1]
+          ?.split('class="area-row money"')[0],
+      ).toContain('Planning may help. You can review a shared task.');
+      expect(html).toContain('Saturn may bring work into focus.');
+      expect(html.split('class="why"')[1]).toContain(
+        'Mercury may bring work into focus.',
+      );
       expect(html).toContain(city);
       expect(html).toContain('11:46 AM');
       expect(html).toContain('12:32 PM');

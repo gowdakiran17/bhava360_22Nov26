@@ -42,15 +42,15 @@ Western and numerology contribute no signals in this release.
 
 | Feed field | Source and availability |
 | --- | --- |
-| headline, reading | Public period headline and joined Vedic lines, falling back to a dated highlight |
-| areas | Career, money and love-marriage mapped to Work, Money and Relationships. First approved projected sentence and tone from each area's available signals |
+| headline, reading, why | Period headline and Vedic reading anchored by an available chapter or natal contact. The optional explanation names the mover and life area |
+| areas | Career, money and love-marriage mapped to Work, Money and Relationships. Approved chapter, area-specific transit and natal sentences. Each row carries its own balance of supportive and cautionary chips, with a nullable tone and explanation |
 | strip, bestDays, bestDaysLine, goGentlyDay, highlights | Composer's week dates, daily tones, recommendations and dated month lines |
-| times | Selected best window, merged avoidance windows and public timing lines. A supportive hora is labelled generically unless its ruler is known |
-| panchang | Current tithi and end, nakshatra and yoga and their starts, sunrise and sunset. Instants are formatted in the profile's place zone |
-| life, addBirthTime | Active stable Maha and Antar, natural boundaries where precise, projected themes and focus, and the composer's precision prompt |
+| times | Selected best window with an available area of focus, merged avoidance windows and public timing lines. A supportive hora is labelled generically unless its ruler is known |
+| panchang | Current tithi and end, nakshatra and yoga and their starts, sunrise and sunset. Optional context relates the current star ruler to the birth star. Instants are formatted in the profile's place zone |
+| life, addBirthTime | Active stable Maha and Antar, natural boundaries where precise, projected themes including eligible Antar house-lord readings, focus, and the composer's precision prompt |
 | ahead | Up to three future dated highlights on Today |
 
 Production reading IDs require an approved catalogue overlay. Test runs can
 approve IDs of the calculated fixture signals in memory. No session history
-or feedback is written. Week activity words, month halves, Why, the detail
+or feedback is written. Week activity words, month halves, the detail
 worksheet and undated future events have no public engine projection.

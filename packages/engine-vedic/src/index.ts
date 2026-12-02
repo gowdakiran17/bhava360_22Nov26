@@ -327,3 +327,4 @@ export { createVedicTodayEngine, projectVedicToday, projectVedicTodayWindows, ty
 export { createVedicWeekEngine, projectVedicWeek } from './vedic-week';
 export { createVedicMonthEngine, projectVedicMonth } from './vedic-month';
 export { createVedicTransitAreaEngine, projectVedicTransitAreas, type VedicTransitAreaInput } from './transit-areas';
+export {createVedicNatalReadingEngine,type NatalMatch} from './natal-readings';
