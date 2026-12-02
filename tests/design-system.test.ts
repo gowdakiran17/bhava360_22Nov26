@@ -57,12 +57,13 @@ it.each(['light', 'dark'])('%s token text pairs meet AA', (theme) => {
     ]),
   );
   const pairs: Record<string, string[]> = {
-    ink: ['card', 'card2', 'page', 'hero1', 'hero2'],
-    ink2: ['card', 'card2', 'hero1', 'hero2', 'goodbg', 'calmbg', 'carebg'],
+    ink: ['card', 'card2', 'page', 'hero1', 'hero2', 'me-page-top', 'me-hero-top', 'me-about-start', 'me-option-selected'],
+    ink2: ['card', 'card2', 'hero1', 'hero2', 'goodbg', 'calmbg', 'carebg', 'me-hero-top', 'me-option-selected'],
     muted: ['card', 'card2', 'navbg'],
     plum: ['card', 'navon', 'plumfill'],
     card: ['plum'],
-    goldtext: ['chip'],
+    goldtext: ['chip', 'me-about-start'],
+    'me-aside-ink': ['me-aside-start', 'me-aside-end'],
     good: ['goodbg', 'card', 'card2'],
     calm: ['calmbg', 'card', 'card2'],
     care: ['carebg', 'card'],
