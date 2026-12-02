@@ -63,11 +63,13 @@ type Click = { children: ReactNode; onClick?: () => void; disabled?: boolean };
 export function Chip({
   children,
   onClick,
+  lang,
   selected = false,
   disabled = false,
-}: Click & { selected?: boolean }) {
+}: Click & { selected?: boolean; lang?: string }) {
   return onClick || disabled ? (
     <button
+      lang={lang}
       data-testid="Chip"
       className="chip"
       type="button"
@@ -78,7 +80,7 @@ export function Chip({
       {children}
     </button>
   ) : (
-    <span data-testid="Chip" className="chip">
+    <span lang={lang} data-testid="Chip" className="chip">
       {children}
     </span>
   );
@@ -146,29 +148,37 @@ export function AIText({
   ) : null;
 }
 export function AppBar({
-  profile,
-  initial,
-  addLabel,
-  bellLabel,
-  onProfile,
-  onAdd,
-  onBell,
-}: {
-  profile: string;
-  initial: string;
+  ...props
+}: (
+  | { appName: string; profile?: never; initial?: never; onProfile?: never }
+  | { profile: string; initial: string; onProfile: () => void; appName?: never }
+) & {
   addLabel: string;
   bellLabel: string;
-  onProfile: () => void;
   onAdd: () => void;
   onBell: () => void;
 }) {
+  const {
+    profile,
+    initial,
+    appName,
+    onProfile,
+    addLabel,
+    bellLabel,
+    onAdd,
+    onBell,
+  } = props;
   return (
     <div data-testid="AppBar" className="appbar">
-      <button onClick={onProfile}>
-        <b>{initial}</b>
-        {profile}
-        <Icon name="down" />
-      </button>
+      {appName !== undefined ? (
+        <strong className="shell-brand display">{appName}</strong>
+      ) : (
+        <button onClick={onProfile}>
+          <b>{initial}</b>
+          {profile}
+          <Icon name="down" />
+        </button>
+      )}
       <button aria-label={addLabel} onClick={onAdd}>
         <Icon name="plus" size={16} />
       </button>
@@ -206,32 +216,47 @@ export function BottomNav({
   labels,
   label,
   active,
+  hrefs,
   onChange,
   floating = false,
 }: {
   labels: Record<NavItem, string>;
   label: string;
-  active: NavItem;
-  onChange: (item: NavItem) => void;
+  active?: NavItem;
   floating?: boolean;
-}) {
+} & (
+  | { hrefs: Record<NavItem, string>; onChange?: never }
+  | { hrefs?: never; onChange: (item: NavItem) => void }
+)) {
   return (
     <nav
       data-testid="BottomNav"
       aria-label={label}
       className={'bottom-nav' + (floating ? ' floating' : '')}
     >
-      {navItems.map((i) => (
-        <button
-          key={i}
-          type="button"
-          aria-current={active === i ? 'page' : undefined}
-          onClick={() => onChange(i)}
-        >
-          <Icon name={i} size={17} />
-          {labels[i]}
-        </button>
-      ))}
+      {navItems.map((i) => {
+        const content = (
+          <>
+            <Icon name={i} size={17} />
+            {labels[i]}
+          </>
+        );
+        const current = active === i ? 'page' : undefined;
+        return hrefs ? (
+          <a key={i} href={hrefs[i]} aria-current={current}>
+            {content}
+          </a>
+        ) : (
+          <button
+            key={i}
+            type="button"
+            aria-current={current}
+            onClick={() => onChange(i)}
+          >
+            {content}
+          </button>
+        );
+      })}
     </nav>
   );
 }
@@ -342,7 +367,9 @@ export function ComingSoon({
   icon,
   text,
   areaKey,
+  heading: Heading = 'h3',
 }: {
+  heading?: 'h2' | 'h3';
   title: string;
   icon: ReactNode;
   text: string;
@@ -356,7 +383,7 @@ export function ComingSoon({
     >
       {icon}
       <div>
-        <h3>{title}</h3>
+        <Heading>{title}</Heading>
         {text}
       </div>
     </section>

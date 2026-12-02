@@ -11,13 +11,28 @@ import '@bhava360/ui/tokens.css';
 import '@bhava360/ui/components.css';
 import { ThemeProvider } from '@bhava360/ui';
 import { themeBootstrap } from '@bhava360/ui/bootstrap';
-export default function Layout({ children }: { children: ReactNode }) {
+import { requestLocale } from '../lib/request-locale';
+import { light, dark } from '../lib/palette';
+import { RegisterWorker } from './register-worker';
+import './shell.css';
+export const metadata = {
+  title: process.env.APP_DISPLAY_NAME || 'Bhava360',
+  icons: { apple: '/icons/app_icon_180.png', icon: '/favicon.ico' },
+};
+export const viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: light.page },
+    { media: '(prefers-color-scheme: dark)', color: dark.page },
+  ],
+};
+export default async function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={await requestLocale()} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
       </head>
       <body>
+        <RegisterWorker />
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

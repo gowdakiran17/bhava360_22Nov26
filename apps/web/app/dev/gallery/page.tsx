@@ -7,14 +7,10 @@ export const metadata = {
   title: 'Bhava360',
   robots: { index: false, follow: false },
 };
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ lang?: string }>;
-}) {
+import { requestLocale } from '../../../lib/request-locale';
+export default async function Page() {
   if (!galleryEnabled(process.env.APP_ENV)) notFound();
-  const { lang } = await searchParams;
-  const locale = lang === 'kn' || lang === 'hi' ? lang : 'en';
+  const locale = await requestLocale();
   const { label } = await import('@bhava360/interpretation');
   const labels = areas.map(
     (key) => label('life-areas/catalog.yaml#' + key, locale)!,

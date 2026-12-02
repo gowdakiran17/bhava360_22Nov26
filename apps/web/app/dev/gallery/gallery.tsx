@@ -259,6 +259,18 @@ export function Gallery({
         <section>
           <h2 className="section-title">{c.devGalleryNav}</h2>
           <div className="stack">
+            <BottomNav
+              active="home"
+              labels={labels}
+              label={c.navigation}
+              hrefs={{
+                home: '/',
+                chart: '/chart',
+                planning: '/planning',
+                ask: '/ask',
+                more: '/more',
+              }}
+            />
             {examples.map((active, i) => (
               <BottomNav
                 key={i}
