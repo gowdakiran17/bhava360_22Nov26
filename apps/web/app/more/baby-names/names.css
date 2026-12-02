@@ -401,37 +401,26 @@
 }
 
 .names-page .toggle {
+  display: grid;
+  place-items: center;
   width: 52px;
   min-width: 52px;
   height: var(--tap);
-  min-height: var(--tap);
-  position: relative;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: transparent;
-  box-shadow: none;
 }
-.names-page .toggle::before {
-  content: '';
-  position: absolute;
-  inset: 6px 0;
-  border: 1px solid var(--chipline);
-  border-radius: var(--r-pill);
+
+.names-page .toggle > span {
+  border-color: var(--chipline);
   background: var(--more-tile-line);
 }
-.names-page .toggle[aria-checked='true']::before {
-  border-color: var(--plum);
-  background: var(--plum);
-}
-.names-page .toggle > span {
-  width: 26px;
-  height: 26px;
-  inset: 9px auto auto 3px;
+
+.names-page .toggle > span::before {
   background: var(--names-card);
   box-shadow: var(--shadow-toggle-knob);
 }
+
 .names-page .toggle[aria-checked='true'] > span {
-  transform: translateX(20px);
+  border-color: var(--plum);
+  background: var(--plum);
 }
 
 .names-search {
