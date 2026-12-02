@@ -16,6 +16,9 @@ import {
 } from './security';
 
 export const settingNames = [
+  'AI_PHRASER_PROVIDER',
+  'AI_PHRASER_MODEL',
+  'ANTHROPIC_API_KEY',
   'AI_PROVIDER',
   'GEMINI_API_KEY',
   'OPENAI_API_KEY',

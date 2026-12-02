@@ -28,8 +28,9 @@ import {
   homeSignals,
   homeSentences,
   homeCopySelection,
-  phrase,
 } from '@bhava360/interpretation';
+import type { PhrasingPort } from '@bhava360/ai';
+import { homePhrasing } from './home-phrasing';
 import { invalid } from './common';
 
 export interface HomeProfile {
@@ -64,7 +65,7 @@ export async function buildHome(
   environment: string,
   pin: string | null,
   now = new Date(),
-  phrasingPort?: Parameters<typeof phrase>[2],
+  phrasingPort?: PhrasingPort,
 ) {
   const { timeZone, latitude, longitude } = profile;
   const kind = period === 'today' ? 'day' : period;
@@ -260,24 +261,14 @@ export async function buildHome(
     kind === 'day'
       ? content.bestFocus
       : homeContent(dayAreas, matches, approved, locale).bestFocus;
-  const areaLabels = content.areas.flatMap(
-    (a) => label('life-areas/catalog.yaml#' + a.area, locale) ?? [],
+  const rephrase = homePhrasing(
+    phrasingPort,
+    profile.id,
+    localDate,
+    kind,
+    locale,
   );
-  const context = {
-    firstName: profile.name.trim().split(/\s+/)[0],
-    areaLabels,
-  };
-  const areas = await Promise.all(
-    content.areas.map(async (a) => {
-      const phrased = await phrase(
-        homeSentences(a.text ?? '', locale),
-        locale,
-        phrasingPort,
-        context,
-      );
-      return { ...a, text: phrased.text || null, aiLine: phrased.aiLine };
-    }),
-  );
+  const firstName = profile.name.trim().split(/\s+/)[0];
   const strip = projected.strip.map(({ date, tone }) => ({
     date,
     tone:
@@ -311,7 +302,27 @@ export async function buildHome(
     const fresh = take(text);
     return fresh ? [{ date, text: fresh }] : [];
   });
-  const phrased = await phrase(paragraph, locale, phrasingPort, context);
+  const periodTone = (['Supportive', 'Steady', 'Take care'] as const).find(
+    (t) => label('tone/' + t, locale) === projected.tone,
+  );
+  const [areas, phrased] = await Promise.all([
+    Promise.all(
+      content.areas.map(async (a) => {
+        const area = label('life-areas/catalog.yaml#' + a.area, locale);
+        const result = await rephrase(
+          a.area,
+          homeSentences(a.text ?? '', locale),
+          { firstName, areaLabels: area ? [area] : [], tone: a.tone },
+        );
+        return { ...a, text: result.text || null, aiLine: result.aiLine };
+      }),
+    ),
+    rephrase('reading', paragraph, {
+      firstName,
+      areaLabels: [],
+      tone: periodTone,
+    }),
+  ]);
   return {
     ...meta,
     feed: {

@@ -93,3 +93,56 @@ describe('optional Home phrasing', () => {
     ).toBeNull();
   });
 });
+
+it('accepts a genuine join and fails closed on new or technical details within the length budget', async () => {
+  const lines = ['A conversation may help.', 'You can review shared plans.'];
+  const rewrite = (text: string) =>
+    phrase(lines, 'en', {
+      phrase: async () => ({ text, attribution: '✦ AI' }),
+    });
+  expect(
+    (await rewrite('A conversation may help you revisit shared plans.')).aiLine,
+  ).toBeTruthy();
+  for (const added of [
+    'Mars',
+    'Surya',
+    'Friday',
+    '3',
+    'house 4',
+    'the 7th house',
+    'danger',
+    'score',
+    'marriage',
+    'health',
+    'December',
+    'a ruby',
+    'vedic.rule.id',
+    'a lottery windfall',
+    'next week',
+    'May',
+    'बुध',
+  ]) {
+    expect(
+      (await rewrite('You may review shared plans with ' + added + '.')).aiLine,
+      added,
+    ).toBeNull();
+  }
+  for (const text of [
+    'You may.',
+    'You may review plans. You can pause. You may reflect.',
+    'You may review shared plans. '.repeat(4),
+  ]) {
+    expect((await rewrite(text)).aiLine).toBeNull();
+  }
+});
+it.each([
+  ['kn', 'ನೀವು ಮಾತುಕತೆಗೆ ಸಮಯ ನೀಡಬಹುದು.'],
+  ['hi', 'आप बातचीत के लिए समय रख सकते हैं।'],
+] as const)('accepts only matching script in %s', async (locale, line) => {
+  const rewrite = (text: string) =>
+    phrase([line], locale, {
+      phrase: async () => ({ text, attribution: '✦ AI' }),
+    });
+  expect((await rewrite(line)).aiLine).toBe(line);
+  expect((await rewrite(line + ' Mars')).aiLine).toBeNull();
+});
