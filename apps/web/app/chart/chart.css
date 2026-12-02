@@ -1,0 +1,611 @@
+.chart-content {
+  padding: 16px;
+  display: grid;
+  gap: 18px;
+}
+.chart-feed h2,
+.chart-feed h3,
+.chart-feed p {
+  margin: 0;
+}
+.chart-content > section > h2 {
+  font-size: 18px;
+  margin: 0 3px 8px;
+}
+.chart-feed p {
+  color: var(--ink2);
+  line-height: 1.5;
+}
+.chart-feed .hero-copy p {
+  margin-top: 5px;
+}
+.chart-feed .identity-card,
+.chart-feed .strength-tile,
+.planet-list,
+.chart-lock {
+  border: 1px solid var(--hair);
+  background: var(--card);
+  border-radius: 18px;
+}
+.identity-card {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  margin: 0 0 6px;
+  box-shadow: var(--shadow-card);
+}
+.chart-symbol {
+  border-radius: 14px;
+  background: var(--plumfill);
+  color: var(--plum);
+  display: grid;
+  place-content: center;
+  width: 44px;
+  min-height: 44px;
+  font:
+    700 16px 'Fraunces',
+    serif;
+}
+.chart-feed small,
+.chart-feed .chart-help,
+.chart-feed .period-years {
+  font-size: 11px;
+}
+.identity-card small,
+.chart-facts small,
+.period-chapter small,
+.house-block > small,
+.right-now small {
+  color: var(--goldtext);
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  font-weight: 800;
+}
+.identity-card h3 {
+  font-size: 17px;
+  margin: 2px 0;
+}
+.chart-feed p,
+.chart-feed .planet-list {
+  font-size: 13px;
+}
+.chart-feed .identity-note {
+  margin: 8px 3px 0;
+}
+.chart-feed .card {
+  padding: 14px 15px;
+}
+.kundali-controls {
+  display: grid;
+  grid-template-columns: 0.88fr 1.12fr;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.kundali-controls .segments {
+  margin: 0;
+  padding: 3px;
+  min-width: 0;
+}
+.kundali-controls .segments span {
+  padding: 0 3px;
+  font-size: 13px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.kundali-grid {
+  display: grid;
+  grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+  aspect-ratio: 1.04;
+  border-radius: 15px;
+  overflow: hidden;
+  border: 1px solid var(--chipline);
+  background: var(--chipline);
+  gap: 1px;
+}
+.kundali-cell,
+.kundali-center {
+  background: var(--card2);
+  min-width: 0;
+}
+.kundali-cell {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: start;
+  color: var(--muted);
+  font-size: 10px;
+}
+.kundali-cell[data-rising='true'] {
+  background: var(--plumfill);
+  color: var(--plum);
+}
+.kundali-cell[aria-pressed='true'],
+.kundali-cell:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+.kundali-cell small {
+  position: absolute;
+  right: 5px;
+  top: 4px;
+  color: var(--goldtext);
+  font-size: 10px;
+}
+.kundali-cell strong {
+  text-transform: uppercase;
+}
+.cell-planets {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.cell-planets b {
+  border: 1px solid var(--hair);
+  border-radius: 5px;
+  padding: 1px 4px;
+  background: var(--card);
+  font-size: 12px;
+  color: var(--ink);
+}
+.cell-planets b[data-active='true'],
+.chart-chips .chip[aria-pressed='true'] {
+  background: var(--plum);
+  color: var(--card);
+}
+.kundali-center {
+  grid-area: 2 / 2 / 4 / 4;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  background: var(--card);
+  font-size: 11px;
+  color: var(--ink2);
+}
+.kundali-center b {
+  font:
+    700 15px 'Fraunces',
+    serif;
+  color: var(--ink);
+}
+.chart-feed .chart-help {
+  margin-top: 7px;
+}
+.chart-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 12px;
+}
+.chart-chips .chip {
+  border: 1px solid var(--chipline);
+  font-size: 13px;
+  gap: 4px;
+  min-height: 44px;
+}
+.chart-chips small {
+  color: var(--goldtext);
+}
+.chart-chips [aria-pressed='true'] small {
+  color: inherit;
+}
+.strength-tile {
+  padding: 14px 16px;
+  margin-bottom: 7px;
+}
+.chart-feed .Friends {
+  background: var(--t-money);
+}
+.chart-feed .Drive {
+  background: var(--t-work);
+}
+.chart-feed .Learn {
+  background: var(--t-inner);
+}
+.strength-tile header,
+.house-block header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.strength-tile h3,
+.chart-detail h3,
+.period-chapter h3 {
+  font-size: 16px;
+  line-height: 1.25;
+}
+.strength-tile p {
+  margin: 6px 0;
+}
+.strength-tile > strong,
+.planet-list strong {
+  font-size: 11px;
+  color: var(--ink2);
+}
+.grade,
+.house-block header strong,
+.planet-list small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 20px;
+  padding: 2px 8px;
+  color: var(--good);
+  background: var(--goodbg);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.grade.growing,
+.watch header strong {
+  color: var(--care);
+  background: var(--carebg);
+}
+.planet-list {
+  overflow: hidden;
+}
+.planet-list article {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--hair);
+  align-items: start;
+}
+.planet-list article:last-child {
+  border: 0;
+}
+.planet-list .chart-symbol,
+.chart-lock > span {
+  background: var(--card2);
+  border: 1px solid var(--chipline);
+  border-radius: 12px;
+}
+.planet-list p {
+  margin-top: 3px;
+}
+.planet-list small {
+  color: var(--calm);
+  background: var(--calmbg);
+  margin: 4px 0;
+}
+.period-ribbon {
+  display: grid;
+  grid-template-columns: 19fr 20fr 24fr 22fr;
+  margin-top: 29px;
+}
+.period-ribbon > b {
+  padding: 11px 2px;
+  position: relative;
+  text-align: center;
+  font-size: 11px;
+  border-radius: 8px;
+  border: 1px solid var(--chipline);
+  background: var(--card2);
+}
+.period-ribbon > [data-current='true'] {
+  background: var(--plum);
+  color: var(--card);
+}
+.period-ribbon small {
+  position: absolute;
+  right: -8px;
+  top: -25px;
+  border-radius: 15px;
+  background: var(--ink);
+  color: var(--card);
+  padding: 1px 7px;
+}
+.period-years {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+}
+.period-chapter,
+.ruler-lead {
+  border-radius: 15px;
+  padding: 12px;
+  margin: 14px 0 10px;
+  background: var(--plumfill);
+}
+.period-next {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-size: 12px;
+  color: var(--ink2);
+}
+.chart-link {
+  display: block;
+  margin-left: auto;
+  color: var(--plum);
+  font-weight: 700;
+  background: none;
+  border: 0;
+  min-height: 44px;
+}
+.chart-lock {
+  display: flex;
+  padding: 10px;
+  gap: 10px;
+  align-items: center;
+}
+.chart-lock > span {
+  display: grid;
+  place-items: center;
+  padding: 7px;
+  color: var(--muted);
+}
+.chart-lock small,
+.house-events small span {
+  margin-left: auto;
+  border: 1px solid var(--chipline);
+  color: var(--goldtext);
+  border-radius: 16px;
+  padding: 2px 7px;
+  font-size: 9px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-weight: 800;
+}
+.chart-detail {
+  display: grid;
+  gap: 15px;
+}
+.chart-detail h3 {
+  margin-bottom: 5px;
+}
+.chart-detail p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.chart-feed .venus-detail .sheet {
+  height: calc(100dvh - 56px);
+  max-height: calc(100dvh - 56px);
+}
+.chart-feed .house-detail .sheet {
+  height: 64.5dvh;
+  max-height: 85dvh;
+}
+.chart-feed :is(.venus-detail, .house-detail) .sheet > div {
+  padding: 10px 16px 24px;
+  gap: 10px;
+}
+.chart-feed :is(.venus-detail, .house-detail) .sheet > div::before {
+  background: var(--line);
+  margin-bottom: 0;
+}
+.chart-feed .sheet-heading h2 {
+  font-size: 18px;
+}
+.chart-feed :is(.venus-detail, .house-detail) .sheet-heading {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+.house-detail .sheet-heading::before {
+  content: '10';
+  font:
+    700 20px 'Fraunces',
+    serif;
+  background: var(--plumfill);
+  color: var(--plum);
+  padding: 10px;
+  border-radius: 12px;
+}
+.house-detail .sheet-heading {
+  align-items: start;
+}
+.chart-feed .house-intro {
+  padding: 0 30px 10px 60px;
+  border-bottom: 1px solid var(--line);
+}
+.ruler-lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(110deg, var(--lead1), var(--lead2));
+  margin: 0;
+}
+.chart-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.chart-facts > div,
+.right-now {
+  padding: 10px;
+  background: var(--card2);
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  font-size: 13px;
+}
+.chart-facts b,
+.chart-facts strong {
+  display: block;
+}
+.chart-facts strong {
+  color: var(--ink2);
+  font-size: 11px;
+}
+.chart-checks,
+.house-events {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.chart-checks li {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink2);
+  margin: 6px 0;
+}
+.chart-checks span {
+  color: var(--good);
+}
+.house-block {
+  padding: 14px;
+  border-radius: 16px;
+}
+.house-block.gain {
+  background: var(--goodbg);
+}
+.house-block.watch {
+  background: var(--carebg);
+}
+.house-block > div {
+  margin-top: 10px;
+}
+.house-block > small {
+  color: var(--ink2);
+}
+.house-events {
+  border-left: 2px solid var(--line);
+  margin-left: 6px;
+}
+.house-events li {
+  position: relative;
+  padding: 5px 0 10px 14px;
+}
+.house-events li::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.house-events small {
+  color: var(--goldtext);
+  font-weight: 700;
+}
+.house-events b,
+.career-ask span {
+  display: block;
+}
+.now-divider {
+  border-bottom: 1px solid var(--line);
+  margin: 4px 0 10px;
+}
+.right-now {
+  display: grid;
+  grid-template-columns: 24% 1fr;
+  gap: 8px;
+  margin: 4px 0;
+}
+.career-ask {
+  background: var(--plum);
+  color: var(--card);
+  text-align: start;
+  border: 0;
+  border-radius: 15px;
+  padding: 12px;
+}
+.kundali-controls .segments input:checked + span {
+  background: var(--plum);
+  color: var(--card);
+  box-shadow: none;
+}
+.chart-feed .chart-content footer {
+  font-size: 12px;
+}
+.chart-feed h3:lang(en) {
+  font-family: Fraunces, serif;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.chart-feed .identity-card h3 {
+  margin: 2px 0;
+}
+.chart-feed .identity-card p {
+  line-height: 1.4;
+}
+.chart-feed .identity-card {
+  padding: 12px 14px;
+}
+.chart-feed .identity-card small {
+  display: block;
+  line-height: 1.4;
+}
+.chart-feed .identity-card > div {
+  padding-top: 4px;
+}
+.chart-feed .hero-copy p {
+  font-size: 13px;
+}
+.chart-feed .kundali-controls .segments {
+  border-radius: 15px;
+}
+.chart-feed .kundali-controls .segments span {
+  border-radius: 11px;
+  font-weight: 700;
+}
+.chart-feed .appbar button:last-child {
+  position: relative;
+}
+.chart-feed .appbar button:last-child::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  border-radius: 50%;
+  width: 5px;
+  height: 5px;
+  background: var(--plum);
+}
+.chart-feed :is(.venus-detail, .house-detail) .sheet-heading button {
+  border: 1px solid var(--hair);
+  color: var(--ink);
+  border-radius: 14px;
+  background: var(--card2);
+}
+.chart-feed .house-detail .sheet-heading {
+  border: 0;
+  padding-bottom: 0;
+}
+.chart-feed :is(.venus-detail, .house-detail) .sheet::backdrop {
+  background: color-mix(in srgb, var(--tyre) 58%, transparent);
+}
+.chart-feed .ruler-lead .chart-symbol {
+  flex: 0 0 38px;
+  min-height: 52px;
+  font-size: 19px;
+}
+.chart-checks li {
+  align-items: baseline;
+}
+.chart-checks li > span {
+  background: var(--goodbg);
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.career-ask {
+  position: relative;
+  padding-right: 48px;
+}
+.career-ask .ai-badge {
+  display: inline-flex;
+}
+.career-ask > svg {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.house-block.gain > div:nth-of-type(2) header strong {
+  color: var(--calm);
+  background: var(--calmbg);
+}
+.house-block.gain > div:nth-of-type(3) header strong {
+  color: var(--care);
+  background: var(--carebg);
+}

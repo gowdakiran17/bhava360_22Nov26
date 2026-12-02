@@ -23,3 +23,7 @@ Home v12.1 uses the consumer session's active profile and the same-origin
 tokens, art, card classes and five-tab shell. Loading, signed-out, unavailable
 and missing-data states retain their section headings. The frozen S01 reading
 is available at `/dev/gallery/home` in test/development and in sample tests.
+
+## Chart tab v1
+
+`/chart` uses the signed-in shell and a local Bengaluru design fixture for Asha, born 20 January 1999. South / D1 shows the twelve fixed sign boxes. The Venus and career-house sheets expand the approved sample. Other profiles retain the section frames. North, D9 and the full timeline show a coming-soon state. The Chart tab makes no prediction requests. New Kannada and Hindi `chart*` catalogue entries are drafts pending native review.

@@ -32,9 +32,11 @@ export function Shell({
   locale,
   appName,
   galleryHome,
+  chart,
 }: {
   locale: Locale;
   appName: string;
+  chart?: React.ReactNode;
   galleryHome?: React.ReactNode;
 }) {
   const c = catalogue(locale),
@@ -98,13 +100,15 @@ export function Shell({
             askHref={hrefs.ask}
           />
         ))
+      ) : active === 'chart' ? (
+        chart
       ) : (
         <header className="tab-header">
           {bar}
           <h1>{title}</h1>
         </header>
       )}
-      {active !== 'home' && (
+      {active !== 'home' && active !== 'chart' && (
         <div className="shell-content">
           {active === 'more' ? (
             <>
