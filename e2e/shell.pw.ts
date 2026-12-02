@@ -22,12 +22,12 @@ for (const lang of ['en', 'kn', 'hi'] as const)
           await page.evaluate(() => document.fonts.ready);
           await expect(page.locator('html')).toHaveAttribute('lang', lang);
           if (route === '/') {
-            await expect(page.locator('.hero-copy p')).toHaveText(c.sampleHeroDate);
+            await expect(page.locator('.hero-copy p')).not.toHaveText(c.sampleHeroDate);
             await expect(page.locator('.home-section h2')).toHaveText([
               c.homeToday,c.homeGoodTimes,c.homeLife,c.homeAhead,c.homeAsk,c.homePanchang,
             ]);
-            await expect(page.locator('.period .reading')).toContainText(c.aiBadge);
-            await expect(page.locator('.period [data-testid="ToneTag"]')).toHaveCount(3);
+            await expect(page.locator('.period .reading')).toHaveCount(0);
+            await expect(page.locator('.period [data-testid="ToneTag"]')).toHaveCount(0);
             await expect(page.locator('.home-content')).not.toContainText(/sample/i);
           }
           if (route !== '/offline')

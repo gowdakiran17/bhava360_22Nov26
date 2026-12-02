@@ -1,19 +1,8 @@
+export * from './chrome';
 import type { Locale } from '@bhava360/i18n';
 export const profiles = ['Asha', 'Ravi', 'Meera', 'Kabir', 'Dev'].map(
   (name) => ({ id: name, name }),
 );
-export const periods = ['Today', 'Week', 'Month'] as const;
-export type Period = (typeof periods)[number];
-export const titles = {
-  Today: 'homeToday',
-  Week: 'homeWeek',
-  Month: 'homeYourMonth',
-} as const;
-export const areas = [
-  { key: 'Work', icon: 'work' },
-  { key: 'Money', icon: 'money' },
-  { key: 'Relationships', icon: 'love' },
-] as const;
 export const tones = {
   Today: ['Steady', 'Take care', 'Steady'],
   Week: ['Steady', 'Steady', 'Supportive'],
@@ -69,7 +58,4 @@ export function weekday(locale: Locale, date: number) {
     weekday: 'short',
     timeZone: 'UTC',
   }).format(Date.UTC(2026, date === 30 ? 10 : 11, date));
-}
-export function fill(template: string, params: Record<string, string>) {
-  return template.replace(/\{(\w+)\}/g, (match, key) => params[key] ?? match);
 }

@@ -250,5 +250,13 @@
   "sampleSheetHelp1": "Write down one idea and share it after Friday.",
   "sampleSheetHelp2": "Spend 20 minutes on something you are learning.",
   "sampleSheetHelp3": "Keep money decisions to what was already planned.",
-  "sampleSheetWhy": "The Moon is in the part of your chart linked to ideas and learning, so the mood can feel lighter. It is also the 8th sign from your Moon sign until Friday night, a stretch traditionally kept light, so big starts may suit another day. From 9:24 AM it is in Hasta, a star linked to skill with the hands, so practical work may go well."
+  "sampleSheetWhy": "The Moon is in the part of your chart linked to ideas and learning, so the mood can feel lighter. It is also the 8th sign from your Moon sign until Friday night, a stretch traditionally kept light, so big starts may suit another day. From 9:24 AM it is in Hasta, a star linked to skill with the hands, so practical work may go well.",
+  "homeLiveError": "Your reading could not load. You can try again.",
+  "homeLiveRetry": "Try again",
+  "homeTimesPlaceFor": "Times are for {place}.",
+  "homeLiveBest": "Best time",
+  "homeLiveAvoid": "Take care",
+  "homeAskWork": "What may help at work?",
+  "homeAskMoney": "What can I consider about money?",
+  "homeAskFamily": "What may support family time?"
 }

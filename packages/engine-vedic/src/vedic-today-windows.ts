@@ -23,6 +23,7 @@ export function selectBestTime(
   candidates: NamedRange[],
   exclusions: Range[],
   policy: DailyTimingPolicy['best_time'],
+  selectedKind?: (kind: string) => void,
 ) {
   const duration = (r: Range) =>
     utcNanoseconds(r.endUtc) - utcNanoseconds(r.startUtc);
@@ -55,7 +56,10 @@ export function selectBestTime(
       )
         best = r;
     }
-    if (best) return best;
+    if (best) {
+      selectedKind?.(kind);
+      return best;
+    }
   }
   return null;
 }
@@ -96,6 +100,7 @@ export function dailyWindows(
   day: { start: number; end: number; weekday: number },
   rise: number | null,
   set: number | null,
+  selectedKind?: (kind: string) => void,
 ) {
   const avoidWindows: NamedRange[] = [],
     candidates: NamedRange[] = [];
@@ -154,7 +159,12 @@ export function dailyWindows(
       outer.yamaganda = { startUtc: yama.startUtc, endUtc: yama.endUtc };
   }
   return {
-    bestTime: selectBestTime(candidates, avoidWindows, policy.best_time),
+    bestTime: selectBestTime(
+      candidates,
+      avoidWindows,
+      policy.best_time,
+      selectedKind,
+    ),
     avoidWindows: merged,
   };
 }

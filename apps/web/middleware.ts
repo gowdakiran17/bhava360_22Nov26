@@ -29,6 +29,7 @@ export const config = {
     '/more',
     '/offline',
     '/dev/gallery',
+    '/dev/gallery/home',
     '/design-system',
   ],
 };

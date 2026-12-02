@@ -22,6 +22,8 @@ const settings = {
 };
 let server: EmbeddedPostgres;
 let pool: Pool;
+// pg-pool can finish end() before the underlying sockets emit their end events.
+const closedConnections: Promise<void>[] = [];
 let cookie = '';
 async function call(
   path: string,
@@ -81,9 +83,15 @@ beforeAll(async () => {
   await run('up', url);
   await run('seed', url, 'test');
   pool = new Pool({ connectionString: url });
+  pool.on('connect', (client) => {
+    closedConnections.push(
+      new Promise((resolve) => client.once('end', resolve)),
+    );
+  });
 }, 30000);
 afterAll(async () => {
   await pool?.end();
+  await Promise.all(closedConnections);
   await server?.stop();
 });
 
@@ -315,3 +323,30 @@ it('requires a choice for repeated wall time and rejects a skipped time', () => 
   );
   expect(() => resolveBirth('2020-03-08', '02:30', zone)).toThrow();
 });
+
+it('requires an owned active profile, validates the civil date and honors the Vedic flag', async () => {
+  const route = 'home?period=today&date=2027-01-08';
+  expect((await call(route, 'GET', undefined, '')).status).toBe(401);
+  const auth = await login('email', 'dev@example.test');
+  const get = (path: string, env = 'test') =>
+    call(path, 'GET', undefined, auth, env);
+  expect((await get(route)).status).toBe(409);
+  const [profile] = await (await get('profiles')).json();
+  await call('profiles/' + profile.id + '/switch', 'POST', {}, auth);
+  expect((await get('home?period=year')).status).toBe(400);
+  expect((await get('home?period=today&date=2027-02-30')).status).toBe(400);
+  expect((await get(route, 'production')).status).toBe(401); // Sessions are environment-bound.
+  const result = await get(route);
+  expect(result.status).toBe(200);
+  expect(result.headers.get('cache-control')).toBe('no-store');
+  expect(await result.json()).toMatchObject({
+    localDate: '2027-01-08',
+    profileId: profile.id,
+    city: expect.any(String),
+    feed: { headline: expect.any(String) },
+  });
+  await pool.query(
+    "UPDATE feature_flags SET value='false' WHERE key='module.vedic' AND environment='development'",
+  );
+  expect((await (await get(route)).json()).feed).toBeNull();
+}, 30000);

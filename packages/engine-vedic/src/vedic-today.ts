@@ -519,11 +519,14 @@ export function createVedicTodayEngine(port: EphemerisPort) {
       selected,
     };
   }
-  function computeFacts(input: VedicTodayInput) {
+  function computeFacts(
+    input: VedicTodayInput,
+    selectedKind?: (kind: string) => void,
+  ) {
     const { facts, day, rise, sunsetUtc, selected } = toneFacts(input);
     const set =
       sunsetUtc === null ? null : birthEpoch(sunsetUtc, 'UTC', 'known').jdUt;
-    const timing = dailyWindows(port, kb, policy, day, rise, set);
+    const timing = dailyWindows(port, kb, policy, day, rise, set, selectedKind);
     const start = timing.bestTime && utcNanoseconds(timing.bestTime.startUtc);
     const segment =
       start === null
@@ -630,7 +633,7 @@ export function projectVedicToday(
         if (approved.has('vedic.transits.over-natal-graha')) {
           const keys = commonData().public_keys;
           const { entries } = todayCopy!;
-          const grahas = (s.moonOverNatal ?? []).filter(g => g !== 'moon');
+          const grahas = (s.moonOverNatal ?? []).filter((g) => g !== 'moon');
           const names = grahas.map((g) => {
             const key =
               entries[

@@ -31,16 +31,18 @@ const languages = {
 export function Shell({
   locale,
   appName,
+  galleryHome,
 }: {
   locale: Locale;
   appName: string;
+  galleryHome?: React.ReactNode;
 }) {
   const c = catalogue(locale),
     path = usePathname(),
     router = useRouter(),
     query = useSearchParams();
   const active = (Object.keys(routes) as NavItem[]).find(
-    (tab) => routes[tab] === path,
+    (tab) => routes[tab] === (galleryHome ? '/' : path),
   );
   const labels = {
     home: c.navHome,
@@ -89,11 +91,13 @@ export function Shell({
   return (
     <main className="phone-shell" lang={locale}>
       {active === 'home' ? (
-        <Home
-          locale={locale}
-          planningHref={hrefs.planning}
-          askHref={hrefs.ask}
-        />
+        (galleryHome ?? (
+          <Home
+            locale={locale}
+            planningHref={hrefs.planning}
+            askHref={hrefs.ask}
+          />
+        ))
       ) : (
         <header className="tab-header">
           {bar}

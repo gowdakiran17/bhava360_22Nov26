@@ -1,0 +1,131 @@
+import { test, expect } from '@playwright/test';
+import { catalogue } from '../packages/i18n/src';
+import AxeBuilder from '@axe-core/playwright';
+import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { once } from 'node:events';
+import { mkdir } from 'node:fs/promises';
+
+test('live Home through the consumer proxy with a secure fixture session', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(180000);
+  const child = spawn(
+    process.execPath,
+    ['--import', 'tsx', 'apps/api/tests/home-server.ts'],
+    {
+      env: { ...process.env, APP_ENV: 'test' },
+      stdio: ['pipe', 'pipe', 'inherit'],
+    },
+  );
+  const dir = 'artifacts/screens/S01b';
+  await mkdir(dir, { recursive: true });
+  try {
+    const lines = createInterface({ input: child.stdout });
+    const line = await Promise.race([
+      once(lines, 'line').then(([s]) => String(s)),
+      once(child, 'exit').then(() => {
+        throw new Error('Fixture exited before login');
+      }),
+    ]);
+    const { code } = JSON.parse(line);
+    const origin = 'http://127.0.0.1:3215',
+      req = context.request;
+    const post = async (path: string, data: object = {}) => {
+      const r = await req.post('/consumer/' + path, {
+        data,
+        headers: { origin },
+      });
+      expect(r.ok(), path + ' returned ' + r.status()).toBe(true);
+      return r.json();
+    };
+    await post('otp/verify', {
+      channel: 'email',
+      identifier: 'asha@example.test',
+      code,
+      locale: 'en',
+    });
+    expect(
+      (await context.cookies()).find((c) => c.name === '__Host-bhava-consumer'),
+    ).toMatchObject({
+      secure: true,
+      httpOnly: true,
+      sameSite: 'Strict',
+      path: '/',
+    });
+    const [asha] = await (await req.get('/consumer/profiles')).json();
+    const [place] = await (await req.get('/consumer/places?q=Mysuru')).json();
+    await post('profiles', {
+      display_name: 'Ravi',
+      relation: 'other',
+      adult_permission: true,
+      local_date: '1985-08-03',
+      local_time: '14:10',
+      time_precision: 'known',
+      place_id: place.id,
+    });
+    await post('profiles/' + asha.id + '/switch');
+    // Pin only the test request date. The proxy, authorization, engines and response are real.
+    await page.route('**/consumer/home?period=*', (route) =>
+      route.continue({ url: route.request().url() + '&date=2027-01-08' }),
+    );
+    for (const lang of ['en', 'kn']) {
+      await req.patch('/consumer/session', {
+        headers: { origin },
+        data: { locale: lang },
+      });
+      for (const theme of ['light', 'dark'] as const) {
+        await page.emulateMedia({
+          colorScheme: theme,
+          reducedMotion: 'reduce',
+        });
+        const pending = page.waitForResponse((r) =>
+          r.url().includes('/consumer/home?'),
+        );
+        await page.goto('/?lang=' + lang);
+        const home = await pending;
+        expect(home.status(), await home.text()).toBe(200);
+        await expect(page.locator('.period .reading')).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        await page.screenshot({
+          path: dir + '/' + lang + '-today-' + theme + '.png',
+        });
+        expect(
+          (await new AxeBuilder({ page }).analyze()).violations.map(
+            (v) => v.id,
+          ),
+        ).toEqual([]);
+        const c = catalogue(lang);
+        await page
+          .getByRole('tab', { name: c.homeTabWeek, exact: true })
+          .click();
+        await expect(page.locator('.mini-week li')).toHaveCount(7, {
+          timeout: 20000,
+        });
+        await page.screenshot({
+          path: dir + '/' + lang + '-week-' + theme + '.png',
+        });
+      }
+    }
+    await page
+      .getByRole('tab', { name: catalogue('kn').today, exact: true })
+      .click();
+    await expect(page.locator('.reading-head')).toHaveAttribute(
+      'data-period',
+      'Today',
+    );
+    const before = await page.locator('.period .reading').innerText();
+    await page.getByRole('button', { name: /Asha/ }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /Ravi/ })
+      .click();
+    await expect(page.locator('.hero-copy h1')).toContainText('Ravi');
+    await expect(page.locator('.period .reading')).toBeVisible();
+    expect(await page.locator('.period .reading').innerText()).not.toBe(before);
+  } finally {
+    child.stdin.end();
+    if (child.exitCode === null) await once(child, 'exit');
+  }
+});
