@@ -9,7 +9,7 @@ import { resolveLocale } from '../apps/web/lib/locale';
 import { themeValues } from '../packages/ui/src/token-values';
 // @ts-expect-error Native browser module shared with the service worker.
 import { strategy, cacheable } from '../apps/web/public/sw-routes.js';
-it('relays consumer requests and multiple cookies using their original host', async () => {
+it('relays consumer requests and multiple cookies using the upstream host and visitor origin', async () => {
   const cookies = [
     '__Host-bhava-consumer=test; Path=/; HttpOnly; SameSite=Strict; Secure',
     'other=example; Path=/',
@@ -55,7 +55,8 @@ it('relays consumer requests and multiple cookies using their original host', as
       path: '/consumer/session?a=1',
       body: '{"locale":"kn"}',
       headers: {
-        host: 'web.example.test',
+        host: '127.0.0.1:' + (stub.address() as AddressInfo).port,
+        'content-type': 'application/json',
         origin: 'https://web.example.test',
         cookie: 'stub=one',
         'accept-language': 'kn',
@@ -72,7 +73,7 @@ it('relays consumer requests and multiple cookies using their original host', as
     await once(stub, 'close');
   }
 });
-it('uses the upstream TLS name while forwarding the consumer host and origin', async () => {
+it('uses the upstream TLS name and port-aware API Host while forwarding the visitor Origin', async () => {
   const transport = vi.spyOn(https, 'request').mockImplementationOnce(() => {
     throw new Error('Test transport intercepted');
   });
@@ -91,7 +92,7 @@ it('uses the upstream TLS name while forwarding the consumer host and origin', a
       expect.objectContaining({
         servername: 'api.example.test',
         headers: expect.objectContaining({
-          host: 'web.example.test',
+          host: 'api.example.test:8443',
           origin: 'https://web.example.test',
         }),
       }),

@@ -70,6 +70,7 @@ async function serve() {
           ...process.env,
           DATABASE_URL: url,
           SESSION_SECRET: secret,
+          API_ORIGIN: 'http://127.0.0.1:3216',
           WEB_ORIGIN: webOrigin,
         },
         stdio: ['ignore', 'ignore', 'inherit'],
