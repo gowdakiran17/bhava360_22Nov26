@@ -479,6 +479,13 @@
 .plan-day .plan-actions {
   margin: 0;
 }
+.plan-day .plan-windows {
+  column-gap: 6px;
+}
+.plan-day .plan-windows span {
+  font-size: 13px;
+  padding-inline: 10px;
+}
 .plan-facts {
   display: grid;
   grid-template-columns: 1fr 1fr;
