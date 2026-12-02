@@ -6,7 +6,6 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import {
   Avatar,
   BottomNav,
-  Button,
   Chip,
   GlyphIcon,
   Sheet,
@@ -163,14 +162,13 @@ export function MoreHub({ locale }: { locale: Locale }) {
           <h2 id="more-compatibility">{c.moreCompatibility}</h2>
           <p className="more-description">{c.moreCompatibilityDescription}</p>
           <CompatibilityArt />
-          <Button
-            variant="secondary"
+          <a
             className="button more-reminder"
-            onClick={() => setSheet(c.moreTellMe)}
+            href={localized('/more/compatibility')}
           >
-            <GlyphIcon name="bell" size={17} />
-            {c.moreTellMe}
-          </Button>
+            <GlyphIcon name="chev" size={17} />
+            {c.compatOpen}
+          </a>
         </section>
 
         <section aria-labelledby="more-explore">

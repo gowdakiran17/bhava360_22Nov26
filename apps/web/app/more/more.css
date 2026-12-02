@@ -176,6 +176,7 @@
   text-align: start;
   background: var(--more-panel);
   color: var(--plum);
+  text-decoration: none;
 }
 
 .more-section-heading {

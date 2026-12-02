@@ -76,9 +76,13 @@ test('More keeps future links and opens every available placeholder without send
     page.getByRole('link', { name: new RegExp(c.morePanchang) }),
   ).toHaveAttribute('href', '/planning/panchang');
 
+  await expect(page.getByRole('link', { name: c.compatOpen })).toHaveAttribute(
+    'href',
+    '/more/compatibility',
+  );
+
   const dialog = page.getByRole('dialog');
   for (const label of [
-    c.moreTellMe,
     c.moreReports,
     c.moreLearn,
     c.moreFestivals,
