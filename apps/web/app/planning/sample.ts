@@ -37,7 +37,7 @@ export const careDates = [
 ] as const;
 export const todayTimes = [
   ['homeBestAbhijit', '11:46 AM–12:32 PM', 'sampleGoodAbhijit', 'good'],
-  ['homeGoodVenusHora', '3:57–4:55 PM', 'plannerVenusNote', 'good'],
+  ['homeGoodVenusHora', '3:57–4:55 PM', 'plannerVenusNote', 'leaf'],
   ['plannerAvoidRahu', '1:35–3:00 PM', 'plannerNotIdeal', 'care'],
   ['plannerAlsoYama', '6:27–7:53 AM', 'plannerRoutine', 'routine'],
   ['plannerAlsoGulika', '9:18–10:44 AM', 'plannerRoutine', 'routine'],

@@ -53,6 +53,20 @@ for (const locale of ['en', 'kn'] as const)
         el.style.maxHeight = 'none';
         el.style.height = 'auto';
       });
+      if (locale === 'en') {
+        const tileNotes = await dialog
+          .locator('.plan-facts strong')
+          .evaluateAll((notes) =>
+            notes.map((note) => {
+              const style = getComputedStyle(note);
+              return Math.round(
+                note.getBoundingClientRect().height /
+                  parseFloat(style.lineHeight),
+              );
+            }),
+          );
+        expect(tileNotes).toEqual([1, 1, 1, 1]);
+      }
       await dialog.screenshot({ path: base + '-day-full.png' });
       await dialog.evaluate((el) => el.removeAttribute('style'));
       await page.setViewportSize({ width: 390, height: 844 });

@@ -142,7 +142,9 @@
 .planner [data-mark='plannerNewMoon'] {
   background: var(--ink);
 }
-.planner [data-mark='plannerFullMoon'] {
+.planner i[data-mark='plannerFullMoon'] {
+  width: 12px;
+  height: 12px;
   border: 1.5px solid var(--ink);
 }
 .planner [data-mark='plannerSunChange'] {
@@ -201,6 +203,10 @@
   border: 1px solid var(--chipline);
   padding: 5px 14px;
 }
+.plan-activities .chip[aria-pressed='true'] {
+  border-color: var(--plum);
+  box-shadow: none;
+}
 .plan-activities .chip[aria-pressed='true'],
 .plan-day-ask {
   background: var(--plum);
@@ -211,7 +217,7 @@
   gap: 8px;
 }
 .plan-pick {
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
 }
 .plan-stamp {
@@ -221,8 +227,6 @@
   min-width: 54px;
   padding: 6px;
   text-align: center;
-  align-self: flex-start;
-  margin-top: 6px;
   font-weight: 700;
   font-size: 11px;
   line-height: 1.1;
@@ -280,6 +284,12 @@
   line-height: 1.4;
   padding: 6px 4px;
 }
+.plan-actions .secondary,
+.plan-reminder .secondary {
+  background: var(--card2);
+  border: 1px solid var(--chipline);
+  border-radius: 14px;
+}
 .plan-care,
 .plan-time,
 .plan-light {
@@ -336,6 +346,12 @@
   height: 10px;
   border-radius: 3px;
 }
+.plan-time[data-kind='leaf'] {
+  background: var(--gt);
+}
+.plan-time[data-kind='leaf']::before {
+  background: var(--leaf);
+}
 .plan-time[data-kind='good'] {
   background: var(--goodbg);
 }
@@ -352,7 +368,7 @@
 .plan-time small {
   color: var(--calm);
 }
-.plan-time[data-kind='good'] small {
+.plan-time:is([data-kind='good'], [data-kind='leaf']) small {
   color: var(--good);
 }
 .plan-time[data-kind='care'] small {
@@ -376,6 +392,18 @@
   font-size: 12px;
   color: var(--ink2);
 }
+.plan-horizon b {
+  font:
+    600 14px Fraunces,
+    serif;
+}
+.plan-reminder .toggle[aria-checked='false'] span {
+  background: var(--line);
+  border-color: var(--line);
+}
+.plan-reminder .toggle[aria-checked='false'] span::before {
+  background: var(--card);
+}
 .plan-reminder {
   padding: 8px 0;
   border-bottom: 1px solid var(--hair);
@@ -396,9 +424,9 @@
   display: flex;
   align-items: center;
   padding: 3px;
-  border: 1px solid var(--chipline);
+  border: 1.5px solid var(--selected-ring);
   border-radius: 15px;
-  background: var(--card2);
+  background: var(--card);
   margin-top: 12px;
 }
 .plan-question input {
@@ -421,12 +449,12 @@
   width: 100%;
   border: 1px solid var(--chipline);
   border-radius: 13px;
-  background: var(--card2);
+  background: var(--card);
   color: var(--plum);
   justify-content: space-between;
   text-align: start;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 7px 12px;
   margin-top: 6px;
 }
@@ -440,7 +468,7 @@
 }
 .plan-day .sheet > div {
   gap: 10px;
-  padding: 10px 16px 22px;
+  padding: 10px 16px 14px;
 }
 .plan-day .sheet > div::before {
   margin-bottom: 0;
@@ -464,7 +492,7 @@
 }
 .plan-day-content {
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
 .plan-day h3 {
   margin: 3px 0 6px;
@@ -492,7 +520,7 @@
   gap: 4px;
 }
 .plan-facts > div {
-  padding: 8px 10px;
+  padding: 8px;
 }
 .plan-facts small {
   color: var(--goldtext);
@@ -503,7 +531,9 @@
   display: block;
 }
 .plan-facts strong {
-  font-size: 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
   color: var(--ink2);
 }
 .plan-day-ask {
@@ -514,8 +544,14 @@
 }
 .plan-day-ask > svg {
   position: absolute;
-  right: 15px;
-  top: 35%;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  padding: 13px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 20%, transparent);
 }
 @media (max-width: 375px) {
   .plan-content {
