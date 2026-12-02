@@ -14,7 +14,7 @@ for (const lang of ['en', 'kn'] as const)
           calls.push(r.url());
       });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.goto('/?lang=' + lang);
+      await page.goto('/dev/gallery/home?lang=' + lang);
       await page.evaluate(() => document.fonts.ready);
       const capture = async (name: string, fullPage = false) => {
         // A full-length reference shows the fixed tab bar at the foot of the document.

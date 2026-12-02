@@ -17,3 +17,9 @@ Fit labels use a heart, a pause mark and a change-of-direction glyph, alongside 
 ### Translation review
 
 Kannada and Hindi retain the catalogue's pending native-review status. The new keys are `dsHarmonious`, `dsNeutral`, `dsDifferent`, `dsAIReading`, `dsTraditional`, `dsSwitch`, `dsFit`, `dsName`, `dsDate`, `dsFields`, `dsSaved`, `dsSave`, `dsBack`, `dsReference`, `dsGlyphs`, `dsList`, `dsEmpty` and `dsDetails`. The gallery reuses `comingSoon`, `devGalleryClose` and `today`.
+
+Home v12.1 uses the consumer session's active profile and the same-origin
+`/consumer/home` projection. The six sections share the sample design's
+tokens, art, card classes and five-tab shell. Loading, signed-out, unavailable
+and missing-data states retain their section headings. The frozen S01 reading
+is available at `/dev/gallery/home` in test/development and in sample tests.

@@ -11,6 +11,7 @@ import {
   type Body,
 } from './common';
 import { otp, tokenHash, type Settings } from './otp';
+import { buildHome } from './home';
 import { consents, profiles } from './profiles';
 
 const cookie = '__Host-bhava-consumer';
@@ -121,6 +122,52 @@ export async function consumer(
       ).rows[0];
       if (!session) throw new ApiError(401, 'signIn');
       language = session.locale;
+      if (route === 'home' && req.method === 'GET') {
+        const period = url.searchParams.get('period');
+        if (period !== 'today' && period !== 'week' && period !== 'month')
+          return invalid();
+        const lang = locale(session.locale);
+        const profile = (
+          await db.query(
+            `SELECT p.id,p.display_name AS name,p.birth_instant,p.time_precision AS "timePrecision",
+          l.latitude,l.longitude,l.iana_zone AS "timeZone",l.city,l.name_kn,l.name_hi
+          FROM profiles p JOIN places l ON l.id=p.place_id
+          WHERE p.id=$1 AND p.user_id=$2 AND p.deleted_at IS NULL`,
+            [session.active_profile_id, session.user_id],
+          )
+        ).rows[0];
+        if (!profile) throw new ApiError(409, 'addProfile');
+        const env =
+          settings.environment === 'test'
+            ? 'development'
+            : settings.environment;
+        const flag = await db.query(
+          "SELECT value FROM feature_flags WHERE environment=$1 AND key='module.vedic'",
+          [env],
+        );
+        const approved = await db.query(
+          "SELECT rule_key FROM rule_catalogue WHERE state='approved'",
+        );
+        return json(
+          await buildHome(
+            {
+              ...profile,
+              city:
+                (lang === 'en' ? profile.city : profile['name_' + lang]) ||
+                profile.city,
+              latitude: Number(profile.latitude),
+              longitude: Number(profile.longitude),
+              birthInstantUtc: profile.birth_instant.toISOString(),
+            },
+            period,
+            lang,
+            new Set(approved.rows.map((r) => r.rule_key)),
+            flag.rows[0]?.value === true,
+            settings.environment,
+            url.searchParams.get('date'),
+          ),
+        );
+      }
       if (route === 'session' && ['GET', 'PATCH'].includes(req.method)) {
         if (req.method === 'PATCH') {
           session.locale = locale(body.locale);

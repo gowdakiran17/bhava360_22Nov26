@@ -169,6 +169,7 @@ export function createVedicDashaWindowEngine(
   function computeFacts(
     input: DashaWindowInput,
     onStablePeriod?: (period: StablePeriod) => void,
+    clipDisplayToWindow = true,
   ) {
     const {
       windowStartUtc,
@@ -292,8 +293,8 @@ export function createVedicDashaWindowEngine(
           level,
           lord: p.lord,
           maha,
-          startUtc: stamp('startUtc', true),
-          endUtc: stamp('endUtc', true),
+          startUtc: stamp('startUtc', clipDisplayToWindow),
+          endUtc: stamp('endUtc', clipDisplayToWindow),
           clipped: a < start || b > end,
         });
         if (

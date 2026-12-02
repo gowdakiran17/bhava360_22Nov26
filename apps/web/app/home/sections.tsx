@@ -1,6 +1,5 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { Icon, LifeLandscape, PeriodMark } from '@bhava360/ui';
-import { SendIcon } from './illustrations';
 import { day, clock, fill } from './sample';
 export function GoodTimes({ locale }: { locale: Locale }) {
   const c = catalogue(locale),
@@ -106,40 +105,6 @@ export function Life({
       >
         {c.homeFullTimeline} <span aria-hidden="true">&gt;</span>
       </button>
-    </>
-  );
-}
-export function Ask({ locale, href }: { locale: Locale; href: string }) {
-  const c = catalogue(locale);
-  return (
-    <>
-      <p className="ask-sub">{c.homeAskSubtitle}</p>
-      <form action="/ask">
-        <label className="sr-only" htmlFor="home-question">
-          {c.homeAskQuestion}
-        </label>
-        {href.includes('?') && (
-          <input type="hidden" name="lang" value={locale} />
-        )}
-        <input id="home-question" name="q" placeholder={c.homeAskHint} />
-        <button aria-label={c.homeAskSend}>
-          <SendIcon />
-        </button>
-      </form>
-      {([1, 2, 3] as const).map((n) => (
-        <a
-          className="ask-prompt"
-          href={
-            href +
-            (href.includes('?') ? '&' : '?') +
-            'q=' +
-            encodeURIComponent(c[`sampleAskChip${n}`])
-          }
-          key={n}
-        >
-          {c[`sampleAskChip${n}`]} <span aria-hidden="true">&gt;</span>
-        </a>
-      ))}
     </>
   );
 }

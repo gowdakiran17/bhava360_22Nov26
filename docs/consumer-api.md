@@ -25,3 +25,32 @@ The phone and email port currently delivers only to an in-process fixture mailbo
 Codes expire after ten minutes, allow five mismatches and are replaced on resend after thirty seconds. Consuming a code and creating its session share a transaction. Separate ten-minute request and verify budgets allow six requests or twenty verifications per identifier and thirty requests or sixty verifications per IP. Exceeding a budget or resending early returns 429. PostgreSQL enforces shared budgets across API instances; only digests reach limit rows. Expired challenge and session retention follows the database retention guidance.
 
 Migration 002 turns module.numerology off across environments on both fresh installs and issue 02 upgrades. Numerology is scheduled for R2.
+
+### GET /consumer/home?period=today|week|month
+
+Requires the Secure consumer session cookie and an active, owned, undeleted
+profile. The session determines the language. POST to the existing profile
+switch route before requesting another person's feed. Responses are private
+and sent with `Cache-Control: no-store`. An absent session returns 401, an
+absent active profile 409 and an invalid period 400. A test session may pin a
+civil date with `date=YYYY-MM-DD` (local noon). Other environments reject a pin.
+
+The response identifies the active profile, localized city, IANA zone, civil
+date, current instant and inclusive local period bounds. With `module.vedic`
+disabled, `feed` is null. Home uses the Vedic composer with empty history.
+Western and numerology contribute no signals in this release.
+
+| Feed field | Source and availability |
+| --- | --- |
+| headline, reading | Public period headline and joined Vedic lines, falling back to a dated highlight |
+| areas | Career, money and love-marriage mapped to Work, Money and Relationships. First approved projected sentence and tone from each area's available signals |
+| strip, bestDays, bestDaysLine, goGentlyDay, highlights | Composer's week dates, daily tones, recommendations and dated month lines |
+| times | Selected best window, merged avoidance windows and public timing lines. A supportive hora is labelled generically unless its ruler is known |
+| panchang | Current tithi and end, nakshatra and yoga and their starts, sunrise and sunset. Instants are formatted in the profile's place zone |
+| life, addBirthTime | Active stable Maha and Antar, natural boundaries where precise, projected themes and focus, and the composer's precision prompt |
+| ahead | Up to three future dated highlights on Today |
+
+Production reading IDs require an approved catalogue overlay. Test runs can
+approve IDs of the calculated fixture signals in memory. No session history
+or feedback is written. Week activity words, month halves, Why, the detail
+worksheet and undated future events have no public engine projection.

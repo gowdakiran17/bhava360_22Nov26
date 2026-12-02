@@ -6,4 +6,4 @@ export * from './signals';
 
 export * from './compose';
 
-export { label } from './period-copy';
+export { label, glossaryTerm } from './period-copy';

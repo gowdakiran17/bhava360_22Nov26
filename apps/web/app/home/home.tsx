@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import {
   AppBar,
@@ -14,89 +14,249 @@ import {
   Skeleton,
   EmptyState,
 } from '@bhava360/ui';
-import { periods, profiles, titles, type Period } from './sample';
-import { DateRows, PeriodReading, TodayDetail } from './period';
-import { GoodTimes, Life, Ask, Panchang } from './sections';
+import type { HomeDTO } from '../../../api/src/consumer/home';
+import { periods, titles, fill, type Period } from './chrome';
+import { Ask } from './ask';
+import {
+  LiveReading,
+  LiveTimes,
+  LiveLife,
+  DatedRows,
+  LivePanchang,
+  civil,
+} from './live-sections';
 import './home.css';
 
+type State = 'loading' | 'empty' | 'error' | 'ready';
+type Profile = { id: string; name: string };
+interface View {
+  state: State;
+  data: HomeDTO | null;
+  profiles: Profile[];
+  active: string | null;
+}
+const initial: View = {
+  state: 'loading',
+  data: null,
+  profiles: [],
+  active: null,
+};
 type Props = { locale: Locale; planningHref: string; askHref: string };
-type Section = 'period' | 'times' | 'life' | 'ahead' | 'ask' | 'panchang';
-type State = 'ready' | 'loading' | 'empty';
-export function Home({
+export function Home(props: Props) {
+  const [period, setPeriod] = useState<Period>('Today'),
+    [revision, refresh] = useState(0),
+    [view, setView] = useState<View>(initial);
+  const current = useRef(0),
+    pending = useRef(false);
+  useEffect(() => {
+    if (pending.current) return;
+    const id = ++current.current,
+      abort = new AbortController();
+    async function get(path: string) {
+      const res = await fetch('/consumer/' + path, {
+        cache: 'no-store',
+        signal: abort.signal,
+      });
+      if (!res.ok) throw res.status;
+      return res.json();
+    }
+    async function load() {
+      setView((v) => ({ ...v, state: 'loading', data: null }));
+      try {
+        const session = await get('session');
+        const rows: { id: string; display_name: string }[] =
+          await get('profiles');
+        const base = {
+          profiles: rows.map((r) => ({ id: r.id, name: r.display_name })),
+          active: session.active_profile_id,
+        };
+        if (id !== current.current) return;
+        setView({
+          ...base,
+          data: null,
+          state: base.active ? 'loading' : 'empty',
+        });
+        if (!base.active) return;
+        const data: HomeDTO = await get('home?period=' + period.toLowerCase());
+        if (id === current.current) {
+          if (data.profileId !== base.active) {
+            refresh((v) => v + 1);
+            return;
+          }
+          setView({ ...base, data, state: data.feed ? 'ready' : 'empty' });
+        }
+      } catch (e) {
+        if (id === current.current)
+          setView((v) =>
+            e === 401
+              ? { ...initial, state: 'empty' }
+              : { ...v, data: null, state: e === 409 ? 'empty' : 'error' },
+          );
+      }
+    }
+    void load();
+    return () => {
+      ++current.current;
+      abort.abort();
+    };
+  }, [period, revision, props.locale]);
+  async function select(id: string) {
+    if (pending.current || id === view.active) return;
+    ++current.current;
+    pending.current = true;
+    setView((v) => ({ ...v, active: null, data: null, state: 'loading' }));
+    try {
+      const response = await fetch(
+        '/consumer/profiles/' + encodeURIComponent(id) + '/switch',
+        { method: 'POST', cache: 'no-store' },
+      );
+      if (!response.ok) throw response.status;
+      refresh((v) => v + 1);
+    } catch (e) {
+      setView((v) =>
+        e === 401 ? { ...initial, state: 'empty' } : { ...v, state: 'error' },
+      );
+    } finally {
+      pending.current = false;
+    }
+  }
+  return (
+    <HomeView
+      {...props}
+      view={view}
+      period={period}
+      select={select}
+      setPeriod={(p) => {
+        if (p !== period) {
+          setView((v) => ({ ...v, data: null, state: 'loading' }));
+          setPeriod(p);
+        }
+      }}
+      retry={() => refresh((v) => v + 1)}
+    />
+  );
+}
+
+export function HomeView({
   locale,
   planningHref,
   askHref,
-  initialPeriod = 'Today',
-  states = {},
+  view,
+  period,
+  setPeriod,
+  select,
+  retry,
 }: Props & {
-  initialPeriod?: Period;
-  states?: Partial<Record<Section, State>>;
+  view: View;
+  period: Period;
+  setPeriod: (p: Period) => void;
+  select: (id: string) => void;
+  retry: () => void;
 }) {
-  const c = catalogue(locale);
-  const [period, setPeriod] = useState<Period>(initialPeriod),
-    [profile, setProfile] = useState('Asha'),
+  const c = catalogue(locale),
     [sheet, setSheet] = useState('');
-  const ready = profile === 'Asha';
+  const { data, state } = view,
+    live = data?.feed ? { ...data, feed: data.feed } : null;
+  const name = view.profiles.find((p) => p.id === view.active)?.name;
+  const date = (d: string) =>
+    civil(locale, d, { day: 'numeric', month: 'short', year: 'numeric' });
+  const weekDate = (day: string) =>
+    locale === 'en'
+      ? civil(locale, day, { weekday: 'short' }) +
+        ' ' +
+        civil(locale, day, { day: 'numeric', month: 'short' })
+      : civil(locale, day, {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+        });
+  const unavailable =
+    state === 'loading' ? (
+      <Skeleton label={c.homeToday} />
+    ) : (
+      <EmptyState title={state === 'error' ? c.homeLiveError : c.dsEmpty} />
+    );
   function section(
-    key: Section,
+    key: string,
     title: string,
-    content: ReactNode,
-    action?: string,
+    body: ReactNode,
     inside = false,
+    action?: string,
   ) {
-    const state = states[key] ?? (ready ? 'ready' : 'empty'),
-      heading = (
-        <header className="home-heading">
-          {key === 'ask' && (
-            <span className="ask-icon">
-              <AskMedallion />
-            </span>
-          )}
-          <h2>{title}</h2>
-          {key === 'ask' && state === 'ready' && <AIBadge label={c.aiBadge} />}
-          {action && (
-            <button className="section-link" onClick={() => setSheet(action)}>
-              {action} <span aria-hidden="true">&gt;</span>
-            </button>
-          )}
-        </header>
-      );
+    const heading = (
+      <header className="home-heading">
+        {key === 'ask' && (
+          <span className="ask-icon">
+            <AskMedallion />
+          </span>
+        )}
+        <h2>{title}</h2>
+        {key === 'ask' && live && <AIBadge label={c.aiBadge} />}
+        {action && (
+          <button className="section-link" onClick={() => setSheet(action)}>
+            {action} &gt;
+          </button>
+        )}
+      </header>
+    );
     return (
       <section className={'home-section ' + key}>
         {!inside && heading}
         <Card>
           {inside && heading}
-          {state === 'ready' ? (
-            content
-          ) : state === 'loading' ? (
-            <Skeleton label={title} />
-          ) : (
-            <EmptyState title={c.dsEmpty} />
+          {live || key === 'ask' ? body : unavailable}
+          {state === 'error' && key === 'period' && (
+            <button className="read-more" onClick={retry}>
+              {c.homeLiveRetry}
+            </button>
           )}
         </Card>
       </section>
     );
   }
+  const barProps = {
+    onAdd: () =>
+      setSheet(!name && view.profiles.length ? c.dsSwitch : c.addProfile),
+    onBell: () => setSheet(c.settingsNotifications),
+    addLabel: c.addProfile,
+    bellLabel: c.settingsNotifications,
+  };
   return (
     <div className="home-feed">
       <Hero
         greeting={
-          <>
-            {c.homeGreeting}, <em>{profile}</em>
-          </>
+          name ? (
+            <>
+              {c.homeGreeting}, <em>{name}</em>
+            </>
+          ) : (
+            c.appName
+          )
         }
-        detail={ready ? c.sampleHeroDate : ''}
+        detail={
+          data
+            ? civil(locale, data.localDate, {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+              }) +
+              ' · ' +
+              data.city
+            : ''
+        }
         art={<HomeSky />}
         bar={
-          <AppBar
-            profile={profile}
-            initial={profile[0]}
-            onProfile={() => setSheet(c.dsSwitch)}
-            onAdd={() => setSheet(c.addProfile)}
-            onBell={() => setSheet(c.settingsNotifications)}
-            addLabel={c.addProfile}
-            bellLabel={c.settingsNotifications}
-          />
+          name ? (
+            <AppBar
+              {...barProps}
+              profile={name}
+              initial={Array.from(name)[0]}
+              onProfile={() => setSheet(c.dsSwitch)}
+            />
+          ) : (
+            <AppBar {...barProps} appName={c.appName} />
+          )
         }
       />
       <div className="home-content">
@@ -104,23 +264,36 @@ export function Home({
           label={c.homePeriodLabel}
           value={period}
           onChange={setPeriod}
-          items={periods.map((key) => ({
-            key,
-            label: key === 'Today' ? c.today : c[`homeTab${key}`],
+          items={periods.map((k) => ({
+            key: k,
+            label: k === 'Today' ? c.today : c[`homeTab${k}`],
             panel:
-              key === period ? (
+              k === period ? (
                 <>
-                  <p className="period-sub">{c[`sample${period}Subtitle`]}</p>
+                  {data && (
+                    <p className="period-sub">
+                      {period === 'Today'
+                        ? date(data.localDate)
+                        : period === 'Month'
+                          ? civil(locale, data.localDate, {
+                              month: 'long',
+                              year: 'numeric',
+                            })
+                          : weekDate(data.start) + ' – ' + weekDate(data.end)}
+                    </p>
+                  )}
                   {section(
                     'period',
                     c[titles[period]],
-                    <PeriodReading
-                      key={period}
-                      locale={locale}
-                      period={period}
-                      open={setSheet}
-                    />,
-                    undefined,
+                    live && (
+                      <LiveReading
+                        key={live.profileId + period}
+                        data={live}
+                        locale={locale}
+                        period={period}
+                        open={setSheet}
+                      />
+                    ),
                     true,
                   )}
                 </>
@@ -130,75 +303,72 @@ export function Home({
         {section(
           'times',
           c.homeGoodTimes,
-          <GoodTimes locale={locale} />,
+          live && <LiveTimes data={live} locale={locale} />,
+          false,
           c.homeFullDay,
         )}
         {section(
           'life',
           c.homeLife,
-          <Life locale={locale} open={setSheet} />,
-          undefined,
+          live && <LiveLife data={live} locale={locale} open={setSheet} />,
           true,
         )}
         {period === 'Today' &&
           section(
             'ahead',
             c.homeAhead,
-            <>
-              <DateRows locale={locale} />
-              <a className="section-link center" href={planningHref}>
-                {c.homeSeePlanner} <span aria-hidden="true">&gt;</span>
-              </a>
-            </>,
+            live && (
+              <>
+                <DatedRows rows={live.feed.ahead} locale={locale} />
+                <a className="section-link center" href={planningHref}>
+                  {c.homeSeePlanner} &gt;
+                </a>
+              </>
+            ),
           )}
         {section(
           'ask',
           c.homeAsk,
-          <Ask locale={locale} href={askHref} />,
-          undefined,
+          <Ask
+            href={askHref}
+            locale={locale}
+            prompts={[c.homeAskWork, c.homeAskMoney, c.homeAskFamily]}
+          />,
           true,
         )}
         {section(
           'panchang',
           c.homePanchang,
-          <Panchang locale={locale} />,
+          live && <LivePanchang data={live} locale={locale} />,
+          false,
           c.homeMore,
         )}
         <footer>
           {c.footer}
-          {ready && (
+          {data?.city && (
             <>
               <br />
-              {c.homeTimesPlace}
+              {fill(c.homeTimesPlaceFor, { place: data.city })}
             </>
           )}
         </footer>
       </div>
       <ProfileSwitcher
         locale={locale}
-        selected={profile}
+        selected={view.active ?? ''}
         open={sheet === c.dsSwitch}
         onClose={() => setSheet('')}
-        onSelect={setProfile}
-        profiles={profiles}
+        onSelect={select}
+        profiles={view.profiles}
       />
       <div className={sheet === c.homeDetailTitle ? 'today-detail' : ''}>
         <Sheet
-          open={Boolean(sheet) && sheet !== c.dsSwitch}
+          open={!!sheet && sheet !== c.dsSwitch}
           title={sheet}
           closeLabel={c.closeSheet}
           onClose={() => setSheet('')}
         >
-          {sheet === c.homeDetailTitle ? (
-            <>
-              <div className="sheet-ai">
-                <AIBadge label={c.aiBadge} />
-              </div>
-              <TodayDetail locale={locale} />
-            </>
-          ) : (
-            <p>{c.comingSoon}</p>
-          )}
+          <p>{c.comingSoon}</p>
         </Sheet>
       </div>
     </div>

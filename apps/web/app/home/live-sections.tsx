@@ -1,0 +1,479 @@
+import { useState } from 'react';
+import { catalogue, type Locale } from '@bhava360/i18n';
+import {
+  AIBadge,
+  AreaMedallion,
+  EmptyState,
+  Icon,
+  LifeLandscape,
+  PeriodMark,
+  ToneTag,
+} from '@bhava360/ui';
+import type { HomeDTO } from '../../../api/src/consumer/home';
+import { areas, fill, type Period } from './chrome';
+import { FeedbackIcon } from './illustrations';
+
+type Data = HomeDTO & { feed: NonNullable<HomeDTO['feed']> };
+function displayDate(
+  locale: Locale,
+  instant: Date,
+  options: Intl.DateTimeFormatOptions,
+) {
+  const formatter = new Intl.DateTimeFormat(
+    locale === 'en' ? 'en-IN' : locale,
+    options,
+  );
+  const formatted = formatter.format(instant);
+  if (locale === 'en' && options.hour)
+    return formatted.replace(
+      /\s*(am|pm)\b/gi,
+      (_, period: string) => ' ' + period.toUpperCase(),
+    );
+  // ICU versions differ on spacing after the comma in Kannada dates.
+  if (locale === 'kn' && options.year)
+    return formatted.replace(/,(?=\p{N})/gu, ', ');
+  return formatted;
+}
+export function civil(
+  locale: Locale,
+  date: string,
+  options: Intl.DateTimeFormatOptions,
+) {
+  return displayDate(locale, new Date(date + 'T12:00:00Z'), {
+    ...options,
+    timeZone: 'UTC',
+  });
+}
+function local(
+  locale: Locale,
+  data: HomeDTO,
+  utc: string,
+  options: Intl.DateTimeFormatOptions,
+) {
+  return displayDate(locale, new Date(utc), {
+    ...options,
+    timeZone: data.timeZone,
+  });
+}
+export function DatedRows({
+  rows,
+  locale,
+}: {
+  rows: Data['feed']['highlights'];
+  locale: Locale;
+}) {
+  if (!rows.length) return <EmptyState title={catalogue(locale).dsEmpty} />;
+  return (
+    <div className="date-rows">
+      {rows.map(({ date, text }) => (
+        <div key={date + text}>
+          <span className="date-tile">
+            <small>{civil(locale, date, { weekday: 'short' })}</small>
+            <b className="display">{civil(locale, date, { day: 'numeric' })}</b>
+            <small>{civil(locale, date, { month: 'short' })}</small>
+          </span>
+          <p>{text}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+export function LiveReading({
+  data,
+  locale,
+  period,
+  open,
+}: {
+  data: Data;
+  locale: Locale;
+  period: Period;
+  open: (s: string) => void;
+}) {
+  const { feed } = data,
+    c = catalogue(locale),
+    [vote, setVote] = useState('');
+  const empty = <EmptyState title={c.dsEmpty} />;
+  return (
+    <>
+      <h3 data-period={period} className="display reading-head">
+        {feed.headline || c.dsEmpty}
+      </h3>
+      {feed.reading ? (
+        <p className="reading">
+          <AIBadge label={c.aiBadge} /> {feed.reading}
+        </p>
+      ) : (
+        empty
+      )}
+      <div className="area-rows">
+        {areas.map(({ key, icon }, i) => {
+          const a = feed.areas.find(
+            (row) => row.area === ['career', 'money', 'love-marriage'][i],
+          );
+          return (
+            <div key={key} className={'area-row ' + icon}>
+              <span className="area-icon">
+                <AreaMedallion kind={icon} />
+              </span>
+              <div>
+                <header>
+                  <b>{c[`homeArea${key}`]}</b>
+                  {a?.tone && <ToneTag locale={locale} tone={a.tone} />}
+                </header>
+                {a?.text ? <p>{a.text}</p> : empty}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {period === 'Week' && (
+        <>
+          {feed.strip.length ? (
+            <ol className="mini-week">
+              {feed.strip.map((day) => {
+                const current = day.date === data.localDate;
+                const tone =
+                  day.tone === 'Supportive'
+                    ? 'supportive'
+                    : day.tone === 'Take care'
+                      ? 'takeCare'
+                      : 'steady';
+                return (
+                  <li
+                    key={day.date}
+                    aria-current={current ? 'date' : undefined}
+                  >
+                    <small>
+                      {current
+                        ? c.today
+                        : civil(locale, day.date, { weekday: 'short' })}
+                    </small>
+                    <b className="display">
+                      {civil(locale, day.date, { day: 'numeric' })}
+                    </b>
+                    {day.tone && (
+                      <>
+                        <i className={'tone-dot ' + tone} />
+                        <span className="sr-only">{c[tone]}</span>
+                      </>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            empty
+          )}
+          <div className="tone-key">
+            {(['supportive', 'steady', 'takeCare'] as const).map((t) => (
+              <span key={t}>
+                <i className={'tone-dot ' + t} /> {c[t]}
+              </span>
+            ))}
+          </div>
+          {feed.bestDays.length > 0 && (
+            <div className="week-note Best">
+              <small>{c.homeBestDay}</small>{' '}
+              <b>
+                {feed.bestDays
+                  .map((d) =>
+                    civil(locale, d, { weekday: 'short', day: 'numeric' }),
+                  )
+                  .join(', ')}
+              </b>
+              <p>{feed.bestDaysLine}</p>
+            </div>
+          )}
+          {feed.goGentlyDay && (
+            <div className="week-note Care">
+              <small>{c.homeDaysToTakeCare}</small>{' '}
+              <b>
+                {civil(locale, feed.goGentlyDay.date, {
+                  weekday: 'short',
+                  day: 'numeric',
+                })}
+              </b>
+              <p>{feed.goGentlyDay.text}</p>
+            </div>
+          )}
+        </>
+      )}
+      {period === 'Month' && (
+        <>
+          <h3>{c.homeKeyDates}</h3>
+          <DatedRows rows={feed.highlights} locale={locale} />
+          <div className="half-month">
+            <div>{c.comingSoon}</div>
+            <div>{c.comingSoon}</div>
+          </div>
+        </>
+      )}
+      <div className="why">
+        <Icon name="clock" />
+        <p>
+          <b>{c.homeWhy}</b> {c.comingSoon}
+        </p>
+      </div>
+      <button
+        className="read-more"
+        onClick={() =>
+          open(
+            period === 'Today' ? c.homeDetailTitle : c[`homeReadMore${period}`],
+          )
+        }
+      >
+        {c[`homeReadMore${period}`]} &gt;
+      </button>
+      <div className="feedback">
+        <span>{c.homeUseful}</span>
+        {(['homeYes', 'homeNotReally'] as const).map((k) => (
+          <button
+            key={k}
+            aria-pressed={vote === k}
+            onClick={() => setVote(vote === k ? '' : k)}
+          >
+            <FeedbackIcon down={k === 'homeNotReally'} /> {c[k]}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+export function LiveTimes({ data, locale }: { data: Data; locale: Locale }) {
+  const c = catalogue(locale),
+    {
+      times,
+      panchang: { rise, set },
+    } = data.feed;
+  const time = (utc: string) =>
+    local(locale, data, utc, { hour: 'numeric', minute: '2-digit' });
+  const rows = [
+    ...(times.best
+      ? [
+          {
+            ...times.best,
+            style: 'homeBestAbhijit',
+            label:
+              times.best.kind === 'abhijit'
+                ? c.homeBestAbhijit
+                : c.homeLiveBest,
+          },
+        ]
+      : []),
+    ...times.avoid.map((w) => ({
+      ...w,
+      style: 'homeAvoidRahuKaal',
+      label: w.kind === 'rahu' ? c.homeAvoidRahuKaal : c.homeLiveAvoid,
+    })),
+  ];
+  const now = fill(c.homeNow, { time: time(data.instantUtc) });
+  const daylight =
+    rise &&
+    set &&
+    Date.parse(rise) <= Date.parse(data.instantUtc) &&
+    Date.parse(data.instantUtc) <= Date.parse(set);
+  const pos = (utc: string) =>
+    Math.max(
+      0,
+      Math.min(
+        100,
+        (100 * (Date.parse(utc) - Date.parse(rise!))) /
+          (Date.parse(set!) - Date.parse(rise!)),
+      ),
+    );
+  return (
+    <>
+      {rise && set && (
+        <>
+          <div
+            className="time-track"
+            role="img"
+            aria-label={fill(c.homeTimelineAria, {
+              sunrise: time(rise),
+              sunset: time(set),
+              now: time(data.instantUtc),
+            })}
+          >
+            {rows.map((w) => (
+              <i
+                key={w.startUtc + w.style}
+                className={w.style}
+                style={{
+                  left: pos(w.startUtc) + '%',
+                  width: Math.max(0, pos(w.endUtc) - pos(w.startUtc)) + '%',
+                }}
+              />
+            ))}
+            {daylight && (
+              <span style={{ left: pos(data.instantUtc) + '%' }}>{now}</span>
+            )}
+          </div>
+          <div className="axis">
+            <span>{time(rise)}</span>
+            <span>{time(set)}</span>
+          </div>
+        </>
+      )}
+      {!daylight && <p>{now}</p>}
+      {rows.map((w) => (
+        <div key={w.startUtc + w.style} className={'time-row ' + w.style}>
+          <header>
+            <small>{w.label}</small>
+            <b className="display">
+              {time(w.startUtc)}–{time(w.endUtc)}
+            </b>
+          </header>
+          {w.text && <p>{w.text}</p>}
+        </div>
+      ))}
+      {times.noWindow && <p>{times.noWindow}</p>}
+      <div className="sun-times">
+        {rise && (
+          <span>
+            {c.homeSunrise} <b>{time(rise)}</b>
+          </span>
+        )}
+        {set && (
+          <span>
+            {c.homeSunset} <b>{time(set)}</b>
+          </span>
+        )}
+      </div>
+    </>
+  );
+}
+export function LiveLife({
+  data,
+  locale,
+  open,
+}: {
+  data: Data;
+  locale: Locale;
+  open: (s: string) => void;
+}) {
+  const c = catalogue(locale),
+    { life, addBirthTime } = data.feed;
+  const maha = life?.periods.find((p) => p.level === 'maha'),
+    antar = life?.periods.find((p) => p.level === 'antar');
+  const date = (utc: string) =>
+    local(locale, data, utc, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  const elapsed =
+    antar?.start && antar.end
+      ? (Date.parse(data.instantUtc) - Date.parse(antar.start)) /
+        (Date.parse(antar.end) - Date.parse(antar.start))
+      : null;
+  return (
+    <>
+      <LifeLandscape />
+      {maha || antar ? (
+        <>
+          <h3 className="display life-title">
+            {[maha?.lord, antar?.lord].filter(Boolean).join(' · ')}
+          </h3>
+          {antar?.end && (
+            <b className="until">
+              <PeriodMark /> {fill(c.homeUntil, { date: date(antar.end) })}
+            </b>
+          )}
+          {maha && (
+            <p>
+              {maha.lord}
+              {maha.end && ' · ' + fill(c.homeUntil, { date: date(maha.end) })}
+            </p>
+          )}
+          {elapsed !== null && antar?.start && antar.end && (
+            <>
+              <div className="life-track">
+                <i style={{ width: 100 * elapsed + '%' }} />
+              </div>
+              <div className="axis life-axis">
+                <span>{fill(c.homeBegan, { date: date(antar.start) })}</span>
+                <span>
+                  {fill(c.homeAboutMonths, {
+                    done: String(
+                      Math.floor(
+                        (Date.parse(data.instantUtc) -
+                          Date.parse(antar.start)) /
+                          2629746000,
+                      ),
+                    ),
+                    total: String(
+                      Math.round(
+                        (Date.parse(antar.end) - Date.parse(antar.start)) /
+                          2629746000,
+                      ),
+                    ),
+                  })}
+                </span>
+                <span>{date(antar.end)}</span>
+              </div>
+            </>
+          )}
+          <h3>{c.homeThisPeriodMayBring}</h3>
+          {life?.user_text.length ? (
+            life.user_text.map((t) => (
+              <div className="life-point" key={t}>
+                <p>{t}</p>
+              </div>
+            ))
+          ) : (
+            <EmptyState title={c.dsEmpty} />
+          )}
+          {!!life?.areas.length && (
+            <div className="focus">
+              <b>{c.homeFocus}</b> {life.areas.join(', ')}
+            </div>
+          )}
+        </>
+      ) : (
+        <EmptyState title={c.dsEmpty} />
+      )}
+      {addBirthTime && <p>{addBirthTime}</p>}
+      <button
+        className="section-link end"
+        onClick={() => open(c.homeFullTimeline)}
+      >
+        {c.homeFullTimeline} &gt;
+      </button>
+    </>
+  );
+}
+export function LivePanchang({ data, locale }: { data: Data; locale: Locale }) {
+  const c = catalogue(locale),
+    p = data.feed.panchang,
+    time = (utc: string) =>
+      local(locale, data, utc, { hour: 'numeric', minute: '2-digit' });
+  const cells = [
+    [
+      c.homeTithi,
+      p.tithi.name,
+      fill(c.homeTill, { time: time(p.tithi.until) }),
+    ],
+    [
+      c.homeNakshatra,
+      p.nakshatra.name,
+      fill(c.homeFrom, { time: time(p.nakshatra.from) }),
+    ],
+    [c.homeYoga, p.yoga.name, fill(c.homeFrom, { time: time(p.yoga.from) })],
+    [
+      c.homeSun,
+      p.rise ? time(p.rise) : c.dsEmpty,
+      p.set ? fill(c.homeSets, { time: time(p.set) }) : '',
+    ],
+  ];
+  return (
+    <div className="panchang-cells">
+      {cells.map(([label, name, detail]) => (
+        <div key={label}>
+          <small>{label}</small>
+          <b>{name}</b>
+          <p>{detail}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
