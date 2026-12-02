@@ -159,10 +159,29 @@ export async function buildHome(
     (p) => p.level !== 'pratyantar' && stable.has(p.level + '/' + p.lord),
   );
   const chapter = projectVedicDashaWindow(
-    { ...life, periods: active },
+    // Home already displays the structured dates in the chapter axis and Until chip.
+    {
+      ...life,
+      periods: active.map((p) => ({ ...p, startUtc: null, endUtc: null })),
+    },
     locale,
     approved,
   );
+  const seen = new Set<string>();
+  const sentences = new Intl.Segmenter(locale, { granularity: 'sentence' });
+  const themes = chapter.user_text
+    .map((line) => {
+      const unique: string[] = [];
+      for (const { segment } of sentences.segment(line)) {
+        const text = segment.trim();
+        if (text && !seen.has(text)) {
+          seen.add(text);
+          unique.push(text);
+        }
+      }
+      return unique.join(' ');
+    })
+    .filter(Boolean);
   const publicTerm = (name: string) =>
     glossaryTerm(name.toLowerCase().replaceAll(' ', '-'), locale) ?? name;
   const focus = [
@@ -192,7 +211,7 @@ export async function buildHome(
           : support
             ? 'Supportive'
             : 'Take care';
-      return { area: a.area, text: a.user_text[0] ?? null, tone };
+      return { area: a.area, text: a.user_text.at(0) ?? null, tone };
     },
   );
   const strip = projected.strip.map(({ date, tone }) => ({
@@ -238,7 +257,7 @@ export async function buildHome(
         noWindow: windows.noWindow,
       },
       life: periods.length
-        ? { periods, user_text: chapter.user_text, areas: focus }
+        ? { periods, user_text: themes, areas: focus }
         : null,
       addBirthTime: projected.addBirthTime?.text,
       panchang: {

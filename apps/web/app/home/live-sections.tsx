@@ -14,15 +14,35 @@ import { areas, fill, type Period } from './chrome';
 import { FeedbackIcon } from './illustrations';
 
 type Data = HomeDTO & { feed: NonNullable<HomeDTO['feed']> };
+function displayDate(
+  locale: Locale,
+  instant: Date,
+  options: Intl.DateTimeFormatOptions,
+) {
+  const formatter = new Intl.DateTimeFormat(
+    locale === 'en' ? 'en-IN' : locale,
+    options,
+  );
+  const formatted = formatter.format(instant);
+  if (locale === 'en' && options.hour)
+    return formatted.replace(
+      /\s*(am|pm)\b/gi,
+      (_, period: string) => ' ' + period.toUpperCase(),
+    );
+  // ICU versions differ on spacing after the comma in Kannada dates.
+  if (locale === 'kn' && options.year)
+    return formatted.replace(/,(?=\p{N})/gu, ', ');
+  return formatted;
+}
 export function civil(
   locale: Locale,
   date: string,
   options: Intl.DateTimeFormatOptions,
 ) {
-  return new Intl.DateTimeFormat(locale === 'en' ? 'en-IN' : locale, {
+  return displayDate(locale, new Date(date + 'T12:00:00Z'), {
     ...options,
     timeZone: 'UTC',
-  }).format(new Date(date + 'T12:00:00Z'));
+  });
 }
 function local(
   locale: Locale,
@@ -30,10 +50,10 @@ function local(
   utc: string,
   options: Intl.DateTimeFormatOptions,
 ) {
-  return new Intl.DateTimeFormat(locale === 'en' ? 'en-IN' : locale, {
+  return displayDate(locale, new Date(utc), {
     ...options,
     timeZone: data.timeZone,
-  }).format(new Date(utc));
+  });
 }
 export function DatedRows({
   rows,

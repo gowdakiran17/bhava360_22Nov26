@@ -87,6 +87,15 @@ test('live Home through the consumer proxy with a secure fixture session', async
         const home = await pending;
         expect(home.status(), await home.text()).toBe(200);
         await expect(page.locator('.period .reading')).toBeVisible();
+        if (lang === 'kn') {
+          await expect(page.locator('.period-sub')).toHaveText('ಜನ 8, 2027');
+        } else {
+          for (const section of ['.times', '.panchang']) {
+            const text = await page.locator(section).innerText();
+            expect(text).toMatch(/\d:\d{2} (AM|PM)/);
+            expect(text).not.toMatch(/\d:\d{2}\s*[ap]m\b/);
+          }
+        }
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({
           path: dir + '/' + lang + '-today-' + theme + '.png',
@@ -96,6 +105,11 @@ test('live Home through the consumer proxy with a secure fixture session', async
             (v) => v.id,
           ),
         ).toEqual([]);
+        for (const section of ['times', 'life']) {
+          await page.locator('.home-section.' + section).screenshot({
+            path: dir + '/' + lang + '-' + section + '-' + theme + '.png',
+          });
+        }
         const c = catalogue(lang);
         await page
           .getByRole('tab', { name: c.homeTabWeek, exact: true })
@@ -103,6 +117,7 @@ test('live Home through the consumer proxy with a secure fixture session', async
         await expect(page.locator('.mini-week li')).toHaveCount(7, {
           timeout: 20000,
         });
+        await page.evaluate(() => window.scrollTo(0, 0));
         await page.screenshot({
           path: dir + '/' + lang + '-week-' + theme + '.png',
         });

@@ -160,6 +160,16 @@ export function HomeView({
   const name = view.profiles.find((p) => p.id === view.active)?.name;
   const date = (d: string) =>
     civil(locale, d, { day: 'numeric', month: 'short', year: 'numeric' });
+  const weekDate = (day: string) =>
+    locale === 'en'
+      ? civil(locale, day, { weekday: 'short' }) +
+        ' ' +
+        civil(locale, day, { day: 'numeric', month: 'short' })
+      : civil(locale, day, {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+        });
   const unavailable =
     state === 'loading' ? (
       <Skeleton label={c.homeToday} />
@@ -194,7 +204,7 @@ export function HomeView({
         {!inside && heading}
         <Card>
           {inside && heading}
-          {live ? body : unavailable}
+          {live || key === 'ask' ? body : unavailable}
           {state === 'error' && key === 'period' && (
             <button className="read-more" onClick={retry}>
               {c.homeLiveRetry}
@@ -269,7 +279,7 @@ export function HomeView({
                               month: 'long',
                               year: 'numeric',
                             })
-                          : date(data.start) + ' – ' + date(data.end)}
+                          : weekDate(data.start) + ' – ' + weekDate(data.end)}
                     </p>
                   )}
                   {section(

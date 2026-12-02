@@ -84,6 +84,7 @@ it('uses only the synthetic profiles and localizes the detail worksheet', () => 
 });
 
 import { HomeView } from '../app/home/home';
+import type { HomeDTO } from '../../api/src/consumer/home';
 it('keeps the live section order while loading, signed out or unavailable', () => {
   for (const state of ['empty', 'error', 'loading'] as const)
     for (const period of periods) {
@@ -103,6 +104,131 @@ it('keeps the live section order while loading, signed out or unavailable', () =
       expect(html.includes(c.homeAhead)).toBe(period === 'Today');
       expect(html).not.toMatch(/Asha|9:40 AM|3 Dec 2026/);
       expect(html).not.toContain(c.sampleTodayReading);
+      expect(html).toContain('<form action="/ask">');
       if (state === 'error') expect(html).toContain(c.homeLiveError);
     }
 });
+
+it.each(['Asha', 'Ravi'])(
+  'renders the ready Home DTO for %s across all periods',
+  (name) => {
+    const complete = name === 'Asha',
+      city = complete ? 'Bengaluru' : 'Mysuru';
+    const instant = '2027-01-08T06:16:00Z',
+      afternoon = '2027-01-08T07:02:00Z';
+    for (const period of periods) {
+      const data: HomeDTO = {
+        profileId: name,
+        name,
+        city,
+        period:
+          period === 'Today' ? 'today' : period === 'Week' ? 'week' : 'month',
+        timeZone: 'Asia/Kolkata',
+        instantUtc: instant,
+        localDate: '2027-01-08',
+        start: period === 'Week' ? '2027-01-04' : '2027-01-01',
+        end: period === 'Week' ? '2027-01-10' : '2027-01-31',
+        feed: {
+          headline: name + ' may plan ahead.',
+          reading: name + ' can make time for reflection.',
+          areas: [
+            { area: 'career', text: 'Planning may help.', tone: 'Supportive' },
+            {
+              area: 'money',
+              text: complete ? 'You may review expenses.' : null,
+              tone: 'Steady',
+            },
+            {
+              area: 'love-marriage',
+              text: 'A conversation may help.',
+              tone: complete ? 'Take care' : null,
+            },
+          ],
+          times: {
+            best: {
+              startUtc: instant,
+              endUtc: afternoon,
+              kind: 'abhijit',
+              text: undefined,
+            },
+            avoid: [],
+            noWindow: null,
+          },
+          panchang: {
+            rise: instant,
+            set: afternoon,
+            tithi: { name: 'Pratipada', until: afternoon },
+            nakshatra: { name: 'Ashwini', from: instant },
+            yoga: { name: 'Shiva', from: instant },
+          },
+          life: null,
+          addBirthTime: undefined,
+          strip: [],
+          highlights: [],
+          bestDays: [],
+          bestDaysLine: undefined,
+          goGentlyDay: null,
+          ahead: [],
+        },
+      };
+      const view = {
+        data,
+        state: 'ready' as const,
+        active: name,
+        profiles: [{ id: name, name }],
+      };
+      const html = render(
+        <HomeView
+          {...props}
+          period={period}
+          view={view}
+          setPeriod={() => {}}
+          select={() => {}}
+          retry={() => {}}
+        />,
+      );
+      expect(
+        [...html.matchAll(/class="home-heading".*?<h2>(.*?)<\/h2>/gs)].map(
+          (m) => m[1].replace('&#x27;', "'"),
+        ),
+      ).toEqual([
+        c[titles[period]],
+        c.homeGoodTimes,
+        c.homeLife,
+        ...(period === 'Today' ? [c.homeAhead] : []),
+        c.homeAsk,
+        c.homePanchang,
+      ]);
+      expect(html).toContain(data.feed!.headline);
+      expect(html).toContain(data.feed!.reading);
+      expect(html).toContain(city);
+      expect(html).toContain('11:46 AM');
+      expect(html).toContain('12:32 PM');
+      expect(html).not.toMatch(/\d:\d\d\s*[ap]m\b/);
+      if (period === 'Week') expect(html).toContain('Mon 4 Jan – Sun 10 Jan');
+      expect(html.match(/data-testid="ToneTag"/g)).toHaveLength(
+        complete ? 3 : 2,
+      );
+      if (!complete) {
+        const money = html
+          .split('class="area-row money"')[1]
+          .split('class="area-row love"')[0];
+        expect(money).toContain('class="empty-state"');
+        expect(money).toContain('data-testid="ToneTag"');
+        const love = html
+          .split('class="area-row love"')[1]
+          .split('</section>')[0];
+        expect(love).toContain('A conversation may help.');
+        expect(love).not.toContain('data-testid="ToneTag"');
+      }
+      for (const sample of [
+        c.sampleHeroDate,
+        c[`sample${period}Headline`],
+        c[`sample${period}Reading`],
+        c.sampleLifeTitle,
+      ]) {
+        expect(html).not.toContain(sample);
+      }
+    }
+  },
+);

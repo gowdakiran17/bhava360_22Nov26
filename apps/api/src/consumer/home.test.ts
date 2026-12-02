@@ -86,3 +86,37 @@ it('returns personal, allowlisted projections for all periods and birth-time pre
   expect(noApprovals.feed?.areas.every((row) => row.text === null)).toBe(true);
   expect(noApprovals.feed?.life?.user_text).toEqual([]);
 }, 120000);
+
+it.each(['en', 'kn', 'hi'] as const)(
+  'returns separate Maha and Antar themes in %s without display dates',
+  async (locale) => {
+    const dto = await buildHome(
+      profile(0),
+      'today',
+      locale,
+      new Set(),
+      true,
+      'test',
+      '2027-01-08',
+    );
+    const themes = dto.feed?.life?.user_text;
+    const expected = {
+      en: [
+        'You may be looking for guidance on a larger question.',
+        'You can make room for changing needs at home.',
+      ],
+      kn: [
+        'ದೊಡ್ಡ ಪ್ರಶ್ನೆಯೊಂದಕ್ಕೆ ಮಾರ್ಗದರ್ಶನ ಹುಡುಕುತ್ತಿರಬಹುದು.',
+        'ಮನೆಯ ಬದಲಾಗುವ ಅಗತ್ಯಗಳಿಗೆ ಅವಕಾಶ ನೀಡಬಹುದು.',
+      ],
+      hi: [
+        'आप किसी बड़े सवाल पर मार्गदर्शन तलाश सकते हैं।',
+        'आप घर की बदलती ज़रूरतों के लिए जगह बना सकते हैं।',
+      ],
+    };
+    expect(themes).toEqual(expected[locale]);
+    expect(
+      dto.feed?.life?.periods.find((p) => p.level === 'antar')?.end,
+    ).toMatch(/^2028-02-17/);
+  },
+);
