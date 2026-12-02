@@ -7,6 +7,13 @@ import '@fontsource/noto-sans-kannada/kannada-400.css';
 import '@fontsource/noto-sans-kannada/kannada-700.css';
 import '@fontsource/noto-sans-devanagari/devanagari-400.css';
 import '@fontsource/noto-sans-devanagari/devanagari-700.css';
+import '@fontsource/fraunces/latin-600-italic.css';
+import '@fontsource/noto-sans/latin-500.css';
+import '@fontsource/noto-sans/latin-800.css';
+import '@fontsource/noto-sans-kannada/kannada-600.css';
+import '@fontsource/noto-sans-kannada/kannada-800.css';
+import '@fontsource/noto-sans-devanagari/devanagari-600.css';
+import '@fontsource/noto-sans-devanagari/devanagari-800.css';
 import '@bhava360/ui/tokens.css';
 import '@bhava360/ui/components.css';
 import { ThemeProvider } from '@bhava360/ui';
@@ -29,6 +36,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang={await requestLocale()} suppressHydrationWarning>
       <head>
+        <meta name="theme-color" />
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
       </head>
       <body>

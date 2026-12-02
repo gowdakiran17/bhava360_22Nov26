@@ -1,7 +1,7 @@
 import { strategy, cacheable } from './sw-routes.js';
 
 const prefix = 'bhava-shell-';
-const name = prefix + 'f2-v2';
+const name = prefix + 'f2-v3';
 const offline = '/offline';
 const offlineKey = new Request(new URL(offline, self.location.origin), {
   headers: { accept: 'application/json' },
@@ -20,7 +20,7 @@ self.addEventListener('install', (event) =>
       const assets = await response.clone().json();
       await cache.put(offlineKey, response);
       await Promise.all(
-        [...assets.fonts, ...assets.icons].map(async (path) => {
+        [...assets.styles, ...assets.fonts, ...assets.icons].map(async (path) => {
           const asset = await fetch(path);
           if (!cacheable(asset)) throw new Error('Static asset unavailable');
           await cache.put(path, asset);

@@ -17,13 +17,34 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setChoice((document.documentElement.dataset.theme as Theme) || 'system');
   }, []);
+  useEffect(() => {
+    const media = matchMedia('(prefers-color-scheme: dark)');
+    function sync() {
+      const meta =
+        document.querySelector('meta[name="theme-color"]') ||
+        document.head.appendChild(document.createElement('meta'));
+      meta.setAttribute('name', 'theme-color');
+      meta.setAttribute(
+        'content',
+        getComputedStyle(document.documentElement)
+          .getPropertyValue('--page')
+          .trim(),
+      );
+    }
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, [choice]);
   function choose(value: Theme) {
     document.documentElement.dataset.theme = value;
     try {
       localStorage.setItem('bhava-theme', value);
     } catch {}
     const url = new URL(location.href);
-    if (url.pathname === '/dev/gallery' && url.searchParams.has('theme')) {
+    if (
+      ['/design-system', '/dev/gallery'].includes(url.pathname) &&
+      url.searchParams.has('theme')
+    ) {
       url.searchParams.delete('theme');
       history.replaceState(history.state, '', url);
     }

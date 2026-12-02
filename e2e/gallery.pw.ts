@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { catalogue } from '../packages/i18n/src';
 import { mkdir } from 'node:fs/promises';
 const dir = 'artifacts/screens/F1';
 const gallery = '/dev/gallery';
@@ -34,7 +35,12 @@ for (const theme of ['light', 'dark']) {
       await expect(page.getByTestId(id).first()).toBeVisible();
     await expect(page.getByTestId('AreaTile')).toHaveCount(6);
     await expect(page.getByTestId('AIText')).toHaveCount(1);
-    await expect(page.locator('main')).not.toContainText(
+    const publicText = await page.locator('main').evaluate((main) => {
+      const copy = main.cloneNode(true) as HTMLElement;
+      copy.querySelector('[data-testid="TokenReference"]')?.remove();
+      return copy.textContent;
+    });
+    expect(publicText).not.toMatch(
       /\b(Good|Mixed|Favourable|score|Sample)\b|Go gently|%/i,
     );
     expect(
@@ -43,7 +49,7 @@ for (const theme of ['light', 'dark']) {
           .filter(
             (e) => e.childElementCount === 0 && e.textContent?.includes('✦'),
           )
-          .every((e) => e.closest('[data-testid="AIText"]')),
+          .every((e) => e.closest('[data-testid="AIBadge"]')),
       ),
     ).toBe(true);
     await page.screenshot({ path: dir + '/gallery-' + theme + '-390x844.png' });
@@ -56,19 +62,20 @@ for (const theme of ['light', 'dark']) {
         await page
           .getByRole('button', { name: 'Open sheet', exact: true })
           .click();
-        await expect(page.getByTestId('Sheet')).toBeVisible();
+        await expect(page.getByRole('dialog')).toBeVisible();
         await page.keyboard.press('Tab');
         expect(
           await page
-            .getByTestId('Sheet')
+            .getByRole('dialog')
             .evaluate((d) => d.contains(document.activeElement)),
         ).toBe(true);
       }
       const result = await new AxeBuilder({ page }).analyze();
       expect(
-        result.violations
-          .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-          .map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })),
+        result.violations.map((v) => ({
+          id: v.id,
+          nodes: v.nodes.map((n) => n.target),
+        })),
       ).toEqual([]);
     }
     await page.keyboard.press('Escape');
@@ -113,6 +120,14 @@ for (const lang of ['en', 'kn', 'hi']) {
             .map((el) => el.outerHTML.slice(0, 140)),
         );
       expect(small).toEqual([]);
+      if (lang === 'kn') {
+        const labels = page.getByTestId('WeekStrip').locator('small');
+        expect(await labels.count()).toBe(7);
+        for (const label of await labels.all()) {
+          await expect(label).toHaveCSS('white-space', 'nowrap');
+          await expect(label).toHaveCSS('text-overflow', 'ellipsis');
+        }
+      }
     }
   });
 }
@@ -160,3 +175,64 @@ test('theme is resolved before first content and follows system or saved choice'
     ),
   ).toBe('dark');
 });
+
+for (const lang of ['en', 'kn', 'hi'] as const)
+  for (const theme of ['light', 'dark'] as const) {
+    test(
+      'design system ' + lang + ' ' + theme + ', keyboard and profile switcher',
+      async ({ page }) => {
+        const c = catalogue(lang),
+          dir = 'artifacts/screens/DS';
+        await mkdir(dir, { recursive: true });
+        await page.goto('/design-system?lang=' + lang + '&theme=' + theme);
+        await page.evaluate(() => document.fonts.ready);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        const shot = (name: string) =>
+          page.screenshot({
+            animations: 'disabled',
+            path: dir + '/' + name + '-' + lang + '-' + theme + '.png',
+          });
+        await shot('gallery');
+        const small = await page
+          .locator('main :is(button,input,select,a):visible')
+          .evaluateAll((nodes) =>
+            nodes
+              .filter((el) => {
+                const r = el.getBoundingClientRect();
+                return r.width < 44 || r.height < 44;
+              })
+              .map((el) => el.outerHTML.slice(0, 90)),
+          );
+        expect(small).toEqual([]);
+        const check = async () =>
+          expect(
+            (await new AxeBuilder({ page }).analyze()).violations.map((v) => ({
+              id: v.id,
+              target: v.nodes.map((n) => n.target),
+            })),
+          ).toEqual([]);
+        await check();
+        const tabs = page.getByRole('tablist').getByRole('tab');
+        await tabs.first().focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+        const trigger = page
+          .getByTestId('AppBar')
+          .first()
+          .getByRole('button')
+          .first();
+        await trigger.click();
+        const dialog = page.getByRole('dialog', { name: c.dsSwitch });
+        await expect(dialog).toBeVisible();
+        await dialog.getByRole('button').first().focus();
+        await page.keyboard.press('Shift+Tab');
+        await expect(dialog.getByRole('button').last()).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(dialog.getByRole('button').first()).toBeFocused();
+        await shot('profiles');
+        await check();
+        await page.keyboard.press('Escape');
+        await expect(trigger).toBeFocused();
+      },
+    );
+  }

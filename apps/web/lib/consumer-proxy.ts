@@ -67,6 +67,9 @@ export async function proxy(
           path: url.pathname + url.search,
           headers,
           signal: req.signal,
+          ...(upstream.protocol === 'https:'
+            ? { servername: upstream.hostname }
+            : {}),
         },
         (res) => {
           const forwarded = new Headers(),

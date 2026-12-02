@@ -1,4 +1,14 @@
 'use client';
+import { TokenReference } from './token-reference';
+import { Showcase } from './showcase';
+import {
+  ProfileSwitcher,
+  ToastProvider,
+  FitLabel,
+  AINote,
+  TraditionalNote,
+  ThemeToggle,
+} from '@bhava360/ui';
 import { useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { areas } from '@bhava360/ui/areas';
@@ -47,7 +57,7 @@ export function Gallery({
   areaLabels: string[];
 }) {
   const c = catalogue(locale),
-    { choice, choose } = useTheme();
+    { choice } = useTheme();
   const [selected, setSelected] = useState(2),
     [chip, setChip] = useState(true),
     [other, setOther] = useState(false);
@@ -81,6 +91,8 @@ export function Gallery({
       tone: tones[i % 3],
     };
   });
+  const [profile, setProfile] = useState('Asha');
+  const [profilesOpen, setProfilesOpen] = useState(false);
   const art = (
     <>
       <SunOrb />
@@ -96,226 +108,245 @@ export function Gallery({
     more: 'appearance',
   };
   return (
-    <main lang={locale} className="gallery" id="gallery-top">
-      <Hero
-        greeting={c.devGalleryTitle}
-        detail={c.devGallerySubtitle}
-        art={art}
-        bar={
-          <AppBar
-            profile={c.devGalleryProfile}
-            initial={c.appName[0]}
-            addLabel={c.devGalleryAdd}
-            bellLabel={c.devGalleryAlerts}
-            onProfile={() => setSheet(c.devGalleryProfile)}
-            onAdd={() => setSheet(c.devGalleryAdd)}
-            onBell={() => setSheet(c.devGalleryAlerts)}
-          />
-        }
-      />
-      <div className="gallery-body">
-        <Card title={c.devGalleryTones}>
-          <div className="stack">
-            {tones.map((t, i) => (
-              <ToneTag
-                key={t}
-                tone={t}
-                locale={locale}
-                size="banner"
-                meaning={meanings[i]}
-              />
-            ))}
-          </div>
-          <div className="cluster tone-set">
-            {tones.map((t) => (
-              <ToneTag key={t} tone={t} locale={locale} />
-            ))}
-          </div>
-        </Card>
-        <section id="week">
-          <h2 className="section-title">{c.devGalleryWeek}</h2>
-          <WeekStrip
-            days={dates}
-            locale={locale}
-            selected={selected}
-            onSelect={setSelected}
-          />
-        </section>
-        <section id="areas">
-          <h2 className="section-title">{c.devGalleryAreas}</h2>
-          <div className="grid-areas">
-            {areas.map((key, i) => (
-              <AreaTile
-                key={key}
-                areaKey={key}
-                label={areaLabels[i]}
-                tone={<ToneTag tone={areaTones[key]} locale={locale} />}
-                note={key === 'health' ? c.notMedicalAdvice : undefined}
-              >
-                {c.devGalleryText}
-              </AreaTile>
-            ))}
-          </div>
-        </section>
-        <Card title={c.devGalleryTiming}>
-          <div className="stack">
-            <InfoRow kind="clock" label={c.bestTime} value="09:00–10:00" />
-            <InfoRow kind="avoid" label={c.notIdeal} value="15:00–16:00" />
-            <Note>{c.devGalleryNote}</Note>
-            <span className="cluster">
-              <Icon name="check" />
-              {c.devGalleryCheck}
-              <Icon name="leaf" />
-              {c.devGalleryLeaf}
-            </span>
-          </div>
-        </Card>
-        <section id="controls">
-          <Card title={c.devGalleryControls}>
+    <ToastProvider>
+      <main lang={locale} className="gallery" id="gallery-top">
+        <Hero
+          greeting={c.devGalleryTitle}
+          detail={c.devGallerySubtitle}
+          art={art}
+          bar={
+            <AppBar
+              profile={profile}
+              initial={profile[0]}
+              addLabel={c.devGalleryAdd}
+              bellLabel={c.devGalleryAlerts}
+              onProfile={() => setProfilesOpen(true)}
+              onAdd={() => setSheet(c.devGalleryAdd)}
+              onBell={() => setSheet(c.devGalleryAlerts)}
+            />
+          }
+        />
+        <div className="gallery-body">
+          <Card title={c.dsFit}>
             <div className="stack">
               <div className="cluster">
-                <Chip>{c.devGalleryOption}</Chip>
-                <Chip selected={chip} onClick={() => setChip(!chip)}>
-                  {c.devGallerySelected}
-                </Chip>
-                <Chip selected={other} onClick={() => setOther(!other)}>
-                  {c.devGalleryOption}
-                </Chip>
-                <Chip disabled>{c.devGalleryDisabled}</Chip>
+                {(['harmonious', 'neutral', 'different'] as const).map(
+                  (kind) => (
+                    <FitLabel key={kind} kind={kind} locale={locale} />
+                  ),
+                )}
               </div>
-              {periods.map((v, i) => (
-                <SegmentedControl
+              <AINote locale={locale}>{c.devGalleryText}</AINote>
+              <TraditionalNote locale={locale}>
+                {c.devGalleryText}
+              </TraditionalNote>
+            </div>
+          </Card>
+          <Card title={c.devGalleryTones}>
+            <div className="stack">
+              {tones.map((t, i) => (
+                <ToneTag
+                  key={t}
+                  tone={t}
+                  locale={locale}
+                  size="banner"
+                  meaning={meanings[i]}
+                />
+              ))}
+            </div>
+            <div className="cluster tone-set">
+              {tones.map((t) => (
+                <ToneTag key={t} tone={t} locale={locale} />
+              ))}
+            </div>
+          </Card>
+          <section id="week">
+            <h2 className="section-title">{c.devGalleryWeek}</h2>
+            <WeekStrip
+              days={dates}
+              locale={locale}
+              selected={selected}
+              onSelect={setSelected}
+            />
+          </section>
+          <section id="areas">
+            <h2 className="section-title">{c.devGalleryAreas}</h2>
+            <div className="grid-areas">
+              {areas.map((key, i) => (
+                <AreaTile
+                  key={key}
+                  areaKey={key}
+                  label={areaLabels[i]}
+                  tone={<ToneTag tone={areaTones[key]} locale={locale} />}
+                  note={key === 'health' ? c.notMedicalAdvice : undefined}
+                >
+                  {c.devGalleryText}
+                </AreaTile>
+              ))}
+            </div>
+          </section>
+          <Card title={c.devGalleryTiming}>
+            <div className="stack">
+              <InfoRow kind="clock" label={c.bestTime} value="09:00–10:00" />
+              <InfoRow kind="avoid" label={c.notIdeal} value="15:00–16:00" />
+              <Note>{c.devGalleryNote}</Note>
+              <span className="cluster">
+                <Icon name="check" />
+                {c.devGalleryCheck}
+                <Icon name="leaf" />
+                {c.devGalleryLeaf}
+              </span>
+            </div>
+          </Card>
+          <section id="controls">
+            <Card title={c.devGalleryControls}>
+              <div className="stack">
+                <div className="cluster">
+                  <Chip>{c.devGalleryOption}</Chip>
+                  <Chip selected={chip} onClick={() => setChip(!chip)}>
+                    {c.devGallerySelected}
+                  </Chip>
+                  <Chip selected={other} onClick={() => setOther(!other)}>
+                    {c.devGalleryOption}
+                  </Chip>
+                  <Chip disabled>{c.devGalleryDisabled}</Chip>
+                </div>
+                {periods.map((v, i) => (
+                  <SegmentedControl
+                    key={i}
+                    label={c.devGalleryChoice}
+                    options={periodOptions}
+                    value={v}
+                    onChange={(key) =>
+                      setPeriods(periods.map((old, j) => (i === j ? key : old)))
+                    }
+                  />
+                ))}
+                <div className="cluster">
+                  <Button onClick={() => setSheet(c.devGallerySheet)}>
+                    {c.devGalleryOpen}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() => setSheet(c.devGalleryTheme)}
+                  >
+                    {c.devGalleryTheme}
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          </section>
+          <section id="appearance">
+            <Card title={c.devGalleryTheme}>
+              <ThemeToggle locale={locale} />
+            </Card>
+          </section>
+          <Card title={c.devGalleryState}>
+            <div className="stack">
+              <AIText label={c.aiBadge}>{c.devGalleryText}</AIText>
+              <AIText label={c.aiBadge} />
+              <Skeleton label={c.devGalleryLoading} />
+              <ComingSoon
+                title={areaLabels[5]}
+                areaKey="learning"
+                text={c.comingSoon}
+                icon={<Diya />}
+              />
+            </div>
+          </Card>
+          <Showcase
+            locale={locale}
+            openProfiles={() => setProfilesOpen(true)}
+          />
+          <Card title={c.devGalleryArt}>
+            <div className="art-shelf">
+              {art}
+              <Diya />
+            </div>
+          </Card>
+          <section data-testid="TokenReference">
+            <Card title={c.dsReference}>
+              <div className="swatches">
+                {[
+                  ['var(--page)', c.devGalleryWarm],
+                  ['var(--card)', c.devGallerySurface],
+                  ['var(--plum)', c.devGalleryAccent],
+                  ['var(--gold)', c.devGalleryGold],
+                ].map(([token, title]) => (
+                  <small key={token}>
+                    <i style={{ background: token }} />
+                    {title}
+                  </small>
+                ))}
+              </div>
+              <TokenReference key={choice} title={c.dsReference} />
+            </Card>
+          </section>
+          <section>
+            <h2 className="section-title">{c.devGalleryNav}</h2>
+            <div className="stack">
+              <BottomNav
+                active="home"
+                labels={labels}
+                label={c.navigation}
+                hrefs={{
+                  home: '/',
+                  chart: '/chart',
+                  planning: '/planning',
+                  ask: '/ask',
+                  more: '/more',
+                }}
+              />
+              {examples.map((active, i) => (
+                <BottomNav
                   key={i}
-                  label={c.devGalleryChoice}
-                  options={periodOptions}
-                  value={v}
+                  label={c.devGalleryNav + ' ' + (i + 1)}
+                  labels={labels}
+                  active={active}
                   onChange={(key) =>
-                    setPeriods(periods.map((old, j) => (i === j ? key : old)))
+                    setExamples(
+                      examples.map((item, j) => (j === i ? key : item)),
+                    )
                   }
                 />
               ))}
-              <div className="cluster">
-                <Button onClick={() => setSheet(c.devGallerySheet)}>
-                  {c.devGalleryOpen}
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() => setSheet(c.devGalleryTheme)}
-                >
-                  {c.devGalleryTheme}
-                </Button>
-              </div>
             </div>
-          </Card>
-        </section>
-        <section id="appearance">
-          <Card title={c.devGalleryTheme}>
-            <SegmentedControl
-              label={c.devGalleryTheme}
-              value={choice}
-              onChange={choose}
-              options={[
-                { key: 'system', label: c.devGallerySystem },
-                { key: 'light', label: c.devGalleryLight },
-                { key: 'dark', label: c.devGalleryDark },
-              ]}
-            />
-          </Card>
-        </section>
-        <Card title={c.devGalleryState}>
-          <div className="stack">
-            <AIText label={c.aiBadge}>{c.devGalleryText}</AIText>
-            <AIText label={c.aiBadge} />
-            <Skeleton label={c.devGalleryLoading} />
-            <ComingSoon
-              title={areaLabels[5]}
-              areaKey="learning"
-              text={c.comingSoon}
-              icon={<Diya />}
-            />
-          </div>
-        </Card>
-        <Card title={c.devGalleryArt}>
-          <div className="art-shelf">
-            {art}
-            <Diya />
-          </div>
-        </Card>
-        <Card title={c.devGalleryPalette}>
-          <div className="swatches">
-            {[
-              ['var(--page)', c.devGalleryWarm],
-              ['var(--card)', c.devGallerySurface],
-              ['var(--plum)', c.devGalleryAccent],
-              ['var(--gold)', c.devGalleryGold],
-            ].map(([token, title]) => (
-              <small key={token}>
-                <i style={{ background: token }} />
-                {title}
-              </small>
-            ))}
-          </div>
-        </Card>
-        <section>
-          <h2 className="section-title">{c.devGalleryNav}</h2>
-          <div className="stack">
-            <BottomNav
-              active="home"
-              labels={labels}
-              label={c.navigation}
-              hrefs={{
-                home: '/',
-                chart: '/chart',
-                planning: '/planning',
-                ask: '/ask',
-                more: '/more',
-              }}
-            />
-            {examples.map((active, i) => (
-              <BottomNav
-                key={i}
-                label={c.devGalleryNav + ' ' + (i + 1)}
-                labels={labels}
-                active={active}
-                onChange={(key) =>
-                  setExamples(examples.map((item, j) => (j === i ? key : item)))
-                }
-              />
-            ))}
-          </div>
-        </section>
-      </div>
-      <BottomNav
-        floating
-        labels={labels}
-        label={c.devGalleryNav}
-        active={nav}
-        onChange={(key) => {
-          setNav(key);
-          document.getElementById(links[key])?.scrollIntoView();
-        }}
-      />
-      <Sheet
-        open={!!sheet}
-        title={sheet}
-        closeLabel={c.devGalleryClose}
-        onClose={() => setSheet('')}
-      >
-        {sheet === c.devGalleryTheme ? (
-          <SegmentedControl
-            label={sheet}
-            value={choice}
-            onChange={choose}
-            options={[
-              { key: 'system', label: c.devGallerySystem },
-              { key: 'light', label: c.devGalleryLight },
-              { key: 'dark', label: c.devGalleryDark },
-            ]}
-          />
-        ) : (
-          <p>{c.devGalleryText}</p>
-        )}
-      </Sheet>
-    </main>
+          </section>
+        </div>
+        <BottomNav
+          floating
+          labels={labels}
+          label={c.devGalleryNav}
+          active={nav}
+          onChange={(key) => {
+            setNav(key);
+            document.getElementById(links[key])?.scrollIntoView();
+          }}
+        />
+        <ProfileSwitcher
+          open={profilesOpen}
+          onClose={() => setProfilesOpen(false)}
+          locale={locale}
+          selected={profile}
+          onSelect={setProfile}
+          profiles={['Asha', 'Ravi', 'Meera', 'Kabir', 'Dev'].map((name) => ({
+            id: name,
+            name,
+          }))}
+        />
+        <Sheet
+          open={!!sheet}
+          title={sheet}
+          closeLabel={c.devGalleryClose}
+          onClose={() => setSheet('')}
+        >
+          {sheet === c.devGalleryTheme ? (
+            <ThemeToggle locale={locale} />
+          ) : (
+            <p>{c.devGalleryText}</p>
+          )}
+        </Sheet>
+      </main>
+    </ToastProvider>
   );
 }

@@ -1,9 +1,19 @@
 # Bhava360 visual system
 
-The consumer shell and shared components use the approved Home v8 plum palette and Home v10 icon language. The phone layout centres a 390 px column with 16 px gutters. A warm, illustrated hero leads into softly outlined cards. Light and dark surfaces share the same geometry.
+The consumer shell and shared components use the approved Home v12 visual system with the established plum palette. The phone layout centres a 390 px column with 16 px gutters. A warm, illustrated hero leads into softly outlined cards. Light and dark surfaces share the same geometry.
 
 `packages/ui/src/tokens.css` owns the palette, semantic aliases, hero backgrounds, shadows, spacing, corners and type scale. Shared components consume these variables. Fraunces carries Latin headings and dates. Noto Sans carries body copy, with Noto Sans Kannada and Devanagari for their scripts. Indic headings use bold text with natural spacing.
 
 The development gallery demonstrates the primitives in all three languages. Controls use native buttons, radios and modal dialogs. Tone always has a distinct icon and a localized word. The staff origin retains its separate English shell.
 
 The signed-out shell uses the shared hero, brand app bar, illustrated section placeholders and fixed tab links. Home follows the seven-section v10 order. More owns language and appearance. Offline navigation offers a localized reconnect message.
+
+## Shared controls and gallery
+
+The canonical development gallery is `/design-system`. The original `/dev/gallery` shares its implementation and access policy. Profiles, form controls and notes in the gallery demonstrate component states with local state only.
+
+Fit labels use a heart, a pause mark and a change-of-direction glyph, alongside localized words. Day tones keep their existing identities. AI notes have a gold marker. Optional traditional suggestions have a dashed edge and their own label. Shared controls use a 44 px minimum target, visible focus and reduced-motion overrides. A native modal dialog contains profile selection and restores focus on dismissal.
+
+### Translation review
+
+Kannada and Hindi retain the catalogue's pending native-review status. The new keys are `dsHarmonious`, `dsNeutral`, `dsDifferent`, `dsAIReading`, `dsTraditional`, `dsSwitch`, `dsFit`, `dsName`, `dsDate`, `dsFields`, `dsSaved`, `dsSave`, `dsBack`, `dsReference`, `dsGlyphs`, `dsList`, `dsEmpty` and `dsDetails`. The gallery reuses `comingSoon`, `devGalleryClose` and `today`.

@@ -7,6 +7,8 @@ import {
   type ButtonHTMLAttributes,
 } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
+import { GlyphIcon } from './glyph-icon';
+import { AIBadge } from './notes';
 import { Icon } from './icons';
 export const tones = ['Supportive', 'Steady', 'Take care'] as const;
 export type Tone = (typeof tones)[number];
@@ -87,13 +89,18 @@ export function Chip({
 }
 export function Button({
   variant = 'primary',
+  loading = false,
+  disabled,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'ghost';
+  loading?: boolean;
 }) {
   return (
     <button
       type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       data-testid="Button"
       className={'button ' + variant}
       {...props}
@@ -142,36 +149,51 @@ export function AIText({
 }) {
   return children?.trim() ? (
     <p data-testid="AIText" className="ai-text">
-      <span>{label}</span>
+      <AIBadge label={label} />
       {children}
     </p>
   ) : null;
 }
-export function AppBar({
-  ...props
-}: (
-  | { appName: string; profile?: never; initial?: never; onProfile?: never }
-  | { profile: string; initial: string; onProfile: () => void; appName?: never }
-) & {
-  addLabel: string;
-  bellLabel: string;
-  onAdd: () => void;
-  onBell: () => void;
-}) {
-  const {
-    profile,
-    initial,
-    appName,
-    onProfile,
-    addLabel,
-    bellLabel,
-    onAdd,
-    onBell,
-  } = props;
+type AppBarProps =
+  | ({
+      variant?: 'home';
+      addLabel: string;
+      bellLabel: string;
+      onAdd: () => void;
+      onBell: () => void;
+    } & (
+      | {
+          profile: string;
+          initial: string;
+          onProfile: () => void;
+          appName?: never;
+        }
+      | { appName: string; profile?: never; initial?: never; onProfile?: never }
+    ))
+  | {
+      variant: 'page';
+      title: string;
+      backLabel: string;
+      onBack: () => void;
+      action?: ReactNode;
+    };
+export function AppBar(props: AppBarProps) {
+  if (props.variant === 'page')
+    return (
+      <header className="appbar ds-bar" data-testid="AppBar">
+        <button aria-label={props.backLabel} onClick={props.onBack}>
+          <GlyphIcon name="back" />
+        </button>
+        <strong className="display">{props.title}</strong>
+        {props.action}
+      </header>
+    );
+  const { profile, initial, addLabel, bellLabel, onProfile, onAdd, onBell } =
+    props;
   return (
-    <div data-testid="AppBar" className="appbar">
-      {appName !== undefined ? (
-        <strong className="shell-brand display">{appName}</strong>
+    <div data-testid="AppBar" className="appbar ds-bar">
+      {props.appName !== undefined ? (
+        <strong className="shell-brand display">{props.appName}</strong>
       ) : (
         <button onClick={onProfile}>
           <b>{initial}</b>
@@ -237,7 +259,10 @@ export function BottomNav({
       {navItems.map((i) => {
         const content = (
           <>
-            <Icon name={i} size={17} />
+            <GlyphIcon
+              name={i === 'planning' ? 'nav-plan' : `nav-${i}`}
+              size={21}
+            />
             {labels[i]}
           </>
         );
@@ -439,9 +464,13 @@ export function Sheet({
       }}
     >
       <div>
-        <h2 id={id}>{title}</h2>
+        <header className="sheet-heading">
+          <h2 id={id}>{title}</h2>
+          <Button variant="ghost" aria-label={closeLabel} onClick={onClose}>
+            <span aria-hidden="true">×</span>
+          </Button>
+        </header>
         {children}
-        <Button onClick={onClose}>{closeLabel}</Button>
       </div>
     </dialog>
   );
