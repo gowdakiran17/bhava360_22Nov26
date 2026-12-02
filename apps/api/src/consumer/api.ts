@@ -31,7 +31,7 @@ function json(
 export async function consumer(
   req: Request,
   pool: Pool,
-  settings: Settings,
+  settings: Settings & { apiOrigin: string },
   peerIp?: string,
   phrasingPort?: PhrasingPort,
 ) {
@@ -43,8 +43,8 @@ export async function consumer(
     const expected = new URL(settings.webOrigin);
     const origin = req.headers.get('origin');
     if (
-      (req.headers.get('host') ?? url.host) !== expected.host ||
-      (origin && origin !== expected.origin) ||
+      req.headers.get('host') !== new URL(settings.apiOrigin).host ||
+      (origin !== null && origin !== expected.origin) ||
       (req.method !== 'GET' && origin !== expected.origin)
     )
       throw new ApiError(403, 'denied');

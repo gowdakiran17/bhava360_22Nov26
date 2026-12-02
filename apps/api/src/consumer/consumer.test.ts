@@ -19,6 +19,7 @@ const settings = {
   environment: 'test',
   secret: randomBytes(32).toString('hex'),
   webOrigin: origin,
+  apiOrigin: 'https://api.example.test',
   delivery: mailbox,
 };
 let server: EmbeddedPostgres;
@@ -32,14 +33,18 @@ async function call(
   body?: object,
   session = cookie,
   env = 'test',
-  host = origin,
+  browserOrigin = origin,
   ip = '127.0.0.1',
   phrasingPort?: PhrasingPort,
 ) {
   return consumer(
-    new Request(host + '/consumer/' + path, {
+    new Request(settings.apiOrigin + '/consumer/' + path, {
       method,
-      headers: { origin: host, cookie: session },
+      headers: {
+        host: new URL(settings.apiOrigin).host,
+        origin: browserOrigin,
+        cookie: session,
+      },
       body: body ? JSON.stringify(body) : undefined,
     }),
     pool,
@@ -97,6 +102,27 @@ afterAll(async () => {
   await Promise.all(closedConnections);
   await server?.stop();
 });
+
+it.each([
+  ['GET', 'api.example.test', origin, 200],
+  ['GET', 'api.example.test', null, 200],
+  ['GET', 'consumer.example.test', origin, 403],
+  ['GET', 'api.example.test', 'https://other.example.test', 403],
+  ['POST', 'api.example.test', null, 403],
+  ['POST', 'api.example.test', 'https://other.example.test', 403],
+] as const)(
+  'checks %s Host %s and Origin %s before routing',
+  async (method, host, browserOrigin, status) => {
+    const headers = new Headers({ host });
+    if (browserOrigin !== null) headers.set('origin', browserOrigin);
+    const response = await consumer(
+      new Request(settings.apiOrigin + '/consumer/flags', { method, headers }),
+      pool,
+      settings,
+    );
+    expect(response.status).toBe(status);
+  },
+);
 
 it('rejects production dummy delivery and verification, even with a valid test challenge', async () => {
   expect(

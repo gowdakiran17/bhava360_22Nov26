@@ -17,9 +17,11 @@ async function handle(request: Request) {
     APP_ENV,
     TRUSTED_CLIENT_IP_HEADER,
   } = process.env;
+  const apiOrigin = process.env.API_ORIGIN || process.env.RENDER_EXTERNAL_URL;
   const local = APP_ENV === 'development' || APP_ENV === 'test';
   const secret = SESSION_SECRET ?? (local ? (localSecret ??= randomBytes(32).toString('hex')) : undefined);
   if (
+    !apiOrigin ||
     !WEB_ORIGIN ||
     WEB_ORIGIN === ADMIN_ORIGIN ||
     !DATABASE_URL ||
@@ -33,6 +35,7 @@ async function handle(request: Request) {
     request,
     pool,
     {
+      apiOrigin,
       webOrigin: WEB_ORIGIN,
       secret,
       environment: APP_ENV ?? '',

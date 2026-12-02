@@ -46,7 +46,6 @@ export async function proxy(
     const headers: Record<string, string> = {};
     const blocked = excluded(req.headers);
     for (const key of [
-      'host',
       'origin',
       'cookie',
       'content-type',
@@ -56,7 +55,7 @@ export async function proxy(
       const value = req.headers.get(key);
       if (value !== null && !blocked.has(key)) headers[key] = value;
     }
-    if (!headers.host) return unavailable();
+    headers.host = upstream.host;
 
     const client = upstream.protocol === 'https:' ? https : http;
     return await new Promise<Response>((resolve, reject) => {

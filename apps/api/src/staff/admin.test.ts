@@ -135,6 +135,7 @@ it('keeps consumer OTP, consumer sessions and staff credentials separate', async
     settings = {
       environment: 'test',
       secret: randomBytes(32).toString('hex'),
+      apiOrigin: ctx.publicOrigin,
       webOrigin: ctx.publicOrigin,
       delivery: mailbox,
     };
@@ -142,7 +143,10 @@ it('keeps consumer OTP, consumer sessions and staff credentials separate', async
     consumer(
       new Request(ctx.publicOrigin + '/consumer/otp/' + path, {
         method: 'POST',
-        headers: { origin: ctx.publicOrigin },
+        headers: {
+          host: new URL(ctx.publicOrigin).host,
+          origin: ctx.publicOrigin,
+        },
         body: JSON.stringify(body),
       }),
       pool,
@@ -281,10 +285,13 @@ it('validates overlays, publishes only as owner and requires a scoped revert app
     params = { entry, state: 'validated' };
   const publicCopy = () =>
     consumer(
-      new Request(ctx.publicOrigin + '/consumer/rule-copy?entry=' + entry),
+      new Request(ctx.publicOrigin + '/consumer/rule-copy?entry=' + entry, {
+        headers: { host: new URL(ctx.publicOrigin).host },
+      }),
       pool,
       {
         environment: 'test',
+        apiOrigin: ctx.publicOrigin,
         webOrigin: ctx.publicOrigin,
         secret: ctx.secret,
         delivery: new FixtureMailbox(),
