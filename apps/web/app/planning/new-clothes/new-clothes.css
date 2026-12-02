@@ -1,0 +1,370 @@
+.phone-shell.clothes-shell {
+  min-height: max(100svh, var(--clothes-full-height));
+  padding-bottom: calc(69px + env(safe-area-inset-bottom));
+  background: var(--page);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.clothes-shell[data-clothes-view='plan'] { --clothes-full-height: 904px; }
+.clothes-shell[data-clothes-view='good'] { --clothes-full-height: 879px; }
+.clothes-shell[data-clothes-view='maybe'] { --clothes-full-height: 864px; }
+
+.clothes-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--hair);
+}
+.clothes-header h1 { font-size: 20px; }
+.clothes-header a {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  min-height: var(--tap);
+  border-radius: var(--r-small);
+  color: var(--ink);
+}
+.clothes-content { padding: 5px 15px 0; }
+.clothes-card {
+  border: 1px solid var(--hair);
+  border-radius: var(--r-tile);
+  background: var(--card);
+}
+.clothes-eyebrow {
+  color: var(--goldtext);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+.clothes-shirt {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--goodbg);
+  color: var(--good);
+}
+.clothes-reading {
+  padding: 12px 14px 13px;
+  border-radius: 25px;
+  box-shadow: var(--shadow-card-soft);
+}
+.clothes-reading-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding-bottom: 10px;
+}
+.clothes-reading-header h2 {
+  font-size: 17px;
+  line-height: 1.18;
+  letter-spacing: 0;
+}
+.clothes-good-day {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--goodbg);
+  color: var(--good);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.clothes-window {
+  padding: 8px 0;
+  border-top: 1px solid var(--hair);
+}
+.clothes-window > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.clothes-window h3 {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.clothes-window strong {
+  flex: none;
+  color: var(--ink2);
+  font-size: 12px;
+}
+.clothes-window p {
+  margin-top: 4px;
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.clothes-reading-note {
+  margin-top: 1px;
+  padding: 8px 10px 9px;
+  border-radius: var(--r-small);
+  background: var(--goodbg);
+  color: var(--ink2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.clothes-reading-note strong { color: var(--ink); }
+
+.clothes-next { margin-top: 11px; }
+.clothes-next h2,
+.clothes-day-times h2 {
+  margin: 0 3px 6px;
+  font-size: 17px;
+  letter-spacing: 0;
+}
+.clothes-next h2 { margin-bottom: 5px; }
+.clothes-next ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.clothes-next-day {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 57px;
+  padding: 8px 10px;
+  text-align: start;
+}
+.clothes-next-day time {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 50px;
+  min-height: 40px;
+  padding: 2px;
+  border-radius: var(--r-small);
+  background: var(--goodbg);
+}
+.clothes-next-day time span {
+  color: var(--good);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.clothes-next-day time b {
+  font-family: Fraunces, serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+}
+.clothes-next-day strong,
+.clothes-line strong,
+.clothes-ask strong {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.clothes-next-day > span > span,
+.clothes-line > span:nth-child(2) > span,
+.clothes-ask > span:first-child > span {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.clothes-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 18px 1px 6px;
+}
+.clothes-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 3px 7px;
+  border-radius: 15px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.clothes-primary {
+  border: 1px solid var(--plum);
+  background: var(--plum);
+  color: var(--card);
+}
+.clothes-secondary,
+.clothes-date-controls button {
+  border: 1px solid var(--chipline);
+  background: var(--card);
+  color: var(--plum);
+}
+.clothes-ask {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  text-align: start;
+}
+.clothes-ask .ai-badge {
+  padding: 1px 7px;
+  font-size: 10px;
+  vertical-align: 1px;
+}
+.clothes-send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-small);
+}
+.clothes-footer {
+  margin: 10px 6px 0;
+  color: var(--ink2);
+  text-align: center;
+  font-size: 12px;
+}
+.clothes-footer p + p {
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.clothes-date {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 0 2px 11px 3px;
+}
+.clothes-date h2 {
+  font-size: 22px;
+  line-height: 1.15;
+}
+.clothes-date p {
+  margin-top: 4px;
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 600;
+}
+.clothes-date-controls {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding-top: 3px;
+}
+.clothes-date-controls button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 15px;
+}
+.clothes-line {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 17px;
+  align-items: center;
+  gap: 12px;
+  min-height: 74px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--chipline) 52%, transparent);
+  border-radius: 20px;
+  background: var(--goodbg);
+  color: var(--ink);
+  text-decoration: none;
+}
+.clothes-line .clothes-shirt {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-small);
+  background: var(--card);
+}
+.clothes-line > svg { color: var(--plum); }
+[data-clothes-view='maybe'] .clothes-line { background: var(--carebg); }
+[data-clothes-view='maybe'] .clothes-line .clothes-shirt { color: var(--care); }
+
+.clothes-fact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 8px 0 0;
+}
+.clothes-fact-grid > div { padding: 10px 12px 11px; }
+.clothes-fact-grid dd,
+.clothes-day-times dd { margin: 0; }
+.clothes-fact-grid strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.clothes-parts strong,
+.clothes-fact-grid dd span { margin-top: 1px; }
+.clothes-fact-grid dd span {
+  display: block;
+  color: var(--ink2);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.clothes-sky {
+  margin: 6px 2px 0;
+  padding-top: 7px;
+  border-top: 1px solid var(--hair);
+}
+.clothes-sky > div { padding-bottom: 9px; }
+.clothes-sky strong { margin-top: 3px; }
+.clothes-day-times { margin-top: 13px; }
+.clothes-day-times dl {
+  margin: 0;
+  padding: 5px 12px;
+}
+.clothes-day-times dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 0;
+}
+.clothes-day-times dl > div + div { border-top: 1px solid var(--hair); }
+.clothes-day-times dt { font-size: 10.5px; }
+.clothes-day-times dd {
+  font-size: 13px;
+  font-weight: 700;
+  text-align: end;
+}
+.clothes-day-times [data-tone='good'] { color: var(--good); }
+.clothes-day-times [data-tone='care'] { color: var(--care); }
+.clothes-day-times [data-tone='calm'] { color: var(--calm); }
+
+.clothes-shell .bottom-nav.floating {
+  width: min(calc(100% - 20px), 370px);
+  bottom: max(10px, env(safe-area-inset-bottom));
+  border-radius: 23px;
+}
+.clothes-shell .bottom-nav [aria-current='page']::before { width: 28px; }
+
+.clothes-shell:is(:lang(kn), :lang(hi)) .clothes-reading-header {
+  grid-template-columns: 44px minmax(0, 1fr);
+}
+.clothes-shell:is(:lang(kn), :lang(hi)) .clothes-good-day {
+  grid-column: 2;
+  justify-self: start;
+}
+.clothes-shell:is(:lang(kn), :lang(hi)) .clothes-footer { margin-bottom: 16px; }
