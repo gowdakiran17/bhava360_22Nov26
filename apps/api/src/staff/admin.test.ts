@@ -618,6 +618,9 @@ it('builds a public-field export only for the account on the request', async () 
 it('exposes the allowlisted settings shape without injected values', async () => {
   const payload = await (await call(jars.owner, 'settings')).json();
   expect(payload.map((v: { name: string }) => v.name)).toEqual([
+    'AI_PHRASER_PROVIDER',
+    'AI_PHRASER_MODEL',
+    'ANTHROPIC_API_KEY',
     'AI_PROVIDER',
     'GEMINI_API_KEY',
     'OPENAI_API_KEY',

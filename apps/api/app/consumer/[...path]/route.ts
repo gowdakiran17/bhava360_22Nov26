@@ -1,8 +1,10 @@
 import { randomBytes } from 'node:crypto';
+import { createPhrasingPort } from '@bhava360/ai';
 import { Pool } from 'pg';
 import { consumer } from '../../../src/consumer/api';
 import { FixtureMailbox } from '../../../src/consumer/otp';
 
+const phrasingPort = createPhrasingPort(process.env);
 const mailbox = new FixtureMailbox();
 let pool: Pool | undefined;
 let localSecret: string | undefined;
@@ -39,6 +41,7 @@ async function handle(request: Request) {
     TRUSTED_CLIENT_IP_HEADER
       ? (request.headers.get(TRUSTED_CLIENT_IP_HEADER) ?? undefined)
       : undefined,
+    phrasingPort,
   );
 }
 export { handle as GET, handle as POST, handle as PATCH, handle as DELETE };

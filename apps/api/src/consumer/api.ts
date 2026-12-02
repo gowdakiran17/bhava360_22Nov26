@@ -1,3 +1,4 @@
+import type { PhrasingPort } from '@bhava360/ai';
 import type { Pool } from 'pg';
 import { approvedCopy } from '../staff/kb';
 import { isIP } from 'node:net';
@@ -32,6 +33,7 @@ export async function consumer(
   pool: Pool,
   settings: Settings,
   peerIp?: string,
+  phrasingPort?: PhrasingPort,
 ) {
   let language = req.headers.get('accept-language')?.slice(0, 2) ?? 'en';
   try {
@@ -112,7 +114,7 @@ export async function consumer(
       .find((s) => s.startsWith(cookie + '='))
       ?.slice(cookie.length + 1);
     if (!token || !/^[\w-]{43}$/.test(token)) throw new ApiError(401, 'signIn');
-    return await transaction(pool, async (db) => {
+    const response = await transaction(pool, async (db) => {
       const session = (
         await db.query(
           `SELECT s.id,s.user_id,s.locale,s.active_profile_id FROM users u JOIN sessions s ON u.id=s.user_id
@@ -148,25 +150,39 @@ export async function consumer(
         const approved = await db.query(
           "SELECT rule_key FROM rule_catalogue WHERE state='approved'",
         );
-        return json(
-          await buildHome(
-            {
-              ...profile,
-              city:
-                (lang === 'en' ? profile.city : profile['name_' + lang]) ||
-                profile.city,
-              latitude: Number(profile.latitude),
-              longitude: Number(profile.longitude),
-              birthInstantUtc: profile.birth_instant.toISOString(),
-            },
-            period,
-            lang,
-            new Set(approved.rows.map((r) => r.rule_key)),
-            flag.rows[0]?.value === true,
-            settings.environment,
-            url.searchParams.get('date'),
-          ),
-        );
+        const enabled = flag.rows[0]?.value === true;
+        const aiConsent =
+          enabled &&
+          phrasingPort &&
+          (
+            await db.query(
+              "SELECT granted FROM consents WHERE user_id=$1 AND purpose='ai' ORDER BY recorded_at DESC, granted ASC LIMIT 1",
+              [session.user_id],
+            )
+          ).rows[0]?.granted === true;
+        // Release the database session lock before ephemeris and network work.
+        return async () =>
+          json(
+            await buildHome(
+              {
+                ...profile,
+                city:
+                  (lang === 'en' ? profile.city : profile['name_' + lang]) ||
+                  profile.city,
+                latitude: Number(profile.latitude),
+                longitude: Number(profile.longitude),
+                birthInstantUtc: profile.birth_instant.toISOString(),
+              },
+              period,
+              lang,
+              new Set(approved.rows.map((r) => r.rule_key)),
+              enabled,
+              settings.environment,
+              url.searchParams.get('date'),
+              undefined,
+              aiConsent ? phrasingPort : undefined,
+            ),
+          );
       }
       if (route === 'session' && ['GET', 'PATCH'].includes(req.method)) {
         if (req.method === 'PATCH') {
@@ -216,6 +232,7 @@ export async function consumer(
       }
       throw new ApiError(404, 'missing');
     });
+    return typeof response === 'function' ? await response() : response;
   } catch (error) {
     const failure =
       error instanceof ApiError ? error : new ApiError(503, 'unavailable');

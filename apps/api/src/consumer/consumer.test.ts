@@ -1,3 +1,4 @@
+import type { PhrasingPort } from '@bhava360/ai';
 import { randomBytes } from 'node:crypto';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -33,6 +34,7 @@ async function call(
   env = 'test',
   host = origin,
   ip = '127.0.0.1',
+  phrasingPort?: PhrasingPort,
 ) {
   return consumer(
     new Request(host + '/consumer/' + path, {
@@ -43,6 +45,7 @@ async function call(
     pool,
     { ...settings, environment: env },
     ip,
+    phrasingPort,
   );
 }
 const send = (channel = 'email', identifier = address) =>
@@ -345,6 +348,57 @@ it('requires an owned active profile, validates the civil date and honors the Ve
     city: expect.any(String),
     feed: { headline: expect.any(String) },
   });
+  const requests: {
+    sentences: string[];
+    tone?: string;
+    areaLabels: string[];
+  }[] = [];
+  const port: PhrasingPort = {
+    async phrase(input) {
+      const payload = JSON.parse(input);
+      requests.push(payload);
+      return { text: payload.sentences.join(' '), attribution: '✦ AI' };
+    },
+  };
+  const fixtureHome = () =>
+    call(route, 'GET', undefined, auth, 'test', origin, '127.0.0.1', port);
+  const grant = (ai: boolean) =>
+    call(
+      'consents',
+      'POST',
+      {
+        adult: true,
+        terms: true,
+        birthDetails: true,
+        consent_version: 'fixture-v1',
+        ai,
+      },
+      auth,
+    );
+  await grant(false);
+  expect((await (await fixtureHome()).json()).feed.aiLine).toBeNull();
+  expect(requests).toHaveLength(0);
+  await grant(true);
+  const granted = await (await fixtureHome()).json();
+  expect(requests.length).toBeGreaterThan(0);
+  expect(requests.length).toBeLessThanOrEqual(4);
+  for (const payload of requests)
+    expect(Object.keys(payload).sort()).toEqual([
+      'areaLabels',
+      'firstName',
+      'sentences',
+      'tone',
+    ]);
+  for (const [i, area] of granted.feed.areas
+    .filter((a: { text: string | null }) => a.text)
+    .entries()) {
+    expect(requests[i].tone).toBe(area.tone);
+    expect(requests[i].areaLabels).toHaveLength(1);
+  }
+  const count = requests.length;
+  await grant(false);
+  expect((await (await fixtureHome()).json()).feed.aiLine).toBeNull();
+  expect(requests).toHaveLength(count);
   await pool.query(
     "UPDATE feature_flags SET value='false' WHERE key='module.vedic' AND environment='development'",
   );
