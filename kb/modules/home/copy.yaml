@@ -363,6 +363,18 @@ messages:
     en: relationships
     kn: ಸಂಬಂಧಗಳು
     hi: रिश्ते
+  home-money-postposition:
+    en: money
+    kn: ಹಣ
+    hi: पैसे
+  home-star-ruler-sun:
+    en: the Sun
+    kn: ಸೂರ್ಯ
+    hi: सूर्य
+  home-star-ruler-moon:
+    en: the Moon
+    kn: ಚಂದ್ರ
+    hi: चंद्रमा
   area-noun-money:
     en: money
     kn: ಹಣ
