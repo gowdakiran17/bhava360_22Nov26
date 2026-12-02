@@ -231,6 +231,7 @@
 }
 .section-link {
   display: inline-flex;
+  gap: var(--sp-1);
   align-items: center;
   justify-content: center;
   padding: 0 4px;
@@ -298,8 +299,8 @@
   height: 7px;
   border-radius: 50%;
   box-sizing: content-box;
-  border: 2px solid var(--ink);
-  background: var(--card);
+  border: 2px solid var(--card);
+  background: var(--ink);
   z-index: 1;
 }
 .time-track span::after {
@@ -360,12 +361,12 @@
   text-transform: uppercase;
   color: var(--goldtext);
 }
-.time-row small,
-.week-note.Best small {
+.home-feed .time-row small,
+.home-feed .week-note.Best small {
   color: var(--good);
 }
-.homeAvoidRahuKaal small,
-.week-note.Care small {
+.home-feed .homeAvoidRahuKaal small,
+.home-feed .week-note.Care small {
   color: var(--care);
 }
 .time-row header {

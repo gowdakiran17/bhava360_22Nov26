@@ -104,7 +104,7 @@ export function Life({
         className="section-link end"
         onClick={() => open(c.homeFullTimeline)}
       >
-        {c.homeFullTimeline} ›
+        {c.homeFullTimeline} <span aria-hidden="true">&gt;</span>
       </button>
     </>
   );
@@ -137,7 +137,7 @@ export function Ask({ locale, href }: { locale: Locale; href: string }) {
           }
           key={n}
         >
-          {c[`sampleAskChip${n}`]} <span>›</span>
+          {c[`sampleAskChip${n}`]} <span aria-hidden="true">&gt;</span>
         </a>
       ))}
     </>

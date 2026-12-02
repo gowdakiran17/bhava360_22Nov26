@@ -42,6 +42,32 @@ for (const lang of ['en', 'kn'] as const)
             v.nodes.map((n) => n.target),
           ]),
         ).toEqual([]);
+      const labelColours = await page.evaluate(() => {
+        const probe = document.createElement('span');
+        document.body.append(probe);
+        function resolveColour(token: string) {
+          probe.style.color = 'var(' + token + ')';
+          return getComputedStyle(probe).color;
+        }
+        const colours = {
+          good: resolveColour('--good'),
+          care: resolveColour('--care'),
+        };
+        probe.remove();
+        return colours;
+      });
+      await expect(page.locator('.homeBestAbhijit small')).toHaveCSS(
+        'color',
+        labelColours.good,
+      );
+      await expect(page.locator('.homeGoodVenusHora small')).toHaveCSS(
+        'color',
+        labelColours.good,
+      );
+      await expect(page.locator('.homeAvoidRahuKaal small')).toHaveCSS(
+        'color',
+        labelColours.care,
+      );
       await expect(page.locator('.hero-copy p')).toHaveText(c.sampleHeroDate);
       if (lang === 'en')
         await expect(page.locator('.time-track')).toContainText('Now 9:40 AM');
@@ -89,6 +115,14 @@ for (const lang of ['en', 'kn'] as const)
           c[`sample${period}Headline`],
         );
         if (period === 'Week') {
+          await expect(page.locator('.week-note.Best small')).toHaveCSS(
+            'color',
+            labelColours.good,
+          );
+          await expect(page.locator('.week-note.Care small')).toHaveCSS(
+            'color',
+            labelColours.care,
+          );
           if (lang === 'kn')
             await expect(
               page.locator('.mini-week span:not(.sr-only)').first(),

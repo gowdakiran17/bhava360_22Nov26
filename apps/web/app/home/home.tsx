@@ -56,7 +56,7 @@ export function Home({
           {key === 'ask' && state === 'ready' && <AIBadge label={c.aiBadge} />}
           {action && (
             <button className="section-link" onClick={() => setSheet(action)}>
-              {action} ›
+              {action} <span aria-hidden="true">&gt;</span>
             </button>
           )}
         </header>
@@ -147,7 +147,7 @@ export function Home({
             <>
               <DateRows locale={locale} />
               <a className="section-link center" href={planningHref}>
-                {c.homeSeePlanner} ›
+                {c.homeSeePlanner} <span aria-hidden="true">&gt;</span>
               </a>
             </>,
           )}
