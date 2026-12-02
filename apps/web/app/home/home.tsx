@@ -25,6 +25,7 @@ import {
   LivePanchang,
   civil,
 } from './live-sections';
+import { SignInCard } from '../signin/sign-in-card';
 import './home.css';
 
 type State = 'loading' | 'empty' | 'error' | 'ready';
@@ -34,6 +35,7 @@ interface View {
   data: HomeDTO | null;
   profiles: Profile[];
   active: string | null;
+  auth?: 'signed-in' | 'signed-out';
 }
 const initial: View = {
   state: 'loading',
@@ -67,6 +69,7 @@ export function Home(props: Props) {
         const rows: { id: string; display_name: string }[] =
           await get('profiles');
         const base = {
+          auth: 'signed-in' as const,
           profiles: rows.map((r) => ({ id: r.id, name: r.display_name })),
           active: session.active_profile_id,
         };
@@ -89,7 +92,7 @@ export function Home(props: Props) {
         if (id === current.current)
           setView((v) =>
             e === 401
-              ? { ...initial, state: 'empty' }
+              ? { ...initial, state: 'empty', auth: 'signed-out' }
               : { ...v, data: null, state: e === 409 ? 'empty' : 'error' },
           );
       }
@@ -114,7 +117,9 @@ export function Home(props: Props) {
       refresh((v) => v + 1);
     } catch (e) {
       setView((v) =>
-        e === 401 ? { ...initial, state: 'empty' } : { ...v, state: 'error' },
+        e === 401
+          ? { ...initial, state: 'empty', auth: 'signed-out' }
+          : { ...v, state: 'error' },
       );
     } finally {
       pending.current = false;
@@ -214,11 +219,16 @@ export function HomeView({
       </section>
     );
   }
+  const add = () =>
+    window.location.assign(
+      view.auth === 'signed-in'
+        ? '/more/me/family?lang=' + locale
+        : '/signin?lang=' + locale,
+    );
   const barProps = {
-    onAdd: () =>
-      setSheet(!name && view.profiles.length ? c.dsSwitch : c.addProfile),
+    onAdd: add,
     onBell: () => setSheet(c.settingsNotifications),
-    addLabel: c.addProfile,
+    addLabel: c.peopleAdd,
     bellLabel: c.settingsNotifications,
   };
   return (
@@ -260,6 +270,7 @@ export function HomeView({
         }
       />
       <div className="home-content">
+        {view.auth === 'signed-out' && <SignInCard locale={locale} />}
         <Tabs
           label={c.homePeriodLabel}
           value={period}
@@ -360,6 +371,8 @@ export function HomeView({
         onClose={() => setSheet('')}
         onSelect={select}
         profiles={view.profiles}
+        onAdd={add}
+        addLabel={c.peopleAdd}
       />
       <div className={sheet === c.homeDetailTitle ? 'today-detail' : ''}>
         <Sheet

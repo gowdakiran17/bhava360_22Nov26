@@ -6,7 +6,7 @@ For local development, supply DATABASE_URL for local Postgres, API_ORIGIN for th
 
 | Method and path under /consumer | Request and result |
 |---|---|
-| POST /otp/request | Send channel (phone or email) and identifier. A generic 202 acknowledges the request. Ten-digit Indian numbers normalize to +91 and emails to lowercase. |
+| POST /otp/request | Send channel (phone or email) and identifier. A 202 acknowledges the request. Only in APP_ENV=test, a code issued to a seeded fixture is also returned as test_code. Ten-digit Indian numbers normalize to +91 and emails to lowercase. |
 | POST /otp/verify | Send channel, identifier, six-digit code and optional locale. Success returns authenticated and sets the cookie. |
 | GET or PATCH /session | Read locale and active_profile_id. PATCH accepts locale (en, kn or hi). |
 | POST /logout or /logout-all | Revoke the current session or all of the user's sessions and clear the current cookie. |
@@ -20,7 +20,7 @@ Known and approximate times use the gazetteer's IANA zone. Unknown time uses loc
 
 ## Fixture delivery
 
-The phone and email port currently delivers only to an in-process fixture mailbox. Use APP_ENV=development or test and rerun the synthetic seed after upgrading an issue 02 development database. Only the five allowlisted normalized identifiers per channel bound to the corresponding seeded user IDs can receive codes. Automated tests read the mailbox directly. No route returns codes, the server logs none, and staging, production and unspecified environments return 503 from both OTP operations. Live providers and non-fixture sign-in await the provider decision.
+The phone and email port currently delivers only to an in-process fixture mailbox. Use APP_ENV=development or test and rerun the synthetic seed after upgrading an issue 02 development database. Only the five allowlisted normalized identifiers per channel bound to the corresponding seeded user IDs can receive codes. Automated tests read the mailbox directly. Only the 202 body from POST /otp/request can include test_code, and only in APP_ENV=test after issuance to a seeded fixture. Development and non-fixture acknowledgements contain only accepted: true. Codes are excluded from headers and logs. Staging, production and unspecified environments return 503 from both OTP operations. Live providers and non-fixture sign-in await the provider decision.
 
 Codes expire after ten minutes, allow five mismatches and are replaced on resend after thirty seconds. Consuming a code and creating its session share a transaction. Separate ten-minute request and verify budgets allow six requests or twenty verifications per identifier and thirty requests or sixty verifications per IP. Exceeding a budget or resending early returns 429. PostgreSQL enforces shared budgets across API instances; only digests reach limit rows. Expired challenge and session retention follows the database retention guidance.
 

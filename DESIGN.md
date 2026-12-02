@@ -49,3 +49,7 @@ soon sheet. The Ask strings in Kannada and Hindi are drafts pending native revie
 ## Planner v1.1
 
 The Planning tab uses the December 2026 Bengaluru design fixture for Asha. Its month grid, purchase windows and 14 December sheet share the frozen v1.1 times. Other profiles keep the section frames. Month navigation, other activity results, calendar and reminder actions, and Ask follow-ups are previews with a coming-soon state. New Kannada and Hindi `planner*` strings are drafts pending native review.
+
+## Sign-in and Family (test)
+
+The two-step sign-in and Family form follow the cream review layouts using the shell’s plum, gold, and surface tokens in light and dark. The fixture selector and in-app code are available in the test environment. Family uses live profiles and the existing gazetteer, with empty birth fields and a separate consent checkbox. Edit, Invite, and Remove open Coming soon.

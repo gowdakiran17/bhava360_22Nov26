@@ -162,7 +162,7 @@ export async function otp(
       issueFixtureCode(db, settings, body, ip),
     );
     if (code) settings.delivery.send(who.channel, who.address, code);
-    return;
+    return { mode, code } as const;
   }
   const language = locale(body.locale ?? 'en');
   const code = text(body.code, 6);
@@ -200,5 +200,5 @@ export async function otp(
     return token;
   });
   if (!token) throw new ApiError(401, 'invalidCode');
-  return token;
+  return { mode, token } as const;
 }

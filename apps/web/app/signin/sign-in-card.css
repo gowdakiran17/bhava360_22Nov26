@@ -1,0 +1,11 @@
+.login-card-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 14px;
+  background: var(--ask-bubble);
+  color: var(--ask-on-bubble);
+  border-radius: var(--r-pill);
+  font-weight: 700;
+  text-decoration: none;
+}

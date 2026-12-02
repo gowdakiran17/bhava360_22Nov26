@@ -342,6 +342,8 @@ export function ProfileSwitcher({
   selected,
   onSelect,
   locale,
+  onAdd,
+  addLabel,
 }: {
   open: boolean;
   onClose: () => void;
@@ -349,6 +351,8 @@ export function ProfileSwitcher({
   selected: string;
   onSelect: (id: string) => void;
   locale: Locale;
+  onAdd?: () => void;
+  addLabel?: string;
 }) {
   const c = catalogue(locale);
   return (
@@ -374,6 +378,11 @@ export function ProfileSwitcher({
             {p.id === selected && <GlyphIcon name="check2" />}
           </button>
         ))}
+        {onAdd && addLabel && (
+          <button type="button" onClick={onAdd}>
+            {addLabel}
+          </button>
+        )}
       </div>
     </Sheet>
   );

@@ -1,0 +1,319 @@
+.people {
+  color: var(--ink);
+}
+.people-content {
+  display: grid;
+  gap: 14px;
+  padding: 0 16px 20px;
+}
+.people-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+  padding: 10px 16px;
+  color: var(--plum);
+}
+.people-bar a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.people-brand {
+  font:
+    600 24px/1.15 Fraunces,
+    serif;
+}
+.people-brand em {
+  font-style: normal;
+  color: var(--goldtext);
+}
+.people-bar nav {
+  display: flex;
+  margin-inline-start: auto;
+  border: 1px solid var(--chipline);
+  border-radius: var(--r-pill);
+  background: var(--chip);
+  padding-inline: 3px;
+}
+.people-bar nav a {
+  min-width: 44px;
+  justify-content: center;
+  font-size: 0.73rem;
+  padding: 0 5px;
+}
+.people-bar nav a[aria-current] {
+  font-weight: 800;
+  text-decoration: underline;
+}
+.people-hero {
+  background: linear-gradient(135deg, var(--lead1), var(--lead2));
+  border-radius: 28px;
+  padding: 20px 17px;
+}
+.people-hero p,
+.people-form legend,
+.people-name > span,
+.people-place > span {
+  margin: 0 0 7px;
+  color: var(--goldtext);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.people-hero h1 {
+  font:
+    600 27px/1.16 Fraunces,
+    serif;
+  margin: 0 0 6px;
+}
+.people-hero h1 em {
+  color: var(--goldtext);
+}
+.people-hero > span {
+  color: var(--ink2);
+  font-size: 0.78rem;
+}
+.people-card {
+  padding: 16px;
+  background: var(--card);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+.people-card h2 {
+  font:
+    600 22px/1.18 Fraunces,
+    serif;
+  margin: 0 0 4px;
+}
+.people-card p,
+.people footer {
+  font-size: 0.82rem;
+  color: var(--ink2);
+  margin: 0;
+}
+.people-profiles {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.people-profiles > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 3px 8px;
+  padding: 14px;
+}
+.people-profiles > li + li {
+  border-top: 1px solid var(--hair);
+}
+.people-profiles .people-pill {
+  max-width: 104px;
+  background: var(--navon);
+  border: 1px solid var(--chipline);
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  font-size: 0.7rem;
+  color: var(--goldtext);
+}
+.people-row-actions {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 9px;
+}
+.people button {
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.people button:disabled {
+  cursor: default;
+}
+.people-row-actions button,
+.people-invite {
+  border: 0;
+  background: none;
+  color: var(--plum);
+  padding: 0 3px;
+  font-size: 0.76rem;
+}
+.people-form,
+.people-form > fieldset {
+  display: grid;
+  gap: 17px;
+}
+.people form fieldset {
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.people-form legend small {
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+.people-form fieldset > p {
+  margin-top: 7px;
+}
+.people-name,
+.people-place {
+  display: grid;
+}
+.people-name input,
+.people-place input,
+.people-select {
+  min-height: 47px;
+  color: var(--ink);
+  border: 1px solid var(--chipline);
+  border-radius: 14px;
+  background: var(--card2);
+  min-width: 0;
+  padding: 8px 10px;
+}
+.people-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.people-select {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.72rem;
+  color: var(--muted);
+  min-height: 58px;
+  padding: 5px 6px;
+}
+.people-select select {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: none;
+}
+.people-select select:disabled {
+  opacity: 0.6;
+}
+.people-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.people-chips label,
+.people-accuracy label {
+  position: relative;
+  cursor: pointer;
+}
+.people-chips input,
+.people-accuracy input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.people-chips span,
+.people-accuracy span {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border: 1px solid var(--chipline);
+  border-radius: var(--r-pill);
+  padding: 5px 9px;
+  color: var(--plum);
+  font-size: 0.85rem;
+}
+.people-chips input:checked + span {
+  background: var(--ask-bubble);
+  color: var(--ask-on-bubble);
+  border-color: var(--ask-bubble);
+}
+.people-accuracy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.people-accuracy span {
+  border-radius: 14px;
+  background: var(--card2);
+  align-items: start;
+  flex-direction: column;
+  color: var(--ink);
+  height: 100%;
+}
+.people-accuracy input:checked + span {
+  border-color: var(--goldtext);
+  box-shadow: inset 0 0 0 1px var(--goldtext);
+}
+.people-accuracy small,
+.people-matches small {
+  display: block;
+  color: var(--muted);
+}
+.people-matches {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  border: 1px solid var(--chipline);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.people-matches li + li {
+  border-top: 1px solid var(--hair);
+}
+.people-matches button {
+  border: 0;
+  width: 100%;
+  text-align: start;
+  background: var(--card2);
+  color: var(--ink);
+  padding: 8px 10px;
+}
+.people-consent {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  min-height: 44px;
+  align-items: start;
+  color: var(--ink2);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.people-consent input {
+  margin: 4px auto;
+  width: 21px;
+  height: 21px;
+  accent-color: var(--ask-bubble);
+}
+.people-submit {
+  border: 1px solid var(--chipline);
+  border-radius: var(--r-pill);
+  width: 100%;
+  background: transparent;
+  color: var(--plum);
+  padding: 8px;
+}
+.people-submit[data-valid='true'] {
+  border-color: var(--ask-bubble);
+  background: var(--ask-bubble);
+  color: var(--ask-on-bubble);
+}
+.people-error {
+  border-inline-start: 3px solid var(--care);
+  padding-inline-start: 8px;
+}
+.people-saved p {
+  margin-bottom: 9px;
+}
+.people :focus-visible,
+.people input:focus-visible + span {
+  outline: 2px solid var(--goldtext);
+  outline-offset: 2px;
+}
+.people-matches button:focus-visible {
+  outline-offset: -3px;
+}

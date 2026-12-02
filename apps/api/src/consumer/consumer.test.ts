@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createServer, type AddressInfo } from 'node:net';
 import { Pool } from 'pg';
 import EmbeddedPostgres from 'embedded-postgres';
-import { beforeAll, afterAll, it, expect } from 'vitest';
+import { beforeAll, afterAll, it, expect, vi } from 'vitest';
 import { resolveBirth } from '@bhava360/core';
 import { run } from '../../../../packages/db/src/local';
 import { consumer } from './api';
@@ -58,10 +58,18 @@ const send = (channel = 'email', identifier = address) =>
 const verify = (code: string, channel = 'email', identifier = address) =>
   call('otp/verify', 'POST', { channel, identifier, code, locale: 'kn' });
 async function login(channel: 'email' | 'phone', identifier: string) {
-  expect((await send(channel, identifier)).status).toBe(202);
-  const code = mailbox.read(channel, identifier);
+  const request = await send(channel, identifier);
+  expect(request.status).toBe(202);
+  expect(request.headers.get('cache-control')).toBe('no-store');
+  const { test_code: code } = await request.json();
   expect(code).toMatch(/^\d{6}$/);
-  const response = await verify(code!, channel, identifier);
+  expect(mailbox.read(channel, identifier) === code).toBe(true);
+  expect(
+    [...request.headers].some(
+      ([name, value]) => name === 'test_code' || value.includes(code),
+    ),
+  ).toBe(false);
+  const response = await verify(code, channel, identifier);
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ authenticated: true });
   const header = response.headers.get('set-cookie')!;
@@ -430,3 +438,70 @@ it('requires an owned active profile, validates the civil date and honors the Ve
   );
   expect((await (await get(route)).json()).feed).toBeNull();
 }, 30000);
+
+it('returns an in-app fixture code for test email and phone without logging it', async () => {
+  await pool.query(
+    "UPDATE otp_challenges SET created_at=created_at-interval '31 seconds'",
+  );
+  const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map(
+    (method) => vi.spyOn(console, method),
+  );
+  try {
+    for (const [channel, identifier] of [
+      ['email', address],
+      ['phone', '9000000001'],
+    ] as const) {
+      const first = await send(channel, identifier);
+      expect(first.status).toBe(202);
+      const { test_code: code } = await first.json();
+      expect(code).toMatch(/^\d{6}$/);
+      expect(
+        [...first.headers].some(
+          ([name, value]) => name === 'test_code' || value.includes(code),
+        ),
+      ).toBe(false);
+      expect(
+        spies.some((spy) =>
+          spy.mock.calls.some((args) => JSON.stringify(args).includes(code)),
+        ),
+      ).toBe(false);
+
+      const resend = await send(channel, identifier);
+      expect(resend.status).toBe(429);
+      expect(await resend.json()).not.toHaveProperty('test_code');
+      expect((await verify(code, channel, identifier)).status).toBe(200);
+    }
+  } finally {
+    spies.forEach((spy) => spy.mockRestore());
+  }
+});
+
+it.each([
+  ['test', 'email', 'unknown@example.test', 202],
+  ['test', 'phone', '9000000009', 202],
+  ['development', 'email', 'meera@example.test', 202],
+  ['production', 'email', address, 503],
+  ['staging', 'email', address, 503],
+  ['', 'email', address, 503],
+] as const)(
+  'omits the code for %s %s %s',
+  async (environment, channel, identifier, status) => {
+    if (environment === 'development') {
+      await pool.query(
+        "UPDATE otp_challenges SET created_at=created_at-interval '31 seconds'",
+      );
+    }
+    const response = await call(
+      'otp/request',
+      'POST',
+      { channel, identifier },
+      '',
+      environment,
+    );
+    expect(response.status).toBe(status);
+    expect(response.headers.has('test_code')).toBe(false);
+    const body = await response.text();
+    if (status === 202) expect(body).toBe('{"accepted":true}');
+    else expect(JSON.parse(body)).not.toHaveProperty('test_code');
+  },
+);
