@@ -558,3 +558,27 @@
 @media (prefers-reduced-motion: reduce) {
   :root, [data-theme] { --motion-fast: 0s; --motion-base: 0s; --motion-sheet: 0s; }
 }
+
+:root, [data-theme="light"] {
+  --plus-active: #F1EDF2;
+  --plus-accent: #5A2E5E;
+  --plus-inset: #FCF9F0;
+  --plus-wash: #F7EDD2;
+  --plus-header: #FFF4D6;
+}
+[data-theme="dark"] {
+  --plus-active: #2B2340;
+  --plus-accent: #E9C46F;
+  --plus-inset: #231D3E;
+  --plus-wash: #48383C;
+  --plus-header: #1C162C;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --plus-active: #2B2340;
+    --plus-accent: #E9C46F;
+    --plus-inset: #231D3E;
+    --plus-wash: #48383C;
+    --plus-header: #1C162C;
+  }
+}
