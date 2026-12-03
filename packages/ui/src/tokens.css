@@ -1,4 +1,22 @@
 :root, [data-theme="light"] {
+  --dates-page: #fff7e6;
+  --dates-card: #fdfdfd;
+  --dates-inset: #fdf9ef;
+  --dates-line: #f0e5cc;
+  --dates-border: #e5ce9b;
+  --dates-pink: #f5e0ef;
+  --dates-lavender: #e6e0f7;
+  --dates-yellow: #faf2c7;
+  --dates-blue: #dae8f7;
+  --dates-gold: #f5eacc;
+  --dates-green: #d9efe2;
+  --dates-cta-start: #592d5d;
+  --dates-cta-end: #81565b;
+  --dates-cta-ink: #ffffff;
+  --dates-highlight: #f3f0f4;
+  --dates-info: #dce6f4;
+  --dates-hero: #f6f1e4;
+  --dates-backdrop: #58453073;
   --decisions-hero: #F9EFD6;
   --decisions-ai: #F6EACC;
   --decisions-action-end: #80575B;
@@ -145,6 +163,24 @@
   --hero-background: radial-gradient(120% 70% at 85% 18%, color-mix(in srgb, var(--heroglow) 55%, transparent) 0%, transparent 55%), linear-gradient(170deg, var(--hero1) 0%, var(--hero2) 100%);
 }
 [data-theme="dark"] {
+  --dates-page: #131022;
+  --dates-card: #1c1732;
+  --dates-inset: #221c3d;
+  --dates-line: #30284f;
+  --dates-border: #51417b;
+  --dates-pink: #40193f;
+  --dates-lavender: #2a244f;
+  --dates-yellow: #0e373b;
+  --dates-blue: #192b49;
+  --dates-gold: #312046;
+  --dates-green: #173925;
+  --dates-cta-start: #e5c8ec;
+  --dates-cta-end: #e7c3c4;
+  --dates-cta-ink: #1c1732;
+  --dates-highlight: #28223f;
+  --dates-info: #1e2a4e;
+  --dates-hero: #3e343f;
+  --dates-backdrop: #a69db36b;
   --decisions-hero: #473940;
   --decisions-ai: #302046;
   --decisions-action-end: #E7C5C5;
@@ -292,6 +328,24 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --dates-page: #131022;
+    --dates-card: #1c1732;
+    --dates-inset: #221c3d;
+    --dates-line: #30284f;
+    --dates-border: #51417b;
+    --dates-pink: #40193f;
+    --dates-lavender: #2a244f;
+    --dates-yellow: #0e373b;
+    --dates-blue: #192b49;
+    --dates-gold: #312046;
+    --dates-green: #173925;
+    --dates-cta-start: #e5c8ec;
+    --dates-cta-end: #e7c3c4;
+    --dates-cta-ink: #1c1732;
+    --dates-highlight: #28223f;
+    --dates-info: #1e2a4e;
+    --dates-hero: #3e343f;
+    --dates-backdrop: #a69db36b;
   --decisions-hero: #473940;
   --decisions-ai: #302046;
   --decisions-action-end: #E7C5C5;
