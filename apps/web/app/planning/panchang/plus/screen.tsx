@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { BottomNav, GlyphIcon, Sheet } from '@bhava360/ui';
 import { PlanningSegment } from '../planning-segment';
-import { panchangHref, PlusNotice, PlusRow } from './block';
+import { panchangHref, PlusRow } from './block';
 import { choghadiya, december, directions, hora, rhythms, summary, views, week, type View } from './sample';
 
 type Strings = ReturnType<typeof catalogue>;
@@ -46,8 +46,6 @@ function Choghadiya({ c }: { c: Strings }) {
       <Schedule c={c} rows={choghadiya.night} />
       {night && <p role="status">{c.comingSoon}</p>}
     </Group>
-    <PlusNotice title={c.plusChoghadiyaLocked} description={c.plusChoghadiyaMethod}
-      label={c.plusAdminOnly} icon="lockx" />
   </>;
 }
 
@@ -145,7 +143,6 @@ function Yogas({ c, open }: { c: Strings; open: Open }) {
     <button className="plus-card plus-remind" type="button" onClick={() => open(c.plusRemind)}>
       <span>{c.plusRemind}</span><span className="plus-toggle" aria-hidden="true" />
     </button>
-    <PlusNotice title={c.plusYogasLocked} description={c.plusYogasMethod} label={c.plusAdminOnly} icon="lockx" />
   </>;
 }
 
