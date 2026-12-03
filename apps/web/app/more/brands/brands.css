@@ -108,6 +108,12 @@
   color: var(--me-aside-ink);
 }
 .brands-person .brands-action { max-width: 148px; }
+@media (min-width: 385px) {
+  .brands-shell[lang=en] .brands-detail-hero .brands-person .brands-action {
+    padding-inline: 11px;
+    white-space: nowrap;
+  }
+}
 .brands-ai, .brands-admin, .brands-sound {
   color: var(--goldtext);
   border: 1px solid var(--chipline);
