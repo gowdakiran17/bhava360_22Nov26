@@ -11,7 +11,12 @@ export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.pw.ts',
   projects: [
-    { name: 'phone', testIgnore: '**/production-worker.pw.ts' },
+    { name: 'phone', testIgnore: ['**/production-worker.pw.ts', '**/admin.pw.ts'] },
+    {
+      name: 'admin-desktop',
+      testMatch: '**/admin.pw.ts',
+      use: { baseURL: 'http://127.0.0.1:3001', viewport: { width: 1440, height: 900 } },
+    },
     { name: 'production-pwa', testMatch: '**/production-worker.pw.ts' },
   ],
   workers: 1,
@@ -22,12 +27,16 @@ export default defineConfig({
     deviceScaleFactor: 2,
     launchOptions: { executablePath },
   },
-  webServer: {
+  webServer: [{
     command:
       'pnpm --filter @bhava360/api build && pnpm --filter @bhava360/web build && pnpm --filter @bhava360/web exec next start -H 127.0.0.1 -p ' +
       port,
     env: { APP_ENV: 'test', API_ORIGIN: 'http://127.0.0.1:3216' },
     url: 'http://127.0.0.1:' + port,
     timeout: 240000,
-  },
+  }, {
+    command: 'pnpm --filter @bhava360/admin build && pnpm --filter @bhava360/admin start',
+    url: 'http://127.0.0.1:3001',
+    timeout: 240000,
+  }],
 });
