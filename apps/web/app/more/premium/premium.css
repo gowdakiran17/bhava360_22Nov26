@@ -246,7 +246,8 @@
 .premium-refund strong { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
 .premium-design-copy { text-align: center; font-size: 13px; }
 .premium-paper-set { display: grid; gap: 10px; }
-.premium-paper { display: flex; flex-direction: column; gap: 5px; padding: 8%; min-width: 0; min-height: 0; aspect-ratio: 210 / 297; background: var(--prem-paper); color: var(--ink); font-size: 9px; border: 1px solid var(--chipline); }
+.premium-paper { display: flex; flex-direction: column; gap: 5px; padding: 8%; min-width: 0; min-height: min-content; aspect-ratio: 210 / 297; background: var(--prem-paper); color: var(--ink); font-size: 9px; border: 1px solid var(--chipline); }
+.premium-paper > * { flex-shrink: 0; }
 .premium-paper-cover { background: var(--prem-header); }
 .premium-paper :is(header,footer) { display: flex; justify-content: space-between; gap: 4px; color: var(--ink2); }
 .premium-paper header { border-bottom: 1px solid var(--gold); margin-bottom: 8px; padding-bottom: 5px; }
@@ -261,7 +262,8 @@
 .premium-paper .premium-months { padding: 7px; border-radius: 8px; }
 .premium-paper .premium-month-row { grid-template-columns: 34px 1fr; gap: 5px; }
 .premium-paper .premium-month-row + .premium-month-row { margin-top: 3px; padding-top: 3px; }
-.premium-paper .premium-month-row :is(h3,strong,p) { font: inherit; }
+.premium-paper .premium-month-row :is(h3,strong,p) { font-size: 7.5px; line-height: 1.3; }
+.premium-paper .premium-month-row strong { margin: 0; }
 .premium-paper .premium-month-row :is(h3,strong) { font-weight: 800; }
 .premium-paper .premium-month-label { font-size: 9px; color: var(--ink); padding: 2px; border-radius: 4px; }
 .premium-paper .premium-month-label small { font-size: 6px; }

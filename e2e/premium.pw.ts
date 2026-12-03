@@ -56,6 +56,7 @@ for (const locale of ['en', 'kn'] as const) {
 }
 
 test('Premium unlock, sample pages and placeholder actions stay local', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await page.goto(root);
   await page.getByRole('link', { name: 'Preview free' }).click();
   await expect(page).toHaveURL(root + '/preview');
@@ -75,7 +76,11 @@ test('Premium unlock, sample pages and placeholder actions stay local', async ({
   await expect(dialog).toBeHidden();
   await page.getByRole('button', { name: /Sample PDF page/ }).click();
   await expect(dialog.getByText('Born 20 Jan 1999 · Bengaluru')).toBeVisible();
-  await expect(dialog.getByText('Page 7 of 16', { exact: true })).toBeVisible();
+  const pageNumber = dialog.getByText('Page 7 of 16', { exact: true });
+  await pageNumber.scrollIntoViewIfNeeded();
+  await expect(pageNumber).toBeInViewport();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
   expect(requests.filter(url => !url.includes('/_next/'))).toEqual([]);
   expect(downloads).toEqual([]);
   await page.keyboard.press('Escape');
