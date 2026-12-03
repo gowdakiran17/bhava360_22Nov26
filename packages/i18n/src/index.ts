@@ -9,3 +9,5 @@ export const nativeReview = { kn: 'pending', hi: 'pending' } as const;
 export function catalogue(language: string): typeof en {
   return language === 'kn' || language === 'hi' ? catalogues[language] : en;
 }
+
+export { dashaCatalogue } from './dasha';
