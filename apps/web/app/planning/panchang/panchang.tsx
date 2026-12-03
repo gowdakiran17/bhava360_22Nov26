@@ -11,6 +11,7 @@ import {
   ProfileSwitcher,
   Sheet,
 } from '@bhava360/ui';
+import { PanchangPlusBlock } from './plus/block';
 import { PlanningSegment } from './planning-segment';
 import { asha, profiles } from './sample';
 import {
@@ -168,6 +169,7 @@ export function Panchang({
           {fallback(<Festivals c={c} />)}
         </Section>
         <Ask c={c} open={open} ready={ready} />
+        {ready && <PanchangPlusBlock locale={locale} keepLocale={keepLocale} />}
         <Locked c={c} detail />
         <footer>
           {c.footer}

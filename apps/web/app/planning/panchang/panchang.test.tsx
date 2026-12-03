@@ -51,7 +51,10 @@ it('renders the complete frozen Panchang and Planning chrome without requesting 
     ])
       expect(html).toContain(entry);
     expect(html).toContain('aria-disabled="true"');
-    expect(html).not.toMatch(/SAMPLE|choghadiya/i);
+    expect(html).not.toMatch(/SAMPLE ·|>SAMPLE</);
+    const plusBlock = html.indexOf('id="plus-today-title"');
+    expect(plusBlock).toBeGreaterThan(html.indexOf(c.panFestivals));
+    expect(plusBlock).toBeLessThan(html.indexOf(c.panTechnical));
     expect(fetch).not.toHaveBeenCalled();
   } finally {
     fetch.mockRestore();
