@@ -70,6 +70,7 @@
 .transits-orb svg { fill: currentColor; stroke-width: 0; }
 
 .transits-content { display: grid; gap: 22px; padding: 14px 16px 0; }
+.transits-shell:has([data-view="saturn-ahead"]) { min-height: max(100dvh, 875px); }
 .transits-content[data-view="sky"], .transits-content[data-view="sade-sati"] { padding-bottom: 48px; }
 .transits-card {
   min-width: 0;
@@ -91,6 +92,7 @@
   letter-spacing: .05em;
   text-transform: uppercase;
 }
+.transits-hero:has(p) { padding-bottom: 12px; }
 .transits-hero h2 { margin-top: 4px; font-size: 22.5px; line-height: 1.2; }
 .transits-hero p { margin-top: 6px; color: var(--ink2); font-size: 14px; line-height: 1.55; }
 .transits-group h2 { margin: 0 4px 10px; font-size: 19px; }
@@ -214,7 +216,7 @@ button.transits-row { background: transparent; border: 0; }
   font-size: 14.5px;
   line-height: 1.58;
 }
-.transits-help { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; font-size: 14px; }
+.transits-help { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; font-size: 13.5px; }
 .transits-help span {
   display: grid;
   place-items: center;
@@ -226,7 +228,7 @@ button.transits-row { background: transparent; border: 0; }
 }
 .transits-customs { padding-inline-start: 12px; list-style: "·  "; }
 .transits-customs li + li { margin-top: 4px; }
-.transits-steps .transits-row { align-items: flex-start; padding-block: 12px 14px; }
+.transits-steps .transits-row { align-items: flex-start; padding-block: 12px; }
 .transits-steps small, .transits-family small { margin-top: 3px; line-height: 1.45; }
 .transits-number {
   display: grid;
@@ -293,5 +295,8 @@ button.transits-row { background: transparent; border: 0; }
   font-weight: 800;
   letter-spacing: .025em;
   line-height: 1.4;
+}
+@media (min-width: 380px) {
+  .transits-tradition:lang(en) header span { flex: none; white-space: nowrap; }
 }
 .transits-tradition p + p, .transits-customs + p { margin-top: 8px; }
