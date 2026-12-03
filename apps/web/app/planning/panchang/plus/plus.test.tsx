@@ -18,7 +18,6 @@ it('shows the frozen day and approved night rows with choghadiya rhythms', () =>
   expect(html.match(/<li/g)).toHaveLength(12);
   expect(html).toMatch(/aria-current="time"><b>9:18 – 10:44 AM<\/b>/);
   expect(html).toContain(c.plusDifferent);
-  expect(html).toContain(c.plusAdminOnly);
 });
 
 it('shows only uses for the twelve day horas and first six night horas', () => {
@@ -49,4 +48,15 @@ it('includes both December 18 entries and the next Guru Pushya', () => {
   expect(html.match(/<b>18<\/b>/g)).toHaveLength(2);
   expect(html).toContain(c.plusAmritSiddhi);
   expect(html).toContain(c.plusGuruMeaning);
+});
+
+it.each([
+  ['choghadiya', /How choghadiya is worked out|Sunrise to sunset ÷ 8|split into eight parts/i],
+  ['hora', /weekday's lord at sunrise/i],
+  ['travel', /Moon is in Virgo, which marks the south/i],
+  ['yogas', /How special yogas are found|Weekday × nakshatra tables|Uttara Phalguni and Hasta|one special star for each weekday|Pushya on a Thursday/i],
+] as const)('omits technical reasoning and the admin tag from the consumer %s view', (view, method) => {
+  const html = renderToStaticMarkup(<PanchangPlus view={view} locale="en" />);
+  expect(html).not.toMatch(method);
+  expect(html).not.toMatch(/admin only/i);
 });
