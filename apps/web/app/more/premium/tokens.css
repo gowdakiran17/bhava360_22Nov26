@@ -1,0 +1,34 @@
+.premium-shell {
+  --prem-hero: linear-gradient(153deg, var(--hero1), var(--hero2) 66%, var(--lead2));
+  --prem-header: linear-gradient(163deg, var(--hero1), var(--hero2));
+  --prem-success: linear-gradient(165deg, var(--hero1), var(--hero2) 58%, var(--card));
+  --prem-feature: linear-gradient(142deg, var(--lead1), var(--lead2) 78%, var(--card));
+  --prem-bundle: linear-gradient(142deg, var(--t-inner), var(--card));
+  --prem-warm-surface: var(--t-inner);
+  --prem-selected: var(--sel);
+  --prem-border: var(--selline);
+  --prem-on-primary: var(--card);
+  --prem-hill-back: color-mix(in srgb, var(--leaf), var(--t-inner));
+  --prem-hill: color-mix(in srgb, var(--leaf) 85%, var(--gold2));
+  --prem-glow: var(--glow2);
+  --prem-backdrop: color-mix(in srgb, var(--pan-backdrop) 52%, transparent);
+  --prem-paper: var(--ask-chrome);
+  --prem-spot: color-mix(in srgb, var(--good) 20%, var(--card));
+  --prem-shelf-money: var(--t-money);
+}
+[data-theme="dark"] .premium-shell {
+  --prem-on-primary: var(--ink-ill);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .premium-shell {
+    --prem-on-primary: var(--ink-ill);
+  }
+}
+.premium-paper-set {
+  --prem-header: linear-gradient(153deg, var(--hero1), var(--hero2) 72%, var(--ask-chrome));
+  --prem-warm-surface: var(--t-inner);
+  --prem-hill-back: color-mix(in srgb, var(--leaf), var(--t-inner));
+  --prem-hill: color-mix(in srgb, var(--leaf) 85%, var(--gold2));
+  --prem-glow: var(--glow2);
+  --prem-paper: var(--ask-chrome);
+}
