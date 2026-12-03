@@ -1,6 +1,7 @@
 import { AskMedallion, GlyphIcon, LifeLandscape } from '@bhava360/ui';
 import { AiBadge, Badge } from './badges';
 import { ReportAreaArt } from './area-art';
+import { ReportActionIcon } from './action-icon';
 import { keyMonths, shifts, yearAreas, type ReportProps } from './sample';
 
 function Periods({ c }: Pick<ReportProps, 'c'>) {
@@ -79,7 +80,7 @@ export function YearAhead({
           aria-label={c.reportsShare}
           onClick={share}
         >
-          <GlyphIcon name="share" size={19} />
+          <ReportActionIcon kind="share" size={19} />
         </button>
         <button
           type="button"
@@ -87,7 +88,7 @@ export function YearAhead({
           aria-label={c.reportsPDF}
           onClick={pdf}
         >
-          <GlyphIcon name="download" size={19} />
+          <ReportActionIcon kind="pdf" size={19} />
         </button>
       </header>
 
@@ -204,11 +205,11 @@ export function YearAhead({
       <div className="reports-panel reports-share">
         <div>
           <button type="button" className="reports-primary" onClick={share}>
-            <GlyphIcon name="share" size={16} />
+            <ReportActionIcon kind="share" size={16} />
             {c.reportsShare}
           </button>
           <button type="button" className="reports-control" onClick={pdf}>
-            <GlyphIcon name="download" size={16} />
+            <ReportActionIcon kind="pdf" size={16} />
             {c.reportsPDF}
           </button>
         </div>
@@ -225,7 +226,7 @@ export function YearAhead({
           <span>{c.reportsQuestion}</span>
         </span>
         <span className="reports-send">
-          <GlyphIcon name="arrow" size={17} />
+          <ReportActionIcon kind="ask" size={17} />
         </span>
       </button>
     </div>
