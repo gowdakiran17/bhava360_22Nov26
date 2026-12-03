@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { mkdir } from 'node:fs/promises';
 import { catalogue } from '../packages/i18n/src';
 
-const dir = 'artifacts/screens/S07';
+const dir = 'artifacts/screens/S-links';
 
 test.beforeAll(async () => {
   await mkdir(dir, { recursive: true });
@@ -81,14 +81,20 @@ test('More keeps future links and opens every available placeholder without send
     '/more/compatibility',
   );
 
-  await expect(
-    page.getByRole('link', { name: new RegExp(c.moreReports) }),
-  ).toHaveAttribute('href', '/more/reports');
+  for (const [name, href] of [
+    [c.namesFind, '/more/baby-names'],
+    [c.namesTitle, '/more/baby-names'],
+    [c.moreBrandsExplore, '/more/brands'],
+    [c.moreReports, '/more/reports'],
+    [c.moreFestivals, '/planning/festivals'],
+  ]) {
+    await expect(page.getByRole('link', { name: new RegExp(name) })).toHaveAttribute('href', href);
+  }
+  await expect(page.locator('.more-content').getByText(c.comingSoon, { exact: true })).toHaveCount(1);
 
   const dialog = page.getByRole('dialog');
   for (const label of [
     c.moreLearn,
-    c.moreFestivals,
     c.moreNumerology,
     c.moreWestern,
     c.moreHelp,

@@ -62,14 +62,18 @@ test('navigates frozen checks and keeps placeholder actions local', async ({ pag
   }
 
   await page.goto(root + '?lang=en');
-  await placeholder(/Griha pravesh date/);
+  for (const name of [c.decisionsGriha, c.decisionsBuying]) {
+    await expect(page.getByRole('link', { name: name + ' ' + c.decisionsOpens }))
+      .toHaveAttribute('href', '/planning/dates?lang=en');
+  }
   await page.getByRole('link', { name: /New house Facing/ }).click();
   await placeholder(c.decisionsCompass);
   await placeholder(/NE North-east/);
   await placeholder(c.decisionsHouseNumber + ': 402');
   await page.getByRole('link', { name: c.decisionsSee }).click();
   await expect(page.getByRole('heading', { name: c.decisionsMostly })).toBeVisible();
-  await placeholder(c.decisionsFind);
+  await expect(page.getByRole('link', { name: c.decisionsFind }))
+    .toHaveAttribute('href', '/planning/dates?lang=en');
   await placeholder(c.decisionsSave);
   await page.getByRole('link', { name: c.dsBack }).click();
   await page.getByRole('link', { name: /Vehicle number Before/ }).click();

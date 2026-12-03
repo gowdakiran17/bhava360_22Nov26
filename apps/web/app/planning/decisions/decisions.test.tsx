@@ -17,6 +17,7 @@ it('links to the three frozen checks and marks Planning current', () => {
   }
   expect(html).toContain('href="/planning?lang=en" aria-current="page"');
   expect(html).toContain(c.decisionsOpens);
+  expect(html.split('href="/planning/dates?lang=en"')).toHaveLength(3);
   expect(html).not.toMatch(/href="[^"]*good-dates|design review|<form/);
 });
 
@@ -31,6 +32,7 @@ it('renders the fixed house input without collecting address or birth data', () 
 it('shows the house comparison and locked method', () => {
   const html = renderToStaticMarkup(<Decisions locale="en" screen="result" />);
   expect(html).toContain(c.decisionsMostly);
+  expect(html).toContain(`href="/planning/dates?lang=en">${c.decisionsFind}</a>`);
   expect(html).toContain(c.decisionsPurchase);
   expect(html).toContain(c.decisionsAdmin);
   expect(html.match(/data-tone="Different"/g)).toHaveLength(2);

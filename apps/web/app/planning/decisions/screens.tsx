@@ -9,6 +9,7 @@ export type DecisionContext = {
   t: (key: Key) => string;
   soon: (title: string) => void;
   route: (path?: string) => string;
+  datesHref: string;
   comingSoon: string;
 };
 
@@ -55,7 +56,7 @@ function Hero({ label, title, children }: { label: string; title: string; childr
   </section>;
 }
 
-export function Hub({ t, soon, route, comingSoon }: DecisionContext) {
+export function Hub({ t, soon, route, datesHref, comingSoon }: DecisionContext) {
   return <>
     <Hero label={t('Before')} title={t('Intro')}>
       <p>{t('IntroBody')}</p>
@@ -65,14 +66,15 @@ export function Hub({ t, soon, route, comingSoon }: DecisionContext) {
       <h2>{t(title)}</h2>
       <div className="decisions-tiles">
         {tiles.map(([name, detail, icon, tint, link]) => {
+          const href = detail === 'Opens' ? datesHref : link && route(link);
           const content = <>
             <Icon name={icon} />
-            {!link && detail !== 'Opens' && <Badge tone="Soon">{comingSoon}</Badge>}
+            {!href && <Badge tone="Soon">{comingSoon}</Badge>}
             <strong>{t(name)}</strong>
             <span>{t(detail)}</span>
           </>;
-          return link
-            ? <a className="decisions-tile" key={name} data-tint={tint} href={route(link)}>{content}</a>
+          return href
+            ? <a className="decisions-tile" key={name} data-tint={tint} href={href}>{content}</a>
             : <button className="decisions-tile" key={name} data-tint={tint} type="button" onClick={() => soon(t(name))}>{content}</button>;
         })}
       </div>
@@ -162,7 +164,7 @@ const houseDetails = [
 ] as const;
 
 export function HouseResult(context: DecisionContext) {
-  const { t, soon } = context;
+  const { t, soon, datesHref } = context;
   return <>
     <Hero label={t('Flat')} title={t('Mostly')}><p>{t('MostlyCopy')}</p></Hero>
     <section className="decisions-panel decisions-section">
@@ -171,7 +173,7 @@ export function HouseResult(context: DecisionContext) {
         <span><strong>{t(title)}</strong><small>{t(text)}</small></span>
         <Badge tone={tone}>{t(tone)}</Badge>
       </div>)}
-      <div className="decisions-find"><button type="button" className="decisions-action" onClick={() => soon(t('Find'))}>{t('Find')}</button></div>
+      <div className="decisions-find"><a className="decisions-action" href={datesHref}>{t('Find')}</a></div>
     </section>
     <section className="decisions-ai decisions-section">
       <h2 className="decisions-kicker"><Orb />{t('AI')}</h2>
