@@ -43,9 +43,11 @@ export function ReportsHub({
             aria-label={c.reportsName + ' · ' + c.reportsProfileSwitch}
             onClick={() => comingSoon(c.reportsProfileSwitch)}
           >
-            <span className="reports-avatar" aria-hidden="true">
-              {c.reportsName[0]}
-            </span>
+            <span
+              className="reports-avatar"
+              aria-hidden="true"
+              data-initial={c.reportsName[0]}
+            />
             {c.reportsName}
             <GlyphIcon name="down" size={15} />
           </button>

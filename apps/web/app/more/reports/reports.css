@@ -109,6 +109,9 @@
   color: var(--plum);
   font-size: 12px;
 }
+.reports-avatar::before {
+  content: attr(data-initial);
+}
 .reports-profile-bar .reports-add {
   width: 34px;
   border-style: dashed;
