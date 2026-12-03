@@ -17,6 +17,11 @@
   --dates-info: #dce6f4;
   --dates-hero: #f6f1e4;
   --dates-backdrop: #58453073;
+  --decisions-hero: #F9EFD6;
+  --decisions-ai: #F6EACC;
+  --decisions-action-end: #80575B;
+  --decisions-action-ink: #FFFFFF;
+  --decisions-money: #FBF4C8;
   --page: #FFF7E6;
   --festivals-surface: #fffefd;
   --festivals-raised: #fdf9ef;
@@ -176,6 +181,11 @@
   --dates-info: #1e2a4e;
   --dates-hero: #3e343f;
   --dates-backdrop: #a69db36b;
+  --decisions-hero: #473940;
+  --decisions-ai: #302046;
+  --decisions-action-end: #E7C5C5;
+  --decisions-action-ink: #201632;
+  --decisions-money: #103A3A;
   --page: #120E22;
   --festivals-surface: #1b1632;
   --festivals-raised: #231d40;
@@ -336,6 +346,11 @@
     --dates-info: #1e2a4e;
     --dates-hero: #3e343f;
     --dates-backdrop: #a69db36b;
+  --decisions-hero: #473940;
+  --decisions-ai: #302046;
+  --decisions-action-end: #E7C5C5;
+  --decisions-action-ink: #201632;
+  --decisions-money: #103A3A;
   --page: #120E22;
   --festivals-surface: #1b1632;
   --festivals-raised: #231d40;
