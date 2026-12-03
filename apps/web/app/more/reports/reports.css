@@ -776,3 +776,17 @@
   width: 30px;
   height: 30px;
 }
+
+.reports-shell:lang(en) {
+  font-family: system-ui, sans-serif;
+}
+.reports-shell .reports-feature h2:lang(en) {
+  font-size: 22px;
+}
+.reports-profile-bar .reports-add {
+  width: 30px;
+  min-height: 30px;
+}
+.reports-filters button[aria-pressed='true'] {
+  border-color: var(--plum);
+}

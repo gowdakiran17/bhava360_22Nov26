@@ -1,6 +1,10 @@
-import { requestLocale } from '../../../lib/request-locale';
+import { reportLocale, type ReportSearchParams } from './locale';
 import { Reports } from './reports';
 
-export default async function ReportsPage() {
-  return <Reports locale={await requestLocale()} />;
+export default async function ReportsPage({
+  searchParams,
+}: {
+  searchParams: ReportSearchParams;
+}) {
+  return <Reports locale={await reportLocale(searchParams)} />;
 }

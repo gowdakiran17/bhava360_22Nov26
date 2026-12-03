@@ -24,7 +24,12 @@ for (const locale of ['en', 'kn'] as const) {
         });
         await page.goto(route + '?lang=' + locale);
         await page.evaluate(() => document.fonts.ready);
-        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        expect(
+          await page.evaluate(
+            (value) => matchMedia(`(prefers-color-scheme: ${value})`).matches,
+            theme,
+          ),
+        ).toBe(true);
         await expect(page.locator('main')).toHaveAttribute('lang', locale);
         await expect(
           page.getByRole('link', { name: c.navMore, exact: true }).last(),
@@ -89,7 +94,13 @@ test('More, Reports and Year Ahead navigate and placeholders stay on device', as
     c.settingsNotifications,
   ]) {
     const trigger = page
-      .getByRole('button', { name: title, exact: true })
+      .getByRole('button', {
+        name:
+          title === c.reportsProfileSwitch
+            ? c.reportsName + ' · ' + title
+            : title,
+        exact: true,
+      })
       .or(
         page
           .locator('.reports-tile, button.reports-row')

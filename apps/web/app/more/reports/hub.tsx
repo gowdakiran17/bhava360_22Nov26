@@ -40,7 +40,7 @@ export function ReportsHub({
           <button
             type="button"
             className="reports-profile"
-            aria-label={c.reportsProfileSwitch}
+            aria-label={c.reportsName + ' · ' + c.reportsProfileSwitch}
             onClick={() => comingSoon(c.reportsProfileSwitch)}
           >
             <span className="reports-avatar" aria-hidden="true">
@@ -102,12 +102,8 @@ export function ReportsHub({
             </div>
             <span className="reports-calendar" aria-hidden="true">
               <svg viewBox="0 0 80 80" width="80" height="80">
-                <rect
-                  cx="16"
-                  cy="21"
-                  width="48"
-                  height="42"
-                  rx="6"
+                <path
+                  d="M22 21h36q6 0 6 6v30q0 6-6 6H22q-6 0-6-6V27q0-6 6-6Z"
                   fill="var(--paper)"
                   stroke="var(--ink-ill)"
                   strokeWidth="2"
