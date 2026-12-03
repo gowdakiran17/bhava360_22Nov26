@@ -139,6 +139,7 @@
 }
 .areas-row-arrow small { line-height: 1.3; }
 .areas-date { grid-template-columns: 46px minmax(0, 1fr) 17px; padding-inline-end: 27px; }
+.areas-date > div { max-inline-size: 205px; }
 .areas-date time { text-align: center; }
 .areas-date time b { display: block; font: 600 20px/1.1 Fraunces, Georgia, serif; }
 .areas-date time small { font-size: 11px; font-weight: 800; text-transform: uppercase; }
