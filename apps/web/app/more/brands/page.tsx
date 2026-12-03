@@ -1,6 +1,6 @@
-import { requestLocale } from '../../../lib/request-locale';
 import { Brands } from './brands';
+import { brandsPreferences, type BrandsQuery } from './request';
 
-export default async function BrandsPage() {
-  return <Brands screen="hub" locale={await requestLocale()} />;
+export default async function BrandsPage({ searchParams }: { searchParams: BrandsQuery }) {
+  return <Brands screen="hub" {...await brandsPreferences(searchParams)} />;
 }

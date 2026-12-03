@@ -58,7 +58,7 @@ test('search, navigation, and unapproved actions stay in the local Brands flow',
   });
   const search = page.getByRole('textbox', { name: text('brandsSearch') });
   await search.fill('Creta');
-  await expect(page.getByText(common.comingSoon, { exact: true })).toBeVisible();
+  await expect(page.locator('.brands-results').getByText(common.comingSoon, { exact: true })).toBeVisible();
   await search.fill('Lucid');
   await page.getByRole('button', { name: text('brandsSuggest') }).click();
   const sheet = page.getByRole('dialog');

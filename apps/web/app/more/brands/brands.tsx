@@ -5,7 +5,7 @@ import type { Locale } from '@bhava360/i18n';
 import { BottomNav, GlyphIcon, Sheet } from '@bhava360/ui';
 import { brandsCatalogue, type BrandsKey } from '../../../../../packages/i18n/src/brands';
 import { brandsPaint } from '../../../lib/brands-paint';
-import { MeMandala, MonitorIcon } from '../me/illustrations';
+import { MonitorIcon } from '../me/illustrations';
 import { bestDay, cars, groups, mobiles, models, profile, type Tone } from './sample';
 import './brands.css';
 
@@ -49,6 +49,23 @@ function CategoryIcon({ icon }: { icon: (typeof categoryTiles)[number][1] }) {
   );
 }
 
+function Mandala() {
+  return (
+    <svg className="brands-mandala" viewBox="-94 -94 188 188" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="1.1">
+        <circle r="92" />
+        <circle r="75" />
+        {Array.from({ length: 12 }, (_, index) => (
+          <ellipse key={index} cy="-57" rx="11" ry="32" transform={`rotate(${index * 30})`} />
+        ))}
+      </g>
+      {Array.from({ length: 24 }, (_, index) => (
+        <circle key={index} cx="85.5" r="2.2" fill="currentColor" transform={`rotate(${index * 15})`} />
+      ))}
+    </svg>
+  );
+}
+
 function Orb() {
   return (
     <span className="brands-orb" aria-hidden="true">
@@ -88,7 +105,7 @@ function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactN
 }
 
 function Safety({ title, children }: { title: string; children: ReactNode }) {
-  return <aside className="brands-safety"><GlyphIcon name="shield" size={17} /><p><strong>{title}</strong>{' '}{children}</p></aside>;
+  return <div className="brands-safety"><GlyphIcon name="shield" size={17} /><p><strong>{title}</strong>{' '}{children}</p></div>;
 }
 
 function Technical({ t, description }: { t: Text; description: BrandsKey }) {
@@ -122,7 +139,7 @@ function AiBadge({ t }: { t: Text }) {
 function ProfileHero({ t, act, hub }: { t: Text; act: Action; hub: boolean }) {
   return (
     <section className="brands-panel brands-hero">
-      <MeMandala />
+      <Mandala />
       <h2>{t(hub ? 'brandsHero' : 'brandsMobileHero')}{' '}<em>{t(hub ? 'brandsHeroAccent' : 'brandsMobileAccent')}</em></h2>
       <Person t={t} act={act} />
       {hub && (
@@ -366,7 +383,7 @@ function Detail({ screen, t, act }: { screen: 'toyota' | 'hyundai'; t: Text; act
   return (
     <>
       <section className="brands-panel brands-hero brands-detail-hero">
-        <MeMandala />
+        <Mandala />
         <h2>{name}</h2>
         <div className="brands-detail-tags">
           <Tag tone={toyota ? 'good' : 'skip'}>{t(toyota ? 'brandsGoodForYou' : 'brandsSkipForYou')}</Tag>
@@ -426,10 +443,14 @@ function Detail({ screen, t, act }: { screen: 'toyota' | 'hyundai'; t: Text; act
   );
 }
 
-export function Brands({ locale, screen }: { locale: Locale; screen: Screen }) {
+export function Brands({ locale, screen, explicitLocale = false }: {
+  locale: Locale;
+  screen: Screen;
+  explicitLocale?: boolean;
+}) {
   const { common: c, text: t } = brandsCatalogue(locale);
   const [sheet, setSheet] = useState('');
-  const href = (path: string) => path + (locale === 'en' ? '' : '?lang=' + locale);
+  const href = (path: string) => path + (locale !== 'en' || explicitLocale ? '?lang=' + locale : '');
   const titles = { hub: t('brandsHub'), cars: t('brandsCarTitle'), mobiles: t('brandsMobiles'), toyota: 'Toyota', hyundai: 'Hyundai' };
   return (
     <main className="phone-shell brands-shell" lang={locale} data-screen={screen}>
