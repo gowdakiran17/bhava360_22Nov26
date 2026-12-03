@@ -1,13 +1,13 @@
 import { cookies, headers } from 'next/headers';
 import { resolveLocale } from '../../../lib/locale';
-import { Panchang } from './panchang';
+import { LivePanchang } from './live';
 
 export default async function PanchangPage({
   searchParams,
 }: {
-  searchParams: Promise<{ lang?: string | string[] }>;
+  searchParams: Promise<{ lang?: string | string[]; date?: string | string[] }>;
 }) {
-  const [{ lang }, cookieStore, requestHeaders] = await Promise.all([
+  const [{ lang, date }, cookieStore, requestHeaders] = await Promise.all([
     searchParams,
     cookies(),
     headers(),
@@ -18,5 +18,6 @@ export default async function PanchangPage({
     cookieStore.get('bhava-lang')?.value,
     requestHeaders.get('accept-language') ?? '',
   );
-  return <Panchang locale={locale} keepLocale={!!queryLocale} />;
+  return <LivePanchang locale={locale} keepLocale={!!queryLocale}
+    date={process.env.APP_ENV === 'test' && typeof date === 'string' ? date : undefined} />;
 }

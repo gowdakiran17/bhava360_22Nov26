@@ -5,6 +5,7 @@ import PlanningPage from '../page';
 import HomePage from '../../page';
 import { Panchang } from './panchang';
 import { TithiDetails } from './tithi-sheet';
+import { sampleDisplay } from './sample';
 
 const c = catalogue('en');
 
@@ -91,7 +92,7 @@ it('keeps the same section headings for a profile without fixture data', () => {
 });
 
 it('renders the approved Tithi details and keeps technical content locked', () => {
-  const html = renderToStaticMarkup(<TithiDetails c={c} open={vi.fn()} />);
+  const html = renderToStaticMarkup(<TithiDetails c={c} open={vi.fn()} display={sampleDisplay(c)} />);
   for (const value of [
     c.panBegan,
     '10:53 PM',

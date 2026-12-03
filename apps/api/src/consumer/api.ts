@@ -13,6 +13,7 @@ import {
 } from './common';
 import { otp, tokenHash, type Settings } from './otp';
 import { buildHome } from './home';
+import { buildPanchang } from './panchang';
 import { consents, profiles } from './profiles';
 
 const cookie = '__Host-bhava-consumer';
@@ -132,10 +133,11 @@ export async function consumer(
       ).rows[0];
       if (!session) throw new ApiError(401, 'signIn');
       language = session.locale;
-      if (route === 'home' && req.method === 'GET') {
-        const period = url.searchParams.get('period');
-        if (period !== 'today' && period !== 'week' && period !== 'month')
-          return invalid();
+      if ((route === 'home' || route === 'panchang') && req.method === 'GET') {
+        const requestedPeriod = url.searchParams.get('period');
+        const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
+          ? requestedPeriod : null;
+        if (route === 'home' && period === null) return invalid();
         const lang = locale(session.locale);
         const profile = (
           await db.query(
@@ -169,28 +171,20 @@ export async function consumer(
             )
           ).rows[0]?.granted === true;
         // Release the database session lock before ephemeris and network work.
+        const input = {
+          ...profile,
+          city: (lang === 'en' ? profile.city : profile['name_' + lang]) || profile.city,
+          latitude: Number(profile.latitude),
+          longitude: Number(profile.longitude),
+          birthInstantUtc: profile.birth_instant.toISOString(),
+        };
+        const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
+        const args = [lang, approvedRules, enabled, settings.environment,
+          url.searchParams.get('date'), undefined, aiConsent ? phrasingPort : undefined] as const;
         return async () =>
-          json(
-            await buildHome(
-              {
-                ...profile,
-                city:
-                  (lang === 'en' ? profile.city : profile['name_' + lang]) ||
-                  profile.city,
-                latitude: Number(profile.latitude),
-                longitude: Number(profile.longitude),
-                birthInstantUtc: profile.birth_instant.toISOString(),
-              },
-              period,
-              lang,
-              new Set(approved.rows.map((r) => r.rule_key)),
-              enabled,
-              settings.environment,
-              url.searchParams.get('date'),
-              undefined,
-              aiConsent ? phrasingPort : undefined,
-            ),
-          );
+          json(period && route === 'home'
+            ? await buildHome(input, period, ...args)
+            : await buildPanchang(input, ...args));
       }
       if (route === 'session' && ['GET', 'PATCH'].includes(req.method)) {
         if (req.method === 'PATCH') {

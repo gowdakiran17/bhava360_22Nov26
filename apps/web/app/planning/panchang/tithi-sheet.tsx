@@ -1,8 +1,8 @@
 import { AIBadge, GlyphIcon } from '@bhava360/ui';
-import { asha, formatTime, type Copy, type OpenSheet } from './sample';
+import type { Copy, Display, OpenSheet } from './display';
 import { Chips, Locked } from './sections';
 
-export function TithiDetails({ c, open }: { c: Copy; open: OpenSheet }) {
+export function TithiDetails({ c, open, display }: { c: Copy; open: OpenSheet; display: Display }) {
   const details = [
     [c.panKaranaOne, c.panVanija, c.panUntilVanija],
     [c.panKaranaTwo, c.panVishti, c.panUntilVishti],
@@ -19,18 +19,18 @@ export function TithiDetails({ c, open }: { c: Copy; open: OpenSheet }) {
           <div>
             <small className="pan-eyebrow">{c.panBegan}</small>
             <strong className="display">
-              {formatTime(asha.tithiStart, c)}
+              {display.tithiTimes[0]}
             </strong>
-            {c.panWeDate}
+            {display.tithiDates[0]}
           </div>
           <div>
             <small className="pan-eyebrow">{c.panEnds}</small>
-            <strong className="display">{formatTime(asha.tithiEnd, c)}</strong>
-            {c.panThDate}
+            <strong className="display">{display.tithiTimes[1]}</strong>
+            {display.tithiDates[1]}
           </div>
         </div>
         <div className="pan-tithi-track" aria-hidden="true">
-          <i />
+          <i style={display.tithiProgress ? { width: display.tithiProgress } : undefined} />
         </div>
         <p>{c.panDuration}</p>
       </div>
@@ -41,7 +41,7 @@ export function TithiDetails({ c, open }: { c: Copy; open: OpenSheet }) {
       <section>
         <h3>{c.panTraditionally}</h3>
         <Chips
-          labels={[c.panFinishing, c.panTrips, c.panPractical, c.panCharity]}
+          labels={display.sample ? [c.panFinishing, c.panTrips, c.panPractical, c.panCharity] : [c.comingSoon]}
         />
       </section>
       <section>
@@ -61,7 +61,7 @@ export function TithiDetails({ c, open }: { c: Copy; open: OpenSheet }) {
         </div>
       </section>
       <p className="pan-tithi-note">
-        <strong>{c.panForAsha}</strong> <AIBadge label={c.aiBadge} />{' '}
+        <strong>{c.panForAsha}</strong> {display.sample && <AIBadge label={c.aiBadge} />}{' '}
         {c.panForAshaText}
       </p>
       <div className="pan-tithi-actions">

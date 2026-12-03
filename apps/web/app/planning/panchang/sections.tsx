@@ -1,17 +1,9 @@
 import { Fragment, type ReactNode } from 'react';
 import { AIBadge, Card, GlyphIcon, Icon } from '@bhava360/ui';
 import { SendIcon } from '../../home/illustrations';
-import {
-  asha,
-  festivals,
-  formatTime,
-  goodWindows,
-  parts,
-  quietWindows,
-  week,
-  type Copy,
-  type OpenSheet,
-} from './sample';
+import type { Copy, Display, OpenSheet } from './display';
+
+const parts = [['Tithi', '10'], ['Nakshatra', '★'], ['Yoga', '∞'], ['Karana', '½'], ['Vara', '']] as const;
 
 export function Emphasis({ text }: { text: string }) {
   return text
@@ -53,10 +45,12 @@ export function Chips({
 export function WeekStrip({
   c,
   ready,
+  display,
   open,
 }: {
   c: Copy;
   ready: boolean;
+  display: Display | null;
   open: OpenSheet;
 }) {
   return (
@@ -87,19 +81,19 @@ export function WeekStrip({
           </button>
         </div>
         <div className="pan-week-days">
-          {week.map(([day, date, tone]) => {
-            const name = c[`pan${day}Date`];
+          {display?.week.map(({ date, short, day, label: name, tone }) => {
+            const current = date === display.date;
             return (
               <button
                 type="button"
-                key={day}
-                aria-current={day === 'Th' ? 'date' : undefined}
-                aria-description={ready ? `${name}, ${c[tone]}` : name}
-                onClick={day === 'Th' && ready ? undefined : () => open(name)}
+                key={date}
+                aria-current={current ? 'date' : undefined}
+                aria-description={ready && tone ? `${name}, ${c[tone]}` : name}
+                onClick={current && ready ? undefined : () => open(name)}
               >
-                <span className="pan-eyebrow">{c[`pan${day}`]}</span>{' '}
-                <strong>{date}</strong>
-                {ready && <i data-tone={tone} />}
+                <span className="pan-eyebrow">{short}</span>{' '}
+                <strong>{day}</strong>
+                {ready && tone && <i data-tone={tone} />}
               </button>
             );
           })}
@@ -124,18 +118,18 @@ export function WeekStrip({
   );
 }
 
-export function DayCard({ c }: { c: Copy }) {
+export function DayCard({ c, display }: { c: Copy; display: Display }) {
   const times = [
-    ['sunrise', c.panSunrise, asha.sunrise],
-    ['sunset', c.panSunset, asha.sunset],
-    ['moonset', c.panMoonset, asha.moonset],
-    ['moon', c.panMoonrise, asha.moonrise, c.panFri],
+    ['sunrise', c.panSunrise, display.times[0]],
+    ['sunset', c.panSunset, display.times[1]],
+    ['moonset', c.panMoonset, display.times[2]],
+    ['moon', c.panMoonrise, display.times[3], display.moonriseDay],
   ] as const;
   return (
     <Card>
       <div className="pan-day-summary">
         <h3 className="display">
-          <time dateTime={asha.date}>{c.panDayDate}</time>
+          <time dateTime={display.date}>{c.panDayDate}</time>
         </h3>
         <svg
           className="pan-phase"
@@ -152,7 +146,7 @@ export function DayCard({ c }: { c: Copy }) {
             stroke="var(--chipline)"
           />
           <path
-            d="M36 6A30 30 0 0 0 36 66C19 66 19 6 36 6Z"
+            d={display.waxing ? 'M36 6A30 30 0 0 1 36 66C53 66 53 6 36 6Z' : 'M36 6A30 30 0 0 0 36 66C19 66 19 6 36 6Z'}
             fill="var(--moon1)"
             stroke="var(--moon2)"
           />
@@ -186,7 +180,7 @@ export function DayCard({ c }: { c: Copy }) {
             <div>
               <small className="pan-eyebrow">{label}</small>
               <strong className="display">
-                {formatTime(time, c)}
+                {time}
                 {nextDay && <small> {nextDay}</small>}
               </strong>
             </div>
@@ -200,18 +194,18 @@ export function DayCard({ c }: { c: Copy }) {
   );
 }
 
-export function Suits({ c }: { c: Copy }) {
+export function Suits({ c, display }: { c: Copy; display: Display }) {
   return (
     <>
       <h2>
-        {c.panSuits} <AIBadge label={c.aiBadge} />
+        {c.panSuits} {display.ai && <AIBadge label={c.aiBadge} />}
       </h2>
       <p>
         <Emphasis text={c.panSuitsText} />
       </p>
       <Chips
-        labels={[c.panRoutine, c.panFollowups, c.panSkill]}
-        calm={c.panBigStarts}
+        labels={display.sample ? [c.panRoutine, c.panFollowups, c.panSkill] : [c.comingSoon]}
+        calm={display.sample ? c.panBigStarts : undefined}
       />
       <p>{c.panSuitsNote}</p>
     </>
@@ -223,11 +217,13 @@ export function Parts({
   open,
   openTithi,
   tithiOpen,
+  display,
 }: {
   c: Copy;
   open: OpenSheet;
   openTithi: () => void;
   tithiOpen: boolean;
+  display: Display;
 }) {
   return (
     <Card>
@@ -242,7 +238,7 @@ export function Parts({
           onClick={part === 'Tithi' ? openTithi : () => open(c[`pan${part}`])}
         >
           <span className="pan-part-icon display" aria-hidden="true">
-            {part === 'Vara' ? c.panTh : glyph}
+            {part === 'Vara' ? display.partDay : part === 'Tithi' ? display.tithiGlyph : glyph}
           </span>
           <span>
             <small className="pan-eyebrow">{c[`pan${part}`]}</small>
@@ -256,24 +252,24 @@ export function Parts({
   );
 }
 
-export function Glance({ c }: { c: Copy }) {
+export function Glance({ c, display }: { c: Copy; display: Display }) {
   return (
     <Card>
       <div className="pan-timeline" role="img" aria-label={c.panGlanceAlt}>
-        <i className="pan-time-yama" />
-        <i className="pan-time-gulika" />
-        <i className="pan-time-morning" />
-        <i className="pan-time-abhijit" />
-        <i className="pan-time-rahu" />
-        <i className="pan-time-afternoon" />
-        <span className="pan-time-now" />
+        {(display.sample || display.timeline?.yama) && <i className="pan-time-yama" style={display.timeline?.yama} />}
+        {(display.sample || display.timeline?.gulika) && <i className="pan-time-gulika" style={display.timeline?.gulika} />}
+        {(display.sample || display.timeline?.morning) && <i className="pan-time-morning" style={display.timeline?.morning} />}
+        {(display.sample || display.timeline?.abhijit) && <i className="pan-time-abhijit" style={display.timeline?.abhijit} />}
+        {(display.sample || display.timeline?.rahu) && <i className="pan-time-rahu" style={display.timeline?.rahu} />}
+        {(display.sample || display.timeline?.afternoon) && <i className="pan-time-afternoon" style={display.timeline?.afternoon} />}
+        {(display.sample || display.timeline?.now) && <span className="pan-time-now" style={display.timeline?.now} />}
       </div>
       <div className="pan-time-ends">
         <span>
-          {c.panSunrise} {formatTime(asha.sunrise, c)}
+          {c.panSunrise} {display.times[0]}
         </span>
         <span>
-          {c.panSunset} {formatTime(asha.sunset, c)}
+          {c.panSunset} {display.times[1]}
         </span>
       </div>
       <div className="pan-time-legend">
@@ -287,7 +283,7 @@ export function Glance({ c }: { c: Copy }) {
         </span>
         <span>
           <i className="pan-time-overlap" />
-          {c.panDurmuhurta}
+          {display.sample ? c.panDurmuhurta : c.comingSoon}
         </span>
         <span aria-label={c.panNowAlt}>
           <i className="pan-time-now" />
@@ -304,17 +300,17 @@ export function Glance({ c }: { c: Copy }) {
   );
 }
 
-export function Windows({ c, quiet = false }: { c: Copy; quiet?: boolean }) {
+export function Windows({ c, display, quiet = false }: { c: Copy; display: Display; quiet?: boolean }) {
   return (
     <Card>
-      {(quiet ? quietWindows : goodWindows).map(([name, time, text, tone]) => (
-        <div key={name} className="pan-window" data-window={tone}>
+      {(quiet ? display.quiet : display.good).map(({ label, time, text, tone, earlier }) => (
+        <div key={label} className="pan-window" data-window={tone}>
           <div>
-            <small className="pan-eyebrow">{c[`pan${name}`]}</small>
-            <strong className="display">{formatTime(time, c)}</strong>
+            <small className="pan-eyebrow">{label}</small>
+            <strong className="display">{time}</strong>
           </div>
-          <p>{c[text]}</p>
-          {tone === 'earlier' && <small>{c.panEarlier}</small>}
+          <p>{text}</p>
+          {earlier && <small>{c.panEarlier}</small>}
         </div>
       ))}
       {quiet && (
@@ -359,7 +355,7 @@ export function MoonNote({
   );
 }
 
-export function Festivals({ c }: { c: Copy }) {
+export function Festivals({ c, display }: { c: Copy; display: Display }) {
   return (
     <Card>
       <p>
@@ -368,18 +364,18 @@ export function Festivals({ c }: { c: Copy }) {
           <Emphasis text={c.panFestivalIntro} />
         </span>
       </p>
-      {festivals.map(([festival, day, date]) => (
-        <div className="pan-festival" key={festival}>
+      {display.festivals.map(({ id, day, date, title, text, fast }) => (
+        <div className="pan-festival" key={id}>
           <span className="pan-festival-date">
-            <small className="pan-eyebrow">{c[day]}</small>
+            <small className="pan-eyebrow">{day}</small>
             <strong className="display">{date}</strong>
           </span>
           <div>
             <h3>
-              {c[`pan${festival}`]}{' '}
-              {festival === 'Ekadashi' && <span>{c.panFast}</span>}
+              {title}{' '}
+              {fast && <span>{c.panFast}</span>}
             </h3>
-            <p>{c[`pan${festival}Text`]}</p>
+            <p>{text}</p>
           </div>
         </div>
       ))}
@@ -412,7 +408,7 @@ export function Ask({
   );
 }
 
-export function Locked({ c, detail }: { c: Copy; detail?: boolean }) {
+export function Locked({ c, detail, showHint = false }: { c: Copy; detail?: boolean; showHint?: boolean }) {
   return (
     <div className="pan-locked" aria-disabled="true">
       <span className="pan-lock-icon">
@@ -420,7 +416,7 @@ export function Locked({ c, detail }: { c: Copy; detail?: boolean }) {
       </span>
       <div>
         {detail ? <strong>{c.panTechnical}</strong> : c.panTechnical}
-        {detail && <p>{c.panTechnicalHint}</p>}
+        {detail && showHint && <p>{c.panTechnicalHint}</p>}
       </div>
       <span className="pan-admin pan-eyebrow">{c.chartAdmin}</span>
     </div>
