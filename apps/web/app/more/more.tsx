@@ -189,7 +189,9 @@ export function MoreHub({ locale }: { locale: Locale }) {
                 key={tile.art}
                 {...tile}
                 status={c.comingSoon}
-                onClick={() => setSheet(tile.title)}
+                {...(tile.art === 'reports'
+                  ? { href: localized('/more/reports') }
+                  : { onClick: () => setSheet(tile.title) })}
               />
             ))}
           </div>
