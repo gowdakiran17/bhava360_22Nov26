@@ -24,6 +24,7 @@ export function Decisions({ locale, screen }: { locale: Locale; screen: keyof ty
     t: (key) => c[`decisions${key}`],
     soon: setSheet,
     route: (path = '') => localize(root + path),
+    datesHref: localize('/planning/dates'),
     comingSoon: c.comingSoon,
   };
 

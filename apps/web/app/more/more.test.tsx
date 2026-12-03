@@ -26,6 +26,10 @@ it('renders the Asha sample, local navigation and mockup sections in order', () 
   expect(html).toContain('href="/ask" aria-label="Ask Bhava AI"');
   expect(html).toContain('href="/more/me"');
   expect(html).toContain('href="/more/compatibility"');
+  expect(html.match(/href="\/more\/baby-names"/g)).toHaveLength(2);
+  expect(html).toContain('href="/more/brands"');
+  expect(html).toContain('href="/planning/festivals"');
+  expect(html).toContain('href="/more/reports"');
   expect(html).toContain('href="/planning/panchang"');
   expect(html).toContain('href="/more" aria-current="page"');
 
@@ -35,8 +39,12 @@ it('renders the Asha sample, local navigation and mockup sections in order', () 
     c.moreCompatibility,
     c.moreCompatibilityDescription,
     c.compatOpen,
+    c.moreNamesFeature,
+    c.namesFind,
+    c.moreBrandsExplore,
     c.moreExplore,
     c.morePanchang,
+    c.namesTitle,
     c.moreReports,
     c.moreLearn,
     c.moreFestivals,
@@ -67,8 +75,8 @@ it('retains every tile status and exposes the technical lock', () => {
   const html = renderMore('en');
   expect(
     html.match(/class="more-status" data-tone="open">Open</g),
-  ).toHaveLength(1);
-  expect(html.match(/class="more-status">Coming soon</g)).toHaveLength(3);
+  ).toHaveLength(3);
+  expect(html.match(/class="more-status">Coming soon</g)).toHaveLength(1);
   expect(
     html.match(/class="more-status" data-tone="phase">Phase one</g),
   ).toHaveLength(2);

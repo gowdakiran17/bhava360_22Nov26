@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { brandsCatalogue } from '../../../../packages/i18n/src/brands';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import {
   Avatar,
@@ -17,6 +18,7 @@ import {
   TileArt,
   type TileArtName,
 } from './illustrations';
+import { LotusPot } from './baby-names/chrome';
 import { changeLocale } from './locale';
 import { moreSample } from './sample';
 import './more.css';
@@ -107,19 +109,8 @@ export function MoreHub({ locale }: { locale: Locale }) {
     ask: c.navAsk,
     more: c.navMore,
   };
-  const explore = [
-    {
-      art: 'reports',
-      title: c.moreReports,
-      description: c.moreReportsDescription,
-    },
-    { art: 'learn', title: c.moreLearn, description: c.moreLearnDescription },
-    {
-      art: 'festivals',
-      title: c.moreFestivals,
-      description: c.moreFestivalsDescription,
-    },
-  ] as const;
+  const namesHref = localized('/more/baby-names');
+  const brands = brandsCatalogue(locale);
   const systems = [
     {
       art: 'numerology',
@@ -157,7 +148,7 @@ export function MoreHub({ locale }: { locale: Locale }) {
         >
           <div className="more-eyebrow">
             <GlyphIcon name="spark" size={13} />
-            {c.comingSoon}
+            {c.moreOpen}
           </div>
           <h2 id="more-compatibility">{c.moreCompatibility}</h2>
           <p className="more-description">{c.moreCompatibilityDescription}</p>
@@ -168,6 +159,27 @@ export function MoreHub({ locale }: { locale: Locale }) {
           >
             <GlyphIcon name="chev" size={17} />
             {c.compatOpen}
+          </a>
+        </section>
+
+        <section className="more-feature" data-feature="names" aria-labelledby="more-names">
+          <div className="more-eyebrow">{c.namesNew}</div>
+          <h2 id="more-names">{c.moreNamesFeature}</h2>
+          <p className="more-description">{c.moreNamesFeatureDescription}</p>
+          <div className="more-feature-art"><LotusPot /></div>
+          <a className="button primary more-feature-action" href={namesHref}>
+            <GlyphIcon name="baby" size={17} />
+            {c.namesFind}
+          </a>
+        </section>
+
+        <section className="more-feature" data-feature="brands" aria-labelledby="more-brands">
+          <div className="more-eyebrow">{c.namesNew}</div>
+          <h2 id="more-brands">{brands.text('brandsHub')}</h2>
+          <p className="more-description">{c.moreBrandsFeatureDescription}</p>
+          <a className="button primary more-feature-action" href={localized('/more/brands')}>
+            {c.moreBrandsExplore}
+            <GlyphIcon name="chev" size={16} />
           </a>
         </section>
 
@@ -184,16 +196,37 @@ export function MoreHub({ locale }: { locale: Locale }) {
               tone="open"
               href={localized('/planning/panchang')}
             />
-            {explore.map((tile) => (
-              <Tile
-                key={tile.art}
-                {...tile}
-                status={c.comingSoon}
-                {...(tile.art === 'reports'
-                  ? { href: localized('/more/reports') }
-                  : { onClick: () => setSheet(tile.title) })}
-              />
-            ))}
+            <Tile
+              art="names"
+              title={c.namesTitle}
+              description={c.moreNamesTileDescription}
+              status={c.namesNew}
+              tone="open"
+              href={namesHref}
+            />
+            <Tile
+              art="reports"
+              title={c.moreReports}
+              description={c.moreReportsDescription}
+              status={c.moreOpen}
+              tone="open"
+              href={localized('/more/reports')}
+            />
+            <Tile
+              art="learn"
+              title={c.moreLearn}
+              description={c.moreLearnDescription}
+              status={c.comingSoon}
+              onClick={() => setSheet(c.moreLearn)}
+            />
+            <Tile
+              art="festivals"
+              title={c.moreFestivals}
+              description={c.moreFestivalsDescription}
+              status={c.moreOpen}
+              tone="open"
+              href={localized('/planning/festivals')}
+            />
           </div>
         </section>
 

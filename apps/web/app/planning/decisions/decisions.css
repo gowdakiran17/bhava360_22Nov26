@@ -214,6 +214,7 @@
 .decisions-detail small { margin-top: 4px; font-size: 13px; }
 .decisions-detail .decisions-badge { margin-top: 2px; }
 .decisions-find { padding: 18px 14px 12px; }
+.decisions-find a { text-decoration: none; }
 .decisions-ai, .decisions-welcome {
   padding: 14px 16px;
   border: 1px solid var(--chipline);

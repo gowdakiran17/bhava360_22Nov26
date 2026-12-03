@@ -37,6 +37,7 @@ export function CompatibilityArt() {
 const tileArt = {
   panchang: <PanchangArt />,
   reports: <ReportsArt />,
+  names: <GlyphIcon name="baby" size={25} />,
   learn: <LearnArt />,
   festivals: (
     <span className="more-art-medallion">

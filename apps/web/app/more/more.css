@@ -67,6 +67,7 @@
 
 .more-profile,
 .more-compatibility,
+.more-feature,
 .more-support-card {
   border: 1px solid var(--hair);
   border-radius: var(--r-card);
@@ -124,6 +125,7 @@
   overflow-wrap: anywhere;
 }
 
+.more-feature,
 .more-compatibility {
   position: relative;
   padding: 18px 16px 14px;
@@ -143,23 +145,50 @@
   text-transform: uppercase;
 }
 
+.more-feature h2,
 .more-compatibility h2 {
   font-size: 21px;
 }
 
+.more-feature > p,
 .more-compatibility > p {
-  max-width: calc(100% - 81px);
   margin-top: 5px;
   font-size: 14px;
   line-height: 1.53;
 }
 
+.more-feature-art,
 .more-compatibility-art {
   position: absolute;
   top: 29px;
   right: 25px;
   width: 62px;
   height: 62px;
+}
+
+.more-feature[data-feature='names'] {
+  background: linear-gradient(142deg, var(--more-panchang-tint), var(--more-panel) 88%);
+}
+
+.more-feature[data-feature='brands'] {
+  background: linear-gradient(142deg, var(--t-work), var(--more-panel) 88%);
+}
+
+.more-compatibility > p,
+.more-feature[data-feature='names'] > :is(h2, p) {
+  max-width: calc(100% - 81px);
+}
+
+.more-feature-art {
+  --names-pot: var(--more-panchang-tint);
+}
+
+.more-feature-action.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 11px;
+  text-decoration: none;
 }
 
 .more-reminder.button {
@@ -226,6 +255,7 @@ h2.more-section-heading {
 .more-tile[data-art='learn'] {
   --more-tint: var(--t-health);
 }
+.more-tile[data-art='names'],
 .more-tile[data-art='festivals'] {
   --more-tint: var(--t-love);
 }
