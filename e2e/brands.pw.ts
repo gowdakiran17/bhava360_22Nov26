@@ -34,6 +34,7 @@ for (const locale of ['en', 'kn'] as const) {
         await expect(page.getByRole('heading', { name: text(stateText[state]), exact: true })).toBeVisible();
         await expect(page.getByRole('navigation').getByRole('link', { name: common.navMore }))
           .toHaveAttribute('aria-current', 'page');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
         const prefix = `${dir}/${state}-${locale}-${theme}`;
         await page.screenshot({ path: prefix + '-390x844.png', animations: 'disabled' });
         if (!query && locale === 'en') {

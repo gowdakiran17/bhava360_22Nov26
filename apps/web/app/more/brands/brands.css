@@ -37,6 +37,7 @@
 .brands-orb svg { display: block; width: 100%; height: 100%; }
 .brands-content, .brands-results {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
   padding: 14px 16px 0;
 }
@@ -178,6 +179,7 @@
 }
 .brands-safety svg { color: var(--ink2); flex: none; margin-top: 1px; }
 .brands-safety strong { font-weight: 800; }
+.brands-shell[data-screen=cars] .brands-safety { font-size: 13.5px; }
 .brands-technical { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 10px; padding: 10px 14px; }
 .brands-technical .brands-icon { background: var(--card2); color: var(--ink2); }
 .brands-technical div span { display: block; font-size: 12px; color: var(--ink2); }
@@ -200,6 +202,7 @@
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--plum) 15%, transparent);
 }
 .brands-search input { min-width: 0; width: 100%; background: transparent; border: 0; color: var(--ink); font: inherit; font-size: 16px; }
+.brands-search[data-filled=true] input { font-weight: 600; }
 .brands-search input:focus-visible { outline: none; }
 .brands-search input::placeholder { color: var(--muted); }
 .brands-search button, .brands-search .brands-action {
@@ -294,7 +297,7 @@
 .brands-shell mark { background: var(--hero2); color: var(--ink); border-radius: 4px; }
 .brands-found { padding: 14px; background: linear-gradient(145deg, var(--t-family), var(--card)); }
 .brands-found-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.brands-found h3 { font-size: 20px; }
+.brands-found h3 { font: 600 20px/1.3 Fraunces, serif; }
 .brands-found p { font-size: 14px; line-height: 1.5; padding: 8px 0 11px; color: var(--ink2); }
 .brands-found .brands-row { border-top: 1px solid var(--hair); }
 .brands-missing { display: grid; justify-items: center; text-align: center; padding: 24px 16px 20px; gap: 8px; }
