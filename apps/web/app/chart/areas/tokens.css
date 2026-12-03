@@ -1,0 +1,19 @@
+.areas-shell {
+  --areas-page: var(--more-page);
+  --areas-top: var(--more-header);
+  --areas-card: var(--dates-card);
+  --areas-note: var(--dates-inset);
+  --areas-line: var(--dates-line);
+  --areas-accent-line: var(--dates-border);
+  --areas-glow: var(--dates-hero);
+  --areas-ai: var(--more-panchang-tint);
+  --areas-disclaimer: var(--dates-info);
+  --areas-icon-bg: var(--more-icon-panel);
+  --areas-work: var(--dates-blue);
+  --areas-money: var(--dates-yellow);
+  --areas-love: var(--dates-pink);
+  --areas-health: var(--dates-green);
+  --areas-family: var(--dates-lavender);
+  --areas-study: var(--dates-gold);
+  --areas-shadow: 0 12px 27px color-mix(in srgb, var(--shadow) 27%, transparent);
+}
