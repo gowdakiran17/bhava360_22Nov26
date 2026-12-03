@@ -1,4 +1,9 @@
 :root, [data-theme="light"] {
+  --decisions-hero: #F9EFD6;
+  --decisions-ai: #F6EACC;
+  --decisions-action-end: #80575B;
+  --decisions-action-ink: #FFFFFF;
+  --decisions-money: #FBF4C8;
   --page: #FFF7E6;
   --card: #FFFFFF;
   --card2: #FFFBF2;
@@ -134,6 +139,11 @@
   --hero-background: radial-gradient(120% 70% at 85% 18%, color-mix(in srgb, var(--heroglow) 55%, transparent) 0%, transparent 55%), linear-gradient(170deg, var(--hero1) 0%, var(--hero2) 100%);
 }
 [data-theme="dark"] {
+  --decisions-hero: #473940;
+  --decisions-ai: #302046;
+  --decisions-action-end: #E7C5C5;
+  --decisions-action-ink: #201632;
+  --decisions-money: #103A3A;
   --page: #120E22;
   --card: #1D1735;
   --card2: #241C40;
@@ -270,6 +280,11 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+  --decisions-hero: #473940;
+  --decisions-ai: #302046;
+  --decisions-action-end: #E7C5C5;
+  --decisions-action-ink: #201632;
+  --decisions-money: #103A3A;
   --page: #120E22;
   --card: #1D1735;
   --card2: #241C40;
