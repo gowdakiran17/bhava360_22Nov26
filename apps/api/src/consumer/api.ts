@@ -14,6 +14,7 @@ import {
 import { otp, tokenHash, type Settings } from './otp';
 import { buildHome } from './home';
 import { buildChart } from './chart';
+import { buildNewClothes } from './new-clothes';
 import { buildPanchang } from './panchang';
 import { buildBrands } from './brands';
 import { buildReportsHub, buildYearAhead } from './reports';
@@ -139,7 +140,7 @@ export async function consumer(
       const reports = route === 'reports' || route === 'year-ahead';
       if (
         req.method === 'GET' &&
-        (route === 'home' || route === 'panchang' || route === 'chart' || route === 'brands' || reports)
+        (reports || ['home', 'panchang', 'chart', 'brands', 'new-clothes'].includes(route))
       ) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
@@ -191,6 +192,10 @@ export async function consumer(
         const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
         const pin = url.searchParams.get('date');
         const phrasing = aiConsent ? phrasingPort : undefined;
+        if (route === 'new-clothes') return async () => json(await buildNewClothes(
+          input, lang, approvedRules, enabled, settings.environment,
+          url.searchParams.get('day'), pin,
+        ));
         if (reports) {
           const options = { locale: lang, approvedRules, enabled, environment: settings.environment,
             pin, phrasingPort: phrasing } as const;
