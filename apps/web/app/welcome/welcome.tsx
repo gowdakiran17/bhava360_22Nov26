@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { GlyphIcon, Skeleton } from '@bhava360/ui';
-import { changeLocale } from '../more/locale';
+import { changeLocale } from '../locale-switch';
 import { SignInMoon } from '../signin/moon';
 import { onboardingLinks, welcomeRedirect } from './navigation';
 

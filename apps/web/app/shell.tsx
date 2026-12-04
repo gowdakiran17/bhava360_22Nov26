@@ -15,7 +15,7 @@ import {
   type NavItem,
 } from '@bhava360/ui';
 import { Home } from './home/home';
-import { changeLocale } from './more/locale';
+import { changeLocale } from './locale-switch';
 const routes = {
   home: '/',
   chart: '/chart',
