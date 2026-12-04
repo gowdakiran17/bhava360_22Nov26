@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import { catalogue } from '../packages/i18n/src';
 
 const dir = 'artifacts/screens/S17';
-const root = '/planning/dates';
+const root = '/dev/gallery/planning/dates';
 
 test.beforeAll(() => mkdir(dir, { recursive: true }).then(() => undefined));
 

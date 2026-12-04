@@ -28,12 +28,3 @@ export const events = [
   [25, 'Holiday', 'Christmas', 'PublicHoliday'],
   [26, 'Vrat', 'Sankashti', 'SankashtiNote'],
 ] as const;
-
-export const reminderTypes = [
-  ['Ekadashi', 'ParanaReminder', 'moon', true],
-  ['PradoshShort', 'Evening', 'flame', true],
-  ['Sankashti', 'Moonrise', 'moon', false],
-  ['MoonPair', 'Monthly', 'target', false],
-  ['Major', 'MajorNote', 'spark', true],
-  ['Eclipses', 'EclipseReminder', 'orbit', true],
-] as const;

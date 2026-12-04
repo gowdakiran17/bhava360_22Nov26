@@ -1,6 +1,6 @@
-import { Festivals } from './festivals';
+import { LiveFestivals } from './live';
 import { festivalPreferences, type FestivalQuery } from './request';
 
 export default async function FestivalsPage({ searchParams }: { searchParams: FestivalQuery }) {
-  return <Festivals screen="month" {...await festivalPreferences(searchParams)} />;
+  return <LiveFestivals screen="month" {...await festivalPreferences(searchParams)} />;
 }
