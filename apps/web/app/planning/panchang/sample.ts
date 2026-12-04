@@ -37,14 +37,6 @@ export const week = [
   ['Su', 6, 'steady'],
 ] as const;
 
-export const parts = [
-  ['Tithi', '10'],
-  ['Nakshatra', '★'],
-  ['Yoga', '∞'],
-  ['Karana', '½'],
-  ['Vara', 'Th'],
-] as const;
-
 export const goodWindows = [
   ['Brahma', '4:46–5:37 AM', 'panBrahmaText', 'earlier'],
   ['Abhijit', '11:46 AM–12:32 PM', 'panAbhijitText', 'good'],
@@ -63,3 +55,19 @@ export const festivals = [
   ['Amavasya', 'panTue', 8],
   ['Vivah', 'panMon', 14],
 ] as const;
+
+export function sampleDisplay(c: Copy): import('./display').Display {
+  const dates = ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'];
+  const rows = (windows: typeof goodWindows | typeof quietWindows) => windows.map(([name, time, text, tone]) =>
+    ({ label: c[`pan${name}`], time: formatTime(time, c), text: c[text], tone, earlier: tone === 'earlier' }));
+  return {
+    copy: c, date: asha.date, sample: true, ai: true, partDay: c.panTh, tithiGlyph: '10',
+    times: [formatTime(asha.sunrise, c), formatTime(asha.sunset, c), formatTime(asha.moonset, c), formatTime(asha.moonrise, c)],
+    moonriseDay: c.panFri,
+    tithiTimes: [formatTime(asha.tithiStart, c), formatTime(asha.tithiEnd, c)],
+    tithiDates: [c.panWeDate, c.panThDate],
+    week: week.map(([key, day, tone], index) => ({ date: dates[index], short: c[`pan${key}`], day: String(day), label: c[`pan${key}Date`], tone })),
+    festivals: festivals.map(([id, day, date]) => ({ id, day: c[day], date: String(date), title: c[`pan${id}`], text: c[`pan${id}Text`], fast: id === 'Ekadashi' })),
+    good: rows(goodWindows), quiet: rows(quietWindows),
+  };
+}

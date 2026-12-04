@@ -1,0 +1,245 @@
+'use client';
+
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { catalogue, type Locale } from '@bhava360/i18n';
+import {
+  AppBar,
+  EmptyState,
+  Skeleton,
+  BottomNav,
+  GlyphIcon,
+  Hero,
+  HomeSky,
+  ProfileSwitcher,
+  Sheet,
+} from '@bhava360/ui';
+import { PanchangPlusBlock } from './plus/block';
+import { PlanningSegment } from './planning-segment';
+import type { Display } from './display';
+import { SignInCard } from '../../signin/sign-in-card';
+import {
+  Ask,
+  DayCard,
+  Festivals,
+  Glance,
+  Locked,
+  MoonNote,
+  Parts,
+  Soon,
+  Suits,
+  WeekStrip,
+  Windows,
+} from './sections';
+import { TithiDetails } from './tithi-sheet';
+import './panchang.css';
+
+type Panel = { kind: 'tithi' | 'profiles' } | { kind: 'soon'; title: string };
+
+function Section({
+  title,
+  action,
+  hint,
+  children,
+  className,
+}: {
+  title: string;
+  action?: ReactNode;
+  hint?: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={className}>
+      <div className="pan-section-heading">
+        <h2>{title}</h2>
+        {action}
+      </div>
+      {hint && <p className="pan-section-hint">{hint}</p>}
+      {children}
+    </section>
+  );
+}
+
+export type Profile = { id: string; name: string };
+
+export function PanchangView({
+  locale, keepLocale = false, display, profiles, active, select,
+  state, signedOut, retry, addProfile, sample = false,
+}: {
+  locale: Locale;
+  keepLocale?: boolean;
+  display: Display | null;
+  profiles: Profile[];
+  active: string | null;
+  select: (id: string) => void;
+  state?: 'loading' | 'empty' | 'error' | 'ready';
+  signedOut?: boolean;
+  retry?: () => void;
+  addProfile?: () => void;
+  sample?: boolean;
+}) {
+  const c = display?.copy ?? catalogue(locale);
+  const profile = profiles.find(row => row.id === active)?.name;
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const ready = display !== null;
+  const tithiOpen = panel?.kind === 'tithi';
+  const switchProfile = () => setPanel({ kind: 'profiles' });
+  const close = () => setPanel(null);
+  const open = (title: string) => setPanel({ kind: 'soon', title });
+  const href = (path: string) => (keepLocale ? path + '?lang=' + locale : path);
+  const fallback = (content: (data: Display) => ReactNode) =>
+    display ? content(display) : <Soon>{c.comingSoon}</Soon>;
+
+  useEffect(() => {
+    const dialog = sheet.current?.querySelector('dialog');
+    if (!dialog?.open) return;
+    dialog.scrollTop = 0;
+    dialog.querySelector('button')?.focus({ preventScroll: true });
+  }, [panel]);
+
+  return (
+    <main className="phone-shell pan-shell" lang={locale}>
+      <Hero
+        bar={
+          <AppBar
+            {...(profile ? { profile, initial: Array.from(profile)[0], onProfile: switchProfile } : { appName: c.appName })}
+            addLabel={c.addProfile}
+            bellLabel={c.panInbox}
+            onAdd={addProfile ?? (() => open(c.addProfile))}
+            onBell={() => open(c.settingsNotifications)}
+          />
+        }
+        greeting={
+          <>
+            {c.panHero} <em>{c.panTitle}</em>
+          </>
+        }
+        detail={ready ? c.panHeroDetail : c.comingSoon}
+        art={<HomeSky />}
+      />
+      <div className="pan-content">
+        <PlanningSegment
+          active="panchang"
+          plannerHref={href('/planning')}
+          panchangHref={href('/planning/panchang')}
+          locale={locale}
+        />
+        <WeekStrip c={c} ready={ready} display={display} open={open} />
+        {signedOut && <SignInCard locale={locale} />}
+        {state === 'loading' && <Skeleton label={c.panTitle} />}
+        {!signedOut && (state === 'empty' || state === 'error') && (
+          <EmptyState title={state === 'error' ? c.homeLiveError : c.dsEmpty} />
+        )}
+        {state === 'error' && <button type="button" className="pan-ask" onClick={retry}>{c.homeLiveRetry}</button>}
+        <Section title={c.panDay} className="pan-day">
+          {fallback(data => <DayCard c={c} display={data} />)}
+        </Section>
+        <section className="pan-suits">
+          {display ? (
+            <Suits c={c} display={display} />
+          ) : (
+            <>
+              <h2>{c.panSuits}</h2>
+              <p>{c.comingSoon}</p>
+            </>
+          )}
+        </section>
+        <Section
+          title={c.panParts}
+          hint={ready ? c.panPartsHint : undefined}
+          className="pan-parts"
+        >
+          {fallback(data =>
+            <Parts
+              c={c}
+              display={data}
+              open={open}
+              openTithi={() => setPanel({ kind: 'tithi' })}
+              tithiOpen={tithiOpen}
+            />,
+          )}
+        </Section>
+        <Section title={c.panGlance} className="pan-glance">
+          {fallback(data => <Glance c={c} display={data} />)}
+        </Section>
+        <Section title={c.panGoodTimes} className="pan-windows">
+          {fallback(data => <Windows c={c} display={data} />)}
+        </Section>
+        <Section title={c.panAvoidTimes} className="pan-windows">
+          {fallback(data => <Windows c={c} display={data} quiet />)}
+        </Section>
+        <Section title={c.panMoonNote} className="pan-moon">
+          {fallback(() =>
+            <MoonNote c={c} open={open} switchProfile={switchProfile} />,
+          )}
+        </Section>
+        <Section
+          title={c.panFestivals}
+          className="pan-festivals"
+          action={
+            <button type="button" onClick={() => open(c.panAllDec)}>
+              {c.panAllDec} <GlyphIcon name="chev" size={14} />
+            </button>
+          }
+        >
+          {fallback(data => <Festivals c={c} display={data} />)}
+        </Section>
+        <Ask c={c} open={open} ready={ready && sample} />
+        {(ready || !sample) && <PanchangPlusBlock locale={locale} keepLocale={keepLocale} />}
+        <Locked c={c} detail showHint={sample} />
+        <footer>
+          {c.footer}
+          {ready && <p>{c.panConvention}</p>}
+        </footer>
+      </div>
+      <BottomNav
+        floating
+        active="planning"
+        label={c.navigation}
+        hrefs={{
+          home: href('/'),
+          chart: href('/chart'),
+          planning: href('/planning'),
+          ask: href('/ask'),
+          more: href('/more'),
+        }}
+        labels={{
+          home: c.navHome,
+          chart: c.navChart,
+          planning: c.navPlanning,
+          ask: c.navAsk,
+          more: c.navMore,
+        }}
+      />
+      <ProfileSwitcher
+        open={panel?.kind === 'profiles'}
+        locale={locale}
+        profiles={profiles}
+        selected={active ?? ''}
+        onSelect={select}
+        onClose={close}
+      />
+      <div ref={sheet} className="pan-sheet" data-tithi={tithiOpen}>
+        <Sheet
+          open={tithiOpen || panel?.kind === 'soon'}
+          onClose={close}
+          title={
+            tithiOpen
+              ? c.panTithiTitle
+              : panel?.kind === 'soon'
+                ? panel.title
+                : ''
+          }
+          closeLabel={c.closeSheet}
+        >
+          {tithiOpen && display ? (
+            <TithiDetails c={c} open={open} display={display} />
+          ) : panel?.kind === 'soon' ? (
+            <p>{c.comingSoon}</p>
+          ) : null}
+        </Sheet>
+      </div>
+    </main>
+  );
+}

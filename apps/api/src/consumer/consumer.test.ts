@@ -8,6 +8,9 @@ import { Pool } from 'pg';
 import EmbeddedPostgres from 'embedded-postgres';
 import { beforeAll, afterAll, it, expect, vi } from 'vitest';
 import { resolveBirth } from '@bhava360/core';
+import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
+import { createVedicEngine } from '@bhava360/engine-vedic';
+import type { PanchangDTO } from './panchang';
 import { run } from '../../../../packages/db/src/local';
 import { consumer } from './api';
 import { FixtureMailbox } from './otp';
@@ -505,3 +508,64 @@ it.each([
     else expect(JSON.parse(body)).not.toHaveProperty('test_code');
   },
 );
+
+it('projects local Panchang data for each selected profile and matches the engine', async () => {
+  const date = '2026-12-03';
+  const route = 'panchang?date=' + date;
+  expect((await call(route, 'GET', undefined, '')).status).toBe(401);
+  const auth = await login('email', 'asha@example.test');
+  const get = (path: string) => call(path, 'GET', undefined, auth);
+  expect((await get(route)).status).toBe(409);
+  await call('session', 'PATCH', { locale: 'en' }, auth);
+  const profiles = await (await get('profiles')).json();
+  const asha = profiles.find((row: { display_name: string }) => row.display_name === 'Asha');
+  const engine = createVedicEngine(await createSwissEphemeris());
+  const results: PanchangDTO[] = [];
+  for (const [name, city, local_date, local_time] of [
+    ['Asha', 'Bengaluru', '1999-01-20', '14:00'],
+    ['Ravi', 'Mysuru', '1985-08-03', '14:10'],
+  ]) {
+    const [place] = await (await get('places?q=' + city)).json();
+    const body = { display_name: name, local_date, local_time, place_id: place.id,
+      time_precision: 'known', relation: name === 'Asha' ? 'self' : 'family', adult_permission: true };
+    const saved = name === 'Asha' && asha
+      ? await call('profiles/' + asha.id, 'PATCH', body, auth)
+      : await call('profiles', 'POST', body, auth);
+    expect(saved.ok).toBe(true);
+    const profile = await saved.json();
+    expect((await call('profiles/' + profile.id + '/switch', 'POST', {}, auth)).status).toBe(200);
+    if (name === 'Asha') {
+      expect(await (await get(route)).json()).toMatchObject({ feed: null });
+      await pool.query(
+        "UPDATE feature_flags SET value='true' WHERE key='module.vedic' AND environment='development'",
+      );
+    }
+    const response = await get(route);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    const data: PanchangDTO = await response.json();
+    results.push(data);
+    const expected = engine.computePanchang({
+      instantUtc: resolveBirth(date, '12:00', place.iana_zone),
+      latitude: Number(place.latitude), longitude: Number(place.longitude), timeZone: place.iana_zone,
+    });
+    expect(data).toMatchObject({ profileId: profile.id, city, timeZone: place.iana_zone, localDate: date });
+    expect(data.feed).toMatchObject({
+      tithi: { startUtc: expected.tithi.startUtc, endUtc: expected.tithi.endUtc },
+      nakshatra: { startUtc: expected.nakshatra.startUtc, endUtc: expected.nakshatra.endUtc },
+      yoga: { startUtc: expected.yoga.startUtc, endUtc: expected.yoga.endUtc },
+      karana: { startUtc: expected.karana.startUtc, endUtc: expected.karana.endUtc },
+      paksha: expected.tithi.paksha, sunriseUtc: expected.sunriseUtc, sunsetUtc: expected.sunsetUtc,
+      moonriseUtc: expected.moonriseUtc, moonsetUtc: expected.moonsetUtc,
+      windows: { brahma: expected.windows?.brahma, abhijit: expected.windows?.abhijit,
+        rahu: expected.windows?.rahuKaal, yamaganda: expected.windows?.yamaganda, gulika: expected.windows?.gulika },
+      festivals: expected.festivals.map(({ id, date, startUtc }) => ({ id, date, startUtc })),
+      aiLine: null,
+    });
+    expect(data.feed).not.toHaveProperty('convention');
+  }
+  expect(results[0].feed?.sunriseUtc).not.toBe(results[1].feed?.sunriseUtc);
+  expect(results[0].feed?.sunsetUtc).not.toBe(results[1].feed?.sunsetUtc);
+  expect(results[0].feed?.windows?.abhijit).not.toEqual(results[1].feed?.windows?.abhijit);
+  expect((await get('panchang?date=2026-02-30')).status).toBe(400);
+});

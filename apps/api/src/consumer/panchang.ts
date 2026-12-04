@@ -1,0 +1,122 @@
+import { calendarDate, resolveBirth } from '@bhava360/core';
+import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
+import { createVedicEngine, createVedicTodayEngine, createVedicWeekEngine, projectVedicTodayWindows } from '@bhava360/engine-vedic';
+import { combinedWeekSignals, composePeriod, fromVedicToday, glossaryTerm, homeCopySelection, homeSentences, homeStar, label, projectPeriod } from '@bhava360/interpretation';
+import type { Locale } from '@bhava360/i18n';
+import type { PhrasingPort } from '@bhava360/ai';
+import type { HomeProfile } from './home';
+import { homePhrasing } from './home-phrasing';
+import { invalid } from './common';
+
+async function engines() {
+  const port = await createSwissEphemeris();
+  return { calendar: createVedicEngine(port), today: createVedicTodayEngine(port), week: createVedicWeekEngine(port) };
+}
+let runtime: ReturnType<typeof engines> | undefined;
+
+export async function buildPanchang(
+  profile: HomeProfile,
+  locale: Locale,
+  approvedRules: ReadonlySet<string>,
+  enabled: boolean,
+  environment: string,
+  pin: string | null,
+  now = new Date(),
+  phrasingPort?: PhrasingPort,
+) {
+  const { timeZone, latitude, longitude } = profile;
+  let instantUtc = now.toISOString();
+  if (pin !== null) {
+    if (environment !== 'test' || !/^\d{4}-\d{2}-\d{2}$/.test(pin)) return invalid();
+    try {
+      instantUtc = resolveBirth(pin, '12:00', timeZone);
+    } catch {
+      return invalid();
+    }
+  }
+  const localDate = calendarDate({ instantUtc, timeZone });
+  const meta = { profileId: profile.id, name: profile.name, city: profile.city, timeZone, instantUtc, localDate };
+  if (!enabled) return { ...meta, feed: null };
+
+  const e = await (runtime ??= engines().catch(error => {
+    runtime = undefined;
+    throw error;
+  }));
+  const timingCity = { latitude, longitude, timeZone };
+  const input = {
+    ...timingCity,
+    timingCity,
+    localDate,
+    birthInstantUtc: profile.birthInstantUtc,
+    timePrecision: profile.timePrecision,
+  };
+  const p = e.calendar.computePanchang({ ...timingCity, instantUtc });
+  const today = e.today.computeFacts(input);
+  const daily = fromVedicToday(today);
+  const week = combinedWeekSignals(e.week.computeFacts(input), timeZone, () => []);
+  const at = Date.parse(instantUtc);
+  const segment = today.segments.find(s => Date.parse(s.startUtc) <= at && at < Date.parse(s.endUtc));
+  const approved = new Set(approvedRules);
+  if (environment === 'test') {
+    for (const signal of [...daily.signals, ...week.signals])
+      if (signal.readingId) approved.add(signal.readingId);
+    if (segment?.tara && segment.moonStar === p.nakshatra.number)
+      approved.add('vedic.star-readings.lord-' + p.nakshatra.lord);
+  }
+  function compose(period: 'day' | 'week', source: typeof daily | typeof week) {
+    return projectPeriod(composePeriod({
+      period, localDate, timeZone, personId: profile.id, locale, history: [],
+      signals: source.signals, tier: source.tier, tones: source.tones,
+      approvedReadingIds: approved, homeDayBudget: 3,
+    }));
+  }
+  const reading = compose('day', daily);
+  const take = homeCopySelection(locale);
+  const lines = daily.signals.some(signal => signal.readingId && approved.has(signal.readingId))
+    ? reading.bySystem.vedic.flatMap(line => homeSentences(line.text, locale)).map(take)
+    .filter((line): line is string => Boolean(line)).slice(0, 2) : [];
+  const suits = await homePhrasing(phrasingPort, profile.id, localDate, 'panchang', locale)(
+    'suits', lines, { firstName: profile.name.trim().split(/\s+/)[0], areaLabels: [] },
+  );
+  const context = segment?.moonStar === p.nakshatra.number
+    ? take(homeStar(p.nakshatra.lord, segment.taraDirection, approved, locale))
+    : null;
+  const toneNames = ['Supportive', 'Steady', 'Take care'] as const;
+  const term = (name: string) => glossaryTerm(name.toLowerCase().replaceAll(' ', '-'), locale) ?? name;
+  const limb = ({ name, startUtc, endUtc }: { name: string; startUtc: string; endUtc: string }) =>
+    ({ name: term(name), startUtc, endUtc });
+  const weekday = p.vara === null ? null : new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
+    .format(new Date(Date.UTC(2026, 0, 4 + p.vara)));
+  const projectedWindows = projectVedicTodayWindows(today, locale, approved);
+  const quietText = reading.avoid.map(w => ({ startUtc: w.startUtc, text: take(w.text) }));
+  const quiet = (window: { startUtc: string; endUtc: string }) => ({
+    ...window,
+    text: projectedWindows.avoidWindows.some(w => w.startUtc === window.startUtc)
+      ? quietText.find(w => w.startUtc === window.startUtc)?.text ?? null : null,
+  });
+  const windows = p.windows && {
+    brahma: p.windows.brahma,
+    abhijit: p.windows.abhijit,
+    rahu: quiet(p.windows.rahuKaal),
+    yamaganda: quiet(p.windows.yamaganda),
+    gulika: quiet(p.windows.gulika),
+  };
+  return {
+    ...meta,
+    feed: {
+      tithi: { ...limb(p.tithi), day: (p.tithi.number - 1) % 15 + 1 }, nakshatra: limb(p.nakshatra), yoga: limb(p.yoga), karana: { ...limb(p.karana), half: p.karana.index % 2 === 0 ? 1 : 2 },
+      vara: weekday, masa: p.masa.name ? term(p.masa.name) : null,
+      paksha: p.tithi.paksha,
+      sunriseUtc: p.sunriseUtc, sunsetUtc: p.sunsetUtc, moonriseUtc: p.moonriseUtc, moonsetUtc: p.moonsetUtc,
+      windows,
+      festivals: p.festivals.map(({ id, date, startUtc, endUtc }) => ({ id, name: term(id), date, startUtc, endUtc })),
+      suits: suits.text || null, aiLine: suits.aiLine,
+      moonNote: context ?? null,
+      week: compose('week', week).strip.map(({ date, tone }) => ({
+        date, tone: toneNames.find(key => label('tone/' + key, locale) === tone) ?? null,
+      })),
+    },
+  };
+}
+
+export type PanchangDTO = Awaited<ReturnType<typeof buildPanchang>>;

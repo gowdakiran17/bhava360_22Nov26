@@ -1,122 +1,110 @@
 import { mkdir } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { catalogue } from '../packages/i18n/src';
+import type { PanchangDTO } from '../apps/api/src/consumer/panchang';
 
-const dir = 'artifacts/screens/S04';
+const dir = 'artifacts/screens/LIVE-01';
+const date = '2026-12-03';
+const timeZone = 'Asia/Kolkata';
+const run = promisify(execFile);
+const route = '/planning/panchang';
 test.beforeAll(() => mkdir(dir, { recursive: true }));
 
 async function checkAccessibility(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(
-    violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)]),
-  ).toEqual([]);
+  expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
 }
 
-for (const locale of ['en', 'kn'] as const) {
+for (const locale of ['en', 'kn', 'hi'] as const) {
   for (const theme of ['light', 'dark'] as const) {
-    test(`Panchang ${locale} ${theme}: sample, Tithi and Coming soon actions`, async ({
-      page,
-    }) => {
+    test(`Panchang live ${locale} ${theme} switches profiles and preserves the day and sheet chrome`, async ({ page }) => {
       const c = catalogue(locale);
-      const prefix = `${dir}/${locale}-${theme}`;
-      const dataRequests: string[] = [];
-      page.on('request', (request) => {
-        if (['fetch', 'xhr'].includes(request.resourceType()))
-          dataRequests.push(request.url());
+      const { stdout } = await run(process.execPath, ['--import', 'tsx', 'e2e/panchang-fixtures.mts', locale]);
+      const data: PanchangDTO[] = JSON.parse(stdout);
+      const format = new Intl.DateTimeFormat(locale, { timeZone, hour: 'numeric', minute: '2-digit', hour12: true });
+      const sunrise = data.map(d => format.format(new Date(d.feed!.sunriseUtc!)));
+      let active = 0;
+      let switched = false;
+      let stale = false;
+      await page.route('**/consumer/**', async request => {
+        const url = new URL(request.request().url());
+        if (url.pathname === '/consumer/session')
+          return request.fulfill({ json: { active_profile_id: data[active].profileId } });
+        if (url.pathname === '/consumer/profiles')
+          return request.fulfill({ json: data.map(p => ({ id: p.profileId, display_name: p.name })) });
+        if (url.pathname === '/consumer/profiles/ravi/switch' && request.request().method() === 'POST') {
+          active = 1;
+          switched = true;
+          return request.fulfill({ json: { active_profile_id: 'ravi' } });
+        }
+        if (url.pathname === '/consumer/panchang') {
+          expect(url.searchParams.get('date')).toBe(date);
+          if (active === 1 && !stale) {
+            stale = true;
+            return request.fulfill({ json: { ...data[0], city: 'Stale profile' } });
+          }
+          return request.fulfill({ json: data[active] });
+        }
+        return request.abort();
       });
+
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.goto('/planning/panchang?lang=' + locale);
-      await page.evaluate(() => document.fonts.ready);
+      await page.goto(route + '?lang=' + locale + '&date=' + date);
       await expect(page.getByRole('main')).toHaveAttribute('lang', locale);
-      await expect(page.getByText(c.panHeroDetail)).toBeVisible();
-      await expect(page.getByRole('tab', { name: c.panTitle })).toHaveAttribute(
-        'aria-selected',
-        'true',
-      );
-      await expect(
-        page.getByRole('tab', { name: c.panPlanner }),
-      ).toHaveAttribute('href', '/planning?lang=' + locale);
-      await expect(
-        page.getByRole('link', { name: c.navPlanning }),
-      ).toHaveAttribute('aria-current', 'page');
-      await expect(
-        page.getByRole('button', { name: c.panTh + ' 3' }),
-      ).toHaveAttribute('aria-current', 'date');
+      await expect(page.getByRole('tab', { name: c.panTitle })).toHaveAttribute('aria-selected', 'true');
+      await expect(page.getByRole('tab', { name: c.panPlanner })).toHaveAttribute('href', '/planning?lang=' + locale);
+      const day = page.locator('.pan-day-tiles').first();
+      await expect(day).toContainText(sunrise[0]);
+      await expect(page.getByText(data[0].city, { exact: false }).first()).toBeVisible();
+      await expect(page.getByRole('region', { name: c.plusMore })).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const prefix = `${dir}/${locale}-${theme}`;
       await page.screenshot({ path: prefix + '-390x844.png' });
       await page.screenshot({
-        path: prefix + '-full.png',
-        fullPage: true,
-        style:
-          '.pan-shell { position: relative; } .pan-shell .bottom-nav.floating { position: absolute; }',
+        path: prefix + '-full.png', fullPage: true,
+        style: '.pan-shell { position: relative; } .pan-shell .bottom-nav.floating { position: absolute; }',
       });
       await checkAccessibility(page);
 
-      const tithi = page.getByRole('button', {
-        name: new RegExp(c.panTithiTitle),
-      });
-      await tithi.evaluate((row) =>
-        window.scrollTo(
-          0,
-          row.getBoundingClientRect().top + window.scrollY - 116,
-        ),
-      );
+      const tithiName = data[0].feed!.tithi.name;
+      const tithi = page.locator('.pan-part[data-part=Tithi]');
       await tithi.click();
-      const dialog = page.getByRole('dialog', { name: c.panTithiTitle });
-      await expect(dialog).toContainText(c.panDuration);
+      const dialog = page.getByRole('dialog', { name: tithiName, exact: true });
+      await expect(dialog).toContainText(format.format(new Date(data[0].feed!.tithi.endUtc)));
+      await expect(dialog.getByRole('heading', { name: c.panMeaning }).locator('..')).toContainText(c.comingSoon);
       await checkAccessibility(page);
       await page.screenshot({ path: prefix + '-tithi-390x844.png' });
-      await dialog.evaluate((el) => {
-        el.style.maxHeight = 'none';
-        el.style.borderRadius = '0';
-      });
-      await page.setViewportSize({
-        width: 390,
-        height: await dialog.evaluate((el) => el.scrollHeight + 40),
-      });
-      await dialog.screenshot({ path: prefix + '-tithi-full.png' });
-      await dialog.evaluate((el) => el.removeAttribute('style'));
-      await page.setViewportSize({ width: 390, height: 844 });
       await page.keyboard.press('Escape');
-      await expect(dialog).toHaveCount(0);
       await expect(tithi).toBeFocused();
 
-      for (const [label, name = label, exact = true] of [
-        [c.panPreviousWeek],
-        [c.panNextWeek],
-        [c.panPickDate],
-        [c.panMoDate, c.panMo + ' 30'],
-        [c.panNakshatra, c.panNakshatra, false],
-        [c.panYoga, c.panYoga, false],
-        [c.panKarana, c.panKarana, false],
-        [c.panVara, c.panVara, false],
-        [c.panAllDec],
-        [c.panMoonNext],
-        [c.panAsk, c.panAsk, false],
-      ] as const) {
-        await page.getByRole('button', { name, exact }).click();
-        await expect(page.getByRole('dialog', { name: label })).toContainText(
-          c.comingSoon,
-        );
+      for (const label of [c.panPreviousWeek, c.panNextWeek, c.panPickDate, c.panAllDec, c.panAsk]) {
+        await page.getByRole('button', { name: label, exact: label !== c.panAsk }).click();
+        await expect(page.getByRole('dialog', { name: label })).toContainText(c.comingSoon);
         await page.keyboard.press('Escape');
       }
 
-      for (const label of [c.panRemind, c.panAskTithi]) {
-        await tithi.click();
-        await dialog.getByRole('button', { name: label }).click();
-        await expect(page.getByRole('dialog', { name: label })).toContainText(
-          c.comingSoon,
-        );
-        await page.keyboard.press('Escape');
-      }
-      await page.getByRole('button', { name: c.dsSwitch }).click();
-      await page.getByRole('button', { name: 'Ravi' }).click();
-      await expect(
-        page.getByRole('heading', { name: c.panParts, level: 2 }),
-      ).toBeVisible();
-      await expect(page.getByText(c.panTithiTitle)).toHaveCount(0);
-      await expect(page.getByText(c.comingSoon).first()).toBeVisible();
-      expect(dataRequests).toEqual([]);
+      await page.getByRole('button', { name: c.dsSwitch, exact: true }).click();
+      await page.getByRole('button', { name: 'Ravi', exact: true }).click();
+      const sunset = data.map(d => format.format(new Date(d.feed!.sunsetUtc!)));
+      expect([sunrise[0], sunset[0]]).not.toEqual([sunrise[1], sunset[1]]);
+      await expect(day).toContainText(sunrise[1]);
+      await expect(day).toContainText(sunset[1]);
+      await expect(page.getByText(data[1].city, { exact: false }).first()).toBeVisible();
+      await expect(page.getByText('Stale profile')).toHaveCount(0);
+      expect(switched && stale).toBe(true);
     });
   }
 }
+
+test('Panchang prompts signed-out users and leaves the public planning links accessible', async ({ page }) => {
+  await page.route('**/consumer/session', async route => route.fulfill({ status: 401 }));
+  await page.goto('/planning/panchang?lang=en');
+  const c = catalogue('en');
+  await expect(page.getByRole('link', { name: c.signIn, exact: true })).toHaveAttribute('href', '/signin?lang=en');
+  await expect(page.locator('.pan-day-tiles')).toHaveCount(0);
+  await checkAccessibility(page);
+  await expect(page.getByRole('region', { name: c.plusMore })).toBeVisible();
+});
