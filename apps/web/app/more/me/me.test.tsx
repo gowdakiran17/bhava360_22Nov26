@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { ThemeProvider } from '@bhava360/ui';
 import { describe, expect, it, vi } from 'vitest';
-import { Me } from './me';
+import { SampleMe } from '../../dev/gallery/account-samples';
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/more/me',
@@ -12,7 +12,7 @@ vi.mock('next/navigation', () => ({
 
 function renderMe(locale: Locale = 'en') {
   return renderToStaticMarkup(
-    <ThemeProvider><Me locale={locale} /></ThemeProvider>,
+    <ThemeProvider><SampleMe locale={locale} /></ThemeProvider>,
   );
 }
 

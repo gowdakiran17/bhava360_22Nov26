@@ -58,7 +58,9 @@ it('both production gallery routes throw the Next 404 before loading gallery dat
   vi.stubEnv('APP_ENV', 'production');
   try {
     for (const page of [CanonicalGallery, DevGallery])
-      await expect(page()).rejects.toMatchObject({
+      await expect(
+        page({ searchParams: Promise.resolve({ screen: 'me' }) }),
+      ).rejects.toMatchObject({
         digest: 'NEXT_HTTP_ERROR_FALLBACK;404',
       });
   } finally {
