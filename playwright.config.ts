@@ -36,6 +36,7 @@ export default defineConfig({
     timeout: 240000,
   }, {
     command: 'pnpm --filter @bhava360/admin build && pnpm --filter @bhava360/admin start',
+    env: { APP_ENV: 'test' },
     url: 'http://127.0.0.1:3001',
     timeout: 240000,
   }],
