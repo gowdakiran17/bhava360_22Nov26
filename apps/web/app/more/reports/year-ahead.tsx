@@ -2,32 +2,18 @@ import { AskMedallion, GlyphIcon, LifeLandscape } from '@bhava360/ui';
 import { AiBadge, Badge } from './badges';
 import { ReportAreaArt } from './area-art';
 import { ReportActionIcon } from './action-icon';
-import { keyMonths, shifts, yearAreas, type ReportProps } from './sample';
+import type { ReactNode } from 'react';
+import { shiftArt, windowSlots, yearAreas, type ReportProps, type YearDisplay } from './display';
 
-function Periods({ c }: Pick<ReportProps, 'c'>) {
-  const periods = [
-    {
-      label: c.reportsNow,
-      planet: c.reportsMars,
-      title: c.reportsMarsTitle,
-      dates: c.reportsMarsDates,
-      copy: c.reportsMarsCopy,
-    },
-    {
-      label: c.reportsRahuFrom,
-      planet: c.reportsRahu,
-      title: c.reportsRahuTitle,
-      dates: c.reportsRahuDates,
-      copy: c.reportsRahuCopy,
-    },
-  ];
+function Periods({ c, periods, note, sample }: Pick<ReportProps, 'c' | 'sample'> & Pick<YearDisplay, 'periods' | 'note'>) {
+  const [first, second] = periods;
   return (
     <section className="reports-section">
       <h2>{c.reportsPeriods}</h2>
       <div className="reports-panel reports-periods">
         <div className="reports-ribbon">
-          <strong>{c.reportsMars}</strong>
-          <strong>{c.reportsRahu}</strong>
+          <strong>{first.planet}</strong>
+          <strong>{second.planet}</strong>
           <span className="reports-marker" />
           <span className="reports-marker" />
           <span className="reports-marker" />
@@ -38,12 +24,12 @@ function Periods({ c }: Pick<ReportProps, 'c'>) {
           ))}
         </div>
         <ul className="reports-legend">
-          {[c.reportsMars, c.reportsRahu, c.reportsMarkers].map((label) => (
-            <li key={label}>{label}</li>
+          {[first.planet, second.planet, c.reportsMarkers].map((label, index) => (
+            <li key={index}>{label}</li>
           ))}
         </ul>
         {periods.map(({ label, planet, title, dates, copy }) => (
-          <article key={planet} className="reports-period">
+          <article key={label} className="reports-period">
             <div className="reports-kicker">
               {label} · {planet}
             </div>
@@ -53,7 +39,7 @@ function Periods({ c }: Pick<ReportProps, 'c'>) {
           </article>
         ))}
         <p className="reports-period-note">
-          <AiBadge /> {c.reportsJupiterNote}
+          {sample && <AiBadge />} {note}
         </p>
       </div>
     </section>
@@ -64,7 +50,10 @@ export function YearAhead({
   c,
   comingSoon,
   localized,
-}: ReportProps & { localized: (path: string) => string }) {
+  display,
+  sample,
+  status,
+}: ReportProps & { display: YearDisplay; status?: ReactNode }) {
   const share = () => comingSoon(c.reportsShare);
   const pdf = () => comingSoon(c.reportsPDF);
   return (
@@ -92,6 +81,7 @@ export function YearAhead({
         </button>
       </header>
 
+      {status}
       <section className="reports-cover reports-panel">
         <div className="reports-cover-top">
           <div>
@@ -100,24 +90,24 @@ export function YearAhead({
               <Badge>{c.reportsVedic}</Badge>
             </div>
             <h1>
-              2027 <em>{c.reportsForAsha}</em>
+              {display.year + ' '}<em>{display.forName}</em>
             </h1>
-            <p>{c.reportsChart}</p>
+            <p>{display.chart}</p>
           </div>
           <LifeLandscape />
         </div>
         <div className="reports-byline">
-          <AiBadge />
-          <p>{c.reportsByline}</p>
+          {sample && <AiBadge />}
+          <p>{display.byline}</p>
         </div>
       </section>
 
       <section className="reports-panel reports-summary">
         <h2>
-          {c.reportsShort} <AiBadge />
+          {c.reportsShort} {display.summary.ai && <AiBadge />}
         </h2>
         <ul className="reports-checklist">
-          {[c.reportsShort1, c.reportsShort2, c.reportsShort3].map((copy) => (
+          {display.summary.lines.map((copy) => (
             <li key={copy}>
               <GlyphIcon name="check2" size={12} />
               <span>{copy}</span>
@@ -126,20 +116,20 @@ export function YearAhead({
         </ul>
       </section>
 
-      <Periods c={c} />
+      <Periods c={c} periods={display.periods} note={display.note} sample={sample} />
 
       <section className="reports-section">
         <h2>{c.reportsShifts}</h2>
         <div className="reports-panel reports-list">
-          {shifts.map(({ icon, tone, title, date, copy }) => (
-            <article className="reports-line-item" key={title}>
-              <span className="reports-art reports-art-small" data-tone={tone}>
-                <GlyphIcon name={icon} size={20} />
+          {display.shifts.map(({ title, date, copy }, index) => (
+            <article className="reports-line-item" key={index}>
+              <span className="reports-art reports-art-small" data-tone={shiftArt[index].tone}>
+                <GlyphIcon name={shiftArt[index].icon} size={20} />
               </span>
               <div>
-                <h3>{c[title]}</h3>
-                <Badge tone="date">{c[date]}</Badge>
-                <p>{c[copy]}</p>
+                <h3>{title}</h3>
+                <Badge tone="date">{date}</Badge>
+                <p>{copy}</p>
               </div>
             </article>
           ))}
@@ -149,21 +139,21 @@ export function YearAhead({
       <section className="reports-section">
         <h2>{c.reportsKeyMonths}</h2>
         <div className="reports-panel reports-list">
-          {keyMonths.map((index) => (
+          {display.windows.map(({ months, title, date, copy }, index) => (
             <article
               className="reports-line-item reports-key-month"
               key={index}
             >
-              <span className="reports-month-tile" data-month={index}>
-                {c[`reportsMonth${index}`]}
-                <small>2027</small>
+              <span className="reports-month-tile" data-month={windowSlots[index]}>
+                {months}
+                <small>{display.year}</small>
               </span>
               <div>
-                <h3>{c[`reportsKeyTitle${index}`]}</h3>
+                <h3>{title}</h3>
                 <strong className="reports-date">
-                  {c[`reportsKeyDate${index}`]}
+                  {date}
                 </strong>
-                <p>{c[`reportsKeyCopy${index}`]}</p>
+                <p>{copy}</p>
               </div>
             </article>
           ))}
@@ -173,25 +163,25 @@ export function YearAhead({
       <section className="reports-section">
         <h2>{c.reportsAreas}</h2>
         <div className="reports-stack">
-          {yearAreas.map(({ title, copy, art }) => (
+          {yearAreas.map(({ title, art }, index) => (
             <article className="reports-panel reports-area" key={title}>
               <header>
                 <span className="reports-art reports-art-small" data-tone={art}>
                   <ReportAreaArt kind={art} />
                 </span>
                 <h3>{c[title]}</h3>
-                <AiBadge />
+                {display.areas[index].ai && <AiBadge />}
               </header>
-              <p>{c[copy]}</p>
+              <p>{display.areas[index].text}</p>
             </article>
           ))}
         </div>
       </section>
 
       <section className="reports-section">
-        <h2>{c.reportsTips}</h2>
+        <h2>{c.reportsTips}{display.tips.ai && <> <AiBadge /></>}</h2>
         <ul className="reports-panel reports-checklist reports-tips">
-          {[c.reportsTip1, c.reportsTip2, c.reportsTip3, c.reportsTip4].map(
+          {display.tips.lines.map(
             (tip) => (
               <li key={tip}>
                 <GlyphIcon name="check2" size={12} />
@@ -213,7 +203,7 @@ export function YearAhead({
             {c.reportsPDF}
           </button>
         </div>
-        <p>{c.reportsDesign}</p>
+        <p>{sample ? c.reportsDesign : c.comingSoon}</p>
       </div>
       <button
         className="reports-panel reports-row reports-ask"
@@ -222,8 +212,8 @@ export function YearAhead({
       >
         <AskMedallion />
         <span>
-          <strong>{c.reportsAsk}</strong> <AiBadge />
-          <span>{c.reportsQuestion}</span>
+          <strong>{c.reportsAsk}</strong> {sample && <AiBadge />}
+          <span>{sample ? c.reportsQuestion : c.comingSoon}</span>
         </span>
         <span className="reports-send">
           <ReportActionIcon kind="ask" size={17} />

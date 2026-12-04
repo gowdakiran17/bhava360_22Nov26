@@ -1,7 +1,7 @@
 import { cookies, headers } from 'next/headers';
 import { resolveLocale } from '../../../lib/locale';
 
-export type ReportSearchParams = Promise<{ lang?: string | string[] }>;
+export type ReportSearchParams = Promise<{ lang?: string | string[]; date?: string | string[] }>;
 
 export async function reportLocale(searchParams: ReportSearchParams) {
   const [{ lang }, preferences, requestHeaders] = await Promise.all([

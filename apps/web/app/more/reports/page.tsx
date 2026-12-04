@@ -1,10 +1,12 @@
 import { reportLocale, type ReportSearchParams } from './locale';
-import { Reports } from './reports';
+import { LiveReports } from './live';
 
 export default async function ReportsPage({
   searchParams,
 }: {
   searchParams: ReportSearchParams;
 }) {
-  return <Reports locale={await reportLocale(searchParams)} />;
+  const { date } = await searchParams;
+  return <LiveReports locale={await reportLocale(searchParams)}
+    date={process.env.APP_ENV === 'test' && typeof date === 'string' ? date : undefined} />;
 }

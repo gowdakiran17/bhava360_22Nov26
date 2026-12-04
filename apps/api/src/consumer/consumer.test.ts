@@ -11,6 +11,7 @@ import { resolveBirth } from '@bhava360/core';
 import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
 import { createVedicEngine } from '@bhava360/engine-vedic';
 import type { PanchangDTO } from './panchang';
+import type { ReportsHubDTO, YearAheadDTO } from './reports';
 import { run } from '../../../../packages/db/src/local';
 import { consumer } from './api';
 import { FixtureMailbox } from './otp';
@@ -569,3 +570,89 @@ it('projects local Panchang data for each selected profile and matches the engin
   expect(results[0].feed?.windows?.abhijit).not.toEqual(results[1].feed?.windows?.abhijit);
   expect((await get('panchang?date=2026-02-30')).status).toBe(400);
 });
+
+it('serves private report data for the selected profile and respects AI consent', async () => {
+  const path = 'year-ahead?year=2027&date=2026-12-03&lang=en';
+  for (const route of ['reports', path])
+    expect((await call(route, 'GET', undefined, '')).status).toBe(401);
+  const auth = await login('email', 'ravi@example.test');
+  const rephrase = vi.fn<PhrasingPort['phrase']>(async input => ({
+    text: JSON.parse(input).sentences.join(' '), attribution: '✦ AI',
+  }));
+  const get = (route: string) =>
+    call(route, 'GET', undefined, auth, 'test', origin, '127.0.0.1', { phrase: rephrase });
+  for (const route of ['reports', path]) expect((await get(route)).status).toBe(409);
+  expect((await get('year-ahead?year=2026')).status).toBe(400);
+  const saved = await (await get('profiles')).json();
+  const results: { hub: ReportsHubDTO; year: YearAheadDTO }[] = [];
+  const flag = await pool.query("SELECT value FROM feature_flags WHERE environment='development' AND key='module.vedic'");
+  const setFlag = (value: boolean) => pool.query(
+    "UPDATE feature_flags SET value=$1 WHERE environment='development' AND key='module.vedic'", [value],
+  );
+  const consent = (ai: boolean) =>
+    call('consents', 'POST', { ai, adult: true, terms: true, birthDetails: true, consent_version: 'fixture-v1' }, auth);
+
+  await consent(false);
+  try {
+    for (const [name, city, local_date, local_time] of [
+      ['Asha', 'Bengaluru', '1999-01-20', '14:00'],
+      ['Ravi', 'Mysuru', '1985-08-03', '14:10'],
+    ]) {
+      const [place] = await (await get('places?q=' + city)).json();
+      const profile = saved.find((row: { display_name: string }) => row.display_name === name);
+      const body = { display_name: name, local_date, local_time, place_id: place.id,
+        time_precision: 'known', relation: name === 'Ravi' ? 'self' : 'family', adult_permission: true };
+      const response = await (profile
+        ? call('profiles/' + profile.id, 'PATCH', body, auth)
+        : call('profiles', 'POST', body, auth));
+      expect(response.status).toBe(200);
+      const { id } = await response.json();
+      expect((await call('profiles/' + id + '/switch', 'POST', {}, auth)).status).toBe(200);
+      if (name === 'Asha') {
+        await setFlag(false);
+        for (const route of ['reports', path])
+          expect(await (await get(route)).json()).toMatchObject({ profileId: id, feed: null });
+        await setFlag(true);
+      }
+      const hubResponse = await get('reports?lang=en');
+      const yearResponse = await get(path);
+      for (const res of [hubResponse, yearResponse]) {
+        expect(res.status).toBe(200);
+        expect(res.headers.get('cache-control')).toBe('no-store');
+      }
+      const hub: ReportsHubDTO = await hubResponse.json();
+      const year: YearAheadDTO = await yearResponse.json();
+      expect(hub).toMatchObject({ profileId: id, name, city, timeZone: place.iana_zone,
+        feed: { lifePath: expect.any(Number), rising: expect.any(String), moon: expect.any(String), western: { sun: expect.any(String) } } });
+      expect(year).toMatchObject({ profileId: id, year: 2027, localDate: '2026-12-03',
+        feed: { summary: { ai: false, lines: expect.any(Array) }, tips: { ai: false, lines: expect.any(Array) } } });
+      expect(year.instantUtc).toBe(resolveBirth('2026-12-03', '12:00', place.iana_zone));
+      expect(year.feed?.periods[0]?.lord).toBeTruthy();
+      expect(year.feed?.summary.lines.length).toBeGreaterThan(0);
+      expect(year.feed?.tips.lines.length).toBeGreaterThan(0);
+      expect(year.feed?.areas.every(area => area.text && !area.ai)).toBe(true);
+      const windows = year.feed!.windows;
+      expect(windows).toHaveLength(6);
+      expect(windows[0].startUtc).toBe(resolveBirth('2027-01-01', '00:00', place.iana_zone));
+      expect(windows.at(-1)?.endUtc).toBe(resolveBirth('2028-01-01', '00:00', place.iana_zone));
+      expect(windows.slice(1).map(window => window.startUtc)).toEqual(windows.slice(0, -1).map(window => window.endUtc));
+      expect(JSON.stringify([hub, year])).not.toMatch(
+        /best.?months|"(?:admin|evidence|ruleIds?|score|convention|price|payments?)"|vedic\.(?:transits|dashas)|₹|%/i,
+      );
+      results.push({ hub, year });
+    }
+    expect(results[0].hub.feed?.western).not.toEqual(results[1].hub.feed?.western);
+    expect(results[0].year.feed?.periods).not.toEqual(results[1].year.feed?.periods);
+    expect(results[0].year.feed?.windows.map(w => w.endUtc)).not.toEqual(results[1].year.feed?.windows.map(w => w.endUtc));
+    expect(rephrase).not.toHaveBeenCalled();
+    await consent(true);
+    const phrased: YearAheadDTO = await (await get(path)).json();
+    expect(phrased.feed?.summary.ai).toBe(true);
+    expect(phrased.feed?.tips.ai).toBe(true);
+    expect(phrased.feed?.areas.every(area => area.ai)).toBe(true);
+    expect(rephrase).toHaveBeenCalledTimes(6);
+    expect((await get('reports?date=2026-02-30')).status).toBe(400);
+  } finally {
+    await setFlag(flag.rows[0].value);
+  }
+}, 90_000);
