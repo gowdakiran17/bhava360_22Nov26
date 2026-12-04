@@ -15,6 +15,7 @@ import {
 import { otp, tokenHash, type Settings } from './otp';
 import { buildHome } from './home';
 import { buildChart } from './chart';
+import { buildNewClothes } from './new-clothes';
 import { buildPanchang } from './panchang';
 import { buildFestivals } from './festivals';
 import { buildDates } from './dates';
@@ -140,7 +141,7 @@ export async function consumer(
       language = session.locale;
       if (
         req.method === 'GET' &&
-        ['home', 'panchang', 'chart', 'brands', 'festivals', 'dates'].includes(route)
+        ['home', 'panchang', 'chart', 'brands', 'new-clothes', 'festivals', 'dates'].includes(route)
       ) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
@@ -195,9 +196,13 @@ export async function consumer(
           birthInstantUtc: profile.birth_instant.toISOString(),
         });
         const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
+        const active = input(profile);
+        if (route === 'new-clothes') return async () => json(await buildNewClothes(
+          active, lang, approvedRules, enabled, settings.environment,
+          url.searchParams.get('day'), url.searchParams.get('date'),
+        ));
         const args = [lang, approvedRules, enabled, settings.environment,
           url.searchParams.get('date'), undefined, aiConsent ? phrasingPort : undefined] as const;
-        const active = input(profile);
         return async () => {
           if (period && route === 'home') return json(await buildHome(active, period, ...args));
           if (route === 'chart') return json(await buildChart(active, ...args));
