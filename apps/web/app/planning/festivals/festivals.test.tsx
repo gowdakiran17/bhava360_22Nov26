@@ -2,10 +2,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import { catalogue } from '@bhava360/i18n';
 import { Festivals } from './festivals';
-import { sample } from './sample';
+import * as fixtures from './sample';
+const { sample } = fixtures;
 
 it('renders the frozen month, all fourteen events, and the Planning links', () => {
-  const html = renderToStaticMarkup(<Festivals screen="month" locale="en" />);
+  const html = renderToStaticMarkup(<Festivals sample={fixtures} screen="month" locale="en" />);
   expect(html.match(/class="festivals-row"/g)).toHaveLength(14);
   expect(html).toContain('aria-current="date">3');
   expect(html).toContain('Christmas');
@@ -31,7 +32,7 @@ it.each(['en', 'kn', 'hi'] as const)(
   (locale) => {
     const c = catalogue(locale);
     const html = renderToStaticMarkup(
-      <Festivals screen="reminders" locale={locale} explicitLocale />,
+      <Festivals sample={fixtures} screen="reminders" locale={locale} explicitLocale />,
     );
     expect(html.match(/role="switch"/g)).toHaveLength(6);
     expect(html.match(/aria-checked="true"/g)).toHaveLength(4);

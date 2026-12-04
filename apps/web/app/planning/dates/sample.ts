@@ -18,17 +18,6 @@ export const profiles = {
   kabir: { label: 'datesKabir', ageMonths: 7, star: 'Rohini' },
 } as const;
 
-export const events = [
-  ['Wedding', 'rings', 'wedding'],
-  ['Griha', 'home2', 'home', '/range'],
-  ['Shop', 'shop', 'opening'],
-  ['Signing', 'pen', 'travel'],
-  ['GoldBuying', 'coin', 'purchase'],
-  ['Vehicle', 'car', 'food'],
-  ['Child', 'baby', 'wedding', '/child'],
-  ['Travel', 'globe', 'travel'],
-] as const;
-
 export type DateRow = {
   day: number;
   weekday: 'datesFri' | 'datesWed' | 'datesThu' | 'datesMon';

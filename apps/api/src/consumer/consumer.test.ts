@@ -11,6 +11,8 @@ import { resolveBirth } from '@bhava360/core';
 import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
 import { createVedicEngine } from '@bhava360/engine-vedic';
 import type { PanchangDTO } from './panchang';
+import type { DatesDTO } from './dates';
+import type { FestivalsDTO } from './festivals';
 import { run } from '../../../../packages/db/src/local';
 import { consumer } from './api';
 import { FixtureMailbox } from './otp';
@@ -569,3 +571,126 @@ it('projects local Panchang data for each selected profile and matches the engin
   expect(results[0].feed?.windows?.abhijit).not.toEqual(results[1].feed?.windows?.abhijit);
   expect((await get('panchang?date=2026-02-30')).status).toBe(400);
 });
+
+it('serves engine festivals and dates for the active place and checks partner ownership', async () => {
+  const month = '2026-12';
+  const festivals = 'festivals?month=' + month;
+  const dates = 'dates?activity=griha-pravesha&from=2027-01-15&to=2027-01-21';
+  expect((await call(festivals, 'GET', undefined, '')).status).toBe(401);
+  expect((await call(dates, 'GET', undefined, '')).status).toBe(401);
+  await pool.query("UPDATE otp_challenges SET created_at=created_at-interval '31 seconds'");
+  await pool.query('DELETE FROM otp_rate_limits');
+  const auth = await login('email', 'asha@example.test');
+  const get = (route: string, environment = 'test') => call(route, 'GET', undefined, auth, environment);
+  const switchTo = (id: string) => call('profiles/' + id + '/switch', 'POST', {}, auth);
+  expect((await get(festivals)).status).toBe(409);
+  expect((await get(dates)).status).toBe(409);
+  await call('session', 'PATCH', { locale: 'en' }, auth);
+
+  const owned: { id: string; display_name: string }[] = await (await get('profiles')).json();
+  async function save(name: string, city: string, local_date: string, local_time: string) {
+    const [place] = await (await get('places?q=' + city)).json();
+    const prior = owned.find(row => row.display_name === name);
+    const saved = await call(prior ? 'profiles/' + prior.id : 'profiles', prior ? 'PATCH' : 'POST', {
+      display_name: name, local_date, local_time, place_id: place.id, time_precision: 'known',
+      relation: name === 'Asha' ? 'self' : 'partner', adult_permission: true,
+    }, auth);
+    expect(saved.status).toBe(200);
+    return saved.json() as Promise<{ id: string }>;
+  }
+  const asha = await save('Asha', 'Bengaluru', '1999-01-20', '14:00');
+  const ravi = await save('Ravi', 'Mysuru', '1985-08-03', '14:10');
+
+  const setFlag = (enabled: boolean) => pool.query(
+    "UPDATE feature_flags SET value=$1 WHERE key='module.vedic' AND environment='development'",
+    [JSON.stringify(enabled)],
+  );
+  await expect(switchTo(asha.id)).resolves.toHaveProperty('status', 200);
+  await setFlag(false);
+  for (const path of [festivals, dates]) {
+    const response = await get(path);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toMatchObject({ profileId: asha.id, feed: null });
+  }
+  await setFlag(true);
+
+  const engine = createVedicEngine(await createSwissEphemeris());
+  const pradosh: string[][] = [];
+  const dateWindows: unknown[] = [];
+  for (const [profile, city] of [[asha, 'Bengaluru'], [ravi, 'Mysuru']] as const) {
+    expect((await switchTo(profile.id)).status).toBe(200);
+    const [place] = await (await get('places?q=' + city)).json();
+    const result = await get(festivals + '&date=2026-12-03');
+    expect(result.status).toBe(200);
+    const monthData: FestivalsDTO = await result.json();
+    expect(monthData).toMatchObject({ city, profileId: profile.id, month, localDate: '2026-12-03' });
+    const expected = Array.from({ length: 31 }, (_, i) => engine.computePanchang({
+      latitude: Number(place.latitude), longitude: Number(place.longitude), timeZone: place.iana_zone,
+      instantUtc: resolveBirth(month + '-' + String(i + 1).padStart(2, '0'), '12:00', place.iana_zone),
+    }).festivals).flat().map(({ id, date, startUtc, endUtc }) => ({ id, date, startUtc, ...(endUtc && { endUtc }) }));
+    expect(monthData.feed?.festivals).toEqual(expected);
+    pradosh.push(expected.filter(event => event.id === 'pradosh').map(event => event.startUtc));
+
+    const found = await get(dates);
+    expect(found.status).toBe(200);
+    expect(found.headers.get('cache-control')).toBe('no-store');
+    const data: DatesDTO = await found.json();
+    expect(data).toMatchObject({ city, profileId: profile.id, timeZone: place.iana_zone, feed: { aiLine: null } });
+    expect(data.feed?.windows.length).toBeGreaterThan(0);
+    expect(Object.keys(data.feed!.windows[0]).sort()).toEqual(['endLocal', 'localized_tone', 'startLocal', 'user_text']);
+    expect(JSON.stringify(data)).not.toMatch(/best months|ranking|evidence|convention|\bscore\b/i);
+    dateWindows.push(data.feed?.windows);
+  }
+  expect(pradosh[0].length).toBeGreaterThan(0);
+  expect(pradosh[0]).not.toEqual(pradosh[1]);
+  expect(dateWindows[0]).not.toEqual(dateWindows[1]);
+
+  const two = await get(dates + '&partner=' + asha.id);
+  expect(two.status).toBe(200);
+  expect(await two.json()).toMatchObject({ partnerId: asha.id, profileId: ravi.id });
+  // Kabir is owned by a different synthetic account.
+  const kabir = await pool.query("SELECT md5('fixture:profile:Kabirknown')::uuid AS id");
+  expect((await get(dates + '&partner=' + kabir.rows[0].id)).status).toBe(404);
+  expect((await get(dates + '&partner=' + ravi.id)).status).toBe(400);
+  expect((await get(dates.replace('2027-01-21', '2028-01-15'))).status).toBe(400);
+  expect((await get(dates.replace('2027-01-21', '2027-02-30'))).status).toBe(400);
+  expect((await get(festivals.replace(month, '2026-13'))).status).toBe(400);
+  await pool.query("UPDATE otp_challenges SET created_at=created_at-interval '31 seconds'");
+  const identifier = 'asha@example.test';
+  const sent = await call('otp/request', 'POST', { identifier, channel: 'email' }, '', 'development');
+  expect(sent.status).toBe(202);
+  const verified = await call('otp/verify', 'POST', {
+    identifier, channel: 'email', code: mailbox.read('email', identifier), locale: 'en',
+  }, '', 'development');
+  expect(verified.status).toBe(200);
+  const developmentAuth = verified.headers.get('set-cookie')!.split(';')[0];
+  expect((await call('profiles/' + ravi.id + '/switch', 'POST', {}, developmentAuth, 'development')).status).toBe(200);
+  const development = (path: string) => call(path, 'GET', undefined, developmentAuth, 'development');
+  expect((await development(festivals + '&date=2026-12-03')).status).toBe(400);
+  expect((await development(dates + '&date=2026-12-03')).status).toBe(400);
+  const withoutApproval: DatesDTO = await (await development(dates)).json();
+  expect(withoutApproval.feed).toEqual({ windows: [], aiLine: null });
+  const lines: string[][] = [];
+  const port: PhrasingPort = {
+    async phrase(input) {
+      const { sentences } = JSON.parse(input);
+      lines.push(sentences);
+      return { text: sentences.join(' '), attribution: '✦ AI' };
+    },
+  };
+  const grant = (ai: boolean) => call('consents', 'POST',
+    { adult: true, terms: true, birthDetails: true, consent_version: 'fixture-v1', ai }, auth);
+  const reading = async () => (await call(dates, 'GET', undefined, auth, 'test', origin, '127.0.0.1', port)).json() as Promise<DatesDTO>;
+  await grant(false);
+  expect((await reading()).feed?.aiLine).toBeNull();
+  expect(lines).toHaveLength(0);
+  await grant(true);
+  expect((await reading()).feed?.aiLine).toBeTruthy();
+  expect(lines).toHaveLength(1);
+  await grant(false);
+  expect((await reading()).feed?.aiLine).toBeNull();
+  expect(lines).toHaveLength(1);
+  const food = await get(dates.replace('griha-pravesha', 'first-food'));
+  expect(await food.json()).toMatchObject({ feed: { windows: [], aiLine: null } });
+}, 30_000);

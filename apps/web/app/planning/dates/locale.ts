@@ -1,7 +1,9 @@
 import { cookies, headers } from 'next/headers';
 import { resolveLocale } from '../../../lib/locale';
 
-export type DateSearchParams = Promise<{ lang?: string | string[]; together?: string }>;
+import { events } from './events';
+
+export type DateSearchParams = Promise<{ lang?: string | string[]; activity?: string; from?: string; to?: string; partner?: string; date?: string }>;
 
 export async function dateLocale(searchParams: DateSearchParams) {
   const [query, preferences, requestHeaders] = await Promise.all([searchParams, cookies(), headers()]);
@@ -9,6 +11,18 @@ export async function dateLocale(searchParams: DateSearchParams) {
   return {
     locale: resolveLocale(lang, preferences.get('bhava-lang')?.value, requestHeaders.get('accept-language') ?? ''),
     preserveLocale: Boolean(lang),
-    together: query.together === "1",
+    search: {
+      activity: events.find(event => event[3] === query.activity)?.[3],
+      from: validDate(query.from),
+      to: validDate(query.to),
+      partner: typeof query.partner === 'string' ? query.partner : undefined,
+      date: process.env.APP_ENV === 'test' ? validDate(query.date) : undefined,
+    },
   };
+}
+
+function validDate(value: unknown) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
+  const date = new Date(value + 'T00:00:00Z');
+  if (Number.isFinite(date.getTime()) && date.toISOString().startsWith(value + 'T')) return value;
 }

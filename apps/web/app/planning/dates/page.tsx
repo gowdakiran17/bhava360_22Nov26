@@ -1,6 +1,6 @@
-import { Dates } from './dates';
+import { LiveDates } from './live';
 import { dateLocale, type DateSearchParams } from './locale';
 
 export default async function Page({ searchParams }: { searchParams: DateSearchParams }) {
-  return <Dates view="pick" {...await dateLocale(searchParams)} />;
+  return <LiveDates view="pick" {...await dateLocale(searchParams)} />;
 }

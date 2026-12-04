@@ -9,11 +9,14 @@ import {
   locale,
   text,
   transaction,
+  uuid,
   type Body,
 } from './common';
 import { otp, tokenHash, type Settings } from './otp';
 import { buildHome } from './home';
 import { buildPanchang } from './panchang';
+import { buildFestivals } from './festivals';
+import { buildDates } from './dates';
 import { consents, profiles } from './profiles';
 
 const cookie = '__Host-bhava-consumer';
@@ -133,22 +136,28 @@ export async function consumer(
       ).rows[0];
       if (!session) throw new ApiError(401, 'signIn');
       language = session.locale;
-      if ((route === 'home' || route === 'panchang') && req.method === 'GET') {
+      if (['home', 'panchang', 'festivals', 'dates'].includes(route) && req.method === 'GET') {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
         if (route === 'home' && period === null) return invalid();
         const lang = locale(session.locale);
-        const profile = (
+        const ownedProfile = async (id: string | null) => (
           await db.query(
             `SELECT p.id,p.display_name AS name,p.birth_instant,p.time_precision AS "timePrecision",
           l.latitude,l.longitude,l.iana_zone AS "timeZone",l.city,l.name_kn,l.name_hi
           FROM profiles p JOIN places l ON l.id=p.place_id
           WHERE p.id=$1 AND p.user_id=$2 AND p.deleted_at IS NULL`,
-            [session.active_profile_id, session.user_id],
+            [id, session.user_id],
           )
         ).rows[0];
+        const profile = await ownedProfile(session.active_profile_id);
         if (!profile) throw new ApiError(409, 'addProfile');
+        const partnerId = route === 'dates' ? url.searchParams.get('partner') : null;
+        const partner = partnerId === null ? undefined : await ownedProfile(uuid(partnerId));
+        if (partnerId !== null && !partner) throw new ApiError(404, 'missing');
+        if (partner?.id === profile.id) return invalid();
+
         const env =
           settings.environment === 'test'
             ? 'development'
@@ -171,20 +180,29 @@ export async function consumer(
             )
           ).rows[0]?.granted === true;
         // Release the database session lock before ephemeris and network work.
-        const input = {
+        const input = (profile: NonNullable<typeof partner>) => ({
           ...profile,
           city: (lang === 'en' ? profile.city : profile['name_' + lang]) || profile.city,
           latitude: Number(profile.latitude),
           longitude: Number(profile.longitude),
           birthInstantUtc: profile.birth_instant.toISOString(),
-        };
+        });
         const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
         const args = [lang, approvedRules, enabled, settings.environment,
           url.searchParams.get('date'), undefined, aiConsent ? phrasingPort : undefined] as const;
-        return async () =>
-          json(period && route === 'home'
-            ? await buildHome(input, period, ...args)
-            : await buildPanchang(input, ...args));
+        const active = input(profile);
+        return async () => {
+          if (period && route === 'home') return json(await buildHome(active, period, ...args));
+          if (route === 'festivals')
+            return json(await buildFestivals(active, url.searchParams.get('month'), enabled,
+              settings.environment, url.searchParams.get('date')));
+          if (route === 'dates')
+            return json(await buildDates(active, {
+              activity: url.searchParams.get('activity'), from: url.searchParams.get('from'),
+              to: url.searchParams.get('to'), partner: partner && input(partner),
+            }, ...args));
+          return json(await buildPanchang(active, ...args));
+        };
       }
       if (route === 'session' && ['GET', 'PATCH'].includes(req.method)) {
         if (req.method === 'PATCH') {
