@@ -85,6 +85,13 @@ export async function buildPanchang(
   const term = (name: string) => glossaryTerm(name.toLowerCase().replaceAll(' ', '-'), locale) ?? name;
   const limb = ({ name, startUtc, endUtc }: { name: string; startUtc: string; endUtc: string }) =>
     ({ name: term(name), startUtc, endUtc });
+  const yogaName = glossaryTerm(p.yoga.name.toLowerCase() + '-calendar-yoga', locale);
+  // The Yoga row already identifies the term, so omit the glossary's English qualifier.
+  const yoga = {
+    startUtc: p.yoga.startUtc,
+    endUtc: p.yoga.endUtc,
+    name: (locale === 'en' ? yogaName?.replace(/ \(calendar yoga\)$/, '') : yogaName) ?? p.yoga.name,
+  };
   const weekday = p.vara === null ? null : new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
     .format(new Date(Date.UTC(2026, 0, 4 + p.vara)));
   const projectedWindows = projectVedicTodayWindows(today, locale, approved);
@@ -104,7 +111,7 @@ export async function buildPanchang(
   return {
     ...meta,
     feed: {
-      tithi: { ...limb(p.tithi), day: (p.tithi.number - 1) % 15 + 1 }, nakshatra: limb(p.nakshatra), yoga: limb(p.yoga), karana: { ...limb(p.karana), half: p.karana.index % 2 === 0 ? 1 : 2 },
+      tithi: { ...limb(p.tithi), day: (p.tithi.number - 1) % 15 + 1 }, nakshatra: limb(p.nakshatra), yoga, karana: { ...limb(p.karana), half: p.karana.index % 2 === 0 ? 1 : 2 },
       vara: weekday, masa: p.masa.name ? term(p.masa.name) : null,
       paksha: p.tithi.paksha,
       sunriseUtc: p.sunriseUtc, sunsetUtc: p.sunsetUtc, moonriseUtc: p.moonriseUtc, moonsetUtc: p.moonsetUtc,
