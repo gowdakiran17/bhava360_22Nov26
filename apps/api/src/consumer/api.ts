@@ -14,6 +14,7 @@ import {
 import { otp, tokenHash, type Settings } from './otp';
 import { buildHome } from './home';
 import { buildPanchang } from './panchang';
+import { prepareAsk } from './ask-route';
 import { consents, profiles } from './profiles';
 
 const cookie = '__Host-bhava-consumer';
@@ -133,7 +134,8 @@ export async function consumer(
       ).rows[0];
       if (!session) throw new ApiError(401, 'signIn');
       language = session.locale;
-      if ((route === 'home' || route === 'panchang') && req.method === 'GET') {
+      const ask = route === 'ask' && req.method === 'POST';
+      if (ask || ((route === 'home' || route === 'panchang') && req.method === 'GET')) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
@@ -179,6 +181,13 @@ export async function consumer(
           birthInstantUtc: profile.birth_instant.toISOString(),
         };
         const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
+        if (ask) {
+          const answer = await prepareAsk(pool, db, session, input, body, {
+            locale: lang, approved: approvedRules, enabled, environment: settings.environment,
+            pin: url.searchParams.get('date'), phrasingPort: aiConsent ? phrasingPort : undefined,
+          });
+          return async () => json(await answer());
+        }
         const args = [lang, approvedRules, enabled, settings.environment,
           url.searchParams.get('date'), undefined, aiConsent ? phrasingPort : undefined] as const;
         return async () =>

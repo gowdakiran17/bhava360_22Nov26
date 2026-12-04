@@ -30,6 +30,7 @@ export const config = {
     '/offline',
     '/dev/gallery',
     '/dev/gallery/home',
+    '/dev/gallery/ask',
     '/design-system',
   ],
 };
