@@ -1,8 +1,11 @@
 import { mkdir } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { once } from 'node:events';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { catalogue } from '../packages/i18n/src';
-import { checks } from '../apps/web/app/more/compatibility/sample';
+import { compatibilityPeople } from '../tests/compatibility/fixtures';
 
 const dir = 'artifacts/screens/S10';
 const phone = { width: 390, height: 844 };
@@ -32,7 +35,7 @@ for (const locale of ['en', 'kn'] as const) {
       const prefix = `${dir}/compat-${locale}-${theme}`;
       const requests = monitorRequests(page);
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.goto('/more/compatibility?lang=' + locale);
+      await page.goto('/dev/gallery/compatibility?lang=' + locale);
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator('main')).toHaveAttribute('lang', locale);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(c.compatTitle.replace('{pair}', c.compatPair));
@@ -78,50 +81,144 @@ for (const locale of ['en', 'kn'] as const) {
   }
 }
 
-test('More opens Compatibility and every unapproved action stays local', async ({ page }) => {
+test('live Compatibility changes with the pair through the consumer proxy', async ({ page, context }) => {
+  test.setTimeout(180000);
   const c = catalogue('en');
-  const requests = monitorRequests(page);
-  await page.route('**/consumer/session', (route) => route.fulfill({ status: 401, json: {} }));
-  const account = page.waitForResponse((response) => response.url().endsWith('/consumer/session'));
-  await page.goto('/more?lang=en');
-  await account;
-  const entry = page.getByRole('link', { name: c.compatOpen });
-  await expect(entry).toHaveAttribute('href', '/more/compatibility?lang=en');
-  await entry.click();
-  await expect(page).toHaveURL(/\/more\/compatibility\?lang=en$/);
-  await page.waitForLoadState('load');
-  await page.evaluate(() => document.fonts.ready);
+  const child = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts'], {
+    env: { ...process.env, APP_ENV: 'test' },
+    stdio: ['pipe', 'pipe', 'inherit'],
+  });
+  try {
+    const lines = createInterface({ input: child.stdout });
+    const line = await Promise.race([
+      once(lines, 'line').then(([value]) => String(value)),
+      once(child, 'exit').then(() => { throw new Error('Local fixture exited before login'); }),
+    ]);
+    const { code } = JSON.parse(line);
+    await page.goto('/more?lang=en');
+    const entry = page.getByRole('link', { name: c.compatOpen });
+    await expect(entry).toHaveAttribute('href', '/more/compatibility?lang=en');
+    await entry.click();
+    await expect(page.getByRole('link', { name: c.signIn })).toBeVisible();
 
-  async function checkComingSoon(title: string) {
-    const sheet = page.getByRole('dialog', { name: title, exact: true });
-    await expect(sheet).toBeVisible();
-    await expect(sheet.getByText(c.comingSoon, { exact: true })).toBeVisible();
-    await expect(sheet.locator('input, form')).toHaveCount(0);
-    await sheet.getByRole('button', { name: c.closeSheet }).click();
-    await expect(sheet).toBeHidden();
+    const req = context.request;
+    const headers = { origin: 'http://127.0.0.1:3215' };
+    const auth = await req.post('/consumer/otp/verify', {
+      headers, data: { channel: 'email', identifier: 'asha@example.test', code, locale: 'en' },
+    });
+    expect(auth.status()).toBe(200);
+
+    const [seeded] = await (await req.get('/consumer/profiles')).json();
+    type Person = (typeof compatibilityPeople)[number];
+    async function saveProfile(person: Person, id?: string) {
+      const [place] = await (await req.get('/consumer/places?q=' + person.city)).json();
+      const saved = await req.fetch('/consumer/profiles' + (id ? '/' + id : ''), {
+        method: id ? 'PATCH' : 'POST', headers,
+        data: { display_name: person.name, place_id: place.id,
+          local_date: person.date, local_time: person.time, time_precision: 'known',
+          relation: id ? 'self' : 'other', adult_permission: true },
+      });
+      expect(saved.status()).toBe(200);
+      return (await saved.json()).id as string;
+    }
+    const asha = await saveProfile(compatibilityPeople[0], seeded.id);
+    expect((await req.get('/consumer/compatibility?a=' + asha + '&b=' + asha)).status()).toBe(409);
+    expect((await req.post('/consumer/profiles/' + asha + '/switch', { headers })).status()).toBe(200);
+    await page.reload();
+    await expect(page.getByText(c.dsEmpty)).toBeVisible();
+    const ravi = await saveProfile(compatibilityPeople[1]);
+    expect((await req.get('/consumer/compatibility?a=' + asha + '&b=00000000-0000-4000-a000-000000000000')).status()).toBe(404);
+
+    const requests = monitorRequests(page);
+    let raviIdea = '';
+    for (const theme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      const matching = page.waitForResponse((response) => response.url().includes('/consumer/compatibility?'));
+      await page.reload();
+      const response = await matching;
+      expect(response.status()).toBe(200);
+      expect(response.headers()['cache-control']).toBe('no-store');
+      const data = await response.json();
+      expect(data.partners.map((person: { id: string }) => person.id)).toEqual([asha, ravi]);
+      raviIdea = data.feed.idea;
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Match for Asha & Ravi');
+      await expect(page.getByRole('heading', { name: data.feed.band })).toBeVisible();
+      await expect(page.locator('.compat-ideas')).toContainText(raviIdea);
+      await expect(page.getByText(c.compatAshaBirth, { exact: true })).toBeVisible();
+      await expect(page.getByText(c.compatRaviBirth, { exact: true })).toBeVisible();
+      await expect(page.getByRole('navigation').getByRole('link', { name: c.navMore })).toHaveAttribute('aria-current', 'page');
+      await expect(page.locator('.compat-check')).toHaveCount(8);
+      await expect(page.locator('.compat-shell .ai-badge')).toHaveCount(0);
+      const helpHeading = page.getByRole('heading', { name: c.compatHelp });
+      expect(await helpHeading.evaluate((el) => getComputedStyle(el, '::before').content)).toBe('none');
+      await expect(page.locator('.compat-content')).not.toContainText(/\b(?:Gana|Manglik|Best months)\b|\p{Nd}+\s*\/\s*\p{Nd}+|\p{Nd}\s*%/iu);
+      await page.evaluate(() => document.fonts.ready);
+      await checkAccessibility(page);
+      const path = dir + '/compat-live-en-' + theme;
+      await page.screenshot({ path: path + '-390x844.png' });
+      await page.screenshot({
+        path: path + '-full.png', fullPage: true,
+        style: '.compat-shell { position: relative; } .compat-shell .bottom-nav.floating { position: absolute; }',
+      });
+    }
+    await expect(page.locator('.compat-back')).toHaveAttribute('href', '/more?lang=en');
+    for (const title of [c.compatTemperament, c.compatMoon, c.compatLifePair, 'Ask about Asha & Ravi']) {
+      const trigger = title === c.compatLifePair
+        ? page.getByRole('region', { name: title }).getByRole('button')
+        : page.getByRole('button', { name: title, exact: false });
+      await trigger.click();
+      const sheet = page.getByRole('dialog', { name: title, exact: true });
+      await expect(sheet.getByText(c.comingSoon, { exact: true })).toBeVisible();
+      await sheet.getByRole('button', { name: c.closeSheet }).click();
+    }
+
+    const meera = await saveProfile(compatibilityPeople[2]);
+    // Refresh to retrieve the expanded profile list, then select the other partner.
+    await page.reload();
+    await expect(page.locator('.compat-pair')).toBeVisible();
+    if (await page.locator('.compat-pair').getByText('Ravi', { exact: true }).count() === 0) {
+      await page.getByRole('button', { name: c.compatChangeProfiles }).click();
+      await page.getByRole('region', { name: c.compatSecondProfile }).getByRole('button', { name: /Ravi/ }).click();
+      await expect(page.locator('.compat-ideas')).toContainText(raviIdea);
+    }
+    await page.getByRole('button', { name: c.compatChangeProfiles }).click();
+    const second = page.getByRole('region', { name: c.compatSecondProfile });
+    await expect(second.getByRole('button', { name: /Asha/ })).toHaveCount(0);
+    const changed = page.waitForResponse((response) => new URL(response.url()).searchParams.get('b') === meera);
+    await second.getByRole('button', { name: /Meera/ }).click();
+    const changedData = await (await changed).json();
+    expect(changedData.feed.idea).not.toBe(raviIdea);
+    await expect(page.getByRole('heading', { name: changedData.feed.band })).toBeVisible();
+    await expect(page.locator('.compat-ideas')).toContainText(changedData.feed.idea);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Match for Asha & Meera');
+
+    await page.getByRole('button', { name: c.compatSwap }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Match for Meera & Asha');
+
+    // A stale response for another active profile must never be displayed.
+    await page.route('**/consumer/compatibility?*', async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({
+        response,
+        json: { ...(await response.json()), profileId: asha, feed: { band: 'STALE BAND' } },
+      });
+    }, { times: 1 });
+    await page.getByTestId('AppBar').getByRole('button', { name: /Asha/ }).click();
+    await page.getByRole('dialog', { name: c.dsSwitch }).getByRole('button', { name: /Meera/ }).click();
+    await expect(page.getByTestId('AppBar').getByRole('button', { name: /Meera/ })).toBeVisible();
+    await expect(page.locator('.compat-pair')).toBeVisible();
+    await expect(page.getByText('STALE BAND')).toHaveCount(0);
+    expect(requests).toContain('POST /consumer/profiles/' + meera + '/switch');
+
+    for (const locale of ['kn', 'hi'] as const) {
+      const language = catalogue(locale);
+      await page.goto('/more/compatibility?lang=' + locale);
+      await expect(page.locator('main')).toHaveAttribute('lang', locale);
+      await expect(page.getByText(language.compatGlance)).toBeVisible();
+      await expect(page.locator('.compat-glance h2')).toHaveText(locale === 'kn' ? /\p{Script=Kannada}/u : /\p{Script=Devanagari}/u);
+    }
+  } finally {
+    child.stdin.end();
+    if (child.exitCode === null) await once(child, 'exit');
   }
-
-  for (const title of [
-    c.addProfile, c.settingsNotifications, c.compatChangeProfiles, c.compatSwap,
-    ...checks.filter(({ name }) => name !== 'compatGana').map(({ title }) => c[title]),
-    c.compatManglik, c.compatSun, c.compatMoon, c.compatVenus,
-    c.compatLifePair, c.compatAskPair,
-  ]) {
-    const trigger = title === c.compatLifePair
-      ? page.getByRole('region', { name: title }).getByRole('button')
-      : page.getByRole('button', { name: title, exact: false });
-    await trigger.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-    await trigger.click();
-    await checkComingSoon(title);
-  }
-
-  const gana = page.getByRole('button', { name: c.compatTemperament, exact: false });
-  for (const action of [c.compatAskThis, c.compatSaveNotes]) {
-    await gana.click();
-    await page.getByRole('dialog').getByRole('button', { name: action }).click();
-    await checkComingSoon(action);
-  }
-
-  await expect(page.locator('a.compat-back')).toHaveAttribute('href', '/more?lang=en');
-  expect(requests).toEqual(['GET /consumer/session']);
 });

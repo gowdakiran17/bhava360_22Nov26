@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { catalogue } from '@bhava360/i18n';
 import { GlyphIcon, Icon } from '@bhava360/ui';
-import type { SampleProfile } from './sample';
 
 export type Copy = ReturnType<typeof catalogue>;
 
@@ -28,8 +27,10 @@ export function Band({ tone, children }: { tone: BandTone; children: ReactNode }
   );
 }
 
-export function Initial({ profile, large = false }: { profile: SampleProfile; large?: boolean }) {
-  return <span className="compat-initial" data-person={profile.id} data-large={large} aria-hidden="true">{profile.initial}</span>;
+export function Initial({ profile, large = false, alternate = false }: {
+  profile: { id: string; initial: string }; large?: boolean; alternate?: boolean;
+}) {
+  return <span className="compat-initial" data-person={alternate ? 'ravi' : profile.id} data-large={large} aria-hidden="true">{profile.initial}</span>;
 }
 
 export function LockedRow({

@@ -1,290 +1,183 @@
 'use client';
 
-import { useRef, useState, type MouseEvent } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { AIBadge, AppBar, BottomNav, Button, GlyphIcon, Hero, Sheet } from '@bhava360/ui';
-import { CompatibilityArt } from '../illustrations';
-import { Gana } from './gana';
-import { AskOrb, CompatibilitySky, MarsIcon, PairRings, PauseIcon, SendIcon } from './illustrations';
-import { checks, ideas, pair, western } from './sample';
-import { Band, BandIcon, Initial, LockedRow, type Copy } from './sections';
+import { Avatar, Button, EmptyState, GlyphIcon, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
+import type { CompatibilityDTO } from '../../../../api/src/consumer/compatibility';
+import { SignInCard } from '../../signin/sign-in-card';
+import { CompatibilityView } from './compatibility-view';
+import { liveCompatibilityContent } from './live-content';
 
-type OnAction = (title: string) => void;
-type Panel = { kind: 'gana' } | { kind: 'soon'; title: string };
-
-function Pair({ c, onAction }: { c: Copy; onAction: OnAction }) {
-  return (
-    <section className="compat-card compat-pair" aria-label={c.compatPair}>
-      <div className="compat-people">
-        {pair.map((profile) => (
-          <div key={profile.id}>
-            <Initial profile={profile} large />
-            <strong>{c[profile.name]}</strong>
-            <p>{c[profile.birth]}</p>
-            <p className="compat-person-moon">{c[profile.moon]}</p>
-          </div>
-        ))}
-        <PairRings />
-      </div>
-      <div className="compat-pair-actions">
-        <Button className="compat-button" onClick={() => onAction(c.compatChangeProfiles)}>
-          {c.compatChangeProfiles}
-        </Button>
-        <Button className="compat-button" onClick={() => onAction(c.compatSwap)}>
-          <GlyphIcon name="swap" size={17} />
-          {c.compatSwap}
-        </Button>
-      </div>
-    </section>
-  );
-}
-
-function Glance({ c }: { c: Copy }) {
-  return (
-    <section className="compat-card compat-glance" aria-labelledby="compat-glance">
-      <div className="compat-glance-heading">
-        <div className="compat-glance-copy">
-          <div className="compat-eyebrow">{c.compatGlance} <AIBadge label={c.aiBadge} /></div>
-          <h2 id="compat-glance">{c.compatMatch}</h2>
-        </div>
-        <div className="compat-medallion"><CompatibilityArt /></div>
-      </div>
-      <p>{c.compatOverview}</p>
-      <div className="compat-chips">
-        <Band tone="natural">{c.compatValuesFamily}</Band>
-        <Band tone="natural">{c.compatEnergy}</Band>
-        <Band tone="good">{c.compatFriendlyThinking}</Band>
-        <Band tone="care">{c.compatPaceCare}</Band>
-      </div>
-      <p className="compat-band-note"><GlyphIcon name="info" size={14} />{c.compatBandNote}</p>
-    </section>
-  );
-}
-
-function VedicChecks({
-  c, ganaOpen, onGana, onAction,
-}: {
-  c: Copy;
-  ganaOpen: boolean;
-  onGana: (event: MouseEvent<HTMLButtonElement>) => void;
-  onAction: OnAction;
-}) {
-  const labels = { natural: c.compatNatural, good: c.compatGood, care: c.compatCare };
-  return (
-    <section className="compat-section" aria-labelledby="compat-vedic">
-      <h2 id="compat-vedic">{c.compatVedic}</h2>
-      <p className="compat-section-intro">{c.compatVedicIntro}</p>
-      <div className="compat-card compat-checks">
-        {checks.map((check) => {
-          const isGana = check.name === 'compatGana';
-          return (
-            <button type="button" className="compat-check" key={check.name}
-              aria-haspopup="dialog" aria-expanded={isGana ? ganaOpen : undefined}
-              onClick={isGana ? onGana : () => onAction(c[check.title])}>
-              <span className="compat-check-icon" data-band={check.band}>
-                <BandIcon tone={check.band} size={20} />
-              </span>
-              <span className="compat-check-copy">
-                <span className="compat-eyebrow">{c[check.name]}</span>
-                <strong>{c[check.title]}</strong>
-                <span className="compat-check-summary">{c[check.summary]}</span>
-                <Band tone={check.band}>{labels[check.band]}</Band>
-              </span>
-              <GlyphIcon name="chev" size={16} />
-            </button>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-function MarsCheck({ c, onAction }: { c: Copy; onAction: OnAction }) {
-  return (
-    <section className="compat-section" aria-labelledby="compat-mars">
-      <h2 id="compat-mars">{c.compatMars}</h2>
-      <div className="compat-card compat-mars">
-        <button type="button" className="compat-mars-heading" onClick={() => onAction(c.compatManglik)}>
-          <span className="compat-mars-icon"><MarsIcon /></span>
-          <strong>{c.compatManglik}</strong>
-          <Band tone="natural">{c.compatBalanced}</Band>
-        </button>
-        {pair.map((profile) => (
-          <div key={profile.id} className="compat-mars-person">
-            <Initial profile={profile} />
-            <div>
-              <strong>{c[profile.mars]}</strong>
-              <p>{c[profile.marsSummary]}</p>
-            </div>
-          </div>
-        ))}
-        <p className="compat-mars-together">{c.compatMarsTogether}</p>
-      </div>
-    </section>
-  );
-}
-
-function Western({ c, onAction }: { c: Copy; onAction: OnAction }) {
-  return (
-    <section className="compat-section" aria-labelledby="compat-western">
-      <header className="compat-section-heading">
-        <h2 id="compat-western">{c.compatWesternHeading}</h2>
-        <span className="compat-system" data-system="western">{c.compatWestern}</span>
-      </header>
-      <div className="compat-card compat-western">
-        {western.map((entry) => (
-          <button type="button" key={entry.name} className="compat-western-row"
-            onClick={() => onAction(c[entry.name])}>
-            <span className="compat-western-label">
-              <span className="compat-eyebrow">{c[entry.name]}</span>
-              <Band tone={entry.band}>{entry.band === 'good' ? c.compatFriendly : c.compatLively}</Band>
-            </span>
-            <strong className="compat-western-signs">
-              <Initial profile={pair[0]} />{c[entry.signs[0]]}
-              <span className="compat-sign-join" aria-hidden="true">&amp;</span>
-              <Initial profile={pair[1]} />{c[entry.signs[1]]}
-            </strong>
-            <span className="compat-western-summary">{c[entry.summary]}</span>
-            {entry.name === 'compatSun' && (
-              <span className="compat-sun-note"><GlyphIcon name="info" size={17} />{c.compatSunNote}</span>
-            )}
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function Numerology({ c, onAction }: { c: Copy; onAction: OnAction }) {
-  return (
-    <section className="compat-section" aria-labelledby="compat-life">
-      <header className="compat-section-heading">
-        <h2 id="compat-life">{c.compatLifePair}</h2>
-        <span className="compat-system" data-system="numerology">{c.compatNumerology}</span>
-      </header>
-      <button type="button" className="compat-card compat-numerology" onClick={() => onAction(c.compatLifePair)}>
-        <span className="compat-life-paths">
-          {pair.map((profile) => (
-            <span key={profile.id}>
-              <span className="compat-eyebrow">{c[profile.life]}</span>
-              <strong className="display">{profile.path}</strong>
-              {profile.id === 'ravi' && <span>{c.compatLifeReduction}</span>}
-            </span>
-          ))}
-          <GlyphIcon name="plus" size={14} />
-        </span>
-        <span className="compat-life-fit">
-          <strong>{c.compatBuilderCarer}</strong>
-          <Band tone="natural">{c.compatNatural}</Band>
-        </span>
-        <span className="compat-life-summary">{c.compatLifeSummary}</span>
-      </button>
-    </section>
-  );
-}
-
-function Ideas({ c }: { c: Copy }) {
-  return (
-    <section className="compat-section">
-      <div className="compat-ai-heading">
-        <h2>{c.compatHelp}</h2>
-        <AIBadge label={c.aiBadge} />
-      </div>
-      <p className="compat-section-intro">{c.compatHelpIntro}</p>
-      <div className="compat-card compat-ideas">
-        {ideas.map((idea) => (
-          <div key={idea.title}>
-            <span className="compat-idea-icon">
-              {idea.icon === 'pause' ? <PauseIcon /> : <GlyphIcon name={idea.icon} size={18} />}
-            </span>
-            <div><strong>{c[idea.title]}</strong><p>{c[idea.summary]}</p></div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
+type Profile = { id: string; name: string };
+type PairIds = readonly [string, string];
+type SheetName = 'active' | 'pair';
+type State = 'loading' | 'empty' | 'error' | 'ready';
+type View = {
+  state: State;
+  profiles: Profile[];
+  active: string | null;
+  data: CompatibilityDTO | null;
+  auth?: 'signed-in' | 'signed-out';
+};
+const initial: View = { state: 'loading', profiles: [], active: null, data: null };
 
 export function Compatibility({ locale }: { locale: Locale }) {
   const c = catalogue(locale);
-  const query = useSearchParams();
-  const [panel, setPanel] = useState<Panel>();
-  const sheet = useRef<HTMLDivElement>(null);
-  const ganaOpen = panel?.kind === 'gana';
-  const language = query.has('lang') ? '?lang=' + locale : '';
-  const hrefs = {
-    home: '/' + language,
-    chart: '/chart' + language,
-    planning: '/planning' + language,
-    ask: '/ask' + language,
-    more: '/more' + language,
-  };
-  const [titleBefore, titleAfter] = c.compatTitle.split('{pair}');
+  const [view, setView] = useState(initial);
+  const [revision, refresh] = useState(0);
+  const [selection, setSelection] = useState<PairIds | null>(null);
+  const [sheet, setSheet] = useState<SheetName>();
+  const current = useRef(0);
+  const pending = useRef(false);
+  const mismatched = useRef(false);
 
-  function openSoon(title: string) {
-    setPanel({ kind: 'soon', title });
-    if (ganaOpen) {
-      requestAnimationFrame(() => {
-        const dialog = sheet.current?.querySelector('dialog');
-        dialog?.scrollTo(0, 0);
-        dialog?.querySelector('button')?.focus({ preventScroll: true });
+  useEffect(() => {
+    if (pending.current) return;
+    const request = ++current.current;
+    const abort = new AbortController();
+    async function get<T>(path: string): Promise<T> {
+      const response = await fetch('/consumer/' + path, {
+        cache: 'no-store', signal: abort.signal,
       });
+      if (!response.ok) throw response.status;
+      return response.json();
+    }
+    async function load() {
+      setView((v) => ({ ...v, data: null, state: 'loading' }));
+      try {
+        const session = await get<{ active_profile_id: string | null }>('session');
+        const rows = await get<{ id: string; display_name: string }[]>('profiles');
+        if (request !== current.current) return;
+        const profiles = rows.map((r) => ({ id: r.id, name: r.display_name }));
+        const active = profiles.find(({ id }) => id === session.active_profile_id)?.id ?? null;
+        const other = profiles.find(({ id }) => id !== active)?.id;
+        const base = { profiles, active, auth: 'signed-in' as const, data: null };
+        setView({ ...base, state: active && other ? 'loading' : 'empty' });
+        if (!active || !other) return;
+
+        const [a, b] = selection?.every((id) => profiles.some((p) => p.id === id))
+          ? selection : [active, other];
+        const params = new URLSearchParams({ a, b, lang: locale });
+        const data = await get<CompatibilityDTO>('compatibility?' + params);
+        if (request !== current.current) return;
+        if (data.profileId !== active || data.partners[0].id !== a || data.partners[1].id !== b) {
+          if (mismatched.current) throw new Error('Profile changed');
+          mismatched.current = true;
+          refresh((v) => v + 1);
+          return;
+        }
+        mismatched.current = false;
+        setView({ ...base, data, state: 'ready' });
+      } catch (error) {
+        if (request === current.current) {
+          setView((v) => error === 401
+            ? { ...initial, state: 'empty', auth: 'signed-out' }
+            : { ...v, data: null, state: error === 409 ? 'empty' : 'error' },
+          );
+        }
+      }
+    }
+    void load();
+    return () => {
+      ++current.current;
+      abort.abort();
+    };
+  }, [locale, revision, selection]);
+
+  async function switchProfile(id: string) {
+    if (pending.current || id === view.active) return;
+    ++current.current;
+    pending.current = true;
+    setView((v) => ({ ...v, active: null, data: null, state: 'loading' }));
+    try {
+      const response = await fetch('/consumer/profiles/' + encodeURIComponent(id) + '/switch', {
+        method: 'POST', cache: 'no-store',
+      });
+      if (!response.ok) throw response.status;
+      mismatched.current = false;
+      setSelection(null);
+      refresh((v) => v + 1);
+    } catch (error) {
+      setView((v) => error === 401
+        ? { ...initial, state: 'empty', auth: 'signed-out' }
+        : { ...v, state: 'error' },
+      );
+    } finally {
+      pending.current = false;
     }
   }
 
-  function openGana(event: MouseEvent<HTMLButtonElement>) {
-    const row = event.currentTarget;
-    // Position the selected row just above the sheet, with the prior check still visible.
-    window.scrollBy(0, row.getBoundingClientRect().bottom - window.innerHeight * 0.296 + 5);
-    setPanel({ kind: 'gana' });
+  function choosePair(ids: PairIds) {
+    mismatched.current = false;
+    ++current.current;
+    setSelection(ids);
+    setView((v) => ({ ...v, data: null, state: 'loading' }));
   }
 
+  function add() {
+    window.location.assign((view.auth === 'signed-in' ? '/more/me/family' : '/signin') + '?lang=' + locale);
+  }
+
+  const profile = view.profiles.find((p) => p.id === view.active);
+  const content = view.data ? liveCompatibilityContent(view.data, locale) : undefined;
+  const first = view.data?.partners[0].id;
+  const second = view.data?.partners[1].id;
+  const unavailable = view.auth === 'signed-out' ? <SignInCard locale={locale} />
+    : view.state === 'loading' ? <Skeleton label={c.moreCompatibility} />
+    : view.state === 'error' ? <>
+        <EmptyState title={c.homeLiveError} />
+        <Button className="compat-button" onClick={() => {
+          mismatched.current = false;
+          refresh((v) => v + 1);
+        }}>{c.homeLiveRetry}</Button>
+      </> : <EmptyState title={c.dsEmpty} />;
+
   return (
-    <main className="phone-shell compat-shell" lang={locale}>
-      <Hero bar={<AppBar profile={c.compatAsha} initial={pair[0].initial}
-          addLabel={c.addProfile} bellLabel={c.settingsNotifications}
-          onProfile={() => openSoon(c.compatChangeProfiles)}
-          onAdd={() => openSoon(c.addProfile)} onBell={() => openSoon(c.settingsNotifications)} />}
-        greeting={<>{titleBefore}<em>{c.compatPair}</em>{titleAfter}</>}
-        detail={c.compatSystems} art={<CompatibilitySky />} />
-
-      <div className="compat-content">
-        <a className="compat-button compat-back" href={hrefs.more}>
-          <GlyphIcon name="back" size={16} />{c.navMore}
-        </a>
-        <p className="compat-intro">{c.compatIntro}</p>
-        <Pair c={c} onAction={openSoon} />
-        <Glance c={c} />
-        <VedicChecks c={c} ganaOpen={ganaOpen} onGana={openGana} onAction={openSoon} />
-        <MarsCheck c={c} onAction={openSoon} />
-        <Western c={c} onAction={openSoon} />
-        <Numerology c={c} onAction={openSoon} />
-        <Ideas c={c} />
-        <button type="button" className="compat-card compat-ask" onClick={() => openSoon(c.compatAskPair)}>
-          <AskOrb />
-          <span className="compat-ask-copy">
-            <strong>{c.compatAskPair}</strong> <AIBadge label={c.aiBadge} />
-            <span>{c.compatAskQuestion}</span>
-          </span>
-          <span className="compat-ask-send"><SendIcon /></span>
-        </button>
-        <LockedRow title={c.moreTechnical} summary={c.compatTechnicalSummary} label={c.meAdminOnly} />
-        <footer className="compat-footer">
-          <p>{c.compatFooter}</p>
-          <p>{c.compatFooterDetail}</p>
-        </footer>
-      </div>
-
-      <BottomNav floating active="more" hrefs={hrefs} label={c.navigation} labels={{
-        home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore,
-      }} />
-      <div className={ganaOpen ? 'compat-gana' : 'compat-soon'} ref={sheet}>
-        <Sheet open={Boolean(panel)} onClose={() => setPanel(undefined)} closeLabel={c.closeSheet}
-          title={ganaOpen ? c.compatDifferentPace : panel?.kind === 'soon' ? panel.title : ''}>
-          {ganaOpen ? <Gana c={c} onAction={openSoon} /> : <p>{c.comingSoon}</p>}
-        </Sheet>
-      </div>
-    </main>
+    <CompatibilityView
+      locale={locale}
+      content={content}
+      profile={profile && { name: profile.name, initial: Array.from(profile.name)[0] }}
+      onProfile={() => setSheet('active')}
+      onChange={() => setSheet('pair')}
+      onSwap={() => { if (first && second) choosePair([second, first]); }}
+      onAdd={add}
+      unavailable={unavailable}
+    >
+      <ProfileSwitcher
+        open={sheet === 'active'}
+        onClose={() => setSheet(undefined)}
+        profiles={view.profiles}
+        selected={view.active ?? ''}
+        onSelect={switchProfile}
+        locale={locale}
+        onAdd={add}
+        addLabel={c.peopleAdd}
+      />
+      <Sheet open={sheet === 'pair'} onClose={() => setSheet(undefined)}
+        title={c.compatChangeProfiles} closeLabel={c.closeSheet}>
+        {first && second && ([true, false] as const).map((left) => {
+          const title = left ? c.compatFirstProfile : c.compatSecondProfile;
+          const selected = left ? first : second;
+          const other = left ? second : first;
+          return (
+            <section key={title} aria-label={title}>
+              <h3>{title}</h3>
+              <div className="profile-options">
+                {view.profiles.filter(({ id }) => id !== other).map(({ id, name }) => (
+                  <button type="button" key={id} aria-pressed={id === selected} onClick={() => {
+                    setSheet(undefined);
+                    if (id !== selected) choosePair(left ? [id, second] : [first, id]);
+                  }}>
+                    <Avatar name={name} size="sm" />
+                    {name}
+                    {id === selected && <GlyphIcon name="check2" />}
+                  </button>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </Sheet>
+    </CompatibilityView>
   );
 }
