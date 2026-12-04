@@ -14,6 +14,51 @@ async function engines() {
 }
 let runtime: ReturnType<typeof engines> | undefined;
 
+export function panchangEngines() {
+  return runtime ??= engines().catch(error => {
+    runtime = undefined;
+    throw error;
+  });
+}
+
+export function panchangInstant(timeZone: string, environment: string, pin: string | null, now: Date) {
+  if (pin === null) return now.toISOString();
+  if (environment !== 'test' || !/^\d{4}-\d{2}-\d{2}$/.test(pin)) return invalid();
+  try {
+    return resolveBirth(pin, '12:00', timeZone);
+  } catch {
+    return invalid();
+  }
+}
+
+type CalendarDay = ReturnType<Awaited<ReturnType<typeof engines>>['calendar']['computePanchang']>;
+
+function panchangPart(name: string, locale: Locale) {
+  return glossaryTerm(name.toLowerCase().replaceAll(' ', '-'), locale) ?? name;
+}
+
+export function projectPanchangDay(p: CalendarDay, locale: Locale) {
+  const limb = ({ name, startUtc, endUtc }: { name: string; startUtc: string; endUtc: string }) =>
+    ({ name: panchangPart(name, locale), startUtc, endUtc });
+  const yogaName = glossaryTerm(p.yoga.name.toLowerCase() + '-calendar-yoga', locale);
+  // The Yoga row already identifies the term, so omit the glossary's English qualifier.
+  const yoga = {
+    startUtc: p.yoga.startUtc,
+    endUtc: p.yoga.endUtc,
+    name: (locale === 'en' ? yogaName?.replace(/ \(calendar yoga\)$/, '') : yogaName) ?? p.yoga.name,
+  };
+  const weekday = p.vara === null ? null : new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
+    .format(new Date(Date.UTC(2026, 0, 4 + p.vara)));
+  return {
+    tithi: { ...limb(p.tithi), day: (p.tithi.number - 1) % 15 + 1 },
+    nakshatra: limb(p.nakshatra), yoga,
+    karana: { ...limb(p.karana), half: p.karana.index % 2 === 0 ? 1 : 2 },
+    vara: weekday, masa: p.masa.name ? panchangPart(p.masa.name, locale) : null,
+    paksha: p.tithi.paksha,
+    sunriseUtc: p.sunriseUtc, sunsetUtc: p.sunsetUtc, moonriseUtc: p.moonriseUtc, moonsetUtc: p.moonsetUtc,
+  };
+}
+
 export async function buildPanchang(
   profile: HomeProfile,
   locale: Locale,
@@ -25,23 +70,12 @@ export async function buildPanchang(
   phrasingPort?: PhrasingPort,
 ) {
   const { timeZone, latitude, longitude } = profile;
-  let instantUtc = now.toISOString();
-  if (pin !== null) {
-    if (environment !== 'test' || !/^\d{4}-\d{2}-\d{2}$/.test(pin)) return invalid();
-    try {
-      instantUtc = resolveBirth(pin, '12:00', timeZone);
-    } catch {
-      return invalid();
-    }
-  }
+  const instantUtc = panchangInstant(timeZone, environment, pin, now);
   const localDate = calendarDate({ instantUtc, timeZone });
   const meta = { profileId: profile.id, name: profile.name, city: profile.city, timeZone, instantUtc, localDate };
   if (!enabled) return { ...meta, feed: null };
 
-  const e = await (runtime ??= engines().catch(error => {
-    runtime = undefined;
-    throw error;
-  }));
+  const e = await panchangEngines();
   const timingCity = { latitude, longitude, timeZone };
   const input = {
     ...timingCity,
@@ -82,18 +116,6 @@ export async function buildPanchang(
     ? take(homeStar(p.nakshatra.lord, segment.taraDirection, approved, locale))
     : null;
   const toneNames = ['Supportive', 'Steady', 'Take care'] as const;
-  const term = (name: string) => glossaryTerm(name.toLowerCase().replaceAll(' ', '-'), locale) ?? name;
-  const limb = ({ name, startUtc, endUtc }: { name: string; startUtc: string; endUtc: string }) =>
-    ({ name: term(name), startUtc, endUtc });
-  const yogaName = glossaryTerm(p.yoga.name.toLowerCase() + '-calendar-yoga', locale);
-  // The Yoga row already identifies the term, so omit the glossary's English qualifier.
-  const yoga = {
-    startUtc: p.yoga.startUtc,
-    endUtc: p.yoga.endUtc,
-    name: (locale === 'en' ? yogaName?.replace(/ \(calendar yoga\)$/, '') : yogaName) ?? p.yoga.name,
-  };
-  const weekday = p.vara === null ? null : new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
-    .format(new Date(Date.UTC(2026, 0, 4 + p.vara)));
   const projectedWindows = projectVedicTodayWindows(today, locale, approved);
   const quietText = reading.avoid.map(w => ({ startUtc: w.startUtc, text: take(w.text) }));
   const quiet = (window: { startUtc: string; endUtc: string }) => ({
@@ -111,12 +133,9 @@ export async function buildPanchang(
   return {
     ...meta,
     feed: {
-      tithi: { ...limb(p.tithi), day: (p.tithi.number - 1) % 15 + 1 }, nakshatra: limb(p.nakshatra), yoga, karana: { ...limb(p.karana), half: p.karana.index % 2 === 0 ? 1 : 2 },
-      vara: weekday, masa: p.masa.name ? term(p.masa.name) : null,
-      paksha: p.tithi.paksha,
-      sunriseUtc: p.sunriseUtc, sunsetUtc: p.sunsetUtc, moonriseUtc: p.moonriseUtc, moonsetUtc: p.moonsetUtc,
+      ...projectPanchangDay(p, locale),
       windows,
-      festivals: p.festivals.map(({ id, date, startUtc, endUtc }) => ({ id, name: term(id), date, startUtc, endUtc })),
+      festivals: p.festivals.map(({ id, date, startUtc, endUtc }) => ({ id, name: panchangPart(id, locale), date, startUtc, endUtc })),
       suits: suits.text || null, aiLine: suits.aiLine,
       moonNote: context ?? null,
       week: compose('week', week).strip.map(({ date, tone }) => ({
