@@ -68,6 +68,9 @@ importers:
       '@bhava360/engine-vedic':
         specifier: workspace:*
         version: link:../../packages/engine-vedic
+      '@bhava360/engine-western':
+        specifier: workspace:*
+        version: link:../../packages/engine-western
       '@bhava360/ephemeris-swiss':
         specifier: workspace:*
         version: link:../../packages/ephemeris-swiss

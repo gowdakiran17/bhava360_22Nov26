@@ -1,81 +1,40 @@
-import { catalogue } from '@bhava360/i18n';
-import type { GlyphName } from '@bhava360/ui';
+import type { HubDisplay, ReportProps, YearDisplay } from './display';
+import { windowSlots, yearAreas } from './display';
 
-const area = {
-  career: {
-    title: 'reportsCareer',
-    teaser: 'reportsCareerTeaser',
-    copy: 'reportsCareerCopy',
-    art: 'work',
-    minutes: 6,
-  },
-  relationships: {
-    title: 'reportsRelationships',
-    teaser: 'reportsRelationshipsTeaser',
-    copy: 'reportsRelationshipsCopy',
-    art: 'love',
-    minutes: 6,
-  },
-  money: {
-    title: 'reportsMoney',
-    teaser: 'reportsMoneyTeaser',
-    copy: 'reportsMoneyCopy',
-    art: 'money',
-    minutes: 5,
-  },
-  health: {
-    title: 'reportsHealth',
-    teaser: 'reportsHealthTeaser',
-    copy: 'reportsHealthCopy',
-    art: 'health',
-    minutes: 4,
-  },
-} as const;
+type Strings = ReportProps['c'];
 
-export const hubAreas = [
-  area.career,
-  area.relationships,
-  area.money,
-  area.health,
-];
-export const yearAreas = [
-  area.career,
-  area.money,
-  area.relationships,
-  area.health,
-];
+export function sampleHub(c: Strings): HubDisplay {
+  return {
+    name: c.reportsName, date: c.reportsDate, intro: c.reportsIntro,
+    numberArt: '4·2', numbers: c.reportsProfileCopy, western: c.reportsWesternCopy,
+    edge: c.reportsEdge, ready: true,
+  };
+}
 
-type Strings = ReturnType<typeof catalogue>;
-export type ReportProps = { c: Strings; comingSoon: (title: string) => void };
-
-export const shifts = [
-  {
-    icon: 'orbit',
-    tone: 'inner',
-    title: 'reportsShift1',
-    date: 'reportsShiftDate1',
-    copy: 'reportsShiftCopy1',
-  },
-  {
-    icon: 'globe',
-    tone: 'family',
-    title: 'reportsShift2',
-    date: 'reportsShiftDate2',
-    copy: 'reportsShiftCopy2',
-  },
-  {
-    icon: 'globe',
-    tone: 'health',
-    title: 'reportsShift3',
-    date: 'reportsShiftDate3',
-    copy: 'reportsShiftCopy3',
-  },
-] as const satisfies ReadonlyArray<{
-  icon: GlyphName;
-  tone: string;
-  title: keyof Strings;
-  date: keyof Strings;
-  copy: keyof Strings;
-}>;
-
-export const keyMonths = [1, 2, 3, 4, 5, 6] as const;
+export function sampleYear(c: Strings): YearDisplay {
+  return {
+    year: '2027',
+    forName: c.reportsForAsha,
+    chart: c.reportsChart,
+    byline: c.reportsByline,
+    summary: { lines: [c.reportsShort1, c.reportsShort2, c.reportsShort3], ai: true },
+    periods: [
+      { label: c.reportsNow, planet: c.reportsMars, title: c.reportsMarsTitle, dates: c.reportsMarsDates, copy: c.reportsMarsCopy },
+      { label: c.reportsRahuFrom, planet: c.reportsRahu, title: c.reportsRahuTitle, dates: c.reportsRahuDates, copy: c.reportsRahuCopy },
+    ],
+    note: c.reportsJupiterNote,
+    shifts: [
+      { title: c.reportsShift1, date: c.reportsShiftDate1, copy: c.reportsShiftCopy1 },
+      { title: c.reportsShift2, date: c.reportsShiftDate2, copy: c.reportsShiftCopy2 },
+      { title: c.reportsShift3, date: c.reportsShiftDate3, copy: c.reportsShiftCopy3 },
+    ],
+    windows: windowSlots.map(index => ({
+      months: c[`reportsMonth${index}`],
+      title: c[`reportsKeyTitle${index}`],
+      date: c[`reportsKeyDate${index}`],
+      copy: c[`reportsKeyCopy${index}`],
+    })),
+    areas: yearAreas.map(({ copy }) => ({ text: c[copy], ai: true })),
+    tips: { lines: [c.reportsTip1, c.reportsTip2, c.reportsTip3, c.reportsTip4], ai: false },
+  };
+}

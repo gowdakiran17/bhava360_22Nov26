@@ -1,13 +1,19 @@
 import { GlyphIcon, HomeSky } from '@bhava360/ui';
 import { AiBadge, Badge } from './badges';
 import { ReportAreaArt } from './area-art';
-import { hubAreas, type ReportProps } from './sample';
+import type { ReactNode } from 'react';
+import { hubAreas, type HubDisplay, type ReportProps } from './display';
 
 export function ReportsHub({
   c,
   comingSoon,
   localized,
-}: ReportProps & { localized: (path: string) => string }) {
+  sample,
+  display,
+  status,
+  onProfile,
+  onAdd,
+}: ReportProps & { display: HubDisplay; status?: ReactNode; onProfile: () => void; onAdd: () => void }) {
   const filters = [
     c.reportsAll,
     c.reportsVedic,
@@ -20,14 +26,14 @@ export function ReportsHub({
     {
       title: c.reportsProfile,
       badge: c.reportsNumerology,
-      copy: c.reportsProfileCopy,
+      copy: display.numbers,
       tone: 'numerology',
       minutes: 4,
     },
     {
       title: c.reportsWesternTitle,
       badge: c.reportsWestern,
-      copy: c.reportsWesternCopy,
+      copy: display.western,
       tone: 'western',
       minutes: 5,
     },
@@ -40,22 +46,22 @@ export function ReportsHub({
           <button
             type="button"
             className="reports-profile"
-            aria-label={c.reportsName + ' · ' + c.reportsProfileSwitch}
-            onClick={() => comingSoon(c.reportsProfileSwitch)}
+            aria-label={display.name + ' · ' + c.reportsProfileSwitch}
+            onClick={onProfile}
           >
             <span
               className="reports-avatar"
               aria-hidden="true"
-              data-initial={c.reportsName[0]}
+              data-initial={Array.from(display.name)[0]}
             />
-            {c.reportsName}
+            {display.name}
             <GlyphIcon name="down" size={15} />
           </button>
           <button
             type="button"
             className="reports-add"
             aria-label={c.addProfile}
-            onClick={() => comingSoon(c.addProfile)}
+            onClick={onAdd}
           >
             <GlyphIcon name="plus" size={19} />
           </button>
@@ -71,7 +77,7 @@ export function ReportsHub({
         <h1>
           {c.reportsYour} <em>{c.reportsTitle}</em>
         </h1>
-        <p>{c.reportsDate}</p>
+        <p>{display.date}</p>
       </header>
 
       <div className="reports-content">
@@ -79,7 +85,8 @@ export function ReportsHub({
           <GlyphIcon name="back" size={16} />
           {c.navMore}
         </a>
-        <p className="reports-intro">{c.reportsIntro}</p>
+        {status}
+        <p className="reports-intro">{display.intro}</p>
         <div className="reports-filters">
           {filters.map((filter, index) => (
             <button
@@ -130,9 +137,9 @@ export function ReportsHub({
           <p>{c.reportsTeaser}</p>
           <div className="reports-badges">
             <Badge>{c.reportsVedic}</Badge>
-            <AiBadge />
+            {sample && <AiBadge />}
             <strong>
-              {readTime(8)} · {c.reportsReady}
+              {readTime(8)} · {display.ready ? c.reportsReady : c.comingSoon}
             </strong>
           </div>
           <a
@@ -159,11 +166,11 @@ export function ReportsHub({
                 </span>
                 <Badge>{c.reportsVedic}</Badge>
                 <strong className="reports-tile-title">{c[title]}</strong>
-                <span>{c[teaser]}</span>
+                <span>{sample ? c[teaser] : c.comingSoon}</span>
                 <span className="reports-tile-meta">
                   <strong>{readTime(minutes)}</strong>
                   <strong>
-                    {c.reportsReady}
+                    {sample ? c.reportsReady : c.comingSoon}
                     <GlyphIcon name="chev" size={12} />
                   </strong>
                 </span>
@@ -188,7 +195,7 @@ export function ReportsHub({
                   aria-hidden="true"
                 >
                   {tone === 'numerology' ? (
-                    '4·2'
+                    display.numberArt
                   ) : (
                     <GlyphIcon name="wheel" size={29} />
                   )}
@@ -200,11 +207,11 @@ export function ReportsHub({
                   {tone === 'western' && (
                     <span className="reports-edge">
                       <GlyphIcon name="clock" size={15} />
-                      {c.reportsEdge}
+                      {display.edge}
                     </span>
                   )}
                   <strong>
-                    {readTime(minutes)} · {c.reportsReady}
+                    {readTime(minutes)} · {sample ? c.reportsReady : c.comingSoon}
                   </strong>
                 </span>
                 <GlyphIcon name="chev" size={14} />
@@ -224,14 +231,14 @@ export function ReportsHub({
             </span>
             <span>
               <strong>{c.reportsSaved}</strong>
-              <span>{c.reportsSavedCopy}</span>
+              <span>{sample ? c.reportsSavedCopy : c.comingSoon}</span>
             </span>
             <GlyphIcon name="chev" size={14} />
           </button>
           <div className="reports-panel reports-method">
-            <AiBadge />
+            {sample && <AiBadge />}
             <p>
-              <strong>{c.reportsMethod}</strong> {c.reportsMethodCopy}
+              {sample ? <><strong>{c.reportsMethod}</strong> {c.reportsMethodCopy}</> : c.comingSoon}
             </p>
           </div>
         </div>
