@@ -1,6 +1,6 @@
 # Staff backend
 
-Serve `/staff/*` from apps/api behind the separate HTTPS ADMIN_ORIGIN. Preserve Host, Origin and cookies at the ingress. Serve `/consumer/*` at WEB_ORIGIN. Use distinct hostnames even in development when possible; browser cookies are host-scoped across ports. There are no public-app links or cross-origin credential grants. The staff shell contains no operational screens.
+Deploy `apps/admin` as the separate Vercel project `bhava360-22nov26-test-admin`. Its same-origin `/staff/*` proxy uses the server-only `STAFF_API_ORIGIN` binding for the upstream staff API connection. The upstream ingress must route that connection to `apps/api` while preserving the browser Host and Origin for the API's existing `ADMIN_ORIGIN` check. It supplies any configured trusted network headers. Serve `/consumer/*` at `WEB_ORIGIN` and keep Vercel SSO and deployment protection in place. The local screen runner uses the synthetic design gallery in the test environment.
 
 ## Establishing access
 
