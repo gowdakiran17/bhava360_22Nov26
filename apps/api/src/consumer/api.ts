@@ -9,11 +9,13 @@ import {
   locale,
   text,
   transaction,
+  uuid,
   type Body,
 } from './common';
 import { otp, tokenHash, type Settings } from './otp';
 import { buildHome } from './home';
 import { buildPanchang } from './panchang';
+import { buildCompatibility } from './compatibility';
 import { consents, profiles } from './profiles';
 
 const cookie = '__Host-bhava-consumer';
@@ -133,12 +135,14 @@ export async function consumer(
       ).rows[0];
       if (!session) throw new ApiError(401, 'signIn');
       language = session.locale;
-      if ((route === 'home' || route === 'panchang') && req.method === 'GET') {
+      if ((route === 'home' || route === 'panchang' || route === 'compatibility') && req.method === 'GET') {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
         if (route === 'home' && period === null) return invalid();
-        const lang = locale(session.locale);
+        const lang = locale(
+          (route === 'compatibility' && url.searchParams.get('lang')) || session.locale,
+        );
         const profile = (
           await db.query(
             `SELECT p.id,p.display_name AS name,p.birth_instant,p.time_precision AS "timePrecision",
@@ -149,6 +153,23 @@ export async function consumer(
           )
         ).rows[0];
         if (!profile) throw new ApiError(409, 'addProfile');
+        let pair;
+        if (route === 'compatibility') {
+          const a = uuid(url.searchParams.get('a')).toLowerCase();
+          const b = uuid(url.searchParams.get('b')).toLowerCase();
+          const { rows } = await db.query(
+            `SELECT p.id,p.display_name AS name,p.birth_instant,p.time_precision AS "timePrecision",
+            l.latitude,l.longitude,l.iana_zone AS "timeZone",l.city,l.name_kn,l.name_hi
+            FROM profiles p JOIN places l ON l.id=p.place_id
+            WHERE p.id=ANY($1::uuid[]) AND p.user_id=$2 AND p.deleted_at IS NULL`,
+            [[a, b], session.user_id],
+          );
+          const first = rows.find((row) => row.id === a);
+          const second = rows.find((row) => row.id === b);
+          if (!first || !second) throw new ApiError(404, 'missing');
+          if (a === b) return invalid();
+          pair = [first, second] as const;
+        }
         const env =
           settings.environment === 'test'
             ? 'development'
@@ -171,16 +192,21 @@ export async function consumer(
             )
           ).rows[0]?.granted === true;
         // Release the database session lock before ephemeris and network work.
-        const input = {
-          ...profile,
-          city: (lang === 'en' ? profile.city : profile['name_' + lang]) || profile.city,
-          latitude: Number(profile.latitude),
-          longitude: Number(profile.longitude),
-          birthInstantUtc: profile.birth_instant.toISOString(),
-        };
+        const toInput = (row: typeof profile) => ({
+          ...row,
+          city: (lang === 'en' ? row.city : row['name_' + lang]) || row.city,
+          latitude: Number(row.latitude),
+          longitude: Number(row.longitude),
+          birthInstantUtc: row.birth_instant.toISOString(),
+        });
+        const input = toInput(profile);
         const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
         const args = [lang, approvedRules, enabled, settings.environment,
           url.searchParams.get('date'), undefined, aiConsent ? phrasingPort : undefined] as const;
+        if (pair) {
+          const partners = [toInput(pair[0]), toInput(pair[1])] as const;
+          return async () => json(await buildCompatibility(input, partners, ...args));
+        }
         return async () =>
           json(period && route === 'home'
             ? await buildHome(input, period, ...args)

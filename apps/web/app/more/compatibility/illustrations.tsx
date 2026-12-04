@@ -38,8 +38,8 @@ export function PairRings() {
   );
 }
 
-export function AskOrb() {
-  return <span className="compat-ask-orb" aria-hidden="true"><GlyphIcon name="spark" size={16} /></span>;
+export function AskOrb({ sample = false }: { sample?: boolean }) {
+  return <span className="compat-ask-orb" aria-hidden="true"><GlyphIcon name={sample ? 'spark' : 'chat'} size={16} /></span>;
 }
 
 export function MarsIcon() {
