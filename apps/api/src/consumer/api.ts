@@ -15,6 +15,7 @@ import { otp, tokenHash, type Settings } from './otp';
 import { buildHome } from './home';
 import { buildChart } from './chart';
 import { buildPlanner } from './planner';
+import { buildNewClothes } from './new-clothes';
 import { buildPanchang } from './panchang';
 import { buildBrands } from './brands';
 import { consents, profiles } from './profiles';
@@ -138,7 +139,7 @@ export async function consumer(
       language = session.locale;
       if (
         req.method === 'GET' &&
-        (route === 'home' || route === 'panchang' || route === 'chart' || route === 'brands' || route === 'planner')
+        ['home', 'panchang', 'chart', 'brands', 'new-clothes', 'planner'].includes(route)
       ) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
@@ -187,6 +188,10 @@ export async function consumer(
           birthInstantUtc: profile.birth_instant.toISOString(),
         };
         const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
+        if (route === 'new-clothes') return async () => json(await buildNewClothes(
+          input, lang, approvedRules, enabled, settings.environment,
+          url.searchParams.get('day'), url.searchParams.get('date'),
+        ));
         const args = [lang, approvedRules, enabled, settings.environment,
           url.searchParams.get('date'), undefined, aiConsent ? phrasingPort : undefined] as const;
         if (route === 'planner')

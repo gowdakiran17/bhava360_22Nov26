@@ -1,6 +1,6 @@
 import { GlyphIcon } from '@bhava360/ui';
 import { ClothesIcon } from './icons';
-import { compactDay, sample, type ClothesCopy, type CompactView } from './sample';
+import type { ClothesCopy, CompactDisplay } from './display';
 
 function FactGrid({ facts, className }: {
   facts: ReadonlyArray<{ label: string; value: string; detail?: string }>;
@@ -18,25 +18,25 @@ function FactGrid({ facts, className }: {
   );
 }
 
-export function CompactPanchang({ c, view, planHref, openSoon }: {
+export function CompactPanchang({ c, day, planHref, openSoon, moveDay }: {
   c: ClothesCopy;
-  view: CompactView;
+  day: CompactDisplay;
   planHref: string;
   openSoon: () => void;
+  moveDay?: (offset: number) => void;
 }) {
-  const day = compactDay(c, view);
   return (
     <>
       <section className="clothes-date" aria-labelledby="clothes-date-title">
         <div>
-          <h2 id="clothes-date-title"><time dateTime={sample[view].date}>{day.date}</time></h2>
-          <p>{day.month} · {c.meBengaluru}</p>
+          <h2 id="clothes-date-title"><time dateTime={day.localDate}>{day.date}</time></h2>
+          <p>{day.month}{day.city ? ' · ' : ''}{day.city}</p>
         </div>
         <div className="clothes-date-controls">
-          <button type="button" aria-label={c.clothesPreviousDay} aria-haspopup="dialog" onClick={openSoon}>
+          <button type="button" aria-label={c.clothesPreviousDay} aria-haspopup={moveDay ? undefined : 'dialog'} onClick={moveDay ? () => moveDay(-1) : openSoon}>
             <GlyphIcon name="back" size={17} />
           </button>
-          <button type="button" aria-label={c.clothesNextDay} aria-haspopup="dialog" onClick={openSoon}>
+          <button type="button" aria-label={c.clothesNextDay} aria-haspopup={moveDay ? undefined : 'dialog'} onClick={moveDay ? () => moveDay(1) : openSoon}>
             <GlyphIcon name="chev" size={17} />
           </button>
         </div>
