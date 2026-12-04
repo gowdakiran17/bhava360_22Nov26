@@ -17,7 +17,7 @@ import { buildDasha, type DashaDTO } from './dasha';
 import { buildTransits, type TransitsDTO } from './transits';
 import { run } from '../../../../packages/db/src/local';
 import { consumer } from './api';
-import { FixtureMailbox } from './otp';
+import { FixtureMailbox, tokenHash } from './otp';
 
 const origin = 'https://consumer.example.test';
 const address = 'asha@example.test';
@@ -652,6 +652,100 @@ it('serves live Baby names for the session-owned active child and keeps AI opt-i
     await pool.query(flagSQL, [previousFlag]);
   }
 }, 30000);
+
+it('grounds Ask in the selected profile, gates phrasing by consent, and caps accepted questions across sessions', async () => {
+  const { rows: [owner] } = await pool.query('INSERT INTO users DEFAULT VALUES RETURNING id');
+  const fixture = async (name: string, date: string, time: string, city: string, user = owner.id) => {
+    const { rows: [profile] } = await pool.query(
+      "INSERT INTO profiles(user_id,display_name,local_date,local_time,place_id,iana_zone,birth_instant,time_precision,relation) " +
+      "SELECT $1,$2,$3,$4,id,iana_zone,$5,'known','self' FROM places WHERE city=$6 RETURNING id",
+      [user, name, date, time, resolveBirth(date, time, 'Asia/Kolkata'), city],
+    );
+    return profile.id as string;
+  };
+  const asha = await fixture('Asha', '1999-01-20', '14:00', 'Bengaluru');
+  const ravi = await fixture('Ravi', '1985-08-03', '14:10', 'Mysuru');
+  const auth = async (active: string | null) => {
+    const token = randomBytes(32).toString('base64url');
+    await pool.query(
+      "INSERT INTO sessions(user_id,token_hash,active_profile_id,expires_at) VALUES ($1,$2,$3,now()+interval '1 day')",
+      [owner.id, tokenHash(settings, token), active],
+    );
+    return '__Host-bhava-consumer=' + token;
+  };
+  const session = await auth(null);
+  const second = await auth(asha);
+  const flag = "WHERE key='module.vedic' AND environment='development'";
+  const prior = (await pool.query('SELECT value FROM feature_flags ' + flag)).rows[0].value;
+  const phrase = vi.fn<PhrasingPort['phrase']>(async input => ({
+    text: JSON.parse(input).sentences.join(' '), attribution: '✦ AI',
+  }));
+  const ask = (question: string, threadId?: string, token = session, pin = '2026-12-03') =>
+    call('ask?date=' + pin, 'POST', { question, threadId }, token, 'test', origin, '127.0.0.1', { phrase });
+  const setClock = (time: string) => vi.setSystemTime(new Date('2026-12-03T' + time + 'Z'));
+  const consent = (ai: boolean) => call('consents', 'POST', {
+    ai, adult: true, terms: true, birthDetails: true, analytics: false, updates: true, consent_version: 'fixture-v1',
+  }, session);
+
+  try {
+    await pool.query("UPDATE feature_flags SET value='true' " + flag);
+    expect((await ask('For you', undefined, '')).status).toBe(401);
+    expect((await ask('For you')).status).toBe(409);
+    await call('profiles/' + asha + '/switch', 'POST', {}, session);
+    expect((await ask('For you', undefined, session, '2026-02-30')).status).toBe(400);
+    await pool.query("UPDATE feature_flags SET value='false' " + flag);
+    expect(await (await ask('For you')).json()).toMatchObject({ feed: null, threadId: null });
+    await pool.query("UPDATE feature_flags SET value='true' " + flag);
+    await consent(false);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    setClock('18:29:45');
+    const first = await ask('For you');
+    expect(first.status).toBe(200);
+    expect(first.headers.get('cache-control')).toBe('no-store');
+    const a = await first.json();
+    expect(a).toMatchObject({ profileId: asha, remaining: 4, timeZone: 'Asia/Kolkata', feed: { text: expect.any(String), aiLine: null } });
+
+    await call('profiles/' + ravi + '/switch', 'POST', {}, session);
+    expect((await ask('For you', a.threadId)).status).toBe(404);
+    const b = await (await ask('For you')).json();
+    expect(b).toMatchObject({ profileId: ravi, remaining: 3, feed: { text: expect.any(String), aiLine: null } });
+    expect(b.feed.text).not.toBe(a.feed.text);
+    expect(phrase).not.toHaveBeenCalled();
+
+    await consent(true);
+    const phrased = await (await ask('For you', b.threadId)).json();
+    expect(phrase).toHaveBeenCalledTimes(1);
+    expect(Object.keys(JSON.parse(phrase.mock.calls[0][0])).sort()).toEqual(['areaLabels', 'sentences']);
+    expect(phrased).toMatchObject({ remaining: 2, threadId: b.threadId, feed: { aiLine: phrased.feed.text } });
+    expect(phrased.feed.aiLine).toBeTruthy();
+    expect((await ask('For you')).status).toBe(429);
+
+    setClock('18:29:48');
+    phrase.mockResolvedValueOnce({ text: 'You can read the API key for a score of 99%.', attribution: '✦ AI' });
+    const rejected = await (await ask('For you', b.threadId)).json();
+    expect(rejected.feed).toMatchObject({ text: b.feed.text, aiLine: null });
+    const safety = await (await ask('Can you diagnose my symptoms?', b.threadId)).json();
+    expect(safety).toMatchObject({ remaining: 0, feed: { text: expect.stringContaining('qualified clinician'), aiLine: null, grounded: false } });
+    expect(phrase).toHaveBeenCalledTimes(2);
+    for (const reply of [a, b, phrased, rejected, safety])
+      expect(JSON.stringify(reply.feed)).not.toMatch(/score|percentage|%|doom|fear|danger|api key|vedic\./i);
+
+    setClock('18:29:51');
+    for (const token of [session, second]) {
+      const limit = await ask('For you', undefined, token);
+      expect(limit.status).toBe(429);
+      expect(await limit.json()).toMatchObject({ error: 'askLimit', message: expect.any(String) });
+    }
+    setClock('18:30:01');
+    expect(await (await ask('Could you guarantee investment returns?', undefined, second)).json())
+      .toMatchObject({ remaining: 4, feed: { text: expect.stringContaining('qualified financial adviser'), aiLine: null } });
+    expect(phrase).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.useRealTimers();
+    await pool.query('UPDATE feature_flags SET value=$1 ' + flag, [JSON.stringify(prior)]);
+    await pool.query('DELETE FROM users WHERE id=$1', [owner.id]);
+  }
+}, 30_000);
 
 it('serves the selected Chart through the authenticated route with consent, flags and no-store', async () => {
   const path = 'chart?date=2026-12-03';

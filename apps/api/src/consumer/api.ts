@@ -21,6 +21,7 @@ import { buildNewClothes } from './new-clothes';
 import { buildPanchang } from './panchang';
 import { buildDasha } from './dasha';
 import { buildTransits } from './transits';
+import { prepareAsk } from './ask-route';
 import { buildBrands } from './brands';
 import { consents, profiles } from './profiles';
 
@@ -141,12 +142,13 @@ export async function consumer(
       ).rows[0];
       if (!session) throw new ApiError(401, 'signIn');
       language = session.locale;
+      const ask = route === 'ask' && req.method === 'POST';
       if (
-        req.method === 'GET' &&
-        [
+        ask ||
+        (req.method === 'GET' && [
           'home', 'panchang', 'chart', 'brands', 'new-clothes',
           'compatibility', 'dasha', 'transits', 'baby-names',
-        ].includes(route)
+        ].includes(route))
       ) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
@@ -225,6 +227,13 @@ export async function consumer(
         });
         const input = toInput(profile);
         const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
+        if (ask) {
+          const answer = await prepareAsk(pool, db, session, input, body, {
+            locale: lang, approved: approvedRules, enabled, environment: settings.environment,
+            pin: url.searchParams.get('date'), phrasingPort: aiConsent ? phrasingPort : undefined,
+          });
+          return async () => json(await answer());
+        }
         if (route === 'new-clothes') return async () => json(await buildNewClothes(
           input, lang, approvedRules, enabled, settings.environment,
           url.searchParams.get('day'), url.searchParams.get('date'),

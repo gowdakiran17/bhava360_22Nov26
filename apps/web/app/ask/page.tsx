@@ -1,18 +1,10 @@
 import { requestLocale } from '../../lib/request-locale';
-import { Ask } from './ask';
+import { Ask } from './live';
 import './ask.css';
 
-export default async function AskPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ view?: string | string[]; why?: string | string[] }>;
+export default async function AskPage({ searchParams }: {
+  searchParams: Promise<{ date?: string | string[] }>;
 }) {
-  const [locale, { view, why }] = await Promise.all([requestLocale(), searchParams]);
-  return (
-    <Ask
-      locale={locale}
-      initialView={view === 'chat' || view === 'stream' ? view : 'empty'}
-      initialWhy={why === '1'}
-    />
-  );
+  const [locale, { date }] = await Promise.all([requestLocale(), searchParams]);
+  return <Ask locale={locale} date={process.env.APP_ENV === 'test' && typeof date === 'string' ? date : undefined} />;
 }

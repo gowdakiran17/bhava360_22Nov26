@@ -1,8 +1,8 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { catalogue } from '@bhava360/i18n';
-import { Ask } from './ask';
+import { SampleAsk as Ask } from './sample-view';
 import { approvedReply, sampleThread } from './sample';
 
 const copy = catalogue('en');
@@ -58,9 +58,9 @@ describe('the Ask sample', () => {
     expect(sample.date).toBe('2026-12-03');
   });
 
-  it('keeps the route and its components local', () => {
+  it('keeps the gallery fixture local', () => {
     const folder = new URL('./', import.meta.url);
-    for (const file of readdirSync(folder).filter((name) => /(?<!\.test)\.tsx?$/.test(name))) {
+    for (const file of ['sample.ts', 'sample-view.tsx', 'ask.tsx', 'thread.tsx']) {
       const source = readFileSync(new URL(file, folder), 'utf8');
       expect(source).not.toMatch(/\bfetch\s*\(|\buse server\b|\/consumer\/|@bhava360\/(?:ai|db|engine)|(?:anthropic|generative-ai|openai)/i);
     }

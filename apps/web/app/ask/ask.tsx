@@ -1,33 +1,42 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { GlyphIcon, Sheet } from '@bhava360/ui';
 import { AskOrb, QuestionArt, TodayArt } from './art';
-import { approvedReply, sampleThread, type AskCopy, type AskSample, type AskView } from './sample';
-import { AskThread, Sparkle } from './thread';
+import type { AskCopy, AskView } from './sample';
+import { AskThread, Sparkle, type AskTurn, type PendingTurn } from './thread';
 
-function EmptyAsk({ copy, sample, showChat, comingSoon }: {
+type EmptyContent = {
+  greeting: string;
+  date: string;
+  lead: string;
+  ai?: string;
+  topics: readonly string[];
+  questions: readonly { label: string; send?: string }[];
+};
+
+function EmptyAsk({ copy, content, send, comingSoon }: {
   copy: AskCopy;
-  sample: AskSample;
-  showChat: () => void;
+  content: EmptyContent;
+  send: (text: string) => void;
   comingSoon: () => void;
 }) {
   return (
     <section className="ask-empty">
       <div className="ask-hero">
         <AskOrb mandala />
-        <h2>{copy.askGreeting}<em>{copy.askGreetingQuestion}</em></h2>
+        <h2>{content.greeting}<em>{copy.askGreetingQuestion}</em></h2>
         <p>{copy.askIntro}</p>
       </div>
       <button type="button" className="ask-today" onClick={comingSoon}>
         <TodayArt />
-        <span><span className="ask-eyebrow">{copy.askTodayDate}</span><strong>{copy.askTodayLead}</strong></span>
+        <span><span className="ask-eyebrow">{content.date}</span><strong>{content.lead}{content.ai && <> <span className="ask-sparkle">{content.ai}</span></>}</strong></span>
         <span className="ask-round-chevron"><GlyphIcon name="chev" size={17} /></span>
       </button>
       <div className="ask-suggestions">
         <div className="ask-topics" role="group" aria-label={copy.askTopics}>
-          {sample.topics.map((topic, index) => (
+          {content.topics.map((topic, index) => (
             <button type="button" key={topic} aria-pressed={index === 0}
               onClick={index === 0 ? undefined : comingSoon}>
               {index === 0 && <GlyphIcon name="spark" size={15} />}{topic}
@@ -35,9 +44,9 @@ function EmptyAsk({ copy, sample, showChat, comingSoon }: {
           ))}
         </div>
         <div className="ask-questions">
-          {sample.questions.map((question, index) => (
-            <button type="button" key={question} onClick={index === 0 ? showChat : comingSoon}>
-              <QuestionArt index={index} />{question}
+          {content.questions.map(({ label, send: prompt }, index) => (
+            <button type="button" key={label} onClick={prompt ? () => send(prompt) : comingSoon}>
+              <QuestionArt index={index} />{label}
             </button>
           ))}
         </div>
@@ -46,48 +55,59 @@ function EmptyAsk({ copy, sample, showChat, comingSoon }: {
   );
 }
 
-export function Ask({ locale, initialView = 'empty', initialWhy = false }: {
+export function AskScreen({
+  locale, empty, turns, pending, date, followUps, profile, footer, onSend,
+  changeProfile, newChat, unavailable, initialWhy, gallery, children,
+}: {
   locale: Locale;
-  initialView?: AskView;
+  empty: EmptyContent;
+  turns: readonly AskTurn[];
+  pending?: PendingTurn;
+  date: string;
+  followUps: readonly { label: string; question?: string }[];
+  profile: string;
+  footer: string;
+  onSend: (question: string) => boolean;
+  changeProfile?: () => void;
+  newChat?: () => void;
+  unavailable?: ReactNode;
   initialWhy?: boolean;
+  gallery?: boolean;
+  children?: ReactNode;
 }) {
   const copy = catalogue(locale);
-  const sample = sampleThread(locale);
-  const [view, setView] = useState(initialView);
   const [question, setQuestion] = useState('');
   const [sheetOpen, setSheetOpen] = useState(false);
   const scroll = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const stream = view === 'stream';
+  const stream = Boolean(pending);
+  const view: AskView = stream ? 'stream' : turns.length ? 'chat' : 'empty';
   const comingSoon = () => setSheetOpen(true);
   const home = locale === 'en' ? '/' : '/?lang=' + locale;
+  const follow = stream || turns.length > 1;
 
   useLayoutEffect(() => {
     const thread = scroll.current;
     if (!thread) return;
-    const position = () => { thread.scrollTop = stream ? thread.scrollHeight : 0; };
+    const position = () => { thread.scrollTop = follow ? thread.scrollHeight : 0; };
     position();
     // The localized font can change the thread height after the first layout.
     let active = true;
-    if (stream) void document.fonts.ready.then(() => { if (active) position(); });
+    if (follow) void document.fonts.ready.then(() => { if (active) position(); });
     return () => { active = false; };
-  }, [view, stream]);
+  }, [view, follow, turns.length]);
 
-  function show(next: AskView) {
-    setQuestion('');
-    setView(next);
-    scroll.current?.focus({ preventScroll: true });
+  function send(text: string) {
+    if (onSend(text)) {
+      input.current?.blur();
+      setQuestion('');
+      scroll.current?.focus({ preventScroll: true });
+    } else if (gallery) comingSoon();
   }
 
-  function send(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const next = approvedReply(view, question, copy);
-    if (next) {
-      input.current?.blur();
-      show(next);
-    } else {
-      comingSoon();
-    }
+    send(question);
   }
 
   function goBack(event: MouseEvent<HTMLAnchorElement>) {
@@ -108,10 +128,10 @@ export function Ask({ locale, initialView = 'empty', initialWhy = false }: {
         </a>
         <AskOrb thinking={stream} />
         <div className="ask-brand">
-          <h1>{copy.askBrand} <Sparkle /></h1>
+          <h1>{copy.askBrand}{gallery && <> <Sparkle /></>}</h1>
           <p>{stream ? copy.askThinking : copy.askKnowsChart}</p>
         </div>
-        <button type="button" className="ask-icon-button" aria-label={copy.askNewChat} onClick={comingSoon}>
+        <button type="button" className="ask-icon-button" aria-label={copy.askNewChat} onClick={newChat ? () => { setQuestion(''); newChat(); } : comingSoon}>
           <GlyphIcon name="new" size={23} />
         </button>
         <button type="button" className="ask-icon-button ask-menu" aria-label={copy.askMenu} onClick={comingSoon}>
@@ -120,12 +140,12 @@ export function Ask({ locale, initialView = 'empty', initialWhy = false }: {
       </header>
 
       <div className="ask-scroll" ref={scroll} tabIndex={0} role="region" aria-label={copy.askThread}>
-        {view === 'empty' ? (
-          <EmptyAsk copy={copy} sample={sample} showChat={() => show('chat')} comingSoon={comingSoon} />
+        {unavailable ?? (view === 'empty' ? (
+          <EmptyAsk copy={copy} content={empty} send={send} comingSoon={comingSoon} />
         ) : (
-          <AskThread copy={copy} sample={sample} stream={stream} initialWhy={initialWhy}
-            comingSoon={comingSoon} showStream={() => show('stream')} />
-        )}
+          <AskThread copy={copy} turns={turns} pending={pending} initialWhy={initialWhy} date={date}
+            followUps={followUps} comingSoon={comingSoon} send={send} />
+        ))}
       </div>
 
       <div className="ask-dock">
@@ -134,12 +154,12 @@ export function Ask({ locale, initialView = 'empty', initialWhy = false }: {
             <span className="ask-stop-square" aria-hidden="true" />{copy.askStop}
           </button>
         )}
-        <form className="ask-composer" onSubmit={send}>
+        <form className="ask-composer" onSubmit={submit}>
           <input ref={input} type="text" aria-label={copy.askPlaceholder} placeholder={copy.askPlaceholder}
-            value={question} onChange={(event) => setQuestion(event.target.value)} />
+            maxLength={gallery ? undefined : 1000} value={question} onChange={(event) => setQuestion(event.target.value)} />
           <div className="ask-composer-actions">
-            <button type="button" className="ask-context" onClick={comingSoon}>
-              <GlyphIcon name="chart" size={16} /><span>{copy.askUsing} <strong>{copy.askChart}</strong></span>
+            <button type="button" className="ask-context" onClick={changeProfile ?? comingSoon}>
+              <GlyphIcon name="chart" size={16} /><span>{copy.askUsing} <strong>{profile}</strong></span>
             </button>
             <button type="button" className="ask-icon-button" aria-label={copy.askSpeak} onClick={comingSoon}>
               <GlyphIcon name="mic" size={22} />
@@ -155,12 +175,13 @@ export function Ask({ locale, initialView = 'empty', initialWhy = false }: {
             )}
           </div>
         </form>
-        <footer className="ask-footer"><Sparkle /> {sample.footer[view]}</footer>
+        <footer className="ask-footer">{gallery && <><Sparkle /> </>}{footer}</footer>
       </div>
 
       <Sheet open={sheetOpen} title={copy.comingSoon} closeLabel={copy.closeSheet} onClose={() => setSheetOpen(false)}>
         {null}
       </Sheet>
+      {children}
     </main>
   );
 }
