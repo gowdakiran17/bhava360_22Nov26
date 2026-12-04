@@ -4,6 +4,7 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import {
   AppBar,
   Hero,
+  GlyphIcon,
   HomeSky,
   Tabs,
   Card,
@@ -26,6 +27,7 @@ import {
   civil,
 } from './live-sections';
 import { SignInCard } from '../signin/sign-in-card';
+import { onboardingLinks } from '../welcome/navigation';
 import './home.css';
 
 type State = 'loading' | 'empty' | 'error' | 'ready';
@@ -162,6 +164,9 @@ export function HomeView({
     [sheet, setSheet] = useState('');
   const { data, state } = view,
     live = data?.feed ? { ...data, feed: data.feed } : null;
+  const addFirst =
+    state === 'empty' && view.auth === 'signed-in' && !view.profiles.length;
+  const addHref = onboardingLinks(locale).add;
   const name = view.profiles.find((p) => p.id === view.active)?.name;
   const date = (d: string) =>
     civil(locale, d, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -188,6 +193,7 @@ export function HomeView({
     inside = false,
     action?: string,
   ) {
+    if (addFirst && key !== 'ask') return null;
     const heading = (
       <header className="home-heading">
         {key === 'ask' && (
@@ -222,7 +228,7 @@ export function HomeView({
   const add = () =>
     window.location.assign(
       view.auth === 'signed-in'
-        ? '/more/me/family?lang=' + locale
+        ? addHref
         : '/signin?lang=' + locale,
     );
   const barProps = {
@@ -271,46 +277,59 @@ export function HomeView({
       />
       <div className="home-content">
         {view.auth === 'signed-out' && <SignInCard locale={locale} />}
-        <Tabs
-          label={c.homePeriodLabel}
-          value={period}
-          onChange={setPeriod}
-          items={periods.map((k) => ({
-            key: k,
-            label: k === 'Today' ? c.today : c[`homeTab${k}`],
-            panel:
-              k === period ? (
-                <>
-                  {data && (
-                    <p className="period-sub">
-                      {period === 'Today'
-                        ? date(data.localDate)
-                        : period === 'Month'
-                          ? civil(locale, data.localDate, {
-                              month: 'long',
-                              year: 'numeric',
-                            })
-                          : weekDate(data.start) + ' – ' + weekDate(data.end)}
-                    </p>
-                  )}
-                  {section(
-                    'period',
-                    c[titles[period]],
-                    live && (
-                      <LiveReading
-                        key={live.profileId + period}
-                        data={live}
-                        locale={locale}
-                        period={period}
-                        open={setSheet}
-                      />
-                    ),
-                    true,
-                  )}
-                </>
-              ) : null,
-          }))}
-        />
+        {addFirst ? (
+          <div className="home-add-first">
+            <Card>
+              <span className="home-add-first-icon">
+                <GlyphIcon name="plus" size={24} />
+              </span>
+              <h2>{c.homeAddFirstTitle}</h2>
+              <p>{c.welcomeAddHint}</p>
+              <a href={addHref}>{c.welcomeAdd}</a>
+            </Card>
+          </div>
+        ) : (
+          <Tabs
+            label={c.homePeriodLabel}
+            value={period}
+            onChange={setPeriod}
+            items={periods.map((k) => ({
+              key: k,
+              label: k === 'Today' ? c.today : c[`homeTab${k}`],
+              panel:
+                k === period ? (
+                  <>
+                    {data && (
+                      <p className="period-sub">
+                        {period === 'Today'
+                          ? date(data.localDate)
+                          : period === 'Month'
+                            ? civil(locale, data.localDate, {
+                                month: 'long',
+                                year: 'numeric',
+                              })
+                            : weekDate(data.start) + ' – ' + weekDate(data.end)}
+                      </p>
+                    )}
+                    {section(
+                      'period',
+                      c[titles[period]],
+                      live && (
+                        <LiveReading
+                          key={live.profileId + period}
+                          data={live}
+                          locale={locale}
+                          period={period}
+                          open={setSheet}
+                        />
+                      ),
+                      true,
+                    )}
+                  </>
+                ) : null,
+            }))}
+          />
+        )}
         {section(
           'times',
           c.homeGoodTimes,

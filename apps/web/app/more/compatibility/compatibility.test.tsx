@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { expect, it, vi } from 'vitest';
-import { Compatibility } from './compatibility';
+import { SampleCompatibility } from './sample-view';
 import { Gana } from './gana';
 
 vi.mock('next/navigation', () => ({
@@ -11,7 +11,7 @@ vi.mock('next/navigation', () => ({
 const en = catalogue('en');
 
 function renderCompatibility(locale: Locale = 'en') {
-  return renderToStaticMarkup(<Compatibility locale={locale} />);
+  return renderToStaticMarkup(<SampleCompatibility locale={locale} />);
 }
 
 it('renders the frozen pair and all approved sections in order', () => {

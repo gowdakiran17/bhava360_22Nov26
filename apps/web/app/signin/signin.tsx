@@ -4,6 +4,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { ConsumerError, consumer } from './consumer';
 
+import { SignInMoon } from './moon';
+import { afterSignIn, onboardingLinks } from '../welcome/navigation';
+
 const samplePeople = ['Asha', 'Ravi', 'Meera', 'Kabir', 'Dev'];
 const fixturePhone = (index: number) => '900000000' + (index + 1);
 const emptyCode = () => Array<string>(6).fill('');
@@ -131,9 +134,9 @@ export function SignIn({
             'profiles/' + encodeURIComponent(first.id) + '/switch',
             { body: {} },
           );
-        window.location.assign('/?lang=' + locale);
+        window.location.assign(afterSignIn(locale, profiles));
       } catch {
-        window.location.assign('/more/me/family?lang=' + locale);
+        window.location.assign(onboardingLinks(locale).add);
       }
     } catch (failure) {
       setError(
@@ -154,23 +157,7 @@ export function SignIn({
           Bhava<em>360</em>
         </span>
       </header>
-      <svg className="signin-moon" viewBox="0 0 120 110" aria-hidden="true">
-        <defs>
-          <linearGradient id="signin-moon-fill" x2="0.8" y2="1">
-            <stop stopColor="var(--glow1)" />
-            <stop offset=".58" stopColor="var(--orb2)" />
-            <stop offset="1" stopColor="var(--orb3)" />
-          </linearGradient>
-        </defs>
-        <path
-          fill="url(#signin-moon-fill)"
-          d="M77 10C35-5 6 27 10 62c4 35 45 52 74 29 5-4 1-8-4-7C31 95 27 31 76 19c7-2 7-7 1-9Z"
-        />
-        <path
-          fill="url(#signin-moon-fill)"
-          d="m97 35 5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1Z"
-        />
-      </svg>
+      <SignInMoon className="signin-moon" />
       <form onSubmit={submit} className="signin-card">
         <div className="signin-step">
           <span>{c.loginSaveChart}</span>
