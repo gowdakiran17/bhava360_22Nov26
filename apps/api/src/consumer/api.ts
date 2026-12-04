@@ -13,7 +13,9 @@ import {
 } from './common';
 import { otp, tokenHash, type Settings } from './otp';
 import { buildHome } from './home';
+import { buildChart } from './chart';
 import { buildPanchang } from './panchang';
+import { buildBrands } from './brands';
 import { buildReportsHub, buildYearAhead } from './reports';
 import { consents, profiles } from './profiles';
 
@@ -135,13 +137,18 @@ export async function consumer(
       if (!session) throw new ApiError(401, 'signIn');
       language = session.locale;
       const reports = route === 'reports' || route === 'year-ahead';
-      if ((route === 'home' || route === 'panchang' || reports) && req.method === 'GET') {
+      if (
+        req.method === 'GET' &&
+        (route === 'home' || route === 'panchang' || route === 'chart' || route === 'brands' || reports)
+      ) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
         if (route === 'home' && period === null) return invalid();
         if (route === 'year-ahead' && url.searchParams.get('year') !== '2027') return invalid();
-        const lang = locale((reports && url.searchParams.get('lang')) || session.locale);
+        const category = url.searchParams.get('category');
+        if (route === 'brands' && category !== 'cars' && category !== 'mobiles') return invalid();
+        const lang = locale(((reports || route === 'brands') && url.searchParams.get('lang')) || session.locale);
         const profile = (
           await db.query(
             `SELECT p.id,p.display_name AS name,p.birth_instant,p.time_precision AS "timePrecision",
@@ -192,10 +199,14 @@ export async function consumer(
             : await buildYearAhead(input, 2027, options));
         }
         const args = [lang, approvedRules, enabled, settings.environment, pin, undefined, phrasing] as const;
-        return async () =>
-          json(period && route === 'home'
-            ? await buildHome(input, period, ...args)
-            : await buildPanchang(input, ...args));
+        return async () => {
+          if (period && route === 'home')
+            return json(await buildHome(input, period, ...args));
+          if (route === 'chart') return json(await buildChart(input, ...args));
+          if (route === 'brands' && (category === 'cars' || category === 'mobiles'))
+            return json(await buildBrands(input, category, ...args));
+          return json(await buildPanchang(input, ...args));
+        };
       }
       if (route === 'session' && ['GET', 'PATCH'].includes(req.method)) {
         if (req.method === 'PATCH') {

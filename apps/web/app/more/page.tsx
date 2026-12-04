@@ -1,6 +1,6 @@
 import { requestLocale } from '../../lib/request-locale';
-import { MoreHub } from './more';
+import { LiveMore } from './live';
 
 export default async function MorePage() {
-  return <MoreHub locale={await requestLocale()} />;
+  return <LiveMore locale={await requestLocale()} />;
 }

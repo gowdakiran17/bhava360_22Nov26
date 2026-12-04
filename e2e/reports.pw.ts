@@ -106,6 +106,57 @@ for (const locale of ['en', 'kn'] as const) {
   }
 }
 
+async function checkPlaceholders(page: Page, titles: string[], requests: string[]) {
+  const c = catalogue('en');
+  const before = requests.length;
+  for (const title of titles) {
+    const trigger = page.getByRole('button', { name: title, exact: true })
+      .or(page.locator('.reports-tile, button.reports-row').filter({ has: page.getByText(title, { exact: true }) })).first();
+    await trigger.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    await trigger.click();
+    const sheet = page.getByRole('dialog', { name: title });
+    await expect(sheet.getByText(c.comingSoon, { exact: true })).toBeVisible();
+    await expect(sheet.locator('input, form')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+  }
+  expect(requests.slice(before)).toEqual([]);
+}
+
+test('More, Reports and Year Ahead navigate and placeholders stay on device', async ({ page }) => {
+  const c = catalogue('en');
+  const requests: string[] = [];
+  page.on('request', request => {
+    const { pathname } = new URL(request.url());
+    if (pathname.startsWith('/consumer/') || ['fetch', 'xhr'].includes(request.resourceType()))
+      requests.push(request.method() + ' ' + pathname);
+  });
+  await page.route('**/consumer/session', route => route.fulfill({ status: 401, json: {} }));
+
+  const afterSession = async (navigate: () => Promise<unknown>) => {
+    const start = requests.length;
+    const session = page.waitForResponse(response =>
+      response.request().method() === 'GET' &&
+      new URL(response.url()).pathname === '/consumer/session',
+    );
+    await navigate();
+    expect((await session).status()).toBe(401);
+    expect(requests.slice(start)).toEqual(['GET /consumer/session']);
+  };
+
+  await afterSession(() => page.goto('/more?lang=en'));
+  await afterSession(() => page.locator('a[data-art="reports"]').click());
+  await expect(page).toHaveURL(hub + '?lang=en');
+  await expect(page.locator('a.reports-control')).toHaveAttribute('href', '/more?lang=en');
+  await checkPlaceholders(page, [c.reportsCareer, c.reportsSaved, c.settingsNotifications], requests);
+
+  await afterSession(() => page.getByRole('link', { name: c.reportsRead }).click());
+  await expect(page).toHaveURL(hub + yearPath + '?lang=en');
+  await checkPlaceholders(page, [c.reportsShare, c.reportsPDF, c.reportsAsk], requests);
+  await afterSession(() => page.getByRole('link', { name: c.reportsReports }).click());
+  await expect(page).toHaveURL(hub + '?lang=en');
+});
+
 test('uses the active profile and keeps unfinished controls on the device', async ({ page }) => {
   const c = catalogue('en');
   const calls = await mockConsumer(page, { mismatch: true });
@@ -113,9 +164,7 @@ test('uses the active profile and keeps unfinished controls on the device', asyn
   page.on('request', request => {
     if (['fetch', 'xhr'].includes(request.resourceType())) fetches.push(new URL(request.url()).pathname);
   });
-  await page.goto('/more?lang=en');
-  await page.locator('a[data-art="reports"]').click();
-  await expect(page).toHaveURL(hub + '?lang=en');
+  await page.goto(hub + '?lang=en');
   await expect(page.locator('a.reports-control')).toHaveAttribute('href', '/more?lang=en');
   await expect(page.locator('.reports-profile')).toContainText('Asha');
   await expect(page.locator('.reports-intro')).toContainText(/rising.*Moon in/);
@@ -123,33 +172,18 @@ test('uses the active profile and keeps unfinished controls on the device', asyn
   await expect(page.locator('.reports-row-copy').nth(1)).toContainText('Sun in Capricorn');
   expect(calls.filter(call => call === 'GET /consumer/reports')).toHaveLength(2);
 
-  const controls = async (titles: string[]) => {
-    const before = fetches.length;
-    for (const title of titles) {
-      const trigger = page.getByRole('button', { name: title, exact: true })
-        .or(page.locator('.reports-tile, button.reports-row').filter({ has: page.getByText(title, { exact: true }) })).first();
-      await trigger.evaluate(el => el.scrollIntoView({ block: 'center' }));
-      await trigger.click();
-      const sheet = page.getByRole('dialog', { name: title });
-      await expect(sheet.getByText(c.comingSoon, { exact: true })).toBeVisible();
-      await expect(sheet.locator('input, form')).toHaveCount(0);
-      await page.keyboard.press('Escape');
-      await expect(trigger).toBeFocused();
-    }
-    expect(fetches.slice(before)).toEqual([]);
-  };
-  await controls([
+  await checkPlaceholders(page, [
     c.reportsVedic, c.reportsNumerology, c.reportsWestern, c.reportsCareer,
     c.reportsRelationships, c.reportsMoney, c.reportsHealth, c.reportsProfile,
     c.reportsWesternTitle, c.reportsSaved, c.settingsNotifications,
-  ]);
+  ], fetches);
   await page.getByRole('link', { name: c.reportsRead }).click();
   await expect(page).toHaveURL(hub + yearPath + '?lang=en');
   await expect(page.locator('.reports-cover h1')).toContainText('for Asha');
   await expect(page.locator('.reports-ribbon strong').first()).not.toHaveText(c.comingSoon, { timeout: 15_000 });
   const ashaPeriods = await page.locator('.reports-ribbon strong').allTextContents();
   const ashaWindows = await page.locator('.reports-key-month .reports-date').allTextContents();
-  await controls([c.reportsShare, c.reportsPDF, c.reportsAsk]);
+  await checkPlaceholders(page, [c.reportsShare, c.reportsPDF, c.reportsAsk], fetches);
 
   await page.getByRole('link', { name: c.reportsReports }).click();
   await page.getByRole('button', { name: 'Asha · ' + c.reportsProfileSwitch }).click();

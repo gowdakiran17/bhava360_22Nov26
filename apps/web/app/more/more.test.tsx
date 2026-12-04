@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { ThemeProvider } from '@bhava360/ui';
-import { MoreHub } from './more';
+import { SampleMore } from '../dev/gallery/account-samples';
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/more',
@@ -15,7 +15,7 @@ const c = catalogue('en');
 function renderMore(locale: Locale) {
   return renderToStaticMarkup(
     <ThemeProvider>
-      <MoreHub locale={locale} />
+      <SampleMore locale={locale} />
     </ThemeProvider>,
   );
 }

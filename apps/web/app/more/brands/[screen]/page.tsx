@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { Brands } from '../brands';
+import { LiveBrands } from '../live';
 import { brandsPreferences, type BrandsQuery } from '../request';
 
 export default async function BrandScreenPage({
@@ -13,5 +13,5 @@ export default async function BrandScreenPage({
   if (screen !== 'cars' && screen !== 'mobiles' && screen !== 'toyota' && screen !== 'hyundai') {
     notFound();
   }
-  return <Brands screen={screen} {...await brandsPreferences(searchParams)} />;
+  return <LiveBrands screen={screen} {...await brandsPreferences(searchParams)} />;
 }
