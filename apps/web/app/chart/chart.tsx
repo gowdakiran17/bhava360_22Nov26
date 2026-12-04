@@ -11,123 +11,124 @@ import {
   ProfileSwitcher,
   EmptyState,
   GlyphIcon,
+  Skeleton,
 } from '@bhava360/ui';
+import { SignInCard } from '../signin/sign-in-card';
 import { GradePill } from './grade';
 import { Kundali } from './kundali';
 import { Locked, Venus, CareerHouse } from './detail';
-import {
-  strengths,
-  houses,
-  planets,
-  profiles,
-  houseLabel,
-  type Copy,
-} from './sample';
+import { houseLabel, type ChartData, type Copy } from './model';
 import './chart.css';
 
-function Identity({ c }: { c: Copy }) {
+function Identity({ c, data }: { c: Copy; data: ChartData }) {
   const entries = [
-    [c.chartAbbrLagna, c.chartRising, c.chartTaurus, c.chartRisingText],
-    [c.chartAbbrMoon, c.chartMoonSign, c.chartMoonValue, c.chartMoonText],
-    [c.chartAbbrSun, c.chartSunSign, c.chartCapricorn, c.chartSunText],
+    [c.chartAbbrLagna, c.chartRising],
+    [c.chartAbbrMoon, c.chartMoonSign],
+    [c.chartAbbrSun, c.chartSunSign],
   ];
   return (
     <>
-      {entries.map(([badge, label, value, text]) => (
+      {entries.map(([badge, label], index) => (
         <article key={label} className="identity-card">
           <b className="chart-symbol">{badge}</b>
           <div>
             <small>{label}</small>
-            <h3>{value}</h3>
-            <p>{text}</p>
+            <h3>{data.identity[index].value}</h3>
+            <p>{data.identity[index].text}</p>
           </div>
         </article>
       ))}
       <p className="identity-note">
-        <AIBadge label={c.aiBadge} /> {c.chartIdentityNote}
+        {data.aiLine ? (
+          <>
+            <AIBadge label={c.aiBadge} /> {data.aiLine}
+          </>
+        ) : (
+          c.comingSoon
+        )}
       </p>
     </>
   );
 }
-function Strengths({ c }: { c: Copy }) {
+function Strengths({ c, data }: { c: Copy; data: ChartData }) {
   return (
     <>
-      {strengths.map((key) => (
+      {data.strengths.map(({ key, grade, label, text, caption }) => (
         <article key={key} className={'strength-tile ' + key}>
           <header>
             <h3>{c[`chart${key}Title`]}</h3>
-            <GradePill
-              c={c}
-              grade={key === 'Learn' ? 'chartGrowing' : 'chartStrong'}
-            />
+            <GradePill c={c} grade={grade} label={label} />
           </header>
-          <p>{c[`chart${key}Text`]}</p>
-          <strong>{c[`chart${key}Seen`]}</strong>
+          <p>{text}</p>
+          <strong>{caption}</strong>
         </article>
       ))}
     </>
   );
 }
-function PlanetList({ c }: { c: Copy }) {
+function PlanetList({ c, data }: { c: Copy; data: ChartData }) {
   return (
     <div className="planet-list">
-      {planets.map(([p, n]) => (
-        <article key={p}>
-          <b className="chart-symbol">{c[`chartAbbr${p}`]}</b>
+      {data.planets.map(({ key, name, sign, house, motion, text }) => (
+        <article key={key}>
+          <b className="chart-symbol">{c[`chartAbbr${key}`]}</b>
           <div>
-            <b>{c[`chart${p}`]}</b>{' '}
+            <b>{name}</b>{' '}
             <strong>
-              {c[`chart${houses.find((h) => h.n === n)!.sign}`]} ·{' '}
-              {houseLabel(c, n)}
+              {sign} · {houseLabel(c, house)}
             </strong>
-            {(p === 'Rahu' || p === 'Ketu') && (
+            {motion && (
               <div>
-                <small>↺ {c.chartReverse}</small>
+                <small>↺ {motion}</small>
               </div>
             )}
-            <p>{c[`chart${p}Line`]}</p>
+            <p>{text}</p>
           </div>
         </article>
       ))}
     </div>
   );
 }
-function Periods({ c, open }: { c: Copy; open: (s: string) => void }) {
+function Periods({
+  c,
+  data,
+  open,
+}: {
+  c: Copy;
+  data: ChartData;
+  open: (s: string) => void;
+}) {
+  const { ribbon, years, chapter, next } = data.periods;
   return (
     <Card>
       <div className="period-ribbon">
-        {(['Rahu', 'Jupiter', 'Saturn', 'Mercury'] as const).map((p) => (
-          <b key={p} data-current={p === 'Jupiter'}>
-            {p === 'Jupiter' && <small>{c.chartNow}</small>}
-            {c[`chart${p}`]}
+        {!ribbon.length && <b>{c.comingSoon}</b>}
+        {ribbon.map(({ name, current }, index) => (
+          <b key={index} data-current={current}>
+            {current && <small>{c.chartNow}</small>}
+            {name}
           </b>
         ))}
       </div>
       <div className="period-years">
-        {[c.chartStart, 2014, 2030, 2049, 2066].map((y) => (
-          <span key={y}>{y}</span>
+        {years.map((year, index) => (
+          <span key={index}>{year}</span>
         ))}
       </div>
       <div className="period-chapter">
-        <small>{c.chartPeriodNow}</small>
-        <h3>{c.chartPeriodCurrent}</h3>
-        <p>{c.chartPeriodText}</p>
+        <small>{chapter[0]}</small>
+        <h3>{chapter[1]}</h3>
+        <p>{chapter[2]}</p>
       </div>
       <div className="period-next">
-        {[
-          [c.chartNext, c.chartNextDate],
-          [c.chartThen, c.chartThenDate],
-        ].map(([description, date]) => {
-          const [label, value] = description.split(': ');
-          return (
-            <Fragment key={description}>
-              <span>
-                {label}: <b>{value}</b>
-              </span>
-              <span>{date}</span>
-            </Fragment>
-          );
-        })}
+        {next.map(([label, value, date]) => (
+          <Fragment key={label}>
+            <span>
+              {label}: <b>{value}</b>
+            </span>
+            <span>{date}</span>
+          </Fragment>
+        ))}
       </div>
       <button className="chart-link" onClick={() => open(c.chartTimeline)}>
         {c.chartTimeline} <GlyphIcon name="chev" size={14} />
@@ -135,64 +136,119 @@ function Periods({ c, open }: { c: Copy; open: (s: string) => void }) {
     </Card>
   );
 }
+
+export type ChartView = {
+  state: 'loading' | 'empty' | 'error' | 'ready';
+  profiles: { id: string; name: string }[];
+  active: string | null;
+  auth?: 'signed-in' | 'signed-out';
+};
+
 export function Chart({
   locale,
-  initialProfile = 'Asha',
+  view,
+  data,
+  birth,
+  convention,
+  select,
+  retry,
+  add,
 }: {
   locale: Locale;
-  initialProfile?: string;
+  view: ChartView;
+  data: ChartData | null;
+  birth?: string;
+  convention?: string;
+  select: (id: string) => void;
+  retry?: () => void;
+  add?: () => void;
 }) {
   const c = catalogue(locale);
-  const [profile, setProfile] = useState(initialProfile),
-    [sheet, open] = useState('');
-  const ready = profile === 'Asha';
+  const [sheet, open] = useState('');
+  const profile = view.profiles.find(({ id }) => id === view.active)?.name;
+  const placeholder =
+    view.state === 'loading' ? (
+      <Skeleton label={c.chartBirth} />
+    ) : (
+      <EmptyState
+        title={
+          view.state === 'error'
+            ? c.chartLiveError
+            : view.auth && !view.active
+              ? c.dsEmpty
+              : c.comingSoon
+        }
+      />
+    );
+  const bar = {
+    addLabel: c.addProfile,
+    bellLabel: c.settingsNotifications,
+    onAdd: add ?? (() => open(c.addProfile)),
+    onBell: () => open(c.settingsNotifications),
+  };
+
   const sections = [
-    [c.chartWho, <Identity c={c} />],
+    [c.chartWho, data && <Identity c={c} data={data} />],
     [
       c.chartBirth,
       <Kundali
-        key={profile}
+        key={view.active}
         c={c}
-        ready={ready}
+        data={data}
         selected={sheet}
         open={open}
+        placeholder={!data ? placeholder : undefined}
       />,
     ],
-    [c.chartStrengths, <Strengths c={c} />],
-    [c.chartPlanets, <PlanetList c={c} />],
-    [c.chartPeriods, <Periods c={c} open={open} />],
+    [c.chartStrengths, data && <Strengths c={c} data={data} />],
+    [c.chartPlanets, data && <PlanetList c={c} data={data} />],
+    [c.chartPeriods, data && <Periods c={c} data={data} open={open} />],
   ] as const;
+  const sheetTitle =
+    sheet === c.chartHouseTitle
+      ? 'house-detail'
+      : sheet === c.chartVenusTitle
+        ? 'venus-detail'
+        : '';
+  const details = data?.details;
   return (
     <div className="home-feed chart-feed">
       <Hero
         bar={
-          <AppBar
-            profile={profile}
-            initial={profile[0]}
-            onProfile={() => open(c.dsSwitch)}
-            addLabel={c.addProfile}
-            bellLabel={c.settingsNotifications}
-            onAdd={() => open(c.addProfile)}
-            onBell={() => open(c.settingsNotifications)}
-          />
+          profile ? (
+            <AppBar
+              {...bar}
+              profile={profile}
+              initial={Array.from(profile)[0]}
+              onProfile={() => open(c.dsSwitch)}
+            />
+          ) : (
+            <AppBar {...bar} appName={c.appName} />
+          )
         }
         greeting={
           <>
             {c.chartHero} <em>{c.chartHeroEm}</em>
           </>
         }
-        detail={ready ? c.chartBorn : c.comingSoon}
+        detail={
+          birth ?? (view.auth ? '' : view.state === 'empty' ? c.comingSoon : '')
+        }
         art={<HomeSky />}
       />
       <div className="chart-content">
+        {view.auth === 'signed-out' && <SignInCard locale={locale} />}
         {sections.map(([title, body]) => (
           <section key={title}>
             <h2>{title}</h2>
-            {ready || title === c.chartBirth ? (
-              body
-            ) : (
+            {body ?? (
               <Card>
-                <EmptyState title={c.comingSoon} />
+                {placeholder}
+                {view.state === 'error' && title === c.chartWho && retry && (
+                  <button className="chart-link" onClick={retry}>
+                    {c.homeLiveRetry}
+                  </button>
+                )}
               </Card>
             )}
           </section>
@@ -200,36 +256,35 @@ export function Chart({
         <Locked c={c} detail={c.chartTechHint} />
         <footer>
           {c.footer}
-          {ready && <p>{c.chartConvention}</p>}
+          {convention && <p>{convention}</p>}
         </footer>
       </div>
       <ProfileSwitcher
         locale={locale}
-        selected={profile}
-        profiles={profiles}
+        selected={view.active ?? ''}
+        profiles={view.profiles}
         open={sheet === c.dsSwitch}
-        onSelect={setProfile}
+        onSelect={select}
         onClose={() => open('')}
       />
-      <div
-        className={
-          sheet === c.chartHouseTitle
-            ? 'house-detail'
-            : sheet === c.chartVenusTitle
-              ? 'venus-detail'
-              : ''
-        }
-      >
+      <div className={sheetTitle}>
         <Sheet
           open={!!sheet && sheet !== c.dsSwitch}
           title={sheet}
           closeLabel={c.closeSheet}
           onClose={() => open('')}
         >
-          {sheet === c.chartVenusTitle ? (
-            <Venus c={c} />
-          ) : sheet === c.chartHouseTitle ? (
-            <CareerHouse c={c} ask={() => open(c.chartAskCareer)} />
+          {details && sheet === c.chartVenusTitle ? (
+            <Venus
+              c={c}
+              live={details === 'sample' ? undefined : details.venus}
+            />
+          ) : details && sheet === c.chartHouseTitle ? (
+            <CareerHouse
+              c={c}
+              ask={() => open(c.chartAskCareer)}
+              live={details === 'sample' ? undefined : details.career}
+            />
           ) : (
             <EmptyState title={c.comingSoon} />
           )}

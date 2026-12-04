@@ -1,17 +1,22 @@
 import { Icon } from '@bhava360/ui';
-import type { Copy } from './sample';
+import type { Copy } from './model';
 
 export type Grade =
-  | 'chartStrong'
-  | 'steady'
-  | 'chartGrowing'
-  | 'takeCare'
-  | 'chartGentle';
+  'chartStrong' | 'steady' | 'chartGrowing' | 'takeCare' | 'chartGentle';
 
-export function GradePill({ c, grade }: { c: Copy; grade: Grade }) {
+export function GradePill({
+  c,
+  grade,
+  label,
+}: {
+  c: Copy;
+  grade: Grade | null;
+  label?: string;
+}) {
   return (
     <b className="grade" data-grade={grade}>
-      {grade === 'steady' || grade === 'chartGrowing' ? (
+      {grade === null ? null : grade === 'steady' ||
+        grade === 'chartGrowing' ? (
         <span className="half-disc" aria-hidden="true" />
       ) : (
         <Icon
@@ -19,7 +24,7 @@ export function GradePill({ c, grade }: { c: Copy; grade: Grade }) {
           size={13}
         />
       )}
-      {c[grade]}
+      {label ?? (grade ? c[grade] : c.comingSoon)}
     </b>
   );
 }

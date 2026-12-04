@@ -46,7 +46,7 @@ export function Shell({
     router = useRouter(),
     query = useSearchParams();
   const active = (Object.keys(routes) as NavItem[]).find(
-    (tab) => routes[tab] === (galleryHome ? '/' : path),
+    (tab) => routes[tab] === (galleryHome ? '/' : chart ? routes.chart : path),
   );
   const labels = {
     home: c.navHome,

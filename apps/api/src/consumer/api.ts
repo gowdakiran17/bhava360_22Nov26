@@ -13,6 +13,7 @@ import {
 } from './common';
 import { otp, tokenHash, type Settings } from './otp';
 import { buildHome } from './home';
+import { buildChart } from './chart';
 import { buildPanchang } from './panchang';
 import { consents, profiles } from './profiles';
 
@@ -133,7 +134,10 @@ export async function consumer(
       ).rows[0];
       if (!session) throw new ApiError(401, 'signIn');
       language = session.locale;
-      if ((route === 'home' || route === 'panchang') && req.method === 'GET') {
+      if (
+        req.method === 'GET' &&
+        (route === 'home' || route === 'panchang' || route === 'chart')
+      ) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
@@ -181,10 +185,12 @@ export async function consumer(
         const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
         const args = [lang, approvedRules, enabled, settings.environment,
           url.searchParams.get('date'), undefined, aiConsent ? phrasingPort : undefined] as const;
-        return async () =>
-          json(period && route === 'home'
-            ? await buildHome(input, period, ...args)
-            : await buildPanchang(input, ...args));
+        return async () => {
+          if (period && route === 'home')
+            return json(await buildHome(input, period, ...args));
+          if (route === 'chart') return json(await buildChart(input, ...args));
+          return json(await buildPanchang(input, ...args));
+        };
       }
       if (route === 'session' && ['GET', 'PATCH'].includes(req.method)) {
         if (req.method === 'PATCH') {
