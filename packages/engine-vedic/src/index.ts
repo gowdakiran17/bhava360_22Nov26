@@ -62,7 +62,7 @@ import { computeStrength, type StrengthInput } from './strength';
 import { createNadi, type NadiAccess } from './nadi';
 export { projectNadiPreview, type NadiAccess, type NadiInput } from './nadi';
 export { nadiModule } from './nadi-method';
-import { computeMuhurta, type MuhurtaInput } from './muhurta';
+import { computeMuhurta, electionPolicy, taraBala, type MuhurtaInput } from './muhurta';
 export type { MuhurtaInput };
 export { projectMuhurta } from './muhurta-copy';
 import { computeKp, type KpInput } from './kp';
@@ -108,6 +108,10 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
         Number(catalogue.periods.year_days[catalogue.periods.default_year]),
       ),
     computeNadi: createNadi(port, catalogue, access),
+    compareBirthStar(birthStar: Nakshatra, starId: string) {
+      const star = nakshatras.find(candidate => candidate.id === starId);
+      return star ? taraBala(star.number, birthStar.number, electionPolicy(catalogue)).direction : null;
+    },
     computeMuhurta: (input: MuhurtaInput) =>
       computeMuhurta(port, catalogue, input),
     computeMatching(
@@ -291,6 +295,7 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
     computePrashna(input: PrashnaInput): ReturnType<typeof computePrashna>;
     computeKp(input: KpInput): ReturnType<typeof computeKp>;
     computeNadi: ReturnType<typeof createNadi>;
+    compareBirthStar(birthStar: Nakshatra, starId: string): ReturnType<typeof taraBala>['direction'] | null;
     computeMuhurta(input: MuhurtaInput): ReturnType<typeof computeMuhurta>;
     computeMatching: ReturnType<typeof createMatching>;
     computeGochara(input: GocharaInput): ReturnType<typeof computeGochara>;

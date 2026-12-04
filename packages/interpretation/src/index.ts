@@ -6,6 +6,7 @@ export * from './signals';
 
 export * from './compose';
 
-export { label, glossaryTerm } from './period-copy';
+export { label, glossaryTerm, reading } from './period-copy';
 export * from './home-content';
 export * from './phrase';
+export { validPhrasing } from './phrasing-validation';
