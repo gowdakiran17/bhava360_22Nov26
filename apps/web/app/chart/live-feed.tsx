@@ -1,0 +1,123 @@
+'use client';
+
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { catalogue, type Locale } from '@bhava360/i18n';
+import { EmptyState, ProfileSwitcher, Skeleton } from '@bhava360/ui';
+import { SignInCard } from '../signin/sign-in-card';
+
+type Profile = { id: string; name: string };
+type Feed = { profileId: string; feed: unknown };
+type State<T> = {
+  status: 'loading' | 'empty' | 'error' | 'ready';
+  data: T | null;
+  profiles: Profile[];
+  active: string | null;
+  signedOut?: boolean;
+};
+const initial = { status: 'loading', data: null, profiles: [], active: null } as const;
+
+async function get<T>(path: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch('/consumer/' + path, { cache: 'no-store', signal });
+  if (!response.ok) throw response.status;
+  return response.json();
+}
+
+export function useChartFeed<T extends Feed>(path: string | null, locale: Locale) {
+  const [view, setView] = useState<State<T>>({ ...initial, profiles: [] });
+  const [revision, refresh] = useState(0);
+  const request = useRef<AbortController>(null);
+  const switching = useRef<AbortController>(null);
+  const retry = () => refresh(value => value + 1);
+
+  function failure(error: unknown) {
+    setView(previous => {
+      if (error === 401) return { ...initial, profiles: [], status: 'empty', signedOut: true };
+      return { ...previous, data: null, status: error === 409 ? 'empty' : 'error' };
+    });
+  }
+
+  useEffect(() => {
+    if (!path || switching.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    const { signal } = controller;
+    async function load(endpoint: string) {
+      setView(previous => ({ ...previous, data: null, status: 'loading' }));
+      try {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const session = await get<{ active_profile_id: string | null }>('session', signal);
+          const rows = await get<{ id: string; display_name: string }[]>('profiles', signal);
+          if (signal.aborted) return;
+          const profiles = rows.map(row => ({ id: row.id, name: row.display_name }));
+          const active = profiles.some(row => row.id === session.active_profile_id)
+            ? session.active_profile_id : null;
+          setView({ active, profiles, data: null, status: active ? 'loading' : 'empty' });
+          if (!active) return;
+          const data = await get<T>(endpoint, signal);
+          if (signal.aborted) return;
+          if (data.profileId !== active) continue;
+          setView({ active, profiles, data, status: data.feed ? 'ready' : 'empty' });
+          return;
+        }
+        failure(409);
+      } catch (error) {
+        if (!signal.aborted) failure(error);
+      }
+    }
+    void load(path);
+    return () => controller.abort();
+  }, [path, locale, revision]);
+
+  useEffect(() => () => switching.current?.abort(), []);
+
+  async function select(id: string) {
+    if (switching.current || id === view.active) return;
+    request.current?.abort();
+    const controller = new AbortController();
+    switching.current = controller;
+    setView(previous => ({ ...previous, active: null, data: null, status: 'loading' }));
+    try {
+      const response = await fetch('/consumer/profiles/' + encodeURIComponent(id) + '/switch', {
+        method: 'POST', cache: 'no-store', signal: controller.signal,
+      });
+      if (!response.ok) throw response.status;
+      if (!controller.signal.aborted) retry();
+    } catch (error) {
+      if (!controller.signal.aborted) failure(error);
+    } finally {
+      switching.current = null;
+    }
+  }
+  return { ...view, retry, select };
+}
+
+export function ChartProfile({ className, locale, active, profiles, select, caption, signedOut }: {
+  className: string; locale: Locale; active: string | null; profiles: Profile[];
+  select: (id: string) => void; caption?: ReactNode; signedOut?: boolean;
+}) {
+  const c = catalogue(locale);
+  const [open, setOpen] = useState(false);
+  const name = profiles.find(p => p.id === active)?.name;
+  return <>
+    <p className={className}>{caption ?? (signedOut ? c.appName :
+      <button type="button" aria-label={name ? name + ' · ' + c.dsSwitch : c.dsSwitch} aria-haspopup="dialog"
+        style={{ border: 0, padding: 0, background: 'none', font: 'inherit', letterSpacing: 'inherit', textTransform: 'inherit' }}
+        onClick={() => setOpen(true)}>{name ?? c.dsSwitch}</button>)}</p>
+    {!caption && <ProfileSwitcher locale={locale} open={open} onClose={() => setOpen(false)}
+      profiles={profiles} selected={active ?? ''} onSelect={select}
+      onAdd={() => window.location.assign('/more/me/family?lang=' + locale)} addLabel={c.peopleAdd} />}
+  </>;
+}
+
+export function ChartFeedStatus({ locale, title, status, signedOut, retry }: {
+  locale: Locale; title: string; status: State<Feed>['status']; signedOut?: boolean; retry: () => void;
+}) {
+  const c = catalogue(locale);
+  if (signedOut) return <SignInCard locale={locale} />;
+  if (status === 'loading') return <Skeleton label={title} />;
+  if (status === 'error') return <>
+    <EmptyState title={c.homeLiveError} />
+    <button type="button" className="button" onClick={retry}>{c.homeLiveRetry}</button>
+  </>;
+  return <EmptyState title={c.dsEmpty} />;
+}

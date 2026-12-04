@@ -3,36 +3,34 @@
 import { useState, type ComponentProps, type FormEvent, type ReactNode } from 'react';
 import { catalogue, dashaCatalogue, type Locale } from '@bhava360/i18n';
 import { BottomNav, GlyphIcon, Sheet } from '@bhava360/ui';
-import { today, mainPeriods, subPeriods, finerPeriods, eventFixtures, position, jupiterStart, jupiterEnd } from './sample';
+import type { DashaDTO } from '../../../../api/src/consumer/dasha';
+import { ChartFeedStatus, ChartProfile, useChartFeed } from '../live-feed';
+import { chartDate, chartHref } from '../live-display';
+import { liveDasha, type DashaDisplay, type Segment } from './display';
+import type { DashaSample } from './sample';
 import './dasha.css';
 
 type Copy = ReturnType<typeof dashaCatalogue>;
 type Icon = ComponentProps<typeof GlyphIcon>['name'];
 type Event = { name: string; month: string };
 const root = '/chart/dasha';
-const locales = { en: 'en-US', kn: 'kn-IN', hi: 'hi-IN' };
-
-function format(locale: Locale, date: string, options: Intl.DateTimeFormatOptions) {
-  const formatter = new Intl.DateTimeFormat(locales[locale], { ...options, timeZone: 'UTC' });
-  if (locale !== 'en') return formatter.format(new Date(date));
-  const parts = formatter.formatToParts(new Date(date));
-  return ['day', 'month', 'year'].flatMap(type => parts.filter(part => part.type === type).map(part => part.value)).join(' ');
-}
-
 function lastDay(month: string) {
   const date = new Date(month + '-01T00:00:00Z');
   date.setUTCMonth(date.getUTCMonth() + 1, 0);
   return date.toISOString().slice(0, 10);
 }
 
-function Orb() {
-  return <span className="dasha-orb" aria-hidden="true" />;
+function Orb({ decorative = true }: { decorative?: boolean }) {
+  return <span className="dasha-orb" aria-hidden="true"
+    style={decorative ? undefined : { '--more-orb-core': 'transparent' } as React.CSSProperties} />;
 }
 
-function Reading({ label, children }: { label: string; children: ReactNode }) {
+function Reading({ c, copy }: { c: Copy; copy?: { text: string | null; aiLine: string | null } }) {
   return <section className="dasha-reading">
-    <h2><Orb /><span>✦ {label}</span></h2>
-    <p>{children}</p>
+    <h2><Orb decorative={Boolean(copy?.aiLine)} />
+      <span>{copy?.aiLine ? <>✦ {c.reading}</> : c.liveReading}</span>
+    </h2>
+    <p>{copy?.text ?? c.soon}</p>
   </section>;
 }
 
@@ -63,7 +61,7 @@ function Row({ title, note, icon = 'orbit', status, pill, href, action, active, 
 }
 
 function Track({ segments, markers = [] }: {
-  segments: ReadonlyArray<{ start: number; end: number; active?: boolean }>;
+  segments: ReadonlyArray<Segment>;
   markers?: ReadonlyArray<{ at: number; current?: boolean }>;
 }) {
   return <div className="dasha-track" aria-hidden="true">
@@ -80,27 +78,34 @@ function Method({ c }: { c: Copy }) {
   </div>;
 }
 
-export function Dasha({ locale, preserveLocale = false, view }: {
+export function Dasha({ locale, preserveLocale = false, view, date: pin, sample }: {
   locale: Locale; preserveLocale?: boolean; view: 'timeline' | 'period' | 'events';
+  date?: string; sample?: DashaSample;
 }) {
   const c = dashaCatalogue(locale);
   const nav = catalogue(locale);
+  const live = useChartFeed<DashaDTO>(sample ? null : 'dasha' + (pin ? '?date=' + encodeURIComponent(pin) : ''), locale);
+  const display = sample?.display ?? (live.data ? liveDasha(live.data, locale) : null);
   const [remind, setRemind] = useState(true);
   const [sheet, setSheet] = useState(false);
   const [detail, setDetail] = useState<{ title: string; note?: string }>();
   const [adding, setAdding] = useState(false);
-  const [events, setEvents] = useState<Event[]>(() => eventFixtures.map(([key, month]) => ({ name: c[key], month })));
-  const title = view === 'timeline' ? c.title : view === 'period' ? c.period : c.events;
-  const href = (path: string) => preserveLocale ? path + '?lang=' + locale : path;
-  const date = (value: string) => format(locale, value, { day: 'numeric', month: 'short', year: 'numeric' });
-  const monthYear = (value: string) => format(locale, value, { month: 'short', year: 'numeric' });
-  const shortDay = (value: string) => format(locale, value, { month: 'short', day: 'numeric' });
-  const shortYear = (value: string) => format(locale, value, { year: '2-digit' });
-  const subSegments = subPeriods.map(([planet, start, end]) => ({
-    start: position(start), end: position(end), active: planet === 'mars',
-  }));
+  const [events, setEvents] = useState<Event[]>(sample?.events ?? []);
+  const title = view === 'timeline' ? c.title : view === 'period' ? display?.periodTitle ?? c.main : c.events;
+  const href = (path: string) => chartHref(path, locale, preserveLocale, pin, Boolean(sample));
+  const format = (value: string, options: Intl.DateTimeFormatOptions) =>
+    chartDate(locale, display?.timeZone ?? 'UTC', value, options);
+  const monthYear = (value: string) => format(value, { month: 'short', year: 'numeric' });
+  const subSegments = display?.sub.flatMap(p => p.segment ? [p.segment] : []) ?? [];
+  const context = display?.headline ?? c.soon;
+  const emptyRow: DashaDisplay['sub'][number] = { id: 'empty', lord: c.soon, title: c.soon, note: c.soon, caption: c.soon, current: false };
+  const main = display?.main.length ? display.main : [emptyRow];
+  const sub = display?.sub.length ? display.sub : [emptyRow];
+  const marker = (position: number | undefined, active = true) =>
+    active && position !== undefined ? [{ at: position, current: true }] : [];
   function saveEvent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!sample) return;
     const data = new FormData(event.currentTarget);
     const name = String(data.get('name') ?? '').trim();
     const month = String(data.get('month') ?? '');
@@ -108,151 +113,149 @@ export function Dasha({ locale, preserveLocale = false, view }: {
     setEvents(previous => [...previous, { name, month }].sort((a, b) => a.month.localeCompare(b.month)));
     setAdding(false);
   }
+  const showSoon = (title: string) => setDetail({ title, note: c.soon });
 
   return <main className="phone-shell dasha-shell" lang={locale}>
     <header className="dasha-header">
       <a href={href(view === 'timeline' ? '/chart' : root)} aria-label={c.back}><GlyphIcon name="back" size={23} /></a>
       <h1>{title}</h1>
-      {view === 'timeline' ? <a href={href(root + '/events')} aria-label={c.events}><Orb /></a> : <Orb />}
+      {view === 'timeline' ? <a href={href(root + '/events')} aria-label={c.events}><Orb decorative={Boolean(sample)} /></a>
+        : <Orb decorative={Boolean(sample)} />}
     </header>
-    <p className="dasha-sample">{c.sample}</p>
+    <ChartProfile className="dasha-sample" locale={locale} {...live} caption={sample && c.sample} />
     <div className="dasha-content">
-      {view === 'timeline' && <>
-        <Headline label={c.now + ' · ' + date(today)}>{c.nowTitle}</Headline>
-        <Reading label={c.reading}>{c.nowAI}</Reading>
+      {!display && <ChartFeedStatus locale={locale} title={title} {...live} />}
+      {display && view === 'timeline' && <>
+        <Headline label={c.now + ' · ' + format(display.today, { day: 'numeric', month: 'short', year: 'numeric' })}>{context}</Headline>
+        <Reading c={c} copy={display.overview} />
         <Section title={c.timeline} aside={c.age}>
-          <p className="dasha-intro">{c.timelineIntro}</p>
+          <p className="dasha-intro">{sample ? c.timelineIntro : c.liveTimelineIntro}</p>
           <div className="dasha-panel dasha-bars">
-            {mainPeriods.map(({ planet, ages: [start, end] }) =>
-              <div className="dasha-bar" key={planet}>
-                <span><strong>{c[planet]}</strong><small>{c.ageRange.replace('{range}', start + '–' + end)}</small></span>
-                <Track segments={[{ start: start / 80, end: (planet === 'venus' ? 80 : end) / 80, active: planet === 'jupiter' }]}
-                  markers={planet === 'jupiter' ? [{ at: 28.4 / 80, current: true }] : []} />
+            {main.map(({ id, lord, caption, current, segment }) =>
+              <div className="dasha-bar" key={id}>
+                <span><strong>{lord}</strong><small>{caption}</small></span>
+                <Track segments={segment ? [segment] : []} markers={marker(display.mainMarker, current)} />
               </div>)}
-            <div className="dasha-axis">{[0, 20, 40, 60, 80].map(age => <span key={age}>{age}</span>)}</div>
+            <div className="dasha-axis">{display.axis.map(age => <span key={age}>{age}</span>)}</div>
           </div>
         </Section>
         <Section title={c.mainPeriods}>
           <div className="dasha-panel dasha-list">
-            {mainPeriods.map(({ planet, theme, years }) => {
-              const label = c[planet] + ' · ' + years;
-              const current = planet === 'jupiter';
-              return <Row key={planet} title={label} note={c[theme]} active={current}
+            {main.map(({ id, title: label, note, current }) =>
+              <Row key={id} title={label} note={note} active={current}
                 href={current ? href(root + '/period') : undefined}
-                action={current ? undefined : () => setDetail({ title: label, note: c[theme] })} />;
-            })}
+                action={current ? undefined : () => setDetail({ title: label, note })} />)}
           </div>
         </Section>
         <Section title={c.next}>
           <div className="dasha-panel">
-            <Row icon="clock" title={c.nextRahu.replace('{date}', date(subPeriods[8][1]))}
-              note={c.nextSaturn.replace('{date}', date(jupiterEnd))} href={href(root + '/period#rahu')} />
-            <button className="dasha-reminder" type="button" role="switch" aria-checked={remind} onClick={() => setRemind(!remind)}>
-              {c.reminder}<span aria-hidden="true" />
+            <Row icon="clock" title={display.nextTitle} note={display.nextNote}
+              href={display.nextId ? href(root + '/period#' + display.nextId) : undefined}
+              action={display.nextId ? undefined : () => showSoon(c.next)} />
+            <button className="dasha-reminder" type="button" role="switch" aria-checked={Boolean(sample) && remind}
+              onClick={() => sample ? setRemind(!remind) : showSoon(c.reminder)}>
+              {c.reminder}{!sample && ' · ' + c.soon}<span aria-hidden="true" />
             </button>
           </div>
         </Section>
       </>}
-      {view === 'period' && <>
-        <Headline label={c.main + ' · ' + date(jupiterStart) + ' – ' + date(jupiterEnd)}>{c.periodHeadline}</Headline>
-        <Section title={c.jupiterBrings}>
+      {display && view === 'period' && <>
+        <Headline label={display.periodLabel}>{display.periodHeadline}</Headline>
+        <Section title={display.placementsTitle}>
           <div className="dasha-panel dasha-list dasha-placements">
-            <Row title={c.jupiterRules} action={() => setDetail({ title: c.jupiterRules })} />
-            <Row title={c.jupiterPlace} icon="spark" action={() => setDetail({ title: c.jupiterPlace })} />
+            {display.placements.map((text, index) => <Row key={index} title={text}
+              icon={sample && index === 1 ? 'spark' : undefined}
+              action={() => sample ? setDetail({ title: text }) : showSoon(text)} />)}
           </div>
         </Section>
         <Section title={c.subPeriods}>
           <div className="dasha-panel dasha-bars">
-            {subPeriods.map(([planet, start], index) =>
-              <div className="dasha-bar" key={planet}>
-                <span><strong>{c[planet]}</strong><small>{monthYear(start)}</small></span>
-                <Track segments={[subSegments[index]]} markers={planet === 'mars' ? [{ at: position(today), current: true }] : []} />
+            {sub.map(({ id, lord, caption, current, segment }) =>
+              <div className="dasha-bar" key={id}>
+                <span><strong>{lord}</strong><small>{caption}</small></span>
+                <Track segments={segment ? [segment] : []} markers={marker(display.subMarker, current)} />
               </div>)}
           </div>
           <div className="dasha-panel dasha-list">
-            {subPeriods.map(([planet, start, end]) => {
-              const label = c.jupiter + '–' + c[planet];
-              const dates = date(start) + ' – ' + date(end);
-              return <div key={planet} id={planet}>
-                <Row title={label} note={dates} status={end <= today ? c.past : planet === 'mars' ? c.now : undefined}
-                  active={planet === 'mars'} pill={planet === 'mars'}
-                  action={planet === 'mars' ? () => setSheet(true) : planet === 'rahu' ? () => setDetail({ title: label, note: dates }) : undefined} />
-              </div>;
-            })}
+            {sub.map(({ id, title: label, note, current, past }) =>
+              <div key={id} id={id}>
+                <Row title={label} note={note} status={past ? c.past : current ? c.now : undefined}
+                  active={current} pill={current}
+                  action={current ? () => setSheet(true) : id === display.nextId ? () => setDetail({ title: label, note }) : undefined} />
+              </div>)}
           </div>
         </Section>
         <Method c={c} />
         {sheet && <div className="dasha-dialog dasha-mars">
-          <Sheet open onClose={() => setSheet(false)} title={c.marsPeriod} closeLabel={c.close}>
+          <Sheet open onClose={() => setSheet(false)} title={display.finerTitle} closeLabel={c.close}>
             <div className="dasha-sheet-body">
-              <Headline label={c.jupiter + '–' + c.mars + ' · ' + date(subPeriods[7][1]) + ' – ' + date(subPeriods[7][2])}>{c.marsHeadline}</Headline>
-              <Reading label={c.reading}>{c.marsAI}</Reading>
+              <Headline label={display.finerLabel}>{display.finerHeadline}</Headline>
+              <Reading c={c} copy={display.subReading} />
               <section className="dasha-sheet-panel">
                 <h3 className="dasha-label">{c.finer}</h3>
                 <ul className="dasha-panel dasha-finer">
-                  {finerPeriods.map(([planet, start, end]) => {
-                    const current = start <= today && today < end;
-                    return <li key={planet} data-active={current}>
-                      <span>{shortDay(start)} – {shortDay(end)} {shortYear(end)}</span>
-                      <strong>{c.mars}–{c[planet]}</strong>
+                  {display.finer.length ? display.finer.map(({ title, dates, current }) =>
+                    <li key={title} data-active={current}>
+                      <span>{dates}</span><strong>{title}</strong>
                       {current && <span className="dasha-badge">{c.now}</span>}
-                    </li>;
-                  })}
+                    </li>) : <li>{c.soon}</li>}
                 </ul>
               </section>
               <section className="dasha-sheet-panel">
                 <h3 className="dasha-label">{c.try}</h3>
-                <ul className="dasha-tries"><li>{c.exercise}</li><li>{c.tasks}</li></ul>
+                <ul className="dasha-tries">{display.tries.map((text, index) => <li key={index}>{text}</li>)}</ul>
               </section>
               <section className="dasha-sheet-panel">
-                <div className="dasha-tradition"><h3 className="dasha-label">{c.mars}</h3><span>{c.optional}</span></div>
-                <p>{c.chalisa}</p>
+                <div className="dasha-tradition"><h3 className="dasha-label">{display.traditionTitle}</h3><span>{c.optional}</span></div>
+                <p>{display.tradition}</p>
               </section>
               <Method c={c} />
             </div>
           </Sheet>
         </div>}
       </>}
-      {view === 'events' && <>
-        <p className="dasha-events-intro">{c.eventsIntro}</p>
+      {display && view === 'events' && <>
+        <p className="dasha-events-intro">{sample ? c.eventsIntro : c.liveEventsIntro}</p>
         <div className="dasha-panel dasha-list">
-          {events.map(({ name, month }, index) => {
-            const day = lastDay(month);
-            const period = subPeriods.find(([, start, end]) => start <= day && day < end);
-            const note = period ? c.inPeriod.replace('{period}', c.jupiter + '–' + c[period[0]]) : undefined;
+          {(sample ? events : Array.from({ length: 4 }, () => ({ name: c.soon, month: '' }))).map(({ name, month }, index) => {
+            const day = month ? lastDay(month) : null;
+            const period = day && sample?.subPeriods.find(([, start, end]) => start <= day && day < end);
+            const note = sample ? period && c.inPeriod.replace('{period}', c.jupiter + '–' + c[period[0]]) : c.soon;
             return <button className="dasha-row dasha-event" key={index} type="button"
-              onClick={() => setDetail({ title: name, note: [monthYear(day), note].filter(Boolean).join(' · ') })}>
-              <time dateTime={month}><b>{month.slice(0, 4)}</b><small>{format(locale, day, { month: 'short' })}</small></time>
+              onClick={() => day ? setDetail({ title: name, note: [monthYear(day), note].filter(Boolean).join(' · ') }) : showSoon(c.events)}>
+              <time dateTime={month || undefined}><b>{month ? month.slice(0, 4) : '—'}</b><small>{day ? format(day, { month: 'short' }) : '—'}</small></time>
               <span><strong>{name}</strong>{note && <small>{note}</small>}</span>
               <GlyphIcon name="chev" size={18} />
             </button>;
           })}
         </div>
-        <button className="dasha-add" type="button" onClick={() => setAdding(true)}><GlyphIcon name="plus" size={17} />{c.add}</button>
-        <Section title={c.period}>
+        <button className="dasha-add" type="button" onClick={() => sample ? setAdding(true) : showSoon(c.add)}>
+          <GlyphIcon name="plus" size={17} />{c.add}{!sample && ' · ' + c.soon}
+        </button>
+        <Section title={display.periodTitle}>
           <div className="dasha-panel dasha-bars">
             <div className="dasha-bar">
-              <span><strong>{c.jupiter}</strong><small>2014–2030</small></span>
+              <span><strong>{display.eventBar.title}</strong><small>{display.eventBar.caption}</small></span>
               <Track segments={subSegments} markers={[
-                ...[...new Set(events.map(({ month }) => position(lastDay(month))))].filter(at => at >= 0 && at <= 1).map(at => ({ at })),
-                { at: position(today), current: true },
+                ...sampleMarkers(sample, events), ...marker(display.subMarker),
               ]} />
             </div>
           </div>
         </Section>
-        <Reading label={c.reading}>{c.eventsAI}</Reading>
-        <div className="dasha-compare"><Row icon="family" title={c.compare} note={c.compareCopy} status={c.soon} pill /></div>
-        {adding && <div className="dasha-dialog">
+        <Reading c={c} copy={sample && { text: sample.eventsReading, aiLine: sample.eventsReading }} />
+        <div className="dasha-compare"><Row icon="family" title={sample ? c.compare : c.liveCompare}
+          note={sample ? c.compareCopy : c.soon} status={c.soon} pill /></div>
+        {sample && adding && <div className="dasha-dialog">
           <Sheet open onClose={() => setAdding(false)} title={c.add} closeLabel={c.close}>
             <form className="dasha-form" onSubmit={saveEvent}>
               <label>{c.eventName}<input name="name" required maxLength={80} /></label>
-              <label>{c.eventMonth}<input name="month" type="month" required min="1999-01" max={today.slice(0, 7)} /></label>
+              <label>{c.eventMonth}<input name="month" type="month" required min={sample.addEventMin} max={display.today.slice(0, 7)} /></label>
               <button className="dasha-add" type="submit">{c.save}</button>
             </form>
           </Sheet>
         </div>}
       </>}
-      <footer>{c.footer}</footer>
+      <footer>{sample ? c.footer : c.liveFooter}</footer>
     </div>
     <BottomNav floating active="chart" label={nav.navigation}
       labels={{ home: nav.navHome, chart: nav.navChart, planning: nav.navPlanning, ask: nav.navAsk, more: nav.navMore }}
@@ -263,4 +266,11 @@ export function Dasha({ locale, preserveLocale = false, view }: {
       </Sheet>
     </div>}
   </main>;
+}
+
+function sampleMarkers(sample: DashaSample | undefined, events: Event[]) {
+  if (!sample) return [];
+  const [start, end] = sample.bounds.map(Date.parse);
+  const points = events.map(({ month }) => (Date.parse(lastDay(month)) - start) / (end - start));
+  return [...new Set(points)].filter(at => at >= 0 && at <= 1).map(at => ({ at }));
 }

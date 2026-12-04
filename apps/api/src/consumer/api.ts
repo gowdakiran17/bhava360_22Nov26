@@ -14,6 +14,8 @@ import {
 import { otp, tokenHash, type Settings } from './otp';
 import { buildHome } from './home';
 import { buildPanchang } from './panchang';
+import { buildDasha } from './dasha';
+import { buildTransits } from './transits';
 import { consents, profiles } from './profiles';
 
 const cookie = '__Host-bhava-consumer';
@@ -133,11 +135,15 @@ export async function consumer(
       ).rows[0];
       if (!session) throw new ApiError(401, 'signIn');
       language = session.locale;
-      if ((route === 'home' || route === 'panchang') && req.method === 'GET') {
+      if (['home', 'panchang', 'dasha', 'transits'].includes(route) && req.method === 'GET') {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
         if (route === 'home' && period === null) return invalid();
+        const requestedView = url.searchParams.get('view');
+        const view = requestedView === 'sky' || requestedView === 'sade-sati' || requestedView === 'saturn-ahead'
+          ? requestedView : null;
+        if (route === 'transits' && view === null) return invalid();
         const lang = locale(session.locale);
         const profile = (
           await db.query(
@@ -181,10 +187,12 @@ export async function consumer(
         const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
         const args = [lang, approvedRules, enabled, settings.environment,
           url.searchParams.get('date'), undefined, aiConsent ? phrasingPort : undefined] as const;
-        return async () =>
-          json(period && route === 'home'
-            ? await buildHome(input, period, ...args)
-            : await buildPanchang(input, ...args));
+        return async () => {
+          if (route === 'dasha') return json(await buildDasha(input, ...args));
+          if (route === 'transits' && view) return json(await buildTransits(input, view, ...args));
+          if (route === 'home' && period) return json(await buildHome(input, period, ...args));
+          return json(await buildPanchang(input, ...args));
+        };
       }
       if (route === 'session' && ['GET', 'PATCH'].includes(req.method)) {
         if (req.method === 'PATCH') {

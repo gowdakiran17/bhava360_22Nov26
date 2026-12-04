@@ -1,0 +1,149 @@
+import type { PhrasingPort } from '@bhava360/ai';
+import {
+  createVedicEngine, createVedicTransitAreaEngine, projectGochara, projectVedicTransitAreas,
+} from '@bhava360/engine-vedic';
+import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
+import type { Locale } from '@bhava360/i18n';
+import { glossaryTerm, label, reading, fromVedicTransitAreas } from '@bhava360/interpretation';
+import { chartContext } from './chart-context';
+import type { HomeProfile } from './home';
+
+export type TransitView = 'sky' | 'sade-sati' | 'saturn-ahead';
+const signs = [
+  'aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio',
+  'sagittarius', 'capricorn', 'aquarius', 'pisces',
+];
+const phases = ['rising', 'middle', 'closing'] as const;
+type Dates = { startUtc: string; endUtc: string };
+
+async function engines() {
+  const port = await createSwissEphemeris();
+  return { natal: createVedicEngine(port), areas: createVedicTransitAreaEngine(port) };
+}
+let runtime: ReturnType<typeof engines> | undefined;
+
+export async function buildTransits(
+  profile: HomeProfile,
+  view: TransitView,
+  locale: Locale,
+  approvedRules: ReadonlySet<string>,
+  enabled: boolean,
+  environment: string,
+  pin: string | null,
+  now = new Date(),
+  phrasingPort?: PhrasingPort,
+) {
+  const context = chartContext(profile, locale, environment, pin, now, 'transits-' + view, phrasingPort);
+  const { meta, planet } = context;
+  if (!enabled) return { ...meta, feed: null };
+  const e = await (runtime ??= engines().catch(error => {
+    runtime = undefined;
+    throw error;
+  }));
+  const { birthInstantUtc, timePrecision, latitude, longitude, timeZone } = profile;
+  const birth = { birthInstantUtc, timePrecision, timeZone };
+  const input = { ...birth, latitude, longitude };
+  const { instantUtc } = meta;
+  const at = Date.parse(instantUtc);
+  const days = (count: number) => new Date(at + count * 86400000).toISOString();
+  const contains = (p: Dates) => Date.parse(p.startUtc) <= at && at < Date.parse(p.endUtc);
+  const range = (p: Dates) => ({ startUtc: p.startUtc, endUtc: p.endUtc });
+  const sign = (number: number) =>
+    label('vedic/signs/catalog.yaml#' + signs[number - 1], locale)
+    ?? glossaryTerm(signs[number - 1], locale) ?? null;
+  const horizon = view === 'sky' ? 1100 : 13150;
+  const facts = e.natal.computeGochara({
+    ...input, atUtc: instantUtc, startUtc: view === 'sky' ? instantUtc : days(-3653),
+    endUtc: days(horizon), movers: view === 'sky' ? undefined : ['saturn'],
+  });
+  const { rows, saturn } = facts.admin;
+  const approved = new Set(approvedRules);
+  const forRow = (row: (typeof rows)[number]) => {
+    if (environment === 'test' && row.moonHouse !== null)
+      approved.add('vedic.transits.' + row.body + '-moon-house-' + row.moonHouse);
+    return projectGochara({ admin: { ...facts.admin, rows: [row] } }, approved, locale)[0]?.text ?? null;
+  };
+  const currentPhase = saturn?.segments.find(contains)?.phase ?? null;
+  const activeEpisode = saturn?.episodes.find(contains);
+  const nextEpisode = saturn?.episodes.find(p => Date.parse(p.startUtc) > at);
+  const cycle = activeEpisode ?? nextEpisode;
+  const episodeSegments = cycle && saturn
+    ? saturn.segments.filter(p => Date.parse(p.startUtc) < Date.parse(cycle.endUtc) &&
+        Date.parse(p.endUtc) > Date.parse(cycle.startUtc))
+    : [];
+  const closing = episodeSegments.filter(p => p.phase === 'closing');
+  const returned = closing.find((p, index) =>
+    index > 0 && p.reentry && p.startUtc !== closing[index - 1].endUtc);
+  const upcomingReturn = returned && Date.parse(returned.startUtc) > at
+    ? returned.startUtc : null;
+  function areaLines() {
+    const areaFacts = e.areas.computeFacts({
+      ...input, windowStartUtc: instantUtc, windowEndUtc: days(1),
+    });
+    if (environment === 'test')
+      for (const signal of fromVedicTransitAreas(areaFacts).signals)
+        if (signal.readingId) approved.add(signal.readingId);
+    return projectVedicTransitAreas(areaFacts, locale, approved)
+      .flatMap(({ area, user_text }) => {
+        const name = label('life-areas/catalog.yaml#' + area, locale);
+        return name && user_text.length ? [{ name, text: user_text[0] }] : [];
+      });
+  }
+  if (view === 'sky') {
+    const windows = rows.map(row => {
+      const current = row.windows.find(contains);
+      const next = current && row.windows.find(w => w.startUtc === current.endUtc);
+      return { row, current, next };
+    });
+    const movers = windows.map(({ row, current, next }) => ({
+      body: row.body, name: planet(row.body), sign: current ? sign(current.sign) : null,
+      next: next ? { sign: sign(next.sign), startUtc: next.startUtc } : null,
+      text: forRow(row),
+    }));
+    const areas = areaLines();
+    const rahu = windows.find(({ row }) => row.body === 'rahu');
+    const moveText = rahu?.next ? forRow({ ...rahu.row, moonHouse: rahu.next.moonHouse }) : null;
+    const move = await context.reading('move', moveText ? [moveText] : []);
+    const moon = movers.find(p => p.body === 'moon')?.text ?? null;
+    return { ...meta, feed: {
+      view, movers, areas, move, moon, phase: currentPhase, phaseAvailable: saturn !== null,
+      cycleEnd: activeEpisode?.endUtc ?? null,
+    } };
+  }
+  if (view === 'sade-sati') {
+    const phaseRows = phases.map(phase => {
+      const matching = episodeSegments.filter(p => p.phase === phase);
+      const first = matching[0], last = matching.at(-1);
+      const midpoint = first && (Date.parse(first.startUtc) + Date.parse(first.endUtc)) / 2;
+      const w = midpoint === undefined ? undefined : rows[0]?.windows.find(w =>
+        Date.parse(w.startUtc) <= midpoint && midpoint < Date.parse(w.endUtc));
+      return {
+        phase, sign: w ? sign(w.sign) : null,
+        dates: first && last ? { startUtc: first.startUtc, endUtc: last.endUtc } : null,
+      };
+    });
+    const id = currentPhase ? 'vedic.transits.sade-sati-' + currentPhase : null;
+    if (id && environment === 'test') approved.add(id);
+    const text = id && approved.has(id) ? reading('vedic', id, locale) : undefined;
+    const phaseReading = await context.reading('phase', text ? [text] : []);
+    return { ...meta, feed: {
+      view, phase: currentPhase, phaseAvailable: saturn !== null, phases: phaseRows,
+      cycle: cycle ? range(cycle) : null, upcomingReturn, phaseReading, areas: areaLines(),
+    } };
+  }
+  const fourth = saturn?.segments.filter(p => p.dhaiya === 'ardhashtama' && Date.parse(p.startUtc) > at) ?? [];
+  const nextPhase = fourth[0];
+  const phaseEnd = nextPhase && fourth.filter(p =>
+    Date.parse(p.startUtc) < Date.parse(nextPhase.startUtc) + 3653 * 86400000).at(-1)?.endUtc;
+  const timeline = timePrecision === 'known' ? e.natal.computeVimshottari(birth).timeline : null;
+  const nextMain = timeline?.find(p => p.lord === 'saturn' && Date.parse(p.startUtc) > at);
+  return { ...meta, feed: {
+    view,
+    cycleEnd: activeEpisode?.endUtc ?? null,
+    nextPhase: nextPhase && phaseEnd ? { startUtc: nextPhase.startUtc, endUtc: phaseEnd } : null,
+    nextMainStart: nextMain?.startUtc ?? null,
+    nextCycleStart: nextEpisode?.startUtc ?? null,
+  } };
+}
+
+export type TransitsDTO = Awaited<ReturnType<typeof buildTransits>>;

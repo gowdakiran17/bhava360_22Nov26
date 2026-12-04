@@ -17,6 +17,8 @@ export interface GocharaInput extends BirthDashaInput {
   longitude: number;
   startUtc: string;
   endUtc: string;
+  /** Restrict returned mover rows; Saturn phases and reference chart are unchanged. */
+  movers?: readonly Graha[];
   /** Same-instant occupancy and kakshya snapshot; defaults to startUtc. */
   atUtc?: string;
   vedha?: 'forward' | 'vipareeta-vedha';
@@ -228,7 +230,7 @@ export function computeGochara(
   const natalSigns = Object.fromEntries(
     Object.entries(natal).map(([g, l]) => [g, sign(l)]),
   );
-  const rows = bodies.map((body) => {
+  const rows = (input.movers ?? bodies).map((body) => {
     const longitude = positions[body],
       s = sign(longitude);
 

@@ -16,7 +16,7 @@ for (const locale of ['en', 'kn'] as const) {
       test(`Dasha ${screen} ${locale} ${theme}`, async ({ page }) => {
         const c = dashaCatalogue(locale);
         await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-        await page.goto(root + suffix + '?lang=' + locale);
+        await page.goto(root + suffix + '?lang=' + locale + '&sample=1');
         await page.evaluate(() => document.fonts.ready);
         await expect(page.locator('main')).toHaveAttribute('lang', locale);
         await expect(page.getByRole('link', { name: catalogue(locale).navChart })).toHaveAttribute('aria-current', 'page');
@@ -52,7 +52,7 @@ test('reminders and added life events use local component state', async ({ page 
   page.on('request', request => {
     if (['fetch', 'xhr'].includes(request.resourceType())) requests.push(request.url());
   });
-  await page.goto(root + '?lang=en');
+  await page.goto(root + '?lang=en&sample=1');
   const reminder = page.getByRole('switch', { name: c.reminder });
   await expect(reminder).toBeChecked();
   await reminder.click();

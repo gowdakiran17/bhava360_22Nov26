@@ -21,7 +21,7 @@ for (const locale of ['en', 'kn'] as const) {
       test(`Transits ${name} ${locale} ${theme}`, async ({ page }) => {
         const c = catalogue(locale);
         await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-        await page.goto(`${root}${suffix}?lang=${locale}`);
+        await page.goto(`${root}${suffix}?lang=${locale}&sample=1`);
         await page.evaluate(() => document.fonts.ready);
         await expect(page.locator('main')).toHaveAttribute('lang', locale);
         await expect(page.getByRole('link', { name: c.navChart, exact: true })).toHaveAttribute('aria-current', 'page');
@@ -58,7 +58,7 @@ test('Transits navigation, dialog focus and sample reminder work without request
   page.on('request', request => {
     if (['fetch', 'xhr'].includes(request.resourceType())) requests.push(request.url());
   });
-  await page.goto(root + '?lang=en');
+  await page.goto(root + '?lang=en&sample=1');
   const rahu = page.getByRole('button', { name: /Rahu · Aquarius/ });
   await rahu.click();
   await expect(page.getByRole('dialog')).toContainText('Both stay until 25 Jun 2028.');
@@ -69,9 +69,9 @@ test('Transits navigation, dialog focus and sample reminder work without request
   await expect(reminder).toHaveAttribute('aria-checked', 'false');
   expect(requests).toEqual([]);
   await page.getByRole('link', { name: /Sade Sati · last phase/ }).click();
-  await expect(page).toHaveURL(root + '/sade-sati?lang=en');
+  await expect(page).toHaveURL(root + '/sade-sati?lang=en&sample=1');
   await page.getByRole('link', { name: /Last phase · Pisces/ }).click();
-  await expect(page).toHaveURL(root + '/saturn-ahead?lang=en');
+  await expect(page).toHaveURL(root + '/saturn-ahead?lang=en&sample=1');
   await page.getByRole('link', { name: 'Back' }).click();
-  await expect(page).toHaveURL(root + '/sade-sati?lang=en');
+  await expect(page).toHaveURL(root + '/sade-sati?lang=en&sample=1');
 });

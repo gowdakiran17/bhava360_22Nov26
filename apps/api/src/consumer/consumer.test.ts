@@ -11,6 +11,8 @@ import { resolveBirth } from '@bhava360/core';
 import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
 import { createVedicEngine } from '@bhava360/engine-vedic';
 import type { PanchangDTO } from './panchang';
+import { buildDasha, type DashaDTO } from './dasha';
+import { buildTransits, type TransitsDTO } from './transits';
 import { run } from '../../../../packages/db/src/local';
 import { consumer } from './api';
 import { FixtureMailbox } from './otp';
@@ -569,3 +571,111 @@ it('projects local Panchang data for each selected profile and matches the engin
   expect(results[0].feed?.windows?.abhijit).not.toEqual(results[1].feed?.windows?.abhijit);
   expect((await get('panchang?date=2026-02-30')).status).toBe(400);
 });
+
+it('serves each signed-in chart for the active profile and only projects approved public data', async () => {
+  const date = '2026-12-03';
+  const dasha = 'dasha?date=' + date;
+  const transit = (view: string) => 'transits?view=' + view + '&date=' + date;
+  for (const route of [dasha, transit('sky')])
+    expect((await call(route, 'GET', undefined, '')).status).toBe(401);
+  await pool.query('DELETE FROM otp_rate_limits');
+  await pool.query("UPDATE otp_challenges SET created_at=created_at-interval '31 seconds'");
+  const auth = await login('email', 'meera@example.test');
+  const phrase = vi.fn<PhrasingPort['phrase']>(async (input) =>
+    ({ text: JSON.parse(input).sentences.join(' '), attribution: '✦ AI' }));
+  const get = (route: string, env = 'test') =>
+    call(route, 'GET', undefined, auth, env, origin, '127.0.0.1', { phrase });
+  for (const route of [dasha, transit('sky')]) expect((await get(route)).status).toBe(409);
+  expect((await get(transit('other'))).status).toBe(400);
+  await call('session', 'PATCH', { locale: 'en' }, auth);
+  const engine = createVedicEngine(await createSwissEphemeris());
+  const dashas: DashaDTO[] = [];
+  const phases: TransitsDTO[] = [];
+  const aheads: TransitsDTO[] = [];
+  await pool.query("UPDATE feature_flags SET value='false' WHERE key='module.vedic' AND environment='development'");
+  for (const [name, city, local_date, local_time] of [
+    ['Asha', 'Bengaluru', '1999-01-20', '14:00'],
+    ['Ravi', 'Mysuru', '1985-08-03', '14:10'],
+  ]) {
+    const [place] = await (await get('places?q=' + city)).json();
+    const response = await call('profiles', 'POST', {
+      display_name: name, local_date, local_time, place_id: place.id,
+      time_precision: 'known', relation: 'family', adult_permission: true,
+    }, auth);
+    expect(response.status).toBe(200);
+    const { id } = await response.json();
+    expect((await call('profiles/' + id + '/switch', 'POST', {}, auth)).status).toBe(200);
+    if (name === 'Asha') {
+      for (const route of [dasha, transit('sky')])
+        expect(await (await get(route)).json()).toMatchObject({ profileId: id, feed: null });
+      await pool.query("UPDATE feature_flags SET value='true' WHERE key='module.vedic' AND environment='development'");
+    }
+
+    const res = await get(dasha);
+    const sky = await get(transit('sky'));
+    const sade = await get(transit('sade-sati'));
+    const ahead = await get(transit('saturn-ahead'));
+    for (const response of [res, sky, sade, ahead]) {
+      expect(response.status).toBe(200);
+      expect(response.headers.get('cache-control')).toBe('no-store');
+    }
+    const periods: DashaDTO = await res.json();
+    const phase: TransitsDTO = await sade.json();
+    const skyData: TransitsDTO = await sky.json();
+    const aheadData: TransitsDTO = await ahead.json();
+    dashas.push(periods);
+    phases.push(phase);
+    aheads.push(aheadData);
+    for (const result of [periods, phase, skyData, aheadData]) {
+      expect(result).toMatchObject({ profileId: id, city, timeZone: place.iana_zone, localDate: date });
+      expect(JSON.stringify(result)).not.toMatch(/"admin"|"convention"|"ruleId"|"factor"|"longitude"|"moonHouse"|"bindus"|vedic\.|Vimshottari/i);
+    }
+    expect(skyData.feed).toMatchObject({ view: 'sky', move: { aiLine: null } });
+    expect(aheadData.feed).toMatchObject({ view: 'saturn-ahead', nextCycleStart: expect.any(String) });
+    expect(periods.feed?.overview).toMatchObject({ text: expect.any(String), aiLine: null });
+    const expected = engine.computeVimshottari({
+      birthInstantUtc: resolveBirth(local_date, local_time, place.iana_zone),
+      timeZone: place.iana_zone, timePrecision: 'known',
+    }).timeline!;
+    const publicDates = ({ startUtc, endUtc }: { startUtc: string; endUtc: string }) => ({ startUtc, endUtc });
+    const instant = Date.parse(periods.instantUtc);
+    const includes = (p: typeof expected[number]) =>
+      Date.parse(p.startUtc) <= instant && instant < Date.parse(p.endUtc);
+    const current = expected.find(includes)!;
+    const sub = current.children!.find(includes)!;
+    expect(periods.feed?.mainPeriods.map(publicDates)).toEqual(expected.map(publicDates));
+    expect(periods.feed?.subPeriods.map(publicDates)).toEqual(current.children!.map(publicDates));
+    expect(periods.feed?.finerPeriods.map(publicDates)).toEqual(sub.children!.map(publicDates));
+    expect(periods.feed?.main).toMatchObject({ start: current.startUtc, end: current.endUtc });
+    expect(periods.feed?.sub).toMatchObject({ start: sub.startUtc, end: sub.endUtc });
+  }
+  expect(dashas[0].feed?.main).not.toEqual(dashas[1].feed?.main);
+  expect(dashas[0].feed?.sub).not.toEqual(dashas[1].feed?.sub);
+  expect(phases[0].feed).toMatchObject({ view: 'sade-sati', phase: 'closing' });
+  // The two natal Moons share a sign; their Saturn main-period dates still differ.
+  expect(phases[1].feed).toMatchObject({ view: 'sade-sati', phase: 'closing' });
+  expect(aheads[0].feed).toMatchObject({ nextMainStart: dashas[0].feed?.nextMain?.startUtc });
+  expect(aheads[1].feed).toMatchObject({ nextMainStart: null });
+  expect(phrase).not.toHaveBeenCalled();
+  expect((await call('consents', 'POST', {
+    consent_version: 'test-v1', adult: true, terms: true, birthDetails: true, ai: true,
+  }, auth)).ok).toBe(true);
+  expect((await get(dasha)).ok).toBe(true);
+  expect(phrase).toHaveBeenCalled();
+
+  phrase.mockClear();
+  const asha = {
+    id: 'asha', name: 'Asha', city: 'Bengaluru', latitude: 12.9716, longitude: 77.5946,
+    timeZone: 'Asia/Kolkata', birthInstantUtc: resolveBirth('1999-01-20', '14:00', 'Asia/Kolkata'),
+    timePrecision: 'known' as const,
+  };
+  const unapproved = await buildDasha(asha, 'en', new Set(), true, 'production', null,
+    new Date(dashas[0].instantUtc), { phrase });
+  expect(unapproved.feed?.main).toEqual(dashas[0].feed?.main);
+  expect(unapproved.feed?.overview).toEqual({ text: null, aiLine: null });
+  expect(phrase).not.toHaveBeenCalled();
+  await expect(buildDasha(asha, 'en', new Set(), true, 'production', date)).rejects.toMatchObject({ status: 400 });
+  await expect(buildTransits(asha, 'sky', 'en', new Set(), true, 'production', date))
+    .rejects.toMatchObject({ status: 400 });
+  expect((await get('dasha?date=2026-02-30')).status).toBe(400);
+}, 30000);
