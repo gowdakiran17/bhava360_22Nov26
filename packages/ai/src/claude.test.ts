@@ -28,6 +28,18 @@ it('disables the adapter without explicit configuration and before reading crede
     }),
   ).toBeUndefined();
 });
+it('allows configured Claude phrasing in test when explicitly enabled', async () => {
+  const send = vi.fn<typeof fetch>(async () => Response.json(message));
+  const port = createPhrasingPort(
+    { ...config, APP_ENV: 'test', AI_PHRASER_ALLOW_IN_TEST: 'true' },
+    { fetch: send },
+  );
+  await expect(port?.phrase(payload, 'en')).resolves.toEqual({
+    text: 'A conversation may help.',
+    attribution: '✦ AI',
+  });
+  expect(send).toHaveBeenCalledOnce();
+});
 it.each([undefined, 'test-model'])(
   'sends a bounded Messages request with model %s',
   async (model) => {

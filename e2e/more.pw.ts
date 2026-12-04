@@ -16,7 +16,7 @@ for (const locale of ['en', 'kn'] as const) {
     }) => {
       const c = catalogue(locale);
       await page.emulateMedia({ colorScheme: theme });
-      await page.goto('/more?lang=' + locale);
+      await page.goto('/dev/gallery?screen=more&lang=' + locale);
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
       await expect(page.locator('html')).toHaveCSS('color-scheme', theme);
@@ -65,7 +65,7 @@ test('More keeps future links and opens every available placeholder without send
       requests.push(request.method() + ' ' + new URL(request.url()).pathname);
     }
   });
-  await page.goto('/more');
+  await page.goto('/dev/gallery?screen=more');
   await expect(
     page.getByRole('link', { name: c.moreAskBhava }),
   ).toHaveAttribute('href', '/ask');

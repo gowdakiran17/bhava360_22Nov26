@@ -1,15 +1,17 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Card, Chip, SegmentedControl, EmptyState } from '@bhava360/ui';
-import { houses, planets, houseLabel, type Copy } from './sample';
+import { cells, houseLabel, ordinal, type ChartData, type Copy } from './model';
 
 export function Kundali({
   c,
-  ready,
+  data,
+  placeholder,
   open,
   selected,
 }: {
   c: Copy;
-  ready: boolean;
+  data: ChartData | null;
+  placeholder?: ReactNode;
   open: (sheet: string) => void;
   selected: string;
 }) {
@@ -37,10 +39,14 @@ export function Kundali({
           onChange={setDivision}
         />
       </div>
-      {ready && layout === 'South' && division === 'D1' ? (
+      {data &&
+      Object.keys(data.houses).length > 0 &&
+      layout === 'South' &&
+      division === 'D1' ? (
         <>
           <div className="kundali-grid" role="group" aria-label={c.chartCenter}>
-            {houses.map(({ sign, n, row, col }) => {
+            {cells.map(({ sign, row, col }) => {
+              const { n, label: signLabel } = data.houses[sign]!;
               const label = houseLabel(c, n);
               const title = n === 10 ? c.chartHouseTitle : label;
               return (
@@ -57,9 +63,9 @@ export function Kundali({
                   <small>{n}</small>
                   {n === 1 && <strong>{c.chartLagna}</strong>}
                   <span className="cell-planets">
-                    {planets
-                      .filter(([, house]) => house === n)
-                      .map(([p]) => (
+                    {data.planets
+                      .filter(({ house }) => house === n)
+                      .map(({ key: p }) => (
                         <b
                           key={p}
                           data-active={
@@ -71,7 +77,7 @@ export function Kundali({
                       ))}
                   </span>
                   <span className="sr-only">
-                    {title} · {c[`chart${sign}`]}
+                    {title} · {signLabel}
                   </span>
                 </button>
               );
@@ -82,26 +88,27 @@ export function Kundali({
               <span>{c.chartWhole}</span>
             </div>
           </div>
-          <p className="chart-help">{c.chartGridHelp}</p>
+          <p className="chart-help">{data.gridHelp}</p>
           <div className="chart-chips">
-            {planets.map(([p, n]) => (
+            {data.planets.map(({ key: p, name, house }) => (
               <Chip
                 key={p}
                 selected={
                   p === 'Venus' && (!selected || selected === c.chartVenusTitle)
                 }
-                onClick={() =>
-                  open(p === 'Venus' ? c.chartVenusTitle : c[`chart${p}`])
-                }
+                onClick={() => open(p === 'Venus' ? c.chartVenusTitle : name)}
               >
-                {c[`chart${p}`]} <small>{c[`chartOrdinal${n}`]}</small>
+                {name}{' '}
+                <small>
+                  {house === null ? c.comingSoon : ordinal(c, house)}
+                </small>
               </Chip>
             ))}
           </div>
           <p className="chart-help">{c.chartTap}</p>
         </>
       ) : (
-        <EmptyState title={c.comingSoon} />
+        (placeholder ?? <EmptyState title={c.comingSoon} />)
       )}
     </Card>
   );

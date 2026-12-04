@@ -80,6 +80,13 @@ export function resolveElection(channels: Record<string, Direction[]>) {
   if (dirs.size !== 1) return 'Steady';
   return dirs.has('support') ? 'Supportive' : 'Take care';
 }
+export function taraBala(star: number, birthStar: number, policy: ReturnType<typeof electionPolicy>) {
+  const tara = 1 + (mod(star - birthStar, 27) % 9);
+  const supportive = policy.tara.support.includes(tara);
+  const direction = tara === 1 ? 'neutral' : supportive ? 'support' : 'caution';
+  return { tara, supportive, direction } as const;
+}
+
 export function personalElection(
   star: number,
   sign: number,
@@ -87,12 +94,10 @@ export function personalElection(
   reliefs: string[],
   policy: ReturnType<typeof electionPolicy>,
 ) {
-  const tara = 1 + (mod(star - natal.star, 27) % 9),
-    chandra = distance(sign, natal.sign);
+  const { tara, supportive } = taraBala(star, natal.star, policy);
+  const chandra = distance(sign, natal.sign);
   const applied: string[] = [];
-  let taraDirection: Direction = policy.tara.support.includes(tara)
-    ? 'support'
-    : 'avoid';
+  let taraDirection: Direction = supportive ? 'support' : 'avoid';
   let chandraDirection: Direction = policy.chandra.support.includes(chandra)
     ? 'support'
     : policy.chandra.avoid.includes(chandra)
@@ -105,7 +110,7 @@ export function personalElection(
   if (
     reliefs.includes('chandra') &&
     chandra === 8 &&
-    policy.tara.support.includes(tara)
+    supportive
   ) {
     chandraDirection = 'neutral';
     applied.push('chandra');

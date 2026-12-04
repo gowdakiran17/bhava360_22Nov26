@@ -2,11 +2,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import type { Locale } from '@bhava360/i18n';
 import { brandsCatalogue } from '../../../../../packages/i18n/src/brands';
-import { Brands } from './brands';
+import { SampleBrands } from './sample-view';
 import { bestDay, profile } from './sample';
 
-function render(screen: Parameters<typeof Brands>[0]['screen'], locale: Locale = 'en') {
-  return renderToStaticMarkup(<Brands screen={screen} locale={locale} />);
+function render(screen: Parameters<typeof SampleBrands>[0]['screen'], locale: Locale = 'en') {
+  return renderToStaticMarkup(<SampleBrands screen={screen} locale={locale} />);
 }
 
 it('shows the hub categories and keeps the shipped More destination', () => {
