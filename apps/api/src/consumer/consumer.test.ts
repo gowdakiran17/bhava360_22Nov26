@@ -679,3 +679,31 @@ it('serves the selected Chart through the authenticated route with consent, flag
     ]);
   }
 }, 30000);
+
+it('serves Brands for the active session only and returns private responses', async () => {
+  const route = 'brands?category=mobiles';
+  await pool.query("UPDATE otp_challenges SET created_at=created_at-interval '31 seconds'");
+  expect((await call(route, 'GET', undefined, '')).status).toBe(401);
+  const auth = await login('email', 'asha@example.test');
+  const get = (path: string) => call(path, 'GET', undefined, auth);
+  expect((await get(route)).status).toBe(409);
+  expect((await get('brands?category=bikes')).status).toBe(400);
+  const rows = await (await get('profiles')).json();
+  const asha = rows.find((row: { display_name: string }) => row.display_name === 'Asha');
+  const [place] = await (await get('places?q=Bengaluru')).json();
+  const saved = await call('profiles/' + asha.id, 'PATCH', {
+    display_name: 'Asha', local_date: '1999-01-20', local_time: '14:00', place_id: place.id,
+    time_precision: 'known', relation: 'self', adult_permission: true,
+  }, auth);
+  expect(saved.ok).toBe(true);
+  expect((await call('profiles/' + asha.id + '/switch', 'POST', {}, auth)).status).toBe(200);
+  await pool.query(
+    "UPDATE feature_flags SET value='true' WHERE key='module.vedic' AND environment='development'",
+  );
+  const response = await get(route + '&lang=en');
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  expect(await response.json()).toMatchObject({
+    profileId: asha.id, category: 'mobiles', feed: { birthStar: 'Shatabhisha', aiLine: null },
+  });
+});
