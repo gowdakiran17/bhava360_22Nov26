@@ -684,6 +684,11 @@ it('serves live Baby names for the session-owned active child and keeps AI opt-i
     expect(phrase).toHaveBeenCalledTimes(1);
   } finally {
     await pool.query(flagSQL, [previousFlag]);
+    for (const { profileId } of outputs)
+      expect((await call('profiles/' + profileId, 'DELETE', undefined, auth)).ok).toBe(true);
+    expect((await call('consents', 'POST', {
+      adult: true, terms: true, birthDetails: true, consent_version: 'fixture-v1', ai: false,
+    }, auth)).ok).toBe(true);
   }
 }, 30000);
 
