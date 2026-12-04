@@ -70,7 +70,10 @@ test('More, Reports and Year Ahead navigate and placeholders stay on device', as
     }
   });
 
+  await page.route('**/consumer/session', (route) => route.fulfill({ status: 401, json: {} }));
+  const account = page.waitForResponse((response) => response.url().endsWith('/consumer/session'));
   await page.goto('/more?lang=en');
+  await account;
   await page.locator('a[data-art="reports"]').click();
   await expect(page).toHaveURL(hub + '?lang=en');
   await expect(page.locator('a.reports-control')).toHaveAttribute(
@@ -126,5 +129,5 @@ test('More, Reports and Year Ahead navigate and placeholders stay on device', as
   }
   await page.getByRole('link', { name: c.reportsReports }).click();
   await expect(page).toHaveURL(hub + '?lang=en');
-  expect(requests).toEqual([]);
+  expect(requests.map((url) => new URL(url).pathname)).toEqual(['/consumer/session']);
 });

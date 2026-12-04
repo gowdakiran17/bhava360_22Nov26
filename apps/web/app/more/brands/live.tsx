@@ -1,0 +1,104 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import type { Locale } from '@bhava360/i18n';
+import type { BrandsDTO } from '../../../../api/src/consumer/brands';
+import { Brands } from './brands';
+import { liveDisplay, type Screen } from './display';
+
+type Profile = { id: string; name: string };
+type View = {
+  state: 'loading' | 'empty' | 'error' | 'ready';
+  data: BrandsDTO | null;
+  profiles: Profile[];
+  active: string | null;
+  signedOut?: boolean;
+};
+const initial: View = { state: 'loading', data: null, profiles: [], active: null };
+
+async function get<T>(path: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch('/consumer/' + path, { cache: 'no-store', signal });
+  if (!response.ok) throw response.status;
+  return response.json();
+}
+
+export function LiveBrands({ locale, screen, explicitLocale, date }: {
+  locale: Locale;
+  screen: Screen;
+  explicitLocale?: boolean;
+  date?: string;
+}) {
+  const [view, setView] = useState<View>(initial);
+  const [revision, refresh] = useState(0);
+  const request = useRef<AbortController | null>(null);
+  const switching = useRef<AbortController | null>(null);
+  const category = screen === 'mobiles' ? 'mobiles' : 'cars';
+  const retry = () => refresh(value => value + 1);
+
+  function failure(error: unknown) {
+    setView(previous => error === 401
+      ? { ...initial, state: 'empty', signedOut: true }
+      : { ...previous, data: null, state: error === 409 ? 'empty' : 'error' });
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+    request.current = controller;
+    const { signal } = controller;
+    async function load() {
+      setView(previous => ({ ...previous, state: 'loading', data: null }));
+      try {
+        const params = new URLSearchParams({ category, lang: locale });
+        if (date) params.set('date', date);
+        // The active profile can change between the session and Brands requests.
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const session = await get<{ active_profile_id: string | null }>('session', signal);
+          const rows = await get<{ id: string; display_name: string }[]>('profiles', signal);
+          if (signal.aborted) return;
+          const base = {
+            active: session.active_profile_id,
+            profiles: rows.map(row => ({ id: row.id, name: row.display_name })),
+          };
+          setView({ ...base, data: null, state: base.active ? 'loading' : 'empty' });
+          if (!base.active) return;
+          const data = await get<BrandsDTO>('brands?' + params, signal);
+          if (signal.aborted) return;
+          if (data.profileId !== base.active) continue;
+          setView({ ...base, data, state: data.feed ? 'ready' : 'empty' });
+          return;
+        }
+        failure(409);
+      } catch (error) {
+        if (!signal.aborted) failure(error);
+      }
+    }
+    if (!switching.current) void load();
+    return () => controller.abort();
+  }, [category, date, locale, revision]);
+
+  useEffect(() => () => switching.current?.abort(), []);
+
+  async function select(id: string) {
+    if (switching.current || id === view.active) return;
+    request.current?.abort();
+    const controller = new AbortController();
+    switching.current = controller;
+    setView(previous => ({ ...previous, active: null, data: null, state: 'loading' }));
+    try {
+      const response = await fetch('/consumer/profiles/' + encodeURIComponent(id) + '/switch', {
+        method: 'POST', cache: 'no-store', signal: controller.signal,
+      });
+      if (!response.ok) throw response.status;
+      if (!controller.signal.aborted) retry();
+    } catch (error) {
+      if (!controller.signal.aborted) failure(error);
+    } finally {
+      switching.current = null;
+    }
+  }
+
+  return <Brands locale={locale} screen={screen} explicitLocale={explicitLocale}
+    date={date} data={view.data?.category === category ? liveDisplay(view.data, locale) : null}
+    state={view.state} signedOut={view.signedOut} profiles={view.profiles} active={view.active}
+    select={select} retry={retry} />;
+}
