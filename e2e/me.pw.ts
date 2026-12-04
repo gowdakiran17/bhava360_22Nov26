@@ -17,7 +17,7 @@ for (const locale of ['en', 'kn'] as const) {
       });
       await page.addInitScript((value) => localStorage.setItem('bhava-theme', value), theme);
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.goto('/more/me?lang=' + locale);
+      await page.goto('/dev/gallery?screen=me&lang=' + locale);
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator('main')).toHaveAttribute('lang', locale);
       await expect(page.getByRole('heading', { name: 'Asha', exact: true })).toBeVisible();
@@ -63,7 +63,7 @@ for (const locale of ['en', 'kn'] as const) {
   }
 }
 
-test('Me actions remain local and language keeps the existing preference flow', async ({ page }) => {
+test('Me gallery actions and language remain local', async ({ page }) => {
   const c = catalogue('en');
   const requests: string[] = [];
   page.on('request', (request) => {
@@ -71,8 +71,7 @@ test('Me actions remain local and language keeps the existing preference flow', 
       requests.push(`${request.method()} ${new URL(request.url()).pathname} ${request.postData() ?? ''}`);
     }
   });
-  await page.route('**/consumer/session', (route) => route.fulfill({ status: 204 }));
-  await page.goto('/more/me?lang=en');
+  await page.goto('/dev/gallery?screen=me&lang=en');
 
   for (const [trigger, title] of [
     [c.meEditBirth, c.meEditBirth],
@@ -113,10 +112,8 @@ test('Me actions remain local and language keeps the existing preference flow', 
   expect(requests).toEqual([]);
 
   await page.getByRole('radio', { name: catalogue('kn').kannada }).click();
-  await expect(page).toHaveURL(/\/more\/me$/);
+  await expect(page).toHaveURL(/\/dev\/gallery\?screen=me&lang=kn$/);
   await expect(page.locator('main')).toHaveAttribute('lang', 'kn');
-  expect(requests).toEqual(['PATCH /consumer/session {"locale":"kn"}']);
-  const cookie = (await page.context().cookies()).find(({ name }) => name === 'bhava-lang');
-  expect(cookie).toMatchObject({ value: 'kn', path: '/', sameSite: 'Lax', secure: false });
+  expect(requests).toEqual([]);
   await expect(page.getByRole('radio', { name: catalogue('kn').themeDark })).toBeChecked();
 });

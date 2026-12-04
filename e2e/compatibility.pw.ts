@@ -81,7 +81,10 @@ for (const locale of ['en', 'kn'] as const) {
 test('More opens Compatibility and every unapproved action stays local', async ({ page }) => {
   const c = catalogue('en');
   const requests = monitorRequests(page);
+  await page.route('**/consumer/session', (route) => route.fulfill({ status: 401, json: {} }));
+  const account = page.waitForResponse((response) => response.url().endsWith('/consumer/session'));
   await page.goto('/more?lang=en');
+  await account;
   const entry = page.getByRole('link', { name: c.compatOpen });
   await expect(entry).toHaveAttribute('href', '/more/compatibility?lang=en');
   await entry.click();
@@ -120,5 +123,5 @@ test('More opens Compatibility and every unapproved action stays local', async (
   }
 
   await expect(page.locator('a.compat-back')).toHaveAttribute('href', '/more?lang=en');
-  expect(requests).toEqual([]);
+  expect(requests).toEqual(['GET /consumer/session']);
 });

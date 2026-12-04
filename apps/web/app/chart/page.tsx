@@ -1,7 +1,7 @@
 import { catalogue } from '@bhava360/i18n';
 import { requestLocale } from '../../lib/request-locale';
 import { Shell } from '../shell';
-import { Chart } from './chart';
+import { LiveChart } from './live-chart';
 
 export default async function ChartPage() {
   const locale = await requestLocale();
@@ -9,7 +9,7 @@ export default async function ChartPage() {
     <Shell
       locale={locale}
       appName={catalogue(locale).appName}
-      chart={<Chart locale={locale} />}
+      chart={<LiveChart locale={locale} />}
     />
   );
 }
