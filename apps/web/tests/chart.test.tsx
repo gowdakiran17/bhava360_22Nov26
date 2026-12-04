@@ -1,12 +1,12 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect } from 'vitest';
-import { Chart } from '../app/chart/chart';
+import { SampleChart } from '../app/chart/sample-chart';
 import { CareerHouse, Venus } from '../app/chart/detail';
 import { catalogue } from '@bhava360/i18n';
 const c = catalogue('en');
 describe('local Chart tab', () => {
   it('renders Asha’s frozen chart, five sections and the consumer lock', () => {
-    const html = renderToStaticMarkup(<Chart locale="en" />);
+    const html = renderToStaticMarkup(<SampleChart locale="en" />);
     for (const section of [
       c.chartWho,
       c.chartBirth,
@@ -29,7 +29,7 @@ describe('local Chart tab', () => {
   });
   it('preserves the chart frame and headings for Ravi without borrowing placements', () => {
     const html = renderToStaticMarkup(
-      <Chart locale="en" initialProfile="Ravi" />,
+      <SampleChart locale="en" initialProfile="Ravi" />,
     );
     for (const s of [
       c.chartWho,

@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState, type ReactNode } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import {
   AIBadge,
@@ -15,16 +16,33 @@ import {
   type GlyphName,
   type NavItem,
 } from '@bhava360/ui';
-import { initialReminders, profiles, sampleEmail, savedItems, type Profile } from './fixtures';
+import { AccountStatus } from '../account-status';
+import type { AccountStatus as Status } from '../account';
 import { MeMandala, MeOrb, MonitorIcon } from './illustrations';
-import { useMeLocale } from './locale';
+import { profileLimit, type MeProfile } from './profile';
+
+const reminderRows = [
+  { label: 'meToday', detail: 'meTodayTime', icon: 'bell', tint: 'inner' },
+  { label: 'meGoodTime', detail: 'meGoodTimeNext', icon: 'calday', tint: 'health' },
+  { label: 'meWeekly', detail: 'meWeeklyTime', icon: 'sun', tint: 'work' },
+  { label: 'meFestival', detail: 'meFestivalTime', icon: 'diya', tint: 'love' },
+] as const;
+const savedRows = [
+  { label: 'meSavedAnswers', detail: 'meSavedLatest', icon: 'bookmark', tint: 'family', chevron: true },
+  { label: 'meSavedDates', detail: 'meSavedDatesDetail', icon: 'calday', tint: 'health', chevron: true },
+  { label: 'meReports', detail: 'meReportsSoon', icon: 'doc', tint: 'money', chevron: false },
+] as const;
 
 type Copy = ReturnType<typeof catalogue>;
 type SheetKey =
   | 'dsSwitch'
   | 'meEditBirth'
   | 'meAddProfile'
-  | (typeof savedItems)[number]['label']
+  | (typeof savedRows)[number]['label']
+  | (typeof reminderRows)[number]['label']
+  | 'meImprove'
+  | 'meAccountDetails'
+  | 'meQuestions'
   | 'meDownload'
   | 'meDelete'
   | 'meSignOut';
@@ -35,9 +53,9 @@ type RowArt = {
 
 const routes = { home: '/', chart: '/chart', planning: '/planning', ask: '/ask', more: '/more' };
 
-function ProfileAvatar({ profile, size }: { profile: Profile; size: 'sm' | 'md' | 'xl' }) {
+function ProfileAvatar({ profile, size }: { profile: MeProfile; size: 'sm' | 'md' | 'xl' }) {
   return (
-    <span className="me-avatar" data-profile={profile.id}>
+    <span className="me-avatar" data-profile={profile.avatar}>
       <Avatar name={profile.name} size={size} />
     </span>
   );
@@ -89,10 +107,11 @@ function ActionRow({
 }
 
 function SwitchRow({
-  on, onChange, ...content
-}: RowArt & { title: string; detail: string; on: boolean; onChange: () => void }) {
+  on, onChange, placeholder, ...content
+}: RowArt & { title: string; detail: string; on: boolean; onChange: () => void; placeholder?: boolean }) {
   return (
     <button type="button" className="me-row" role="switch" aria-checked={on}
+      aria-haspopup={placeholder ? 'dialog' : undefined}
       aria-label={content.title} onClick={onChange}>
       <RowContent {...content} />
       <span className="me-switch" aria-hidden="true" />
@@ -132,12 +151,15 @@ function ConsentNote({ children }: { children: ReactNode }) {
 }
 
 function ProfileOptions({
-  c, selected, onSelect, onAdd,
+  c, profiles, selected, onSelect, onAdd, addDetail, namesLang,
 }: {
   c: Copy;
-  selected: Profile;
-  onSelect: (profile: Profile) => void;
+  profiles: readonly MeProfile[];
+  selected: string | null;
+  onSelect: (id: string) => void;
   onAdd: () => void;
+  addDetail: string;
+  namesLang?: Locale;
 }) {
   return (
     <>
@@ -145,14 +167,14 @@ function ProfileOptions({
       <div className="me-sheet-options">
         {profiles.map((profile) => (
           <button type="button" key={profile.id}
-            aria-pressed={profile === selected} onClick={() => onSelect(profile)}>
+            aria-pressed={profile.id === selected} onClick={() => onSelect(profile.id)}>
             <ProfileAvatar profile={profile} size="md" />
             <span className="me-row-copy">
-              <strong lang="en">{profile.name}</strong>
-              <span>{c[profile.relation]} · {c[profile.date]}, {c[profile.time]} · {c[profile.city]}</span>
+              <strong lang={namesLang}>{profile.name}</strong>
+              <span>{profile.detail}</span>
             </span>
             <span className="me-radio" aria-hidden="true">
-              {profile === selected && <GlyphIcon name="check2" size={17} />}
+              {profile.id === selected && <GlyphIcon name="check2" size={17} />}
             </span>
           </button>
         ))}
@@ -160,7 +182,7 @@ function ProfileOptions({
           <span className="me-plus"><GlyphIcon name="plus" size={19} /></span>
           <span className="me-row-copy">
             <strong>{c.meAddProfile}</strong>
-            <span>{c.meAddDetail}</span>
+            <span>{addDetail}</span>
           </span>
         </button>
       </div>
@@ -169,15 +191,35 @@ function ProfileOptions({
   );
 }
 
-export function Me({ locale }: { locale: Locale }) {
+type Sample = {
+  aboutProfile: string;
+  email: string;
+  reminderDefaults: readonly boolean[];
+  savedCounts: readonly (number | null)[];
+};
+
+export function Me({
+  locale, profiles, active, status, retry, select, changeLocale, signOut, sample,
+}: {
+  locale: Locale;
+  profiles: readonly MeProfile[];
+  active: string | null;
+  status: Status;
+  retry: () => void;
+  select: (id: string) => void;
+  changeLocale: (value: Locale) => void;
+  signOut?: () => void;
+  sample?: Sample;
+}) {
   const c = catalogue(locale);
-  const { changeLocale, hasLanguageQuery } = useMeLocale();
+  const hasLanguageQuery = useSearchParams().has('lang');
   const { choice, choose } = useTheme();
-  const [profile, setProfile] = useState<Profile>(profiles[0]);
+  const profile = profiles.find(({ id }) => id === active);
   const [sheet, setSheet] = useState<SheetKey>();
-  const [reminders, setReminders] = useState(() => initialReminders.map<boolean>(({ on }) => on));
+  const [reminders, setReminders] = useState(() => sample?.reminderDefaults ?? []);
   const [consent, setConsent] = useState(false);
-  const about = profile.id === 'asha';
+  const about = Boolean(sample && profile?.id === sample.aboutProfile);
+  const placesLeft = Math.max(0, profileLimit - profiles.length);
   const switching = sheet === 'dsSwitch';
 
   const hrefs = { ...routes };
@@ -190,10 +232,15 @@ export function Me({ locale }: { locale: Locale }) {
     setSheet('dsSwitch');
   }
 
-  function selectProfile(next: Profile) {
-    setProfile(next);
+  function selectProfile(id: string) {
+    select(id);
     setSheet(undefined);
     requestAnimationFrame(() => window.scrollTo(0, 0));
+  }
+
+  function addProfile() {
+    if (sample || !placesLeft) setSheet('meAddProfile');
+    else window.location.assign('/more/me/family' + (hasLanguageQuery ? '?lang=' + locale : ''));
   }
 
   return (
@@ -206,9 +253,10 @@ export function Me({ locale }: { locale: Locale }) {
       <div className="me-content">
         <section className="me-card me-hero" aria-labelledby="me-profile-name">
           <MeMandala />
-          <ProfileAvatar profile={profile} size="xl" />
-          <h2 id="me-profile-name" lang="en">{profile.name}</h2>
-          <p>{c.meBorn.replace('{date}', c[profile.date]).replace('{time}', c[profile.time]).replace('{city}', c[profile.city])}</p>
+          {profile && <ProfileAvatar profile={profile} size="xl" />}
+          <h2 id="me-profile-name" lang={sample ? 'en' : undefined}>{profile?.name ?? c.devGalleryProfile}</h2>
+          {profile && <p>{profile.birth}</p>}
+          <AccountStatus status={status} locale={locale} retry={retry} />
           <div className="me-chips">
             {about ? (
               <>
@@ -246,24 +294,26 @@ export function Me({ locale }: { locale: Locale }) {
           </dl>
         </section>
 
-        <Section title={c.meProfiles} aside={c.meProfileCount}>
+        <Section title={c.meProfiles} aside={sample ? c.meProfileCount
+          : status === 'ready' || status === 'empty' ? c.meLiveProfileCount.replace('{n}', String(profiles.length))
+          : undefined}>
           <div className="me-card me-profiles">
             <div className="me-profile-list">
               {profiles.map((person) => (
-                <button type="button" key={person.id} aria-pressed={person === profile}
-                  onClick={() => selectProfile(person)}>
+                <button type="button" key={person.id} aria-pressed={person.id === active}
+                  disabled={status === 'loading'} onClick={() => selectProfile(person.id)}>
                   <ProfileAvatar profile={person} size="md" />
-                  <strong lang="en">{person.name}</strong>
-                  <small>{c[person.relation]}</small>
+                  <strong lang={sample ? 'en' : undefined}>{person.name}</strong>
+                  <small>{person.relation}</small>
                 </button>
               ))}
-              <button type="button" onClick={() => setSheet('meAddProfile')}>
+              <button type="button" onClick={addProfile} disabled={status !== 'ready' && status !== 'empty'}>
                 <span className="me-plus"><GlyphIcon name="plus" size={20} /></span>
                 <strong>{c.meAdd}</strong>
                 <small>{c.meFamily}</small>
               </button>
             </div>
-            <Button className="me-outline" onClick={switchProfile}>
+            <Button className="me-outline" onClick={switchProfile} disabled={!profiles.length || status === 'loading'}>
               <GlyphIcon name="swap" size={16} />{c.dsSwitch}
             </Button>
           </div>
@@ -271,22 +321,23 @@ export function Me({ locale }: { locale: Locale }) {
 
         <Section title={c.meSaved}>
           <div className="me-card me-rows">
-            {savedItems.map((item) => (
-              <ActionRow key={item.label} title={c[item.label]} detail={c[item.detail]}
-                icon={item.icon} tint={item.tint} badge={item.count ?? c.meSoon}
-                chevron={item.count !== null} onClick={() => setSheet(item.label)} />
+            {savedRows.map((item, index) => (
+              <ActionRow key={item.label} title={c[item.label]} detail={sample ? c[item.detail] : c.comingSoon}
+                icon={item.icon} tint={item.tint} badge={sample?.savedCounts[index] ?? c.meSoon}
+                chevron={item.chevron} onClick={() => setSheet(item.label)} />
             ))}
           </div>
         </Section>
 
         <Section title={c.meReminders}>
           <div className="me-card me-rows">
-            {initialReminders.map((item, index) => (
-              <SwitchRow key={item.label} title={c[item.label]} detail={c[item.detail]}
-                icon={item.icon} tint={item.tint} on={reminders[index]}
-                onChange={() => setReminders((values) =>
-                  values.map((value, position) => position === index ? !value : value)
-                )} />
+            {reminderRows.map((item, index) => (
+              <SwitchRow key={item.label} title={c[item.label]} detail={sample ? c[item.detail] : c.comingSoon}
+                icon={item.icon} tint={item.tint} on={reminders[index] ?? false}
+                onChange={() => sample
+                  ? setReminders((values) => values.map((value, position) => position === index ? !value : value))
+                  : setSheet(item.label)}
+                placeholder={!sample} />
             ))}
           </div>
         </Section>
@@ -312,8 +363,11 @@ export function Me({ locale }: { locale: Locale }) {
 
         <Section title={c.meQuestions}>
           <div className="me-card me-row me-questions">
-            <span className="me-dots" aria-hidden="true"><i /><i /><i /><i /><i /></span>
-            <span className="me-row-copy"><strong>{c.meQuestionCount}</strong><span>{c.meQuestionReset}</span></span>
+            <span className="me-dots" aria-hidden="true">{sample && <><i /><i /><i /><i /><i /></>}</span>
+            <span className="me-row-copy">
+              <strong>{sample ? c.meQuestionCount : c.comingSoon}</strong>
+              {sample && <span>{c.meQuestionReset}</span>}
+            </span>
           </div>
         </Section>
 
@@ -321,8 +375,8 @@ export function Me({ locale }: { locale: Locale }) {
           <div className="me-card me-rows">
             <ActionRow title={c.meDownload} detail={c.meDownloadDetail} icon="download" tint="info"
               onClick={() => setSheet('meDownload')} />
-            <SwitchRow title={c.meImprove} detail={consent ? c.meImproveOn : c.meImproveOff}
-              icon="shield" tint="health" on={consent} onChange={() => setConsent((value) => !value)} />
+            <SwitchRow title={c.meImprove} detail={sample ? (consent ? c.meImproveOn : c.meImproveOff) : c.comingSoon}
+              icon="shield" tint="health" on={consent} onChange={() => sample ? setConsent((value) => !value) : setSheet('meImprove')} placeholder={!sample} />
             <ActionRow title={c.meDelete} detail={c.meDeleteDetail} icon="erase" tint="lilac"
               onClick={() => setSheet('meDelete')} />
             <ConsentNote>{c.mePrivacyConsent}</ConsentNote>
@@ -337,10 +391,16 @@ export function Me({ locale }: { locale: Locale }) {
         </div>
 
         <footer className="me-footer">
-          <Button className="me-outline" onClick={() => setSheet('meSignOut')}>
+          <Button className="me-outline" onClick={signOut ?? (() => setSheet('meSignOut'))}
+            disabled={status === 'signed-out' || status === 'loading'}>
             <GlyphIcon name="out" size={17} />{c.meSignOut}
           </Button>
-          <p>{c.meSignedIn.replace('{email}', sampleEmail)}</p>
+          <p>{sample ? c.meSignedIn.replace('{email}', sample.email) : (
+            <a href="#me-account-details" aria-label={c.meAccountDetails + ' · ' + c.comingSoon}
+              onClick={(event) => { event.preventDefault(); setSheet('meAccountDetails'); }}>
+              {c.comingSoon}
+            </a>
+          )}</p>
           <p>{c.footer}</p>
         </footer>
       </div>
@@ -350,9 +410,11 @@ export function Me({ locale }: { locale: Locale }) {
         <Sheet open={!!sheet} title={sheet ? c[sheet] : ''} closeLabel={c.closeSheet}
           onClose={() => setSheet(undefined)}>
           {switching ? (
-            <ProfileOptions c={c} selected={profile} onSelect={selectProfile}
-              onAdd={() => setSheet('meAddProfile')} />
-          ) : <p>{c.comingSoon}</p>}
+            <ProfileOptions c={c} profiles={profiles} selected={active} onSelect={selectProfile}
+              onAdd={addProfile} namesLang={sample ? 'en' : undefined} addDetail={sample ? c.meAddDetail
+                : placesLeft === 1 ? c.meLiveOnePlace
+                : c.meLivePlaces.replace('{n}', String(placesLeft))} />
+          ) : <p>{sheet === 'meAddProfile' && !sample && !placesLeft ? c.profileCap : c.comingSoon}</p>}
         </Sheet>
       </div>
     </main>
