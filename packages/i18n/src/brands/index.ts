@@ -2,6 +2,12 @@ import { catalogue, type Locale } from '../index';
 
 // Kannada and Hindi copy are drafts pending native review.
 const copy = {
+  brandsLiveProfile: ["For {name}", "{name} ಅವರಿಗಾಗಿ", "{name} के लिए"],
+  brandsLiveBirthStar: ["Birth star {star}", "ಜನ್ಮ ನಕ್ಷತ್ರ {star}", "जन्म नक्षत्र {star}"],
+  brandsLiveIntro: ["A name match can be a light guide alongside price, reviews and what you need.", "ಬೆಲೆ, ವಿಮರ್ಶೆಗಳು ಮತ್ತು ನಿಮ್ಮ ಅಗತ್ಯಗಳ ಜೊತೆಗೆ ಹೆಸರಿನ ಹೊಂದಾಣಿಕೆ ಒಂದು ಲಘು ಸುಳಿವಾಗಬಹುದು.", "कीमत, समीक्षाओं और आपकी ज़रूरतों के साथ नाम का मेल एक हल्का संकेत हो सकता है।"],
+  brandsLiveSafetyCars: ["The name match can be a light extra guide for {name}.", "ಹೆಸರಿನ ಹೊಂದಾಣಿಕೆ {name} ಅವರಿಗೆ ಒಂದು ಲಘು ಸುಳಿವಾಗಬಹುದು.", "नाम का मेल {name} के लिए एक हल्का अतिरिक्त संकेत हो सकता है।"],
+  brandsLiveFooter: ["Brand names are shown as text only.", "ಬ್ರ್ಯಾಂಡ್ ಹೆಸರುಗಳನ್ನು ಪಠ್ಯವಾಗಿ ತೋರಿಸಲಾಗಿದೆ.", "ब्रांड नाम केवल टेक्स्ट में हैं।"],
+  brandsLiveChart: ["Rising {rising} · Moon {moon}", "ಲಗ್ನ {rising} · ಚಂದ್ರ {moon}", "लग्न {rising} · चंद्र {moon}"],
   brandsHub: ['Brands for you', 'ನಿಮಗಾಗಿ ಬ್ರ್ಯಾಂಡ್‌ಗಳು', 'आपके लिए ब्रांड'],
   brandsHero: ['Brands that may', 'ನಿಮಗೆ', 'आपको रास आ सकने वाले'],
   brandsHeroAccent: ['suit you', 'ಹೊಂದಬಹುದಾದ ಬ್ರ್ಯಾಂಡ್‌ಗಳು', 'ब्रांड'],

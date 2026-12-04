@@ -1,11 +1,6 @@
 import type { Locale } from '@bhava360/i18n';
 
-export function changeLocale(
-  value: Locale,
-  path: string,
-  query: URLSearchParams,
-  router: { replace: (href: string) => void; refresh: () => void },
-) {
+export function rememberLocale(value: Locale) {
   const localHTTP =
     location.protocol === 'http:' &&
     ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
@@ -14,15 +9,10 @@ export function changeLocale(
     value +
     '; Path=/; SameSite=Lax; Max-Age=31536000' +
     (localHTTP ? '' : '; Secure');
-  void fetch('/consumer/session', {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ locale: value }),
-  }).catch(() => {});
-  if (query.has('lang')) {
-    const next = new URLSearchParams(query);
-    next.delete('lang');
-    router.replace(path + (next.size ? '?' + next : ''));
+  const url = new URL(location.href);
+  if (url.searchParams.has('lang')) {
+    // Remove the override before the UI changes language so a reload uses the cookie.
+    url.searchParams.delete('lang');
+    window.history.replaceState(null, '', url);
   }
-  router.refresh();
 }

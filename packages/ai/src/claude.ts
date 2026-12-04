@@ -12,7 +12,10 @@ export function createPhrasingPort(
   env: Readonly<Record<string, string | undefined>>,
   options: { fetch?: typeof fetch; timeoutMs?: number } = {},
 ): PhrasingPort | undefined {
-  if (env.APP_ENV === 'test' || env.AI_PHRASER_PROVIDER !== 'claude') return;
+  if (
+    (env.APP_ENV === 'test' && env.AI_PHRASER_ALLOW_IN_TEST !== 'true') ||
+    env.AI_PHRASER_PROVIDER !== 'claude'
+  ) return;
   const key = env.ANTHROPIC_API_KEY?.trim();
   if (!key) return;
   const model = env.AI_PHRASER_MODEL?.trim() || 'claude-haiku-4-5';
