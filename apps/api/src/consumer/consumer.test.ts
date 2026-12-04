@@ -10,6 +10,7 @@ import { beforeAll, afterAll, it, expect, vi } from 'vitest';
 import { resolveBirth } from '@bhava360/core';
 import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
 import { createVedicEngine } from '@bhava360/engine-vedic';
+import { buildNewClothes, type NewClothesDTO } from './new-clothes';
 import type { PanchangDTO } from './panchang';
 import { run } from '../../../../packages/db/src/local';
 import { consumer } from './api';
@@ -569,3 +570,72 @@ it('projects local Panchang data for each selected profile and matches the engin
   expect(results[0].feed?.windows?.abhijit).not.toEqual(results[1].feed?.windows?.abhijit);
   expect((await get('panchang?date=2026-02-30')).status).toBe(400);
 });
+
+it('serves four live New clothes days for the selected profile without clothing advice', async () => {
+  const date = '2026-12-03';
+  const path = 'new-clothes?day=' + date;
+  expect((await call(path, 'GET', undefined, '')).status).toBe(401);
+  await pool.query("UPDATE otp_challenges SET created_at=created_at-interval '31 seconds'");
+  const auth = await login('email', 'kabir@example.test');
+  const phrase = vi.fn<PhrasingPort['phrase']>();
+  const get = (path: string) => call(path, 'GET', undefined, auth, 'test', origin, '127.0.0.1', { phrase });
+  expect((await get(path)).status).toBe(409);
+  await call('session', 'PATCH', { locale: 'en' }, auth);
+  expect((await call('consents', 'POST', {
+    adult: true, terms: true, birthDetails: true, ai: true, consent_version: 'fixture-v1',
+  }, auth)).status).toBe(200);
+  const flag = "UPDATE feature_flags SET value=$1 WHERE key='module.vedic' AND environment='development'";
+  const engine = createVedicEngine(await createSwissEphemeris());
+  const results: NonNullable<NewClothesDTO['feed']>[] = [];
+  for (const [name, city, local_date, local_time] of [
+    ['Asha', 'Bengaluru', '1999-01-20', '14:00'],
+    ['Ravi', 'Mysuru', '1985-08-03', '14:10'],
+  ]) {
+    const [place] = await (await get('places?q=' + city)).json();
+    const saved = await call('profiles', 'POST', {
+      display_name: name, local_date, local_time, place_id: place.id, time_precision: 'known',
+      relation: 'family', adult_permission: true,
+    }, auth);
+    expect(saved.status).toBe(200);
+    const profile = await saved.json();
+    expect((await call('profiles/' + profile.id + '/switch', 'POST', {}, auth)).status).toBe(200);
+    if (name === 'Asha') {
+      await pool.query(flag, ['false']);
+      expect(await (await get(path)).json()).toMatchObject({ feed: null });
+      await pool.query(flag, ['true']);
+      const input = {
+        id: profile.id, name, city, timeZone: place.iana_zone, timePrecision: 'known' as const,
+        latitude: Number(place.latitude), longitude: Number(place.longitude), birthInstantUtc: profile.birth_instant,
+      };
+      await expect(buildNewClothes(input, 'en', new Set(), true, 'production', date, date)).rejects.toMatchObject({ status: 400 });
+      await expect(buildNewClothes(input, 'en', new Set(), true, 'production', date)).resolves.toMatchObject({ localDate: date, unavailableDay: false });
+    }
+    const response = await get(path);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    const data: NewClothesDTO = await response.json();
+    expect(data).toMatchObject({ profileId: profile.id, city, timeZone: place.iana_zone, localDate: date, unavailableDay: false });
+    const feed = data.feed!;
+    results.push(feed);
+    expect(feed.verdict).toBeNull();
+    expect(feed.upcoming.map(day => day.date)).toEqual(['2026-12-04', '2026-12-05', '2026-12-06']);
+    for (const day of [feed.day, ...feed.upcoming.map(day => day.facts!)]) {
+      const p = engine.computePanchang({
+        instantUtc: resolveBirth(day.date, '12:00', place.iana_zone), timeZone: place.iana_zone,
+        latitude: Number(place.latitude), longitude: Number(place.longitude),
+      });
+      expect(day).toMatchObject({
+        sunriseUtc: p.sunriseUtc, sunsetUtc: p.sunsetUtc, moonriseUtc: p.moonriseUtc, moonsetUtc: p.moonsetUtc,
+        tithi: expect.any(String), nakshatra: expect.any(String), yoga: expect.any(String), karana: expect.any(String), masa: expect.any(String),
+        windows: { abhijit: p.windows?.abhijit, rahu: p.windows?.rahuKaal, yamaganda: p.windows?.yamaganda, gulika: p.windows?.gulika },
+      });
+    }
+    expect(JSON.stringify(feed)).not.toMatch(/good day|maybe wear|supportive|ruleId|convention|readingId|evidence/i);
+  }
+  expect(results[0].day.sunriseUtc).not.toBe(results[1].day.sunriseUtc);
+  expect(results[0].upcoming[0].facts?.windows?.abhijit).not.toEqual(results[1].upcoming[0].facts?.windows?.abhijit);
+  expect(await (await get('new-clothes?date=' + date)).json()).toMatchObject({ localDate: date, unavailableDay: false });
+  expect(await (await get('new-clothes?date=' + date + '&day=2026-02-30')).json()).toMatchObject({ localDate: date, unavailableDay: true });
+  expect(await (await get('new-clothes?date=' + date + '&day=9999-12-31')).json()).toMatchObject({ localDate: date, unavailableDay: true });
+  expect(phrase).not.toHaveBeenCalled();
+}, 15000);

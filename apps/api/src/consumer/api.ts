@@ -13,6 +13,7 @@ import {
 } from './common';
 import { otp, tokenHash, type Settings } from './otp';
 import { buildHome } from './home';
+import { buildNewClothes } from './new-clothes';
 import { buildPanchang } from './panchang';
 import { consents, profiles } from './profiles';
 
@@ -133,7 +134,7 @@ export async function consumer(
       ).rows[0];
       if (!session) throw new ApiError(401, 'signIn');
       language = session.locale;
-      if ((route === 'home' || route === 'panchang') && req.method === 'GET') {
+      if (['home', 'panchang', 'new-clothes'].includes(route) && req.method === 'GET') {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
@@ -179,6 +180,10 @@ export async function consumer(
           birthInstantUtc: profile.birth_instant.toISOString(),
         };
         const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
+        if (route === 'new-clothes') return async () => json(await buildNewClothes(
+          input, lang, approvedRules, enabled, settings.environment,
+          url.searchParams.get('day'), url.searchParams.get('date'),
+        ));
         const args = [lang, approvedRules, enabled, settings.environment,
           url.searchParams.get('date'), undefined, aiConsent ? phrasingPort : undefined] as const;
         return async () =>

@@ -1,4 +1,4 @@
-import type { catalogue } from '@bhava360/i18n';
+import type { ClothesCopy } from './display';
 
 export const sample = {
   profile: {
@@ -11,7 +11,6 @@ export const sample = {
   maybe: { date: '2026-12-09' },
 } as const;
 
-export type ClothesCopy = ReturnType<typeof catalogue>;
 export type CompactView = 'good' | 'maybe';
 
 export function clothesDay(day: string | string[] | undefined): CompactView | undefined {
