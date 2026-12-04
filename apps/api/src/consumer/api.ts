@@ -14,9 +14,11 @@ import {
 } from './common';
 import { otp, tokenHash, type Settings } from './otp';
 import { buildHome } from './home';
+import { buildChart } from './chart';
 import { buildPanchang } from './panchang';
 import { buildFestivals } from './festivals';
 import { buildDates } from './dates';
+import { buildBrands } from './brands';
 import { consents, profiles } from './profiles';
 
 const cookie = '__Host-bhava-consumer';
@@ -136,12 +138,17 @@ export async function consumer(
       ).rows[0];
       if (!session) throw new ApiError(401, 'signIn');
       language = session.locale;
-      if (['home', 'panchang', 'festivals', 'dates'].includes(route) && req.method === 'GET') {
+      if (
+        req.method === 'GET' &&
+        ['home', 'panchang', 'chart', 'brands', 'festivals', 'dates'].includes(route)
+      ) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
         if (route === 'home' && period === null) return invalid();
-        const lang = locale(session.locale);
+        const category = url.searchParams.get('category');
+        if (route === 'brands' && category !== 'cars' && category !== 'mobiles') return invalid();
+        const lang = locale((route === 'brands' && url.searchParams.get('lang')) || session.locale);
         const ownedProfile = async (id: string | null) => (
           await db.query(
             `SELECT p.id,p.display_name AS name,p.birth_instant,p.time_precision AS "timePrecision",
@@ -193,6 +200,9 @@ export async function consumer(
         const active = input(profile);
         return async () => {
           if (period && route === 'home') return json(await buildHome(active, period, ...args));
+          if (route === 'chart') return json(await buildChart(active, ...args));
+          if (route === 'brands' && (category === 'cars' || category === 'mobiles'))
+            return json(await buildBrands(active, category, ...args));
           if (route === 'festivals')
             return json(await buildFestivals(active, url.searchParams.get('month'), enabled,
               settings.environment, url.searchParams.get('date')));

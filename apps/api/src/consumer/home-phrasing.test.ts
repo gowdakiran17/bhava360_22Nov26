@@ -1,6 +1,30 @@
 import { expect, it, vi } from 'vitest';
 import { createPhrasingPort } from '@bhava360/ai';
 import { homePhrasing } from './home-phrasing';
+
+it('keeps the original Home text when test phrasing is enabled without a provider key', async () => {
+  const send = vi.fn<typeof fetch>();
+  const port = createPhrasingPort(
+    {
+      APP_ENV: 'test',
+      AI_PHRASER_ALLOW_IN_TEST: 'true',
+      AI_PHRASER_PROVIDER: 'claude',
+    },
+    { fetch: send },
+  );
+  const rephrase = homePhrasing(port, 'Asha', '2027-01-08', 'day', 'en');
+  await expect(
+    rephrase('career', ['You may review plans.', 'A conversation may help.'], {
+      areaLabels: ['Work'],
+      tone: 'Steady',
+    }),
+  ).resolves.toEqual({
+    text: 'You may review plans. A conversation may help.',
+    aiLine: null,
+  });
+  expect(send).not.toHaveBeenCalled();
+});
+
 it('caches only validated public text, isolates model and request scope, and budgets four calls', async () => {
   const source = ['You may review plans.'],
     context = {

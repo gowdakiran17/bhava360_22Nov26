@@ -1,0 +1,279 @@
+import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
+import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
+import {
+  createVedicEngine,
+  createVedicNatalReadingEngine,
+  type NatalMatch,
+  type VedicFacts,
+} from '@bhava360/engine-vedic';
+import {
+  fromVedicNatalReadings,
+  glossaryTerm,
+  homeSentences,
+  label,
+  reading,
+  validPhrasing,
+} from '@bhava360/interpretation';
+import type { PhrasingPort } from '@bhava360/ai';
+import type { Locale } from '@bhava360/i18n';
+import { invalid } from './common';
+import type { HomeProfile } from './home';
+import { homePhrasing } from './home-phrasing';
+
+const signs = [
+  'Aries',
+  'Taurus',
+  'Gemini',
+  'Cancer',
+  'Leo',
+  'Virgo',
+  'Libra',
+  'Scorpio',
+  'Sagittarius',
+  'Capricorn',
+  'Aquarius',
+  'Pisces',
+] as const;
+const planets = [
+  'Sun',
+  'Moon',
+  'Mars',
+  'Mercury',
+  'Jupiter',
+  'Venus',
+  'Saturn',
+  'Rahu',
+  'Ketu',
+] as const;
+const strengthHouses = [11, 6, 9] as const;
+const strengthWords = {
+  Supportive: 'supported',
+  Steady: 'steady',
+  'Take care': 'modest',
+} as const;
+
+async function engines() {
+  const port = await createSwissEphemeris();
+  return {
+    chart: createVedicEngine(port),
+    matcher: createVedicNatalReadingEngine(port),
+  };
+}
+let runtime: ReturnType<typeof engines> | undefined;
+
+export async function buildChart(
+  profile: HomeProfile,
+  locale: Locale,
+  approvedRules: ReadonlySet<string>,
+  enabled: boolean,
+  environment: string,
+  pin: string | null,
+  now = new Date(),
+  phrasingPort?: PhrasingPort,
+) {
+  const { timeZone, latitude, longitude, birthInstantUtc, timePrecision } =
+    profile;
+  let instantUtc = now.toISOString();
+  if (pin !== null) {
+    if (environment !== 'test' || !/^\d{4}-\d{2}-\d{2}$/.test(pin))
+      return invalid();
+    try {
+      instantUtc = resolveBirth(pin, '12:00', timeZone);
+    } catch {
+      return invalid();
+    }
+  }
+  const localDate = calendarDate({ instantUtc, timeZone });
+  const birth = new Date(birthInstantUtc);
+  const birthDate = new Intl.DateTimeFormat(
+    locale === 'en' ? 'en-GB' : locale,
+    {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone,
+    },
+  ).format(birth);
+  const birthTime =
+    timePrecision === 'unknown'
+      ? null
+      : new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+          timeZone,
+        }).format(birth);
+  const meta = {
+    profileId: profile.id,
+    name: profile.name,
+    city: profile.city,
+    timeZone,
+    localDate,
+    birthDate,
+    birthTime,
+  };
+  if (!enabled) return { ...meta, chart: null };
+
+  const e = await (runtime ??= engines().catch((error) => {
+    runtime = undefined;
+    throw error;
+  }));
+  const natal = {
+    latitude,
+    longitude,
+    timeZone,
+    birthInstantUtc,
+    timePrecision,
+  };
+  const facts = e.chart.computeFacts(natal);
+  const strengths = e.chart.computeStrength({
+    ...natal,
+    periodInstantUtc: instantUtc,
+  }).public;
+  const matches = e.matcher.computeFacts(natal, []);
+  const approved = new Set(approvedRules);
+  if (environment === 'test') {
+    const { signals } = fromVedicNatalReadings(
+      matches,
+      calendarWindow(localDate, 'day', timeZone),
+      timePrecision,
+    );
+    for (const { readingId } of signals) if (readingId) approved.add(readingId);
+  }
+  function text(match?: NatalMatch) {
+    if (!match || !approved.has(match.ruleId)) return null;
+    return (
+      homeSentences(reading('vedic', match.ruleId, locale) ?? '', locale).find(
+        (line) =>
+          (locale !== 'en' || /\b(?:may|can)\b/i.test(line)) &&
+          validPhrasing(line, line, locale, []),
+      ) ?? null
+    );
+  }
+  const houseLord = (house: number) =>
+    matches.find(
+      (m) =>
+        m.factor === 'house-lord' &&
+        m.ruleId.startsWith(`vedic.house-lords.lord-${house}-in-house-`),
+    );
+  const name = (key: string) =>
+    label('vedic/planets/catalog.yaml#grahas/' + key, locale) ??
+    glossaryTerm(key, locale) ??
+    null;
+  function sign(number: number) {
+    const key = signs[number - 1];
+    const slug = key.toLowerCase();
+    return {
+      number,
+      key,
+      name:
+        label('vedic/signs/catalog.yaml#signs/' + slug, locale) ??
+        glossaryTerm(slug, locale) ??
+        null,
+    };
+  }
+  function position(p: NonNullable<VedicFacts['lagna']>) {
+    return {
+      sign: sign(p.sign),
+      house: p.house,
+      nakshatra:
+        glossaryTerm(p.nakshatra.id.split('.').at(-1)!, locale) ?? null,
+      pada: p.pada,
+    };
+  }
+  const placements = planets.map((key) => {
+    const id = key.toLowerCase() as keyof VedicFacts['grahas'];
+    const p = facts.grahas[id];
+    return {
+      ...position(p),
+      key,
+      name: name(id),
+      retrograde: p.retrograde,
+      text: text(
+        matches.find((m) => m.factor === 'placement' && m.evidence[0] === id),
+      ),
+    };
+  });
+  const lagna = facts.lagna ? position(facts.lagna) : null;
+  const houses = lagna
+    ? signs.map((_, index) => ({
+        sign: sign(index + 1),
+        number: ((index + 1 - lagna.sign.number + 12) % 12) + 1,
+      }))
+    : [];
+  const ruler = (house: number) =>
+    placements.find(
+      (p) => p.key.toLowerCase() === houseLord(house)?.evidence[0],
+    ) ?? null;
+  const careerRuler = ruler(10);
+  const identity = {
+    rising: text(houseLord(1)),
+    moon: text(matches.find((m) => m.factor === 'birth-star')),
+    sun: placements.find((p) => p.key === 'Sun')!.text,
+  };
+  const identityLines = [
+    ...new Set(Object.values(identity).flatMap((line) => line ?? [])),
+  ];
+  const { aiLine } = await homePhrasing(
+    phrasingPort,
+    profile.id,
+    localDate,
+    'chart',
+    locale,
+  )('identity', identityLines, {
+    firstName: profile.name.trim().split(/\s+/)[0],
+    areaLabels: [],
+  });
+
+  // The overview shows major periods only. Nested periods and calculation evidence stay internal.
+  const timeline = e.chart.computeVimshottari(natal).timeline ?? [];
+  const active = timeline.findIndex(
+    (period) => period.startUtc <= instantUtc && period.endUtc > instantUtc,
+  );
+  const start = Math.max(0, active - 1);
+  const periods =
+    active < 0
+      ? []
+      : timeline.slice(start, start + 4).map((period, index) => ({
+          lord: name(period.lord),
+          start: period.startUtc,
+          end: period.endUtc,
+          current: start + index === active,
+        }));
+
+  return {
+    ...meta,
+    chart: {
+      lagna,
+      houses,
+      placements,
+      identity: { ...identity, aiLine },
+      strengths: strengthHouses.map((house) => {
+        const tone = strengths.houses?.[house - 1]?.tone ?? null;
+        const strength =
+          tone &&
+          label(
+            'vedic/strength/user-words.yaml#labels/' + strengthWords[tone],
+            locale,
+          );
+        const line =
+          text(houseLord(house)) ??
+          placements.find((p) => p.house === house && p.text)?.text ??
+          null;
+        return { house, tone, label: strength || null, text: line };
+      }),
+      venusRulesChart: ruler(1)?.key === 'Venus',
+      career: {
+        ruler: careerRuler && {
+          name: careerRuler.name,
+          sign: careerRuler.sign,
+          house: careerRuler.house,
+        },
+        text: text(houseLord(10)),
+      },
+      periods,
+    },
+  };
+}
+
+export type ChartDTO = Awaited<ReturnType<typeof buildChart>>;
