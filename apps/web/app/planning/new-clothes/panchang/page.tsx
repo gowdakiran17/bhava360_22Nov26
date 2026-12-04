@@ -1,19 +1,18 @@
-import { NewClothes } from '../new-clothes';
+import { LiveNewClothes } from '../live';
 import { clothesLocale } from '../request';
-import { clothesDay } from '../sample';
 
 export default async function CompactPanchangPage({
   searchParams,
 }: {
-  searchParams: Promise<{ lang?: string | string[]; day?: string | string[] }>;
+  searchParams: Promise<{ lang?: string | string[]; day?: string | string[]; date?: string | string[] }>;
 }) {
-  const { lang, day } = await searchParams;
-  const view = clothesDay(day);
+  const { lang, day, date } = await searchParams;
   return (
-    <NewClothes
+    <LiveNewClothes
       {...await clothesLocale(lang)}
-      view={view ?? 'good'}
-      unavailableDay={view === undefined}
+      compact
+      day={Array.isArray(day) ? '' : day}
+      date={process.env.APP_ENV === 'test' && typeof date === 'string' ? date : undefined}
     />
   );
 }
