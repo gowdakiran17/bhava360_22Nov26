@@ -1,0 +1,30 @@
+# Render resolves Node 22 from the root .nvmrc.
+services:
+  - type: web
+    name: bhava360-22nov26-test-web
+    runtime: node
+    region: singapore
+    plan: starter
+    autoDeployTrigger: "off"
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @bhava360/web build
+    startCommand: pnpm --filter @bhava360/web exec next start -H 0.0.0.0 -p "$PORT"
+    healthCheckPath: /
+    envVars:
+      - key: API_ORIGIN
+        sync: false
+      - key: APP_ENV
+        sync: false
+      - key: APP_DISPLAY_NAME
+        sync: false
+      - key: TRUSTED_CLIENT_IP_HEADER
+        sync: false
+
+  - type: web
+    name: bhava360-22nov26-test-admin
+    runtime: node
+    region: singapore
+    plan: starter
+    autoDeployTrigger: "off"
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @bhava360/admin build
+    startCommand: pnpm --filter @bhava360/admin exec next start -H 0.0.0.0 -p "$PORT"
+    healthCheckPath: /
