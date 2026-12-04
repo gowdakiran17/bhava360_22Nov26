@@ -9,9 +9,11 @@ import {
   locale,
   text,
   transaction,
+  uuid,
   type Body,
 } from './common';
 import { otp, tokenHash, type Settings } from './otp';
+import { buildBabyNames } from './baby-names';
 import { buildHome } from './home';
 import { buildPanchang } from './panchang';
 import { consents, profiles } from './profiles';
@@ -133,22 +135,28 @@ export async function consumer(
       ).rows[0];
       if (!session) throw new ApiError(401, 'signIn');
       language = session.locale;
-      if ((route === 'home' || route === 'panchang') && req.method === 'GET') {
+      if ((route === 'home' || route === 'panchang' || route === 'baby-names') && req.method === 'GET') {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
         if (route === 'home' && period === null) return invalid();
+        const babyNames = route === 'baby-names';
+        const requestedProfile = babyNames ? url.searchParams.get('profile') : null;
+        if (requestedProfile !== null && uuid(requestedProfile).toLowerCase() !== session.active_profile_id)
+          throw new ApiError(404, 'missing');
         const lang = locale(session.locale);
         const profile = (
           await db.query(
-            `SELECT p.id,p.display_name AS name,p.birth_instant,p.time_precision AS "timePrecision",
-          l.latitude,l.longitude,l.iana_zone AS "timeZone",l.city,l.name_kn,l.name_hi
+            `SELECT p.id,p.display_name AS name,p.birth_instant,p.relation,p.time_precision AS "timePrecision",
+          l.latitude,l.longitude,l.iana_zone AS "timeZone",p.iana_zone AS "birthZone",l.city,l.name_kn,l.name_hi
           FROM profiles p JOIN places l ON l.id=p.place_id
           WHERE p.id=$1 AND p.user_id=$2 AND p.deleted_at IS NULL`,
             [session.active_profile_id, session.user_id],
           )
         ).rows[0];
-        if (!profile) throw new ApiError(409, 'addProfile');
+        if (requestedProfile !== null && !profile) throw new ApiError(404, 'missing');
+        if (!profile || (babyNames && profile.relation !== 'child'))
+          throw new ApiError(409, 'addProfile');
         const env =
           settings.environment === 'test'
             ? 'development'
@@ -184,7 +192,9 @@ export async function consumer(
         return async () =>
           json(period && route === 'home'
             ? await buildHome(input, period, ...args)
-            : await buildPanchang(input, ...args));
+            : babyNames
+              ? await buildBabyNames({ ...input, timeZone: profile.birthZone }, ...args)
+              : await buildPanchang(input, ...args));
       }
       if (route === 'session' && ['GET', 'PATCH'].includes(req.method)) {
         if (req.method === 'PATCH') {

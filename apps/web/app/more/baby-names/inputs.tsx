@@ -1,4 +1,7 @@
-import { useId, useState } from 'react';
+import { useContext, useId, useState } from 'react';
+import type { Locale } from '@bhava360/i18n';
+import type { LiveNames } from './live';
+import { liveBirth, liveSounds } from './live-copy';
 import { GlyphIcon, SegmentedControl, Toggle } from '@bhava360/ui';
 import {
   Action,
@@ -9,15 +12,10 @@ import {
   Row,
   ScriptCards,
 } from './chrome';
-import {
-  birthSummary,
-  dueWeek,
-  format,
-  padas,
-  sample,
-  stars,
-  type Copy,
-} from './sample';
+import { format, starKeys, type Copy } from './copy';
+import { GalleryData } from './gallery-data';
+
+const padaNumbers = [1, 2, 3, 4] as const;
 
 export type Mode = 'born' | 'due' | 'known';
 type OpenNotice = (label: string) => void;
@@ -26,12 +24,14 @@ function NamesFor({
   c,
   due,
   notice,
+  live,
 }: {
   c: Copy;
   due: boolean;
   notice: OpenNotice;
+  live?: LiveNames;
 }) {
-  const selected = due ? c.namesAny : c.namesBoy;
+  const selected = due || live ? c.namesAny : c.namesBoy;
   return (
     <section>
       <h2>{c.namesFor}</h2>
@@ -42,7 +42,7 @@ function NamesFor({
             key={option}
             aria-pressed={selected === option}
             onClick={() => {
-              if (option !== selected || due) notice(option);
+              if (live || option !== selected || due) notice(option);
             }}
           >
             {option}
@@ -55,11 +55,13 @@ function NamesFor({
 
 function StarPicker({
   c,
+  live,
   all,
   setAll,
   notice,
 }: {
   c: Copy;
+  live?: LiveNames;
   all: boolean;
   setAll: (all: boolean) => void;
   notice: OpenNotice;
@@ -67,18 +69,31 @@ function StarPicker({
   const [search, setSearch] = useState('');
   const id = useId();
   const query = search.trim().toLowerCase();
-  const visible = stars.filter(
-    ([key, sound]) =>
+  const gallery = useContext(GalleryData);
+  const active = live?.feed;
+  const starOptions =
+    gallery?.stars.map(([key, sound]) => ({ name: c[key], sound })) ??
+    starKeys.map((key) => ({
+      name: c[key],
+      sound:
+        active?.star === c[key]
+          ? (active.sounds?.join(' – ') ?? c.comingSoon)
+          : c.comingSoon,
+    }));
+  const visible = starOptions.filter(
+    ({ name, sound }) =>
       !query ||
-      c[key].toLowerCase().includes(query) ||
+      name.toLowerCase().includes(query) ||
       sound.toLowerCase().includes(query),
   );
+  const selectedStar = gallery ? c[gallery.sample.star] : active?.star;
+  const selectedPada = gallery?.sample.pada.n ?? active?.pada;
   return (
     <>
       <section>
         <div className="names-heading">
           <h2>{c.namesPickStar}</h2>
-          <span>{stars.length}</span>
+          <span>{starOptions.length}</span>
         </div>
         <label className="names-search" htmlFor={id}>
           <GlyphIcon name="search" size={19} />
@@ -92,16 +107,16 @@ function StarPicker({
           />
         </label>
         <div className="names-star-grid">
-          {visible.map(([key, sound]) => (
+          {visible.map(({ name, sound }) => (
             <button
-              key={key}
+              key={name}
               type="button"
-              aria-pressed={key === sample.star}
+              aria-pressed={name === selectedStar}
               onClick={() => {
-                if (key !== sample.star) notice(c[key]);
+                if (name !== selectedStar) notice(name);
               }}
             >
-              <strong>{c[key]}</strong>
+              <strong>{name}</strong>
               <small lang="en">{sound}</small>
             </button>
           ))}
@@ -115,20 +130,24 @@ function StarPicker({
       <section>
         <h2>{c.namesPickPada}</h2>
         <div className="names-pada-grid">
-          {padas.map(({ n, sound, kn }) => (
+          {padaNumbers.map((n) => (
             <button
               key={n}
               type="button"
-              aria-pressed={!all && n === sample.pada.n}
+              aria-pressed={!all && n === selectedPada}
               onClick={() =>
-                n === sample.pada.n
+                n === selectedPada
                   ? setAll(false)
                   : notice(format(c.namesPada, { n }))
               }
             >
               <small>{n}</small>
-              <strong lang="en">{sound}</strong>
-              <span lang="kn">{kn}</span>
+              <strong lang="en">
+                {gallery?.padas[n - 1].sound ??
+                  active?.sounds?.[n - 1] ??
+                  c.comingSoon}
+              </strong>
+              <span lang="kn">{gallery?.padas[n - 1].kn ?? c.comingSoon}</span>
             </button>
           ))}
           <button type="button" aria-pressed={all} onClick={() => setAll(true)}>
@@ -137,7 +156,9 @@ function StarPicker({
             <span>{c.namesPadas}</span>
           </button>
         </div>
-        <p className="names-hint">{c.namesRashiNote}</p>
+        <p className="names-hint">
+          {live ? (active?.rashi ?? c.comingSoon) : c.namesRashiNote}
+        </p>
       </section>
     </>
   );
@@ -145,6 +166,8 @@ function StarPicker({
 
 export function Inputs({
   c,
+  locale = 'en',
+  live,
   mode,
   setMode,
   all,
@@ -154,6 +177,8 @@ export function Inputs({
   notice,
 }: {
   c: Copy;
+  locale?: Locale;
+  live?: LiveNames;
   mode: Mode;
   setMode: (mode: Mode) => void;
   all: boolean;
@@ -162,11 +187,22 @@ export function Inputs({
   showResults: () => void;
   notice: OpenNotice;
 }) {
+  const gallery = useContext(GalleryData);
+  const birth = live && liveBirth(live, locale);
+  const week =
+    gallery?.dueWeek.map(([star, time, sounds]) => [
+      c[star],
+      c[time],
+      sounds,
+    ]) ??
+    Array.from({ length: 8 }, () => [c.comingSoon, c.comingSoon, c.comingSoon]);
   const due = mode === 'due';
   const known = mode === 'known';
   return (
     <>
-      {!known && <p className="names-intro">{c.namesIntro}</p>}
+      {!known && (
+        <p className="names-intro">{live ? c.namesLiveIntro : c.namesIntro}</p>
+      )}
       <SegmentedControl
         label={c.namesInputMode}
         value={mode}
@@ -178,7 +214,13 @@ export function Inputs({
         ]}
       />
       {known ? (
-        <StarPicker c={c} all={all} setAll={setAll} notice={notice} />
+        <StarPicker
+          c={c}
+          live={live}
+          all={all}
+          setAll={setAll}
+          notice={notice}
+        />
       ) : (
         <section>
           <h2>{due ? c.namesDue : c.namesDate}</h2>
@@ -187,7 +229,13 @@ export function Inputs({
               field
               icon="calday"
               title={due ? c.namesDue : c.namesDate}
-              detail={due ? c.namesDueDate : c.namesBirthDate}
+              detail={
+                due
+                  ? live
+                    ? c.comingSoon
+                    : c.namesDueDate
+                  : (birth?.day ?? c.namesBirthDate)
+              }
               onClick={() => notice(due ? c.namesDue : c.namesDate)}
             />
             {!due && (
@@ -195,7 +243,7 @@ export function Inputs({
                 field
                 icon="clock"
                 title={c.namesTime}
-                detail={c.namesBirthTime}
+                detail={birth?.time ?? c.namesBirthTime}
                 onClick={() => notice(c.namesTime)}
               />
             )}
@@ -203,25 +251,29 @@ export function Inputs({
               field
               icon="pin"
               title={c.namesPlace}
-              detail={c.namesPlaceValue}
+              detail={
+                due && live ? c.comingSoon : (birth?.place ?? c.namesPlaceValue)
+              }
               onClick={() => notice(c.namesPlace)}
             />
           </div>
-          <p className="names-hint">{due ? c.namesDueNote : c.namesPadaTime}</p>
+          <p className="names-hint">
+            {due ? (live ? c.comingSoon : c.namesDueNote) : c.namesPadaTime}
+          </p>
         </section>
       )}
       {due && (
         <section>
           <div className="names-heading">
             <h2>{c.namesWeek}</h2>
-            <span>{c.namesWeekDates}</span>
+            <span>{live ? c.comingSoon : c.namesWeekDates}</span>
           </div>
           <ul className="names-panel names-week">
-            {dueWeek.map(([star, time, sounds]) => (
-              <li key={star}>
+            {week.map(([star, time, sounds], index) => (
+              <li key={index}>
                 <div>
-                  <strong>{c[star]}</strong>
-                  <p>{c[time]}</p>
+                  <strong>{star}</strong>
+                  <p>{time}</p>
                 </div>
                 <span lang="en">{sounds}</span>
               </li>
@@ -229,7 +281,7 @@ export function Inputs({
           </ul>
         </section>
       )}
-      <NamesFor c={c} due={due} notice={notice} />
+      <NamesFor c={c} due={due} live={live} notice={notice} />
       {mode === 'born' && (
         <section>
           <h2>{c.namesProfile}</h2>
@@ -237,8 +289,10 @@ export function Inputs({
             <Row
               icon="baby"
               tone="rose"
-              title={c.namesBaby + ' · ' + c.namesSon}
-              detail={birthSummary(c)}
+              title={live?.name ?? c.namesBaby + ' · ' + c.namesSon}
+              detail={
+                birth?.summary ?? gallery?.birthSummary(c) ?? c.comingSoon
+              }
               href={profileHref}
             />
             <Consent c={c} />
@@ -253,7 +307,7 @@ export function Inputs({
           <strong>{c.namesReminder}</strong>
           <Toggle
             label={c.namesReminder}
-            checked
+            checked={!live}
             onChange={() => notice(c.namesReminder)}
           />
         </div>
@@ -267,32 +321,69 @@ export function Inputs({
 
 export function Profile({
   c,
+  locale = 'en',
+  live,
+  openProfiles,
   resultsHref,
   shortlistHref,
   notice,
 }: {
   c: Copy;
+  locale?: Locale;
+  live?: LiveNames;
+  openProfiles?: () => void;
   resultsHref: string;
   shortlistHref: string;
   notice: OpenNotice;
 }) {
+  const gallery = useContext(GalleryData);
+  const feed = live?.feed;
+  const pada = gallery?.sample.pada.n ?? feed?.pada;
   return (
     <>
       <section className="names-panel names-hero names-profile-hero">
         <Mandala />
-        <div className="names-baby-avatar">
+        <div
+          className="names-baby-avatar"
+          {...(live && {
+            role: 'button',
+            tabIndex: 0,
+            'aria-label': c.dsSwitch,
+            onClick: openProfiles,
+            onKeyDown: (event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openProfiles?.();
+              }
+            },
+          })}
+        >
           <GlyphIcon name="baby" size={41} />
         </div>
-        <h2>{c.namesBaby}</h2>
+        <h2>{live?.name ?? c.namesBaby}</h2>
         <p>
-          {birthSummary(c)}
+          {live ? liveBirth(live, locale).summary : gallery!.birthSummary(c)}
           <br />
-          {c.namesAdded}
+          {live ? c.comingSoon : c.namesAdded}
         </p>
         <div className="names-pills">
-          <Pill tone="accent">{c.namesStarChip}</Pill>
-          <Pill tone="accent">{format(c.namesPada, { n: sample.pada.n })}</Pill>
-          <Pill tone="accent">{c.namesMoonChip}</Pill>
+          <Pill tone="accent">
+            {live
+              ? feed
+                ? format(c.namesLiveStar, { star: feed.star })
+                : c.comingSoon
+              : c.namesStarChip}
+          </Pill>
+          <Pill tone="accent">
+            {pada ? format(c.namesPada, { n: pada }) : c.comingSoon}
+          </Pill>
+          <Pill tone="accent">
+            {live
+              ? feed
+                ? format(c.namesLiveMoon, { rashi: feed.rashi })
+                : c.comingSoon
+              : c.namesMoonChip}
+          </Pill>
         </div>
         <Action icon="edit" secondary onClick={() => notice(c.namesEdit)}>
           {c.namesEdit}
@@ -300,12 +391,21 @@ export function Profile({
       </section>
       <section className="names-panel names-hero names-ideas">
         <div className="names-eyebrow names-new">
-          <GlyphIcon name="spark" size={14} /> {c.namesNew}
+          {!live && <GlyphIcon name="spark" size={14} />} {c.namesNew}
         </div>
         <h2>{c.namesStarIdeas}</h2>
-        <p>{c.namesStarIdeasBody}</p>
+        <p>
+          {live
+            ? feed?.sounds
+              ? c.namesLiveCustom
+              : c.comingSoon
+            : c.namesStarIdeasBody}
+        </p>
         <LotusPot />
-        <ScriptCards values={sample.sound} />
+        <ScriptCards
+          values={live ? liveSounds(live) : gallery!.sample.sound}
+          unavailable={c.comingSoon}
+        />
         <a className="button names-action" href={resultsHref}>
           <GlyphIcon name="baby" size={17} />
           {c.namesFind}
@@ -316,7 +416,7 @@ export function Profile({
           icon="heart"
           tone="rose"
           title={c.namesShortlist}
-          detail={c.namesLastSaved}
+          detail={live ? c.comingSoon : c.namesLastSaved}
           href={shortlistHref}
         />
         <Consent c={c} />

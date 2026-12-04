@@ -1,34 +1,17 @@
-import type { ReactNode } from 'react';
-import { GlyphIcon, SegmentedControl } from '@bhava360/ui';
+import { useContext, type ReactNode } from 'react';
+import type { Locale } from '@bhava360/i18n';
+import { AIBadge, GlyphIcon, SegmentedControl } from '@bhava360/ui';
+import type { LiveEntry, LiveNames } from './live';
+import { liveSounds } from './live-copy';
 import { Action, FilterChip, Mandala, Pill, ScriptCards } from './chrome';
-import {
-  compareNames,
-  format,
-  names,
-  numbers,
-  origins,
-  padas,
-  sample,
-  shortlist,
-  styles,
-  type Copy,
-  type Entry,
-  type Name,
-} from './sample';
+import { format, origins, styles, type Copy } from './copy';
+import { GalleryData } from './gallery-data';
+import type { Entry } from './sample';
 
 export type Scope = 'exact' | 'all' | 'filtered';
 type Notice = (title: string) => void;
 
-const exact = names.filter(({ pada }) => pada === sample.pada.n);
-const filtered = exact.filter(
-  ({ en, origin }) => origin !== 'namesOther' && en.length < 8,
-);
-export const resultsFor = { exact, all: names, filtered };
-const saved = new Set<Name>(shortlist.map((entry) => entry.en));
-
-function padaLabel(c: Copy, n: (typeof padas)[number]['n']) {
-  return format(c.namesPada, { n }) + ' · ' + padas[n - 1].sound;
-}
+const padaNumbers = [1, 2, 3, 4] as const;
 
 export function Fit({
   c,
@@ -49,17 +32,27 @@ export function Tags({
   entry: Entry;
   showPada?: boolean;
 }) {
+  const gallery = useContext(GalleryData)!;
   return (
     <>
       <Pill tone={entry.style}>{c[entry.style]}</Pill>
       <Pill>{c[entry.origin]}</Pill>
-      {showPada && <Pill>{padaLabel(c, entry.pada)}</Pill>}
+      {showPada && (
+        <Pill>
+          {format(c.namesPada, { n: entry.pada }) +
+            ' · ' +
+            gallery.padas[entry.pada - 1].sound}
+        </Pill>
+      )}
     </>
   );
 }
 
 function Save({ c, entry, notice }: { c: Copy; entry: Entry; notice: Notice }) {
-  const label = saved.has(entry.en)
+  const saved = useContext(GalleryData)?.shortlist.some(
+    (name) => name.en === entry.en,
+  );
+  const label = saved
     ? c.namesSaved + ' · ' + entry.en
     : format(c.namesSave, { name: entry.en });
   return (
@@ -67,7 +60,7 @@ function Save({ c, entry, notice }: { c: Copy; entry: Entry; notice: Notice }) {
       className="names-heart"
       type="button"
       aria-label={label}
-      aria-pressed={saved.has(entry.en)}
+      aria-pressed={saved}
       onClick={() => notice(label)}
     >
       <GlyphIcon name="heart" size={23} />
@@ -91,7 +84,7 @@ function NameRow({
   fit?: 'dsHarmonious' | 'dsNeutral' | 'dsDifferent';
   picked?: boolean;
   pick?: () => void;
-  openName: (name: Name) => void;
+  openName: (name: string) => void;
   notice: Notice;
 }) {
   return (
@@ -130,8 +123,91 @@ function NameRow({
   );
 }
 
+function LiveNameRow({
+  c,
+  locale,
+  entry,
+  feed,
+  showPada,
+  isShortlist,
+  openName,
+  notice,
+}: {
+  c: Copy;
+  locale: Locale;
+  entry?: LiveEntry;
+  feed: LiveNames['feed'] | undefined;
+  showPada?: boolean;
+  isShortlist?: boolean;
+  openName: (name: string) => void;
+  notice: Notice;
+}) {
+  const meaning = entry?.meanings[locale];
+  const label = entry
+    ? format(c.namesSave, { name: entry.spelling })
+    : c.namesSaved;
+  return (
+    <li
+      className="names-name-row"
+      data-picked={isShortlist ? false : undefined}
+    >
+      {isShortlist && (
+        <button
+          className="names-pick"
+          type="button"
+          aria-label={c.namesPickThree}
+          aria-pressed={false}
+          onClick={() => notice(c.namesPickThree)}
+        >
+          <span />
+        </button>
+      )}
+      <button
+        className="names-name-content"
+        type="button"
+        onClick={() =>
+          entry ? openName(entry.spelling) : notice(c.namesMeaning)
+        }
+      >
+        <span className="names-name-title">
+          <strong className="display" lang={entry ? 'en' : undefined}>
+            {entry?.spelling ?? c.comingSoon}
+          </strong>
+          <span>{entry && c.comingSoon}</span>
+          <span />
+        </span>
+        <span className="names-meaning">
+          {entry && (meaning ?? c.comingSoon)}
+        </span>
+        <span className="names-pills">
+          <Pill>{c.comingSoon}</Pill>
+          <Pill>–</Pill>
+          {showPada && entry && (
+            <Pill>
+              {format(c.namesPada, { n: entry.pada })} ·{' '}
+              {feed?.sounds?.[entry.pada - 1]}
+            </Pill>
+          )}
+          {isShortlist && <Pill>–</Pill>}
+        </span>
+      </button>
+      <button
+        className="names-heart"
+        type="button"
+        aria-label={label}
+        aria-pressed={false}
+        onClick={() => notice(label)}
+      >
+        <GlyphIcon name="heart" size={23} />
+      </button>
+    </li>
+  );
+}
+
 export function Results({
   c,
+  locale = 'en',
+  live,
   scope,
   setScope,
   openFilters,
@@ -140,32 +216,76 @@ export function Results({
   notice,
 }: {
   c: Copy;
+  locale?: Locale;
+  live?: LiveNames;
   scope: Scope;
   setScope: (scope: Scope) => void;
   openFilters: () => void;
   openShortlist: () => void;
-  openName: (name: Name) => void;
+  openName: (name: string) => void;
   notice: Notice;
 }) {
-  const entries = resultsFor[scope];
+  const gallery = useContext(GalleryData);
+  const entries = gallery?.resultsFor[scope] ?? [];
+  const feed = live?.feed;
+  const currentSound = feed?.sounds?.[feed.pada - 1] ?? c.comingSoon;
+  const liveEntries = feed?.names?.filter(
+    (entry) => scope === 'all' || entry.pada === feed.pada,
+  );
+  const resultCount = live ? (liveEntries?.length ?? 0) : entries.length;
   return (
     <>
       <section className="names-panel names-hero names-sound">
         <Mandala />
         <div className="names-eyebrow">{c.namesStarting}</div>
-        <h2>{c.namesResultStar}</h2>
-        <ScriptCards values={sample.sound} />
-        <p>{c.namesCustom}</p>
+        <h2>
+          {live
+            ? feed
+              ? format(c.namesLiveResultStar, {
+                  star: feed.star,
+                  pada: format(c.namesPada, { n: feed.pada }),
+                  rashi: feed.rashi,
+                })
+              : c.comingSoon
+            : c.namesResultStar}
+        </h2>
+        <ScriptCards
+          values={live ? liveSounds(live) : gallery!.sample.sound}
+          unavailable={c.comingSoon}
+        />
+        <p>
+          {feed?.aiLine && <AIBadge label={c.aiBadge} />}
+          {live ? (feed?.copy ?? c.comingSoon) : c.namesCustom}
+        </p>
         <div className="names-other-sounds">
-          <p>{c.namesOtherSounds}</p>
+          <p>
+            {feed
+              ? feed.sounds
+                ? format(c.namesLiveOtherSounds, { star: feed.star })
+                : c.comingSoon
+              : c.namesOtherSounds}
+          </p>
           <div className="names-chip-list">
-            {padas
-              .filter(({ n }) => n !== sample.pada.n)
-              .map(({ n, sound, kn }) => (
-                <FilterChip key={n} onClick={() => notice(padaLabel(c, n))}>
-                  <span lang="en">{sound}</span> <span lang="kn">{kn}</span>
-                </FilterChip>
-              ))}
+            {padaNumbers
+              .filter((n) => n !== (gallery?.sample.pada.n ?? feed?.pada ?? 1))
+              .map((n) => {
+                const sound =
+                  gallery?.padas[n - 1].sound ?? feed?.sounds?.[n - 1] ?? null;
+                const label = format(c.namesPada, { n });
+                return (
+                  <FilterChip
+                    key={n}
+                    onClick={() =>
+                      notice(gallery ? label + ' · ' + sound : label)
+                    }
+                  >
+                    <span lang={sound ? 'en' : undefined}>
+                      {sound ?? label}
+                    </span>{' '}
+                    <span lang="kn">{gallery?.padas[n - 1].kn}</span>
+                  </FilterChip>
+                );
+              })}
           </div>
         </div>
       </section>
@@ -175,7 +295,12 @@ export function Results({
           value={scope === 'all' ? 'all' : 'exact'}
           onChange={setScope}
           options={[
-            { key: 'exact', label: c.namesExact },
+            {
+              key: 'exact',
+              label: live
+                ? format(c.namesLiveExact, { sound: currentSound })
+                : c.namesExact,
+            },
             { key: 'all', label: c.namesAllPadas },
           ]}
         />
@@ -188,9 +313,11 @@ export function Results({
               key={key}
               onClick={() => notice(c[key])}
               count={
-                entries.filter(
-                  (entry) => entry.style === key || entry.origin === key,
-                ).length
+                live
+                  ? '–'
+                  : entries.filter(
+                      (entry) => entry.style === key || entry.origin === key,
+                    ).length
               }
             >
               {c[key]}
@@ -199,24 +326,53 @@ export function Results({
         </div>
         <div className="names-meta">
           <strong role="status">
-            {format(c.namesResultCount, { n: entries.length })}
+            {live
+              ? liveEntries
+                ? format(c.namesLiveResultCount, { n: resultCount })
+                : c.comingSoon
+              : format(c.namesResultCount, { n: resultCount })}
           </strong>
-          <span>{c.namesSort}</span>
+          <span>{live && !liveEntries ? c.comingSoon : c.namesSort}</span>
         </div>
         <ul className="names-panel names-name-list">
-          {entries.map((entry) => (
-            <NameRow
-              key={entry.en}
-              c={c}
-              entry={entry}
-              showPada={scope === 'all'}
-              openName={openName}
-              notice={notice}
-            />
-          ))}
+          {live ? (
+            liveEntries?.length ? (
+              liveEntries.map((entry) => (
+                <LiveNameRow
+                  key={entry.spelling}
+                  c={c}
+                  locale={locale}
+                  feed={feed}
+                  entry={entry}
+                  showPada={scope === 'all'}
+                  openName={openName}
+                  notice={notice}
+                />
+              ))
+            ) : (
+              <LiveNameRow
+                c={c}
+                locale={locale}
+                feed={feed}
+                openName={openName}
+                notice={notice}
+              />
+            )
+          ) : (
+            entries.map((entry) => (
+              <NameRow
+                key={entry.en}
+                c={c}
+                entry={entry}
+                showPada={scope === 'all'}
+                openName={openName}
+                notice={notice}
+              />
+            ))
+          )}
         </ul>
         <p className="names-hint">
-          {c.namesReview} · {c.namesNumbersNote}
+          {live ? c.comingSoon : c.namesReview + ' · ' + c.namesNumbersNote}
         </p>
       </section>
       <aside className="names-panel names-dock">
@@ -224,8 +380,8 @@ export function Results({
           <GlyphIcon name="heart" size={22} />
         </span>
         <span className="names-row-copy">
-          <strong>{c.namesInShortlist}</strong>
-          <span>{c.namesCompareUpTo}</span>
+          <strong>{live ? c.namesShortlist : c.namesInShortlist}</strong>
+          <span>{live ? c.comingSoon : c.namesCompareUpTo}</span>
         </span>
         <Action onClick={openShortlist}>{c.namesView}</Action>
       </aside>
@@ -235,6 +391,8 @@ export function Results({
 
 export function Shortlist({
   c,
+  locale = 'en',
+  live,
   picked,
   pick,
   openName,
@@ -243,13 +401,17 @@ export function Shortlist({
   openCompare,
 }: {
   c: Copy;
-  picked: readonly Name[];
-  pick: (name: Name) => void;
-  openName: (name: Name) => void;
+  locale?: Locale;
+  live?: LiveNames;
+  picked: readonly string[];
+  pick: (name: Entry['en']) => void;
+  openName: (name: string) => void;
   notice: Notice;
   openShare: () => void;
   openCompare: () => void;
 }) {
+  const gallery = useContext(GalleryData);
+  const feed = live?.feed;
   return (
     <>
       <section className="names-shortlist" aria-label={c.namesShortlist}>
@@ -258,22 +420,42 @@ export function Shortlist({
           <strong role="status">
             {format(c.namesPicked, { n: picked.length })}
           </strong>
-          <span>{c.namesStarAndSound}</span>
+          <span>
+            {live
+              ? feed
+                ? format(c.namesLiveStarAndSound, {
+                    star: feed.star,
+                    sound: feed.sounds?.[feed.pada - 1] ?? c.comingSoon,
+                  })
+                : c.comingSoon
+              : c.namesStarAndSound}
+          </span>
         </div>
         <ul className="names-panel names-name-list">
-          {shortlist.map((entry) => (
-            <NameRow
-              key={entry.en}
+          {live ? (
+            <LiveNameRow
               c={c}
-              entry={entry}
-              showPada={entry.pada !== sample.pada.n}
-              fit={numbers[entry.en].fit}
-              picked={picked.includes(entry.en)}
-              pick={() => pick(entry.en)}
+              locale={locale}
+              feed={feed}
+              isShortlist
               openName={openName}
               notice={notice}
             />
-          ))}
+          ) : (
+            gallery!.shortlist.map((entry) => (
+              <NameRow
+                key={entry.en}
+                c={c}
+                entry={entry}
+                showPada={entry.pada !== gallery!.sample.pada.n}
+                fit={gallery!.numbers[entry.en].fit}
+                picked={picked.includes(entry.en)}
+                pick={() => pick(entry.en)}
+                openName={openName}
+                notice={notice}
+              />
+            ))
+          )}
         </ul>
         <div className="names-actions">
           <Action icon="share" secondary onClick={openShare}>
@@ -283,7 +465,9 @@ export function Shortlist({
             {c.namesCompareThree}
           </Action>
         </div>
-        <p className="names-hint">{c.namesShortlistNote}</p>
+        <p className="names-hint">
+          {live ? c.comingSoon : c.namesShortlistNote}
+        </p>
       </section>
     </>
   );
@@ -298,6 +482,7 @@ export function Compare({
   notice: Notice;
   openShare: () => void;
 }) {
+  const { compareNames, padas, numbers } = useContext(GalleryData)!;
   const facts: {
     key: string;
     label: string;

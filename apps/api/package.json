@@ -17,6 +17,7 @@
     "react": "^19",
     "react-dom": "^19",
     "yaml": "^2.9.1",
+    "@bhava360/engine-numerology": "workspace:*",
     "@bhava360/engine-vedic": "workspace:*",
     "@bhava360/interpretation": "workspace:*",
     "@bhava360/ephemeris-swiss": "workspace:*"

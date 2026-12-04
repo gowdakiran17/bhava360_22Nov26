@@ -1,6 +1,6 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
 
-export type Copy = ReturnType<typeof catalogue>;
+import { format, origins, styles, type Copy } from './copy';
 export type NameKey = keyof Copy;
 
 export const stars = [
@@ -58,12 +58,6 @@ export const sample = Object.freeze({
   birthNumber: 7,
 } as const);
 
-export const styles = [
-  'namesClassical',
-  'namesTraditional',
-  'namesModern',
-] as const;
-export const origins = ['namesSanskrit', 'namesKannada', 'namesOther'] as const;
 type Style = (typeof styles)[number];
 type Origin = (typeof origins)[number];
 type Pada = (typeof padas)[number]['n'];
@@ -264,18 +258,6 @@ export const details = {
   },
 } as const;
 
-export const languages = {
-  en: catalogue('en').english,
-  kn: catalogue('kn').kannada,
-  hi: catalogue('hi').namesHindi,
-};
-
-export function format(text: string, values: Record<string, string | number>) {
-  return text.replace(/\{(\w+)\}/g, (match, key) =>
-    String(values[key] ?? match),
-  );
-}
-
 export function birthSummary(c: Copy) {
   return format(c.namesBornSummary, {
     date: c.namesBirthDate,
@@ -299,3 +281,9 @@ export function sharePreview(locale: Locale, meanings: boolean) {
     c.namesShareEndText,
   ].join('\n');
 }
+
+const exact = names.filter(({ pada }) => pada === sample.pada.n);
+const filtered = exact.filter(
+  ({ en, origin }) => origin !== 'namesOther' && en.length < 8,
+);
+export const resultsFor = { exact, all: names, filtered };
