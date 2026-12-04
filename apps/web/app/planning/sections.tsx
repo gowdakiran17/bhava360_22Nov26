@@ -1,13 +1,13 @@
-import type { Locale } from '@bhava360/i18n';
-import { Card, Button, Icon, GlyphIcon, Toggle, AIBadge } from '@bhava360/ui';
-import { SendIcon } from '../home/illustrations';
 import {
-  bestDates,
-  careDates,
-  todayTimes,
-  datePart,
-  type Copy,
-} from './sample';
+  Card,
+  Button,
+  Icon,
+  GlyphIcon,
+  Toggle,
+  AIBadge,
+} from '@bhava360/ui';
+import { SendIcon } from '../home/illustrations';
+import type { Copy, Pick, PlannerData, Time } from './data';
 type Actions = { c: Copy; soon: (s: string) => void };
 export function Windows({ values }: { values: readonly string[] }) {
   return (
@@ -23,23 +23,28 @@ export function Windows({ values }: { values: readonly string[] }) {
 }
 export function BestDates({
   c,
-  locale,
+  picks,
+  datePart,
   soon,
   day,
-}: { locale: Locale; day: (n: number) => void } & Actions) {
+}: {
+  picks: readonly Pick[];
+  datePart: PlannerData['datePart'];
+  day: (n: number) => void;
+} & Actions) {
   return (
     <div className="plan-stack">
-      {bestDates.map((x) => (
+      {picks.map((x) => (
         <Card key={x.day}>
           <header className="plan-pick">
             <div className="plan-stamp">
-              <small>{datePart(locale, x.day, { weekday: 'short' })}</small>
+              <small>{datePart(x.day, { weekday: 'short' })}</small>
               <b>{x.day}</b>
-              {datePart(locale, x.day, { month: 'short' })}
+              {datePart(x.day, { month: 'short' })}
             </div>
             <div>
-              <b>{c[x.title]}</b>
-              <p>{c[x.text]}</p>
+              <b>{x.title}</b>
+              <p>{x.text}</p>
             </div>
           </header>
           <Windows values={x.windows} />
@@ -56,32 +61,22 @@ export function BestDates({
     </div>
   );
 }
-export function Care({ c }: { c: Copy }) {
+export function Care({ rows }: { rows: PlannerData['care'] }) {
   return (
     <div className="plan-stack">
-      {careDates.map(([date, title, body]) => (
+      {rows.map(({ date, title, text }) => (
         <article key={date} className="plan-care">
           <header>
-            <b>{c[date]}</b>
-            <strong>{c[title]}</strong>
+            <b>{date}</b>
+            <strong>{title}</strong>
           </header>
-          <p>{c[body]}</p>
+          <p>{text}</p>
         </article>
       ))}
     </div>
   );
 }
-export function TimeRow({
-  title,
-  time,
-  note,
-  kind,
-}: {
-  title: string;
-  time: string;
-  note: string;
-  kind: string;
-}) {
+export function TimeRow({ title, time, note, kind }: Time) {
   return (
     <div className="plan-time" data-kind={kind}>
       <div>
@@ -92,42 +87,41 @@ export function TimeRow({
     </div>
   );
 }
-export function GoodTimes({ c }: { c: Copy }) {
+export function GoodTimes({ c, data }: { c: Copy; data: PlannerData }) {
   return (
     <Card>
       <p className="plan-light">
         <Icon name="Take care" size={14} />{' '}
         <span>
-          <b>{c.plannerLightDay}</b> {c.plannerLightNote}
+          <b>{data.lightTitle}</b> {data.lightNote}
         </span>
       </p>
-      {todayTimes.map(([label, time, body, kind]) => (
-        <TimeRow
-          key={label}
-          title={c[label]}
-          time={time}
-          note={c[body]}
-          kind={kind}
-        />
+      {data.times.map((row) => (
+        <TimeRow key={row.title + row.time} {...row} />
       ))}
       <div className="plan-horizon">
         <span>
-          {c.homeSunrise} <b>6:27 AM</b>
+          {c.homeSunrise} <b>{data.rise}</b>
         </span>
         <span>
-          {c.homeSunset} <b>5:52 PM</b>
+          {c.homeSunset} <b>{data.set}</b>
         </span>
       </div>
     </Card>
   );
 }
-export function Reminders({ c, soon }: Actions) {
+export function Reminders({
+  c,
+  soon,
+  reminder,
+  sample,
+}: Actions & { reminder: string; sample: boolean }) {
   return (
     <Card>
       {[
-        [c.plannerAddMine, c.plannerAddMineText],
-        [c.plannerEvening, c.plannerEveningText],
-        [c.plannerDigest, c.plannerDigestText],
+        [c.plannerAddMine, reminder],
+        [c.plannerEvening, sample ? c.plannerEveningText : c.comingSoon],
+        [c.plannerDigest, sample ? c.plannerDigestText : c.comingSoon],
       ].map(([title, text], i) => (
         <div key={title} className="plan-reminder">
           <span>
@@ -148,7 +142,7 @@ export function Reminders({ c, soon }: Actions) {
           ) : (
             <Toggle
               label={title}
-              checked={i === 1}
+              checked={sample && i === 1}
               onChange={() => soon(title)}
             />
           )}
@@ -157,13 +151,13 @@ export function Reminders({ c, soon }: Actions) {
     </Card>
   );
 }
-export function Ask({ c, soon }: Actions) {
+export function Ask({ c, soon, sample }: Actions & { sample: boolean }) {
   return (
     <Card>
       <h3>
-        {c.plannerAsk} <AIBadge label={c.aiBadge} />
+        {c.plannerAsk} {sample && <AIBadge label={c.aiBadge} />}
       </h3>
-      <p>{c.plannerAskText}</p>
+      <p>{sample ? c.plannerAskText : c.comingSoon}</p>
       <form
         className="plan-question"
         onSubmit={(e) => {
@@ -176,7 +170,11 @@ export function Ask({ c, soon }: Actions) {
           <SendIcon />
         </button>
       </form>
-      {[c.plannerQ1, c.plannerQ2, c.plannerQ3].map((q) => (
+      {[
+        sample ? c.plannerQ1 : c.plannerAskVehicle,
+        c.plannerQ2,
+        c.plannerQ3,
+      ].map((q) => (
         <button className="plan-suggestion" onClick={() => soon(q)} key={q}>
           {q}
           <GlyphIcon name="chev" size={14} />

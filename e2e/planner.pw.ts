@@ -19,11 +19,8 @@ for (const locale of ['en', 'kn'] as const)
           consumer.push(r.url());
       });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.goto('/planning?lang=' + locale);
+      await page.goto('/dev/gallery/planner?lang=' + locale);
       await page.evaluate(() => document.fonts.ready);
-      await expect(
-        page.getByRole('link', { name: c.navPlanning }),
-      ).toHaveAttribute('aria-current', 'page');
       await expect(page.getByText(c.sampleHeroDate)).toBeVisible();
       await page.screenshot({ path: base + '-390x844.png' });
       await page.screenshot({ path: base + '-full.png', fullPage: true });

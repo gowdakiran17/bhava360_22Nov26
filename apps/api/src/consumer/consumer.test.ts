@@ -371,6 +371,7 @@ it('requires an owned active profile, validates the civil date and honors the Ve
   const get = (path: string, env = 'test') =>
     call(path, 'GET', undefined, auth, env);
   expect((await get(route)).status).toBe(409);
+  expect((await get('planner')).status).toBe(409);
   const [profile] = await (await get('profiles')).json();
   await call('profiles/' + profile.id + '/switch', 'POST', {}, auth);
   expect((await get('home?period=year')).status).toBe(400);
@@ -436,11 +437,41 @@ it('requires an owned active profile, validates the civil date and honors the Ve
   await grant(false);
   expect((await (await fixtureHome()).json()).feed.aiLine).toBeNull();
   expect(requests).toHaveLength(count);
+  const planner = 'planner?date=2026-12-03';
+  expect((await call(planner, 'GET', undefined, '')).status).toBe(401);
+  expect((await get('planner?date=2026-12-32')).status).toBe(400);
+  async function plannerFor(name: string, city: string, date: string, time: string, id?: string) {
+    const [place] = await (await get('places?q=' + city)).json();
+    const added = await call(id ? 'profiles/' + id : 'profiles', id ? 'PATCH' : 'POST', {
+      display_name: name, relation: 'other', adult_permission: true,
+      local_date: date, local_time: time, time_precision: 'known', place_id: place.id,
+    }, auth);
+    expect(added.status).toBe(200);
+    const selected = await added.json();
+    expect((await call('profiles/' + selected.id + '/switch', 'POST', {}, auth)).ok).toBe(true);
+    const response = await call(planner, 'GET', undefined, auth, 'test', origin, '127.0.0.1', port);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    const result = await response.json();
+    expect(result).toMatchObject({
+      profileId: selected.id, timeZone: 'Asia/Kolkata', localDate: '2026-12-03',
+      feed: { aiLine: null },
+    });
+    expect(JSON.stringify(result)).not.toMatch(/ruleIds|convention|evidence|birthInstant|ranked|score|chartId|bestMonths/);
+    return result;
+  }
+  const ashaPlanner = await plannerFor('Asha', 'Bengaluru', '1999-01-20', '14:00', profile.id);
+  const raviPlanner = await plannerFor('Ravi', 'Mysuru', '1985-08-03', '14:10');
+  expect(ashaPlanner.city).not.toBe(raviPlanner.city);
+  expect(ashaPlanner.feed.times).not.toEqual(raviPlanner.feed.times);
+  expect(ashaPlanner.feed.days).not.toEqual(raviPlanner.feed.days);
+  expect(requests).toHaveLength(count);
   await pool.query(
     "UPDATE feature_flags SET value='false' WHERE key='module.vedic' AND environment='development'",
   );
   expect((await (await get(route)).json()).feed).toBeNull();
-}, 30000);
+  expect((await (await get(planner)).json()).feed).toBeNull();
+}, 60000);
 
 it('returns an in-app fixture code for test email and phone without logging it', async () => {
   await pool.query(

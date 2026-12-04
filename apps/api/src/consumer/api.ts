@@ -14,6 +14,7 @@ import {
 import { otp, tokenHash, type Settings } from './otp';
 import { buildHome } from './home';
 import { buildPanchang } from './panchang';
+import { buildPlanner } from './planner';
 import { consents, profiles } from './profiles';
 
 const cookie = '__Host-bhava-consumer';
@@ -133,7 +134,7 @@ export async function consumer(
       ).rows[0];
       if (!session) throw new ApiError(401, 'signIn');
       language = session.locale;
-      if ((route === 'home' || route === 'panchang') && req.method === 'GET') {
+      if ((route === 'home' || route === 'panchang' || route === 'planner') && req.method === 'GET') {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
@@ -181,6 +182,8 @@ export async function consumer(
         const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
         const args = [lang, approvedRules, enabled, settings.environment,
           url.searchParams.get('date'), undefined, aiConsent ? phrasingPort : undefined] as const;
+        if (route === 'planner')
+          return async () => json(await buildPlanner(input, ...args));
         return async () =>
           json(period && route === 'home'
             ? await buildHome(input, period, ...args)

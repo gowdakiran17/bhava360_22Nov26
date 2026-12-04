@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import { catalogue } from '@bhava360/i18n';
-import { Planner } from '../app/planning/planner';
+import { SamplePlanner as Planner } from '../app/dev/gallery/planner/sample-planner';
+import { samplePlanner } from '../app/planning/sample';
 import { Day } from '../app/planning/day';
 const c = catalogue('en');
 it('renders the frozen December fixture, the purchase dates and the consumer lock', () => {
@@ -45,10 +46,17 @@ it('keeps Ravi’s month frame and sections without Asha’s data', () => {
     '12:14–1:11 PM',
     'plan-date"',
   ])
-    expect(html).not.toContain(s.replaceAll("'", "&#x27;"));
+    expect(html).not.toContain(s.replaceAll("'", '&#x27;'));
 });
 it('renders the approved 14 December purchase windows and local day panchang', () => {
-  const html = renderToStaticMarkup(<Day c={c} soon={() => {}} />);
+  const html = renderToStaticMarkup(
+    <Day
+      c={c}
+      data={samplePlanner(c, 'en').day(14, 'plannerVehicle')!}
+      purchase
+      soon={() => {}}
+    />,
+  );
   for (const s of [
     c.plannerForYou,
     '6:33–7:30 AM',
