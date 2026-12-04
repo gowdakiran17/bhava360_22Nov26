@@ -15,6 +15,7 @@ import {
   type NavItem,
 } from '@bhava360/ui';
 import { Home } from './home/home';
+import { changeLocale } from './more/locale';
 const routes = {
   home: '/',
   chart: '/chart',
@@ -58,27 +59,6 @@ export function Shell({
   const title = active ? labels[active] : c.offlineTitle;
   const [sheet, setSheet] = useState('');
   const { choice, choose } = useTheme();
-  function changeLocale(value: Locale) {
-    const localHTTP =
-      location.protocol === 'http:' &&
-      ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-    document.cookie =
-      'bhava-lang=' +
-      value +
-      '; Path=/; SameSite=Lax; Max-Age=31536000' +
-      (localHTTP ? '' : '; Secure');
-    void fetch('/consumer/session', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ locale: value }),
-    }).catch(() => {});
-    if (query.has('lang')) {
-      const next = new URLSearchParams(query);
-      next.delete('lang');
-      router.replace(path + (next.size ? '?' + next : ''));
-    }
-    router.refresh();
-  }
   const bar = (
     <AppBar
       appName={appName}
@@ -123,7 +103,7 @@ export function Shell({
                       key={code}
                       lang={code}
                       selected={code === locale}
-                      onClick={() => changeLocale(code)}
+                      onClick={() => changeLocale(code, path, query, router)}
                     >
                       {languages[code]}
                     </Chip>
