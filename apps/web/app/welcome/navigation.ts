@@ -1,0 +1,29 @@
+import type { Locale } from '@bhava360/i18n';
+import { ConsumerError, consumer } from '../signin/consumer';
+
+export function onboardingLinks(locale: Locale) {
+  const lang = '?lang=' + locale;
+  return {
+    home: '/' + lang,
+    signIn: '/signin' + lang,
+    welcome: '/welcome' + lang,
+    add: '/more/me/family' + lang,
+  };
+}
+
+export function afterSignIn(locale: Locale, profiles: readonly unknown[]) {
+  const { home, welcome } = onboardingLinks(locale);
+  return profiles.length ? home : welcome;
+}
+
+export async function welcomeRedirect(locale: Locale, signal?: AbortSignal) {
+  const { home, signIn } = onboardingLinks(locale);
+  try {
+    await consumer(locale, 'session', { signal });
+    const profiles = await consumer<unknown[]>(locale, 'profiles', { signal });
+    return profiles.length ? home : null;
+  } catch (error) {
+    if (error instanceof ConsumerError && error.status === 401) return signIn;
+    throw error;
+  }
+}

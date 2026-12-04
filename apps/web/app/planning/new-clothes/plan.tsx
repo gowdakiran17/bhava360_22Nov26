@@ -1,42 +1,44 @@
 import { AIBadge, GlyphIcon, Icon } from '@bhava360/ui';
 import { ClothesIcon } from './icons';
-import { planDays, type ClothesCopy } from './sample';
+import type { ClothesCopy, PlanDisplay } from './display';
 
-export function ClothesPlan({ c, openSoon }: { c: ClothesCopy; openSoon: () => void }) {
-  const windows = [
-    { star: c.clothesUttara, time: c.clothesUttaraTime, description: c.clothesHealth },
-    { star: c.clothesHasta, time: c.clothesHastaTime, description: c.clothesSuccess },
-  ];
+export function ClothesPlan({ c, data, sample, openSoon, openDay }: {
+  c: ClothesCopy;
+  data: PlanDisplay;
+  sample?: boolean;
+  openSoon: () => void;
+  openDay?: (date: string) => void;
+}) {
   return (
     <>
       <section className="clothes-card clothes-reading" aria-labelledby="clothes-reading-title">
         <header className="clothes-reading-header">
           <span className="clothes-shirt"><ClothesIcon name="shirt" size={22} /></span>
           <div>
-            <p className="clothes-eyebrow">{c.clothesToday}</p>
-            <h2 id="clothes-reading-title">{c.clothesPlanTitle}</h2>
+            <p className="clothes-eyebrow">{data.date}</p>
+            <h2 id="clothes-reading-title">{data.title}</h2>
           </div>
           <span className="clothes-good-day">
-            <Icon name="Supportive" size={14} />{c.clothesGoodDay}
+            <Icon name={sample ? 'Supportive' : 'clock'} size={14} />{data.verdict}
           </span>
         </header>
-        {windows.map(({ star, time, description }) => (
-          <div className="clothes-window" key={star}>
-            <div><h3>{star}</h3><strong>{time}</strong></div>
+        {data.windows.map(({ label, time, description }) => (
+          <div className="clothes-window" key={label}>
+            <div><h3>{label}</h3><strong>{time}</strong></div>
             <p>{description}</p>
           </div>
         ))}
-        <p className="clothes-reading-note"><strong>{c.clothesWhy}</strong> {c.clothesWhyDetail}</p>
+        <p className="clothes-reading-note"><strong>{c.clothesWhy}</strong> {data.note}</p>
       </section>
 
       <section className="clothes-next" aria-labelledby="clothes-next-title">
-        <h2 id="clothes-next-title">{c.clothesNext}</h2>
+        <h2 id="clothes-next-title">{data.upcomingTitle}</h2>
         <ul>
-          {planDays(c).map(({ weekday, date, day, reading }) => (
-            <li key={date}>
-              <button type="button" className="clothes-card clothes-next-day" aria-haspopup="dialog" onClick={openSoon}>
+          {data.upcoming.map(({ weekday, date, day, reading, detail }, index) => (
+            <li key={date ?? index}>
+              <button type="button" className="clothes-card clothes-next-day" aria-haspopup={!date || !openDay ? 'dialog' : undefined} onClick={date && openDay ? () => openDay(date) : openSoon}>
                 <time dateTime={date}><span>{weekday}</span><b>{day}</b></time>
-                <span><strong>{reading}</strong><span>{c.clothesBothSupportive}</span></span>
+                <span><strong>{reading}</strong><span>{detail}</span></span>
               </button>
             </li>
           ))}
@@ -54,8 +56,8 @@ export function ClothesPlan({ c, openSoon }: { c: ClothesCopy; openSoon: () => v
 
       <button type="button" className="clothes-card clothes-ask" aria-haspopup="dialog" onClick={openSoon}>
         <span>
-          <strong>{c.clothesAsk} <AIBadge label={c.aiBadge} /></strong>
-          <span>{c.clothesAskPrompt}</span>
+          <strong>{c.clothesAsk}{sample && <> <AIBadge label={c.aiBadge} /></>}</strong>
+          <span>{sample ? c.clothesAskPrompt : c.comingSoon}</span>
         </span>
         <span className="clothes-primary clothes-send"><ClothesIcon name="send" size={17} /></span>
       </button>
