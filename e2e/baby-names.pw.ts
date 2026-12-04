@@ -1,10 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import type { BabyNamesDTO } from '../apps/api/src/consumer/baby-names';
 import { mkdir } from 'node:fs/promises';
 import { catalogue } from '../packages/i18n/src';
 import { sharePreview } from '../apps/web/app/more/baby-names/sample';
 
-const route = '/more/baby-names';
+const route = '/dev/gallery/baby-names';
+const liveRoute = '/more/baby-names';
 const dir = 'artifacts/screens/S11';
 const phone = { width: 390, height: 844 };
 
@@ -253,4 +257,125 @@ test('Baby names keeps unsupported input, saving, filters and sharing on the sam
     sharePreview('kn', false),
   );
   expect(requests).toEqual([]);
+});
+
+const run = promisify(execFile);
+
+for (const locale of ['en', 'kn', 'hi'] as const) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`LIVE-09 Baby names ${locale} ${theme} uses active child facts in each phone view`, async ({ page }) => {
+      test.setTimeout(120_000);
+      const c = catalogue(locale);
+      const lang = '?lang=' + locale;
+      const { stdout } = await run(process.execPath, ['--import', 'tsx', 'e2e/baby-names-fixtures.mts', locale]);
+      const children: BabyNamesDTO[] = JSON.parse(stdout);
+      const [kabir, dev] = children;
+      let active = kabir.profileId;
+      let staleResponse = false;
+      const writes: string[] = [];
+      await page.route('**/consumer/**', async (route) => {
+        const { pathname, searchParams } = new URL(route.request().url());
+        if (route.request().method() !== 'GET') writes.push(pathname);
+        if (pathname === '/consumer/session')
+          return route.fulfill({ json: { active_profile_id: active, locale } });
+        if (pathname === '/consumer/profiles')
+          return route.fulfill({ json: children.map((child) => ({
+            id: child.profileId, display_name: child.name, relation: 'child',
+          })) });
+        if (pathname === '/consumer/profiles/dev/switch' && route.request().method() === 'POST') {
+          active = dev.profileId;
+          return route.fulfill({ json: { active_profile_id: active } });
+        }
+        if (pathname === '/consumer/baby-names') {
+          expect(searchParams.get('profile')).toBe(active);
+          if (active === dev.profileId && !staleResponse) {
+            staleResponse = true;
+            return route.fulfill({ json: { ...kabir, name: 'Kabir (stale)' } });
+          }
+          return route.fulfill({ json: active === kabir.profileId ? kabir : dev });
+        }
+        return route.abort();
+      });
+
+      const prefix = `artifacts/screens/LIVE-09/${locale}-${theme}`;
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.goto(liveRoute + lang);
+      const day = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+        timeZone: kabir.timeZone, day: 'numeric', month: 'short', year: 'numeric',
+      });
+      await expect(page.locator('.names-field').first()).toContainText(day.format(new Date(kabir.birthInstantUtc)));
+      await expect(page.locator('a.names-row')).toContainText(kabir.name);
+      await capture(page, prefix, 'input');
+
+      await page.getByRole('button', { name: c.namesIdeas, exact: true }).click();
+      await expect(page.locator('.names-sound h2')).toContainText(kabir.feed!.star);
+      const sound = kabir.feed!.sounds![kabir.feed!.pada - 1];
+      await expect(page.locator('.names-script').first()).toContainText(sound);
+      await capture(page, prefix, 'results');
+
+      await page.getByRole('radio', { name: c.namesAllPadas }).check();
+      const save = page.locator('.names-name-list .names-heart').first();
+      await save.click();
+      await expect(page.getByRole('dialog')).toContainText(c.comingSoon);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('main')).not.toContainText(/\b(?:lucky|unlucky|score|good name|bad name)\b|best months/i);
+      await page.getByRole('button', { name: c.namesView, exact: true }).click();
+      await expect(page.locator('.names-shortlist')).toContainText(kabir.feed!.star);
+      await expect(page.locator('.names-shortlist')).toContainText(c.comingSoon);
+      await capture(page, prefix, 'shortlist');
+
+      await page.goto(liveRoute + '/profile' + lang);
+      await expect(page.getByRole('heading', { name: kabir.name, level: 1 })).toBeVisible();
+      await expect(page.locator('.names-profile-hero')).toContainText(kabir.feed!.star);
+      await capture(page, prefix, 'profile');
+
+      await page.getByRole('button', { name: c.dsSwitch }).click();
+      await page.getByRole('button', { name: dev.name, exact: true }).click();
+      await expect(page.getByRole('heading', { name: dev.name, level: 1 })).toBeVisible();
+      expect(kabir.feed!.star).not.toBe(dev.feed!.star);
+      await expect(page.locator('.names-profile-hero')).toContainText(dev.feed!.star);
+      await expect(page.locator('main')).not.toContainText(/Kabir \(stale\)|\b(?:lucky|unlucky)\b/i);
+      await expect(page.locator('.names-script').first()).toContainText(dev.feed!.sounds![dev.feed!.pada - 1]);
+      expect(staleResponse).toBe(true);
+      expect(writes).toEqual(['/consumer/profiles/dev/switch']);
+    });
+  }
+}
+
+test('LIVE-09 Baby names shows sign-in, empty, and retry states without sample data', async ({ page }) => {
+  const c = catalogue('en');
+  let state = 'signed-out';
+  await page.route('**/consumer/session', async (route) => {
+    if (state === 'signed-out') return route.fulfill({ status: 401 });
+    if (state === 'error') return route.fulfill({ status: 503 });
+    return route.fulfill({ json: { active_profile_id: 'asha' } });
+  });
+  await page.route('**/consumer/profiles', async (route) => route.fulfill({
+    json: [{ id: 'asha', display_name: 'Asha', relation: 'self' }],
+  }));
+  await page.goto(liveRoute + '?lang=en');
+  await expect(page.getByRole('link', { name: c.signIn })).toBeVisible();
+  await expect(page.getByText(c.namesBirthDate, { exact: true })).toHaveCount(0);
+  state = 'error';
+  await page.reload();
+  await expect(page.getByText(c.homeLiveError)).toBeVisible();
+  state = 'empty';
+  await page.getByRole('button', { name: c.homeLiveRetry }).click();
+  await expect(page.getByRole('button', { name: c.namesLiveAddChild })).toBeVisible();
+});
+
+test('LIVE-09 Baby names keeps unapproved sections in place with Coming soon', async ({ page }) => {
+  const c = catalogue('en');
+  const { stdout } = await run(process.execPath, ['--import', 'tsx', 'e2e/baby-names-fixtures.mts', 'en', 'production']);
+  const [child]: BabyNamesDTO[] = JSON.parse(stdout);
+  await page.route('**/consumer/session', (route) => route.fulfill({ json: { active_profile_id: child.profileId } }));
+  await page.route('**/consumer/profiles', (route) => route.fulfill({
+    json: [{ id: child.profileId, display_name: child.name, relation: 'child' }],
+  }));
+  await page.route('**/consumer/baby-names?*', (route) => route.fulfill({ json: child }));
+  await page.goto(liveRoute + '?lang=en&view=results');
+  await expect(page.locator('.names-sound h2')).toContainText(child.feed!.star);
+  await expect(page.locator('.names-scripts')).toContainText(c.comingSoon);
+  await expect(page.locator('.names-name-list')).toContainText(c.comingSoon);
+  await expect(page.locator('main')).not.toContainText(/draft|\b(?:lucky|unlucky)\b|Raghav|Rajeev/i);
 });

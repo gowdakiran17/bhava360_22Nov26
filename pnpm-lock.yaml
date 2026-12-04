@@ -62,6 +62,9 @@ importers:
       '@bhava360/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@bhava360/engine-numerology':
+        specifier: workspace:*
+        version: link:../../packages/engine-numerology
       '@bhava360/engine-vedic':
         specifier: workspace:*
         version: link:../../packages/engine-vedic

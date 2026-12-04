@@ -13,6 +13,7 @@ import {
   type Body,
 } from './common';
 import { otp, tokenHash, type Settings } from './otp';
+import { buildBabyNames } from './baby-names';
 import { buildHome } from './home';
 import { buildChart } from './chart';
 import { buildCompatibility } from './compatibility';
@@ -142,7 +143,10 @@ export async function consumer(
       language = session.locale;
       if (
         req.method === 'GET' &&
-        ['home', 'panchang', 'chart', 'brands', 'new-clothes', 'compatibility', 'dasha', 'transits'].includes(route)
+        [
+          'home', 'panchang', 'chart', 'brands', 'new-clothes',
+          'compatibility', 'dasha', 'transits', 'baby-names',
+        ].includes(route)
       ) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
@@ -154,19 +158,25 @@ export async function consumer(
         if (route === 'transits' && view === null) return invalid();
         const category = url.searchParams.get('category');
         if (route === 'brands' && category !== 'cars' && category !== 'mobiles') return invalid();
+        const babyNames = route === 'baby-names';
+        const requestedProfile = babyNames ? url.searchParams.get('profile') : null;
+        if (requestedProfile !== null && uuid(requestedProfile).toLowerCase() !== session.active_profile_id)
+          throw new ApiError(404, 'missing');
         const lang = locale(
           ((route === 'brands' || route === 'compatibility') && url.searchParams.get('lang')) || session.locale,
         );
         const profile = (
           await db.query(
-            `SELECT p.id,p.display_name AS name,p.birth_instant,p.time_precision AS "timePrecision",
-          l.latitude,l.longitude,l.iana_zone AS "timeZone",l.city,l.name_kn,l.name_hi
+            `SELECT p.id,p.display_name AS name,p.birth_instant,p.relation,p.time_precision AS "timePrecision",
+          l.latitude,l.longitude,l.iana_zone AS "timeZone",p.iana_zone AS "birthZone",l.city,l.name_kn,l.name_hi
           FROM profiles p JOIN places l ON l.id=p.place_id
           WHERE p.id=$1 AND p.user_id=$2 AND p.deleted_at IS NULL`,
             [session.active_profile_id, session.user_id],
           )
         ).rows[0];
-        if (!profile) throw new ApiError(409, 'addProfile');
+        if (requestedProfile !== null && !profile) throw new ApiError(404, 'missing');
+        if (!profile || (babyNames && profile.relation !== 'child'))
+          throw new ApiError(409, 'addProfile');
         let pair;
         if (route === 'compatibility') {
           const a = uuid(url.searchParams.get('a')).toLowerCase();
@@ -233,6 +243,8 @@ export async function consumer(
           if (route === 'transits' && view) return json(await buildTransits(input, view, ...args));
           if (route === 'brands' && (category === 'cars' || category === 'mobiles'))
             return json(await buildBrands(input, category, ...args));
+          if (babyNames)
+            return json(await buildBabyNames({ ...input, timeZone: profile.birthZone }, ...args));
           return json(await buildPanchang(input, ...args));
         };
       }

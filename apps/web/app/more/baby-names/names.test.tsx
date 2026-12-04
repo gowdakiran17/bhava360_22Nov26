@@ -1,17 +1,25 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { catalogue } from '@bhava360/i18n';
-import { BabyNames } from './baby-names';
+import { BabyNamesSample } from './sample-screen';
+import { GalleryData } from './gallery-data';
+import * as sample from './sample';
+import type { ReactNode } from 'react';
 import { Inputs } from './inputs';
-import { Compare, Results, resultsFor } from './results';
-import { sharePreview, shortlist, stars } from './sample';
+import { Compare, Results } from './results';
+import { resultsFor, sharePreview, shortlist, stars } from './sample';
 import { Detail, Filters, Share } from './sheets';
 
 const c = catalogue('en');
 const noop = () => {};
+function renderSample(screen: ReactNode) {
+  return renderToStaticMarkup(
+    <GalleryData.Provider value={sample}>{screen}</GalleryData.Provider>,
+  );
+}
 
 it('renders the Born sample under its own More navigation with a profile link', () => {
-  const html = renderToStaticMarkup(<BabyNames locale="en" />);
+  const html = renderToStaticMarkup(<BabyNamesSample locale="en" />);
   for (const text of [
     c.namesTitle,
     c.namesDate,
@@ -31,7 +39,7 @@ it('renders the Born sample under its own More navigation with a profile link', 
 
 it('keeps the synthetic profile, languages, and shortlist entry visible', () => {
   const html = renderToStaticMarkup(
-    <BabyNames locale="en" initial="profile" />,
+    <BabyNamesSample locale="en" initial="profile" />,
   );
   for (const text of [
     c.namesBaby,
@@ -49,7 +57,7 @@ it('keeps the synthetic profile, languages, and shortlist entry visible', () => 
 
 it('renders the eight frozen due-week transitions and all 27 selectable stars', () => {
   function input(mode: 'due' | 'known') {
-    return renderToStaticMarkup(
+    return renderSample(
       <Inputs
         c={c}
         mode={mode}
@@ -87,7 +95,7 @@ it('keeps exact, all-pada and approved filtered results limited to the fixture',
   expect(Object.values(resultsFor).map((entries) => entries.length)).toEqual([
     12, 16, 10,
   ]);
-  const all = renderToStaticMarkup(
+  const all = renderSample(
     <Results
       c={c}
       scope="all"
@@ -107,7 +115,7 @@ it('keeps exact, all-pada and approved filtered results limited to the fixture',
     c.namesInShortlist,
   ])
     expect(all).toContain(text);
-  const filters = renderToStaticMarkup(
+  const filters = renderSample(
     <Filters c={c} notice={noop} apply={noop} clear={noop} />,
   );
   for (const text of [
@@ -128,7 +136,7 @@ it.each([
 ] as const)(
   'shows %s with its approved numbers and locked admin row',
   (name, sound, chaldean, pythagorean, fit) => {
-    const html = renderToStaticMarkup(
+    const html = renderSample(
       <Detail c={c} name={name} notice={noop} compare={noop} />,
     );
     for (const text of [
@@ -154,10 +162,10 @@ it('renders only the four saved names and the approved comparison', () => {
     'Rishi',
   ]);
   const saved = renderToStaticMarkup(
-    <BabyNames locale="en" initial="shortlist" />,
+    <BabyNamesSample locale="en" initial="shortlist" />,
   );
   expect(saved).toContain('3 of 3 picked');
-  const compare = renderToStaticMarkup(
+  const compare = renderSample(
     <Compare c={c} notice={noop} openShare={noop} />,
   );
   expect(compare).toContain(c.namesCompareNote);
@@ -179,7 +187,7 @@ it.each(['en', 'kn', 'hi'] as const)(
     for (const entry of shortlist)
       expect(preview).toContain(entry[locale] + ': ' + local[entry.meaning]);
     expect(sharePreview(locale, false)).not.toContain(local.namesRajeevMeaning);
-    const html = renderToStaticMarkup(
+    const html = renderSample(
       <Share c={local} locale={locale} notice={noop} />,
     );
     expect(html).toContain('aria-checked="false"');
@@ -196,7 +204,7 @@ it('renders each entry point without making a request', () => {
       'results',
       'shortlist',
     ] as const) {
-      renderToStaticMarkup(<BabyNames locale="kn" initial={initial} />);
+      renderToStaticMarkup(<BabyNamesSample locale="kn" initial={initial} />);
     }
     expect(fetch).not.toHaveBeenCalled();
   } finally {

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button, GlyphIcon, type GlyphName } from '@bhava360/ui';
-import { languages, type Copy } from './sample';
+import { languages, type Copy } from './copy';
 
 export function Action({
   children,
@@ -106,7 +106,7 @@ export function FilterChip({
   onClick,
 }: {
   children: ReactNode;
-  count?: number;
+  count?: number | string;
   selected?: boolean;
   onClick: () => void;
 }) {
@@ -126,9 +126,11 @@ export function FilterChip({
 export function ScriptCards({
   values,
   compact = false,
+  unavailable,
 }: {
-  values: Record<keyof typeof languages, string>;
+  values: Record<keyof typeof languages, string | null>;
   compact?: boolean;
+  unavailable?: string;
 }) {
   return (
     <div
@@ -136,8 +138,10 @@ export function ScriptCards({
     >
       {(['en', 'kn', 'hi'] as const).map((lang) => (
         <div className="names-script" key={lang} lang={lang}>
-          <strong className="display">{values[lang]}</strong>
-          <span>{languages[lang]}</span>
+          <strong className="display">{values[lang] ?? '–'}</strong>
+          <span title={values[lang] === null ? languages[lang] : undefined}>
+            {values[lang] === null ? unavailable : languages[lang]}
+          </span>
         </div>
       ))}
     </div>

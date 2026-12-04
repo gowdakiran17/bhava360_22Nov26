@@ -10,6 +10,7 @@ import { beforeAll, afterAll, it, expect, vi } from 'vitest';
 import { resolveBirth } from '@bhava360/core';
 import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
 import { createVedicEngine } from '@bhava360/engine-vedic';
+import type { BabyNamesDTO } from './baby-names';
 import { buildNewClothes, type NewClothesDTO } from './new-clothes';
 import type { PanchangDTO } from './panchang';
 import { buildDasha, type DashaDTO } from './dasha';
@@ -572,6 +573,85 @@ it('projects local Panchang data for each selected profile and matches the engin
   expect(results[0].feed?.windows?.abhijit).not.toEqual(results[1].feed?.windows?.abhijit);
   expect((await get('panchang?date=2026-02-30')).status).toBe(400);
 });
+
+it('serves live Baby names for the session-owned active child and keeps AI opt-in', async () => {
+  const route = 'baby-names';
+  expect((await call(route, 'GET', undefined, '')).status).toBe(401);
+  await pool.query("UPDATE otp_challenges SET created_at=created_at-interval '31 seconds'");
+  const auth = await login('email', 'meera@example.test');
+  const get = (path: string, port?: PhrasingPort) =>
+    call(path, 'GET', undefined, auth, 'test', origin, '127.0.0.1', port);
+  expect((await get(route)).status).toBe(409);
+  const [self] = await (await get('profiles')).json();
+  const switchTo = (id: string) => call('profiles/' + id + '/switch', 'POST', {}, auth);
+  expect((await switchTo(self.id)).status).toBe(200);
+  expect((await get(route)).status).toBe(409);
+  const foreign = (await pool.query(
+    "SELECT id FROM profiles WHERE display_name='Ravi' AND id<>$1 LIMIT 1", [self.id],
+  )).rows[0];
+  expect((await get(route + '?profile=' + foreign.id)).status).toBe(404);
+  expect((await call('session', 'PATCH', { locale: 'en' }, auth)).status).toBe(200);
+
+  const phrase = vi.fn<PhrasingPort['phrase']>(async (input) => ({
+    text: JSON.parse(input).sentences.join(' '), attribution: '✦ AI',
+  }));
+  const port = { phrase };
+  const flagSQL = "UPDATE feature_flags SET value=to_jsonb($1::boolean) WHERE key='module.vedic' AND environment='development'";
+  const previousFlag = (await pool.query(
+    "SELECT value FROM feature_flags WHERE key='module.vedic' AND environment='development'",
+  )).rows[0].value;
+  await pool.query(flagSQL, [true]);
+  const outputs: BabyNamesDTO[] = [];
+  const engine = createVedicEngine(await createSwissEphemeris());
+  for (const [name, city, local_date, local_time] of [
+    ['Kabir', 'Bengaluru', '2026-01-08', '01:20'],
+    ['Dev', 'Chennai', '2026-04-03', '08:10'],
+  ]) {
+    const [place] = await (await get('places?q=' + city)).json();
+    const saved = await call('profiles', 'POST', {
+      display_name: name, local_date, local_time, place_id: place.id,
+      time_precision: 'known', relation: 'child',
+    }, auth);
+    expect(saved.status).toBe(200);
+    const { id } = await saved.json();
+    expect((await get(route + '?profile=' + id)).status).toBe(404);
+    expect((await switchTo(id)).status).toBe(200);
+    const query = route + '?profile=' + id;
+    const response = await get(query + '&date=2026-12-03', port);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    const dto: BabyNamesDTO = await response.json();
+    const birthInstantUtc = resolveBirth(local_date, local_time, place.iana_zone);
+    const { nakshatra, pada } = engine.computeFacts({
+      birthInstantUtc, timeZone: place.iana_zone, timePrecision: 'known',
+      latitude: Number(place.latitude), longitude: Number(place.longitude),
+    }).grahas.moon;
+    expect(dto).toMatchObject({
+      profileId: id, name, city, timeZone: place.iana_zone, birthInstantUtc: new Date(birthInstantUtc).toISOString(),
+      localDate: '2026-12-03', feed: { star: nakshatra.name, pada, sounds: expect.any(Array), aiLine: null },
+    });
+    expect(await (await get(query + '&date=2026-02-30')).json()).toHaveProperty('error', 'invalid');
+    expect(JSON.stringify(dto)).not.toMatch(/\b(?:unlucky|lucky|score)\b|rule_key|source|alternatives|longitude/i);
+    outputs.push(dto);
+  }
+  expect(outputs[0].feed?.star).not.toBe(outputs[1].feed?.star);
+  expect(outputs[0].feed?.sounds).not.toEqual(outputs[1].feed?.sounds);
+  expect(phrase).not.toHaveBeenCalled();
+  expect((await get(route + '?profile=' + outputs[0].profileId)).status).toBe(404);
+  expect((await call('consents', 'POST', {
+    adult: true, terms: true, birthDetails: true, consent_version: 'fixture-v1', ai: true,
+  }, auth)).status).toBe(200);
+  await get(route + '?profile=' + outputs[1].profileId, port);
+  expect(phrase).toHaveBeenCalledTimes(1);
+
+  try {
+    await pool.query(flagSQL, [false]);
+    expect(await (await get(route + '?profile=' + outputs[1].profileId, port)).json()).toMatchObject({ feed: null });
+    expect(phrase).toHaveBeenCalledTimes(1);
+  } finally {
+    await pool.query(flagSQL, [previousFlag]);
+  }
+}, 30000);
 
 it('serves the selected Chart through the authenticated route with consent, flags and no-store', async () => {
   const path = 'chart?date=2026-12-03';
