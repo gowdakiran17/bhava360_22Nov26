@@ -1,6 +1,6 @@
-import { Brands } from './brands';
+import { LiveBrands } from './live';
 import { brandsPreferences, type BrandsQuery } from './request';
 
 export default async function BrandsPage({ searchParams }: { searchParams: BrandsQuery }) {
-  return <Brands screen="hub" {...await brandsPreferences(searchParams)} />;
+  return <LiveBrands screen="hub" {...await brandsPreferences(searchParams)} />;
 }
