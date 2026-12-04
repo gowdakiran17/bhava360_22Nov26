@@ -663,3 +663,141 @@ it('grounds Ask in the selected profile, gates phrasing by consent, and caps acc
     await pool.query('DELETE FROM users WHERE id=$1', [owner.id]);
   }
 }, 30_000);
+
+it('serves the selected Chart through the authenticated route with consent, flags and no-store', async () => {
+  const path = 'chart?date=2026-12-03';
+  const flagSql = "WHERE key='module.vedic' AND environment='development'";
+  const original = (
+    await pool.query('SELECT value FROM feature_flags ' + flagSql)
+  ).rows[0].value;
+  await pool.query(
+    "UPDATE otp_challenges SET created_at=created_at-interval '31 seconds'",
+  );
+  expect((await call(path, 'GET', undefined, '')).status).toBe(401);
+  const auth = await login('email', address);
+  const get = (route: string, port?: PhrasingPort) =>
+    call(route, 'GET', undefined, auth, 'test', origin, '127.0.0.1', port);
+  const post = (route: string, body: object) => call(route, 'POST', body, auth);
+  const noProfile = await get(path);
+  expect(noProfile.status).toBe(409);
+  expect(await noProfile.json()).toMatchObject({ error: 'addProfile' });
+  expect((await call('session', 'PATCH', { locale: 'en' }, auth)).ok).toBe(
+    true,
+  );
+  const existing: { id: string; display_name: string }[] = await (
+    await get('profiles')
+  ).json();
+  const saved: string[] = [];
+  for (const [name, city, date, time] of [
+    ['Asha', 'Bengaluru', '1999-01-20', '14:00'],
+    ['Ravi', 'Mysuru', '1985-08-03', '14:10'],
+  ]) {
+    const [place] = await (await get('places?q=' + city)).json();
+    const current = existing.find((p) => p.display_name === name);
+    const response = await call(
+      current ? 'profiles/' + current.id : 'profiles',
+      current ? 'PATCH' : 'POST',
+      {
+        display_name: name,
+        relation: name === 'Asha' ? 'self' : 'family',
+        adult_permission: true,
+        place_id: place.id,
+        local_date: date,
+        local_time: time,
+        time_precision: 'known',
+      },
+      auth,
+    );
+    expect(response.ok).toBe(true);
+    saved.push((await response.json()).id);
+  }
+  const switchTo = async (id: string) =>
+    expect((await post('profiles/' + id + '/switch', {})).ok).toBe(true);
+  const grant = async (ai: boolean) =>
+    expect(
+      (
+        await post('consents', {
+          adult: true,
+          terms: true,
+          birthDetails: true,
+          ai,
+          consent_version: 'fixture-v1',
+        })
+      ).ok,
+    ).toBe(true);
+  const phrase = vi.fn<PhrasingPort['phrase']>(async (input) => ({
+    text: JSON.parse(input).sentences.join(' '),
+    attribution: '✦ AI',
+  }));
+  try {
+    await switchTo(saved[0]);
+    await pool.query("UPDATE feature_flags SET value='false' " + flagSql);
+    expect(await (await get(path, { phrase })).json()).toMatchObject({
+      profileId: saved[0],
+      chart: null,
+    });
+    await pool.query("UPDATE feature_flags SET value='true' " + flagSql);
+    await grant(false);
+    const response = await get(path, { phrase });
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    const asha = await response.json();
+    expect(asha).toMatchObject({
+      profileId: saved[0],
+      city: 'Bengaluru',
+      timeZone: 'Asia/Kolkata',
+      birthDate: '20 Jan 1999',
+      birthTime: '2:00 PM',
+      chart: { identity: { aiLine: null }, placements: expect.any(Array) },
+    });
+    expect(phrase).not.toHaveBeenCalled();
+    await grant(true);
+    expect((await (await get(path)).json()).chart.identity.aiLine).toBeNull();
+    expect(
+      (await (await get(path, { phrase })).json()).chart.identity.aiLine,
+    ).toEqual(expect.any(String));
+    expect(phrase).toHaveBeenCalledOnce();
+    await grant(false);
+    expect(
+      (await (await get(path, { phrase })).json()).chart.identity.aiLine,
+    ).toBeNull();
+    expect(phrase).toHaveBeenCalledOnce();
+    await switchTo(saved[1]);
+    const ravi = await (await get(path)).json();
+    expect(ravi).toMatchObject({ profileId: saved[1], city: 'Mysuru' });
+    expect(ravi.chart.placements).not.toEqual(asha.chart.placements);
+    expect((await get('chart?date=2026-02-31')).status).toBe(400);
+  } finally {
+    await pool.query('UPDATE feature_flags SET value=$1 ' + flagSql, [
+      original,
+    ]);
+  }
+}, 30000);
+
+it('serves Brands for the active session only and returns private responses', async () => {
+  const route = 'brands?category=mobiles';
+  await pool.query("UPDATE otp_challenges SET created_at=created_at-interval '31 seconds'");
+  expect((await call(route, 'GET', undefined, '')).status).toBe(401);
+  const auth = await login('email', 'asha@example.test');
+  const get = (path: string) => call(path, 'GET', undefined, auth);
+  expect((await get(route)).status).toBe(409);
+  expect((await get('brands?category=bikes')).status).toBe(400);
+  const rows = await (await get('profiles')).json();
+  const asha = rows.find((row: { display_name: string }) => row.display_name === 'Asha');
+  const [place] = await (await get('places?q=Bengaluru')).json();
+  const saved = await call('profiles/' + asha.id, 'PATCH', {
+    display_name: 'Asha', local_date: '1999-01-20', local_time: '14:00', place_id: place.id,
+    time_precision: 'known', relation: 'self', adult_permission: true,
+  }, auth);
+  expect(saved.ok).toBe(true);
+  expect((await call('profiles/' + asha.id + '/switch', 'POST', {}, auth)).status).toBe(200);
+  await pool.query(
+    "UPDATE feature_flags SET value='true' WHERE key='module.vedic' AND environment='development'",
+  );
+  const response = await get(route + '&lang=en');
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  expect(await response.json()).toMatchObject({
+    profileId: asha.id, category: 'mobiles', feed: { birthStar: 'Shatabhisha', aiLine: null },
+  });
+});

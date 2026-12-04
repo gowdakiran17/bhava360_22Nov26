@@ -9,3 +9,4 @@ export * from './compose';
 export { label, glossaryTerm, message, reading } from './period-copy';
 export * from './home-content';
 export * from './phrase';
+export { validPhrasing } from './phrasing-validation';

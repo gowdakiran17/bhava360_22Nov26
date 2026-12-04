@@ -31,6 +31,7 @@ export const config = {
     '/dev/gallery',
     '/dev/gallery/home',
     '/dev/gallery/ask',
+    '/dev/gallery/chart',
     '/design-system',
   ],
 };

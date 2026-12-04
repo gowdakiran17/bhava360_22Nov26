@@ -1,6 +1,6 @@
 import { cookies, headers } from 'next/headers';
 import { resolveLocale } from '../../../lib/locale';
-import { Me } from './me';
+import { LiveMe } from './live';
 import './me.css';
 
 export default async function MePage({
@@ -19,5 +19,5 @@ export default async function MePage({
     preferences.get('bhava-lang')?.value,
     requestHeaders.get('accept-language') ?? '',
   );
-  return <Me locale={locale} />;
+  return <LiveMe locale={locale} />;
 }

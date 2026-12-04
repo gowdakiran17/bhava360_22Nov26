@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { brandsCatalogue } from '../../../../packages/i18n/src/brands';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import {
@@ -19,8 +19,8 @@ import {
   type TileArtName,
 } from './illustrations';
 import { LotusPot } from './baby-names/chrome';
-import { changeLocale } from './locale';
-import { moreSample } from './sample';
+import { AccountStatus } from './account-status';
+import type { AccountStatus as StatusValue } from './account';
 import './more.css';
 
 const languages = {
@@ -86,11 +86,16 @@ function Tile({
   );
 }
 
-export function MoreHub({ locale }: { locale: Locale }) {
+export function MoreHub({ locale, name, avatarName = name, status, retry, changeLocale }: {
+  locale: Locale;
+  name?: string;
+  avatarName?: string;
+  status: StatusValue;
+  retry: () => void;
+  changeLocale: (value: Locale) => void;
+}) {
   const c = catalogue(locale);
-  const path = usePathname();
   const query = useSearchParams();
-  const router = useRouter();
   const [sheet, setSheet] = useState('');
   function localized(href: string) {
     return href + (query.has('lang') ? '?lang=' + locale : '');
@@ -133,14 +138,15 @@ export function MoreHub({ locale }: { locale: Locale }) {
         </a>
       </header>
       <div className="more-content">
-        <a className="more-profile" href={localized(moreSample.profileHref)}>
-          <Avatar name={moreSample.avatarName} />
+        <a className="more-profile" href={localized('/more/me')}>
+          <Avatar name={avatarName ?? c.meTitle} />
           <span className="more-profile-copy">
-            <strong className="display">{c.moreSampleName}</strong>
+            <strong className="display">{name ?? c.meTitle}</strong>
             <span className="more-description">{c.moreProfileDescription}</span>
           </span>
           <GlyphIcon name="chev" size={16} />
         </a>
+        <AccountStatus status={status} locale={locale} retry={retry} />
 
         <section
           className="more-compatibility"
@@ -261,7 +267,7 @@ export function MoreHub({ locale }: { locale: Locale }) {
                 key={code}
                 lang={code}
                 selected={code === locale}
-                onClick={() => changeLocale(code, path, query, router)}
+                onClick={() => changeLocale(code)}
               >
                 {languages[code]}
               </Chip>

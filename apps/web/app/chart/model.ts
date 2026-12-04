@@ -1,0 +1,90 @@
+import type { catalogue } from '@bhava360/i18n';
+import type { ChartDTO } from '../../../api/src/consumer/chart';
+import type { Grade } from './grade';
+
+export type Copy = ReturnType<typeof catalogue>;
+type Facts = NonNullable<ChartDTO['chart']>;
+type Sign = Facts['houses'][number]['sign']['key'];
+type Planet = Facts['placements'][number]['key'];
+
+export const strengthTiles = ['Friends', 'Drive', 'Learn'] as const;
+export const cells = [
+  { sign: 'Pisces', row: 1, col: 1 },
+  { sign: 'Aries', row: 1, col: 2 },
+  { sign: 'Taurus', row: 1, col: 3 },
+  { sign: 'Gemini', row: 1, col: 4 },
+  { sign: 'Cancer', row: 2, col: 4 },
+  { sign: 'Leo', row: 3, col: 4 },
+  { sign: 'Virgo', row: 4, col: 4 },
+  { sign: 'Libra', row: 4, col: 3 },
+  { sign: 'Scorpio', row: 4, col: 2 },
+  { sign: 'Sagittarius', row: 4, col: 1 },
+  { sign: 'Capricorn', row: 3, col: 1 },
+  { sign: 'Aquarius', row: 2, col: 1 },
+] as const satisfies readonly { sign: Sign; row: number; col: number }[];
+
+const ordinals = [
+  'chartOrdinal1',
+  'chartOrdinal2',
+  'chartOrdinal3',
+  'chartOrdinal4',
+  'chartOrdinal5',
+  'chartOrdinal6',
+  'chartOrdinal7',
+  'chartOrdinal8',
+  'chartOrdinal9',
+  'chartOrdinal10',
+  'chartOrdinal11',
+  'chartOrdinal12',
+] as const;
+export const ordinal = (c: Copy, n: number) => c[ordinals[n - 1]];
+export const houseLabel = (c: Copy, n: number | null) =>
+  n === null ? c.comingSoon : c.chartHouseN.replace('{n}', ordinal(c, n));
+
+export type ChartData = {
+  identity: { value: string; text: string }[];
+  aiLine: string | null;
+  houses: Partial<Record<Sign, { n: number; label: string }>>;
+  gridHelp: string;
+  planets: {
+    key: Planet;
+    name: string;
+    sign: string;
+    house: number | null;
+    motion: string | null;
+    text: string;
+  }[];
+  strengths: {
+    key: (typeof strengthTiles)[number];
+    grade: Grade | null;
+    label?: string;
+    text: string;
+    caption: string;
+  }[];
+  periods: {
+    ribbon: { name: string; current: boolean }[];
+    years: (string | number)[];
+    chapter: [string, string, string];
+    next: [string, string, string][];
+  };
+  details:
+    | 'sample'
+    | {
+        venus: {
+          heading: string;
+          intro: string;
+          sign: string;
+          house: string;
+          with: string;
+          text: string;
+        };
+        career: {
+          sign: string;
+          occupants: string;
+          star?: string;
+          ruler: string;
+          rulerPlacement?: string;
+          text: string;
+        };
+      };
+};
