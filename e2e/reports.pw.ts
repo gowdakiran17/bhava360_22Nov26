@@ -158,12 +158,21 @@ test('More, Reports and Year Ahead navigate and placeholders stay on device', as
 });
 
 test('uses the active profile and keeps unfinished controls on the device', async ({ page }) => {
+  test.setTimeout(90_000);
   const c = catalogue('en');
   const calls = await mockConsumer(page, { mismatch: true });
   const fetches: string[] = [];
   page.on('request', request => {
     if (['fetch', 'xhr'].includes(request.resourceType())) fetches.push(new URL(request.url()).pathname);
   });
+  const openYear = async () => {
+    const response = page.waitForResponse(result =>
+      result.request().method() === 'GET' &&
+      new URL(result.url()).pathname === '/consumer/year-ahead',
+    );
+    await page.getByRole('link', { name: c.reportsRead }).click();
+    expect((await response).ok()).toBe(true);
+  };
   await page.goto(hub + '?lang=en');
   await expect(page.locator('a.reports-control')).toHaveAttribute('href', '/more?lang=en');
   await expect(page.locator('.reports-profile')).toContainText('Asha');
@@ -177,10 +186,10 @@ test('uses the active profile and keeps unfinished controls on the device', asyn
     c.reportsRelationships, c.reportsMoney, c.reportsHealth, c.reportsProfile,
     c.reportsWesternTitle, c.reportsSaved, c.settingsNotifications,
   ], fetches);
-  await page.getByRole('link', { name: c.reportsRead }).click();
+  await openYear();
   await expect(page).toHaveURL(hub + yearPath + '?lang=en');
   await expect(page.locator('.reports-cover h1')).toContainText('for Asha');
-  await expect(page.locator('.reports-ribbon strong').first()).not.toHaveText(c.comingSoon, { timeout: 15_000 });
+  await expect(page.locator('.reports-ribbon strong').first()).not.toHaveText(c.comingSoon);
   const ashaPeriods = await page.locator('.reports-ribbon strong').allTextContents();
   const ashaWindows = await page.locator('.reports-key-month .reports-date').allTextContents();
   await checkPlaceholders(page, [c.reportsShare, c.reportsPDF, c.reportsAsk], fetches);
@@ -191,9 +200,9 @@ test('uses the active profile and keeps unfinished controls on the device', asyn
   await expect(page.locator('.reports-profile')).toContainText('Ravi');
   await expect(page.locator('.reports-row-copy').first()).not.toContainText('Life path 4');
   expect(calls).toContain('POST /consumer/profiles/ravi/switch');
-  await page.getByRole('link', { name: c.reportsRead }).click();
+  await openYear();
   await expect(page.locator('.reports-cover h1')).toContainText('for Ravi');
-  await expect(page.locator('.reports-ribbon strong').first()).not.toHaveText(c.comingSoon, { timeout: 15_000 });
+  await expect(page.locator('.reports-ribbon strong').first()).not.toHaveText(c.comingSoon);
   expect([
     await page.locator('.reports-ribbon strong').allTextContents(),
     await page.locator('.reports-key-month .reports-date').allTextContents(),
