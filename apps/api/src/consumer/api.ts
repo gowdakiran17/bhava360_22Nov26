@@ -14,6 +14,7 @@ import {
 import { otp, tokenHash, type Settings } from './otp';
 import { buildHome } from './home';
 import { buildChart } from './chart';
+import { buildNewClothes } from './new-clothes';
 import { buildPanchang } from './panchang';
 import { buildDasha } from './dasha';
 import { buildTransits } from './transits';
@@ -139,7 +140,7 @@ export async function consumer(
       language = session.locale;
       if (
         req.method === 'GET' &&
-        ['home', 'panchang', 'chart', 'dasha', 'transits', 'brands'].includes(route)
+        ['home', 'panchang', 'chart', 'dasha', 'transits', 'brands', 'new-clothes'].includes(route)
       ) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
@@ -192,6 +193,10 @@ export async function consumer(
           birthInstantUtc: profile.birth_instant.toISOString(),
         };
         const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
+        if (route === 'new-clothes') return async () => json(await buildNewClothes(
+          input, lang, approvedRules, enabled, settings.environment,
+          url.searchParams.get('day'), url.searchParams.get('date'),
+        ));
         const args = [lang, approvedRules, enabled, settings.environment,
           url.searchParams.get('date'), undefined, aiConsent ? phrasingPort : undefined] as const;
         return async () => {

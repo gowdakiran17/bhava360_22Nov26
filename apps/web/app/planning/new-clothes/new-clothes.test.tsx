@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import { catalogue } from '@bhava360/i18n';
-import { NewClothes } from './new-clothes';
+import { SampleNewClothes } from './sample-view';
 import { clothesDay, sample } from './sample';
 
 const c = catalogue('en');
@@ -14,7 +14,7 @@ function assertCommon(html: string, navHref: string, city: string) {
 }
 
 it('renders the frozen plan, its windows, and the three approved upcoming days', () => {
-  const html = renderToStaticMarkup(<NewClothes locale="en" view="plan" />);
+  const html = renderToStaticMarkup(<SampleNewClothes locale="en" view="plan" />);
   for (const text of [
     'New clothes', 'TODAY · THU 3 DEC', 'A good day to wear something new', 'Good day',
     'Uttara Phalguni', '6:28–9:24 AM', c.clothesHealth, 'Hasta', 'From 9:24 AM', c.clothesSuccess,
@@ -61,7 +61,7 @@ it.each([
     ],
   },
 ] as const)('renders the $view compact Panchang and its v1 clock set', ({ view, day, month, headline, summary, parts, times }) => {
-  const html = renderToStaticMarkup(<NewClothes locale="en" view={view} />);
+  const html = renderToStaticMarkup(<SampleNewClothes locale="en" view={view} />);
   for (const text of ['Panchang', day, month, headline, summary, ...parts, ...times, 'Day times', 'Good · Abhijit']) {
     expect(html).toContain(text);
   }
