@@ -11,45 +11,73 @@ import {
   ProfileSwitcher,
   GlyphIcon,
   Sheet,
+  Skeleton,
   ToneTag,
 } from '@bhava360/ui';
-import { profiles } from '../chart/sample';
 import { Locked } from '../chart/detail';
-import { activities, datePart } from './sample';
+import { activities, type Activity, type PlannerData } from './data';
+import { SignInCard } from '../signin/sign-in-card';
 import { Month } from './month';
 import { Ask, BestDates, Care, GoodTimes, Reminders } from './sections';
 import { Day } from './day';
 import './planner.css';
-type Overlay = { kind: 'day' | 'profiles' } | { kind: 'soon'; label: string };
-export function Planner({
+type Overlay =
+  | { kind: 'day'; number: number }
+  | { kind: 'profiles' }
+  | { kind: 'soon'; label: string };
+export function PlannerView({
   locale,
-  initialProfile = 'Asha',
+  profile,
+  active,
+  profiles,
+  data,
+  state,
+  auth,
+  select,
+  retry,
+  add,
+  sample = false,
 }: {
   locale: Locale;
-  initialProfile?: string;
+  profile?: string;
+  active: string | null;
+  profiles: readonly { id: string; name: string }[];
+  data: PlannerData | null;
+  state: 'loading' | 'empty' | 'error' | 'ready';
+  auth?: 'signed-in' | 'signed-out';
+  select: (id: string) => void;
+  retry?: () => void;
+  add?: () => void;
+  sample?: boolean;
 }) {
   const c = catalogue(locale);
-  const [profile, setProfile] = useState(initialProfile),
-    [activity, setActivity] =
-      useState<(typeof activities)[number]>('plannerVehicle'),
+  const [activity, setActivity] = useState<Activity>('plannerVehicle'),
     [overlay, setOverlay] = useState<Overlay | null>(null);
   const calendar = useRef<HTMLDivElement>(null),
     returnY = useRef<number | null>(null);
-  const ready = profile === 'Asha',
-    purchase = activity === 'plannerVehicle';
+  const purchase = activity === 'plannerVehicle';
+  const picks = data?.picks[activity] ?? [];
+  const selectedDay = overlay?.kind === 'day' ? overlay.number : null;
+  const selected =
+    selectedDay !== null ? data?.day(selectedDay, activity) : null;
   function soon(label: string) {
     setOverlay({ kind: 'soon', label });
   }
   function day(n: number) {
-    if (n !== 14) {
+    if (!data) return;
+    if (!data.day(n, activity)) {
       soon(
-        datePart(locale, n, { weekday: 'long', day: 'numeric', month: 'long' }),
+        data.datePart(n, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        }),
       );
       return;
     }
     returnY.current = window.scrollY;
     calendar.current?.scrollIntoView({ block: 'start' });
-    setOverlay({ kind: 'day' });
+    setOverlay({ kind: 'day', number: n });
   }
   function close() {
     setOverlay(null);
@@ -60,6 +88,20 @@ export function Planner({
     }
   }
   const empty = <EmptyState title={c.comingSoon} />;
+  const unavailable =
+    state === 'loading' ? (
+      <Skeleton label={c.plannerHero} />
+    ) : (
+      <EmptyState
+        title={
+          state === 'error'
+            ? c.homeLiveError
+            : sample
+              ? c.comingSoon
+              : c.dsEmpty
+        }
+      />
+    );
   function section(title: string, body: ReactNode, action?: ReactNode) {
     return (
       <section>
@@ -67,7 +109,7 @@ export function Planner({
           <h2>{title}</h2>
           {action}
         </header>
-        {ready ? body : <Card>{empty}</Card>}
+        {data ? body : <Card>{unavailable}</Card>}
       </section>
     );
   }
@@ -79,14 +121,18 @@ export function Planner({
             {c.plannerHero} <em>{c.plannerHeroEm}</em>
           </>
         }
-        detail={ready ? c.sampleHeroDate : c.comingSoon}
+        detail={data?.detail ?? (sample ? c.comingSoon : '')}
         art={<HomeSky />}
         bar={
           <AppBar
-            profile={profile}
-            initial={profile[0]}
-            onProfile={() => setOverlay({ kind: 'profiles' })}
-            onAdd={() => soon(c.addProfile)}
+            {...(profile
+              ? {
+                  profile,
+                  initial: Array.from(profile)[0],
+                  onProfile: () => setOverlay({ kind: 'profiles' }),
+                }
+              : { appName: c.appName })}
+            onAdd={add ?? (() => soon(c.addProfile))}
             onBell={() => soon(c.settingsNotifications)}
             addLabel={c.addProfile}
             bellLabel={c.settingsNotifications}
@@ -94,21 +140,31 @@ export function Planner({
         }
       />
       <div className="plan-content">
+        {auth === 'signed-out' && <SignInCard locale={locale} />}
         <section>
           <header className="plan-heading">
-            <h2>{c.sampleMonthSubtitle}</h2>
+            <h2>
+              {data?.monthTitle ??
+                (sample ? c.sampleMonthSubtitle : c.homeYourMonth)}
+            </h2>
           </header>
           <div ref={calendar}>
             <Month
               c={c}
               locale={locale}
-              ready={ready}
-              purchase={purchase}
-              selected={overlay?.kind === 'day'}
+              data={data}
+              picks={picks}
+              unavailable={unavailable}
+              selected={selectedDay}
               onDay={day}
               onSoon={soon}
             />
           </div>
+          {state === 'error' && retry && (
+            <button className="plan-link" onClick={retry}>
+              {c.homeLiveRetry}
+            </button>
+          )}
         </section>
         {section(
           c.plannerPlan,
@@ -126,47 +182,79 @@ export function Planner({
         )}
         {section(
           purchase ? c.plannerBestVehicle : c.plannerBestDates,
-          purchase ? (
-            <BestDates c={c} locale={locale} soon={soon} day={day} />
+          data && picks.length ? (
+            <BestDates
+              c={c}
+              picks={picks}
+              datePart={data.datePart}
+              soon={soon}
+              day={day}
+            />
           ) : (
             <Card>{empty}</Card>
           ),
         )}
-        {section(c.homeDaysToTakeCare, <Care c={c} />)}
+        {section(
+          c.homeDaysToTakeCare,
+          data?.care.length ? (
+            <Care rows={data.care} />
+          ) : (
+            <Card>{empty}</Card>
+          ),
+        )}
         {section(
           c.plannerTimes,
-          <GoodTimes c={c} />,
+          data && <GoodTimes c={c} data={data} />,
           <button className="plan-link" onClick={() => soon(c.homeFullDay)}>
             {c.homeFullDay} <GlyphIcon name="chev" size={13} />
           </button>,
         )}
-        {section(c.plannerReminders, <Reminders c={c} soon={soon} />)}
-        {ready ? <Ask c={c} soon={soon} /> : section(c.plannerAsk, empty)}
-        <Locked c={c} detail={c.plannerTech} />
+        {section(
+          c.plannerReminders,
+          data && (
+            <Reminders
+              c={c}
+              soon={soon}
+              reminder={data.reminder}
+              sample={sample}
+            />
+          ),
+        )}
+        {data ? (
+          <Ask c={c} soon={soon} sample={sample} />
+        ) : (
+          section(c.plannerAsk, empty)
+        )}
+        <Locked c={c} detail={sample ? c.plannerTech : c.comingSoon} />
         <footer>
           {c.footer}
-          {ready && <p>{c.plannerFooter}</p>}
+          {data && <p>{data.footer}</p>}
         </footer>
       </div>
       <ProfileSwitcher
         locale={locale}
         profiles={profiles}
-        selected={profile}
+        selected={active ?? ''}
         onSelect={(id) => {
-          setProfile(id);
+          select(id);
           setActivity('plannerVehicle');
         }}
         open={overlay?.kind === 'profiles'}
         onClose={close}
+        onAdd={add}
+        addLabel={c.addProfile}
       />
       <div className={overlay?.kind === 'day' ? 'plan-day' : ''}>
         <Sheet
           open={!!overlay && overlay.kind !== 'profiles'}
           onClose={close}
           title={
-            overlay?.kind === 'day' ? (
+            selected ? (
               <>
-                {c.plannerDay} <ToneTag tone="Supportive" locale={locale} />
+                {selected.title}{' '}
+                {selected.tone && (
+                  <ToneTag tone={selected.tone} locale={locale} />
+                )}
               </>
             ) : overlay?.kind === 'soon' ? (
               overlay.label
@@ -176,7 +264,11 @@ export function Planner({
           }
           closeLabel={c.closeSheet}
         >
-          {overlay?.kind === 'day' ? <Day c={c} soon={soon} /> : empty}
+          {selected ? (
+            <Day c={c} data={selected} purchase={purchase} soon={soon} />
+          ) : (
+            empty
+          )}
         </Sheet>
       </div>
     </div>

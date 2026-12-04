@@ -1,13 +1,5 @@
-import type { catalogue, Locale } from '@bhava360/i18n';
-export type Copy = ReturnType<typeof catalogue>;
-export const activities = [
-  'plannerVehicle',
-  'plannerWork',
-  'plannerTravel',
-  'plannerProperty',
-  'plannerCeremony',
-  'plannerHealth',
-] as const;
+import type { Locale } from '@bhava360/i18n';
+import { activities, type Copy, type PlannerData } from './data';
 export const bestDates = [
   {
     day: 14,
@@ -83,7 +75,10 @@ export const tones = [
 ] as const;
 export const markers: Readonly<
   Partial<
-    Record<number, 'plannerNewMoon' | 'plannerFullMoon' | 'plannerSunChange'>
+    Record<
+      number,
+      'plannerNewMoon' | 'plannerFullMoon' | 'plannerSunChange'
+    >
   >
 > = { 9: 'plannerNewMoon', 16: 'plannerSunChange', 24: 'plannerFullMoon' };
 export function datePart(
@@ -95,4 +90,67 @@ export function datePart(
     ...format,
     timeZone: 'UTC',
   }).format(Date.UTC(2026, 11, day));
+}
+
+export function samplePlanner(c: Copy, locale: Locale): PlannerData {
+  return {
+    detail: c.sampleHeroDate,
+    monthTitle: c.sampleMonthSubtitle,
+    footer: c.plannerFooter,
+    currentDay: 3,
+    firstWeekday: 1,
+    tones,
+    markers,
+    keys: c.plannerKeys,
+    picks: {
+      plannerVehicle: bestDates.map(({ day, title, text, windows }) => ({
+        day,
+        title: c[title],
+        text: c[text],
+        windows,
+      })),
+    },
+    care: careDates.map(([date, title, text]) => ({
+      date: c[date],
+      title: c[title],
+      text: c[text],
+    })),
+    times: todayTimes.map(([title, time, note, kind]) => ({
+      title: c[title],
+      time,
+      note: c[note],
+      kind,
+    })),
+    lightTitle: c.plannerLightDay,
+    lightNote: c.plannerLightNote,
+    rise: '6:27 AM',
+    set: '5:52 PM',
+    reminder: c.plannerAddMineText,
+    datePart: (day, format) => datePart(locale, day, format),
+    day: (day) =>
+      day === 14
+        ? {
+            title: c.plannerDay,
+            tone: 'Supportive',
+            reading: c.plannerReading,
+            ai: true,
+            fits: activities.slice(0, 5),
+            windows: bestDates[0].windows,
+            avoid: dayAvoid.map(([key, time]) => ({
+              title: c[key],
+              time,
+              note: c.plannerNotIdeal,
+              kind: 'care',
+            })),
+            panchangTitle: c.plannerPanchang,
+            facts: [
+              [c.homeTithi, c.plannerTithi, c.plannerTithiEnds],
+              [c.homeNakshatra, c.plannerStar, c.plannerStarEnds],
+              [c.homeYoga, c.plannerYoga, c.plannerYogaEnds],
+              [c.chartSun, c.plannerRises, c.plannerSets],
+            ],
+            question: c.plannerQ1,
+          }
+        : null,
+  };
 }
