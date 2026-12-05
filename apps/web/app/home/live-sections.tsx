@@ -382,11 +382,9 @@ export function LiveTimes({ data, locale, full = false, nowUtc = data.instantUtc
 export function LiveLife({
   data,
   locale,
-  open,
 }: {
   data: Data;
   locale: Locale;
-  open: (s: string) => void;
 }) {
   const c = catalogue(locale),
     { life, addBirthTime } = data.feed;
@@ -470,12 +468,9 @@ export function LiveLife({
         <EmptyState title={c.dsEmpty} />
       )}
       {addBirthTime && <p>{addBirthTime}</p>}
-      <button
-        className="section-link end"
-        onClick={() => open(c.homeFullTimeline)}
-      >
+      <a className="section-link end" href={'/chart/dasha?lang=' + locale}>
         {c.homeFullTimeline} &gt;
-      </button>
+      </a>
     </>
   );
 }

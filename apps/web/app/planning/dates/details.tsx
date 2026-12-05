@@ -98,7 +98,7 @@ export function LiveDateDetails({ locale, day, data, title }: {
     <section className="dates-detail-hero">
       <span className="dates-kicker">{title}</span>
       <h3>{date}</h3>
-      <span className="dates-badge">{(day.windows.find(window => window.why) ?? day.windows[0]).localized_tone}</span>
+      <span className="dates-badge">{(day.windows.find(window => window.localized_tone === c.supportive) ?? day.windows.find(window => window.why) ?? day.windows[0]).localized_tone}</span>
     </section>
     <section className="dates-detail-panel">
       <h3 className="dates-kicker">{c.datesTimeWindows}</h3>

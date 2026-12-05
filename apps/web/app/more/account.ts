@@ -15,7 +15,7 @@ export type AccountProfile = {
   local_time?: string;
   time_precision: 'known' | 'approximate' | 'unknown';
 };
-type Session = { locale: Locale; active_profile_id: string | null };
+type Session = { active_profile_id: string | null };
 export type AccountStatus = 'loading' | 'ready' | 'empty' | 'error' | 'signed-out';
 
 type AccountView = {
@@ -32,7 +32,7 @@ function initial(locale: Locale, status: AccountStatus = 'loading'): AccountView
 
 export function useAccount(locale: Locale, withBirthCity = false) {
   const initialView = useMemo(() => initial(locale), [locale]);
-  const [view, setView] = useDailyView(initialView, withBirthCity ? 'me' : null, locale);
+  const [view, setView] = useDailyView(initialView, withBirthCity ? 'me-v2' : null, locale);
   const request = useRef<AbortController | null>(null);
   const mutation = useRef(false);
 
@@ -42,10 +42,10 @@ export function useAccount(locale: Locale, withBirthCity = false) {
       // A parallel switch can change the session between the account and Home reads.
       for (let attempt = 0; attempt < 2; attempt++) {
         const session = await consumer<Session>(fallback, 'session', { signal: timed });
-        const profiles = await consumer<AccountProfile[]>(session.locale, 'profiles', { signal: timed });
+        const profiles = await consumer<AccountProfile[]>(fallback, 'profiles', { signal: timed });
         if (signal.aborted) return;
         const active = profiles.find(({ id }) => id === session.active_profile_id)?.id ?? null;
-        const account = { locale: session.locale, profiles, active };
+        const account = { locale: fallback, profiles, active };
         if (!active || !withBirthCity) {
           setView({ ...account, status: active ? 'ready' : 'empty' });
           return;
@@ -54,7 +54,7 @@ export function useAccount(locale: Locale, withBirthCity = false) {
           // Home's city is the localized birthplace. Its reading is for a different
           // screen, so only use the profile identity and city from this response.
           const data = await consumer<{ profileId: string; city: string }>(
-            session.locale, 'home?period=today', { signal: timed },
+            fallback, 'home?period=today&lang=' + fallback, { signal: timed },
           );
           if (signal.aborted) return;
           if (data.profileId === active) {

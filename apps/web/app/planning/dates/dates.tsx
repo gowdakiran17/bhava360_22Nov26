@@ -1,5 +1,6 @@
 'use client';
 
+import { steadyWindowLabel } from '../date-quality';
 import { Fragment, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { decisionsPremiumCatalogue, catalogue, type Locale } from '@bhava360/i18n';
 import { BottomNav, GlyphIcon, Sheet } from '@bhava360/ui';
@@ -80,7 +81,12 @@ function LiveRows({ days, locale, data, title, selected, open }: {
   const number = new Intl.NumberFormat(locale);
   return <ul className="dates-panel dates-day-list">
     {Array.from(days, day => {
-      const first = day.windows[0];
+      const duration = (window: (typeof day.windows)[number]) => Date.parse(window.endLocal) - Date.parse(window.startLocal);
+      const first = [...day.windows].sort((a, b) =>
+        Number(b.localized_tone === c.supportive) - Number(a.localized_tone === c.supportive) ||
+        Number(Boolean(b.why)) - Number(Boolean(a.why)) || duration(b) - duration(a),
+      )[0];
+      const quality = first.localized_tone === c.steady ? steadyWindowLabel(c, duration(first)) : first.localized_tone;
       return <li key={day.date}>
         <button type="button" className={'dates-day-row' + (day.date === selected ? ' dates-highlight' : '')} onClick={() => open(day)}>
           <time className="dates-day" dateTime={day.date}>
@@ -90,7 +96,7 @@ function LiveRows({ days, locale, data, title, selected, open }: {
           <span><strong>{title}</strong><small>{windowTime(first, locale, data.timeZone)} · {
             day.windows.length === 1 ? c.datesOneWindow : c.datesWindows.replace('{count}', number.format(day.windows.length))
           }</small></span>
-          <span className="dates-badge">{first.localized_tone}</span>
+          <span className="dates-badge">{quality}</span>
         </button>
       </li>;
     })}

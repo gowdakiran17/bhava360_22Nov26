@@ -75,7 +75,7 @@ export async function buildChart(
     locale === 'en' ? 'en-GB' : locale,
     {
       day: 'numeric',
-      month: 'short',
+      month: locale === 'en' ? 'short' : 'long',
       year: 'numeric',
       timeZone,
     },
@@ -86,7 +86,7 @@ export async function buildChart(
       : new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, {
           hour: 'numeric',
           minute: '2-digit',
-          hour12: true,
+          hour12: locale === 'en',
           timeZone,
         }).format(birth);
   const meta = {

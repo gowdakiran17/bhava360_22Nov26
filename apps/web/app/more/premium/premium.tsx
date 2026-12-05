@@ -98,12 +98,16 @@ function Reading({ t, data, full }: { t: Text; data: YearPreview; full: boolean 
   </>;
 }
 
+function previewCacheId(screen: Screen) {
+  return screen === 'preview' ? 'premium:year-ahead:2027' : null;
+}
+
 export function Premium({ screen, locale, explicitLocale = false }: { screen: Screen; locale: Locale; explicitLocale?: boolean }) {
   const t = premiumCatalogue(locale);
   const c = catalogue(locale);
   const copy = decisionsPremiumCatalogue(locale);
   const endpoint = useCallback(() => premiumEndpoint(screen, locale), [screen, locale]);
-  const live = usePlanningProfile<PremiumFeed>(locale, endpoint);
+  const live = usePlanningProfile<PremiumFeed>(locale, endpoint, previewCacheId(screen));
   const [profilesOpen, setProfilesOpen] = useState(false);
   const [unlock, setUnlock] = useState(false);
   const [bundle, setBundle] = useState(false);

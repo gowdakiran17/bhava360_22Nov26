@@ -147,7 +147,7 @@ export function LiveBabyNames({
       </section>
     ) : (
       <section className="names-panel">
-        <EmptyState title={c.dsEmpty} />
+        <p>{c.namesChildExplanation}</p>
         <Action onClick={load.profiles.length ? openProfiles : add}>
           {load.profiles.length ? c.namesLiveChooseChild : c.namesLiveAddChild}
         </Action>

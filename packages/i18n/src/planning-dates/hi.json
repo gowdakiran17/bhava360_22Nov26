@@ -10,5 +10,6 @@
   "clothesUnavailableDay": "यह तारीख उपलब्ध नहीं है। आप दिन बदलने वाले बटनों से दूसरी तारीख चुन सकते हैं।",
   "clothesNoProfile": "खरीदारी के समय देखने के लिए आप प्रोफ़ाइल चुन सकते हैं।",
   "datesCopied": "तारीख की जानकारी कॉपी हो गई",
-  "datesChildNamingOnly": "नामकरण संस्कार"
+  "datesChildNamingOnly": "नामकरण संस्कार",
+  "clothesPurchaseWindow": "खरीदारी का समय"
 }

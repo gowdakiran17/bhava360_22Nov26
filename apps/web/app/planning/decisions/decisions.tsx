@@ -53,8 +53,8 @@ export function Decisions({ locale, screen }: { locale: Locale; screen: keyof ty
         </section>}
         {(screen === 'mobile' || screen === 'vehicle') && (access === 'enabled' && live.active
           ? <NumberCheck key={live.active} locale={locale} kind={screen} profileId={live.active} />
-          : access && <section className="decisions-panel"><p>{access === 'off' ? copy.dpOff : copy.dpReview}</p>
-              <a className="decisions-action" href={href('/planning/dates')}>{c.decisionsFind}</a>
+          : access && <section className="decisions-panel"><p>{access === 'off' ? copy.dpNumberOff : copy.dpReview}</p>
+              <a className="decisions-action" href={href('/planning/dates')}>{c.datesTitle}</a>
             </section>)}
         <footer>{c.footer}</footer>
       </div>

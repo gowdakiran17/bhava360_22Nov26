@@ -88,7 +88,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
   const nav = catalogue(locale);
   const division = chartDivisionCatalogue(locale);
   const live = useChartFeed<DashaDTO, DashaDisplay | null>(
-    sample ? null : 'dasha' + (pin ? '?date=' + encodeURIComponent(pin) : ''),
+    sample ? null : 'dasha?' + new URLSearchParams({ lang: locale, ...(pin && { date: pin }) }),
     locale,
     liveDasha,
   );
@@ -169,6 +169,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
     </header>
     <ChartProfile className="dasha-sample" locale={locale} {...live} caption={sample && c.sample} />
     <div className="dasha-content">
+      {display && !sample && <p className="dasha-intro">{nav.learnDashaMeaning}</p>}
       {!display && <ChartFeedStatus locale={locale} title={title} {...live} />}
       {display && view === 'timeline' && <>
         <Headline label={c.now + ' · ' + format(display.today, { day: 'numeric', month: 'short', year: 'numeric' })}>{context}</Headline>

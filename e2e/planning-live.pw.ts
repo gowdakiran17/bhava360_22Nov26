@@ -144,7 +144,15 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await capture(page, prefix + '-range');
       await page.getByRole('link', { name: c.datesFind }).click();
       const first = page.locator('.dates-day-row').first();
-      const expected = data[1].dates.feed!.windows[0];
+      const windows = data[1].dates.feed!.windows;
+      const firstDay = windows[0].startLocal.slice(0, 10);
+      const firstDayWindows = windows.filter(window => window.startLocal.startsWith(firstDay));
+      const supportive = firstDayWindows.filter(window => window.localized_tone === c.supportive);
+      const usable = firstDayWindows.filter(window => window.why);
+      const candidates = supportive.length ? supportive : usable.length ? usable : firstDayWindows;
+      const duration = (window: (typeof candidates)[number]) => Date.parse(window.endLocal) - Date.parse(window.startLocal);
+      const expected = candidates.reduce((longest, window) => duration(window) > duration(longest) ? window : longest);
+      expect(firstDayWindows.every(window => duration(window) >= 15 * 60_000)).toBe(true);
       const format = new Intl.DateTimeFormat(locale, { timeZone: data[1].dates.timeZone, hour: 'numeric', minute: '2-digit' });
       const start = new Date(expected.startLocal);
       const startHour = format.formatToParts(start).filter(part => part.type === 'hour' || part.type === 'minute');

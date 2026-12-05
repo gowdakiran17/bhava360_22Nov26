@@ -19,7 +19,7 @@ it('only prefills Asha and offers fixtures when the server enables test mode', (
   expect(ordinary).not.toContain('9000000001');
 });
 
-it('keeps the Home headings and adds the sign-in card on a 401', () => {
+it('shows the sign-in invitation without Home placeholders on a 401', () => {
   const html = renderToStaticMarkup(
     <HomeView
       locale="en"
@@ -40,7 +40,7 @@ it('keeps the Home headings and adds the sign-in card on a 401', () => {
   );
   expect(html).toContain(c.loginToSeeDay);
   expect(html).toContain('href="/signin?lang=en"');
-  expect(html.match(/class="home-heading"/g)).toHaveLength(6);
+  expect(html).not.toContain(c.dsEmpty);
 });
 
 const ravi = {

@@ -1,7 +1,7 @@
 import type { PhrasingPort } from '@bhava360/ai';
 import { calendarDate } from '@bhava360/core';
 import { projectVedicDashaWindow } from '@bhava360/engine-vedic';
-import type { Locale } from '@bhava360/i18n';
+import { dashaCatalogue, type Locale } from '@bhava360/i18n';
 import { fromVedicDashaWindow, homeCopySelection, reading, validPhrasing } from '@bhava360/interpretation';
 import { chartContext } from './chart-context';
 import type { HomeProfile } from './home';
@@ -18,7 +18,12 @@ export async function buildDasha(
   phrasingPort?: PhrasingPort,
 ) {
   const context = chartContext(profile, locale, environment, pin, now, 'dasha', phrasingPort);
-  const { meta, planet } = context;
+  const { meta } = context;
+  const copy = dashaCatalogue(locale);
+  const planet = (body: string) =>
+    /^(sun|moon|mars|mercury|jupiter|venus|saturn|rahu|ketu)$/.test(body)
+      ? copy[body as 'sun' | 'moon' | 'mars' | 'mercury' | 'jupiter' | 'venus' | 'saturn' | 'rahu' | 'ketu']
+      : context.planet(body);
   if (!enabled) return { ...meta, feed: null };
   const dashaEngine = await getVedicDashaWindowEngine();
   const { birthInstantUtc, timePrecision, latitude, longitude, timeZone } = profile;

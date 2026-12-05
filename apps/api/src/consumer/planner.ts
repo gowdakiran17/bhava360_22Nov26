@@ -11,6 +11,7 @@ import type { PhrasingPort } from '@bhava360/ai';
 import type { HomeProfile } from './home';
 import { buildPanchangWithCalendar } from './panchang';
 import { muhurtaApprovals } from './dates';
+import { practicalDateWindows } from './date-windows';
 import { invalid } from './common';
 import { factsCache } from './facts-cache';
 import { planningMeta } from './planning-calendar';
@@ -230,9 +231,16 @@ export async function buildPlannerDates(
     election.admin.windows[0].endUtc === endUtc) return empty;
 
   const care = label('tone/Take care', locale);
+  const supportive = label('tone/Supportive', locale);
+  const ranked = activity === 'plannerVehicle' ? election.admin.ranked : election.admin.ranked.filter(window => {
+    const directions = Object.values(window.evidence.directions);
+    return directions.includes('support') && !directions.includes('avoid');
+  });
+  const windows = practicalDateWindows(projectMuhurta({ admin: { ranked } }, approved, locale))
+    .sort((a, b) => Number(b.localized_tone === supportive) - Number(a.localized_tone === supportive));
   const cutoff = pin ? Date.parse(startOfCivilDay(localDate, timeZone)) : now.getTime();
   const grouped = new Map<string, PlannerPick>();
-  for (const window of projectMuhurta(election, approved, locale)) {
+  for (const window of windows) {
     if (window.localized_tone === care || Date.parse(window.startLocal) < cutoff) continue;
     const date = window.startLocal.slice(0, 10);
     const range = { start: window.startLocal, end: window.endLocal };

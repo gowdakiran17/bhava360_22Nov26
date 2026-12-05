@@ -2,7 +2,7 @@
 
 import webPackage from '../../package.json';
 
-import { useState, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { brandsCatalogue } from '../../../../packages/i18n/src/brands';
 import { catalogue, decisionsPremiumCatalogue, type Locale } from '@bhava360/i18n';
@@ -85,6 +85,38 @@ function Tile({
     >
       {content}
     </button>
+  );
+}
+
+function FeedbackForm({ locale }: { locale: Locale }) {
+  const c = catalogue(locale);
+  const [status, setStatus] = useState('');
+  function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const what = String(data.get('what') ?? '').trim();
+    if (!what) return;
+    try {
+      const key = 'bhava360:device-feedback';
+      const entries = JSON.parse(localStorage.getItem(key) ?? '[]') as unknown[];
+      localStorage.setItem(key, JSON.stringify([...entries.slice(-19), {
+        what,
+        message: String(data.get('message') ?? '').trim(),
+      }]));
+      form.reset();
+      setStatus(c.moreFeedbackSaved);
+    } catch {
+      setStatus(c.moreFeedbackError);
+    }
+  }
+  return (
+    <form className="more-feedback" onSubmit={save}>
+      <label>{c.moreFeedbackWhat}<input name="what" required maxLength={160} /></label>
+      <label>{c.moreFeedbackMessage}<textarea name="message" maxLength={1000} /></label>
+      <button className="button primary" type="submit">{c.moreFeedbackSave}</button>
+      {status && <p role="status">{status}</p>}
+    </form>
   );
 }
 
@@ -255,7 +287,7 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
                 {...tile}
                 status={c.morePhaseOne}
                 tone="phase"
-                onClick={() => setSheet(tile.title)}
+                href={localized('/more/reports/' + tile.art)}
               />
             ))}
           </div>
@@ -360,13 +392,15 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
         onClose={() => setSheet('')}
         closeLabel={c.closeSheet}
       >
-        <p>{sheet === c.moreAbout ? c.moreLaneAbout : sheet === c.moreHelp ? c.moreLaneHelp : c.moreLaneExplore}</p>
-        {sheet === c.moreAbout && <p>{c.moreLaneVersion.replace('{version}', webPackage.version)}</p>}
-        {sheet && sheet !== c.moreAbout && (
-          <a href={localized(sheet === c.moreHelp ? '/more/me' : '/more/learn')}>
-            {sheet === c.moreHelp ? c.meTitle : c.moreLearn}
-          </a>
-        )}
+        {sheet === c.moreAbout && <>
+          <p>{c.moreLaneAbout}</p>
+          <p>{c.moreLaneVersion.replace('{version}', webPackage.version)}</p>
+        </>}
+        {sheet === c.moreHelp && <>
+          <p>{c.moreLaneHelp}</p>
+          <a href={localized('/more/me')}>{c.meTitle}</a>
+          <FeedbackForm locale={locale} />
+        </>}
       </Sheet>
     </main>
   );

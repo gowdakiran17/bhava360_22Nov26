@@ -68,25 +68,30 @@ function Strengths({ c, data }: { c: Copy; data: ChartData }) {
   );
 }
 function PlanetList({ c, data }: { c: Copy; data: ChartData }) {
+  const descriptions = new Set<string>();
   return (
     <div className="planet-list">
-      {data.planets.map(({ key, name, sign, house, motion, text }) => (
-        <article key={key}>
-          <b className="chart-symbol">{c[`chartAbbr${key}`]}</b>
-          <div>
-            <b>{name}</b>{' '}
-            <strong>
-              {sign} · {houseLabel(c, house)}
-            </strong>
-            {motion && (
-              <div>
-                <small>↺ {motion}</small>
-              </div>
-            )}
-            <p>{text}</p>
-          </div>
-        </article>
-      ))}
+      {data.planets.map(({ key, name, sign, house, motion, text }) => {
+        const showText = text && (data.details === 'sample' || !descriptions.has(text));
+        if (text) descriptions.add(text);
+        return (
+          <article key={key}>
+            <b className="chart-symbol">{c[`chartAbbr${key}`]}</b>
+            <div>
+              <b>{name}</b>{' '}
+              <strong>
+                {sign} · {houseLabel(c, house)}
+              </strong>
+              {motion && (
+                <div>
+                  <small>↺ {motion}</small>
+                </div>
+              )}
+              {showText && <p>{text}</p>}
+            </div>
+          </article>
+        );
+      })}
     </div>
   );
 }
@@ -103,6 +108,7 @@ function Periods({
   if (!ribbon.length) return <Card><p>{data.missingBirthTime ? c.chartAddBirthTime : c.chartNoDates}</p></Card>;
   return (
     <Card>
+      {data.details !== 'sample' && <p>{c.learnDashaMeaning}</p>}
       <div className="period-ribbon">
         {ribbon.map(({ name, current }, index) => (
           <b key={index} data-current={current}>
@@ -247,7 +253,7 @@ export function Chart({
       />
       <div className="chart-content">
         {view.auth === 'signed-out' && <SignInCard locale={locale} />}
-        {sections.map(([title, body]) => (
+        {view.auth !== 'signed-out' && sections.map(([title, body]) => (
           <section key={title}>
             <h2>{title}</h2>
             {body ?? (
@@ -266,10 +272,11 @@ export function Chart({
           <a className="chart-link" href={'/chart/areas?lang=' + locale}>{c.areasTitle}</a>
           <a className="chart-link" href={'/chart/transits?lang=' + locale}>{c.transitsTitle}</a>
         </Card>}
-        <Locked c={c} detail={c.chartTechHint} />
+        {view.auth !== 'signed-out' && <Locked c={c} detail={c.chartTechHint} />}
         <footer>
           {c.footer}
           {convention && <p>{convention}</p>}
+          {convention && data?.details !== 'sample' && <p>{c.learnAyanamsaMeaning}</p>}
         </footer>
       </div>
       <ProfileSwitcher

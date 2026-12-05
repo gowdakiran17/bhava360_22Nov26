@@ -92,3 +92,20 @@ it('cancels a retry during backoff and never retries writes', async () => {
   expect((await consumerFetch('session', { method: 'PATCH' })).status).toBe(502);
   expect(fetch).toHaveBeenCalledTimes(2);
 });
+
+it.each([['chart', 'kn'], ['dasha', 'hi']] as const)(
+  'sends the UI locale on the first %s read and each retry before device bootstrap',
+  async (route, locale) => {
+    vi.useFakeTimers();
+    const fetch = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(Response.json({}));
+    const reading = consumerFetch(route + '?date=2026-12-06', {}, locale);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect((await reading).ok).toBe(true);
+    expect(fetch.mock.calls.map(([path]) => path)).toEqual([
+      '/consumer/' + route + '?date=2026-12-06&lang=' + locale,
+      '/consumer/' + route + '?date=2026-12-06&lang=' + locale,
+    ]);
+  },
+);

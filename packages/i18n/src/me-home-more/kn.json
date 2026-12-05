@@ -29,5 +29,10 @@
   "meLaneFamilyInvite": "ಅವರ ಅನುಮತಿಯೊಂದಿಗೆ ನೀವು ಇಲ್ಲಿ ಕುಟುಂಬದ ಪ್ರೊಫೈಲ್ ಸೇರಿಸಬಹುದು.",
   "meLaneFamilyRemove": "ಕುಟುಂಬದ ಪಟ್ಟಿಯಿಂದ ನೀವು ಇನ್ನೊಂದು ಪ್ರೊಫೈಲ್‌ಗೆ ಬದಲಾಯಿಸಬಹುದು.",
   "moreLaneCompatibility": "ಎರಡು ಕುಂಡಲಿಗಳು ಹೇಗೆ ಹೊಂದಿಕೊಳ್ಳಬಹುದು ಎಂಬುದನ್ನು ಸರಳವಾಗಿ ನೋಡಿ.",
-  "meLaneTimePrecision": "ಜನನ ಸಮಯದ ನಿಖರತೆ"
+  "meLaneTimePrecision": "ಜನನ ಸಮಯದ ನಿಖರತೆ",
+  "moreFeedbackWhat": "ಏನಾಯಿತು?",
+  "moreFeedbackMessage": "ಹೆಚ್ಚಿನ ವಿವರಗಳು (ಐಚ್ಛಿಕ)",
+  "moreFeedbackSave": "ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಿ",
+  "moreFeedbackSaved": "ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.",
+  "moreFeedbackError": "ಈ ಸಾಧನದಲ್ಲಿ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ."
 }

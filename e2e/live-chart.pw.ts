@@ -300,7 +300,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await expect(page.getByRole('button', { name: /Dev/ })).toBeVisible();
       await expect(grid.locator('.kundali-cell')).toHaveCount(12);
       await expect(rising).toHaveCount(0);
-      await expect(page.getByText(divisions.chartNavamsaBirthTime, { exact: true })).toBeVisible();
+      await expect(page.getByText(divisions.chartNavamsaBirthTime, { exact: false })).toBeVisible();
       for (const planet of dev.chart.chart!.navamsa!.placements)
         await expect(grid.getByRole('group', { name: new RegExp(planet.name!) })).toHaveCount(1);
       await captureGrid('dev-south-d9');

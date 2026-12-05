@@ -10,5 +10,6 @@
   "clothesUnavailableDay": "This date is unavailable. You can use the day controls to choose another.",
   "clothesNoProfile": "You can choose a profile to see purchase times.",
   "datesCopied": "Date details copied",
-  "datesChildNamingOnly": "Naming ceremony"
+  "datesChildNamingOnly": "Naming ceremony",
+  "clothesPurchaseWindow": "Purchase window"
 }

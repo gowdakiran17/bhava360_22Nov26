@@ -1,5 +1,5 @@
 import { traditionalDayWindows } from './panchang';
-import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
+import { calendarDate, calendarWindow, localDayBounds, resolveBirth } from '@bhava360/core';
 import type { Locale } from '@bhava360/i18n';
 import {
   projectVedicTodayWindows,
@@ -77,7 +77,9 @@ export async function buildHome(
     }
   }
   const localDate = calendarDate({ instantUtc, timeZone });
-  const bounds = calendarWindow(localDate, kind, timeZone);
+  const civil = kind === 'week' ? localDayBounds(instantUtc, timeZone) : null;
+  const periodDate = civil?.weekday === 0 ? localDayBounds(instantUtc, timeZone, 1).date : localDate;
+  const bounds = calendarWindow(periodDate, kind, timeZone);
   const meta = {
     profileId: profile.id,
     name: profile.name,
@@ -113,7 +115,7 @@ export async function buildHome(
       ? daily
       : kind === 'week'
         ? await weekFacts(periodKey, async () => combinedWeekSignals(
-            (await getVedicWeekEngine()).computeFacts(input),
+            (await getVedicWeekEngine()).computeFacts({ ...input, localDate: periodDate }),
             timeZone,
             () => [],
           ))
