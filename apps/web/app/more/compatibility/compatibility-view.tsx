@@ -260,7 +260,7 @@ export function CompatibilityView({ locale, content, profile, onProfile, onChang
   const name = profile ?? (!onProfile ? content?.people[0] : undefined);
 
   function openDetail(title: string, detail?: Detail) {
-    setPanel({ kind: 'detail', title, detail: gana ? { summary: c.comingSoon } : detail });
+    setPanel({ kind: 'detail', title, detail });
     if (ganaOpen) {
       requestAnimationFrame(() => {
         const dialog = sheet.current?.querySelector('dialog');

@@ -86,7 +86,7 @@ export function NewClothes({ locale, keepLocale = false, view, content, place, s
         label={c.navigation}
         labels={{ home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore }}
       />
-      {sample && <Sheet open={soon} title={c.comingSoon} closeLabel={c.closeSheet} onClose={() => setSoon(false)}>
+      {sample && <Sheet open={soon} title={c.previewUnavailable} closeLabel={c.closeSheet} onClose={() => setSoon(false)}>
         {null}
       </Sheet>}
       {live && <ProfileSwitcher locale={locale} open={switching} profiles={live.profiles} selected={live.active ?? ''}

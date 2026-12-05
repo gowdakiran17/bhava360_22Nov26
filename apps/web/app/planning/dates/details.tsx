@@ -12,7 +12,7 @@ export function Orb({ sample = true, initial }: { sample?: boolean; initial?: st
   return <span className="dates-orb" aria-hidden="true">{sample ? <GlyphIcon name="spark" size={20} /> : initial}</span>;
 }
 
-export function DateDetails({ c, comingSoon }: { c: Copy; comingSoon: (title: string) => void }) {
+export function DateDetails({ c, onUnavailable }: { c: Copy; onUnavailable: (title: string) => void }) {
   const reasons = [
     [c.datesMoonStar, c.datesGentle],
     [c.datesLunarDay, c.datesBright],
@@ -58,8 +58,8 @@ export function DateDetails({ c, comingSoon }: { c: Copy; comingSoon: (title: st
       <span className="dates-badge dates-outline">{c.datesAdmin}</span>
     </div>
     <div className="dates-pair dates-actions">
-      <button className="dates-pill dates-primary" type="button" onClick={() => comingSoon(c.datesAddPlanner)}><GlyphIcon name="calday" size={16} />{c.datesAddPlanner}</button>
-      <button className="dates-pill" type="button" onClick={() => comingSoon(c.datesShare)}><GlyphIcon name="share" size={16} />{c.datesShare}</button>
+      <button className="dates-pill dates-primary" type="button" onClick={() => onUnavailable(c.datesAddPlanner)}><GlyphIcon name="calday" size={16} />{c.datesAddPlanner}</button>
+      <button className="dates-pill" type="button" onClick={() => onUnavailable(c.datesShare)}><GlyphIcon name="share" size={16} />{c.datesShare}</button>
     </div>
   </>;
 }

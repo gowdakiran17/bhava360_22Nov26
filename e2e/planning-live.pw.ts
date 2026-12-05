@@ -45,6 +45,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       let stale = true;
       let switched = 0;
       let checkedPair = false;
+      let checkedJoint = false;
       const writes: string[] = [];
       await page.route('**/consumer/**', async request => {
         const route = new URL(request.request().url());
@@ -75,7 +76,10 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
           expect(route.searchParams.get('from')).toBe(from);
           expect(route.searchParams.get('to')).toBe(to);
           const joint = route.searchParams.has('partner');
-          if (joint) expect(route.searchParams.get('partner')).toBe('asha');
+          if (joint) {
+            expect(route.searchParams.get('partner')).toBe('asha');
+            checkedJoint = true;
+          }
           return request.fulfill({ json: joint ? data[active].joint : data[active].dates });
         }
         if (path === '/consumer/compatibility') {
@@ -175,6 +179,9 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await page.goto(datesPath + query);
       await page.locator('.dates-section').filter({ hasText: c.datesSaved }).getByRole('link').click();
       await expect(page).toHaveURL(new RegExp('from=' + from));
+      await page.getByRole('link', { name: new RegExp(c.datesLiveTogether) }).click();
+      await expect(page.getByRole('main')).toContainText('Asha');
+      await expect.poll(() => checkedJoint).toBe(true);
       await page.getByRole('link', { name: new RegExp(c.datesOpenCompatibility) }).click();
       await expect.poll(() => checkedPair).toBe(true);
       expect(writes).toEqual(['/consumer/profiles/ravi/switch']);

@@ -149,6 +149,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
   const activity = search.activity ?? 'griha-pravesha';
   const [event, icon, tone] = eventFor(activity);
   const decisionCopy = decisionsPremiumCatalogue(locale);
+  const dateActivityCopy = { ...c, datesJob: decisionCopy.datesJob };
   const eventTitle = event === 'Job' ? decisionCopy.datesJob : c[`dates${event}`];
   const title = view === 'pick' ? c.datesTitle : view === 'child' ? c.datesChild : eventTitle;
   const data = live?.data;
@@ -212,7 +213,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
             <div className="dates-panel">{sample
               ? <Row title={c.datesSavedGriha} copy={c.datesEight} icon="bookmark" tone="home" href={datesHref('/results')} />
               : searches.length ? searches.map(item => <Row key={item.id}
-                title={c[`dates${eventFor(item.activity as Activity)[0]}`]} copy={summaryDate(item.from, item.to)}
+                title={dateActivityCopy[`dates${eventFor(item.activity as Activity)[0]}`]} copy={summaryDate(item.from, item.to)}
                 icon="bookmark" tone="home" href={href(root + '/results', {
                   activity: item.activity, from: item.from, to: item.to, ...(item.partner && { partner: item.partner }),
                 })} />) : <p className="dates-note">{c.datesNoSavedSearches}</p>}
@@ -286,10 +287,15 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
           {(sample || (activeProfile && compareWith)) && <div className="dates-panel dates-together">
             {sample ? <Row title={onlyTogether ? c.datesEight : c.datesWithRavi} copy={onlyTogether ? c.datesSummary : c.datesRaviDays}
               icon="family" tone="wedding" action={() => setOnlyTogether(!onlyTogether)} />
-              : activeProfile && compareWith && <Row title={c.datesOpenCompatibility}
-                copy={[activeProfile.name, compareWith.name].join(' · ')}
-                icon="family" tone="wedding"
-                href={href('/more/compatibility', { a: activeProfile.id, b: compareWith.id, lang: locale })} />}
+              : activeProfile && compareWith && <>
+                {resultQuery && <Row title={actualPartner ? c.datesLiveOnlyYou : c.datesLiveTogether}
+                  copy={c.datesLiveTogetherCopy} icon="family" tone="wedding"
+                  href={href(root + '/results', { ...resultQuery, ...(!actualPartner && { partner: compareWith.id }) })} />}
+                <Row title={c.datesOpenCompatibility}
+                  copy={[activeProfile.name, compareWith.name].join(' · ')}
+                  icon="family" tone="wedding"
+                  href={href('/more/compatibility', { a: activeProfile.id, b: compareWith.id, lang: locale })} />
+              </>}
           </div>}
         </>}
         {showContent && view === 'child' && <>
@@ -309,9 +315,9 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
           </button>
           <p className="dates-info"><GlyphIcon name="info" size={16} />{c.datesDoctor}</p>
           <div className="dates-milestones dates-stack">
-            <Row title={c.datesHaircut} copy={c.datesHaircutCopy} icon="family" badge={c.comingSoon} action={() => setPending(c.datesHaircut)} />
-            <Row title={c.datesPiercing} copy={c.datesSameFlow} icon="ring" badge={c.comingSoon} action={() => setPending(c.datesPiercing)} />
-            <Row title={c.datesLearning} copy={c.datesSameFlow} icon="study" badge={c.comingSoon} action={() => setPending(c.datesLearning)} />
+            <Row title={c.datesHaircut} copy={c.datesHaircutCopy} icon="family" action={() => setPending(c.datesHaircut)} />
+            <Row title={c.datesPiercing} copy={c.datesSameFlow} icon="ring" action={() => setPending(c.datesPiercing)} />
+            <Row title={c.datesLearning} copy={c.datesSameFlow} icon="study" action={() => setPending(c.datesLearning)} />
           </div>
           </>}
         </>}
@@ -324,12 +330,12 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
       <div className="dates-detail">
         <Sheet open={detailsOpen || Boolean(activeDay && data)} onClose={() => { setDetailsOpen(false); setActiveDay(null); }}
           title={c.datesDetails} closeLabel={c.closeSheet}>
-          {sample ? <DateDetails c={c} comingSoon={setPending} /> : activeDay && data &&
+          {sample ? <DateDetails c={c} onUnavailable={setPending} /> : activeDay && data &&
             <LiveDateDetails locale={locale} day={activeDay} data={data} title={eventTitle} />}
         </Sheet>
       </div>
       <Sheet open={Boolean(pending)} onClose={() => setPending('')} title={pending} closeLabel={c.closeSheet}>
-        <p>{sample ? c.comingSoon : c.invalid}</p>
+        <p>{sample ? c.previewUnavailable : c.invalid}</p>
       </Sheet>
       {live && <PlanningProfileSwitch locale={locale} live={live} open={profilesOpen} close={() => setProfilesOpen(false)} />}
       {chosenRange && <Sheet open={pickRange} title={c.datesPick} closeLabel={c.closeSheet} onClose={() => setPickRange(false)}>

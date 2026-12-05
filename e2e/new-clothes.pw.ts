@@ -61,10 +61,10 @@ for (const locale of ['en', 'kn'] as const) {
   }
 }
 
-test('unapproved actions open Coming soon and leave the frozen sections available', async ({ page }) => {
+test('unavailable preview actions open a status sheet and leave the frozen sections available', async ({ page }) => {
   const c = catalogue('en');
   await page.goto(gallery);
-  const dialog = page.getByRole('dialog', { name: c.comingSoon });
+  const dialog = page.getByRole('dialog', { name: c.previewUnavailable });
   for (const label of [c.clothesFriReading, c.clothesSatReading, c.clothesSunReading, c.askAddCalendar, c.clothesRemind, c.clothesAsk]) {
     await page.getByRole('button', { name: label, exact: label === c.askAddCalendar || label === c.clothesRemind }).click();
     await expect(dialog).toBeVisible();

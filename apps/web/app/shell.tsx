@@ -162,7 +162,7 @@ export function Shell({
         title={sheet}
         closeLabel={c.closeSheet}
       >
-        <p>{c.comingSoon}</p>
+        <p>{c.unavailable}</p>
       </Sheet>
     </main>
   );
