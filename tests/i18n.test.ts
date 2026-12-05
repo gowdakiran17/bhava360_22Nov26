@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogues, catalogue } from '../packages/i18n/src';
+import { catalogues, catalogue, decisionsPremiumCatalogue } from '../packages/i18n/src';
 
 const keys = Object.keys(catalogues.en);
 function missing(strings: Record<string, string>) {
@@ -17,4 +17,10 @@ describe.each(['kn', 'hi'] as const)('%s catalogue', locale => {
 });
 it('resolves disabled locales to English', () => {
   expect(catalogue('te')).toBe(catalogues.en);
+});
+
+it.each(['en', 'kn', 'hi'] as const)('covers Decision checks and Premium in %s', locale => {
+  const strings = decisionsPremiumCatalogue(locale);
+  expect(Object.keys(strings).sort()).toEqual(Object.keys(decisionsPremiumCatalogue('en')).sort());
+  expect(Object.values(strings).every(value => value.trim().length > 0)).toBe(true);
 });

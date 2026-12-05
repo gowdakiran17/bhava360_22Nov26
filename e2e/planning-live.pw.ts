@@ -44,7 +44,8 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       let active = 0;
       let stale = true;
       let switched = 0;
-      let joint = false;
+      let checkedPair = false;
+      let checkedJoint = false;
       const writes: string[] = [];
       await page.route('**/consumer/**', async request => {
         const route = new URL(request.request().url());
@@ -74,9 +75,16 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
           expect(activity).toBe('griha-pravesha');
           expect(route.searchParams.get('from')).toBe(from);
           expect(route.searchParams.get('to')).toBe(to);
-          joint = route.searchParams.has('partner');
-          if (joint) expect(route.searchParams.get('partner')).toBe('asha');
+          const joint = route.searchParams.has('partner');
+          if (joint) {
+            expect(route.searchParams.get('partner')).toBe('asha');
+            checkedJoint = true;
+          }
           return request.fulfill({ json: joint ? data[active].joint : data[active].dates });
+        }
+        if (path === '/consumer/compatibility') {
+          checkedPair = route.searchParams.get('a') === 'ravi' && route.searchParams.get('b') === 'asha';
+          return request.fulfill({ status: 409 });
         }
         return request.abort();
       });
@@ -93,12 +101,16 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       });
       const pradosh = page.locator('.festivals-list').getByRole('button', { name: new RegExp(c.festivalsPradosh) }).first();
       await expect(pradosh).toContainText(pradoshTime[0]);
-      await expect(page.getByRole('button', { name: new RegExp(c.festivalsChristmas) })).toContainText(c.comingSoon);
+      await expect(page.locator('.festivals-list').getByRole('button', { name: new RegExp(c.festivalsChristmas) })).toBeVisible();
+      await expect(page.getByRole('main')).not.toContainText(/Coming soon|\bSoon\b|More coming|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/i);
       await capture(page, prefix + '-festivals');
       await pradosh.click();
       const vrat = page.getByRole('dialog', { name: c.festivalsVratDetails });
       await expect(vrat).toContainText(c.festivalsLiveStarts);
       await expect(vrat).not.toContainText(c.festivalsParanaMethod);
+      const download = page.waitForEvent('download');
+      await vrat.getByRole('button', { name: c.festivalsAdd }).click();
+      expect((await download).suggestedFilename()).toBe('bhava360.ics');
       await page.keyboard.press('Escape');
       await page.getByRole('button', { name: c.dsSwitch }).click();
       await page.getByRole('button', { name: 'Ravi', exact: true }).click();
@@ -114,9 +126,14 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await capture(page, prefix + '-reminders');
       const reminder = page.getByRole('switch', { name: c.festivalsEkadashi });
       await reminder.click();
-      await expect(page.getByRole('dialog', { name: c.festivalsEkadashi })).toContainText(c.comingSoon);
-      await page.keyboard.press('Escape');
-      await expect(reminder).toHaveAttribute('aria-checked', 'false');
+      await expect(reminder).toHaveAttribute('aria-checked', 'true');
+      const calendarRequest = page.waitForRequest(request => new URL(request.url()).searchParams.get('calendarProfile') === 'purnimanta');
+      await page.getByRole('button', { name: c.festivalsPurnimanta }).click();
+      await calendarRequest;
+      await expect(page.getByRole('button', { name: c.festivalsPurnimanta })).toHaveAttribute('aria-pressed', 'true');
+      await page.reload();
+      await expect(reminder).toHaveAttribute('aria-checked', 'true');
+      await expect(page.getByRole('main')).not.toContainText(/Coming soon|\bSoon\b|More coming|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/i);
       expect(writes).toEqual(['/consumer/profiles/ravi/switch']);
 
       await page.goto(datesPath + query);
@@ -138,13 +155,40 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await expect(details).toContainText(expected.user_text);
       await expect(details).not.toContainText(c.datesRuleCategories);
       await expect(details).not.toContainText(c.datesAI);
+      await expect(details).not.toContainText(c.comingSoon);
+      await expect(details).toContainText(c.datesOnDayCopy);
+      await page.screenshot({ path: directory + '/' + prefix + '-detail-390x844.png' });
+      await details.getByRole('button', { name: c.datesAddPlanner }).click();
+      await expect(details.getByRole('status')).toHaveText(c.dsSaved);
+      await details.getByRole('button', { name: c.dsSave, exact: true }).click();
+      const dateDownload = page.waitForEvent('download');
+      await details.getByRole('button', { name: c.askAddCalendar }).click();
+      expect((await dateDownload).suggestedFilename()).toBe('bhava360.ics');
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, 'clipboard', { value: {
+          writeText: (text: string) => sessionStorage.setItem('copied-date', text),
+        } });
+      });
+      await details.getByRole('button', { name: c.datesShare }).click();
+      await expect(details.getByRole('status')).toHaveText(c.datesCopied);
+      expect(await page.evaluate(() => sessionStorage.getItem('copied-date'))).toContain(expected.user_text);
       await page.keyboard.press('Escape');
 
+      await page.getByRole('button', { name: c.datesSaveSearch }).click();
+      await expect(page.getByRole('status')).toHaveText(c.dsSaved);
+      await page.goto(datesPath + query);
+      await page.locator('.dates-section').filter({ hasText: c.datesSaved }).getByRole('link').click();
+      await expect(page).toHaveURL(new RegExp('from=' + from));
       await page.getByRole('link', { name: new RegExp(c.datesLiveTogether) }).click();
       await expect(page.getByRole('main')).toContainText('Asha');
-      expect(joint).toBe(true);
+      await expect.poll(() => checkedJoint).toBe(true);
+      await page.getByRole('link', { name: new RegExp(c.datesOpenCompatibility) }).click();
+      await expect.poll(() => checkedPair).toBe(true);
+      expect(writes).toEqual(['/consumer/profiles/ravi/switch']);
+
       await page.goto(datesPath + '/child' + query);
-      await expect(page.locator('#first-food')).toContainText(c.comingSoon);
+      await expect(page.locator('#first-food')).toHaveCount(0);
+      await expect(page.getByRole('main')).not.toContainText(c.comingSoon);
       await expect(page.getByRole('link').filter({ hasText: c.datesNaming })).toHaveAttribute('href', /activity=naming/);
       await capture(page, prefix + '-child');
     });

@@ -1,5 +1,6 @@
 import type { PoolClient } from 'pg';
-import { calendarDate } from '@bhava360/core';
+import { calendarDate, calendarWindow } from '@bhava360/core';
+import { dailyLimit } from './ask-route';
 import { askInstant } from './ask';
 import { askIntent } from './ask-question';
 import { otherAskDates } from './ask-timing';
@@ -11,7 +12,7 @@ const json = (value: unknown) => Response.json(value, { headers: { 'cache-contro
 type Session = { user_id: string; active_profile_id: string | null; locale: string };
 type HistoryQuestion = { threadId: string; id: string; body: string; createdAt: string };
 type HistoryMessage = Omit<HistoryQuestion, 'threadId'> & { speaker: 'user' | 'assistant' };
-export type AskHistory = { profileId: string; questions: HistoryQuestion[] };
+export type AskHistory = { profileId: string; questions: HistoryQuestion[]; daily?: { used: number; limit: number } };
 export type AskHistoryThread = { profileId: string; messages: HistoryMessage[] };
 
 export async function askExtras(
@@ -78,7 +79,17 @@ export async function askExtras(
         WHERE t.profile_id=$1 AND m.speaker='user' ORDER BY m.created_at DESC,m.id DESC LIMIT 20`,
       [profileId],
     );
-    return json({ profileId, questions: rows });
+    if (url.searchParams.get('usage') !== '1') return json({ profileId, questions: rows });
+    const timeZone = 'Asia/Kolkata';
+    const day = calendarDate({ instantUtc: new Date().toISOString(), timeZone });
+    const { startUtc, endUtc } = calendarWindow(day, 'day', timeZone);
+    const usage = await db.query<{ used: number }>(
+      `SELECT count(*)::int AS used FROM ask_messages m
+        JOIN ask_threads t ON t.id=m.thread_id JOIN profiles p ON p.id=t.profile_id
+        WHERE p.user_id=$1 AND m.speaker='user' AND m.created_at >= $2 AND m.created_at < $3`,
+      [userId, startUtc, endUtc],
+    );
+    return json({ profileId, questions: rows, daily: { used: usage.rows[0].used, limit: dailyLimit } });
   }
 
   if (route === 'feedback' && req.method === 'POST') {

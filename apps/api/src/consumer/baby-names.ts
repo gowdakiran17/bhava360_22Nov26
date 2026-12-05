@@ -1,12 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse } from 'yaml';
-import { calendarDate, resolveBirth } from '@bhava360/core';
+import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
 import { kbJson } from '@bhava360/core/kb-json';
-import { numerology } from '@bhava360/engine-numerology';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { PhrasingPort } from '@bhava360/ai';
-import { homePhrasing } from './home-phrasing';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { getVedicEngine } from './runtime';
@@ -14,11 +12,8 @@ import { getVedicEngine } from './runtime';
 const readingIds = {
   sounds: 'vedic.padas.check-personal-baby-name-pada',
   meanings: 'vedic.padas.check-personal-baby-name-dictionary-hit',
-  numbers: 'numerology.pythagorean.check-personal-baby-name-name-root',
+  different: 'vedic.padas.check-personal-baby-name-different-sound',
 } as const;
-
-const judgment =
-  /(?:lucky|unlucky|good|bad)|शुभ|अशुभ|भाग्यशाली|अभागा|शगुन|ಶುಭ|ಅಶುಭ|ಅದೃಷ್ಟ/imu;
 
 const signs = [
   'Aries',
@@ -41,6 +36,10 @@ type VedicExport = {
     'vedic/padas/namakshar.yaml': { syllables: Record<string, string[]> };
   };
 };
+export function namingSounds() {
+  return kbJson<VedicExport>('admin/vedic').resources['vedic/padas/namakshar.yaml'].syllables;
+}
+
 function loadLexicon(): Lexicon {
   const root = [resolve('kb'), resolve('../../kb')].find((dir) =>
     existsSync(resolve(dir, 'SCHEMA.yaml')),
@@ -63,7 +62,8 @@ export async function buildBabyNames(
   environment: string,
   pin: string | null,
   now = new Date(),
-  phrasingPort?: PhrasingPort,
+  _phrasingPort?: PhrasingPort,
+  dueDate: string | null = null,
 ) {
   const {
     id: profileId,
@@ -99,77 +99,72 @@ export async function buildBabyNames(
   const engine = await getVedicEngine();
   const moon = engine.computeFacts(profile).grahas.moon;
   const copy = catalogue(locale);
-  const starId = moon.nakshatra.id.replace('vedic.nakshatras.', '');
-  const starKey = ('names' +
-    starId.replace(/(?:^|-)([a-z])/g, (_, letter: string) =>
-      letter.toUpperCase(),
-    )) as keyof typeof copy;
-  const star = copy[starKey] ?? moon.nakshatra.name;
-  const rashi = copy[`chart${signs[moon.sign - 1]}`];
+  type Moon = typeof moon;
+  const starId = (position: Moon) => position.nakshatra.id.replace('vedic.nakshatras.', '');
+  function starName(position: Moon) {
+    const key = ('names' + starId(position).replace(/(?:^|-)([a-z])/g, (_, letter: string) =>
+      letter.toUpperCase())) as keyof typeof copy;
+    return copy[key] ?? position.nakshatra.name;
+  }
   const approved = new Set(approvedRules);
   if (environment === 'test') {
     for (const readingId of Object.values(readingIds)) approved.add(readingId);
   }
 
-  const soundTable = approved.has(readingIds.sounds)
-    ? kbJson<VedicExport>('admin/vedic')
-        .resources['vedic/padas/namakshar.yaml'].syllables
-    : undefined;
-  // An unknown birth time uses the engine's noon chart. It cannot confirm a naming sound.
-  const sounds =
-    timePrecision === 'known' ? (soundTable?.[starId] ?? null) : null;
-  const birthDate = calendarDate({ instantUtc: birthInstantUtc, timeZone });
-  const numberInput = { system: 'pythagorean', birthDate } as const;
-  const showNumbers = approved.has(readingIds.numbers);
-  const birthNumber = showNumbers
-    ? numerology.computeFacts(numberInput).admin.metrics['life-path'].value
+  const table = approved.has(readingIds.sounds) ? namingSounds() : undefined;
+  const sounds = table?.[starId(moon)] ?? null;
+  const exactSound = timePrecision === 'known' ? sounds?.[moon.pada - 1] ?? null : null;
+  const dueStars = new Map<string, { star: string; sounds: string[] }>();
+  if (dueDate !== null) {
+    try {
+      const { startUtc, endUtc } = calendarWindow(dueDate, 'day', timeZone);
+      // A pada lasts longer than these three-hour intervals. Include the end
+      // of the civil day so a short first or final portion is also represented.
+      const last = Date.parse(endUtc) - 1;
+      const step = 3 * 60 * 60 * 1000;
+      for (let at = Date.parse(startUtc); ; at = Math.min(at + step, last)) {
+        const position = engine.computeFacts({
+          ...profile, timePrecision: 'known', birthInstantUtc: new Date(at).toISOString(),
+        }).grahas.moon;
+        const id = starId(position);
+        const sound = table?.[id]?.[position.pada - 1];
+        if (sound) {
+          const entry = dueStars.get(id) ?? { star: starName(position), sounds: [] };
+          if (!entry.sounds.includes(sound)) entry.sounds.push(sound);
+          dueStars.set(id, entry);
+        }
+        if (at === last) break;
+      }
+    } catch {
+      return invalid();
+    }
+  }
+  const range = dueDate === null ? sounds : Array.from(dueStars.values()).flatMap(row => row.sounds);
+  const names = approved.has(readingIds.meanings)
+    ? Object.entries((lexicon ??= loadLexicon())).map(([spelling, { en, kn, hi }]) => {
+        const normalized = spelling.toLowerCase();
+        const matches = (sound: string) => normalized.startsWith(sound.toLowerCase());
+        const opening = range?.find(matches) ?? null;
+        return {
+          spelling,
+          meanings: { en, kn, hi },
+          opening,
+          exact: exactSound !== null && matches(exactSound),
+          different: dueDate === null && approved.has(readingIds.different) && exactSound !== null && !matches(exactSound),
+        };
+      })
     : null;
-  const names =
-    sounds && approved.has(readingIds.meanings)
-      ? Object.entries((lexicon ??= loadLexicon()))
-          .flatMap(([spelling, { en, kn, hi }]) => {
-            const padaIndex = sounds.findIndex((sound) =>
-              spelling.toLowerCase().startsWith(sound.toLowerCase()),
-            );
-            if (padaIndex < 0) return [];
-            const nameNumber = showNumbers
-              ? numerology.computeFacts({
-                  ...numberInput,
-                  confirmedLatin: spelling,
-                }).admin.metrics.expression.value
-              : null;
-            return [
-              {
-                spelling,
-                meanings: { en, kn, hi },
-                pada: padaIndex + 1,
-                nameNumber,
-              },
-            ];
-          })
-          .sort((a, b) => a.spelling.localeCompare(b.spelling, 'en'))
-      : null;
-  const prose = await homePhrasing(
-    phrasingPort,
-    profileId,
-    localDate,
-    'baby-names',
-    locale,
-  )('sounds', sounds ? [copy.namesLiveCustom] : [], { areaLabels: [] });
-  const aiLine =
-    prose.aiLine && !judgment.test(prose.aiLine) ? prose.aiLine : null;
 
   return {
     ...meta,
     feed: {
-      star,
-      pada: moon.pada,
-      rashi,
+      star: starName(moon),
+      pada: timePrecision === 'known' ? moon.pada : null,
+      rashi: copy[`chart${signs[moon.sign - 1]}`],
       sounds,
+      exactSound,
+      dueStars: Array.from(dueStars.values()),
       names,
-      birthNumber,
-      copy: aiLine ?? (sounds ? copy.namesLiveCustom : null),
-      aiLine,
     },
   };
 }

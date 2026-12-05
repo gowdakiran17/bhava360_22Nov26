@@ -6,7 +6,9 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import { EmptyState, ProfileSwitcher, Skeleton } from '@bhava360/ui';
 import type { BabyNamesDTO } from '../../../../api/src/consumer/baby-names';
 import { SignInCard } from '../../signin/sign-in-card';
-import { BabyNames, type View } from './baby-names';
+import type { View } from './baby-names';
+import { LiveNamesView } from './live-view';
+import './names.css';
 import { Action } from './chrome';
 
 export type LiveNames = BabyNamesDTO;
@@ -70,7 +72,7 @@ export function LiveBabyNames({
         setLoad({ ...base, state: hasChild ? 'loading' : 'empty' });
         if (!hasChild) return;
         const data: LiveNames = await get(
-          'baby-names?profile=' + encodeURIComponent(active),
+          'baby-names?' + new URLSearchParams({ profile: active, lang: locale }),
         );
         if (id !== current.current) return;
         if (data.profileId !== active) {
@@ -154,11 +156,11 @@ export function LiveBabyNames({
 
   return (
     <>
-      <BabyNames
+      <LiveNamesView
         key={load.data?.profileId ?? ''}
         locale={locale}
         initial={view}
-        live={load.data}
+        data={load.data}
         unavailable={load.data ? null : unavailable}
         openProfiles={openProfiles}
       />

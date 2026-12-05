@@ -2,10 +2,11 @@ import type { Locale } from '@bhava360/i18n';
 import type { DatesDTO } from '../../../../api/src/consumer/dates';
 
 type Window = NonNullable<DatesDTO['feed']>['windows'][number];
-export type ResultDay = { date: string; windows: Window[] };
+type TimedWindow = Pick<Window, 'startLocal' | 'endLocal' | 'localized_tone' | 'user_text'>;
+export type ResultDay<T extends TimedWindow = Window> = { date: string; windows: T[] };
 
-export function groupDates(windows: Window[]) {
-  const groups = new Map<string, Map<string, ResultDay>>();
+export function groupDates<T extends TimedWindow>(windows: T[]) {
+  const groups = new Map<string, Map<string, ResultDay<T>>>();
   for (const window of windows) {
     const date = window.startLocal.slice(0, 10);
     const month = date.slice(0, 7);
@@ -24,7 +25,7 @@ export function groupDates(windows: Window[]) {
   return groups;
 }
 
-export function windowTime(window: Window, locale: Locale, timeZone: string) {
+export function windowTime(window: TimedWindow, locale: Locale, timeZone: string) {
   const start = new Date(window.startLocal);
   const end = new Date(window.endLocal);
   const options = { timeZone, hour: 'numeric', minute: '2-digit' } as const;

@@ -1,4 +1,5 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
+import { groupDates, windowTime } from '../dates/live-results';
 import type { NewClothesDTO } from '../../../../api/src/consumer/new-clothes';
 
 export type ClothesCopy = ReturnType<typeof catalogue>;
@@ -6,7 +7,7 @@ export type PlanDisplay = {
   date: string;
   title: string;
   verdict: string;
-  windows: { label: string; time: string; description: string }[];
+  windows: { id?: string; label: string; time: string; description: string }[];
   note: string;
   upcomingTitle: string;
   upcoming: { weekday: string; date?: string; day: number | string; reading: string; detail: string }[];
@@ -20,69 +21,78 @@ export type CompactDisplay = {
   summary: string;
   parts: { label: string; value: string; detail: string }[];
   sky: { label: string; value: string }[];
-  windows: { label: string; tone: string; value: string }[];
+  windows: { label: string; tone: string; value: string; detail?: string }[];
 };
 
 export function clothesDisplay(locale: Locale, data: NewClothesDTO | null) {
   const c = catalogue(locale);
-  const soon = c.comingSoon;
-  const fact = data?.feed?.day;
+  const feed = data?.feed;
+  const fact = feed?.day;
   const localDate = data?.localDate;
   const city = data?.city ?? '';
+  const zone = data?.timeZone ?? 'UTC';
   const timeFormat = new Intl.DateTimeFormat(locale, {
-    timeZone: data?.timeZone ?? 'UTC', hour: 'numeric', minute: '2-digit', hour12: true,
+    timeZone: zone, hour: 'numeric', minute: '2-digit', hour12: true,
   });
-  const time = (instant?: string | null) => instant ? timeFormat.format(new Date(instant)) : soon;
+  const time = (instant?: string | null) => instant ? timeFormat.format(new Date(instant)) : '';
   const range = (window?: { startUtc: string; endUtc: string } | null) =>
-    window ? time(window.startUtc) + '–' + time(window.endUtc) : soon;
+    window ? time(window.startUtc) + '–' + time(window.endUtc) : '';
   function civil(date: string, options: Intl.DateTimeFormatOptions) {
     return new Intl.DateTimeFormat(locale === 'en' ? 'en-IN' : locale, { ...options, timeZone: 'UTC' })
       .format(new Date(date + 'T12:00:00Z'));
   }
   const shortDate = { weekday: 'short', day: 'numeric', month: 'short' } as const;
+  const verdict = fact?.verdict;
+  const windows = [...(fact?.purchaseWindows ?? [])].sort((a, b) => a.startLocal.localeCompare(b.startLocal));
+  const grouped = [...groupDates(windows).values()].flatMap(days => [...days.values()].flatMap(day => day.windows));
+  const panchangWindows = [
+    { label: c.panAbhijit, tone: 'good', value: range(fact?.windows?.abhijit), detail: feed?.notes?.abhijit },
+    { label: c.panRahu, tone: 'care', value: range(fact?.windows?.rahu), detail: feed?.notes?.rahu },
+    { label: c.panYama, tone: 'calm', value: range(fact?.windows?.yamaganda) },
+    { label: c.panGulika, tone: 'calm', value: range(fact?.windows?.gulika) },
+  ].filter(row => row.value);
   const plan: PlanDisplay = {
-    date: localDate ? c.clothesTodayDate.replace('{date}', civil(localDate, shortDate)) : soon,
-    title: soon,
-    verdict: soon,
+    date: localDate ? c.clothesTodayDate.replace('{date}', civil(localDate, shortDate)) : '',
+    title: c.clothesPurchaseTiming,
+    verdict: verdict?.localized_tone ?? '',
     windows: [
-      { label: c.panAbhijit, time: range(fact?.windows?.abhijit), description: soon },
-      { label: c.panRahu, time: range(fact?.windows?.rahu), description: soon },
+      ...grouped.map(window => ({
+        id: window.startLocal, label: window.localized_tone, time: windowTime(window, locale, zone),
+        description: window.user_text === verdict?.user_text ? '' : window.user_text,
+      })),
+      ...panchangWindows.filter(row => row.detail).map(({ label, value, detail }) =>
+        ({ label, time: value, description: detail ?? '' })),
     ],
-    note: soon,
+    note: verdict?.user_text ?? c.clothesNoWindow,
     upcomingTitle: c.clothesUpcoming,
-    upcoming: (data?.feed?.upcoming ?? [null, null, null]).map(day => ({
-      date: day?.date,
-      weekday: day ? civil(day.date, { weekday: 'short' }) : '',
-      day: day ? civil(day.date, { day: 'numeric' }) : '',
-      reading: soon,
-      detail: soon,
+    upcoming: (feed?.upcoming ?? []).map(day => ({
+      date: day.date,
+      weekday: civil(day.date, { weekday: 'short' }),
+      day: civil(day.date, { day: 'numeric' }),
+      reading: day.facts?.verdict?.localized_tone ?? c.clothesNoWindow,
+      detail: day.facts?.verdict ? windowTime(day.facts.verdict, locale, zone) : '',
     })),
   };
   const compact: CompactDisplay = {
-    date: localDate ? civil(localDate, { ...shortDate, weekday: 'long' }) : soon,
+    date: localDate ? civil(localDate, { ...shortDate, weekday: 'long' }) : '',
     localDate,
-    month: fact?.masa ?? soon,
+    month: fact?.masa ?? '',
     city,
-    title: soon,
-    summary: soon,
-    parts: [
-      { label: c.homeTithi, value: fact ? (fact.paksha === 'krishna' ? c.panKrishna : c.panShukla) + ' ' + fact.tithi : soon, detail: soon },
-      { label: c.homeNakshatra, value: fact?.nakshatra ?? soon, detail: soon },
-      { label: c.homeYoga, value: fact?.yoga ?? soon, detail: soon },
-      { label: c.clothesKarana, value: fact?.karana ?? soon, detail: soon },
-    ],
+    title: c.clothesPurchaseTiming,
+    summary: verdict ? [verdict.localized_tone, windowTime(verdict, locale, zone)].join(' · ') : c.clothesNoWindow,
+    parts: fact ? [
+      { label: c.homeTithi, value: (fact.paksha === 'krishna' ? c.panKrishna : c.panShukla) + ' ' + fact.tithi, detail: feed?.notes?.tithi ?? '' },
+      { label: c.homeNakshatra, value: fact.nakshatra, detail: feed?.notes?.nakshatra ?? '' },
+      { label: c.homeYoga, value: fact.yoga, detail: feed?.notes?.yoga ?? '' },
+      { label: c.clothesKarana, value: fact.karana, detail: feed?.notes?.karana ?? '' },
+    ] : [],
     sky: [
       { label: c.panSunrise, value: time(fact?.sunriseUtc) },
       { label: c.panSunset, value: time(fact?.sunsetUtc) },
       { label: c.panMoonrise, value: time(fact?.moonriseUtc) },
       { label: c.panMoonset, value: time(fact?.moonsetUtc) },
-    ],
-    windows: [
-      { label: c.panAbhijit, tone: 'good', value: range(fact?.windows?.abhijit) },
-      { label: c.panRahu, tone: 'care', value: range(fact?.windows?.rahu) },
-      { label: c.panYama, tone: 'calm', value: range(fact?.windows?.yamaganda) },
-      { label: c.panGulika, tone: 'calm', value: range(fact?.windows?.gulika) },
-    ],
+    ].filter(row => row.value),
+    windows: panchangWindows,
   };
   return { plan, compact, city };
 }

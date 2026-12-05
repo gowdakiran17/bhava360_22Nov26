@@ -26,6 +26,7 @@ export function NewClothes({ locale, keepLocale = false, view, content, place, s
     active: string | null;
     select: (id: string) => void;
     retry: () => void;
+    calendar?: (reminder: boolean) => void;
     openDay?: (date: string) => void;
     moveDay?: (offset: number) => void;
   };
@@ -34,8 +35,8 @@ export function NewClothes({ locale, keepLocale = false, view, content, place, s
   const [soon, setSoon] = useState(false);
   const [switching, setSwitching] = useState(false);
   useEffect(() => {
-    if (unavailableDay) setSoon(true);
-  }, [unavailableDay]);
+    if (sample && unavailableDay) setSoon(true);
+  }, [sample, unavailableDay]);
   const openSoon = () => setSoon(true);
   const openProfiles = () => setSwitching(true);
   const plan = view === 'plan';
@@ -53,14 +54,15 @@ export function NewClothes({ locale, keepLocale = false, view, content, place, s
         {live?.signedOut && <SignInCard locale={locale} />}
         {live?.state === 'loading' && <Skeleton label={plan ? c.clothesTitle : c.panTitle} />}
         {live && !live.signedOut && (live.state === 'empty' || live.state === 'error') && (
-          <EmptyState title={live.state === 'error' ? c.homeLiveError : c.dsEmpty} />
+          <EmptyState title={live.state === 'error' ? c.homeLiveError : live.active ? c.clothesNoWindow : c.clothesNoProfile} />
         )}
         {live?.state === 'error' && (
           <button type="button" className="clothes-secondary" onClick={live.retry}>{c.homeLiveRetry}</button>
         )}
-        {plan
-          ? <ClothesPlan c={c} data={content} sample={sample} openSoon={openSoon} openDay={live?.openDay} />
-          : <CompactPanchang c={c} day={content} planHref={href('/planning/new-clothes')} openSoon={openSoon} moveDay={live?.moveDay} />}
+        {live && unavailableDay && live.state === 'ready' && <p role="status">{c.clothesUnavailableDay}</p>}
+        {(!live || live.state === 'ready') && (plan
+          ? <ClothesPlan c={c} data={content} sample={sample} openSoon={openSoon} openDay={live?.openDay} calendar={live?.calendar} />
+          : <CompactPanchang c={c} day={content} planHref={href('/planning/new-clothes')} openSoon={openSoon} moveDay={live?.moveDay} />)}
         <footer className="clothes-footer">
           <p>{c.footer}</p>
           <p>{live?.profiles.length ? (
@@ -71,7 +73,7 @@ export function NewClothes({ locale, keepLocale = false, view, content, place, s
                   openProfiles();
                 }
               }}>
-              {place}
+              {place || c.dsSwitch}
             </span>
           ) : place}</p>
         </footer>
@@ -84,9 +86,9 @@ export function NewClothes({ locale, keepLocale = false, view, content, place, s
         label={c.navigation}
         labels={{ home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore }}
       />
-      <Sheet open={soon} title={c.comingSoon} closeLabel={c.closeSheet} onClose={() => setSoon(false)}>
+      {sample && <Sheet open={soon} title={c.previewUnavailable} closeLabel={c.closeSheet} onClose={() => setSoon(false)}>
         {null}
-      </Sheet>
+      </Sheet>}
       {live && <ProfileSwitcher locale={locale} open={switching} profiles={live.profiles} selected={live.active ?? ''}
         onSelect={live.select} onClose={() => setSwitching(false)} />}
     </main>

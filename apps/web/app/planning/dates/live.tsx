@@ -11,17 +11,20 @@ export function LiveDates(props: Pick<ComponentProps<typeof Dates>, 'locale' | '
   const { locale, view, search } = props;
   const { activity, from, to, partner, date } = search ?? {};
   const endpoint = useCallback((profile: { id: string; timeZone: string }) => {
-    if (view === 'pick' || view === 'range') return null;
+    if (view !== 'results') return null;
     const range = defaultRange(profile.timeZone, date);
+    // Use a new cache key for responses that include the window copy.
     const query = new URLSearchParams({
-      activity: view === 'child' ? 'first-food' : (activity ?? 'griha-pravesha') satisfies Activity,
+      v: '2',
+      activity: (activity ?? 'griha-pravesha') satisfies Activity,
+      lang: locale,
       from: from ?? range.from,
       to: to ?? range.to,
     });
     if (date) query.set('date', date);
     if (partner && partner !== profile.id && view === 'results') query.set('partner', partner);
     return 'dates?' + query;
-  }, [view, activity, from, to, partner, date]);
-  const live = usePlanningProfile<DatesDTO>(locale, endpoint, 'dates:' + JSON.stringify([view, activity, from, to, partner, date]));
+  }, [view, activity, from, to, partner, date, locale]);
+  const live = usePlanningProfile<DatesDTO>(locale, endpoint, 'dates-v2:' + JSON.stringify([view, activity, from, to, partner, date]));
   return <Dates {...props} live={live} />;
 }

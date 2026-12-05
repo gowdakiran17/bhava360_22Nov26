@@ -1,9 +1,11 @@
 export type SavedRange = { startUtc: string; endUtc: string };
 type SavedBase = { id: string; title: string };
 export type SavedItems = {
-  answer: SavedBase & { question: string; date: string; windows: SavedRange[] };
+  answer: SavedBase & { question: string; date: string; windows: SavedRange[]; answer?: { text: string; ai: boolean } }
   date: SavedBase & { date: string; windows?: SavedRange[] };
+  'date-search': SavedBase & { activity: string; from: string; to: string; partner?: string };
   report: SavedBase;
+  decision: SavedBase & { check: 'mobile' | 'vehicle'; band: 'supportive' | 'steady' | 'take-care' };
   name: SavedBase;
   event: SavedBase & { date: string };
 };

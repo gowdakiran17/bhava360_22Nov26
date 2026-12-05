@@ -10,6 +10,7 @@ import { glossaryTerm, label } from '@bhava360/interpretation';
 import type { PhrasingPort } from '@bhava360/ai';
 import type { HomeProfile } from './home';
 import { buildPanchangWithCalendar } from './panchang';
+import { muhurtaApprovals } from './dates';
 import { invalid } from './common';
 import { factsCache } from './facts-cache';
 import { planningMeta } from './planning-calendar';
@@ -113,6 +114,9 @@ export async function buildPlanner(
     { ...timed.yamaganda, kind: 'yama' as const },
     { ...timed.gulika, kind: 'gulika' as const },
   ];
+  const combined = projected.avoidWindows.filter(window =>
+    !exactAvoid?.some(exact => exact.startUtc === window.startUtc && exact.endUtc === window.endUtc))
+    .map(window => ({ ...window, text: null, kind: 'combined' as const }));
   const venus = calendar.windows?.hora
     .slice(0, 12)
     .find(
@@ -132,9 +136,11 @@ export async function buildPlanner(
     feed: {
       ...month,
       days: month.days.map(({ date, tone }) => ({ date, tone: date < localDate ? null : tone })),
+      hasBirthTime: profile.timePrecision !== 'unknown',
       reading: daily.suits,
       aiLine: daily.aiLine,
       times: {
+        abhijit: timed?.abhijit ?? null,
         best: projected.bestTime && {
           ...projected.bestTime,
           abhijit: bestKind === 'abhijit',
@@ -142,13 +148,7 @@ export async function buildPlanner(
         venus: venus
           ? { startUtc: venus.startUtc, endUtc: venus.endUtc }
           : null,
-        avoid:
-          exactAvoid ??
-          projected.avoidWindows.map((range) => ({
-            ...range,
-            text: null,
-            kind: 'combined' as const,
-          })),
+        avoid: [...(exactAvoid ?? []), ...combined],
         rise: daily.sunriseUtc,
         set: daily.sunsetUtc,
       },
@@ -206,8 +206,9 @@ export async function buildPlannerDates(
   if (date < localDate || date > bounds.localEnd) return invalid();
 
   const empty = { profileId, localDate, picks: [] as PlannerPick[], next: null as string | null };
-  if (!enabled || !approvedRules.has('vedic.muhurta.' + electionActivity) ||
-    !['supportive', 'steady'].some(tone => approvedRules.has('vedic.muhurta.window-' + tone)))
+  const approved = muhurtaApprovals(approvedRules, environment, Object.values(activities));
+  if (!enabled || !approved.has('vedic.muhurta.' + electionActivity) ||
+    !['supportive', 'steady'].some(tone => approved.has('vedic.muhurta.window-' + tone)))
     return empty;
 
   // Bound each request to three local days, with a cursor for later dates.
@@ -231,7 +232,7 @@ export async function buildPlannerDates(
   const care = label('tone/Take care', locale);
   const cutoff = pin ? Date.parse(startOfCivilDay(localDate, timeZone)) : now.getTime();
   const grouped = new Map<string, PlannerPick>();
-  for (const window of projectMuhurta(election, approvedRules, locale)) {
+  for (const window of projectMuhurta(election, approved, locale)) {
     if (window.localized_tone === care || Date.parse(window.startLocal) < cutoff) continue;
     const date = window.startLocal.slice(0, 10);
     const range = { start: window.startLocal, end: window.endLocal };

@@ -599,7 +599,8 @@ it('projects local Panchang data for each selected profile and matches the engin
       karana: { startUtc: expected.karana.startUtc, endUtc: expected.karana.endUtc },
       paksha: expected.tithi.paksha, sunriseUtc: expected.sunriseUtc, sunsetUtc: expected.sunsetUtc,
       moonriseUtc: expected.moonriseUtc, moonsetUtc: expected.moonsetUtc,
-      windows: { brahma: expected.windows?.brahma, abhijit: expected.windows?.abhijit,
+      windows: { hora: expected.windows?.hora, choghadiya: expected.windows?.choghadiya,
+        brahma: expected.windows?.brahma, abhijit: expected.windows?.abhijit,
         rahu: expected.windows?.rahuKaal, yamaganda: expected.windows?.yamaganda, gulika: expected.windows?.gulika },
       festivals: expected.festivals.map(({ id, date, startUtc }) => ({ id, date, startUtc })),
       aiLine: null,
@@ -612,7 +613,7 @@ it('projects local Panchang data for each selected profile and matches the engin
   expect((await get('panchang?date=2026-02-30')).status).toBe(400);
 });
 
-it('serves live Baby names for the session-owned active child and keeps AI opt-in', async () => {
+it('serves live Baby names for the session-owned active child without sending names to AI', async () => {
   const route = 'baby-names';
   expect((await call(route, 'GET', undefined, '')).status).toBe(401);
   await pool.query("UPDATE otp_challenges SET created_at=created_at-interval '31 seconds'");
@@ -641,14 +642,14 @@ it('serves live Baby names for the session-owned active child and keeps AI opt-i
   await pool.query(flagSQL, [true]);
   const outputs: BabyNamesDTO[] = [];
   const engine = createVedicEngine(await createSwissEphemeris());
-  for (const [name, city, local_date, local_time] of [
-    ['Kabir', 'Bengaluru', '2026-01-08', '01:20'],
-    ['Dev', 'Chennai', '2026-04-03', '08:10'],
-  ]) {
+  for (const [name, city, local_date, local_time, timePrecision] of [
+    ['Kabir', 'Mumbai', '1978-06-09', '07:15', 'known'],
+    ['Dev', 'Chennai', '1995-01-05', '12:00', 'unknown'],
+  ] as const) {
     const [place] = await (await get('places?q=' + city)).json();
     const saved = await call('profiles', 'POST', {
       display_name: name, local_date, local_time, place_id: place.id,
-      time_precision: 'known', relation: 'child',
+      time_precision: timePrecision, relation: 'child',
     }, auth);
     expect(saved.status).toBe(200);
     const { id } = await saved.json();
@@ -661,15 +662,17 @@ it('serves live Baby names for the session-owned active child and keeps AI opt-i
     const dto: BabyNamesDTO = await response.json();
     const birthInstantUtc = resolveBirth(local_date, local_time, place.iana_zone);
     const { nakshatra, pada } = engine.computeFacts({
-      birthInstantUtc, timeZone: place.iana_zone, timePrecision: 'known',
+      birthInstantUtc, timeZone: place.iana_zone, timePrecision,
       latitude: Number(place.latitude), longitude: Number(place.longitude),
     }).grahas.moon;
     expect(dto).toMatchObject({
       profileId: id, name, city, timeZone: place.iana_zone, birthInstantUtc: new Date(birthInstantUtc).toISOString(),
-      localDate: '2026-12-03', feed: { star: nakshatra.name, pada, sounds: expect.any(Array), aiLine: null },
+      localDate: '2026-12-03', feed: { star: nakshatra.name, pada: timePrecision === 'known' ? pada : null, sounds: expect.any(Array) },
     });
     expect(await (await get(query + '&date=2026-02-30')).json()).toHaveProperty('error', 'invalid');
     expect(JSON.stringify(dto)).not.toMatch(/\b(?:unlucky|lucky|score)\b|rule_key|source|alternatives|longitude/i);
+    const due = await (await get(query + '&due=2027-04-07')).json();
+    expect(due.feed.dueStars.length).toBeGreaterThan(0);
     outputs.push(dto);
   }
   expect(outputs[0].feed?.star).not.toBe(outputs[1].feed?.star);
@@ -680,12 +683,12 @@ it('serves live Baby names for the session-owned active child and keeps AI opt-i
     adult: true, terms: true, birthDetails: true, consent_version: 'fixture-v1', ai: true,
   }, auth)).status).toBe(200);
   await get(route + '?profile=' + outputs[1].profileId, port);
-  expect(phrase).toHaveBeenCalledTimes(1);
+  expect(phrase).not.toHaveBeenCalled();
 
   try {
     await pool.query(flagSQL, [false]);
     expect(await (await get(route + '?profile=' + outputs[1].profileId, port)).json()).toMatchObject({ feed: null });
-    expect(phrase).toHaveBeenCalledTimes(1);
+    expect(phrase).not.toHaveBeenCalled();
   } finally {
     await pool.query(flagSQL, [previousFlag]);
     for (const { profileId } of outputs)
@@ -969,7 +972,7 @@ it('serves Brands for the active session only and returns private responses', as
   const auth = await login('email', 'asha@example.test');
   const get = (path: string) => call(path, 'GET', undefined, auth);
   expect((await get(route)).status).toBe(409);
-  expect((await get('brands?category=bikes')).status).toBe(400);
+  expect((await get('brands?category=unknown')).status).toBe(400);
   const rows = await (await get('profiles')).json();
   const asha = rows.find((row: { display_name: string }) => row.display_name === 'Asha');
   const [place] = await (await get('places?q=Bengaluru')).json();
@@ -984,13 +987,14 @@ it('serves Brands for the active session only and returns private responses', as
   );
   const response = await get(route + '&lang=en');
   expect(response.status).toBe(200);
+  expect(await (await get('brands?category=bikes')).json()).toMatchObject({ profileId: asha.id, category: 'bikes' });
   expect(response.headers.get('cache-control')).toBe('no-store');
   expect(await response.json()).toMatchObject({
     profileId: asha.id, category: 'mobiles', feed: { birthStar: 'Shatabhisha', aiLine: null },
   });
 });
 
-it('serves four live New clothes days for the selected profile without clothing advice', async () => {
+it('serves four live New clothes days with purchase windows for the selected profile', async () => {
   const date = '2026-12-03';
   const path = 'new-clothes?day=' + date;
   expect((await call(path, 'GET', undefined, '')).status).toBe(401);
@@ -1027,7 +1031,7 @@ it('serves four live New clothes days for the selected profile without clothing 
         latitude: Number(place.latitude), longitude: Number(place.longitude), birthInstantUtc: profile.birth_instant,
       };
       await expect(buildNewClothes(input, 'en', new Set(), true, 'production', date, date)).rejects.toMatchObject({ status: 400 });
-      await expect(buildNewClothes(input, 'en', new Set(), true, 'production', date)).resolves.toMatchObject({ localDate: date, unavailableDay: false });
+      await expect(buildNewClothes(input, 'en', new Set(), true, 'production', date)).resolves.toMatchObject({ localDate: date, unavailableDay: false, feed: { verdict: null } });
     }
     const response = await get(path);
     expect(response.status).toBe(200);
@@ -1036,7 +1040,8 @@ it('serves four live New clothes days for the selected profile without clothing 
     expect(data).toMatchObject({ profileId: profile.id, city, timeZone: place.iana_zone, localDate: date, unavailableDay: false });
     const feed = data.feed!;
     results.push(feed);
-    expect(feed.verdict).toBeNull();
+    expect(feed.verdict).toMatchObject({ localized_tone: expect.any(String), user_text: expect.any(String) });
+    expect(Object.values(feed.notes).every(note => typeof note === 'string' && note.length > 0)).toBe(true);
     expect(feed.upcoming.map(day => day.date)).toEqual(['2026-12-04', '2026-12-05', '2026-12-06']);
     for (const day of [feed.day, ...feed.upcoming.map(day => day.facts!)]) {
       const p = engine.computePanchang({
@@ -1049,8 +1054,9 @@ it('serves four live New clothes days for the selected profile without clothing 
         windows: { abhijit: p.windows?.abhijit, rahu: p.windows?.rahuKaal, yamaganda: p.windows?.yamaganda, gulika: p.windows?.gulika },
       });
     }
-    expect(JSON.stringify(feed)).not.toMatch(/good day|maybe wear|supportive|ruleId|convention|readingId|evidence/i);
+    expect(JSON.stringify(feed)).not.toMatch(/good day|maybe wear|ruleId|convention|readingId|evidence/i);
   }
+  expect(results[0].day.purchaseWindows).not.toEqual(results[1].day.purchaseWindows);
   expect(results[0].day.sunriseUtc).not.toBe(results[1].day.sunriseUtc);
   expect(results[0].upcoming[0].facts?.windows?.abhijit).not.toEqual(results[1].upcoming[0].facts?.windows?.abhijit);
   expect(await (await get('new-clothes?date=' + date)).json()).toMatchObject({ localDate: date, unavailableDay: false });
@@ -1319,7 +1325,7 @@ it('serves engine festivals and dates for the active place and checks partner ow
     const expected = Array.from({ length: 31 }, (_, i) => engine.computePanchang({
       latitude: Number(place.latitude), longitude: Number(place.longitude), timeZone: place.iana_zone,
       instantUtc: resolveBirth(month + '-' + String(i + 1).padStart(2, '0'), '12:00', place.iana_zone),
-    }).festivals).flat().map(({ id, date, startUtc, endUtc }) => ({ id, date, startUtc, ...(endUtc && { endUtc }) }));
+    }).festivals).flat().map(({ id, date, startUtc, endUtc, parana }) => ({ id, date, startUtc, ...(endUtc && { endUtc }), ...(parana && { parana }) }));
     expect(monthData.feed?.festivals).toEqual(expected);
     pradosh.push(expected.filter(event => event.id === 'pradosh').map(event => event.startUtc));
 
@@ -1329,7 +1335,14 @@ it('serves engine festivals and dates for the active place and checks partner ow
     const data: DatesDTO = await found.json();
     expect(data).toMatchObject({ city, profileId: profile.id, timeZone: place.iana_zone, feed: { aiLine: null } });
     expect(data.feed?.windows.length).toBeGreaterThan(0);
-    expect(Object.keys(data.feed!.windows[0]).sort()).toEqual(['endLocal', 'localized_tone', 'startLocal', 'user_text']);
+    expect(Object.keys(data.feed!.windows[0]).sort()).toEqual([
+      'endLocal', 'keepFree', 'localized_tone', 'startLocal', 'user_text', 'why',
+    ]);
+    for (const window of data.feed!.windows) {
+      expect(window.localized_tone === 'Take care'
+        ? [window.why, window.keepFree]
+        : [window.keepFree, window.why]).toEqual([null, window.user_text]);
+    }
     expect(JSON.stringify(data)).not.toMatch(/best months|ranking|evidence|convention|\bscore\b/i);
     dateWindows.push(data.feed?.windows);
   }

@@ -4,7 +4,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import type { BabyNamesDTO } from '../apps/api/src/consumer/baby-names';
 import { mkdir } from 'node:fs/promises';
-import { catalogue } from '../packages/i18n/src';
+import { brandsNamesCopy, catalogue } from '../packages/i18n/src';
 import { sharePreview } from '../apps/web/app/more/baby-names/sample';
 
 const route = '/dev/gallery/baby-names';
@@ -190,7 +190,7 @@ test('Baby names keeps unsupported input, saving, filters and sharing on the sam
   const dialog = page.getByRole('dialog');
   const close = dialog.getByRole('button', { name: c.closeSheet });
   async function assertComingSoon() {
-    await expect(dialog.getByText(c.comingSoon, { exact: true })).toBeVisible();
+    await expect(dialog.getByText(brandsNamesCopy('en').demoContinue, { exact: true })).toBeVisible();
     await close.click();
   }
   for (const key of [
@@ -269,7 +269,8 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const lang = '?lang=' + locale;
       const { stdout } = await run(process.execPath, ['--import', 'tsx', 'e2e/baby-names-fixtures.mts', locale]);
       const children: BabyNamesDTO[] = JSON.parse(stdout);
-      const [kabir, dev] = children;
+      const [kabir, dev, due] = children;
+      const copy = brandsNamesCopy(locale);
       let active = kabir.profileId;
       let staleResponse = false;
       const writes: string[] = [];
@@ -288,6 +289,11 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         }
         if (pathname === '/consumer/baby-names') {
           expect(searchParams.get('profile')).toBe(active);
+          expect(searchParams.get('lang')).toBe(locale);
+          if (searchParams.get('due')) {
+            expect(searchParams.get('due')).toBe('2027-04-07');
+            return route.fulfill({ json: due });
+          }
           if (active === dev.profileId && !staleResponse) {
             staleResponse = true;
             return route.fulfill({ json: { ...kabir, name: 'Kabir (stale)' } });
@@ -297,45 +303,84 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         return route.abort();
       });
 
+      await page.addInitScript(() => {
+        const synthesis = new EventTarget();
+        Object.assign(synthesis, {
+          getVoices: () => [{ localService: true, lang: 'en-IN' }],
+          cancel: () => undefined,
+          speak: (utterance: { text: string }) => {
+            document.documentElement.dataset.spoken = utterance.text;
+          },
+        });
+        Object.defineProperty(window, 'speechSynthesis', { value: synthesis });
+        Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+          value: class { constructor(readonly text: string) {} },
+        });
+      });
       const prefix = `artifacts/screens/LIVE-09/${locale}-${theme}`;
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
       await page.goto(liveRoute + lang);
-      const day = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
-        timeZone: kabir.timeZone, day: 'numeric', month: 'short', year: 'numeric',
-      });
-      await expect(page.locator('.names-field').first()).toContainText(day.format(new Date(kabir.birthInstantUtc)));
       await expect(page.locator('a.names-row')).toContainText(kabir.name);
       await capture(page, prefix, 'input');
+      await page.getByRole('radio', { name: c.namesDue }).check();
+      await page.locator('input[type=date]').fill('2027-04-07');
+      await expect(page.getByText(copy.namesDueRange)).toBeVisible();
+      await expect(page.locator('.names-sound h2').first()).toHaveText(due.feed!.dueStars[0].star);
+      await capture(page, prefix, 'due');
 
+      await page.getByRole('radio', { name: c.namesBorn }).check();
       await page.getByRole('button', { name: c.namesIdeas, exact: true }).click();
-      await expect(page.locator('.names-sound h2')).toContainText(kabir.feed!.star);
-      const sound = kabir.feed!.sounds![kabir.feed!.pada - 1];
-      await expect(page.locator('.names-script').first()).toContainText(sound);
+      await expect(page.locator('.names-sound')).toContainText(kabir.feed!.exactSound!);
+      await page.getByRole('button', { name: c.namesAllPadas, exact: true }).click();
+      const names = page.locator('.names-name-list .names-name-title strong');
+      await expect(names.first()).toBeVisible();
+      const first = await names.first().innerText();
+      const last = await names.last().innerText();
+      await page.getByRole('button', { name: c.namesSort, exact: true }).click();
+      await expect(names.first()).toHaveText(last);
+      await expect(names.last()).toHaveText(first);
       await capture(page, prefix, 'results');
-
-      await page.getByRole('radio', { name: c.namesAllPadas }).check();
-      const save = page.locator('.names-name-list .names-heart').first();
-      await save.click();
-      await expect(page.getByRole('dialog')).toContainText(c.comingSoon);
+      await page.locator('.names-name-list .names-heart').nth(0).click();
+      await page.locator('.names-name-list .names-heart').nth(1).click();
+      await page.locator('.names-name-list .names-name-content').first().click();
+      await expect(page.getByRole('dialog').getByText(copy.namesSpellingNote)).toBeVisible();
+      await page.getByRole('dialog').getByRole('button', { name: copy.namesHear }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-spoken', last);
       await page.keyboard.press('Escape');
-      await expect(page.locator('main')).not.toContainText(/\b(?:lucky|unlucky|score|good name|bad name)\b|best months/i);
-      await page.getByRole('button', { name: c.namesView, exact: true }).click();
-      await expect(page.locator('.names-shortlist')).toContainText(kabir.feed!.star);
-      await expect(page.locator('.names-shortlist')).toContainText(c.comingSoon);
+
+      const alternate = kabir.feed!.names!.find(row => !row.opening && row.meanings[locale])!;
+      await page.getByRole('searchbox', { name: copy.namesFindSpelling }).fill(alternate.spelling);
+      await page.locator('.names-name-list .names-name-content').click();
+      await expect(page.getByRole('dialog').getByText(copy.namesDifferentSound)).toBeVisible();
+      await page.keyboard.press('Escape');
+      await page.locator('.names-name-list .names-heart').click();
+
+      await page.getByRole('button', { name: c.namesShortlist, exact: true }).click();
+      await expect(page.locator('.names-shortlist li')).toHaveCount(3);
       await capture(page, prefix, 'shortlist');
+      await page.goto(liveRoute + lang + '&view=shortlist');
+      await expect(page.locator('.names-shortlist li')).toHaveCount(3);
+      for (const name of [last, alternate.spelling]) {
+        await page.getByRole('button', { name: c.namesPick.replace('{name}', name), exact: true }).click();
+      }
+      await page.getByRole('button', { name: c.namesCompare, exact: true }).click();
+      await expect(page.getByRole('table').locator('thead th')).toHaveCount(2);
+      await expect(page.getByRole('table')).not.toContainText(c.namesStarting);
+      await capture(page, prefix, 'compare');
 
       await page.goto(liveRoute + '/profile' + lang);
       await expect(page.getByRole('heading', { name: kabir.name, level: 1 })).toBeVisible();
-      await expect(page.locator('.names-profile-hero')).toContainText(kabir.feed!.star);
+      await expect(page.locator('.names-sound')).toContainText(kabir.feed!.star);
       await capture(page, prefix, 'profile');
-
-      await page.getByRole('button', { name: c.dsSwitch }).click();
+      await page.getByRole('button', { name: c.namesLiveChooseChild }).click();
       await page.getByRole('button', { name: dev.name, exact: true }).click();
       await expect(page.getByRole('heading', { name: dev.name, level: 1 })).toBeVisible();
-      expect(kabir.feed!.star).not.toBe(dev.feed!.star);
-      await expect(page.locator('.names-profile-hero')).toContainText(dev.feed!.star);
-      await expect(page.locator('main')).not.toContainText(/Kabir \(stale\)|\b(?:lucky|unlucky)\b/i);
-      await expect(page.locator('.names-script').first()).toContainText(dev.feed!.sounds![dev.feed!.pada - 1]);
+      await expect(page.getByText(copy.namesEnterTime)).toBeVisible();
+      await expect(page.locator('.names-sound')).toContainText(dev.feed!.star);
+      await expect(page.locator('.names-sound')).toContainText(dev.feed!.sounds![0]);
+      await expect(page.locator('main')).not.toContainText(c.comingSoon);
+      await page.getByRole('button', { name: c.namesShortlist, exact: true }).click();
+      await expect(page.getByText(copy.namesEmptySaved)).toBeVisible();
       expect(staleResponse).toBe(true);
       expect(writes).toEqual(['/consumer/profiles/dev/switch']);
     });
@@ -364,7 +409,7 @@ test('LIVE-09 Baby names shows sign-in, empty, and retry states without sample d
   await expect(page.getByRole('button', { name: c.namesLiveAddChild })).toBeVisible();
 });
 
-test('LIVE-09 Baby names keeps unapproved sections in place with Coming soon', async ({ page }) => {
+test('LIVE-09 Baby names shows a plain state when naming data is unavailable', async ({ page }) => {
   const c = catalogue('en');
   const { stdout } = await run(process.execPath, ['--import', 'tsx', 'e2e/baby-names-fixtures.mts', 'en', 'production']);
   const [child]: BabyNamesDTO[] = JSON.parse(stdout);
@@ -374,8 +419,7 @@ test('LIVE-09 Baby names keeps unapproved sections in place with Coming soon', a
   }));
   await page.route('**/consumer/baby-names?*', (route) => route.fulfill({ json: child }));
   await page.goto(liveRoute + '?lang=en&view=results');
-  await expect(page.locator('.names-sound h2')).toContainText(child.feed!.star);
-  await expect(page.locator('.names-scripts')).toContainText(c.comingSoon);
-  await expect(page.locator('.names-name-list')).toContainText(c.comingSoon);
+  await expect(page.getByText(brandsNamesCopy('en').namesNoSounds)).toBeVisible();
+  await expect(page.locator('main')).not.toContainText(c.comingSoon);
   await expect(page.locator('main')).not.toContainText(/draft|\b(?:lucky|unlucky)\b|Raghav|Rajeev/i);
 });

@@ -1,4 +1,6 @@
 import type { Locale } from '../packages/i18n/src/index';
+import { buildPanchangPlus } from '../apps/api/src/consumer/panchang-plus';
+import { buildEclipses } from '../apps/api/src/consumer/eclipses';
 import { buildPanchang } from '../apps/api/src/consumer/panchang';
 
 const locale = process.argv[2] as Locale;
@@ -11,4 +13,20 @@ const profiles = [
 const data = await Promise.all(profiles.map(profile =>
   buildPanchang({ ...profile, ...civil }, locale, new Set(), true, 'test', date),
 ));
-process.stdout.write(JSON.stringify(data));
+if (process.argv[3] === 'plus') {
+  const profile = { ...profiles[0], ...civil };
+  const now = new Date(data[0].instantUtc);
+  const approved = new Set(['vedic.muhurta.travel', 'vedic.muhurta.window-supportive', 'vedic.muhurta.window-steady']);
+  const travel = [];
+  let next: string | null = null;
+  do {
+    const result = await buildPanchangPlus(profile, 'travel', locale, approved, true, 'test', date, now, next);
+    travel.push(result);
+    next = result.feed?.view === 'travel' ? result.feed.next : null;
+  } while (next);
+  const yogas = await buildPanchangPlus(profile, 'yogas', locale, approved, true, 'test', date, now);
+  const eclipses = await buildEclipses(profile, true, 'test', date, now);
+  process.stdout.write(JSON.stringify({ day: data[0], travel, yogas, eclipses }));
+} else {
+  process.stdout.write(JSON.stringify(data));
+}

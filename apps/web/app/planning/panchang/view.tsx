@@ -13,7 +13,7 @@ import {
   ProfileSwitcher,
   Sheet,
 } from '@bhava360/ui';
-import { PanchangPlusBlock } from './plus/block';
+import { panchangHref, PanchangPlusBlock } from './plus/block';
 import { PlanningSegment } from './planning-segment';
 import type { Display } from './display';
 import { SignInCard } from '../../signin/sign-in-card';
@@ -83,14 +83,17 @@ export function PanchangView({
   const [panel, setPanel] = useState<Panel | null>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const ready = display !== null;
-  const unavailable = signedOut || state === 'loading' || state === 'error';
+  const unavailable = signedOut || state === 'loading' || state === 'error' || (!sample && state === 'empty');
   const tithiOpen = panel?.kind === 'tithi';
   const switchProfile = () => setPanel({ kind: 'profiles' });
   const close = () => setPanel(null);
   const open = (title: string) => setPanel({ kind: 'soon', title });
-  const href = (path: string) => (keepLocale ? path + '?lang=' + locale : path);
+  const href = (path: string) => panchangHref(path, locale, keepLocale);
+  const navigate = (date: string) => window.location.assign(href('/planning/panchang?date=' + date));
+  const part = panel?.kind === 'soon' ? display?.parts?.[panel.title] : undefined;
+  const askHref = href('/ask?question=' + encodeURIComponent(c.panAskLive));
   const fallback = (content: (data: Display) => ReactNode) =>
-    display ? content(display) : <Soon>{c.comingSoon}</Soon>;
+    display ? content(display) : <Soon>{c.panNoData}</Soon>;
 
   useEffect(() => {
     const dialog = sheet.current?.querySelector('dialog');
@@ -116,7 +119,7 @@ export function PanchangView({
             {c.panHero} <em>{c.panTitle}</em>
           </>
         }
-        detail={ready ? c.panHeroDetail : unavailable ? '' : c.comingSoon}
+        detail={ready ? c.panHeroDetail : unavailable ? '' : c.panNoData}
         art={<HomeSky />}
       />
       <div className="pan-content">
@@ -126,11 +129,11 @@ export function PanchangView({
           panchangHref={href('/planning/panchang')}
           locale={locale}
         />
-        {!unavailable && <WeekStrip c={c} ready={ready} display={display} open={open} />}
+        {!unavailable && <WeekStrip c={c} ready={ready} display={display} open={open} navigate={sample ? undefined : navigate} />}
         {signedOut && <SignInCard locale={locale} />}
         {state === 'loading' && <Skeleton label={c.panTitle} />}
         {!signedOut && (state === 'empty' || state === 'error') && (
-          <EmptyState heading="h2" title={state === 'error' ? c.homeLiveError : c.dsEmpty} />
+          <EmptyState heading="h2" title={state === 'error' ? c.homeLiveError : active ? c.panNoSchedule : c.dsEmpty} />
         )}
         {state === 'error' && <button type="button" className="pan-ask" onClick={retry}>{c.homeLiveRetry}</button>}
         {!unavailable && <>
@@ -143,7 +146,7 @@ export function PanchangView({
           ) : (
             <>
               <h2>{c.panSuits}</h2>
-              <p>{c.comingSoon}</p>
+              <p>{c.panNoData}</p>
             </>
           )}
         </section>
@@ -180,16 +183,16 @@ export function PanchangView({
           title={c.panFestivals}
           className="pan-festivals"
           action={
-            <button type="button" onClick={() => open(c.panAllDec)}>
+            <a href={href('/planning/festivals' + (!sample && display ? '?month=' + display.date.slice(0, 7) : ''))}>
               {c.panAllDec} <GlyphIcon name="chev" size={14} />
-            </button>
+            </a>
           }
         >
           {fallback(data => <Festivals c={c} display={data} />)}
         </Section>
-        <Ask c={c} open={open} ready={ready && sample} />
+        <Ask c={c} href={askHref} ready={ready && sample} />
         </>}
-        {state !== 'loading' && (ready || !sample) && <PanchangPlusBlock locale={locale} keepLocale={keepLocale} />}
+        {state !== 'loading' && (ready || !sample) && <PanchangPlusBlock locale={locale} keepLocale={keepLocale} profileId={ready ? active ?? undefined : undefined} />}
         {!unavailable && <Locked c={c} detail showHint={sample} />}
         <footer>
           {c.footer}
@@ -221,6 +224,8 @@ export function PanchangView({
         profiles={profiles}
         selected={active ?? ''}
         onSelect={select}
+        onAdd={addProfile}
+        addLabel={c.peopleAdd}
         onClose={close}
       />
       <div ref={sheet} className="pan-sheet" data-tithi={tithiOpen}>
@@ -237,10 +242,23 @@ export function PanchangView({
           closeLabel={c.closeSheet}
         >
           {tithiOpen && display ? (
-            <TithiDetails c={c} open={open} display={display} />
-          ) : panel?.kind === 'soon' && !unavailable ? (
-            <p>{c.comingSoon}</p>
-          ) : null}
+            <TithiDetails c={c} open={open} display={display} askHref={askHref} />
+          ) : part ? <>
+            <h3>{part.name}</h3>
+            <p>{part.times ?? c.panNoTime}</p>
+            <p>{part.meaning ?? c.panNoData}</p>
+          </> : panel?.kind === 'soon' && panel.title === c.panPickDate && display ? (
+            <form onSubmit={event => {
+              event.preventDefault();
+              const value = new FormData(event.currentTarget).get('date');
+              if (typeof value === 'string' && value) navigate(value);
+            }}>
+              <label>{c.panPickDate}
+                <input name="date" type="date" defaultValue={display.date} required />
+              </label>
+              <button type="submit">{c.panPickDate}</button>
+            </form>
+          ) : panel?.kind === 'soon' && !unavailable ? <p>{c.panNoData}</p> : null}
         </Sheet>
       </div>
     </main>

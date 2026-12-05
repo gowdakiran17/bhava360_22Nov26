@@ -3,34 +3,18 @@ import { buildBabyNames } from '../apps/api/src/consumer/baby-names';
 
 const locale = process.argv[2] as Locale;
 const environment = process.argv[3] ?? 'test';
-const profiles = [
-  {
-    id: 'kabir',
-    name: 'Kabir',
-    city: 'Bengaluru',
-    latitude: 12.9716,
-    longitude: 77.5946,
-    birthInstantUtc: '2026-01-07T19:50:00Z',
-  },
-  {
-    id: 'dev',
-    name: 'Dev',
-    city: 'Chennai',
-    latitude: 13.0827,
-    longitude: 80.2707,
-    birthInstantUtc: '2026-04-03T02:40:00Z',
-  },
-];
-const data = await Promise.all(
-  profiles.map((profile) =>
-    buildBabyNames(
-      { ...profile, timeZone: 'Asia/Kolkata', timePrecision: 'known' },
-      locale,
-      new Set(),
-      true,
-      environment,
-      null,
-    ),
-  ),
-);
+const timeZone = 'Asia/Kolkata';
+const kabir = {
+  id: 'kabir', name: 'Kabir', city: 'Mumbai', latitude: 19.076, longitude: 72.8777,
+  birthInstantUtc: '1978-06-09T01:45:00Z', timeZone, timePrecision: 'known' as const,
+};
+const dev = {
+  id: 'dev', name: 'Dev', city: 'Chennai', latitude: 13.0827, longitude: 80.2707,
+  birthInstantUtc: '1995-01-05T06:30:00Z', timeZone, timePrecision: 'unknown' as const,
+};
+const data = await Promise.all([
+  buildBabyNames(kabir, locale, new Set(), true, environment, null),
+  buildBabyNames(dev, locale, new Set(), true, environment, null),
+  buildBabyNames(kabir, locale, new Set(), true, environment, null, undefined, undefined, '2027-04-07'),
+]);
 process.stdout.write(JSON.stringify(data));

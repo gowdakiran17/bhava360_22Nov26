@@ -202,7 +202,7 @@ export function Home({
               <TodayDetail locale={locale} />
             </>
           ) : (
-            <p>{c.comingSoon}</p>
+            <p>{c.previewUnavailable}</p>
           )}
         </Sheet>
       </div>

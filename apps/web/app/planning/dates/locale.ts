@@ -12,7 +12,7 @@ export async function dateLocale(searchParams: DateSearchParams) {
     locale: resolveLocale(lang, preferences.get('bhava-lang')?.value, requestHeaders.get('accept-language') ?? ''),
     preserveLocale: Boolean(lang),
     search: {
-      activity: events.find(event => event[3] === query.activity)?.[3],
+      activity: query.activity === 'joining-job' ? 'joining-job' as const : events.find(event => event[3] === query.activity)?.[3],
       from: validDate(query.from),
       to: validDate(query.to),
       partner: typeof query.partner === 'string' ? query.partner : undefined,

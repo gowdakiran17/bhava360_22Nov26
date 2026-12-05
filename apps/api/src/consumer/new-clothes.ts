@@ -1,9 +1,11 @@
-import { calendarDate, gregorianDay, localDayBounds, resolveBirth } from '@bhava360/core';
-import { projectVedicTodayWindows } from '@bhava360/engine-vedic';
+import { calendarDate, calendarWindow, gregorianDay, localDayBounds, resolveBirth } from '@bhava360/core';
+import { projectMuhurta } from '@bhava360/engine-vedic';
 import type { Locale } from '@bhava360/i18n';
-import { fromVedicToday } from '@bhava360/interpretation';
+import { glossaryMeaning } from '@bhava360/interpretation';
+import { muhurtaApprovals } from './dates';
 import type { HomeProfile } from './home';
-import { panchangEngines, panchangInstant, projectPanchangDay } from './panchang';
+import { panchangInstant, projectPanchangDay } from './panchang';
+import { planningEngine } from './planning-calendar';
 
 function dayInstant(day: string, timeZone: string) {
   try {
@@ -30,34 +32,38 @@ export async function buildNewClothes(
   const meta = { profileId: profile.id, name: profile.name, city: profile.city, timeZone };
   if (!enabled) return { ...meta, localDate: calendarDate({ instantUtc: selected ?? clock, timeZone }), unavailableDay: day !== null, feed: null };
 
-  const { calendar, today } = await panchangEngines();
+  const calendar = await planningEngine();
   const timingCity = { latitude, longitude, timeZone };
+  const approved = muhurtaApprovals(approvedRules, environment, ['purchase']);
+  const notes = {
+    abhijit: glossaryMeaning('abhijit-muhurta', locale),
+    rahu: glossaryMeaning('rahu-kalam', locale),
+    tithi: glossaryMeaning('tithi', locale),
+    nakshatra: glossaryMeaning('nakshatra', locale),
+    yoga: glossaryMeaning('yoga', locale),
+    karana: glossaryMeaning('karana', locale),
+  };
   function compute(date: string, instantUtc: string) {
     const p = calendar.computePanchang({ ...timingCity, instantUtc });
-    const facts = today.computeFacts({
-      ...timingCity, timingCity, localDate: date,
-      birthInstantUtc: profile.birthInstantUtc, timePrecision: profile.timePrecision,
-    });
-    const approved = new Set(approvedRules);
-    if (environment === 'test') {
-      for (const signal of fromVedicToday(facts).signals)
-        if (signal.readingId) approved.add(signal.readingId);
-    }
-    const projected = projectVedicTodayWindows(facts, locale, approved);
-    // The daily projection can merge adjacent ranges. Retain each named Panchang range.
-    function quiet(window: { startUtc: string; endUtc: string }) {
-      return projected.avoidWindows.find(({ startUtc, endUtc }) =>
-        startUtc === window.startUtc && endUtc === window.endUtc) ?? window;
-    }
+    const { startUtc, endUtc } = calendarWindow(date, 'day', timeZone);
+    const purchaseWindows = approved.has('vedic.muhurta.purchase')
+      ? projectMuhurta(calendar.computeMuhurta({
+        ...timingCity, city: profile.city, activity: 'purchase', startUtc, endUtc,
+        participants: [{
+          ...timingCity, chartId: profile.id, birthInstantUtc: profile.birthInstantUtc,
+          timePrecision: profile.timePrecision,
+        }],
+      }), approved, locale)
+      : [];
     const { tithi, nakshatra, yoga, karana, masa, paksha, sunriseUtc, sunsetUtc, moonriseUtc, moonsetUtc } = projectPanchangDay(p, locale);
     return {
-      date, tithi: tithi.name, nakshatra: nakshatra.name, yoga: yoga.name, karana: karana.name, masa, paksha,
+      date, purchaseWindows, verdict: purchaseWindows[0] ?? null, tithi: tithi.name, nakshatra: nakshatra.name, yoga: yoga.name, karana: karana.name, masa, paksha,
       sunriseUtc, sunsetUtc, moonriseUtc, moonsetUtc,
       windows: p.windows && {
         abhijit: p.windows.abhijit,
-        rahu: quiet(p.windows.rahuKaal),
-        yamaganda: quiet(p.windows.yamaganda),
-        gulika: quiet(p.windows.gulika),
+        rahu: p.windows.rahuKaal,
+        yamaganda: p.windows.yamaganda,
+        gulika: p.windows.gulika,
       },
     };
   }
@@ -70,8 +76,7 @@ export async function buildNewClothes(
       const noon = dayInstant(date, timeZone);
       return { date, facts: noon ? compute(date, noon) : null };
     });
-    // There is no approved clothes reading to project or send to the phrasing port.
-    return { ...meta, localDate, unavailableDay, feed: { day: current, upcoming, verdict: null } };
+    return { ...meta, localDate, unavailableDay, feed: { day: current, upcoming, notes, verdict: current.verdict } };
   }
 
   if (selected === null) return buildDays(clock, true);

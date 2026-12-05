@@ -16,4 +16,5 @@ admin_note: Use this label for a calendar convention in which the lunar month en
 aliases: []
 reference_rules: []
 used_by:
+- vedic.festivals.utpanna
 - vedic.panchang.adhika-masa

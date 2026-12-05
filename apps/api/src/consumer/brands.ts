@@ -4,6 +4,7 @@ import type { Locale } from '@bhava360/i18n';
 import type { PhrasingPort } from '@bhava360/ai';
 import { brandsCatalogue } from '../../../../packages/i18n/src/brands';
 import { brandCatalogue, brandModels, type BrandCategory, type BrandGroup } from './brands-data';
+import { namingSounds } from './baby-names';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
@@ -11,11 +12,27 @@ import { getVedicEngine } from './runtime';
 
 export const brandsReadingId = 'vedic.muhurta.check-big-decision-muhurta-tara-support';
 const groups = { support: 'good', neutral: 'neutral', caution: 'skip' } as const;
-const unsupportedProse = /\b(?:could|might|unlucky|bad|inauspicious|count(?:s|ed|ing)?|formula|tara)\b|ಎಣಿಕೆ|ಗಣನೆ|ಅಶುಭ|गणना|गिनती|अशुभ/iu;
+const unsupportedProse = /\b(?:could|might|unlucky|bad|inauspicious|score|percentage|percent|count(?:s|ed|ing)?|formula|tara)\b|ಎಣಿಕೆ|%|ಗಣನೆ|ಅಶುಭ|गणना|गिनती|अशुभ/iu;
 const signs = [
   'aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo',
   'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces',
 ] as const;
+
+// Roman spellings vary by language. Normalize openings without an exact
+// namakshar to their closest table syllable. Ties use the first table entry.
+const soundAliases: Readonly<Record<string, string>> = {
+  Sko: 'Ko', Jee: 'Ji', Hyun: 'Hi', Em: 'E', Bi: 'Bhi', Mer: 'Me', Au: 'O',
+  Wan: 'Va', Shao: 'Sha', Goo: 'Gu', Ba: 'Bha', Blu: 'Lu', Kro: 'Ro',
+  El: 'E', Ste: 'Te', Ai: 'A', Fa: 'Pha', She: 'Sha', Hai: 'Ha',
+  Cre: 'Re', Ex: 'E', Ca: 'Ka',
+};
+
+function starForSound(sound: string) {
+  const opening = (soundAliases[sound] ?? sound).toLowerCase();
+  return Object.entries(namingSounds()).find(([, sounds]) =>
+    sounds.some(syllable => opening.startsWith(syllable.toLowerCase())),
+  )?.[0];
+}
 
 export async function buildBrands(
   profile: HomeProfile,
@@ -47,14 +64,17 @@ export async function buildBrands(
   const birthStar = grahas.moon.nakshatra;
   const approved = new Set(approvedRules);
   if (environment === 'test') approved.add(brandsReadingId);
-  const rows = brandCatalogue[category].map(({ row, star }) => {
-    const direction = star && approved.has(brandsReadingId) ? vedic.compareBirthStar(birthStar, star) : null;
+  function groupForSound(sound: string) {
+    const star = starForSound(sound);
+    const direction = star && approved.has(brandsReadingId)
+      ? vedic.compareBirthStar(birthStar, 'vedic.nakshatras.' + star) : null;
     const group: BrandGroup | null = direction ? groups[direction] : null;
-    return { row, group };
-  });
+    return group;
+  }
+  const rows = brandCatalogue[category].map(({ row }) => ({ row, group: groupForSound(row[1]) }));
   const { text } = brandsCatalogue(locale);
   const introCopy = rows.some(row => row.group !== null) ? text('brandsLiveIntro') : null;
-  const intro = await homePhrasing(phrasingPort, profile.id, localDate, 'brands', locale)(
+  const intro = await homePhrasing(phrasingPort, profile.id, localDate, 'brands', locale, 'plain-home')(
     'intro', introCopy ? [introCopy] : [],
     { areaLabels: [] },
   );

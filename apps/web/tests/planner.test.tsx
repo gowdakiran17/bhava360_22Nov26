@@ -37,7 +37,7 @@ it('keeps Ravi’s month frame and sections without Asha’s data', () => {
     c.plannerReminders,
     c.plannerAsk,
     c.plannerTech,
-    c.comingSoon,
+    c.panNoData,
   ])
     expect(html).toContain(renderToStaticMarkup(<>{s}</>));
   for (const s of [

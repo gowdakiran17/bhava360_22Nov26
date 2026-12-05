@@ -70,7 +70,7 @@ for (const locale of ['en', 'kn'] as const)
       await dialog
         .getByRole('button', { name: c.plannerRemind, exact: true })
         .click();
-      await expect(dialog).toContainText(c.comingSoon);
+      await expect(dialog).toContainText(c.planNoDates);
       await page.keyboard.press('Escape');
       for (const control of [
         page.getByRole('button', { name: c.plannerNext }),
@@ -80,7 +80,7 @@ for (const locale of ['en', 'kn'] as const)
         page.getByRole('button', { name: c.plannerQ1 }),
       ]) {
         await control.click();
-        await expect(dialog).toContainText(c.comingSoon);
+        await expect(dialog).toContainText(c.planNoDates);
         await page.keyboard.press('Escape');
       }
       await page

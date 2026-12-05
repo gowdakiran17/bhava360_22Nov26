@@ -1,3 +1,6 @@
+import type { Locale } from '@bhava360/i18n';
+import { usePlanningReminder } from './reminders';
+import { downloadCalendar } from '../ask/calendar';
 import {
   Card,
   Button,
@@ -49,7 +52,7 @@ export function BestDates({
           </header>
           <Windows values={x.windows} />
           <div className="plan-actions">
-            <Button onClick={() => soon(c.plannerAddCalendar)}>
+            <Button onClick={() => x.calendar ? downloadCalendar(x.calendar, x.title, x.calendar.startUtc) : soon(c.plannerAddCalendar)}>
               <GlyphIcon name="nav-plan" size={15} /> {c.plannerAddCalendar}
             </Button>
             <Button variant="secondary" onClick={() => day(x.day)}>
@@ -115,13 +118,17 @@ export function Reminders({
   soon,
   reminder,
   sample,
-}: Actions & { reminder: string; sample: boolean }) {
+  profileId,
+  locale,
+}: Actions & { reminder: string; sample: boolean; profileId?: string | null; locale: Locale }) {
+  const [evening, toggleEvening] = usePlanningReminder(profileId, 'planner-evening');
+  const [digest, toggleDigest] = usePlanningReminder(profileId, 'planner-digest');
   return (
     <Card>
       {[
         [c.plannerAddMine, reminder],
-        [c.plannerEvening, sample ? c.plannerEveningText : c.comingSoon],
-        [c.plannerDigest, sample ? c.plannerDigestText : c.comingSoon],
+        [c.plannerEvening, sample ? c.plannerEveningText : c.panReminderDevice],
+        [c.plannerDigest, sample ? c.plannerDigestText : c.panReminderDevice],
       ].map(([title, text], i) => (
         <div key={title} className="plan-reminder">
           <span>
@@ -136,14 +143,14 @@ export function Reminders({
             <p>{text}</p>
           </div>
           {i === 0 ? (
-            <Button variant="secondary" onClick={() => soon(title)}>
+            <Button variant="secondary" onClick={() => sample ? soon(title) : window.location.assign('/planning/festivals/reminders?lang=' + locale)}>
               {c.plannerAdd}
             </Button>
           ) : (
             <Toggle
               label={title}
-              checked={sample && i === 1}
-              onChange={() => soon(title)}
+              checked={sample ? i === 1 : i === 1 ? evening : digest}
+              onChange={sample ? () => soon(title) : i === 1 ? toggleEvening : toggleDigest}
             />
           )}
         </div>
@@ -151,21 +158,25 @@ export function Reminders({
     </Card>
   );
 }
-export function Ask({ c, soon, sample }: Actions & { sample: boolean }) {
+export function Ask({ c, soon, sample, locale }: Actions & { sample: boolean; locale: Locale }) {
+  function ask(question: string) {
+    if (sample) soon(question);
+    else window.location.assign('/ask?' + new URLSearchParams({ question, lang: locale }));
+  }
   return (
     <Card>
       <h3>
         {c.plannerAsk} {sample && <AIBadge label={c.aiBadge} />}
       </h3>
-      <p>{sample ? c.plannerAskText : c.comingSoon}</p>
+      <p>{sample ? c.plannerAskText : c.panAskLive}</p>
       <form
         className="plan-question"
         onSubmit={(e) => {
           e.preventDefault();
-          soon(c.plannerAsk);
+          ask(String(new FormData(e.currentTarget).get('question') || c.panAskLive));
         }}
       >
-        <input aria-label={c.plannerPlan} placeholder={c.plannerPlan} />
+        <input name="question" aria-label={c.plannerPlan} placeholder={c.plannerPlan} />
         <button aria-label={c.homeAskSend}>
           <SendIcon />
         </button>
@@ -175,7 +186,7 @@ export function Ask({ c, soon, sample }: Actions & { sample: boolean }) {
         c.plannerQ2,
         c.plannerQ3,
       ].map((q) => (
-        <button className="plan-suggestion" onClick={() => soon(q)} key={q}>
+        <button className="plan-suggestion" onClick={() => ask(q)} key={q}>
           {q}
           <GlyphIcon name="chev" size={14} />
         </button>

@@ -23,6 +23,8 @@ import { buildChart } from './chart';
 import { buildCompatibility } from './compatibility';
 import { buildPlanner, buildPlannerDates } from './planner';
 import { buildNewClothes } from './new-clothes';
+import { buildEclipses } from './eclipses';
+import { buildPanchangPlus } from './panchang-plus';
 import { buildPanchang } from './panchang';
 import { buildDasha } from './dasha';
 import { buildTransits } from './transits';
@@ -30,7 +32,9 @@ import { prepareAsk } from './ask-route';
 import { askExtras } from './ask-extras';
 import { buildFestivals } from './festivals';
 import { buildDates } from './dates';
+import { isBrandCategory } from './brands-data';
 import { buildBrands } from './brands';
+import { buildDecisions } from './decisions';
 import { prepareReport } from './reports-areas';
 import { consents, profiles } from './profiles';
 
@@ -159,11 +163,11 @@ export async function consumer(
       const ask = route === 'ask' && req.method === 'POST';
       const reports = route === 'reports' || route === 'year-ahead' || route === 'report-area';
       const prediction = req.method === 'GET' && [
-        'home', 'panchang', 'chart', 'brands', 'new-clothes',
+        'home', 'panchang', 'panchang-plus', 'eclipses', 'chart', 'brands', 'new-clothes',
         'compatibility', 'dasha', 'transits', 'baby-names', 'reports', 'year-ahead', 'report-area',
-        'festivals', 'dates', 'planner', 'planner-dates',
+        'festivals', 'dates', 'planner', 'planner-dates', 'decisions',
       ].includes(route);
-      if (ask || prediction) {
+      if (ask || prediction || (route === 'decisions' && req.method === 'POST')) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
@@ -175,12 +179,12 @@ export async function consumer(
           ? requestedView : null;
         if (route === 'transits' && view === null && !chartAreas) return invalid();
         const category = url.searchParams.get('category');
-        if (route === 'brands' && category !== 'cars' && category !== 'mobiles') return invalid();
+        if (route === 'brands' && !isBrandCategory(category)) return invalid();
         const babyNames = route === 'baby-names';
         const requestedProfile = babyNames ? url.searchParams.get('profile') : null;
         if (requestedProfile !== null && uuid(requestedProfile).toLowerCase() !== session.active_profile_id)
           throw new ApiError(404, 'missing');
-        // Only the listed prediction reads and the Ask action accept a locale override.
+        // These reads and actions accept a locale override.
         const lang = locale(url.searchParams.get('lang') || session.locale);
         const ownedProfile = async (id: string | null) => (
           await db.query(
@@ -222,12 +226,16 @@ export async function consumer(
             : settings.environment;
         const flag = await db.query(
           "SELECT key,value FROM feature_flags WHERE environment=$1 AND (key='module.vedic' OR ($2 AND key IN ('module.western','module.numerology')))",
-          [env, chartAreas || Boolean(pair)],
+          [env, chartAreas || Boolean(pair) || route === 'decisions'],
         );
+        const moduleEnabled = (key: string) => flag.rows.some(row => row.key === key && row.value === true);
+        if (route === 'decisions') return json(buildDecisions(
+          { ...profile, birthInstantUtc: profile.birth_instant.toISOString() },
+          moduleEnabled('module.numerology'), settings.environment, req.method === 'POST' ? body : undefined, lang,
+        ));
         const approved = await db.query(
           "SELECT rule_key FROM rule_catalogue WHERE state='approved'",
         );
-        const moduleEnabled = (key: string) => flag.rows.some(row => row.key === key && row.value === true);
         const enabled = moduleEnabled('module.vedic');
         const aiConsent =
           enabled &&
@@ -248,7 +256,7 @@ export async function consumer(
         });
         const input = toInput(profile);
         const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
-        const pin = url.searchParams.get('date');
+        const pin = route === 'panchang' ? url.searchParams.get('pin') : url.searchParams.get('date');
         const phrasing = aiConsent ? phrasingPort : undefined;
         if (ask) {
           const answer = await prepareAsk(pool, db, session, input, body, {
@@ -275,6 +283,8 @@ export async function consumer(
               western: moduleEnabled('module.western'), numerology: moduleEnabled('module.numerology'),
             }));
           }
+          if (route === 'eclipses') return json(await buildEclipses(input, enabled, settings.environment, pin, now));
+          if (route === 'panchang-plus') return json(await buildPanchangPlus(input, url.searchParams.get('view'), lang, approvedRules, enabled, settings.environment, pin, now, url.searchParams.get('from')));
           if (route === 'planner-dates')
             return json(await buildPlannerDates(input, url.searchParams.get('activity'),
               url.searchParams.get('from'), lang, approvedRules, enabled, settings.environment, pin, now));
@@ -288,19 +298,19 @@ export async function consumer(
             western: moduleEnabled('module.western'), numerology: moduleEnabled('module.numerology'),
           }));
           if (route === 'transits' && view) return json(await buildTransits(input, view, ...args));
-          if (route === 'brands' && (category === 'cars' || category === 'mobiles'))
+          if (route === 'brands' && isBrandCategory(category))
             return json(await buildBrands(input, category, ...args));
           if (babyNames)
-            return json(await buildBabyNames({ ...input, timeZone: profile.birthZone }, ...args));
+            return json(await buildBabyNames({ ...input, timeZone: profile.birthZone }, ...args, url.searchParams.get('due')));
           if (route === 'festivals')
             return json(await buildFestivals(input, url.searchParams.get('month'), enabled,
-              settings.environment, pin, now));
+              settings.environment, pin, now, url.searchParams.get('calendarProfile')));
           if (route === 'dates')
             return json(await buildDates(input, {
               activity: url.searchParams.get('activity'), from: url.searchParams.get('from'),
               to: url.searchParams.get('to'), partner: partner && toInput(partner),
             }, ...args));
-          return json(await buildPanchang(input, ...args));
+          return json(await buildPanchang(input, ...args, true, url.searchParams.get('date')));
         };
         const params = new URLSearchParams(url.searchParams);
         params.delete('lang');
@@ -333,6 +343,7 @@ export async function consumer(
           locale: session.locale,
           active_profile_id: session.active_profile_id,
           ...(url.searchParams.get('device') === '1' ? { expires: session.expires_at } : {}),
+          ...(url.searchParams.get('details') === '1' ? { expires: session.expires_at, method: 'otp' } : {}),
         });
       }
       if (req.method === 'POST' && ['logout', 'logout-all'].includes(route)) {

@@ -19,7 +19,17 @@ aliases:
 - Tithis
 reference_rules: []
 used_by:
+- vedic.festivals.christmas
+- vedic.festivals.datta
+- vedic.festivals.dhanu
+- vedic.festivals.hanuman
+- vedic.festivals.mokshada
 - vedic.festivals.observance
+- vedic.festivals.sankashti
+- vedic.festivals.subramanya
+- vedic.festivals.utpanna
+- vedic.festivals.vinayaka
+- vedic.festivals.vivah
 - vedic.muhurta.business-start
 - vedic.muhurta.check-big-decision-muhurta-activity-limb
 - vedic.muhurta.education-start

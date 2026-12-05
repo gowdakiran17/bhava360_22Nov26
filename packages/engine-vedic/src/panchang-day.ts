@@ -5,6 +5,7 @@ import {
 } from '@bhava360/core';
 
 export interface SolarDay {
+  start?: number;
   sunrise: number | null;
   sunset: number | null;
   weekday: number;
@@ -26,7 +27,7 @@ export interface WindowTables {
   night_step: number;
 }
 
-function slot(a: number, b: number, j: number, n: number) {
+export function slot(a: number, b: number, j: number, n: number) {
   return interval(a + ((j - 1) * (b - a)) / n, a + (j * (b - a)) / n);
 }
 function choghadiya(
@@ -42,6 +43,11 @@ function choghadiya(
     label: cycle[(index + i * step) % cycle.length],
   }));
 }
+function weekdayHour(day: number, table: WindowTables, varaLords: Record<string, string>) {
+  const weekday = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][day];
+  return table.hora_cycle.indexOf(varaLords[weekday]);
+}
+
 /** Daytime slots depend only on the current rise and set, even at polar-season edges. */
 export function daylightWindows(
   rise: number,
@@ -52,19 +58,7 @@ export function daylightWindows(
   varaLords: Record<string, string>,
 ) {
   const hora = table.hora_cycle;
-  const first = hora.indexOf(
-    varaLords[
-      [
-        'sunday',
-        'monday',
-        'tuesday',
-        'wednesday',
-        'thursday',
-        'friday',
-        'saturday',
-      ][w]
-    ],
-  );
+  const first = weekdayHour(w, table, varaLords);
   return {
     rahuKaal: slot(rise, set, eighths.rahu[w], 8),
     yamaganda: slot(rise, set, eighths.yamaganda[w], 8),
@@ -104,8 +98,17 @@ export function dayWindows(
   const daylight = daylightWindows(rise, set, w, table, eighths, varaLords);
   const hora = table.hora_cycle;
   const first = hora.indexOf(daylight.hora[0].lord);
+  const previousWeekday = (w + 6) % 7;
+  const previousFirst = weekdayHour(previousWeekday, table, varaLords) + 12;
   return {
     ...daylight,
+    previousNight: {
+      hora: Array.from({ length: 12 }, (_, i) => ({
+        ...slot(previousSet, rise, i + 1, 12),
+        lord: hora[(previousFirst + i) % hora.length],
+      })),
+      choghadiya: choghadiya(previousSet, rise, table.night_cycle, table.night_first_sun_through_sat[previousWeekday], table.night_step),
+    },
     brahma: slot(previousSet, rise, ...table.brahma),
     hora: [
       ...daylight.hora,

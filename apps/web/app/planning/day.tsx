@@ -1,3 +1,6 @@
+import type { Locale } from '@bhava360/i18n';
+import { usePlanningReminder } from './reminders';
+import { downloadCalendar } from '../ask/calendar';
 import { AIBadge, Button, GlyphIcon, Icon } from '@bhava360/ui';
 import { SendIcon } from '../home/illustrations';
 import type { Copy, DayData } from './data';
@@ -8,19 +11,22 @@ export function Day({
   data,
   purchase,
   soon,
+  locale = 'en',
 }: {
   c: Copy;
   data: DayData;
   purchase: boolean;
   soon: (s: string) => void;
+  locale?: Locale;
 }) {
+  const [reminder, toggle] = usePlanningReminder(data.profileId, 'planner:' + data.date);
   return (
     <div className="plan-day-content">
       <section>
         <h3>
           {c.plannerForYou} {data.ai && <AIBadge label={c.aiBadge} />}
         </h3>
-        <p>{data.reading ?? c.comingSoon}</p>
+        <p>{data.reading ?? c.panNoData}</p>
       </section>
       <section>
         <h3>{c.plannerGoodFor}</h3>
@@ -33,7 +39,7 @@ export function Day({
             ))}
           </div>
         ) : (
-          <p>{c.comingSoon}</p>
+          <p>{c.panNoData}</p>
         )}
       </section>
       <section>
@@ -43,7 +49,7 @@ export function Day({
         {data.windows.length ? (
           <Windows values={data.windows} />
         ) : (
-          <p>{c.comingSoon}</p>
+          <p>{c.panNoData}</p>
         )}
       </section>
       <section>
@@ -53,7 +59,7 @@ export function Day({
             <TimeRow key={row.title + row.time} {...row} />
           ))
         ) : (
-          <p>{c.comingSoon}</p>
+          <p>{c.panNoData}</p>
         )}
       </section>
       <section>
@@ -69,25 +75,26 @@ export function Day({
             ))}
           </div>
         ) : (
-          <p>{c.comingSoon}</p>
+          <p>{c.panNoData}</p>
         )}
       </section>
       <div className="plan-actions">
-        <Button onClick={() => soon(c.plannerAddCalendar)}>
+        <Button onClick={() => data.calendar ? downloadCalendar(data.calendar, data.title, data.date ?? data.title) : soon(c.plannerAddCalendar)}>
           <GlyphIcon name="nav-plan" size={16} /> {c.plannerAddCalendar}
         </Button>
-        <Button variant="secondary" onClick={() => soon(c.plannerRemind)}>
+        <Button variant="secondary" aria-pressed={reminder} onClick={data.profileId ? toggle : () => soon(c.plannerRemind)}>
           <Icon name="bell" size={16} /> {c.plannerRemind}
         </Button>
       </div>
       <button
         className="plan-day-ask"
-        onClick={() => soon(c.plannerAskDay)}
+        onClick={() => data.profileId
+          ? window.location.assign('/ask?' + new URLSearchParams({ question: data.question ?? c.panAskLive, lang: locale }))
+          : soon(c.plannerAskDay)}
       >
         <b>{c.plannerAskDay}</b>{' '}
-        {data.question && <AIBadge label={c.aiBadge} />}
         <span>
-          {data.question ? '“' + data.question + '”' : c.comingSoon}
+          {data.question ? '“' + data.question + '”' : c.panAskLive}
         </span>
         <SendIcon />
       </button>

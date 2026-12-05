@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { Constants as C, load } from '@fusionstrings/swisseph-wasi';
-import type { EphemerisPort, TropicalHousePort, Orbit, Frame } from '@bhava360/core';
+import { utcAtJulianDay, type Eclipse, type EphemerisPort, type TropicalHousePort, type Orbit, type Frame } from '@bhava360/core';
 
 const orbitId: Record<Orbit, number> = {
   sun: C.SE_SUN,
@@ -69,6 +69,62 @@ export async function createSwissEphemeris(): Promise<EphemerisPort & TropicalHo
     return ayanamsa;
   }
   return {
+    nextEclipses(jd, latitude, longitude) {
+      const backend = C.SEFLG_MOSEPH;
+      const location = [longitude, latitude, 0];
+      const events: Eclipse[] = [];
+      const visibleEvents: Eclipse[] = [];
+      for (const kind of ['solar', 'lunar'] as const) {
+        const solar = kind === 'solar';
+        const local = (after: number) => solar
+          ? swiss.swe_sol_eclipse_when_loc(after, backend, location, 0)
+          : swiss.swe_lun_eclipse_when_loc(after, backend, location, 0);
+        function contacts(tret: ArrayLike<number>, visible: boolean): Eclipse {
+          const first = solar ? (visible ? 1 : 2) : 6;
+          const last = solar ? (visible ? 4 : 3) : 7;
+          const max = tret[0];
+          if (!(tret[first] > 0 && tret[last] >= tret[first] && max > 0))
+            throw new RangeError('Eclipse contacts unavailable');
+          return {
+            kind, visible,
+            firstContactUtc: utcAtJulianDay(tret[first]),
+            maximumUtc: utcAtJulianDay(max),
+            lastContactUtc: utcAtJulianDay(tret[last]),
+          };
+        }
+        function localContacts(tret: ArrayLike<number>) {
+          if (solar) return contacts(tret, true);
+          // Local lunar results zero out contacts that occur below the horizon.
+          // Keep the actual contacts and use the local search to determine visibility.
+          const global = swiss.swe_lun_eclipse_when(tret[0] - 1, backend, 0, false);
+          if (global.returnCode < 0) throw new Error(global.error);
+          return contacts(global.tret, true);
+        }
+        let observer = local(jd - 1);
+        if (observer.returnCode < 0) throw new Error(observer.serr);
+        while (observer.tret[0] > 0 && observer.tret[0] < jd) {
+          observer = local(observer.tret[0] + 1);
+          if (observer.returnCode < 0) throw new Error(observer.serr);
+        }
+        if (observer.tret[0] > 0) visibleEvents.push(localContacts(observer.tret));
+        let cursor = jd;
+        for (let i = 0; i < 2; i++) {
+          const global = solar ? swiss.swe_sol_eclipse_when_glob(cursor, backend, 0, false)
+            : swiss.swe_lun_eclipse_when(cursor, backend, 0, false);
+          if (global.returnCode < 0) throw new Error(global.error);
+          const maximum = global.tret[0];
+          const visible = observer.tret[0] > 0 && Math.abs(observer.tret[0] - maximum) < 1;
+          events.push(visible ? localContacts(observer.tret) : contacts(global.tret, false));
+          if (visible && i === 0) {
+            observer = local(maximum + 1);
+            if (observer.returnCode < 0) throw new Error(observer.serr);
+          }
+          cursor = maximum + 1;
+        }
+      }
+      const byTime = (a: Eclipse, b: Eclipse) => a.maximumUtc.localeCompare(b.maximumUtc);
+      return { events: events.sort(byTime), nextVisible: visibleEvents.sort(byTime)[0] ?? null };
+    },
     chiron: () => null, // The offline distribution contains no asteroid ephemeris.
     tropicalHouses(jd, latitude, longitude, system) {
       const h = swiss.swe_houses_ex2(jd, 0, latitude, longitude, system.charCodeAt(0));

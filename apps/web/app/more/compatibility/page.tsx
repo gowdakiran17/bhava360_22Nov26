@@ -6,9 +6,9 @@ import './compatibility.css';
 export default async function CompatibilityPage({
   searchParams,
 }: {
-  searchParams: Promise<{ lang?: string | string[] }>;
+  searchParams: Promise<{ lang?: string | string[]; a?: string; b?: string }>;
 }) {
-  const [{ lang }, preferences, requestHeaders] = await Promise.all([
+  const [{ lang, a, b }, preferences, requestHeaders] = await Promise.all([
     searchParams,
     cookies(),
     headers(),
@@ -18,5 +18,5 @@ export default async function CompatibilityPage({
     preferences.get('bhava-lang')?.value,
     requestHeaders.get('accept-language') ?? '',
   );
-  return <Compatibility locale={locale} />;
+  return <Compatibility locale={locale} pair={typeof a === 'string' && typeof b === 'string' && a !== b ? [a, b] : undefined} />;
 }

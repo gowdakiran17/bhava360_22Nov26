@@ -19,6 +19,7 @@ aliases:
 - सौर प्रवेश
 reference_rules: []
 used_by:
+- vedic.festivals.dhanu
 - vedic.panchang.sankranti
 - vedic.strength-shadbala.abda
 - vedic.strength-shadbala.masa

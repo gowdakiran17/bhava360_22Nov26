@@ -24,7 +24,10 @@ async function get<T>(path: string, signal: AbortSignal): Promise<T> {
   return response.json();
 }
 
-export function usePlanningProfile<T extends Feed>(locale: Locale, path: (profile: Profile) => string | null, cacheId: string | null = null) {
+export function usePlanningProfile<T extends Feed>(
+  locale: Locale, path: (profile: Profile) => string | null, cacheId: string | null = null,
+  loadFeed: (path: string, signal: AbortSignal) => Promise<T> = get<T>,
+) {
   const [state, setState] = useDailyView<State<T>>(initial, cacheId, locale);
   const [revision, refresh] = useState(0);
   const request = useRef<AbortController | null>(null);
@@ -67,7 +70,7 @@ export function usePlanningProfile<T extends Feed>(locale: Locale, path: (profil
             return;
           }
           setState({ ...base, data: null, status: 'loading' });
-          const data = await get<T>(endpoint, signal);
+          const data = await loadFeed(endpoint, signal);
           if (controller.signal.aborted) return;
           signal.throwIfAborted();
           if (data.profileId !== active.id) continue;
@@ -81,7 +84,7 @@ export function usePlanningProfile<T extends Feed>(locale: Locale, path: (profil
     }
     void load();
     return () => controller.abort();
-  }, [locale, path, revision]);
+  }, [locale, path, revision, loadFeed]);
 
   useEffect(() => () => switching.current?.abort(), []);
 

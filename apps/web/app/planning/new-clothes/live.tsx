@@ -4,6 +4,7 @@ import { consumerFetch } from '../../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { NewClothesDTO } from '../../../../api/src/consumer/new-clothes';
+import { downloadCalendar } from '../../ask/calendar';
 import { clothesDisplay } from './display';
 import { NewClothes } from './new-clothes';
 
@@ -48,10 +49,11 @@ export function LiveNewClothes({ locale, keepLocale, compact, day, date }: {
     async function load() {
       setView(previous => ({ ...previous, state: 'loading', data: null }));
       try {
-        const params = new URLSearchParams();
+        // Use a new cache key for responses that include the purchase windows.
+        const params = new URLSearchParams({ lang: locale, v: '2' });
         if (day !== undefined) params.set('day', day);
         if (date !== undefined) params.set('date', date);
-        const path = 'new-clothes' + (params.size ? '?' + params.toString() : '');
+        const path = 'new-clothes?' + params.toString();
         for (let attempt = 0; attempt < 2; attempt++) {
           const session = await get<{ active_profile_id: string | null }>('session', signal);
           const profiles = await get<{ id: string; display_name: string }[]>('profiles', signal);
@@ -104,11 +106,17 @@ export function LiveNewClothes({ locale, keepLocale, compact, day, date }: {
     window.location.assign('/planning/new-clothes/panchang?' + params.toString());
   }
   const localDate = view.data?.feed?.day.date;
+  const best = view.data?.feed?.verdict;
+  const calendar = best ? (reminder: boolean) => downloadCalendar({
+    startUtc: new Date(best.startLocal).toISOString(),
+    endUtc: new Date(best.endLocal).toISOString(),
+  }, c.clothesPurchaseTiming, 'purchase-' + best.startLocal, reminder) : undefined;
   const live = {
     ...view,
     select,
     retry: () => refresh(value => value + 1),
     openDay,
+    calendar,
     moveDay: localDate ? (offset: number) => {
       const target = new Date(localDate + 'T12:00:00Z');
       target.setUTCDate(target.getUTCDate() + offset);
@@ -117,7 +125,7 @@ export function LiveNewClothes({ locale, keepLocale, compact, day, date }: {
   };
   const props = {
     locale, keepLocale, live, unavailableDay: view.data?.unavailableDay,
-    place: display.city ? placeCopy.replace('{place}', display.city) : c.comingSoon,
+    place: display.city ? placeCopy.replace('{place}', display.city) : '',
   };
   return compact
     ? <NewClothes {...props} view="good" content={display.compact} />

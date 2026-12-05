@@ -28,12 +28,3 @@ export function liveBirth(profile: LiveNames, locale: Locale) {
     summary: format(c.namesBornSummary, { date: day, time, place }),
   };
 }
-
-export function liveSounds(live: LiveNames) {
-  const feed = live.feed;
-  return {
-    en: feed?.sounds?.[feed.pada - 1] ?? null,
-    kn: null,
-    hi: null,
-  };
-}

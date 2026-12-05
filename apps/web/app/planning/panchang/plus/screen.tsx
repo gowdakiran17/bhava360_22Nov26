@@ -1,149 +1,95 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { BottomNav, GlyphIcon, Sheet } from '@bhava360/ui';
+import { BottomNav, EmptyState } from '@bhava360/ui';
+import type { PanchangPlusDTO } from '../../../../../api/src/consumer/panchang-plus';
+import type { PanchangDTO } from '../../../../../api/src/consumer/panchang';
+import { civilDate, PlanningFeedState, PlanningProfileSwitch, usePlanningProfile } from '../../live-profile';
+import { consumerFetch } from '../../../../lib/consumer-fetch';
 import { PlanningSegment } from '../planning-segment';
 import { panchangHref, PlusRow } from './block';
-import { choghadiya, december, directions, hora, rhythms, summary, views, week, type View } from './sample';
+import { rhythms, summary, views, type View } from './views';
 
-type Strings = ReturnType<typeof catalogue>;
-type Open = (title: string) => void;
+type Copy = ReturnType<typeof catalogue>;
+type Window = { startUtc: string; endUtc: string };
+type ScheduleSlot = Window & ({ label: string } | { lord: string });
 
-function Badge({ c, rhythm }: { c: Strings; rhythm: keyof Pick<Strings, 'plusHarmonious' | 'plusNeutral' | 'plusDifferent'> }) {
-  return <span className="plus-badge" data-rhythm={rhythm}>{c[rhythm]}</span>;
-}
-
-function Schedule({ c, rows, current }: {
-  c: Strings;
-  rows: readonly (readonly [string, keyof typeof rhythms | (typeof hora.day)[number][1]])[];
-  current?: number;
+function Schedule({ c, slots, at, format }: {
+  c: Copy;
+  slots: ScheduleSlot[];
+  at: number;
+  format: Intl.DateTimeFormat;
 }) {
   return <ul className="plus-card plus-schedule">
-    {rows.map(([time, name], index) => (
-      <li key={time} aria-current={index === current ? 'time' : undefined}>
-        <b>{time}</b>
-        <span><strong>{c[`plus${name}`]}</strong><small>{c[`plusUse${name}`]}</small></span>
-        {name in rhythms && <Badge c={c} rhythm={rhythms[name as keyof typeof rhythms]} />}
-      </li>
-    ))}
+    {slots.map(slot => {
+      const name = 'label' in slot ? slot.label : slot.lord;
+      const key = name.charAt(0).toUpperCase() + name.slice(1);
+      const rhythm = rhythms[name as keyof typeof rhythms];
+      const start = new Date(slot.startUtc);
+      const end = new Date(slot.endUtc);
+      const current = start.getTime() <= at && at < end.getTime();
+      const style = rhythm === 'panLiveSupportive' ? 'plusHarmonious'
+        : rhythm === 'panLiveSteady' ? 'plusNeutral' : 'plusDifferent';
+      return <li key={slot.startUtc} aria-current={current ? 'time' : undefined}>
+        <b>{format.formatRange(start, end)}</b>
+        <span><strong>{c[('plus' + key) as keyof Copy]}</strong>
+          <small>{c[('plusUse' + key) as keyof Copy]}</small></span>
+        {rhythm && <span className="plus-badge" data-rhythm={style}>{c[rhythm]}</span>}
+      </li>;
+    })}
   </ul>;
 }
 
-function Choghadiya({ c }: { c: Strings }) {
-  const [night, setNight] = useState(false);
+export function ScheduleTabs({ data, locale, view, at }: {
+  data: PanchangDTO;
+  locale: Locale;
+  view: 'choghadiya' | 'hora';
+  at: number;
+}) {
+  const c = catalogue(locale);
+  const format = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: data.timeZone });
+  const windows = data.feed?.windows;
+  const day = view === 'hora' ? windows?.hora?.slice(0, 12) : windows?.choghadiya?.day;
+  const beforeSunrise = data.feed?.sunriseUtc && at < Date.parse(data.feed.sunriseUtc);
+  const night = beforeSunrise && windows?.previousNight
+    ? view === 'hora' ? windows.previousNight.hora : windows.previousNight.choghadiya
+    : view === 'hora' ? windows?.hora?.slice(12) : windows?.choghadiya?.night;
+  const inNight = night?.some(slot => Date.parse(slot.startUtc) <= at && at < Date.parse(slot.endUtc));
+  const [selected, select] = useState<'day' | 'night'>();
+  const period = selected ?? (inNight ? 'night' : 'day');
+  const slots = period === 'night' ? night : day;
   return <>
-    <p className="plus-intro">{c.plusChoghadiyaIntro}</p>
-    <div className="plus-switch" role="group" aria-label={c.plusChoghadiya}>
-      <button type="button" aria-pressed={!night} onClick={() => setNight(false)}>{c.plusDay}</button>
-      <button type="button" aria-pressed={night} onClick={() => setNight(true)}>{c.plusNight}</button>
+    <p className="plus-intro">{view === 'hora' ? c.plusHoraIntro : c.plusChoghadiyaIntro}</p>
+    <div className="plus-switch" role="group" aria-label={c[summary[view][0]]}>
+      <button type="button" aria-pressed={period === 'day'} onClick={() => select('day')}>{c.plusDay}</button>
+      <button type="button" aria-pressed={period === 'night'} onClick={() => select('night')}>{c.plusNight}</button>
     </div>
-    {!night && <div className="plus-period">
-      <Schedule c={c} rows={choghadiya.day} current={2} />
-      <p>{c.plusRhythmHint}</p>
-    </div>}
-    <Group title={c.plusNight}>
-      <Schedule c={c} rows={choghadiya.night} />
-      {night && <p role="status">{c.comingSoon}</p>}
-    </Group>
+    {slots?.length ? <Schedule c={c} slots={slots} at={at} format={format} />
+      : <EmptyState title={c.panNoSchedule} />}
+    {view === 'choghadiya' && <p>{c.plusRhythmHint}</p>}
   </>;
 }
 
-function Hora({ c }: { c: Strings }) {
-  return <>
-    <p className="plus-intro">{c.plusHoraIntro}</p>
-    <section className="plus-hours">
-      <h2><span className="plus-orb" aria-hidden="true" /> {c.plusHours}</h2>
-      <p>{c.plusHoursDetail}</p>
-    </section>
-    <Group title={c.plusDay}><Schedule c={c} rows={hora.day} current={3} /></Group>
-    <Group title={c.plusNight}><Schedule c={c} rows={hora.night} /></Group>
-  </>;
-}
-
-function Group({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
-  return <section className="plus-group">
-    <div className="plus-heading"><h2>{title}</h2>{count !== undefined && <span>{count}</span>}</div>
-    {children}
-  </section>;
-}
-
-function Travel({ c, open }: { c: Strings; open: Open }) {
-  return <>
-    <section className="plus-card plus-travel">
-      <span className="plus-kicker">{c.plusTravel}</span>
-      <h2>{c.plusDisha}</h2>
-      <p>{c.plusTravelIntro}</p>
-      <ul className="plus-compass">
-        {directions.map((direction) => (
-          <li key={direction} data-direction={direction}>
-            <strong>{c[`plusShort${direction}`]}</strong>
-            <small>{c[`plusDirection${direction}`]}</small>
-            <Badge c={c} rhythm={direction === 'S' ? 'plusDifferent' : 'plusHarmonious'} />
-          </li>
-        ))}
-        <li className="plus-needle" aria-hidden="true"><GlyphIcon name="compass" size={27} /></li>
-      </ul>
-    </section>
-    <div className="plus-card">
-      <PlusRow title={c.plusMoonDirection} description={c.plusMoonDetail} icon="moon"
-        tone="hora" onClick={() => open(c.plusMoonDirection)} />
-    </div>
-    <Group title={c.plusTravelWeek}>
-      <ul className="plus-card plus-week">
-        {week.map(([day, direction], index) => (
-          <li key={day} aria-current={index === 0 ? 'date' : undefined}>
-            <span>{c[`plusWeek${day}`]}</span>
-            <strong><abbr title={c[`plusDirection${direction}`]}>{c[`plusShort${direction}`]}</abbr></strong>
-          </li>
-        ))}
-      </ul>
-    </Group>
-    <div className="plus-custom">
-      <div><span className="plus-kicker">{c.plusTravel}</span><span className="plus-tag">{c.plusOptional}</span></div>
-      <p>{c.plusCurd}</p>
-    </div>
-    <Group title={c.plusGoodTravel}>
-      <div className="plus-card">
-        <PlusRow title={c.plusNoTravel} description={c.plusNextWindow} icon="clock"
-          onClick={() => open(c.plusNoTravel)} />
-      </div>
-      <button type="button" className="plus-plan" onClick={() => open(c.plusPlanTrip)}>
-        {c.plusPlanTrip} <small>{c.comingSoon}</small>
-      </button>
-      <p className="plus-road"><GlyphIcon name="info" size={19} />{c.plusRoad}</p>
-    </Group>
-  </>;
-}
-
-function Yogas({ c, open }: { c: Strings; open: Open }) {
-  return <>
-    <Group title={c.plusToday}>
-      <div className="plus-card">
-        <PlusRow title={c.plusNoYoga} description={c.plusNoYogaDetail} icon="spark"
-          onClick={() => open(c.plusNoYoga)} />
-      </div>
-    </Group>
-    <Group title={c.plusDecember} count={december.length}>
-      <div className="plus-card">
-        {december.map(([date, weekday, start, end, amrit]) => {
-          const title = amrit ? c.plusAmritSiddhi : c.plusSarvarthaSiddhi;
-          return <PlusRow key={date + title} title={title}
-            description={end ? c.plusOvernight.replace('{start}', start).replace('{end}', end) : start}
-            marker={<span className="plus-date"><b>{date}</b><small>{c[`plusWeek${weekday}`]}</small></span>}
-            onClick={() => open(title)} />;
-        })}
-      </div>
-    </Group>
-    <Group title={c.plusMeanings}>
-      <ul className="plus-meanings">
-        <li>{c.plusSarvarthaMeaning}</li><li>{c.plusAmritMeaning}</li><li>{c.plusGuruMeaning}</li>
-      </ul>
-    </Group>
-    <button className="plus-card plus-remind" type="button" onClick={() => open(c.plusRemind)}>
-      <span>{c.plusRemind}</span><span className="plus-toggle" aria-hidden="true" />
-    </button>
-  </>;
+async function loadPlus(path: string, signal: AbortSignal): Promise<PanchangDTO | PanchangPlusDTO> {
+  async function fetchFeed(endpoint: string) {
+    const response = await consumerFetch(endpoint, { signal, cache: 'no-store' });
+    if (!response.ok) throw response.status;
+    return response.json();
+  }
+  const result: PanchangDTO | PanchangPlusDTO = await fetchFeed(path);
+  if ('instantUtc' in result || result.feed?.view !== 'travel') return result;
+  const days = [...result.feed.days];
+  let next = result.feed.next;
+  for (let batch = 0; next && batch < 3; batch++) {
+    const portion: PanchangPlusDTO = await fetchFeed(path + '&from=' + encodeURIComponent(next));
+    if (portion.profileId !== result.profileId || portion.localDate !== result.localDate ||
+      portion.feed?.view !== 'travel') throw 503;
+    days.push(...portion.feed.days);
+    next = portion.feed.next;
+  }
+  if (next) throw 503;
+  return { ...result, feed: { ...result.feed, days, next } };
 }
 
 export function PanchangPlus({ locale, keepLocale = false, view }: {
@@ -152,34 +98,84 @@ export function PanchangPlus({ locale, keepLocale = false, view }: {
   view: View;
 }) {
   const c = catalogue(locale);
-  const [panel, setPanel] = useState<string | null>(null);
+  const [profiles, openProfiles] = useState(false);
+  const [at, setAt] = useState(() => Date.now());
+  const endpoint = useCallback(() => view === 'travel' || view === 'yogas'
+    ? 'panchang-plus?view=' + view + '&lang=' + locale : 'panchang?shape=2&lang=' + locale, [view, locale]);
+  const live = usePlanningProfile<PanchangDTO | PanchangPlusDTO>(locale, endpoint, null, loadPlus);
   const href = (path: string) => panchangHref(path, locale, keepLocale);
+  useEffect(() => {
+    const timer = window.setInterval(() => setAt(Date.now()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const data = live.data;
+  const plus = data && !('instantUtc' in data) ? data.feed : null;
+  const directionNames: Record<string, string> = {
+    north: c.plusDirectionN, east: c.plusDirectionE, south: c.plusDirectionS, west: c.plusDirectionW,
+  };
+  const format = data && new Intl.DateTimeFormat(locale, {
+    hour: 'numeric', minute: '2-digit', timeZone: data.timeZone,
+  });
   return <main className="phone-shell plus plus-shell" lang={locale}>
     <header className="plus-header">
       <h1>{c.navPlanning}</h1>
-      <button type="button" className="plus-orb" aria-label={c.dsSwitch} onClick={() => setPanel(c.dsSwitch)} />
+      <button type="button" className="plus-orb" aria-label={c.dsSwitch} onClick={() => openProfiles(true)} />
     </header>
     <div className="plus-content">
       <PlanningSegment active="panchang" plannerHref={href('/planning')}
         panchangHref={href('/planning/panchang')} locale={locale} />
       <nav className="plus-tabs" aria-label={c.panTitle}>
-        {views.map((id) => (
-          <a key={id} href={href('/planning/panchang/' + id)}
-            aria-current={id === view ? 'page' : undefined}>{c[summary[id][0]]}</a>
-        ))}
+        {views.map(id => <a key={id} href={href('/planning/panchang/' + id)}
+          aria-current={id === view ? 'page' : undefined}>{c[summary[id][0]]}</a>)}
       </nav>
-      <div className="plus-clock"><h2>{c.plusDate}</h2><p>{c.plusNow}</p></div>
-      {view === 'choghadiya' && <Choghadiya c={c} />}
-      {view === 'hora' && <Hora c={c} />}
-      {view === 'travel' && <Travel c={c} open={setPanel} />}
-      {view === 'yogas' && <Yogas c={c} open={setPanel} />}
-      <footer>{c.plusFooter}</footer>
+      <PlanningFeedState locale={locale} live={live} />
+      {live.status === 'empty' && live.active && <EmptyState title={c.panNoSchedule} />}
+      {data && format && <div className="plus-clock">
+        <h2>{civilDate(locale, data.localDate, { dateStyle: 'full' })} · {data.city}</h2>
+        <p>{c.panLiveNow.replace('{time}', format.format(at))}</p>
+      </div>}
+      {data && 'instantUtc' in data && (view === 'hora' || view === 'choghadiya') &&
+        <ScheduleTabs key={data.profileId} data={data} locale={locale} view={view} at={at} />}
+      {data && format && plus?.view === 'travel' && <>
+        {plus.hasBirthTime ? <section className="plus-group">
+          <div className="plus-heading"><h2>{c.plusTravelWeek}</h2></div>
+          {plus.days.map(day => <section key={day.date} className="plus-card">
+            <h3>{civilDate(locale, day.date, { weekday: 'long', month: 'short', day: 'numeric' })}</h3>
+            {day.direction && <p>{c.panTravelDirection.replace('{direction}', directionNames[day.direction])}</p>}
+            {day.windows.length ? <ul className="plus-week">
+              {day.windows.map(window => <li key={window.startUtc}>
+                <span>{window.tone === 'pause' ? c.panPause : window.tone === 'supportive' ? c.panLiveSupportive : c.panLiveSteady}</span>
+                <strong>{format.formatRange(new Date(window.startUtc), new Date(window.endUtc))}</strong>
+              </li>)}
+            </ul> : <p>{c.panTravelEmpty}</p>}
+          </section>)}
+        </section> : <EmptyState title={c.panTravelBirthTime} />}
+        <div className="plus-custom">
+          <span className="plus-tag">{c.plusOptional}</span>
+          <p>{c.plusCurd}</p>
+        </div>
+        <div className="plus-card">
+          <PlusRow title={c.plusPlanTrip} description={c.panLiveTravelSummary} icon="compass"
+            href={href('/planning/dates/range?activity=travel')} />
+        </div>
+        <p className="plus-road">{c.plusRoad}</p>
+      </>}
+      {data && plus?.view === 'yogas' && <section className="plus-group">
+        <div className="plus-heading"><h2>{c.panYogaNext}</h2></div>
+        {plus.yogas.length ? <div className="plus-card">
+          {plus.yogas.map(yoga => <PlusRow key={yoga.kind + yoga.startUtc}
+            title={yoga.kind === 'amrita' ? c.plusAmritSiddhi : c.plusSarvarthaSiddhi}
+            description={new Intl.DateTimeFormat(locale, {
+              dateStyle: 'medium', timeStyle: 'short', timeZone: data.timeZone,
+            }).formatRange(new Date(yoga.startUtc), new Date(yoga.endUtc))} />)}
+        </div> : <EmptyState title={c.panYogaEmpty} />}
+        <ul className="plus-meanings"><li>{c.plusSarvarthaMeaning}</li><li>{c.plusAmritMeaning}</li></ul>
+      </section>}
+      <footer>{c.footer}</footer>
     </div>
     <BottomNav floating active="planning" label={c.navigation}
       hrefs={{ home: href('/'), chart: href('/chart'), planning: href('/planning'), ask: href('/ask'), more: href('/more') }}
       labels={{ home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore }} />
-    <Sheet open={panel !== null} onClose={() => setPanel(null)} title={panel ?? ''} closeLabel={c.closeSheet}>
-      <p>{c.comingSoon}</p>
-    </Sheet>
+    <PlanningProfileSwitch locale={locale} live={live} open={profiles} close={() => openProfiles(false)} />
   </main>;
 }

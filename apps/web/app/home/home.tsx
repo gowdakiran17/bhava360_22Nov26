@@ -205,7 +205,6 @@ export function HomeView({
           </span>
         )}
         <h2>{title}</h2>
-        {key === 'ask' && live && <AIBadge label={c.aiBadge} />}
         {action && (
           <button className="section-link" onClick={() => setSheet(action)}>
             {action} &gt;
@@ -403,7 +402,21 @@ export function HomeView({
           closeLabel={c.closeSheet}
           onClose={() => setSheet('')}
         >
-          <p>{c.comingSoon}</p>
+          {live && sheet === c.homeFullDay ? <LiveTimes data={live} locale={locale} full />
+            : live && sheet === c.homeMore ? <LivePanchang data={live} locale={locale} />
+            : live && sheet === c.homeFullTimeline ? <a href={'/chart/dasha?lang=' + locale}>{c.navChart}</a>
+            : live && [c.homeDetailTitle, c.homeReadMoreWeek, c.homeReadMoreMonth].includes(sheet) ? (
+              <>
+                {live.feed.headline && <h3>{live.feed.headline}</h3>}
+                {live.feed.reading ? <p>{live.feed.aiLine && <AIBadge label={c.aiBadge} />} {live.feed.reading}</p>
+                  : <p>{c.homeLaneReadingEmpty}</p>}
+                {live.feed.detail?.map(text => <p key={text}>{text}</p>)}
+                {live.feed.areas.filter(area => area.text).map(area => (
+                  <p key={area.area}>{area.aiLine && <AIBadge label={c.aiBadge} />} {area.text}</p>
+                ))}
+                {live.feed.why && <p><b>{c.homeWhy}</b> {live.feed.why}</p>}
+              </>
+            ) : <p>{c.meLaneReminders}</p>}
         </Sheet>
       </div>
     </div>

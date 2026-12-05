@@ -56,6 +56,7 @@ async function session(
   await page.route(url => url.pathname === '/consumer/planner-dates', async route => {
     requests.push('planner-dates');
     const query = new URL(route.request().url()).searchParams;
+    expect(query.get('activity')).not.toBe('plannerHealth');
     const fixture = current();
     const batch = query.get('activity') === 'plannerVehicle' && fixture.batches[query.get('from') ?? ''];
     await route.fulfill({ json: batch || {
@@ -96,6 +97,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       ).toHaveAttribute('aria-current', 'page');
       await expect(page.locator('.plan-date')).toHaveCount(31);
       await expect(page.locator('.plan-pick').first()).toBeVisible();
+      await expect(page.locator('.planner')).not.toContainText(/Coming soon|\bSoon\b|More coming|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/i);
       if (theme === 'light') {
         await expect.poll(() => requests.length).toBe(1 + Object.keys(data.batches).length);
         coldRequests = requests.length;
@@ -120,6 +122,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const dialog = page.getByRole('dialog');
       await expect(dialog.getByText(c.plannerForYou)).toBeVisible();
       await expect(dialog.locator('.plan-facts')).toBeVisible();
+      await expect(dialog).not.toContainText(/Coming soon|\bSoon\b|More coming|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/i);
       await expect(
         dialog.getByText(c.aiBadge, { exact: true }),
       ).toHaveCount(0);
@@ -155,13 +158,16 @@ test('switching to Ravi discards a stale response and replaces Asha’s timings'
       .getByRole('heading', { name: c.plannerBestDates })
       .locator('..')
       .locator('..'),
-  ).toContainText(c.comingSoon);
+  ).toContainText(c.planNoDates);
 });
 
 test('Planner handles sign-in, an empty profile and a retryable error', async ({
   page,
 }) => {
   const c = catalogue('en');
+  await page.route('**/consumer/profiles', (route) =>
+    route.fulfill({ json: [] }),
+  );
   await page.route('**/consumer/session', (route) =>
     route.fulfill({ status: 401, json: {} }),
   );
@@ -172,9 +178,6 @@ test('Planner handles sign-in, an empty profile and a retryable error', async ({
   await page.unroute('**/consumer/session');
   await page.route('**/consumer/session', (route) =>
     route.fulfill({ json: { active_profile_id: null } }),
-  );
-  await page.route('**/consumer/profiles', (route) =>
-    route.fulfill({ json: [] }),
   );
   await page.reload();
   await expect(

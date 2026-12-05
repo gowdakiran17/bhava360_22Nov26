@@ -25,6 +25,7 @@ import {
 } from '@bhava360/interpretation';
 import type { PhrasingPort } from '@bhava360/ai';
 import { homePhrasing } from './home-phrasing';
+import { buildPlanner } from './planner';
 import { invalid } from './common';
 import { factsCache } from './facts-cache';
 import {
@@ -128,7 +129,19 @@ export async function buildHome(
       }),
     );
   }
-  const areaFacts = await areasFor(bounds);
+  const [areaFacts, planner] = await Promise.all([
+    areasFor(bounds),
+    kind === 'week' ? null : buildPlanner(
+      profile, locale, approvedRules, enabled, environment, null,
+      new Date(resolveBirth(localDate.slice(0, 7) + '-01', '12:00', timeZone)),
+    ),
+  ]);
+  const month = planner?.feed;
+  const upcoming = month?.days.filter(day => day.date > localDate && day.tone).slice(0, 3) ?? [];
+  const events = [
+    ...(month?.moonDays.map(({ date, phase }) => ({ date, event: phase })) ?? []),
+    ...(month?.sunChanges.map(date => ({ date, event: 'solar' as const })) ?? []),
+  ];
   const areaSignals = fromVedicTransitAreas(areaFacts).signals;
   // A one-instant query identifies the active chapter. Retain natural boundaries at the engine's permitted precision.
   const stable = new Set<string>();
@@ -339,8 +352,19 @@ export async function buildHome(
       bestDays: projected.bestDays,
       bestDaysLine,
       goGentlyDay,
-      ahead: highlights.filter((h) => h.date > localDate).slice(0, 3),
+      detail: baseLines.flatMap(line => {
+        const fresh = take(line);
+        return fresh ? [fresh] : [];
+      }).slice(0, 4),
+      ahead: upcoming.map(({ date, tone }) => ({ date, tone, text: highlights.find(item => item.date === date)?.text ?? '' })),
+      month: month ? { days: month.days, events } : null,
       times: {
+        good: (p.windows?.hora.slice(0, 12) ?? [])
+          .filter(({ lord, startUtc, endUtc }) =>
+            ['jupiter', 'venus', 'mercury', 'moon'].includes(lord) &&
+            ![...windows.avoidWindows, ...(windows.bestTime ? [windows.bestTime] : [])].some(window =>
+              Date.parse(startUtc) < Date.parse(window.endUtc) && Date.parse(window.startUtc) < Date.parse(endUtc)))
+          .map(({ startUtc, endUtc }) => ({ startUtc, endUtc })),
         best: windows.bestTime && {
           ...windows.bestTime,
           kind: bestKind,

@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { Avatar, BottomNav, Sheet } from '@bhava360/ui';
 import { ConsumerError, consumer } from '../../../signin/consumer';
+import { BirthForm } from '../birth-form';
 import { SignInCard } from '../../../signin/sign-in-card';
 import {
   birthDate,
@@ -110,6 +111,7 @@ export function Family({ locale }: { locale: Locale }) {
   const [pending, setPending] = useState(false);
   const [saved, setSaved] = useState<Profile>();
   const [sheet, setSheet] = useState<SheetKey>();
+  const [editing, setEditing] = useState<Profile>();
   const [choiceRequired, setChoiceRequired] = useState(false);
   const [choice, setChoice] = useState('');
   const [revision, refresh] = useState(0);
@@ -346,7 +348,7 @@ export function Family({ locale }: { locale: Locale }) {
                       )}
                       <button
                         type="button"
-                        onClick={() => setSheet('meEditBirth')}
+                        onClick={() => { setEditing(row); setSheet('meEditBirth'); }}
                       >
                         {c.meEditBirth}
                       </button>
@@ -624,7 +626,9 @@ export function Family({ locale }: { locale: Locale }) {
         closeLabel={c.closeSheet}
         onClose={() => setSheet(undefined)}
       >
-        <p>{c.comingSoon}</p>
+        {sheet === 'meEditBirth' && editing ? <BirthForm key={editing.id} profile={editing} locale={locale}
+          onSave={() => { setSheet(undefined); refresh(value => value + 1); }} />
+          : <p>{sheet === 'peopleInvite' ? c.meLaneFamilyInvite : c.meLaneFamilyRemove}</p>}
       </Sheet>
     </main>
   );

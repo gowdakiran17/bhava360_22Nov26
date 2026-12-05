@@ -127,7 +127,7 @@ test('tab history, settings, signed-out language persistence and sheets', async 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: /^Help and feedback/ }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('Coming soon');
+  await expect(dialog).toContainText('You can manage profiles, reminders and privacy choices in Me.');
   const close = dialog.getByRole('button', { name: 'Close' });
   const box = await close.boundingBox();
   expect(box?.width).toBeGreaterThanOrEqual(44);

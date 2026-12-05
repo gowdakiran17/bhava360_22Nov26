@@ -1,15 +1,14 @@
 'use client';
 
-import { useContext, useState, type ReactNode } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { useContext, useState } from 'react';
+import { brandsNamesCopy, catalogue, type Locale } from '@bhava360/i18n';
 import { BottomNav, GlyphIcon, Sheet } from '@bhava360/ui';
 import { Orb } from './chrome';
 import { Inputs, Profile, type Mode } from './inputs';
 import { Compare, Results, Shortlist, type Scope } from './results';
 import type { DetailName, Name } from './sample';
 import { GalleryData } from './gallery-data';
-import { Detail, Filters, LiveDetail, Share } from './sheets';
-import type { LiveNames, LiveEntry } from './live';
+import { Detail, Filters, Share } from './sheets';
 
 export type View = 'input' | 'profile' | 'results' | 'shortlist' | 'compare';
 type Dialog = 'filters' | 'share' | DetailName;
@@ -18,30 +17,22 @@ export function BabyNames({
   locale,
   initial = 'input',
   root = '/more/baby-names',
-  live,
-  unavailable,
-  openProfiles,
 }: {
   locale: Locale;
   initial?: View;
   root?: string;
-  live?: LiveNames | null;
-  unavailable?: ReactNode;
-  openProfiles?: () => void;
 }) {
   const c = catalogue(locale);
   const gallery = useContext(GalleryData);
-  const isLive = !gallery;
   const samplePicks = gallery?.compareNames.map(({ en }) => en) ?? [];
   const [view, setView] = useState(initial);
   const [mode, setMode] = useState<Mode>('born');
   const [allPadas, setAllPadas] = useState(false);
   const [scope, setScope] = useState<Scope>('exact');
   const [picked, setPicked] = useState<readonly Name[]>(
-    isLive ? [] : samplePicks,
+    samplePicks,
   );
   const [dialog, setDialog] = useState<Dialog>();
-  const [liveDetail, setLiveDetail] = useState<LiveEntry>();
   const [notice, setNotice] = useState('');
   const [unfilteredScope, setUnfilteredScope] = useState<'exact' | 'all'>(
     'exact',
@@ -61,7 +52,6 @@ export function BabyNames({
 
   function move(next: View) {
     setDialog(undefined);
-    setLiveDetail(undefined);
     setNotice('');
     setView(next);
     window.scrollTo(0, 0);
@@ -78,13 +68,6 @@ export function BabyNames({
   }
 
   function openName(name: string) {
-    if (isLive) {
-      setLiveDetail(
-        live?.feed?.names?.find((entry) => entry.spelling === name),
-      );
-      window.scrollTo(0, 0);
-      return;
-    }
     if (name === 'Rajeev' || name === 'Raghav') showDialog(name);
     else setNotice(name);
   }
@@ -116,7 +99,7 @@ export function BabyNames({
     view === 'results' || view === 'shortlist' || view === 'compare';
   const pageTitle =
     view === 'profile'
-      ? (live?.name ?? c.namesBaby)
+      ? c.namesBaby
       : view === 'shortlist'
         ? c.namesShortlist
         : view === 'compare'
@@ -124,7 +107,6 @@ export function BabyNames({
           : c.namesTitle;
   const sheetTitle =
     notice ||
-    (live ? liveDetail?.spelling : null) ||
     (dialog === 'filters'
       ? c.namesFilters
       : dialog === 'share'
@@ -154,12 +136,9 @@ export function BabyNames({
         </a>
       </header>
       <div className="names-content">
-        {unavailable}
-        {!unavailable && view === 'input' && (
+        {view === 'input' && (
           <Inputs
             c={c}
-            live={live ?? undefined}
-            locale={locale}
             mode={mode}
             setMode={setMode}
             all={allPadas}
@@ -172,67 +151,54 @@ export function BabyNames({
             }}
           />
         )}
-        {!unavailable && view === 'profile' && (
+        {view === 'profile' && (
           <Profile
             c={c}
-            live={live ?? undefined}
-            locale={locale}
-            openProfiles={openProfiles}
             resultsHref={localize(root + '?view=results')}
             shortlistHref={localize(root + '?view=shortlist')}
             notice={setNotice}
           />
         )}
-        {!unavailable && view === 'results' && (
+        {view === 'results' && (
           <Results
             c={c}
-            locale={locale}
-            live={live ?? undefined}
             scope={scope}
             setScope={changeScope}
             openFilters={() =>
-              isLive ? setNotice(c.namesFilters) : showDialog('filters')
+              showDialog('filters')
             }
             openShortlist={() => move('shortlist')}
             openName={openName}
             notice={setNotice}
           />
         )}
-        {!unavailable && view === 'shortlist' && (
+        {view === 'shortlist' && (
           <Shortlist
             c={c}
-            locale={locale}
-            live={live ?? undefined}
             picked={picked}
             pick={pick}
             openName={openName}
             notice={setNotice}
             openShare={() =>
-              isLive ? setNotice(c.namesShare) : showDialog('share')
+              showDialog('share')
             }
             openCompare={() =>
-              !isLive && samplePicks.every((name) => picked.includes(name))
+              samplePicks.every((name) => picked.includes(name))
                 ? move('compare')
                 : setNotice(c.namesCompare)
             }
           />
         )}
-        {!unavailable && view === 'compare' && (
+        {view === 'compare' && (
           <Compare
             c={c}
             notice={setNotice}
             openShare={() =>
-              isLive ? setNotice(c.namesShare) : showDialog('share')
+              showDialog('share')
             }
           />
         )}
-        {isLive ? (
-          <footer>{c.footer}</footer>
-        ) : (
-          <footer>
-            {c.footer} {c.namesFamilySample}
-          </footer>
-        )}
+        <footer>{c.footer}</footer>
       </div>
       <BottomNav
         floating
@@ -254,7 +220,6 @@ export function BabyNames({
             if (notice) setNotice('');
             else {
               setDialog(undefined);
-              setLiveDetail(undefined);
             }
           }}
           title={sheetTitle}
@@ -278,14 +243,6 @@ export function BabyNames({
             {dialog === 'share' && (
               <Share c={c} locale={locale} notice={setNotice} />
             )}
-            {live && liveDetail && (
-              <LiveDetail
-                c={c}
-                live={live}
-                entry={liveDetail}
-                notice={setNotice}
-              />
-            )}
             {(dialog === 'Rajeev' || dialog === 'Raghav') && (
               <Detail
                 c={c}
@@ -295,7 +252,7 @@ export function BabyNames({
               />
             )}
           </div>
-          {notice && <p>{c.comingSoon}</p>}
+          {notice && <p>{brandsNamesCopy(locale).demoContinue}</p>}
         </Sheet>
       </div>
     </main>

@@ -18,5 +18,7 @@ aliases: []
 reference_rules:
 - vedic.panchang.tithi
 used_by:
+- vedic.festivals.mokshada
+- vedic.festivals.utpanna
 - vedic.panchang.ekadashi
 - vedic.panchang.tithi

@@ -1,9 +1,11 @@
 'use client';
 
+import webPackage from '../../package.json';
+
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { brandsCatalogue } from '../../../../packages/i18n/src/brands';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, decisionsPremiumCatalogue, type Locale } from '@bhava360/i18n';
 import {
   Avatar,
   BottomNav,
@@ -157,7 +159,7 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
             {c.moreOpen}
           </div>
           <h2 id="more-compatibility">{c.moreCompatibility}</h2>
-          <p className="more-description">{c.moreCompatibilityDescription}</p>
+          <p className="more-description">{c.moreLaneCompatibility}</p>
           <CompatibilityArt />
           <a
             className="button more-reminder"
@@ -189,6 +191,10 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
           </a>
         </section>
 
+        <div className="more-support-card">
+          <a className="more-support-row" href={localized('/planning/decisions')}><span className="more-support-copy"><strong>{c.decisionsTitle}</strong></span><GlyphIcon name="chev" size={16} /></a>
+          <a className="more-support-row" href={localized('/more/premium')}><span className="more-support-copy"><strong>{decisionsPremiumCatalogue(locale).dpPremium}</strong></span><GlyphIcon name="chev" size={16} /></a>
+        </div>
         <section aria-labelledby="more-explore">
           <h2 className="more-section-heading" id="more-explore">
             {c.moreExplore}
@@ -222,8 +228,9 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
               art="learn"
               title={c.moreLearn}
               description={c.moreLearnDescription}
-              status={c.comingSoon}
-              onClick={() => setSheet(c.moreLearn)}
+              status={c.moreOpen}
+              tone="open"
+              href={localized('/more/learn')}
             />
             <Tile
               art="festivals"
@@ -314,7 +321,7 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
               <span className="more-support-copy">
                 <strong>{c.moreAbout}</strong>
                 <span className="more-description">
-                  {c.moreAboutDescription}
+                  {c.moreLaneVersion.replace('{version}', webPackage.version)}
                 </span>
               </span>
               <GlyphIcon name="chev" size={16} />
@@ -353,7 +360,13 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
         onClose={() => setSheet('')}
         closeLabel={c.closeSheet}
       >
-        <p>{c.comingSoon}</p>
+        <p>{sheet === c.moreAbout ? c.moreLaneAbout : sheet === c.moreHelp ? c.moreLaneHelp : c.moreLaneExplore}</p>
+        {sheet === c.moreAbout && <p>{c.moreLaneVersion.replace('{version}', webPackage.version)}</p>}
+        {sheet && sheet !== c.moreAbout && (
+          <a href={localized(sheet === c.moreHelp ? '/more/me' : '/more/learn')}>
+            {sheet === c.moreHelp ? c.meTitle : c.moreLearn}
+          </a>
+        )}
       </Sheet>
     </main>
   );

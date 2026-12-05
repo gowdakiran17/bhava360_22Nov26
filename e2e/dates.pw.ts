@@ -61,7 +61,7 @@ test('approved navigation and unavailable actions stay on device', async ({ page
   await expect(page).toHaveURL(root + '/range?lang=en');
   await expect(page.getByRole('link', { name: c.datesBack })).toHaveAttribute('href', root + '?lang=en');
   await page.getByRole('button', { name: c.datesThirty }).click();
-  await expect(page.getByRole('dialog', { name: c.datesThirty })).toContainText(c.comingSoon);
+  await expect(page.getByRole('dialog', { name: c.datesThirty })).toContainText(c.previewUnavailable);
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: c.datesFind }).click();
   await expect(page).toHaveURL(root + '/results?lang=en');
@@ -70,7 +70,7 @@ test('approved navigation and unavailable actions stay on device', async ({ page
   await date.click();
   const detail = page.getByRole('dialog', { name: c.datesDetails });
   await detail.getByRole('button', { name: c.datesShare }).click();
-  await expect(page.getByRole('dialog', { name: c.datesShare })).toContainText(c.comingSoon);
+  await expect(page.getByRole('dialog', { name: c.datesShare })).toContainText(c.previewUnavailable);
   await page.keyboard.press('Escape');
   await expect(detail.getByRole('button', { name: c.datesShare })).toBeFocused();
   await page.keyboard.press('Escape');
@@ -80,6 +80,6 @@ test('approved navigation and unavailable actions stay on device', async ({ page
   await expect(page).toHaveURL(root + '/child?lang=en');
   await expect(page.locator('.dates-day-row')).toHaveCount(3);
   await page.getByRole('button', { name: c.datesSeeAll }).click();
-  await expect(page.getByRole('dialog', { name: c.datesSeeAll })).toContainText(c.comingSoon);
+  await expect(page.getByRole('dialog', { name: c.datesSeeAll })).toContainText(c.previewUnavailable);
   expect(requests).toEqual([]);
 });

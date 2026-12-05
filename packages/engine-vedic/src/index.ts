@@ -56,7 +56,7 @@ export interface VedicFacts {
   };
 }
 
-import { computeFestivalDays, computePanchang, computePanchangTithi, type PanchangInput } from './panchang';
+import { computeElectionYogas, computeFestivalDays, computePanchang, computePanchangTithi, type PanchangInput } from './panchang';
 import { computeVimshottari, type VimshottariInput } from './vimshottari';
 import { computeStrength, type StrengthInput } from './strength';
 import { createNadi, type NadiAccess } from './nadi';
@@ -146,6 +146,8 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
     computeChara: (input: CharaInput) => computeChara(port, catalogue, input),
     computeFestivalDays: (place: Omit<PanchangInput, 'instantUtc'>, instants: readonly string[]) =>
       computeFestivalDays(port, catalogue, place, instants),
+    nextEclipses: (jdUt: number, latitude: number, longitude: number) => port.nextEclipses?.(jdUt, latitude, longitude) ?? null,
+    computeElectionYogas: (input: PanchangInput) => computeElectionYogas(port, catalogue, input),
     computePanchang: (input: PanchangInput) =>
       computePanchang(port, catalogue, input),
     computePanchangTithi: (input: PanchangInput) =>
@@ -308,6 +310,8 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
     computeYogini(input: YoginiInput): ReturnType<typeof computeYogini>;
     computeChara(input: CharaInput): ReturnType<typeof computeChara>;
     computeFestivalDays(place: Omit<PanchangInput, 'instantUtc'>, instants: readonly string[]): ReturnType<typeof computeFestivalDays>;
+    nextEclipses(jdUt: number, latitude: number, longitude: number): ReturnType<NonNullable<import('@bhava360/core').EphemerisPort['nextEclipses']>> | null;
+    computeElectionYogas(input: PanchangInput): ReturnType<typeof computeElectionYogas>;
     computePanchang(input: PanchangInput): ReturnType<typeof computePanchang>;
     computePanchangTithi(input: PanchangInput): ReturnType<typeof computePanchangTithi>;
     computeVimshottari(

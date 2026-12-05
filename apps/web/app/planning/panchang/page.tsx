@@ -5,9 +5,9 @@ import { LivePanchang } from './live';
 export default async function PanchangPage({
   searchParams,
 }: {
-  searchParams: Promise<{ lang?: string | string[]; date?: string | string[] }>;
+  searchParams: Promise<{ lang?: string | string[]; date?: string | string[]; pin?: string | string[] }>;
 }) {
-  const [{ lang, date }, cookieStore, requestHeaders] = await Promise.all([
+  const [{ lang, date, pin }, cookieStore, requestHeaders] = await Promise.all([
     searchParams,
     cookies(),
     headers(),
@@ -19,5 +19,6 @@ export default async function PanchangPage({
     requestHeaders.get('accept-language') ?? '',
   );
   return <LivePanchang locale={locale} keepLocale={!!queryLocale}
-    date={process.env.APP_ENV === 'test' && typeof date === 'string' ? date : undefined} />;
+    date={typeof date === 'string' ? date : undefined}
+    pin={process.env.APP_ENV === 'test' && typeof pin === 'string' ? pin : undefined} />;
 }

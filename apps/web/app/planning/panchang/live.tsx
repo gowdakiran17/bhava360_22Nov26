@@ -23,12 +23,13 @@ async function get<T>(path: string, signal: AbortSignal): Promise<T> {
   return response.json();
 }
 
-export function LivePanchang({ locale, keepLocale, date }: {
+export function LivePanchang({ locale, keepLocale, date, pin }: {
   locale: Locale;
   keepLocale?: boolean;
   date?: string;
+  pin?: string;
 }) {
-  const [view, setView] = useDailyView<View>(initial, 'panchang:' + (date ?? ''), locale);
+  const [view, setView] = useDailyView<View>(initial, 'panchang-2:' + (date ?? pin ?? ''), locale);
   const [revision, refresh] = useState(0);
   const request = useRef<AbortController | null>(null);
   const switching = useRef<AbortController | null>(null);
@@ -47,11 +48,17 @@ export function LivePanchang({ locale, keepLocale, date }: {
     async function load() {
       setView(previous => ({ ...previous, state: 'loading', data: null }));
       try {
-        const path = 'panchang' + (date ? '?date=' + encodeURIComponent(date) : '');
+        // Keep cached responses from the older Panchang shape out of the detail sheets.
+        const query = new URLSearchParams({ shape: '2', lang: locale });
+        if (date) query.set('date', date);
+        if (pin) query.set('pin', pin);
+        const path = 'panchang?' + query;
         // A concurrent profile switch can change the server session between requests.
         for (let attempt = 0; attempt < 2; attempt++) {
-          const session = await get<{ active_profile_id: string | null }>('session', signal);
-          const rows = await get<{ id: string; display_name: string }[]>('profiles', signal);
+          const [session, rows] = await Promise.all([
+            get<{ active_profile_id: string | null }>('session', signal),
+            get<{ id: string; display_name: string }[]>('profiles', signal),
+          ]);
           if (signal.aborted) return;
           const base = { active: session.active_profile_id, profiles: rows.map(row => ({ id: row.id, name: row.display_name })) };
           setView({ ...base, data: null, state: base.active ? 'loading' : 'empty' });
@@ -69,7 +76,7 @@ export function LivePanchang({ locale, keepLocale, date }: {
     }
     void load();
     return () => controller.abort();
-  }, [revision, locale, date]);
+  }, [revision, locale, date, pin]);
 
   useEffect(() => () => switching.current?.abort(), []);
 
