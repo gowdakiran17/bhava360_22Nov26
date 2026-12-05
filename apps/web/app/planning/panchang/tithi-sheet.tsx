@@ -1,7 +1,7 @@
 import { usePlanningReminder } from '../reminders';
 import { AIBadge, GlyphIcon } from '@bhava360/ui';
 import type { Copy, Display, OpenSheet } from './display';
-import { Chips, Locked } from './sections';
+import { Chips } from './sections';
 
 export function TithiDetails({ c, open, display, askHref }: { c: Copy; open: OpenSheet; display: Display; askHref?: string }) {
   const [reminder, toggle] = usePlanningReminder(display.profileId, 'tithi:' + display.date);
@@ -74,7 +74,6 @@ export function TithiDetails({ c, open, display, askHref }: { c: Copy; open: Ope
           ? <button type="button" onClick={() => open(c.panAskTithi)}>{c.panAskTithi}</button>
           : askHref && <a href={askHref}>{c.panAskTithi}</a>}
       </div>
-      <Locked c={c} />
     </div>
   );
 }

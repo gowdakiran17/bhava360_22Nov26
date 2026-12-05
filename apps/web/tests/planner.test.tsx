@@ -5,7 +5,7 @@ import { SamplePlanner as Planner } from '../app/dev/gallery/planner/sample-plan
 import { samplePlanner } from '../app/planning/sample';
 import { Day } from '../app/planning/day';
 const c = catalogue('en');
-it('renders the frozen December fixture, the purchase dates and the consumer lock', () => {
+it('renders the frozen December fixture, the purchase dates without technical details', () => {
   const html = renderToStaticMarkup(<Planner locale="en" />);
   for (const s of [
     c.sampleHeroDate,
@@ -17,12 +17,11 @@ it('renders the frozen December fixture, the purchase dates and the consumer loc
     '1:35–3:00 PM',
     '6:27 AM',
     '5:52 PM',
-    c.plannerTech,
-    'aria-disabled="true"',
   ])
     expect(html).toContain(s);
   expect(html.match(/class="plan-date"/g)).toHaveLength(31);
   expect(html.match(/data-best="true"/g)).toHaveLength(3);
+  expect(html).not.toContain(c.plannerTech);
   expect(html).not.toContain(c.homeToday);
   expect(html).not.toContain('kundali-grid');
 });
@@ -36,7 +35,6 @@ it('keeps Ravi’s month frame and sections without Asha’s data', () => {
     c.plannerTimes,
     c.plannerReminders,
     c.plannerAsk,
-    c.plannerTech,
     c.panNoData,
   ])
     expect(html).toContain(renderToStaticMarkup(<>{s}</>));

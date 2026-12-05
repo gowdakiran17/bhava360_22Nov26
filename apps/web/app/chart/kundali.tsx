@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { chartDivisionCatalogue, type Locale } from '@bhava360/i18n';
 import { Card, Chip, SegmentedControl, EmptyState } from '@bhava360/ui';
-import { cells, houseLabel, ordinal, type ChartData, type Copy } from './model';
+import { cells, houseLabel, houseTitle, ordinal, type ChartData, type Copy } from './model';
 
 // The North chart fixes house one at the top and counts counterclockwise.
 const northHouses = [
@@ -73,7 +73,7 @@ export function Kundali({
           {(north ? [...houses].sort((a, b) => a.n! - b.n!) : houses).map(({ sign, row, col, n, label }) => {
             const geometry = north && n ? northHouses[n - 1] : null;
             const planets = chart!.planets.filter(p => p.signKey ? p.signKey === sign : n !== null && p.house === n);
-            const title = n === 10 ? c.chartHouseTitle : houseLabel(c, n);
+            const title = houseTitle(c, n);
             const content = <span className="kundali-cell-content" style={geometry
               ? { left: geometry[1] + '%', top: geometry[2] + '%' } : undefined}>
               <span className="kundali-cell-heading">

@@ -11,12 +11,13 @@ import { liveBirth } from './live-copy';
 import type { View } from './baby-names';
 import type { LiveEntry, LiveNames } from './live';
 
-export function LiveNamesView({ locale, initial, data, unavailable, openProfiles }: {
+export function LiveNamesView({ locale, initial, data, unavailable, openProfiles, openPreview }: {
   locale: Locale;
   initial: View;
   data: LiveNames | null;
   unavailable?: ReactNode;
   openProfiles: () => void;
+  openPreview: () => void;
 }) {
   const c = catalogue(locale);
   const copy = brandsNamesCopy(locale);
@@ -206,6 +207,7 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
               <Row icon="baby" tone="rose" title={data.name} detail={birth.summary}
                 href={localize('/more/baby-names/profile')} />
               <Row icon="swap" title={c.namesLiveChooseChild} detail="" onClick={openProfiles} />
+              <Row icon="baby" title={c.birthPreview} detail="" onClick={openPreview} />
             </div>
           </section>
         </>}

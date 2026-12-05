@@ -61,7 +61,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await expect(sheet).toBeVisible();
       await expect(trigger).toHaveAttribute('aria-expanded', 'true');
       await expect(sheet.getByText(c.compatGanaMeaning)).toBeVisible();
-      await expect(sheet.getByRole('group', { name: c.compatRawGana })).toContainText(c.meAdminOnly);
+      await expect(sheet.getByText(c.compatRawGana, { exact: true })).toHaveCount(0);
       const bounds = await sheet.boundingBox();
       expect(bounds?.width).toBe(phone.width);
       expect(Math.abs((bounds?.y ?? 0) - 250)).toBeLessThan(2);
@@ -105,7 +105,7 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
 
     const req = context.request;
     const headers = { origin: 'http://127.0.0.1:3215' };
-    const login = { channel: 'email', identifier: 'asha@example.test', locale: 'en' };
+    const login = { channel: 'phone', identifier: '9000000001', locale: 'en' };
     const requested = await req.post('/consumer/otp/request', { headers, data: login });
     expect(requested.status()).toBe(202);
     const { test_code: code } = await requested.json();
@@ -130,6 +130,53 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     expect((await req.post('/consumer/profiles/' + asha + '/switch', { headers })).status()).toBe(200);
     await page.reload();
     await expect(page.getByText(c.compatPairEmpty)).toBeVisible();
+    await page.getByRole('button', { name: c.birthPreview, exact: true }).click();
+    const preview = page.getByRole('dialog', { name: c.birthPreview });
+    const partner = compatibilityPeople[1];
+    await preview.getByLabel(c.peopleBirthDate).fill(partner.date);
+    await preview.getByLabel(c.peopleBirthTime, { exact: true }).fill(partner.time);
+    await preview.getByLabel(c.peopleBirthPlace).fill(partner.city);
+    await preview.getByRole('button', { name: c.meLaneFindPlace }).click();
+    await preview.getByRole('button', { name: partner.city }).click();
+    await preview.getByLabel(c.birthPreviewPermission).check();
+    const previewRequest = page.waitForResponse(response => response.request().method() === 'POST' &&
+      new URL(response.url()).pathname === '/consumer/compatibility');
+    await preview.getByRole('button', { name: c.birthPreviewSubmit }).click();
+    const transient = await previewRequest;
+    expect(transient.status()).toBe(200);
+    expect(transient.headers()['cache-control']).toBe('no-store');
+    const result = await transient.json();
+    expect(Object.keys(result)).toEqual(['feed']);
+    await expect(preview).toContainText(result.feed.overview);
+    expect(await page.evaluate(({ date, city }) =>
+      Object.values(localStorage).some(value => value.includes(date) || value.includes(city)), partner)).toBe(false);
+    await page.keyboard.press('Escape');
+    await expect(page.getByText(c.compatPairEmpty)).toBeVisible();
+    expect(await (await req.get('/consumer/profiles')).json()).toHaveLength(1);
+
+    await page.goto('/more/baby-names?lang=en');
+    await page.getByRole('button', { name: c.birthPreview, exact: true }).click();
+    const childFixture = compatibilityPeople[2];
+    await preview.getByLabel(c.peopleBirthDate).fill(childFixture.date);
+    await preview.getByLabel(c.peopleBirthPlace).fill(childFixture.city);
+    await preview.getByRole('button', { name: c.meLaneFindPlace }).click();
+    await preview.getByRole('button', { name: childFixture.city }).click();
+    await preview.getByLabel(c.birthPreviewPermission).check();
+    const namesRequest = page.waitForResponse(response => response.request().method() === 'POST' &&
+      new URL(response.url()).pathname === '/consumer/baby-names');
+    await preview.getByRole('button', { name: c.birthPreviewSubmit }).click();
+    const names = await namesRequest;
+    expect(names.status()).toBe(200);
+    expect(names.headers()['cache-control']).toBe('no-store');
+    const namesData = await names.json();
+    expect(Object.keys(namesData)).toEqual(['feed']);
+    expect(namesData.feed.dueStars.length).toBeGreaterThan(0);
+    await expect(preview.locator('li').first()).toBeVisible();
+    expect(await page.evaluate(({ date }) => Object.values(localStorage).some(value => value.includes(date)), childFixture))
+      .toBe(false);
+    expect(await (await req.get('/consumer/profiles')).json()).toHaveLength(1);
+    await page.goto('/more/compatibility?lang=en');
+
     const ravi = await saveProfile(compatibilityPeople[1]);
     // Fixture writes use the API directly, outside the browser's mutation handler.
     await page.evaluate(key => localStorage.removeItem(key), consumerStorageKey);
@@ -172,6 +219,7 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     }
     await expect(page.locator('.compat-back')).toHaveAttribute('href', '/more?lang=en');
     const temperament = page.getByRole('button', { name: c.compatTemperament, exact: false });
+    await expect(temperament).not.toContainText(data.feed.checks[7].sentence);
     await temperament.click();
     const detail = page.getByRole('dialog', { name: c.compatTemperament, exact: true });
     await expect(detail.locator('.compat-band')).toHaveText(data.feed.checks[7].band);
@@ -307,7 +355,12 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       .toContainText(birthTimeNote);
     await expect(page.locator('.compat-section').filter({ has: page.getByRole('heading', { name: c.compatMars }) }))
       .toContainText(birthTimeNote);
-    await expect(page.getByRole('button', { name: c.compatMoon, exact: false })).toContainText(birthTimeNote);
+    const moon = page.getByRole('button', { name: c.compatMoon, exact: false });
+    await expect(moon).not.toContainText(birthTimeNote);
+    await moon.click();
+    const moonDetail = page.getByRole('dialog', { name: c.compatMoon, exact: true });
+    await expect(moonDetail).toContainText(birthTimeNote);
+    await page.keyboard.press('Escape');
     await expect(page.locator('.compat-western .compat-band')).toHaveCount(2);
     await expect(page.locator('.compat-numerology .compat-band')).toHaveCount(1);
   });

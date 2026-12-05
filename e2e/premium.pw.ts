@@ -26,6 +26,8 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await expect(page.getByText(copy.dpNoKept)).toBeVisible();
         await expect(page.locator('.premium-feature').getByText(t('premiumSamplePrice'))).toBeVisible();
         await expect(page.locator('.premium-vedic article')).toHaveCount(4);
+        await expect(page.locator('.premium-vedic').getByText(t('premiumSamplePrice'))).toHaveCount(0);
+        await expect(page.locator('a[href^="/more/reports/numerology"]').getByText(t('premiumSamplePrice'))).toHaveCount(0);
         await capture('hub');
         await page.getByRole('link', { name: t('premiumPreviewFree') }).click();
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(t('premiumYearTitle'));

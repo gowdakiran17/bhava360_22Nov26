@@ -30,17 +30,17 @@ it('renders the All hub in order and links only the featured report', () => {
   expect(html).not.toMatch(/<input|design review|20 Jan 1999/i);
 });
 
-it('renders the frozen Year Ahead with locked technical details and no best months', () => {
+it('renders the frozen Year Ahead without technical details and no best months', () => {
   const html = renderToStaticMarkup(<Reports locale="en" sample year={sampleYear(c)} />);
   expect(html).toContain('href="/dev/gallery/reports?lang=en"');
   for (const copy of [
     c.reportsMarsDates,
     c.reportsRahuDates,
     c.reportsHealthCopy,
-    c.reportsAdmin,
   ]) {
     expect(html).toContain(copy);
   }
+  expect(html).not.toContain(c.reportsTech);
   expect(html).not.toMatch(/best months|<input|20 Jan 1999/i);
 });
 

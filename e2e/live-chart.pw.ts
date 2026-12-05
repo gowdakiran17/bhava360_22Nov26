@@ -101,11 +101,11 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     expect(switched()).toBe(1);
     expect(stale()).toBe(true);
     await page.locator('.dasha-list a[data-active=true]').click();
-    await expect(page.getByRole('main')).toContainText(d.admin);
+    await expect(page.getByRole('main')).not.toContainText(d.admin);
     expect(await page.getByRole('main').innerHTML()).not.toMatch(method);
     await page.locator('.dasha-list button[data-active=true]').click();
     await expect(page.getByRole('dialog').locator('.dasha-finer li')).toHaveCount(9);
-    await expect(page.getByRole('dialog')).toContainText(d.admin);
+    await expect(page.getByRole('dialog')).not.toContainText(d.admin);
     await expect(page.getByRole('dialog')).not.toContainText(method);
 
     await page.goto(path('transits/sade-sati', locale));
@@ -197,7 +197,8 @@ const placeholders = /\b(?:Coming soon|Soon|More coming)\b|ಶೀಘ್ರದಲ
 
 for (const locale of ['en', 'kn', 'hi'] as const) {
   test(`Chart shows no placeholder text in ${locale}`, async ({ page }) => {
-    await mockSession(page, locale);
+    const { data } = await mockSession(page, locale);
+    const c = catalogue(locale);
     await page.goto('/chart?lang=' + locale);
     await expect(page.locator('.identity-note')).not.toBeEmpty();
     await expect(page.locator('.period-ribbon b').first()).toBeVisible();
@@ -206,15 +207,36 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const targets = page.locator(selector);
       expect(await targets.count()).toBe(selector === '.kundali-cell' ? 12 : 9);
       for (const target of await targets.all()) {
+        const number = selector === '.kundali-cell' ? await target.locator('.kundali-cell-heading small').textContent() : null;
         await target.click();
         const dialog = page.getByRole('dialog');
         await expect(dialog).toBeVisible();
-        if (selector === '.kundali-cell') await expect(dialog.locator('.right-now').first()).toBeVisible();
+        if (number) {
+          await expect(dialog.locator('.right-now').first()).toBeVisible();
+          await expect(dialog.locator('.house-number')).toHaveText(new Intl.NumberFormat(locale).format(Number(number)));
+        } else {
+          await expect(dialog).not.toContainText(c.chartAddBirthTime);
+          await expect(dialog.getByText(c.chartBring, { exact: true })).toHaveCount(0);
+        }
+        await expect(dialog).not.toContainText(c.chartReadingUnavailable);
+        await expect(dialog.getByText(c.chartTech, { exact: true })).toHaveCount(0);
         expect(await dialog.innerText()).not.toMatch(placeholders);
         await page.keyboard.press('Escape');
         await expect(dialog).not.toBeVisible();
       }
     }
+
+    await page.goto(path('dasha', locale));
+    const next = data[0].dasha.feed!.nextSub!;
+    const targetId = 'sub-' + Date.parse(next.startUtc);
+    const nextLink = page.locator('a[href$="#' + targetId + '"]');
+    await expect(nextLink).toContainText(next.lord!);
+    await nextLink.click();
+    const nextRow = page.locator('[id="' + targetId + '"]');
+    await expect(nextRow).toContainText(next.lord!);
+    await expect(nextRow).toHaveAttribute('data-target', 'true');
+    await expect(nextRow).toBeInViewport();
+    await expect(nextRow).toBeFocused();
 
     for (const [route, ready] of [
       ['areas', '.areas-grid'], ['areas/work', '.areas-section'],
@@ -228,6 +250,15 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await page.goto(path(route, locale));
       await expect(page.locator(ready).first()).toBeVisible();
       expect(await page.getByRole('main').innerText()).not.toMatch(placeholders);
+      if (route === 'transits') {
+        const ketu = page.locator('[data-movers="slow"] .transits-row').last();
+        await expect(ketu).not.toContainText(c.chartReadingUnavailable);
+        await expect(ketu).toHaveCSS('cursor', 'auto');
+      }
+      if (route.startsWith('areas/')) {
+        const text = await page.locator('.areas-shapes li small').allTextContents();
+        expect(new Set(text).size).toBe(text.length);
+      }
     }
   });
 }
@@ -271,6 +302,9 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await d9.check();
       const navamsa = asha.chart.chart!.navamsa!;
       expect(navamsa.rising).toBeUndefined();
+      const boundaryHelp = page.locator('.chart-help').filter({ hasText: c.chartNavamsaNearBoundary });
+      await expect(boundaryHelp).toBeVisible();
+      await expect(boundaryHelp).toContainText(c.learnLagnaMeaning);
       await expect(page.getByText(divisions.chartChooseSouth, { exact: false })).toBeVisible();
       await expect(grid).not.toHaveClass(/kundali-north/);
       await expect(grid.locator('.kundali-cell')).toHaveCount(12);

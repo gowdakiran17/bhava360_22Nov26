@@ -32,21 +32,3 @@ export function Initial({ profile, large = false, alternate = false }: {
 }) {
   return <span className="compat-initial" data-person={alternate ? 'ravi' : profile.id} data-large={large} aria-hidden="true">{profile.initial}</span>;
 }
-
-export function LockedRow({
-  title, summary, label,
-}: {
-  title: string;
-  summary?: string;
-  label: string;
-}) {
-  return (
-    <div className="compat-locked" role="group" aria-label={title}>
-      <span className="compat-lock-icon"><GlyphIcon name="lockx" size={18} /></span>
-      <span className="compat-locked-copy">
-        {summary ? <><strong>{title}</strong><span>{summary}</span></> : title}
-      </span>
-      <span className="compat-admin">{label}</span>
-    </div>
-  );
-}

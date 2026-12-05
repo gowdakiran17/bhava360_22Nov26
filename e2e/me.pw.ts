@@ -85,7 +85,13 @@ test('Me gallery actions and language remain local', async ({ page }) => {
   ]) {
     await page.getByRole('button', { name: trigger, exact: false }).click();
     const sheet = page.getByRole('dialog', { name: title, exact: true });
-    await expect(sheet).toContainText(c.meLaneSavedEmpty);
+    const messages = {
+      [c.meSavedAnswers]: c.meSavedAnswersHelp,
+      [c.meSavedDates]: c.meSavedDatesHelp,
+      [c.meReports]: c.meSavedReportsHelp,
+      [c.meDownload]: c.meDownloadPendingAvailability,
+    };
+    await expect(sheet).toContainText(messages[title] ?? c.meLaneSavedEmpty);
     await expect(sheet.locator('input, form')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(sheet).toBeHidden();
@@ -106,7 +112,7 @@ test('Me gallery actions and language remain local', async ({ page }) => {
     await control.click();
     await expect(control).toHaveAttribute('aria-checked', String(!on));
   }
-  await expect(page.getByRole('button', { name: c.meTechnical, exact: false })).toBeDisabled();
+  await expect(page.getByText(c.meTechnical, { exact: true })).toHaveCount(0);
   await page.getByRole('radio', { name: c.themeDark }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(requests).toEqual([]);

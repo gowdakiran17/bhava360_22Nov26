@@ -8,7 +8,7 @@ import { AIBadge, AppBar, BottomNav, Button, GlyphIcon, Hero, Sheet } from '@bha
 import { CompatibilityArt } from '../illustrations';
 import { AskOrb, CompatibilitySky, MarsIcon, PairRings, PauseIcon, SendIcon } from './illustrations';
 import { BandDetail } from './gana';
-import { Band, BandIcon, Initial, LockedRow, type BandTone, type Copy } from './sections';
+import { Band, BandIcon, Initial, type BandTone, type Copy } from './sections';
 
 type Detail = { band?: Chip; summary?: string };
 type OnAction = (title: string, detail?: Detail) => void;
@@ -32,7 +32,6 @@ export type CompatibilityContent = {
   systems: string;
   ask: string;
   askQuestion?: string;
-  technicalSummary?: string;
   glance?: { title: string; overview: string; chips: Chip[]; note: string; ai?: boolean };
   timeNote?: string;
   checks: Check[];
@@ -109,7 +108,7 @@ function VedicChecks({ c, checks, ganaOpen, onGana, onAction }: {
             <span className="compat-check-copy">
               <span className="compat-eyebrow">{eyebrow}</span>
               <strong>{title}</strong>
-              <span className="compat-check-summary">{summary}</span>
+              {gana && <span className="compat-check-summary">{summary}</span>}
               {band && <Band tone={band.tone}>{band.label}</Band>}
             </span>
             <GlyphIcon name="chev" size={16} />
@@ -144,7 +143,6 @@ function MarsCheck({ c, people, mars, onAction }: {
             </div>
           </div>
         ))}
-        <p className="compat-mars-together">{mars?.together ?? c.meAdminOnly}</p>
       </div>
     </section>
   );
@@ -173,7 +171,6 @@ function Western({ c, people, western, sunNote, onAction }: {
               <span className="compat-sign-join" aria-hidden="true">&amp;</span>
               <Initial profile={people[1]} alternate />{signs?.[1] ?? people[1].name}
             </strong>
-            {summary && <span className="compat-western-summary">{summary}</span>}
             {index === 0 && sunNote && (
               <span className="compat-sun-note"><GlyphIcon name="info" size={17} />{sunNote}</span>
             )}
@@ -208,7 +205,6 @@ function Numerology({ c, people, life, onAction }: {
           {life.title && <strong>{life.title}</strong>}
           <Band tone={life.band.tone}>{life.band.label}</Band>
         </span>
-        {life.summary && <span className="compat-life-summary">{life.summary}</span>}
       </button>
     </section>
   );
@@ -332,7 +328,6 @@ export function CompatibilityView({ locale, content, profile, profileId = null, 
             </span>
             <span className="compat-ask-send"><SendIcon /></span>
           </button>
-          <LockedRow title={c.moreTechnical} summary={content.technicalSummary} label={c.meAdminOnly} />
           <footer className="compat-footer">
             <p>{c.compatFooter}</p>
             <p>{c.compatFooterDetail}</p>

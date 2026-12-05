@@ -90,7 +90,8 @@ export async function mockAccount(page: Page, locale: Locale = 'en', staleAfterS
         instantUtc: startUtc, localDate: '2027-01-08', start: '2027-01-01', end: '2027-01-31',
         timeZone: 'Asia/Kolkata', period,
         feed: {
-          headline: tone, reading: people[index].display_name + ' · ' + tone, areas: [], strip: [],
+          headline: tone, reading: people[index].display_name + ' · ' + tone,
+          detail: [catalogue(locale).homeLaneGoodWindow], areas: [], strip: [],
           highlights: [{ date: keyDay, text: tone }], ahead: [{ date: keyDay, text: tone }],
           bestDays: [], life: null,
           month: {

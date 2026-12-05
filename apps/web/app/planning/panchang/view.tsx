@@ -23,7 +23,6 @@ import {
   DayCard,
   Festivals,
   Glance,
-  Locked,
   MoonNote,
   Parts,
   Soon,
@@ -196,7 +195,6 @@ export function PanchangView({
         <Ask c={c} href={askHref} ready={ready && sample} />
         </>}
         {state !== 'loading' && (ready || !sample) && <PanchangPlusBlock locale={locale} keepLocale={keepLocale} profileId={ready ? active ?? undefined : undefined} />}
-        {!unavailable && <Locked c={c} detail showHint={sample} />}
         <footer>
           {c.footer}
           {ready && <p>{c.panConvention}</p>}

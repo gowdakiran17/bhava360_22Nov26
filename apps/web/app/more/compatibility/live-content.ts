@@ -50,7 +50,6 @@ export function liveCompatibilityContent(
     systems: [c.compatVedicSystem, feed?.western && c.compatWestern, feed?.numerology && c.compatNumerology]
       .filter(Boolean).join(' · '),
     ask: c.compatAskLive.replace('{pair}', () => title),
-    technicalSummary: c.compatLiveTechnical,
     glance: feed?.band && feed.tone ? {
       title: feed.band,
       overview: feed.overview ?? '',

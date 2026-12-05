@@ -260,6 +260,7 @@ export async function buildHome(
     'consumer',
     moonHeadlineArea,
     take,
+    kind === 'day',
   );
   const publicTerm = (name: string) =>
     glossaryTerm(name.toLowerCase().replaceAll(' ', '-'), locale) ?? name;

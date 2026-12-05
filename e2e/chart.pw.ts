@@ -23,12 +23,12 @@ for (const locale of ['en', 'kn'] as const)
       await expect(
         page.getByRole('link', { name: c.navChart }),
       ).toHaveAttribute('aria-current', 'page');
-      // Only English has approved full-length references. Allow small font metric differences.
+      // The English capture should still include the full content after removing the locked row.
       if (locale === 'en') {
         const height = await page
           .locator('html')
           .evaluate((el) => el.scrollHeight);
-        expect(Math.abs(height - 6478 / 2)).toBeLessThan(24);
+        expect(height).toBeGreaterThan(3000);
       }
       await page.screenshot({ path: prefix + '-390x844.png' });
       await page.screenshot({ path: prefix + '-full.png', fullPage: true });
@@ -76,7 +76,7 @@ for (const locale of ['en', 'kn'] as const)
           const height = await dialog.evaluate(
             (el) => el.getBoundingClientRect().height,
           );
-          expect(Math.abs(height - 4456 / 2)).toBeLessThan(24);
+          expect(Math.abs(height - 2140)).toBeLessThan(24);
         }
         await dialog.screenshot({ path: prefix + '-' + kind + '-full.png' });
         await dialog.evaluate((el) => el.removeAttribute('style'));

@@ -372,3 +372,9 @@
   margin: 0;
   white-space: normal;
 }
+
+.dasha-list [data-target='true'] {
+  outline: 2px solid var(--plum);
+  outline-offset: -2px;
+  border-radius: 12px;
+}

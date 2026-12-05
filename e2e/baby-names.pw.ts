@@ -134,9 +134,7 @@ for (const locale of ['en', 'kn'] as const) {
           .click();
         await expect(dialog).toHaveAccessibleName(name);
         await expect(dialog.getByText(fixture, { exact: true })).toBeVisible();
-        await expect(
-          dialog.getByRole('button', { name: new RegExp(c.namesHow) }),
-        ).toBeDisabled();
+        await expect(dialog.getByText(c.namesHow, { exact: true })).toHaveCount(0);
         await capture(page, prefix, slug, true);
         await close.click();
       }

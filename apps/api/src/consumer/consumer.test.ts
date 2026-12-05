@@ -640,6 +640,19 @@ it('serves live Baby names for the session-owned active child without sending na
     "SELECT value FROM feature_flags WHERE key='module.vedic' AND environment='development'",
   )).rows[0].value;
   await pool.query(flagSQL, [true]);
+  const [place] = await (await get('places?q=Delhi')).json();
+  const oneOff = { local_date: '2001-12-21', place_id: place.id, permission: true };
+  const before = await (await get('profiles')).json();
+  const preview = await call(route, 'POST', oneOff, auth, 'test', origin, '127.0.0.1', port);
+  expect(preview.status).toBe(200);
+  expect(preview.headers.get('cache-control')).toBe('no-store');
+  const result = await preview.json();
+  expect(Object.keys(result)).toEqual(['feed']);
+  expect(result.feed.dueStars.length).toBeGreaterThan(0);
+  expect(await (await get('profiles')).json()).toEqual(before);
+  expect((await call(route, 'POST', { ...oneOff, permission: false }, auth)).status).toBe(400);
+  expect((await call(route, 'POST', oneOff, '')).status).toBe(401);
+  expect(phrase).not.toHaveBeenCalled();
   const outputs: BabyNamesDTO[] = [];
   const engine = createVedicEngine(await createSwissEphemeris());
   for (const [name, city, local_date, local_time, timePrecision] of [

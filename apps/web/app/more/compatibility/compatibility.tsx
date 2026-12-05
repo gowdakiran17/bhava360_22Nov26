@@ -10,6 +10,7 @@ import type { CompatibilityDTO } from '../../../../api/src/consumer/compatibilit
 import { SignInCard } from '../../signin/sign-in-card';
 import { CompatibilityView } from './compatibility-view';
 import { liveCompatibilityContent } from './live-content';
+import { BirthForm } from '../me/birth-form';
 
 type Profile = { id: string; name: string };
 type PairIds = readonly [string, string];
@@ -32,6 +33,7 @@ export function Compatibility({ locale, pair }: { locale: Locale; pair?: PairIds
   useLayoutEffect(() => {
     setSelection(pair ?? savedConsumer<PairIds>('compatibility-pair', locale, true) ?? null);
   }, [locale, pair]);
+  const [preview, setPreview] = useState<{ feed?: CompatibilityDTO['feed'] }>();
   const [sheet, setSheet] = useState<SheetName>();
   const current = useRef(0);
   const pending = useRef(false);
@@ -161,7 +163,10 @@ export function Compatibility({ locale, pair }: { locale: Locale; pair?: PairIds
           mismatched.current = false;
           refresh((v) => v + 1);
         }}>{c.homeLiveRetry}</Button>
-      </> : <EmptyState title={c.compatPairEmpty} />;
+      </> : <>
+        <EmptyState title={c.compatPairEmpty} />
+        {view.active && <Button className="compat-button" onClick={() => setPreview({})}>{c.birthPreview}</Button>}
+      </>;
 
   return (
     <CompatibilityView
@@ -175,6 +180,19 @@ export function Compatibility({ locale, pair }: { locale: Locale; pair?: PairIds
       onAdd={add}
       unavailable={unavailable}
     >
+      <Sheet open={Boolean(preview)} title={c.birthPreview} closeLabel={c.closeSheet}
+        onClose={() => setPreview(undefined)}>
+        {preview && <>
+          <p>{c.birthPreviewCopy}</p>
+          {preview.feed === undefined ? <BirthForm locale={locale} preview={{
+            endpoint: 'compatibility', onResult: result => setPreview(current =>
+              current && { feed: (result as Pick<CompatibilityDTO, 'feed'>).feed }),
+          }} /> : preview.feed?.overview ? <>
+            <strong>{preview.feed.band}</strong>
+            <p>{preview.feed.overview}</p>
+          </> : <EmptyState title={c.compatReadingsEmpty} />}
+        </>}
+      </Sheet>
       <ProfileSwitcher
         open={sheet === 'active'}
         onClose={() => setSheet(undefined)}
@@ -209,6 +227,10 @@ export function Compatibility({ locale, pair }: { locale: Locale; pair?: PairIds
             </section>
           );
         })}
+        {view.active && <Button className="compat-button" onClick={() => {
+          setSheet(undefined);
+          setPreview({});
+        }}>{c.birthPreview}</Button>}
       </Sheet>
     </CompatibilityView>
   );

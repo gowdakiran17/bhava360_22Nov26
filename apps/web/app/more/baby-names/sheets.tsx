@@ -193,14 +193,6 @@ export function Detail({
           <h3 className="display">{c[detail.numbers.fit]}</h3>
           <p>{c[detail.fitText]}</p>
         </div>
-        <button className="names-admin" type="button" aria-disabled="true">
-          <GlyphIcon name="lockx" size={19} />
-          <span>
-            <strong>{c.namesHow}</strong>
-            <small>{c.namesHowDescription}</small>
-          </span>
-          <Pill tone="accent">{c.chartAdmin}</Pill>
-        </button>
       </section>
       <div className="names-actions">
         <Action icon="cmp" secondary onClick={compare}>

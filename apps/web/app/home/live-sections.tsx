@@ -1,5 +1,5 @@
 import { timeRangeFormatter } from '../../lib/time-range';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import {
   AIBadge,
@@ -56,6 +56,10 @@ function local(
     timeZone: data.timeZone,
   });
 }
+function dayHref(locale: Locale, date: string) {
+  return '/planning/panchang?' + new URLSearchParams({ lang: locale, date });
+}
+
 export function DatedRows({
   rows,
   locale,
@@ -67,14 +71,14 @@ export function DatedRows({
   return (
     <div className="date-rows">
       {rows.map(({ date, text, tone }) => (
-        <div key={date + text}>
+        <a key={date + text} href={dayHref(locale, date)}>
           <span className="date-tile">
             <small>{civil(locale, date, { weekday: 'short' })}</small>
             <b className="display">{civil(locale, date, { day: 'numeric' })}</b>
             <small>{civil(locale, date, { month: 'short' })}</small>
           </span>
           <p>{text}{tone && <ToneTag locale={locale} tone={tone} />}</p>
-        </div>
+        </a>
       ))}
     </div>
   );
@@ -90,9 +94,31 @@ export function LiveReading({
   period: Period;
   open: (s: string) => void;
 }) {
-  const { feed } = data,
-    c = catalogue(locale),
-    [vote, setVote] = useState('');
+  const { feed } = data;
+  const c = catalogue(locale);
+  const { localDate: day, profileId: profile } = data;
+  const voteKey = 'bhava360:home-feedback:' + profile + ':' + period;
+  const [feedback, setFeedback] = useState<{ profile: string; day: string; view: Period; vote: string }>();
+  const vote = feedback?.profile === profile && feedback.day === day && feedback.view === period
+    ? feedback.vote : '';
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(voteKey) ?? 'null');
+      if (saved?.profile === profile && saved.day === day && saved.view === period &&
+        (saved.vote === 'homeYes' || saved.vote === 'homeNotReally')) setFeedback(saved);
+    } catch {
+      // The acknowledgement remains available for the current view if storage is blocked.
+    }
+  }, [voteKey, profile, day, period]);
+  function submitFeedback(vote: 'homeYes' | 'homeNotReally') {
+    const entry = { profile, day, view: period, vote };
+    setFeedback(entry);
+    try {
+      localStorage.setItem(voteKey, JSON.stringify(entry));
+    } catch {
+      // The acknowledgement is still shown in the current view.
+    }
+  }
   const empty = <EmptyState title={c.homeLaneReadingEmpty} />;
   const toneText = { Supportive: c.supportive, Steady: c.steady, 'Take care': c.takeCare };
   const month = feed.month;
@@ -126,7 +152,9 @@ export function LiveReading({
               </span>
               <div>
                 <header>
-                  <b>{c[`homeArea${key}`]}</b>
+                  {period === 'Today'
+                    ? <a className="home-area-link" href={'/chart/areas/' + ['work', 'money', 'love'][i] + '?lang=' + locale}>{c[`homeArea${key}`]}</a>
+                    : <b>{c[`homeArea${key}`]}</b>}
                   {a?.tone && <ToneTag locale={locale} tone={a.tone} />}
                 </header>
                 {a?.text ? (
@@ -159,6 +187,7 @@ export function LiveReading({
                     key={day.date}
                     aria-current={current ? 'date' : undefined}
                   >
+                    <a href={dayHref(locale, day.date)}>
                     <small>
                       {current
                         ? c.today
@@ -173,6 +202,7 @@ export function LiveReading({
                         <span className="sr-only">{c[tone]}</span>
                       </>
                     )}
+                    </a>
                   </li>
                 );
               })}
@@ -235,7 +265,7 @@ export function LiveReading({
         <Icon name="clock" />
         <p><b>{c.homeWhy}</b> {feed.why}</p>
       </div>}
-      <button
+      {!!feed.detail?.length && <button
         className="read-more"
         onClick={() =>
           open(
@@ -244,18 +274,19 @@ export function LiveReading({
         }
       >
         {c[`homeReadMore${period}`]} &gt;
-      </button>
+      </button>}
       <div className="feedback">
         <span>{c.homeUseful}</span>
         {(['homeYes', 'homeNotReally'] as const).map((k) => (
           <button
             key={k}
             aria-pressed={vote === k}
-            onClick={() => setVote(vote === k ? '' : k)}
+            onClick={() => submitFeedback(k)}
           >
             <FeedbackIcon down={k === 'homeNotReally'} /> {c[k]}
           </button>
         ))}
+        <span role="status">{vote && c.homeFeedbackThanks}</span>
       </div>
     </>
   );
@@ -422,9 +453,9 @@ export function LiveLife({
           )}
           {elapsed !== null && antar?.start && antar.end && (
             <>
-              <div className="life-track">
-                <i style={{ width: 100 * elapsed + '%' }} />
-              </div>
+              <a className="life-track" href={'/chart/dasha?lang=' + locale} aria-label={c.homeLife}>
+                <i aria-hidden="true" style={{ width: 100 * elapsed + '%' }} />
+              </a>
               <div className="axis life-axis">
                 <span>{fill(c.homeBegan, { date: date(antar.start) })}</span>
                 <span>

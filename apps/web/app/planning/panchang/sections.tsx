@@ -418,21 +418,6 @@ export function Ask({
   );
 }
 
-export function Locked({ c, detail, showHint = false }: { c: Copy; detail?: boolean; showHint?: boolean }) {
-  return (
-    <div className="pan-locked" aria-disabled="true">
-      <span className="pan-lock-icon">
-        <GlyphIcon name="lockx" size={18} />
-      </span>
-      <div>
-        {detail ? <strong>{c.panTechnical}</strong> : c.panTechnical}
-        {detail && showHint && <p>{c.panTechnicalHint}</p>}
-      </div>
-      <span className="pan-admin pan-eyebrow">{c.chartAdmin}</span>
-    </div>
-  );
-}
-
 export function Soon({ children }: { children: ReactNode }) {
   return (
     <Card>

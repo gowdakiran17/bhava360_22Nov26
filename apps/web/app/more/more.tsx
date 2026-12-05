@@ -358,22 +358,6 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
               </span>
               <GlyphIcon name="chev" size={16} />
             </button>
-            <button
-              className="more-support-row"
-              type="button"
-              aria-disabled="true"
-            >
-              <span className="more-support-icon">
-                <GlyphIcon name="lockx" size={18} />
-              </span>
-              <span className="more-support-copy">
-                <strong>{c.moreTechnical}</strong>
-                <span className="more-description">
-                  {c.moreTechnicalDescription}
-                </span>
-              </span>
-              <Status tone="admin">{c.moreAdminOnly}</Status>
-            </button>
           </div>
         </section>
 

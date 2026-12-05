@@ -74,12 +74,6 @@ function Track({ segments, markers = [] }: {
   </div>;
 }
 
-function Method({ c }: { c: Copy }) {
-  return <div className="dasha-method">
-    <Row icon="lockx" title={c.method} status={c.admin} pill />
-  </div>;
-}
-
 export function Dasha({ locale, preserveLocale = false, view, date: pin, sample }: {
   locale: Locale; preserveLocale?: boolean; view: 'timeline' | 'period' | 'events';
   date?: string; sample?: DashaSample;
@@ -119,6 +113,23 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
   const main = display?.main ?? [];
   const chartPeriods = main.filter(({ segment }) => !segment || (segment.start < 1 && segment.end > 0));
   const currentWording = main.find(period => period.current)?.wording;
+  const [target, setTarget] = useState('');
+  useEffect(() => {
+    if (view !== 'period' || !display) return;
+    const periods = display.sub;
+    function focusTarget() {
+      const id = window.location.hash.slice(1);
+      const row = periods.some(period => period.id === id) && document.getElementById(id);
+      setTarget(row ? id : '');
+      if (row) {
+        row.scrollIntoView({ block: 'center' });
+        row.focus({ preventScroll: true });
+      }
+    }
+    focusTarget();
+    window.addEventListener('hashchange', focusTarget);
+    return () => window.removeEventListener('hashchange', focusTarget);
+  }, [display, view]);
   const sub = display?.sub ?? [];
   const marker = (position: number | undefined, active = true) =>
     active && position !== undefined ? [{ at: position, current: true }] : [];
@@ -235,14 +246,13 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
           </div>
           <div className="dasha-panel dasha-list">
             {sub.map(({ id, title: label, note, current, past }) =>
-              <div key={id} id={id}>
+              <div key={id} id={id} tabIndex={-1} data-target={target === id}>
                 <Row title={label} note={note} status={past ? c.past : current ? c.now : undefined}
                   active={current} pill={current}
                   action={current ? () => setSheet(true) : id === display.nextId ? () => setDetail({ title: label, note }) : undefined} />
               </div>)}
           </div>
         </Section>
-        <Method c={c} />
         {sheet && <div className="dasha-dialog dasha-mars">
           <Sheet open onClose={() => setSheet(false)} title={display.finerTitle} closeLabel={c.close}>
             <div className="dasha-sheet-body">
@@ -266,8 +276,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
                 <div className="dasha-tradition"><h3 className="dasha-label">{display.traditionTitle}</h3><span>{c.optional}</span></div>
                 <p>{display.tradition}</p>
               </section>}
-              <Method c={c} />
-            </div>
+                  </div>
           </Sheet>
         </div>}
       </>}

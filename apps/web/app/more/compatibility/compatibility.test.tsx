@@ -31,7 +31,7 @@ it('renders the frozen pair and all approved sections in order', () => {
   for (const text of [
     en.compatMatch, en.compatVedic, en.compatMars, en.compatWesternHeading,
     en.compatLifePair, en.compatHelp, 'Ask about Asha &amp; Ravi',
-    en.moreTechnical, en.compatFooter,
+    en.compatFooter,
   ]) {
     const next = html.indexOf(text, position + 1);
     expect(next, text).toBeGreaterThan(position);
@@ -51,15 +51,15 @@ it('uses only named Vedic bands and includes eight actionable checks', () => {
   expect(html).not.toContain('<input');
 });
 
-it('renders the complete approved Gana sheet with raw values locked', () => {
+it('renders the complete approved Gana sheet without raw values', () => {
   const html = renderToStaticMarkup(<Gana c={en} onAction={() => {}} />);
   for (const text of [
     en.compatLooksAt, en.compatGanaAbout, en.compatNatures, en.compatAshaNature,
     en.compatRaviNature, en.compatAshaStar, en.compatRaviStar, en.compatMeaning,
     en.compatGanaMeaning, en.compatSoftens, en.compatTry, en.compatAskThis,
-    en.compatSaveNotes, en.compatRawGana, en.meAdminOnly,
+    en.compatSaveNotes,
   ]) expect(html).toContain(text);
-  expect(html).toContain('role="group" aria-label="Raw values and the Gana table"');
+  expect(html).not.toContain(en.compatRawGana);
   expect(html.match(/<button/g)).toHaveLength(2);
 });
 

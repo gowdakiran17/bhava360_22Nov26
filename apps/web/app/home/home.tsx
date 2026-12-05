@@ -13,7 +13,6 @@ import {
   Tabs,
   Card,
   Sheet,
-  AIBadge,
   ProfileSwitcher,
   AskMedallion,
   Skeleton,
@@ -442,14 +441,7 @@ export function HomeView({
             </>
             : live && [c.homeDetailTitle, c.homeReadMoreWeek, c.homeReadMoreMonth].includes(sheet) ? (
               <>
-                {live.feed.headline && <h3>{live.feed.headline}</h3>}
-                {live.feed.reading ? <p>{live.feed.aiLine && <AIBadge label={c.aiBadge} />} {live.feed.reading}</p>
-                  : <p>{c.homeLaneReadingEmpty}</p>}
                 {live.feed.detail?.map(text => <p key={text}>{text}</p>)}
-                {live.feed.areas.filter(area => area.text).map(area => (
-                  <p key={area.area}>{area.aiLine && <AIBadge label={c.aiBadge} />} {area.text}</p>
-                ))}
-                {live.feed.why && <p><b>{c.homeWhy}</b> {live.feed.why}</p>}
               </>
             ) : <p>{c.homeLaneReadingEmpty}</p>}
         </Sheet>

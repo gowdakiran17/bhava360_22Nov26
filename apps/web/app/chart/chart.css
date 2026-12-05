@@ -388,8 +388,12 @@
   border-bottom: 1px solid var(--line);
   padding-bottom: 8px;
 }
-.house-detail .sheet-heading::before {
-  content: '10';
+.house-detail .sheet-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.house-number {
   font:
     700 20px 'Fraunces',
     serif;

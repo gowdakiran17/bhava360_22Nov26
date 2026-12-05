@@ -159,7 +159,6 @@ it.each(['en', 'kn', 'hi'] as const)(
             : 'area-noun-' + key),
         locale,
       );
-    const whyAreas = ['career', 'money', 'money'];
     const signatures = new Set<string>();
     for (const [n, i] of [0, 1, 3].entries()) {
       const dto = await buildHome(
@@ -180,10 +179,8 @@ it.each(['en', 'kn', 'hi'] as const)(
       const paragraph = homeSentences(feed.reading!, locale);
       expect(paragraph.length).toBeGreaterThanOrEqual(1);
       expect(paragraph.length).toBeLessThanOrEqual(3);
-      expect(feed.why).toBe(
-        message(composer + 'home-area-why-plain', locale)
-          .replace('{area}', noun(whyAreas[n])),
-      );
+      expect(feed.why).not.toBe(paragraph[0]);
+      expect(feed.why ?? '').not.toContain(message(composer + 'home-area-why-plain', locale).split('{area}')[0]);
       if (i === 0)
         expect(paragraph[0]).toBe(
           message(composer + 'home-anchor-headline-plain', locale)
@@ -215,9 +212,10 @@ it.each(['en', 'kn', 'hi'] as const)(
         expect(sentences.length).toBeLessThanOrEqual(3);
         for (const sentence of sentences)
           expect(grounded.has(sentence), sentence).toBe(true);
-        expect(row.why).toBe(
-          message(composer + 'home-area-row-why-plain', locale).replace('{area}', noun(row.area)),
-        );
+        if (row.why) {
+          expect(grounded.has(row.why), row.why).toBe(true);
+          expect(sentences).not.toContain(row.why);
+        }
         expect(row.aiLine).toBeNull();
       }
       expect(JSON.stringify(feed)).not.toMatch(

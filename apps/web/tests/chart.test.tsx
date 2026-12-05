@@ -13,7 +13,7 @@ vi.mock('react', { spy: true });
 
 const c = catalogue('en');
 describe('local Chart tab', () => {
-  it('renders Asha’s frozen chart, five sections and the consumer lock', () => {
+  it('renders Asha’s frozen chart, five sections without technical rows', () => {
     const html = renderToStaticMarkup(<SampleChart locale="en" />);
     for (const section of [
       c.chartWho,
@@ -27,10 +27,9 @@ describe('local Chart tab', () => {
       c.chartBorn,
       c.chartMoonValue,
       c.chartPeriodCurrent,
-      c.chartAdmin,
-      'aria-disabled="true"',
     ])
       expect(html).toContain(value);
+    expect(html).not.toContain(c.chartTech);
     expect(html).not.toContain(c.homeToday);
     expect(html.match(/class="kundali-cell"/g)).toHaveLength(12);
     expect(html.match(/data-testid="AIBadge"/g)).toHaveLength(1);
@@ -63,7 +62,6 @@ describe('local Chart tab', () => {
       c.chartMeaning,
       c.chartActiveText,
       c.chartBring3,
-      c.chartVenusTech,
     ])
       expect(venus).toContain(s);
     for (const s of [
@@ -71,7 +69,6 @@ describe('local Chart tab', () => {
       c.chartReading,
       c.chartT6,
       c.chartHelp3,
-      c.chartHouseTech,
     ])
       expect(house).toContain(s);
   });
@@ -87,7 +84,23 @@ it.each(['en', 'kn', 'hi'] as const)('renders deterministic live identity and pe
   const data = presentChart(locale, dto)!;
   expect(data.navamsa?.planets).toHaveLength(9);
   expect(Object.values(data.navamsa!.houses).every(h => h.n === null)).toBe(true);
+  const copy = catalogue(locale);
+  expect(data.navamsa?.gridHelp).toBe(copy.chartNavamsaNearBoundary);
   expect(data.navamsa?.text).toBeTruthy();
+  const details = data.details;
+  if (!details || details === 'sample') throw new Error('Missing live fixture');
+  for (const house of Object.values(details.houses ?? {}))
+    expect(house?.text).not.toBe(copy.chartReadingUnavailable);
+  for (const planet of Object.values(details.planets ?? {}))
+    expect(planet.active).not.toBe(copy.chartAddBirthTime);
+  expect(details.planets?.Jupiter?.active).toContain(copy.chartActiveMain);
+  const cached = JSON.parse(JSON.stringify(dto, (key, value) =>
+    key === 'birthDate' || key === 'birthTime' ? undefined : value));
+  const restored = presentChart(locale, cached)!;
+  const restoredDetails = restored.details;
+  if (!restoredDetails || restoredDetails === 'sample') throw new Error('Missing cached fixture');
+  expect(restoredDetails.planets?.Jupiter?.active).toContain(copy.chartActiveMain);
+  expect(restored.navamsa?.gridHelp).toBe(copy.chartNavamsaNearBoundary);
   const html = renderToStaticMarkup(<Chart locale={locale} data={data} select={() => {}}
     view={{ state: 'ready', active: profile.id, profiles: [profile] }} />);
   expect(html).toContain(data.identityNote);

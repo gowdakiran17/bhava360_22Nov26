@@ -31,6 +31,7 @@ it('renders the Asha sample, local navigation and mockup sections in order', () 
   expect(html.match(/href="\/more\/baby-names"/g)).toHaveLength(2);
   expect(html).toContain('href="/more/brands"');
   expect(html).toContain('href="/planning/festivals"');
+  expect(html).toContain('href="/more/premium"');
   expect(html).toContain('href="/more/reports"');
   expect(html).toContain('href="/planning/panchang"');
   expect(html).toContain('href="/more" aria-current="page"');
@@ -59,8 +60,6 @@ it('renders the Asha sample, local navigation and mockup sections in order', () 
     c.moreSupport,
     c.moreHelp,
     c.moreAbout,
-    c.moreTechnical,
-    c.moreAdminOnly,
     c.footer,
   ];
   let position = -1;
@@ -73,7 +72,7 @@ it('renders the Asha sample, local navigation and mockup sections in order', () 
   expect(html).not.toContain('Sample for a made-up person.');
 });
 
-it('retains every tile status and exposes the technical lock', () => {
+it('retains every tile status and hides the technical row', () => {
   const html = renderMore('en');
   expect(
     html.match(/class="more-status" data-tone="open">Open</g),
@@ -83,9 +82,7 @@ it('retains every tile status and exposes the technical lock', () => {
   expect(
     html.match(/class="more-status" data-tone="phase">Phase one</g),
   ).toHaveLength(2);
-  expect(html).toContain(
-    'class="more-support-row" type="button" aria-disabled="true"',
-  );
+  expect(html).not.toContain(c.moreTechnical);
   for (const label of [
     c.morePanchangDescription,
     c.moreReportsDescription,
@@ -95,7 +92,6 @@ it('retains every tile status and exposes the technical lock', () => {
     c.moreWesternDescription,
     c.moreHelpDescription,
     c.moreLaneVersion.replace('{version}', webPackage.version),
-    c.moreTechnicalDescription,
   ]) {
     expect(html).toContain(label);
   }
@@ -130,5 +126,8 @@ it.each(['en', 'kn', 'hi'] as const)('renders the %s glossary on the server', lo
   const local = catalogue(locale);
   for (const title of [local.moreLearn, local.learnChartTravel, local.moreLanePlanets, local.moreLaneSigns, local.moreLaneHouses, local.moreLaneNakshatras])
     expect(html).toContain(title);
+  for (const meaning of [local.moreLearnLagna, local.moreLearnDasha, local.moreLearnNavamsa, local.chartPlanetThemeMars])
+    expect(html).toContain(meaning);
+  expect(html).toContain('aria-current="page"');
   expect(html.match(/<dt>/g)).toHaveLength(67);
 });

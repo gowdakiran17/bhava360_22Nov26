@@ -80,10 +80,11 @@ export function liveDasha(data: DashaDTO, locale: Locale): DashaDisplay | null {
     wording: feed.overview.text, caption: empty,
   });
   const a = stamp(feed.main?.start ?? null), b = stamp(feed.main?.end ?? null);
-  const sub: Period[] = feed.subPeriods.map(({ lord, startUtc, endUtc }, index) => {
+  const subId = (startUtc: string) => 'sub-' + Date.parse(startUtc);
+  const sub: Period[] = feed.subPeriods.map(({ lord, startUtc, endUtc }) => {
     const current = contains(startUtc, endUtc);
     return {
-      id: 'sub-' + index, lord: lord ?? empty, title: pair(major, lord),
+      id: subId(startUtc), lord: lord ?? empty, title: pair(major, lord),
       note: range(startUtc, endUtc), caption: f(startUtc, { month: 'short', year: 'numeric' }),
       current, past: Date.parse(endUtc) <= time,
       segment: a && b ? { start: chartPosition(a, b, startUtc), end: chartPosition(a, b, endUtc), active: current } : undefined,
@@ -95,7 +96,7 @@ export function liveDasha(data: DashaDTO, locale: Locale): DashaDisplay | null {
   });
   const next = (p: typeof feed.nextMain, template: string) => p?.lord
     ? template.replace('{planet}', p.lord).replace('{date}', date(p.startUtc)) : empty;
-  const activeSub = feed.subPeriods.findIndex(p => p.startUtc === feed.nextSub?.startUtc);
+  const nextSub = feed.subPeriods.find(p => p.startUtc === feed.nextSub?.startUtc);
   const later = (p: { startUtc: string }) => Date.parse(p.startUtc) > time;
   const changes = [
     ...feed.mainPeriods.filter(later).slice(0, 2).map(p => [p, c.liveNextMain] as const),
@@ -121,7 +122,7 @@ export function liveDasha(data: DashaDTO, locale: Locale): DashaDisplay | null {
     placements: [feed.areas[0] ?? empty, feed.areas[1] ?? empty],
     nextTitle: feed.nextSub ? next(feed.nextSub, c.liveNextSub) : next(feed.nextMain, c.liveNextMain),
     nextNote: feed.nextSub && feed.nextMain ? next(feed.nextMain, c.liveNextMain) : '',
-    nextId: activeSub >= 0 ? 'sub-' + activeSub : undefined,
+    nextId: nextSub && subId(nextSub.startUtc),
     finerTitle: minor ? c.liveSub.replace('{planet}', minor) : c.subPeriods,
     finerLabel: pair(major, minor) + ' · ' + range(feed.sub?.start ?? null, feed.sub?.end ?? null),
     finerHeadline: feed.areas[2] ?? empty,

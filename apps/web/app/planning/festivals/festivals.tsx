@@ -409,16 +409,6 @@ function Details({ detail, t, soon }: { detail: Detail; t: Text; soon: (title: s
             </div>
           ))}
         </dl>
-        {vrat && (
-          <div className="festivals-restricted">
-            <GlyphIcon name="lockx" size={16} />
-            <div>
-              <strong>{t('ParanaMethod')}</strong>
-              <span className="festivals-description">{t('ParanaTeaser')}</span>
-            </div>
-            <span className="festivals-badge">{t('Restricted')}</span>
-          </div>
-        )}
       </DetailCard>
       {vrat && (
         <DetailCard title={t('Ways')}>
