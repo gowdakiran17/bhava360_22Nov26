@@ -7,7 +7,7 @@ services:
     autoDeployTrigger: "off"
     buildCommand: >-
       corepack enable && corepack prepare pnpm@10.32.1 --activate &&
-      pnpm install --frozen-lockfile --prod=false --filter @bhava360/web... &&
+      pnpm install --frozen-lockfile --prod=false --filter @bhava360/web... --filter @bhava360/api... &&
       pnpm --filter @bhava360/web build
     startCommand: cd apps/web && node_modules/.bin/next start --hostname 0.0.0.0 --port $PORT
     healthCheckPath: /health
@@ -32,13 +32,19 @@ services:
     autoDeployTrigger: "off"
     buildCommand: >-
       corepack enable && corepack prepare pnpm@10.32.1 --activate &&
-      pnpm install --frozen-lockfile --prod=false --filter @bhava360/admin... &&
+      pnpm install --frozen-lockfile --prod=false --filter @bhava360/admin... --filter @bhava360/db... &&
       pnpm --filter @bhava360/admin build
-    startCommand: cd apps/admin && node_modules/.bin/next start --hostname 0.0.0.0 --port $PORT
+    startCommand: node scripts/render-test-bootstrap.mjs && cd apps/admin && node_modules/.bin/next start --hostname 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
         value: "22"
+      - key: APP_ENV
+        value: test
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bhava360-22nov26-test-db
+          property: connectionString
 
 databases:
   - name: bhava360-22nov26-test-db

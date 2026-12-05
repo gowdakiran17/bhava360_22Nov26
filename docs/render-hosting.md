@@ -9,26 +9,29 @@ or create a suffixed duplicate. Use manual deploys for all three services.
 | --- | --- | --- |
 | Postgres | `bhava360-22nov26-test-db` | Database and user both `bhava360` |
 | Consumer web | `bhava360-22nov26-test-web` | Node 22, `/health`, `APP_ENV=test`, `API_ORIGIN=https://bhava360-22nov26-test-api.onrender.com`; supply `APP_DISPLAY_NAME` when creating the service |
-| Admin | `bhava360-22nov26-test-admin` | Node 22, `/health`; no application environment variables because the admin app currently makes no backend calls |
+| Admin | `bhava360-22nov26-test-admin` | Node 22, `/health`, `APP_ENV=test`; the Blueprint supplies `DATABASE_URL` from the test database for bootstrap |
 | Existing API | `bhava360-22nov26-test-api` (`srv-dc7tlqtg1s2s73842h90`) | Node 22, `/health`; dashboard settings below |
 
 ## Creation and cutover order
 
 1. Create the empty Free Postgres first in the Render dashboard using the
-   name, region, database and user above. Leave external access at Render's
-   default for the one-time migration.
+   name, region, database and user above. The bootstrap uses Render's internal
+   network.
 2. After this PR merges, plan the Blueprint from the repository root with
    `render ea blueprints create --branch main --existing-resources adopt --auto-sync false`.
    Confirm the plan keeps the exact database from step 1 and creates the
-   two Free web services. Supply `APP_DISPLAY_NAME` when approving the plan.
+   two Free web services. Obtain Kiran’s direct approval for the bootstrap
+   before applying the Blueprint because Render may start the admin service
+   immediately. Supply `APP_DISPLAY_NAME` when approving the plan.
    See [Render's Blueprint creation steps](https://render.com/docs/infrastructure-as-code).
    Leave `TRUSTED_CLIENT_IP_HEADER`
    unset because the web proxy forwards only same-origin `/consumer/*`
    requests and Render's header cannot be assumed to overwrite client input.
 3. Kiran updates the existing API in the Render dashboard using the settings
    below, then manually redeploys it.
-4. After direct approval from Kiran, apply the migration and fixture seed
-   below to the empty test database, then tighten its external access.
+4. Confirm the admin service starts with the Blueprint command and that the
+   three migration ledger rows and five synthetic users are present. If the
+   admin service has yet to deploy, deploy it manually.
 5. Open `/health` on the web and admin origins and confirm HTTP 200 with
    `{"status":"ok"}`. Confirm the existing API's `/health` also returns 200.
    From the web origin, sign in with fixture phone `9000000001` using the
@@ -42,6 +45,15 @@ The API issues a host-only `__Host-bhava-consumer` cookie through the web
 origin and accepts consumer mutations only when the request's `Origin`
 equals `WEB_ORIGIN` exactly. Switch `WEB_ORIGIN` to the Render web URL
 before testing sign-in.
+
+## Consumer web build
+
+The web build installs both workspace dependency closures because Next.js
+type-checks API source that imports `@bhava360/core`.
+
+```sh
+corepack enable && corepack prepare pnpm@10.32.1 --activate && pnpm install --frozen-lockfile --prod=false --filter @bhava360/web... --filter @bhava360/api... && pnpm --filter @bhava360/web build
+```
 
 ## Existing API dashboard settings
 
@@ -75,6 +87,30 @@ include `DATABASE_URL`, `SESSION_SECRET`, `ADMIN_SESSION_SECRET`,
 Run this procedure only after Kiran directly approves it and only for the
 new, empty `bhava360-22nov26-test-db` backing the `APP_ENV=test` API. Never
 run it for production. The repo's `pnpm db:migrate` CLI remains loopback-only.
+
+The admin service runs `node scripts/render-test-bootstrap.mjs` before starting
+Next. Its build installs the database workspace dependencies to make the
+existing Postgres client available. The script uses the internal
+`DATABASE_URL` supplied by the Blueprint. It proceeds only with
+`APP_ENV=test`, a connected database named `bhava360`, and a missing or empty
+`public.bhava_migrations` ledger. It applies migrations 001 through 003
+and records versions 1 through 3 in one transaction, then runs
+`scripts/render-test-seed.sql` in a separate transaction. Later starts skip
+the bootstrap once the ledger has rows.
+
+After the admin service starts successfully and the three ledger rows and five
+synthetic users are present, the admin start command can return to plain Next.
+
+```sh
+cd apps/admin && node_modules/.bin/next start --hostname 0.0.0.0 --port $PORT
+```
+
+### Manual psql reference
+
+The original psql plan is below for environments that can reach the external
+endpoint. If the bootstrap reports a seed failure after committing migrations,
+retry only `scripts/render-test-seed.sql` in a transaction against the approved
+test database.
 
 From the repository root on a machine with Bash and `psql`, verify the
 resource name in the Render dashboard. Copy its **External Database URL**
