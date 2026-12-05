@@ -13,6 +13,6 @@ export function LiveFestivals(props: Pick<ComponentProps<typeof Festivals>, 'loc
     if (date) query.set('date', date);
     return 'festivals' + (query.size ? '?' + query : '');
   }, [month, date]);
-  const live = usePlanningProfile<FestivalsDTO>(props.locale, endpoint);
+  const live = usePlanningProfile<FestivalsDTO>(props.locale, endpoint, 'festivals:' + props.screen + ':' + (month ?? '') + ':' + (date ?? ''));
   return <Festivals {...props} live={live} />;
 }

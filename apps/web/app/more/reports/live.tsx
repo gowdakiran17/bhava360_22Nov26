@@ -1,5 +1,6 @@
 'use client';
 
+import { useDailyView } from '../../../lib/use-daily-view';
 import { consumerFetch } from '../../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
@@ -25,7 +26,7 @@ async function get<T>(path: string, signal: AbortSignal): Promise<T> {
 }
 
 export function LiveReports({ locale, year = false, date }: { locale: Locale; year?: boolean; date?: string }) {
-  const [view, setView] = useState<View>(initial);
+  const [view, setView] = useDailyView<View>(initial, 'reports:' + year + ':' + (date ?? ''), locale);
   const [revision, refresh] = useState(0);
   const request = useRef<AbortController | null>(null);
   const switching = useRef<AbortController | null>(null);

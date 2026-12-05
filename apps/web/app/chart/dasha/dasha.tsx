@@ -84,8 +84,12 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
 }) {
   const c = dashaCatalogue(locale);
   const nav = catalogue(locale);
-  const live = useChartFeed<DashaDTO>(sample ? null : 'dasha' + (pin ? '?date=' + encodeURIComponent(pin) : ''), locale);
-  const display = sample?.display ?? (live.data ? liveDasha(live.data, locale) : null);
+  const live = useChartFeed<DashaDTO, DashaDisplay | null>(
+    sample ? null : 'dasha' + (pin ? '?date=' + encodeURIComponent(pin) : ''),
+    locale,
+    liveDasha,
+  );
+  const display = sample?.display ?? live.data;
   const [remind, setRemind] = useState(true);
   const [sheet, setSheet] = useState(false);
   const [detail, setDetail] = useState<{ title: string; note?: string }>();

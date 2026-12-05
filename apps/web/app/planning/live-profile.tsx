@@ -1,5 +1,6 @@
 'use client';
 
+import { useDailyView } from '../../lib/use-daily-view';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
@@ -16,15 +17,15 @@ type State<T> = {
   profiles: Profile[];
 };
 
-const initial = { status: 'loading', data: null, active: null, profiles: [] } as const;
+const initial: State<never> = { status: 'loading', data: null, active: null, profiles: [] };
 async function get<T>(path: string, signal: AbortSignal): Promise<T> {
   const response = await consumerFetch(path, { cache: 'no-store', signal });
   if (!response.ok) throw response.status;
   return response.json();
 }
 
-export function usePlanningProfile<T extends Feed>(locale: Locale, path: (profile: Profile) => string | null) {
-  const [state, setState] = useState<State<T>>({ ...initial, profiles: [] });
+export function usePlanningProfile<T extends Feed>(locale: Locale, path: (profile: Profile) => string | null, cacheId: string | null = null) {
+  const [state, setState] = useDailyView<State<T>>(initial, cacheId, locale);
   const [revision, refresh] = useState(0);
   const request = useRef<AbortController | null>(null);
   const switching = useRef<AbortController | null>(null);

@@ -1,4 +1,5 @@
 'use client';
+import { useDailyView } from '../../lib/use-daily-view';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
@@ -50,7 +51,7 @@ type Props = { locale: Locale; planningHref: string; askHref: string };
 export function Home(props: Props) {
   const [period, setPeriod] = useState<Period>('Today'),
     [revision, refresh] = useState(0),
-    [view, setView] = useState<View>(initial);
+    [view, setView] = useDailyView<View>(initial, 'home?period=' + period.toLowerCase(), props.locale);
   const current = useRef(0),
     pending = useRef(false);
   useEffect(() => {

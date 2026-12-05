@@ -1,6 +1,9 @@
 import type { PhrasingPort } from '@bhava360/ai';
 import type { Pool } from 'pg';
 import { approvedCopy } from '../staff/kb';
+import { createHash } from 'node:crypto';
+import { calendarDate } from '@bhava360/core';
+import { dailyCache } from './daily-cache';
 import { isIP } from 'node:net';
 import { catalogue } from '@bhava360/i18n';
 import {
@@ -30,6 +33,10 @@ import { buildReportsHub, buildYearAhead } from './reports';
 import { consents, profiles } from './profiles';
 
 const cookie = '__Host-bhava-consumer';
+const cachedDaily = dailyCache(8 * 1024 * 1024);
+const portIds = new WeakMap<PhrasingPort, number>();
+let nextPortId = 0;
+
 const attributes = '; Path=/; HttpOnly; Secure; SameSite=Strict';
 function json(
   value: unknown,
@@ -139,7 +146,7 @@ export async function consumer(
     const response = await transaction(pool, async (db) => {
       const session = (
         await db.query(
-          `SELECT s.id,s.user_id,s.locale,s.active_profile_id FROM users u JOIN sessions s ON u.id=s.user_id
+          `SELECT s.id,s.user_id,s.locale,s.active_profile_id,s.expires_at FROM users u JOIN sessions s ON u.id=s.user_id
         WHERE s.token_hash=$1 AND s.expires_at>now() AND s.revoked_at IS NULL AND u.deactivated_at IS NULL FOR UPDATE OF u,s`,
           [tokenHash(settings, token)],
         )
@@ -172,7 +179,7 @@ export async function consumer(
         if (requestedProfile !== null && uuid(requestedProfile).toLowerCase() !== session.active_profile_id)
           throw new ApiError(404, 'missing');
         const lang = locale(
-          ((reports || route === 'brands' || route === 'compatibility') && url.searchParams.get('lang')) || session.locale,
+          (req.method === 'GET' && url.searchParams.get('lang')) || session.locale,
         );
         const ownedProfile = async (id: string | null) => (
           await db.query(
@@ -191,7 +198,7 @@ export async function consumer(
         const partner = partnerId === null ? undefined : await ownedProfile(uuid(partnerId));
         if (partnerId !== null && !partner) throw new ApiError(404, 'missing');
         if (partner?.id === profile.id) return invalid();
-        let pair;
+        let pair: readonly [typeof profile, typeof profile] | undefined;
         if (route === 'compatibility') {
           const a = uuid(url.searchParams.get('a')).toLowerCase();
           const b = uuid(url.searchParams.get('b')).toLowerCase();
@@ -248,28 +255,29 @@ export async function consumer(
           });
           return async () => json(await answer());
         }
-        if (route === 'new-clothes') return async () => json(await buildNewClothes(
-          input, lang, approvedRules, enabled, settings.environment,
-          url.searchParams.get('day'), pin,
-        ));
-        if (reports) {
-          const options = { locale: lang, approvedRules, enabled, environment: settings.environment,
-            pin, phrasingPort: phrasing } as const;
-          return async () => json(route === 'reports'
-            ? await buildReportsHub(input, options)
-            : await buildYearAhead(input, 2027, options));
-        }
-        const args = [lang, approvedRules, enabled, settings.environment, pin, undefined, phrasing] as const;
-        if (pair) {
-          const partners = [toInput(pair[0]), toInput(pair[1])] as const;
-          return async () => json(await buildCompatibility(input, partners, ...args));
-        }
-        if (route === 'planner-dates')
-          return async () => json(await buildPlannerDates(input, url.searchParams.get('activity'),
-            url.searchParams.get('from'), lang, approvedRules, enabled, settings.environment, pin));
-        if (route === 'planner')
-          return async () => json(await buildPlanner(input, ...args));
-        return async () => {
+        const now = new Date();
+        const build = async () => {
+          if (route === 'new-clothes') return json(await buildNewClothes(
+            input, lang, approvedRules, enabled, settings.environment,
+            url.searchParams.get('day'), pin, now,
+          ));
+          if (reports) {
+            const options = { locale: lang, approvedRules, enabled, environment: settings.environment,
+              pin, now, phrasingPort: phrasing } as const;
+            return json(route === 'reports'
+              ? await buildReportsHub(input, options)
+              : await buildYearAhead(input, 2027, options));
+          }
+          const args = [lang, approvedRules, enabled, settings.environment, pin, now, phrasing] as const;
+          if (pair) {
+            const partners = [toInput(pair[0]), toInput(pair[1])] as const;
+            return json(await buildCompatibility(input, partners, ...args));
+          }
+          if (route === 'planner-dates')
+            return json(await buildPlannerDates(input, url.searchParams.get('activity'),
+              url.searchParams.get('from'), lang, approvedRules, enabled, settings.environment, pin, now));
+          if (route === 'planner')
+            return json(await buildPlanner(input, ...args));
           if (period && route === 'home')
             return json(await buildHome(input, period, ...args));
           if (route === 'chart') return json(await buildChart(input, ...args));
@@ -281,7 +289,7 @@ export async function consumer(
             return json(await buildBabyNames({ ...input, timeZone: profile.birthZone }, ...args));
           if (route === 'festivals')
             return json(await buildFestivals(input, url.searchParams.get('month'), enabled,
-              settings.environment, pin));
+              settings.environment, pin, now));
           if (route === 'dates')
             return json(await buildDates(input, {
               activity: url.searchParams.get('activity'), from: url.searchParams.get('from'),
@@ -289,6 +297,19 @@ export async function consumer(
             }, ...args));
           return json(await buildPanchang(input, ...args));
         };
+        const params = new URLSearchParams(url.searchParams);
+        params.delete('lang');
+        params.sort();
+        if (phrasing && !portIds.has(phrasing)) portIds.set(phrasing, ++nextPortId);
+        const key = createHash('sha256').update(JSON.stringify([
+          session.user_id, input, partner && toInput(partner), pair?.map(toInput),
+          pin ?? calendarDate({ instantUtc: now.toISOString(), timeZone: input.timeZone }),
+          lang, route, params.toString(), settings.environment, enabled,
+          [...approvedRules].sort(), phrasing && portIds.get(phrasing),
+        ])).digest('hex');
+        return async () => new Response(await cachedDaily(key, build), {
+          headers: { 'cache-control': 'no-store', 'content-type': 'application/json' },
+        });
       }
       if (route === 'session' && ['GET', 'PATCH'].includes(req.method)) {
         if (req.method === 'PATCH') {
@@ -301,6 +322,7 @@ export async function consumer(
         return json({
           locale: session.locale,
           active_profile_id: session.active_profile_id,
+          ...(url.searchParams.get('device') === '1' ? { expires: session.expires_at } : {}),
         });
       }
       if (req.method === 'POST' && ['logout', 'logout-all'].includes(route)) {

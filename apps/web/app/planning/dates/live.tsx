@@ -22,6 +22,6 @@ export function LiveDates(props: Pick<ComponentProps<typeof Dates>, 'locale' | '
     if (partner && partner !== profile.id && view === 'results') query.set('partner', partner);
     return 'dates?' + query;
   }, [view, activity, from, to, partner, date]);
-  const live = usePlanningProfile<DatesDTO>(locale, endpoint);
+  const live = usePlanningProfile<DatesDTO>(locale, endpoint, 'dates:' + JSON.stringify([view, activity, from, to, partner, date]));
   return <Dates {...props} live={live} />;
 }

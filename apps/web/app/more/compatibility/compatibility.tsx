@@ -1,6 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { deviceKey, saveConsumer, savedConsumer } from '../../../lib/consumer-device';
+import { useDailyView } from '../../../lib/use-daily-view';
+import { consumerFetch } from '../../../lib/consumer-fetch';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { Avatar, Button, EmptyState, GlyphIcon, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
 import type { CompatibilityDTO } from '../../../../api/src/consumer/compatibility';
@@ -23,20 +26,24 @@ const initial: View = { state: 'loading', profiles: [], active: null, data: null
 
 export function Compatibility({ locale }: { locale: Locale }) {
   const c = catalogue(locale);
-  const [view, setView] = useState(initial);
-  const [revision, refresh] = useState(0);
   const [selection, setSelection] = useState<PairIds | null>(null);
+  const [view, setView] = useDailyView(initial, 'compatibility:' + (selection?.join('/') ?? ''), locale);
+  const [revision, refresh] = useState(0);
+  useLayoutEffect(() => {
+    setSelection(savedConsumer<PairIds>('compatibility-pair', locale, true) ?? null);
+  }, [locale]);
   const [sheet, setSheet] = useState<SheetName>();
   const current = useRef(0);
   const pending = useRef(false);
   const mismatched = useRef(false);
 
   useEffect(() => {
-    if (pending.current) return;
+    const savedPair = savedConsumer<PairIds>('compatibility-pair', locale, true);
+    if (pending.current || (!selection && savedPair)) return;
     const request = ++current.current;
     const abort = new AbortController();
     async function get<T>(path: string): Promise<T> {
-      const response = await fetch('/consumer/' + path, {
+      const response = await consumerFetch(path, {
         cache: 'no-store', signal: abort.signal,
       });
       if (!response.ok) throw response.status;
@@ -90,7 +97,7 @@ export function Compatibility({ locale }: { locale: Locale }) {
     pending.current = true;
     setView((v) => ({ ...v, active: null, data: null, state: 'loading' }));
     try {
-      const response = await fetch('/consumer/profiles/' + encodeURIComponent(id) + '/switch', {
+      const response = await consumerFetch('profiles/' + encodeURIComponent(id) + '/switch', {
         method: 'POST', cache: 'no-store',
       });
       if (!response.ok) throw response.status;
@@ -110,6 +117,8 @@ export function Compatibility({ locale }: { locale: Locale }) {
   function choosePair(ids: PairIds) {
     mismatched.current = false;
     ++current.current;
+    const key = deviceKey('compatibility-pair', locale);
+    if (key) saveConsumer(key, ids);
     setSelection(ids);
     setView((v) => ({ ...v, data: null, state: 'loading' }));
   }

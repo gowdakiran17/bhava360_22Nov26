@@ -1,7 +1,9 @@
 'use client';
 
+import { deviceKey, saveConsumer, savedConsumer } from '../../lib/consumer-device';
+import { useDailyView } from '../../lib/use-daily-view';
 import { consumerFetch } from '../../lib/consumer-fetch';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { Button, EmptyState, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
 import type { AskDTO } from '../../../api/src/consumer/ask';
@@ -18,6 +20,7 @@ type State = {
   today: PanchangDTO | null;
 };
 type Turn = { question: string; data: AskDTO };
+type History = { turns: Turn[]; thread?: string; remaining?: number };
 type Purpose = 'adult' | 'terms' | 'birthDetails' | 'ai' | 'updates' | 'analytics';
 type Consent = { purpose: Purpose; version: string; granted: boolean; recorded_at: string };
 const initial: State = { status: 'loading', profiles: [], active: null, today: null };
@@ -87,7 +90,7 @@ function display({ question, data }: Turn, locale: Locale): AskTurn {
 
 export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   const c = catalogue(locale);
-  const [view, setView] = useState(initial);
+  const [view, setView] = useDailyView(initial, 'ask:' + (date ?? ''), locale);
   const [revision, refresh] = useState(0);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [pending, setPending] = useState<string>();
@@ -103,6 +106,26 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   const switching = useRef(false);
   const choice = useRef<'granted' | 'declined' | undefined>(undefined);
   const path = date ? '?date=' + encodeURIComponent(date) : '';
+
+  const historyEndpoint = 'ask-history' + path;
+  const profileId = view.active?.id;
+  useLayoutEffect(() => {
+    if (!profileId) {
+      setTurns([]);
+      setThread(undefined);
+      setRemaining(undefined);
+      return;
+    }
+    const saved = savedConsumer<History>(historyEndpoint, locale, true);
+    setTurns(saved?.turns ?? []);
+    setThread(saved?.thread);
+    setRemaining(savedConsumer<History>(historyEndpoint, locale)?.remaining);
+  }, [historyEndpoint, locale, profileId]);
+
+  function saveHistory(history: History) {
+    const key = deviceKey(historyEndpoint, locale);
+    if (key && key.profile === profileId) saveConsumer(key, history);
+  }
 
   function clearChat() {
     setTurns([]);
@@ -186,7 +209,9 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
       }
       if (data.threadId) setThread(data.threadId);
       if (data.remaining !== null) setRemaining(data.remaining);
-      setTurns(v => [...v, { question, data }]);
+      const updated = [...turns, { question, data }].slice(-20);
+      setTurns(updated);
+      saveHistory({ turns: updated, thread: data.threadId ?? thread, remaining: data.remaining ?? remaining });
     } catch (e) {
       if (signal.aborted) return;
       if (e === 401 || e === 409) {
@@ -307,7 +332,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     onSend={submit}
     unavailable={unavailable}
     changeProfile={view.profiles.length || view.status === 'empty' ? () => setProfileSheet(true) : undefined}
-    newChat={view.status === 'ready' ? () => { action.current?.abort(); action.current = null; clearChat(); } : undefined}
+    newChat={view.status === 'ready' ? () => { action.current?.abort(); action.current = null; clearChat(); saveHistory({ turns: [], remaining }); } : undefined}
   >
     <ProfileSwitcher locale={locale} open={profileSheet} selected={view.active?.id ?? ''}
       profiles={view.profiles.map(row => ({ id: row.id, name: row.display_name }))}

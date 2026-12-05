@@ -1,6 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { consumerFetch } from '../../lib/consumer-fetch';
+import { useDailyView } from '../../lib/use-daily-view';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { Locale } from '@bhava360/i18n';
 import { ConsumerError, consumer } from '../signin/consumer';
 import { rememberLocale } from './locale';
@@ -9,8 +11,8 @@ export type AccountProfile = {
   id: string;
   display_name: string;
   relation: string;
-  local_date: string;
-  local_time: string;
+  local_date?: string;
+  local_time?: string;
   time_precision: 'known' | 'approximate' | 'unknown';
 };
 type Session = { locale: Locale; active_profile_id: string | null };
@@ -29,7 +31,8 @@ function initial(locale: Locale, status: AccountStatus = 'loading'): AccountView
 }
 
 export function useAccount(locale: Locale, withBirthCity = false) {
-  const [view, setView] = useState(() => initial(locale));
+  const initialView = useMemo(() => initial(locale), [locale]);
+  const [view, setView] = useDailyView(initialView, withBirthCity ? 'me' : null, locale);
   const request = useRef<AbortController | null>(null);
   const mutation = useRef(false);
 
@@ -76,7 +79,7 @@ export function useAccount(locale: Locale, withBirthCity = false) {
         setView(initial(fallback, status === 401 ? 'signed-out' : status === 409 ? 'empty' : 'error'));
       }
     }
-  }, [withBirthCity]);
+  }, [withBirthCity, setView]);
 
   const refresh = useCallback(() => {
     if (mutation.current) return;
@@ -85,18 +88,11 @@ export function useAccount(locale: Locale, withBirthCity = false) {
     request.current = controller;
     setView((previous) => ({ ...previous, status: 'loading', active: null, city: undefined }));
     void load(controller.signal, locale);
-  }, [load, locale]);
+  }, [load, locale, setView]);
 
   useEffect(() => {
-    function onPageShow(event: PageTransitionEvent) {
-      if (event.persisted) refresh();
-    }
     refresh();
-    window.addEventListener('pageshow', onPageShow);
-    return () => {
-      window.removeEventListener('pageshow', onPageShow);
-      request.current?.abort();
-    };
+    return () => request.current?.abort();
   }, [refresh]);
 
   useEffect(() => {
@@ -135,7 +131,7 @@ export function useAccount(locale: Locale, withBirthCity = false) {
 
   function changeLocale(value: Locale) {
     return mutate(async (signal) => {
-      const response = await fetch('/consumer/session', {
+      const response = await consumerFetch('session', {
         method: 'PATCH',
         cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },

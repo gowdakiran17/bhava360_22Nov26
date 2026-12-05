@@ -1,5 +1,7 @@
 'use client';
 
+import { useDailyView } from '../../lib/use-daily-view';
+import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { ChartDTO } from '../../../api/src/consumer/chart';
@@ -18,7 +20,7 @@ const signedOut: State = { ...initial, state: 'empty', auth: 'signed-out' };
 
 export function LiveChart({ locale }: { locale: Locale }) {
   const c = catalogue(locale);
-  const [view, setView] = useState<State>(initial);
+  const [view, setView] = useDailyView<State>(initial, 'chart', locale);
   const [revision, refresh] = useState(0);
   const generation = useRef(0);
   const switching = useRef(false);
@@ -30,7 +32,7 @@ export function LiveChart({ locale }: { locale: Locale }) {
     const abort = new AbortController();
     const latest = () => id === generation.current;
     async function get<T>(path: string): Promise<T> {
-      const response = await fetch('/consumer/' + path, {
+      const response = await consumerFetch(path, {
         cache: 'no-store',
         signal: abort.signal,
       });
@@ -103,8 +105,8 @@ export function LiveChart({ locale }: { locale: Locale }) {
       state: 'loading',
     }));
     try {
-      const response = await fetch(
-        '/consumer/profiles/' + encodeURIComponent(id) + '/switch',
+      const response = await consumerFetch(
+        'profiles/' + encodeURIComponent(id) + '/switch',
         {
           method: 'POST',
           cache: 'no-store',
@@ -129,7 +131,7 @@ export function LiveChart({ locale }: { locale: Locale }) {
       locale={locale}
       view={view}
       data={view.data && presentChart(locale, view.data)}
-      birth={view.data ? chartBirth(c, view.data) : undefined}
+      birth={view.data?.birthDate ? chartBirth(c, view.data) : undefined}
       convention={
         view.data?.chart
           ? fill(c.chartLiveConvention, { city: view.data.city })

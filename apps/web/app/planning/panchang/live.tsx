@@ -1,5 +1,6 @@
 'use client';
 
+import { useDailyView } from '../../../lib/use-daily-view';
 import { consumerFetch } from '../../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '@bhava360/i18n';
@@ -27,7 +28,7 @@ export function LivePanchang({ locale, keepLocale, date }: {
   keepLocale?: boolean;
   date?: string;
 }) {
-  const [view, setView] = useState<View>(initial);
+  const [view, setView] = useDailyView<View>(initial, 'panchang:' + (date ?? ''), locale);
   const [revision, refresh] = useState(0);
   const request = useRef<AbortController | null>(null);
   const switching = useRef<AbortController | null>(null);

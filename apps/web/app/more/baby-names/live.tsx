@@ -1,5 +1,6 @@
 'use client';
 
+import { consumerFetch } from '../../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { EmptyState, ProfileSwitcher, Skeleton } from '@bhava360/ui';
@@ -47,7 +48,7 @@ export function LiveBabyNames({
     const id = ++current.current;
     const abort = new AbortController();
     async function get(path: string) {
-      const response = await fetch('/consumer/' + path, {
+      const response = await consumerFetch(path, {
         cache: 'no-store',
         signal: abort.signal,
       });
@@ -108,8 +109,8 @@ export function LiveBabyNames({
       data: null,
     }));
     try {
-      const response = await fetch(
-        '/consumer/profiles/' + encodeURIComponent(id) + '/switch',
+      const response = await consumerFetch(
+        'profiles/' + encodeURIComponent(id) + '/switch',
         {
           method: 'POST',
           cache: 'no-store',

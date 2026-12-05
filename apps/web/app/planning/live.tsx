@@ -1,7 +1,9 @@
 'use client';
 
+import { deviceKey, saveConsumer, savedConsumer } from '../../lib/consumer-device';
+import { useDailyView } from '../../lib/use-daily-view';
 import { consumerFetch } from '../../lib/consumer-fetch';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { PlannerDTO, PlannerDatesDTO, PlannerPick } from '../../../api/src/consumer/planner';
 import { livePlanner, type Activity } from './data';
@@ -23,7 +25,7 @@ const initial: View = {
 };
 
 export function Planner({ locale }: { locale: Locale }) {
-  const [view, setView] = useState(initial);
+  const [view, setView] = useDailyView(initial, 'planner', locale);
   const [revision, refresh] = useState(0);
   const [activity, setActivity] = useState<Activity>('plannerVehicle');
   const [datesRevision, refreshDates] = useState(0);
@@ -31,6 +33,12 @@ export function Planner({ locale }: { locale: Locale }) {
     planner: PlannerDTO; activity: Activity; revision: number;
     state: 'loading' | 'ready' | 'error'; picks: PlannerPick[];
   }>();
+  const picksEndpoint = 'planner-picks?activity=' + activity;
+  useLayoutEffect(() => {
+    if (!view.data?.feed || activity === 'plannerHealth') return;
+    const picks = savedConsumer<PlannerPick[]>(picksEndpoint, locale, true);
+    if (picks) setDates({ planner: view.data, activity, revision: datesRevision, state: 'ready', picks });
+  }, [activity, datesRevision, locale, picksEndpoint, view.data]);
   const current = useRef(0);
   const pending = useRef(false);
 
@@ -98,37 +106,50 @@ export function Planner({ locale }: { locale: Locale }) {
   useEffect(() => {
     const planner = view.data;
     if (!planner?.feed || activity === 'plannerHealth') return;
+    const keyDate = deviceKey(picksEndpoint, locale);
+    if (keyDate && planner.localDate !== keyDate.date) return;
     const controller = new AbortController();
     const signal = controller.signal;
     const key = { planner, activity, revision: datesRevision };
     async function loadDates(data: PlannerDTO) {
       let from = data.localDate;
+      const cached = savedConsumer<PlannerPick[]>(picksEndpoint, locale);
+      if (cached) {
+        setDates({ ...key, state: 'ready', picks: cached });
+        return;
+      }
+      const previous = savedConsumer<PlannerPick[]>(picksEndpoint, locale, true);
       const picks: PlannerPick[] = [];
-      setDates({ ...key, state: 'loading', picks });
+      if (!previous) setDates({ ...key, state: 'loading', picks });
       try {
         // Start with the closest dates and stop once the design's three cards are filled.
         for (let batch = 0; batch < 11; batch++) {
           const path = 'planner-dates?' + new URLSearchParams({ activity, from });
-          const res = await consumerFetch(path, { signal });
+          const res = await consumerFetch(path, { signal }, locale);
           if (!res.ok) throw res.status;
           const result: PlannerDatesDTO = await res.json();
           if (signal.aborted) return;
           if (result.profileId !== data.profileId || result.localDate !== data.localDate) throw 503;
           picks.push(...result.picks.slice(0, 3 - picks.length));
           const done = !result.next || picks.length === 3;
-          setDates({ ...key, state: done ? 'ready' : 'loading', picks: [...picks] });
-          if (done) return;
+          if (!previous || done) setDates({ ...key, state: done ? 'ready' : 'loading', picks: [...picks] });
+          if (done) {
+            const cacheKey = deviceKey(picksEndpoint, locale);
+            if (cacheKey?.profile === data.profileId && cacheKey.date === data.localDate)
+              saveConsumer(cacheKey, picks);
+            return;
+          }
           if (!result.next || result.next <= from) throw 503;
           from = result.next;
         }
         throw 503;
       } catch (error) {
-        if (!signal.aborted) setDates({ ...key, state: 'error', picks: [...picks] });
+        if (!signal.aborted && !previous) setDates({ ...key, state: 'error', picks: [...picks] });
       }
     }
     void loadDates(planner);
     return () => controller.abort();
-  }, [view.data, activity, datesRevision]);
+  }, [view.data, activity, datesRevision, locale, picksEndpoint]);
 
   async function select(id: string) {
     if (pending.current || id === view.active) return;

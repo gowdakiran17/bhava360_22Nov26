@@ -135,7 +135,7 @@ export function Family({ locale }: { locale: Locale }) {
         const session = await consumer<Session>(locale, 'session', {
           signal: abort.signal,
         });
-        const rows = await consumer<Profile[]>(locale, 'profiles', {
+        const rows = await consumer<Profile[]>(locale, 'profiles?details=1', {
           signal: abort.signal,
         });
         if (abort.signal.aborted) return;
