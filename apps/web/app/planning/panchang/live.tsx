@@ -29,7 +29,7 @@ export function LivePanchang({ locale, keepLocale, date, pin }: {
   date?: string;
   pin?: string;
 }) {
-  const [view, setView] = useDailyView<View>(initial, 'panchang:' + (date ?? pin ?? ''), locale);
+  const [view, setView] = useDailyView<View>(initial, 'panchang-2:' + (date ?? pin ?? ''), locale);
   const [revision, refresh] = useState(0);
   const request = useRef<AbortController | null>(null);
   const switching = useRef<AbortController | null>(null);
@@ -48,7 +48,8 @@ export function LivePanchang({ locale, keepLocale, date, pin }: {
     async function load() {
       setView(previous => ({ ...previous, state: 'loading', data: null }));
       try {
-        const query = new URLSearchParams({ lang: locale });
+        // Keep cached responses from the older Panchang shape out of the detail sheets.
+        const query = new URLSearchParams({ shape: '2', lang: locale });
         if (date) query.set('date', date);
         if (pin) query.set('pin', pin);
         const path = 'panchang?' + query;

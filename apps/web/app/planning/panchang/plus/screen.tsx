@@ -50,11 +50,11 @@ export function ScheduleTabs({ data, locale, view, at }: {
   const c = catalogue(locale);
   const format = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: data.timeZone });
   const windows = data.feed?.windows;
-  const day = view === 'hora' ? windows?.hora.slice(0, 12) : windows?.choghadiya.day;
+  const day = view === 'hora' ? windows?.hora?.slice(0, 12) : windows?.choghadiya?.day;
   const beforeSunrise = data.feed?.sunriseUtc && at < Date.parse(data.feed.sunriseUtc);
   const night = beforeSunrise && windows?.previousNight
     ? view === 'hora' ? windows.previousNight.hora : windows.previousNight.choghadiya
-    : view === 'hora' ? windows?.hora.slice(12) : windows?.choghadiya.night;
+    : view === 'hora' ? windows?.hora?.slice(12) : windows?.choghadiya?.night;
   const inNight = night?.some(slot => Date.parse(slot.startUtc) <= at && at < Date.parse(slot.endUtc));
   const [selected, select] = useState<'day' | 'night'>();
   const period = selected ?? (inNight ? 'night' : 'day');
@@ -101,7 +101,7 @@ export function PanchangPlus({ locale, keepLocale = false, view }: {
   const [profiles, openProfiles] = useState(false);
   const [at, setAt] = useState(() => Date.now());
   const endpoint = useCallback(() => view === 'travel' || view === 'yogas'
-    ? 'panchang-plus?view=' + view + '&lang=' + locale : 'panchang?lang=' + locale, [view, locale]);
+    ? 'panchang-plus?view=' + view + '&lang=' + locale : 'panchang?shape=2&lang=' + locale, [view, locale]);
   const live = usePlanningProfile<PanchangDTO | PanchangPlusDTO>(locale, endpoint, null, loadPlus);
   const href = (path: string) => panchangHref(path, locale, keepLocale);
   useEffect(() => {
