@@ -245,6 +245,19 @@ function phaseBackground(
   });
 }
 
+export function solarIngressDates(
+  port: EphemerisPort,
+  startUtc: string,
+  endUtc: string,
+  timeZone: string,
+) {
+  const start = birthEpoch(startUtc, timeZone, 'known').jdUt;
+  const end = birthEpoch(endUtc, timeZone, 'known').jdUt;
+  return transitChanges(port, start, end, timeZone, ['sun']).ordered
+    .filter(event => event.kind === 'ingress')
+    .map(event => event.date);
+}
+
 export function createVedicMonthEngine(
   port: EphemerisPort,
   dashas = createVedicDashaWindowEngine(port),

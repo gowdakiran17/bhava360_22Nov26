@@ -30,17 +30,13 @@ import { factsCache } from './facts-cache';
 import {
   getVedicEngine,
   getVedicNatalReadingEngine,
-  getVedicTodayEngine,
+  getConsumerTodayFacts,
   getVedicTransitAreaEngine,
   getVedicDashaWindowEngine,
   getVedicWeekEngine,
   getVedicMonthEngine,
 } from './runtime';
 
-const todayFacts = factsCache<{
-  today: ReturnType<Awaited<ReturnType<typeof getVedicTodayEngine>>['computeFacts']>;
-  bestKind: string;
-}>(128);
 const weekFacts = factsCache<ReturnType<typeof combinedWeekSignals>>(64);
 const monthFacts = factsCache<ReturnType<typeof fromVedicMonth>>(64);
 const transitFacts = factsCache<ReturnType<Awaited<ReturnType<typeof getVedicTransitAreaEngine>>['computeFacts']>>(128);
@@ -92,11 +88,10 @@ export async function buildHome(
     end: bounds.localEnd,
   };
   if (!enabled) return { ...meta, feed: null };
-  const [calendarEngine, matcher, todayEngine, areaEngine, dashaEngine] =
+  const [calendarEngine, matcher, areaEngine, dashaEngine] =
     await Promise.all([
       getVedicEngine(),
       getVedicNatalReadingEngine(),
-      getVedicTodayEngine(),
       getVedicTransitAreaEngine(),
       getVedicDashaWindowEngine(),
     ]);
@@ -108,13 +103,7 @@ export async function buildHome(
   };
   const input = { ...natal, localDate, timingCity };
   const profileKey = [profile.id, natal];
-  const { today, bestKind } = await todayFacts([...profileKey, localDate], () => {
-    let bestKind = 'best';
-    const today = todayEngine.computeFacts(input, (kind) => {
-      bestKind = kind;
-    });
-    return { today, bestKind };
-  });
+  const { today, bestKind } = await getConsumerTodayFacts(profile.id, input);
   const daily = fromVedicToday(today);
   const periodKey = [...profileKey, bounds.localStart];
   const slice =

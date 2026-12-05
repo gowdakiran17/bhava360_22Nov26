@@ -6,7 +6,7 @@ import type { PhrasingPort } from '@bhava360/ai';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
 import { invalid } from './common';
-import { getVedicEngine, getVedicTodayEngine, getVedicWeekEngine } from './runtime';
+import { getConsumerTodayFacts, getVedicEngine, getVedicTodayEngine, getVedicWeekEngine } from './runtime';
 
 export async function panchangEngines() {
   const [calendar, today] = await Promise.all([
@@ -71,7 +71,7 @@ export async function buildPanchang(
   const meta = { profileId: profile.id, name: profile.name, city: profile.city, timeZone, instantUtc, localDate };
   if (!enabled) return { ...meta, feed: null };
 
-  const { calendar, today: todayEngine } = await panchangEngines();
+  const calendar = await getVedicEngine();
   const timingCity = { latitude, longitude, timeZone };
   const input = {
     ...timingCity,
@@ -81,7 +81,7 @@ export async function buildPanchang(
     timePrecision: profile.timePrecision,
   };
   const p = calendar.computePanchang({ ...timingCity, instantUtc });
-  const today = todayEngine.computeFacts(input);
+  const { today } = await getConsumerTodayFacts(profile.id, input);
   const daily = fromVedicToday(today);
   const week = includeWeek
     ? combinedWeekSignals((await getVedicWeekEngine()).computeFacts(input), timeZone, () => [])

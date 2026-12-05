@@ -2,6 +2,7 @@ import { calendarDate, calendarWindow, gregorianDay, startOfCivilDay } from '@bh
 import {
   projectMuhurta,
   projectVedicTodayWindows,
+  solarIngressDates,
 } from '@bhava360/engine-vedic';
 import type { Locale } from '@bhava360/i18n';
 import { glossaryTerm, label } from '@bhava360/interpretation';
@@ -11,7 +12,7 @@ import { buildPanchang } from './panchang';
 import { invalid } from './common';
 import { factsCache } from './facts-cache';
 import { planningMeta } from './planning-calendar';
-import { getVedicEngine, getVedicTodayEngine, getVedicMonthEngine } from './runtime';
+import { getConsumerTodayFacts, getSwissEphemeris, getVedicEngine, getVedicTodayEngine } from './runtime';
 
 const activities = {
   plannerVehicle: 'vehicle-purchase',
@@ -60,10 +61,10 @@ export async function buildPlanner(
   const meta = { profileId, city, timeZone, localDate, locale };
   if (!daily) return { ...meta, feed: null };
 
-  const [calendarEngine, todayEngine, monthEngine] = await Promise.all([
+  const [calendarEngine, todayEngine, ephemeris] = await Promise.all([
     getVedicEngine(),
     getVedicTodayEngine(),
-    getVedicMonthEngine(),
+    getSwissEphemeris(),
   ]);
   const timingCity = { timeZone, latitude, longitude };
   const natal = {
@@ -73,10 +74,7 @@ export async function buildPlanner(
   };
   const input = { ...natal, timingCity, localDate };
   const bounds = calendarWindow(localDate, 'month', timeZone);
-  let bestKind = '';
-  const today = todayEngine.computeFacts(input, (kind) => {
-    bestKind = kind;
-  });
+  const { today, bestKind } = await getConsumerTodayFacts(profileId, input);
   const calendar = calendarEngine.computePanchang({ ...timingCity, instantUtc });
   const projected = projectVedicTodayWindows(today, locale, approvedRules);
   const term = (name: string) =>
@@ -102,7 +100,7 @@ export async function buildPlanner(
     return {
       days,
       moonDays: [...moonDays].map(([date, phase]) => ({ date, phase })),
-      sunChanges: monthEngine.computeFacts(input).sankranti.map(({ date }) => date),
+      sunChanges: solarIngressDates(ephemeris, bounds.startUtc, bounds.endUtc, timeZone),
     };
   });
   const timed = daily.windows;
