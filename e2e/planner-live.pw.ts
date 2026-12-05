@@ -192,3 +192,32 @@ test('Planner handles sign-in, an empty profile and a retryable error', async ({
     page.getByRole('button', { name: c.homeLiveRetry }),
   ).toBeVisible();
 });
+
+test('Planner shows retry when the planner endpoint returns 503', async ({ page }) => {
+  const c = catalogue('en');
+  const [data] = await fixtures('en');
+  await session(page, data);
+  let attempts = 0;
+  await page.route(url => url.pathname === '/consumer/planner', route => {
+    attempts++;
+    if (attempts === 1) return route.fulfill({ json: { ...data.planner, feed: null } });
+    if (attempts === 2) return route.fulfill({ status: 503, json: { error: 'unavailable' } });
+    return route.fulfill({ json: data.planner });
+  });
+
+  await page.goto('/planning?lang=en');
+  const content = page.locator('.plan-content');
+  await expect(content.getByText(c.dsEmpty).first()).toBeVisible();
+  await page.evaluate(() => {
+    const key = 'bhava-consumer-v1';
+    const cache = JSON.parse(localStorage.getItem(key)!);
+    cache.entries = cache.entries.filter(({ endpoint }: { endpoint: string }) => endpoint !== 'planner');
+    localStorage.setItem(key, JSON.stringify(cache));
+  });
+  await page.reload();
+  await expect(content.getByText(c.homeLiveError).first()).toBeVisible();
+  await expect(content.getByText(c.comingSoon, { exact: true })).toHaveCount(0);
+  await content.getByRole('button', { name: c.homeLiveRetry }).click();
+  await expect(content.locator('.plan-date')).toHaveCount(31);
+  expect(attempts).toBe(3);
+});

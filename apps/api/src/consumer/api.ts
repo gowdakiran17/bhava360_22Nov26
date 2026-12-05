@@ -2,7 +2,7 @@ import type { PhrasingPort } from '@bhava360/ai';
 import type { Pool } from 'pg';
 import { approvedCopy } from '../staff/kb';
 import { createHash } from 'node:crypto';
-import { calendarDate } from '@bhava360/core';
+import { calendarDate, calendarWindow } from '@bhava360/core';
 import { dailyCache } from './daily-cache';
 import { isIP } from 'node:net';
 import { catalogue } from '@bhava360/i18n';
@@ -306,14 +306,18 @@ export async function consumer(
         params.delete('lang');
         params.sort();
         if (phrasing && !portIds.has(phrasing)) portIds.set(phrasing, ++nextPortId);
+        const localDate = calendarDate({ instantUtc: now.toISOString(), timeZone: input.timeZone });
+        const expiresAt = route === 'planner'
+          ? Date.parse(calendarWindow(localDate, 'day', input.timeZone).endUtc)
+          : undefined;
         const key = createHash('sha256').update(JSON.stringify([
           session.user_id, input, partner && toInput(partner), pair?.map(toInput),
-          pin ?? calendarDate({ instantUtc: now.toISOString(), timeZone: input.timeZone }),
+          pin ?? localDate, route === 'planner' ? localDate : null,
           lang, route, params.toString(), settings.environment, enabled, report?.numerologyEnabled,
           (chartAreas || pair) && [moduleEnabled('module.western'), moduleEnabled('module.numerology')],
           [...approvedRules].sort(), phrasing && portIds.get(phrasing),
         ])).digest('hex');
-        return async () => new Response(await cachedDaily(key, build), {
+        return async () => new Response(await cachedDaily(key, build, expiresAt), {
           headers: { 'cache-control': 'no-store', 'content-type': 'application/json' },
         });
       }

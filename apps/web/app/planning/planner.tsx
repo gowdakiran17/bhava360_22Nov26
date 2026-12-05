@@ -238,7 +238,7 @@ export function PlannerView({
         ) : (
           section(c.plannerAsk, empty)
         )}
-        {state !== 'loading' && <Locked c={c} detail={sample ? c.plannerTech : c.comingSoon} />}
+        {state !== 'loading' && state !== 'error' && <Locked c={c} detail={sample ? c.plannerTech : c.comingSoon} />}
         <footer>
           {c.footer}
           {data && <p>{data.footer}</p>}

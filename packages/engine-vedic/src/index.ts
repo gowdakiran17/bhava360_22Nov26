@@ -56,7 +56,7 @@ export interface VedicFacts {
   };
 }
 
-import { computeFestivalDays, computePanchang, type PanchangInput } from './panchang';
+import { computeFestivalDays, computePanchang, computePanchangTithi, type PanchangInput } from './panchang';
 import { computeVimshottari, type VimshottariInput } from './vimshottari';
 import { computeStrength, type StrengthInput } from './strength';
 import { createNadi, type NadiAccess } from './nadi';
@@ -148,6 +148,8 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
       computeFestivalDays(port, catalogue, place, instants),
     computePanchang: (input: PanchangInput) =>
       computePanchang(port, catalogue, input),
+    computePanchangTithi: (input: PanchangInput) =>
+      computePanchangTithi(port, catalogue, input),
     computeVimshottari: (input: VimshottariInput) =>
       computeVimshottari(port, catalogue, input),
     id: 'vedic',
@@ -307,6 +309,7 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
     computeChara(input: CharaInput): ReturnType<typeof computeChara>;
     computeFestivalDays(place: Omit<PanchangInput, 'instantUtc'>, instants: readonly string[]): ReturnType<typeof computeFestivalDays>;
     computePanchang(input: PanchangInput): ReturnType<typeof computePanchang>;
+    computePanchangTithi(input: PanchangInput): ReturnType<typeof computePanchangTithi>;
     computeVimshottari(
       input: VimshottariInput,
     ): ReturnType<typeof computeVimshottari>;

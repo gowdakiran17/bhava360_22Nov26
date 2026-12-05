@@ -152,7 +152,13 @@ export function createVedicTodayEngine(
     ]),
   ];
 
-  function toneFacts(input: VedicTodayInput) {
+  // Adjacent days use the same birth-window Antar periods.
+  let lastAntar: {
+    key: string;
+    rows: { lord: string; start: bigint; end: bigint }[][];
+  } | undefined;
+
+  function toneFacts(input: VedicTodayInput, anchorOnly = false) {
     const { localDate, timingCity: city } = input;
     const {
       epoch,
@@ -200,7 +206,7 @@ export function createVedicTodayEngine(
       ...city,
       instantUtc: utcAtJulianDay(anchor),
       nodeType: input.nodeType,
-    });
+    }, !anchorOnly);
     const tithi = panchang.tithi,
       tithiClass = policy.factors.tithi.classes[(tithi - 1) % 5] as string;
     function bodyAt(t: number, g: Graha) {
@@ -248,35 +254,37 @@ export function createVedicTodayEngine(
         )!.sav;
     }
     const cuts = new Set([start, end]);
-    angleCuts(
-      start,
-      end,
-      1,
-      (t) => bodyAt(t, 'moon').longitude,
-      edges,
-      (t) => {
-        if (t > start && t < end) cuts.add(t);
-      },
-    );
+    if (!anchorOnly) {
+      angleCuts(
+        start,
+        end,
+        1,
+        (t) => bodyAt(t, 'moon').longitude,
+        edges,
+        (t) => {
+          if (t > start && t < end) cuts.add(t);
+        },
+      );
+    }
     // Part 28 coarsens uncertain dates. Require the same Antar lord at both
     // birth-window limits before using its rulership for this instant.
-    const antarLimits =
-      stableStar && tier !== 'C'
-        ? [lo, hi].map((birth) => {
-            const progress =
-              (bodyAt(birth, 'moon').longitude * 3600) / kb.widths.nakshatra;
-            const years = Number(kb.periods.year_days[kb.periods.default_year]);
-            return periodsFromSeed(
-              kb,
-              birth,
-              natalStar,
-              progress % 1,
-              years,
-              1,
-            ).timeline.flatMap((p) => p.children ?? []);
-          })
-        : [];
-    const dashaDay = antarLimits.length
+    let antarLimits: NonNullable<typeof lastAntar>['rows'] = [];
+    if (stableStar && tier !== 'C') {
+      const key = JSON.stringify([lo, hi, natalStar, panchang.convention.ephemerisFlag]);
+      if (lastAntar?.key !== key) {
+        const years = Number(kb.periods.year_days[kb.periods.default_year]);
+        const rows = [lo, hi].map((birth) => {
+          const progress = (bodyAt(birth, 'moon').longitude * 3600) / kb.widths.nakshatra;
+          return periodsFromSeed(kb, birth, natalStar, progress % 1, years, 1)
+            .timeline.flatMap((period) => (period.children ?? []).map(({ lord, startUtc, endUtc }) =>
+              ({ lord, start: utcNanoseconds(startUtc), end: utcNanoseconds(endUtc) }),
+            ));
+        });
+        lastAntar = { key, rows };
+      }
+      antarLimits = lastAntar.rows;
+    }
+    const dashaDay = !anchorOnly && antarLimits.length
       ? dashas.computeFacts({
           ...input,
           windowStartUtc: utcAtJulianDay(start),
@@ -370,19 +378,14 @@ export function createVedicTodayEngine(
       const lagnaHouse = rising === null ? null : distance(s, rising);
       const antarLinks: string[] = [];
       let antarFocus: { lord: string; areas: string[] } | null = null;
-      if (dashaDay) {
+      if (antarLimits.length) {
         const instant = utcNanoseconds(utcAtJulianDay(at));
         const lords = antarLimits.map(
-          (rows) =>
-            rows.find(
-              (p) =>
-                utcNanoseconds(p.startUtc) <= instant &&
-                instant < utcNanoseconds(p.endUtc),
-            )?.lord,
+          (rows) => rows.find(({ start, end }) => start <= instant && instant < end)?.lord,
         );
         const lord = lords[0] as Graha | undefined;
         const stableLord = !!lord && lords.every((l) => l === lord);
-        const focus = stableLord ? dashaDay.focus[lord] : null;
+        const focus = stableLord ? dashaDay && dashaDay.focus[lord] : null;
         if (stableLord) {
           antarLinks.push(
             ...antarRulership(
@@ -547,8 +550,7 @@ export function createVedicTodayEngine(
       input.timingCity.timeZone,
       1,
     );
-    const nextTone = toneFacts({ ...input, localDate: next.date }).facts
-      .dayTone;
+    const nextTone = anchorTone({ ...input, localDate: next.date }).dayTone;
     const tomorrow =
       nextTone !== facts.dayTone
         ? 'tomorrow-tone'
@@ -572,12 +574,18 @@ export function createVedicTodayEngine(
       tomorrow,
     };
   }
+  // The civil-day tone comes from the anchor segment and uses the Antar lord links.
+  function anchorTone(input: VedicTodayInput) {
+    const { dayTone, tithi, convention: { anchorUtc } } = toneFacts(input, true).facts;
+    return { dayTone, tithi, anchorUtc };
+  }
   return {
     id: 'vedic-today',
     namespace: 'vedic',
     featureFlag: 'engine.vedic',
     computeFacts,
     toneFacts,
+    anchorTone,
     timingFacts,
   };
 }

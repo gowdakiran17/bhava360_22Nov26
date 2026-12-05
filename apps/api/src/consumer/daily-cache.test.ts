@@ -22,3 +22,22 @@ it('does not retain oversize or failed responses', async () => {
   await expect(cached('failed', async () => new Response(null, { status: 503 }))).rejects.toThrow();
   expect(await cached('failed', async () => Response.json('ready'))).toBe('"ready"');
 });
+
+it('expires at the supplied deadline and skips caching work that finishes after it', async () => {
+  const now = vi.spyOn(Date, 'now').mockReturnValue(100);
+  try {
+    const cached = dailyCache(1024);
+    const build = vi.fn(async () => Response.json('ready'));
+    await cached('planner', build, 110);
+    now.mockReturnValue(109);
+    await cached('planner', build, 110);
+    expect(build).toHaveBeenCalledTimes(1);
+
+    now.mockReturnValue(110);
+    await cached('planner', build, 110);
+    await cached('planner', build, 120);
+    expect(build).toHaveBeenCalledTimes(3);
+  } finally {
+    now.mockRestore();
+  }
+});

@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises';
 import { calendarDate, calendarWindow, gregorianDay, startOfCivilDay } from '@bhava360/core';
 import {
   projectMuhurta,
@@ -8,7 +9,7 @@ import type { Locale } from '@bhava360/i18n';
 import { glossaryTerm, label } from '@bhava360/interpretation';
 import type { PhrasingPort } from '@bhava360/ai';
 import type { HomeProfile } from './home';
-import { buildPanchang } from './panchang';
+import { buildPanchangWithCalendar } from './panchang';
 import { invalid } from './common';
 import { factsCache } from './facts-cache';
 import { planningMeta } from './planning-calendar';
@@ -46,7 +47,7 @@ export async function buildPlanner(
       return invalid();
     }
   }
-  const panchang = await buildPanchang(
+  const { response: panchang, calendar } = await buildPanchangWithCalendar(
     profile,
     locale,
     approvedRules,
@@ -57,9 +58,9 @@ export async function buildPlanner(
     phrasingPort,
     false,
   );
-  const { instantUtc, localDate, feed: daily } = panchang;
+  const { localDate, feed: daily } = panchang;
   const meta = { profileId, city, timeZone, localDate, locale };
-  if (!daily) return { ...meta, feed: null };
+  if (!daily || !calendar) return { ...meta, feed: null };
 
   const [calendarEngine, todayEngine, ephemeris] = await Promise.all([
     getVedicEngine(),
@@ -75,28 +76,31 @@ export async function buildPlanner(
   const input = { ...natal, timingCity, localDate };
   const bounds = calendarWindow(localDate, 'month', timeZone);
   const { today, bestKind } = await getConsumerTodayFacts(profileId, input);
-  const calendar = calendarEngine.computePanchang({ ...timingCity, instantUtc });
   const projected = projectVedicTodayWindows(today, locale, approvedRules);
   const term = (name: string) =>
     glossaryTerm(name.toLowerCase().replaceAll(' ', '-'), locale) ?? null;
-  const month = await plannerMonths([profileId, natal, bounds.localStart], () => {
+  const month = await plannerMonths([profileId, natal, bounds.localStart], async () => {
     const moonDays = new Map<string, 'new' | 'full'>();
-    const days = Array.from({ length: Number(bounds.localEnd.slice(-2)) }, (_, i) => {
-      const date = bounds.localStart.slice(0, -2) + String(i + 1).padStart(2, '0');
+    const days = [];
+    const length = Number(bounds.localEnd.slice(-2));
+    for (let day = 1; day <= length; day++) {
+      // Let other HTTP requests progress while filling a cold month.
+      await setImmediate();
+      const date = bounds.localStart.slice(0, -2) + String(day).padStart(2, '0');
       const facts = date === localDate
-        ? today
-        : todayEngine.toneFacts({ ...input, localDate: date }).facts;
+        ? { dayTone: today.dayTone, tithi: today.tithi, anchorUtc: today.convention.anchorUtc }
+        : todayEngine.anchorTone({ ...input, localDate: date });
       if (facts.tithi === 15 || facts.tithi === 30) {
-        const phase = calendarEngine.computePanchang({
+        const phase = calendarEngine.computePanchangTithi({
           ...timingCity,
-          instantUtc: facts.convention.anchorUtc,
-        }).tithi;
+          instantUtc: facts.anchorUtc,
+        });
         const moonDate = calendarDate({ instantUtc: phase.endUtc, timeZone });
         if (phase.number === facts.tithi && moonDate.startsWith(date.slice(0, 7)))
           moonDays.set(moonDate, facts.tithi === 15 ? 'full' : 'new');
       }
-      return { date, tone: facts.dayTone };
-    });
+      days.push({ date, tone: facts.dayTone });
+    }
     return {
       days,
       moonDays: [...moonDays].map(([date, phase]) => ({ date, phase })),
