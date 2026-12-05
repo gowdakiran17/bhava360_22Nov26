@@ -45,10 +45,25 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         const prefix = `${dir}/${view || 'today'}-${locale}-${theme}`;
         await signedIn(page, locale);
         await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+        if (view === 'travel') await page.setViewportSize({ width: 360, height: 844 });
         await page.goto(base + (view ? '/' + view : '') + '?lang=' + locale);
         await expect(page.getByRole('main')).toHaveAttribute('lang', locale);
         await expect(page.locator(view ? '.plus-clock' : '.pan-day-tiles')).toBeVisible();
         await expect(page.getByRole('main')).not.toContainText(pendingCopy);
+        if (view === 'travel') {
+          await expect(page.getByText(c.panDishaMeaning, { exact: true })).toBeVisible();
+          await expect(page.getByText(c.panPauseMeaning, { exact: true })).toBeVisible();
+          const days = page.locator('.plus-travel-day');
+          await expect(days).toHaveCount(7);
+          expect(await days.evaluateAll(cards => cards.every(card =>
+            card.scrollWidth <= card.clientWidth &&
+            [...card.querySelectorAll('h3, li strong')].every(node => node.scrollWidth <= node.clientWidth)
+          ))).toBe(true);
+        }
+        if (!view) {
+          for (const text of [c.panAbhijitMeaning, c.panRahuMeaning, c.panYamaMeaning, c.panGulikaMeaning])
+            await expect(page.getByText(text, { exact: true })).toBeVisible();
+        }
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({ path: prefix + '-390x844.png' });
         await page.screenshot({
@@ -82,9 +97,12 @@ test('navigates live timing, travel, yogas and eclipse details', async ({ page }
   await page.getByRole('button', { name: c.plusNight, exact: true }).click();
   await expect(page.locator('.plus-schedule li')).toHaveCount(8);
   await expect(page.locator('[aria-current=time]')).toHaveCount(0);
+  await expect(page.locator('.plus-schedule li b').filter({ hasText: /next day/ })).toHaveCount(1);
   await page.getByRole('link', { name: c.plusHora, exact: true }).click();
   await expect(page.locator('.plus-schedule li')).toHaveCount(12);
   await expect(page.locator('[aria-current=time]')).toHaveCount(1);
+  await page.getByRole('button', { name: c.plusNight, exact: true }).click();
+  await expect(page.locator('.plus-schedule li b').filter({ hasText: /next day/ })).toHaveCount(1);
   await page.getByRole('link', { name: c.plusTravel, exact: true }).click();
   await expect(page.getByRole('heading', { name: c.plusTravelWeek })).toBeVisible();
   await expect(page.getByRole('link', { name: new RegExp(c.plusPlanTrip) })).toHaveAttribute('href', /activity=travel/);

@@ -1,3 +1,4 @@
+import { timeRangeFormatter } from '../../lib/time-range';
 import { useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import {
@@ -259,7 +260,9 @@ export function LiveReading({
     </>
   );
 }
-export function LiveTimes({ data, locale, full = false }: { data: Data; locale: Locale; full?: boolean }) {
+export function LiveTimes({ data, locale, full = false, nowUtc = data.instantUtc }: {
+  data: Data; locale: Locale; full?: boolean; nowUtc?: string;
+}) {
   const c = catalogue(locale),
     {
       times,
@@ -267,14 +270,25 @@ export function LiveTimes({ data, locale, full = false }: { data: Data; locale: 
     } = data.feed;
   const time = (utc: string) =>
     local(locale, data, utc, { hour: 'numeric', minute: '2-digit' });
+  const range = timeRangeFormatter(locale, data.timeZone);
+  const traditional = times.traditional;
+  const named = traditional ? [
+    { ...traditional.abhijit, label: c.panAbhijit, text: c.panAbhijitMeaning, style: 'homeBestAbhijit' },
+    { ...traditional.rahuKaal, label: c.panRahu, text: c.panRahuMeaning, style: 'homeAvoidRahuKaal' },
+    { ...traditional.yamaganda, label: c.panYama, text: c.panYamaMeaning, style: 'homeAvoidRahuKaal' },
+    { ...traditional.gulika, label: c.panGulika, text: c.panGulikaMeaning, style: 'homeAvoidRahuKaal' },
+  ] : [];
+  const isNamed = (window: { startUtc: string; endUtc: string }) => named.some(row =>
+    row.startUtc === window.startUtc && row.endUtc === window.endUtc);
   const rows = [
-    ...(times.best
+    ...named,
+    ...(times.best && !isNamed(times.best)
       ? [
           {
             ...times.best,
             style: 'homeBestAbhijit',
             label:
-              times.best.kind === 'abhijit'
+              times.best.kind === 'abhijit' && !traditional
                 ? c.homeBestAbhijit
                 : c.homeLiveBest,
           },
@@ -283,18 +297,18 @@ export function LiveTimes({ data, locale, full = false }: { data: Data; locale: 
     ...(full ? (times.good ?? []).map(w => ({
       ...w, text: undefined, style: 'homeGoodVenusHora', label: c.homeLaneGoodWindow,
     })) : []),
-    ...times.avoid.map((w) => ({
+    ...times.avoid.filter(w => !isNamed(w)).map((w) => ({
       ...w,
       style: 'homeAvoidRahuKaal',
       label: c.homeLiveAvoid,
     })),
   ].sort((a, b) => a.startUtc.localeCompare(b.startUtc));
-  const now = fill(c.homeNow, { time: time(data.instantUtc) });
+  const now = fill(c.homeNow, { time: time(nowUtc) });
   const daylight =
     rise &&
     set &&
-    Date.parse(rise) <= Date.parse(data.instantUtc) &&
-    Date.parse(data.instantUtc) <= Date.parse(set);
+    Date.parse(rise) <= Date.parse(nowUtc) &&
+    Date.parse(nowUtc) <= Date.parse(set);
   const pos = (utc: string) =>
     Math.max(
       0,
@@ -314,7 +328,7 @@ export function LiveTimes({ data, locale, full = false }: { data: Data; locale: 
             aria-label={fill(c.homeTimelineAria, {
               sunrise: time(rise),
               sunset: time(set),
-              now: time(data.instantUtc),
+              now: time(nowUtc),
             })}
           >
             {rows.map((w) => (
@@ -328,7 +342,7 @@ export function LiveTimes({ data, locale, full = false }: { data: Data; locale: 
               />
             ))}
             {daylight && (
-              <span style={{ left: pos(data.instantUtc) + '%' }}>{now}</span>
+              <span style={{ left: pos(nowUtc) + '%' }}>{now}</span>
             )}
           </div>
           <div className="axis">
@@ -343,7 +357,7 @@ export function LiveTimes({ data, locale, full = false }: { data: Data; locale: 
           <header>
             <small>{w.label}</small>
             <b className="display">
-              {time(w.startUtc)}–{time(w.endUtc)}
+              {range(w)}
             </b>
           </header>
           {w.text && <p>{w.text}</p>}
@@ -465,16 +479,21 @@ export function LiveLife({
     </>
   );
 }
-export function LivePanchang({ data, locale }: { data: Data; locale: Locale }) {
+export function LivePanchang({ data, locale, nowUtc = data.instantUtc }: {
+  data: Data; locale: Locale; nowUtc?: string;
+}) {
   const c = catalogue(locale),
     p = data.feed.panchang,
     time = (utc: string) =>
       local(locale, data, utc, { hour: 'numeric', minute: '2-digit' });
+  const at = Date.parse(nowUtc);
+  const tithi = at < Date.parse(p.tithi.until) ? p.tithi
+    : p.nextTithi && at < Date.parse(p.nextTithi.until) ? p.nextTithi : null;
   const cells = [
     [
       c.homeTithi,
-      p.tithi.name,
-      fill(c.homeTill, { time: time(p.tithi.until) }),
+      tithi?.name ?? c.panNoData,
+      tithi ? fill(c.homeTill, { time: time(tithi.until) }) : '',
     ],
     [
       c.homeNakshatra,

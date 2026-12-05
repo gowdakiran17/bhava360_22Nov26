@@ -4,6 +4,8 @@ import { createVedicEngine } from '@bhava360/engine-vedic';
 import { beforeAll, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { buildPanchang } from './panchang';
+import { buildHome } from './home';
+import { buildPlanner } from './planner';
 
 const fixture = {
   id: 'asha',
@@ -46,3 +48,34 @@ it.each([['kn', /^\p{Script=Kannada}+$/u], ['hi', /^\p{Script=Devanagari}+$/u]] 
   },
   120_000,
 );
+
+it('shares all four full traditional intervals with Home and Planning on audit Sunday', async () => {
+  const now = new Date('2026-12-05T19:19:00Z');
+  const rules = new Set<string>();
+  const [panchang, home, planner] = await Promise.all([
+    buildPanchang(fixture, 'en', rules, true, 'test', null, now, undefined, false),
+    buildHome(fixture, 'today', 'en', rules, true, 'test', null, now),
+    buildPlanner(fixture, 'en', rules, true, 'test', null, now),
+  ]);
+  const windows = panchang.feed!.windows!;
+  const homeWindows = home.feed!.times.traditional!;
+  const planTimes = planner.feed!.times;
+  expect(windows.abhijit).toEqual(homeWindows.abhijit);
+  expect(windows.abhijit).toEqual(planTimes.abhijit);
+  for (const [key, kind] of [['rahu', 'rahu'], ['yamaganda', 'yama'], ['gulika', 'gulika']] as const) {
+    const { startUtc, endUtc } = windows[key];
+    expect(homeWindows[key === 'rahu' ? 'rahuKaal' : key]).toEqual({ startUtc, endUtc });
+    expect(planTimes.avoid.find(row => row.kind === kind)).toMatchObject({ startUtc, endUtc });
+  }
+  expect(Date.parse(windows.abhijit.endUtc)).toBeGreaterThan(Date.parse(planTimes.best!.endUtc));
+  expect(home.feed?.panchang.tithi.name).toBe('Dvadashi');
+  expect(home.feed?.panchang.nextTithi.name).toBe('Trayodashi');
+
+  expect(panchang.feed!.vara).toBe('Saturday');
+  const before = panchang.feed!.varaInterval!;
+  expect(Date.parse(before.endUtc) - Date.parse(before.startUtc)).toBeGreaterThan(23 * 3600_000);
+  const sunday = await buildPanchang(fixture, 'en', rules, true, 'test', null,
+    new Date('2026-12-06T01:00:00Z'), undefined, false);
+  expect(sunday.feed!.vara).toBe('Sunday');
+  expect(sunday.feed!.varaInterval!.startUtc).toBe(before.endUtc);
+}, 30_000);

@@ -173,6 +173,7 @@ it.each(['Asha', 'Ravi'])(
             },
           ],
           times: {
+            traditional: null,
             good: [{ startUtc: instant, endUtc: afternoon }],
             best: {
               startUtc: instant,
@@ -188,6 +189,7 @@ it.each(['Asha', 'Ravi'])(
             rise: instant,
             set: afternoon,
             tithi: { name: 'Pratipada', until: afternoon },
+            nextTithi: { name: 'Dvitiya', until: '2027-01-10T08:00:00Z' },
             nakshatra: { name: 'Ashwini', from: instant },
             yoga: { name: 'Shiva', from: instant },
           },

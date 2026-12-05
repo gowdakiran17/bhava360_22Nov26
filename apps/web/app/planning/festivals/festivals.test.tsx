@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import { catalogue } from '@bhava360/i18n';
-import { Festivals } from './festivals';
+import { Festivals, festivalList } from './festivals';
 import * as fixtures from './sample';
 const { sample } = fixtures;
 
@@ -42,3 +42,15 @@ it.each(['en', 'kn', 'hi'] as const)(
     expect(html).toContain(c.festivalsBengaluru);
   },
 );
+
+it('prefers named observances over generic rows only on the same civil date', () => {
+  const event = (id: Parameters<typeof festivalList>[0][number]['id'], date: string) =>
+    ({ id, date, startUtc: date + 'T06:30:00Z' });
+  expect(festivalList([
+    event('ekadashi', '2026-12-04'),
+    event('utpanna', '2026-12-04'),
+    event('dhanu', '2026-12-16'),
+    event('sankranti', '2026-12-16'),
+    event('ekadashi', '2027-01-03'),
+  ]).map(row => row.id)).toEqual(['utpanna', 'dhanu', 'ekadashi']);
+});

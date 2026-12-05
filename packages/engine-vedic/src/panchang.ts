@@ -277,7 +277,7 @@ export function computePanchang(port: EphemerisPort, kb: Catalogue, input: Panch
     sunriseUtc: rise === null ? null : utcAtJulianDay(rise),
     sunsetUtc: set === null ? null : utcAtJulianDay(set),
     vara,
-    varaInterval: vara !== null && varaStart !== null && varaEnd !== null ? interval(varaStart, varaEnd) : null,
+    varaInterval: vara !== null && varaStart !== null && varaEnd !== null && varaStart < varaEnd ? interval(varaStart, varaEnd) : null,
     durmuhurta: quietTimes,
     amritKalam: interval(amritStart, amritStart + ghati * timing.duration_ghatis),
     nextNakshatra: { ...kb.nakshatras[nextStar.index], ...interval(n.end, nextStar.end) },

@@ -110,9 +110,9 @@ export async function buildPlanner(
   });
   const timed = daily.windows;
   const exactAvoid = timed && [
-    { ...timed.rahu, kind: 'rahu' as const },
-    { ...timed.yamaganda, kind: 'yama' as const },
-    { ...timed.gulika, kind: 'gulika' as const },
+    { ...timed.rahu, text: null, kind: 'rahu' as const },
+    { ...timed.yamaganda, text: null, kind: 'yama' as const },
+    { ...timed.gulika, text: null, kind: 'gulika' as const },
   ];
   const combined = projected.avoidWindows.filter(window =>
     !exactAvoid?.some(exact => exact.startUtc === window.startUtc && exact.endUtc === window.endUtc))

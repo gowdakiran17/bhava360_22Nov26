@@ -6,6 +6,7 @@ import { BottomNav, EmptyState } from '@bhava360/ui';
 import type { PanchangPlusDTO } from '../../../../../api/src/consumer/panchang-plus';
 import type { PanchangDTO } from '../../../../../api/src/consumer/panchang';
 import { civilDate, PlanningFeedState, PlanningProfileSwitch, usePlanningProfile } from '../../live-profile';
+import { timeRangeFormatter } from '../../../../lib/time-range';
 import { consumerFetch } from '../../../../lib/consumer-fetch';
 import { PlanningSegment } from '../planning-segment';
 import { panchangHref, PlusRow } from './block';
@@ -15,11 +16,11 @@ type Copy = ReturnType<typeof catalogue>;
 type Window = { startUtc: string; endUtc: string };
 type ScheduleSlot = Window & ({ label: string } | { lord: string });
 
-function Schedule({ c, slots, at, format }: {
+function Schedule({ c, slots, at, range }: {
   c: Copy;
   slots: ScheduleSlot[];
   at: number;
-  format: Intl.DateTimeFormat;
+  range: ReturnType<typeof timeRangeFormatter>;
 }) {
   return <ul className="plus-card plus-schedule">
     {slots.map(slot => {
@@ -32,7 +33,7 @@ function Schedule({ c, slots, at, format }: {
       const style = rhythm === 'panLiveSupportive' ? 'plusHarmonious'
         : rhythm === 'panLiveSteady' ? 'plusNeutral' : 'plusDifferent';
       return <li key={slot.startUtc} aria-current={current ? 'time' : undefined}>
-        <b>{format.formatRange(start, end)}</b>
+        <b>{range(slot)}</b>
         <span><strong>{c[('plus' + key) as keyof Copy]}</strong>
           <small>{c[('plusUse' + key) as keyof Copy]}</small></span>
         {rhythm && <span className="plus-badge" data-rhythm={style}>{c[rhythm]}</span>}
@@ -48,7 +49,7 @@ export function ScheduleTabs({ data, locale, view, at }: {
   at: number;
 }) {
   const c = catalogue(locale);
-  const format = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: data.timeZone });
+  const range = timeRangeFormatter(locale, data.timeZone);
   const windows = data.feed?.windows;
   const day = view === 'hora' ? windows?.hora?.slice(0, 12) : windows?.choghadiya?.day;
   const beforeSunrise = data.feed?.sunriseUtc && at < Date.parse(data.feed.sunriseUtc);
@@ -65,10 +66,35 @@ export function ScheduleTabs({ data, locale, view, at }: {
       <button type="button" aria-pressed={period === 'day'} onClick={() => select('day')}>{c.plusDay}</button>
       <button type="button" aria-pressed={period === 'night'} onClick={() => select('night')}>{c.plusNight}</button>
     </div>
-    {slots?.length ? <Schedule c={c} slots={slots} at={at} format={format} />
+    {slots?.length ? <Schedule c={c} slots={slots} at={at} range={range} />
       : <EmptyState title={c.panNoSchedule} />}
     {view === 'choghadiya' && <p>{c.plusRhythmHint}</p>}
   </>;
+}
+
+type TravelDays = Extract<NonNullable<PanchangPlusDTO['feed']>, { view: 'travel' }>['days'];
+
+export function TravelWeek({ days, locale, timeZone }: { days: TravelDays; locale: Locale; timeZone: string }) {
+  const c = catalogue(locale);
+  const range = timeRangeFormatter(locale, timeZone);
+  const directionNames: Record<string, string> = {
+    north: c.plusDirectionN, east: c.plusDirectionE, south: c.plusDirectionS, west: c.plusDirectionW,
+  };
+  return <section className="plus-group">
+    <div className="plus-heading"><h2>{c.plusTravelWeek}</h2></div>
+    <p>{c.panDishaMeaning}</p>
+    <p>{c.panPauseMeaning}</p>
+    {days.map(day => <section key={day.date} className="plus-card plus-travel-day">
+      <h3>{civilDate(locale, day.date, { weekday: 'long', month: 'short', day: 'numeric' })}</h3>
+      {day.direction && <p>{c.panTravelDirection.replace('{direction}', directionNames[day.direction])}</p>}
+      {day.windows.length ? <ul className="plus-week">
+        {day.windows.map(window => <li key={window.startUtc}>
+          <span>{window.tone === 'pause' ? c.panPause : window.tone === 'supportive' ? c.panLiveSupportive : c.panLiveSteady}</span>
+          <strong>{range(window)}</strong>
+        </li>)}
+      </ul> : <p>{c.panTravelEmpty}</p>}
+    </section>)}
+  </section>;
 }
 
 async function loadPlus(path: string, signal: AbortSignal): Promise<PanchangDTO | PanchangPlusDTO> {
@@ -110,9 +136,6 @@ export function PanchangPlus({ locale, keepLocale = false, view }: {
   }, []);
   const data = live.data;
   const plus = data && !('instantUtc' in data) ? data.feed : null;
-  const directionNames: Record<string, string> = {
-    north: c.plusDirectionN, east: c.plusDirectionE, south: c.plusDirectionS, west: c.plusDirectionW,
-  };
   const format = data && new Intl.DateTimeFormat(locale, {
     hour: 'numeric', minute: '2-digit', timeZone: data.timeZone,
   });
@@ -136,20 +159,9 @@ export function PanchangPlus({ locale, keepLocale = false, view }: {
       </div>}
       {data && 'instantUtc' in data && (view === 'hora' || view === 'choghadiya') &&
         <ScheduleTabs key={data.profileId} data={data} locale={locale} view={view} at={at} />}
-      {data && format && plus?.view === 'travel' && <>
-        {plus.hasBirthTime ? <section className="plus-group">
-          <div className="plus-heading"><h2>{c.plusTravelWeek}</h2></div>
-          {plus.days.map(day => <section key={day.date} className="plus-card">
-            <h3>{civilDate(locale, day.date, { weekday: 'long', month: 'short', day: 'numeric' })}</h3>
-            {day.direction && <p>{c.panTravelDirection.replace('{direction}', directionNames[day.direction])}</p>}
-            {day.windows.length ? <ul className="plus-week">
-              {day.windows.map(window => <li key={window.startUtc}>
-                <span>{window.tone === 'pause' ? c.panPause : window.tone === 'supportive' ? c.panLiveSupportive : c.panLiveSteady}</span>
-                <strong>{format.formatRange(new Date(window.startUtc), new Date(window.endUtc))}</strong>
-              </li>)}
-            </ul> : <p>{c.panTravelEmpty}</p>}
-          </section>)}
-        </section> : <EmptyState title={c.panTravelBirthTime} />}
+      {data && plus?.view === 'travel' && <>
+        {plus.hasBirthTime ? <TravelWeek days={plus.days} locale={locale} timeZone={data.timeZone} />
+          : <EmptyState title={c.panTravelBirthTime} />}
         <div className="plus-custom">
           <span className="plus-tag">{c.plusOptional}</span>
           <p>{c.plusCurd}</p>

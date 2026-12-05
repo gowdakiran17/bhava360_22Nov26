@@ -29,5 +29,16 @@
   "panQuietNote": "You can use this traditional pause for routine work or leave room to change plans.",
   "panNoFestivalDay": "No observance is listed for this date.",
   "panTravelDirection": "Some families may choose a different day to start a trip toward {direction}.",
-  "panAllMonth": "All {month}"
+  "panAllMonth": "All {month}",
+  "timeRange": "{start} to {end}",
+  "timeRangeNextDay": "{range}, next day",
+  "panSunriseDay": "The Vedic day begins at sunrise.",
+  "panBeforeVara": "{day} begins at sunrise, {time}. Until then, the {vara} vara applies.",
+  "homeTodayPanchang": "Today's Panchang",
+  "panDishaMeaning": "Disha shool is a traditional weekday direction you may consider when choosing when to start a trip.",
+  "panPauseMeaning": "Pause means you may prefer to start the trip at another time.",
+  "panAbhijitMeaning": "Abhijit is a short period around local midday that you may consider for a new start.",
+  "panRahuMeaning": "Rahu Kalam is a traditional daytime period when you may choose to do routine work.",
+  "panYamaMeaning": "Yamaganda is a traditional daytime period when you may choose to wait before starting something new.",
+  "panGulikaMeaning": "Gulika is a traditional daytime period you may consider when choosing when to start something new."
 }
