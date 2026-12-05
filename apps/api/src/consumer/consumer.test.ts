@@ -991,7 +991,7 @@ it('serves Brands for the active session only and returns private responses', as
   });
 });
 
-it('serves four live New clothes days for the selected profile without clothing advice', async () => {
+it('serves four live New clothes days with purchase windows for the selected profile', async () => {
   const date = '2026-12-03';
   const path = 'new-clothes?day=' + date;
   expect((await call(path, 'GET', undefined, '')).status).toBe(401);
@@ -1028,7 +1028,7 @@ it('serves four live New clothes days for the selected profile without clothing 
         latitude: Number(place.latitude), longitude: Number(place.longitude), birthInstantUtc: profile.birth_instant,
       };
       await expect(buildNewClothes(input, 'en', new Set(), true, 'production', date, date)).rejects.toMatchObject({ status: 400 });
-      await expect(buildNewClothes(input, 'en', new Set(), true, 'production', date)).resolves.toMatchObject({ localDate: date, unavailableDay: false });
+      await expect(buildNewClothes(input, 'en', new Set(), true, 'production', date)).resolves.toMatchObject({ localDate: date, unavailableDay: false, feed: { verdict: null } });
     }
     const response = await get(path);
     expect(response.status).toBe(200);
@@ -1037,7 +1037,8 @@ it('serves four live New clothes days for the selected profile without clothing 
     expect(data).toMatchObject({ profileId: profile.id, city, timeZone: place.iana_zone, localDate: date, unavailableDay: false });
     const feed = data.feed!;
     results.push(feed);
-    expect(feed.verdict).toBeNull();
+    expect(feed.verdict).toMatchObject({ localized_tone: expect.any(String), user_text: expect.any(String) });
+    expect(Object.values(feed.notes).every(note => typeof note === 'string' && note.length > 0)).toBe(true);
     expect(feed.upcoming.map(day => day.date)).toEqual(['2026-12-04', '2026-12-05', '2026-12-06']);
     for (const day of [feed.day, ...feed.upcoming.map(day => day.facts!)]) {
       const p = engine.computePanchang({
@@ -1050,8 +1051,9 @@ it('serves four live New clothes days for the selected profile without clothing 
         windows: { abhijit: p.windows?.abhijit, rahu: p.windows?.rahuKaal, yamaganda: p.windows?.yamaganda, gulika: p.windows?.gulika },
       });
     }
-    expect(JSON.stringify(feed)).not.toMatch(/good day|maybe wear|supportive|ruleId|convention|readingId|evidence/i);
+    expect(JSON.stringify(feed)).not.toMatch(/good day|maybe wear|ruleId|convention|readingId|evidence/i);
   }
+  expect(results[0].day.purchaseWindows).not.toEqual(results[1].day.purchaseWindows);
   expect(results[0].day.sunriseUtc).not.toBe(results[1].day.sunriseUtc);
   expect(results[0].upcoming[0].facts?.windows?.abhijit).not.toEqual(results[1].upcoming[0].facts?.windows?.abhijit);
   expect(await (await get('new-clothes?date=' + date)).json()).toMatchObject({ localDate: date, unavailableDay: false });
@@ -1330,7 +1332,14 @@ it('serves engine festivals and dates for the active place and checks partner ow
     const data: DatesDTO = await found.json();
     expect(data).toMatchObject({ city, profileId: profile.id, timeZone: place.iana_zone, feed: { aiLine: null } });
     expect(data.feed?.windows.length).toBeGreaterThan(0);
-    expect(Object.keys(data.feed!.windows[0]).sort()).toEqual(['endLocal', 'localized_tone', 'startLocal', 'user_text']);
+    expect(Object.keys(data.feed!.windows[0]).sort()).toEqual([
+      'endLocal', 'keepFree', 'localized_tone', 'startLocal', 'user_text', 'why',
+    ]);
+    for (const window of data.feed!.windows) {
+      expect(window.localized_tone === 'Take care'
+        ? [window.why, window.keepFree]
+        : [window.keepFree, window.why]).toEqual([null, window.user_text]);
+    }
     expect(JSON.stringify(data)).not.toMatch(/best months|ranking|evidence|convention|\bscore\b/i);
     dateWindows.push(data.feed?.windows);
   }

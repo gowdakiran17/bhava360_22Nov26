@@ -349,6 +349,15 @@
   font-weight: 700;
   text-align: end;
 }
+.clothes-day-times dl > div:has(.clothes-time-note) { flex-wrap: wrap; }
+.clothes-day-times .clothes-time-note {
+  flex-basis: 100%;
+  color: var(--ink2);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: start;
+}
 .clothes-day-times [data-tone='good'] { color: var(--good); }
 .clothes-day-times [data-tone='care'] { color: var(--care); }
 .clothes-day-times [data-tone='calm'] { color: var(--calm); }

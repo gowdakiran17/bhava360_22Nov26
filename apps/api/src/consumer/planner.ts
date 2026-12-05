@@ -10,6 +10,7 @@ import { glossaryTerm, label } from '@bhava360/interpretation';
 import type { PhrasingPort } from '@bhava360/ai';
 import type { HomeProfile } from './home';
 import { buildPanchangWithCalendar } from './panchang';
+import { muhurtaApprovals } from './dates';
 import { invalid } from './common';
 import { factsCache } from './facts-cache';
 import { planningMeta } from './planning-calendar';
@@ -205,8 +206,9 @@ export async function buildPlannerDates(
   if (date < localDate || date > bounds.localEnd) return invalid();
 
   const empty = { profileId, localDate, picks: [] as PlannerPick[], next: null as string | null };
-  if (!enabled || !approvedRules.has('vedic.muhurta.' + electionActivity) ||
-    !['supportive', 'steady'].some(tone => approvedRules.has('vedic.muhurta.window-' + tone)))
+  const approved = muhurtaApprovals(approvedRules, environment, Object.values(activities));
+  if (!enabled || !approved.has('vedic.muhurta.' + electionActivity) ||
+    !['supportive', 'steady'].some(tone => approved.has('vedic.muhurta.window-' + tone)))
     return empty;
 
   // Bound each request to three local days, with a cursor for later dates.
@@ -230,7 +232,7 @@ export async function buildPlannerDates(
   const care = label('tone/Take care', locale);
   const cutoff = pin ? Date.parse(startOfCivilDay(localDate, timeZone)) : now.getTime();
   const grouped = new Map<string, PlannerPick>();
-  for (const window of projectMuhurta(election, approvedRules, locale)) {
+  for (const window of projectMuhurta(election, approved, locale)) {
     if (window.localized_tone === care || Date.parse(window.startLocal) < cutoff) continue;
     const date = window.startLocal.slice(0, 10);
     const range = { start: window.startLocal, end: window.endLocal };

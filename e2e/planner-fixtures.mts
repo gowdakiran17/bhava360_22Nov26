@@ -23,11 +23,7 @@ const ravi = {
   birthInstantUtc: resolveBirth('1985-08-03', '14:10', zone),
   timePrecision: 'known' as const,
 };
-const approved = new Set([
-  'vedic.muhurta.vehicle-purchase',
-  'vedic.muhurta.window-supportive',
-  'vedic.muhurta.window-steady',
-]);
+const approved = new Set<string>();
 const locale = process.argv[2] as Locale;
 const profiles = process.argv.includes('--both') ? [asha, ravi] : [asha];
 const date = '2026-12-03';

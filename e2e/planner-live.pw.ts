@@ -56,6 +56,7 @@ async function session(
   await page.route(url => url.pathname === '/consumer/planner-dates', async route => {
     requests.push('planner-dates');
     const query = new URL(route.request().url()).searchParams;
+    expect(query.get('activity')).not.toBe('plannerHealth');
     const fixture = current();
     const batch = query.get('activity') === 'plannerVehicle' && fixture.batches[query.get('from') ?? ''];
     await route.fulfill({ json: batch || {
@@ -164,6 +165,9 @@ test('Planner handles sign-in, an empty profile and a retryable error', async ({
   page,
 }) => {
   const c = catalogue('en');
+  await page.route('**/consumer/profiles', (route) =>
+    route.fulfill({ json: [] }),
+  );
   await page.route('**/consumer/session', (route) =>
     route.fulfill({ status: 401, json: {} }),
   );
@@ -174,9 +178,6 @@ test('Planner handles sign-in, an empty profile and a retryable error', async ({
   await page.unroute('**/consumer/session');
   await page.route('**/consumer/session', (route) =>
     route.fulfill({ json: { active_profile_id: null } }),
-  );
-  await page.route('**/consumer/profiles', (route) =>
-    route.fulfill({ json: [] }),
   );
   await page.reload();
   await expect(

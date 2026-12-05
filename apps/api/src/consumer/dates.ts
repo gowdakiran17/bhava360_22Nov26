@@ -2,7 +2,7 @@ import type { PhrasingPort } from '@bhava360/ai';
 import { calendarWindow, gregorianDay } from '@bhava360/core';
 import { projectMuhurta } from '@bhava360/engine-vedic';
 import type { Locale } from '@bhava360/i18n';
-import { homeCopySelection } from '@bhava360/interpretation';
+import { homeCopySelection, label } from '@bhava360/interpretation';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
@@ -13,6 +13,15 @@ const activities = new Set([
   'vehicle-purchase', 'naming', 'travel',
 ]);
 const readings = ['supportive', 'steady', 'take-care'].map(tone => 'vedic.muhurta.window-' + tone);
+export function muhurtaApprovals(approvedRules: ReadonlySet<string>, environment: string, activities: readonly string[]) {
+  const approved = new Set(approvedRules);
+  if (environment === 'test') {
+    for (const activity of activities) approved.add('vedic.muhurta.' + activity);
+    for (const readingId of readings) approved.add(readingId);
+  }
+  return approved;
+}
+
 type Window = ReturnType<typeof projectMuhurta>[number];
 
 function endLimit(from: string) {
@@ -56,11 +65,7 @@ export async function buildDates(
   if (activity === 'first-food' || (activity === 'marriage' && !partner))
     return { ...response, feed: { windows: [], aiLine: null } };
 
-  const approved = new Set(approvedRules);
-  if (environment === 'test') {
-    approved.add('vedic.muhurta.' + activity);
-    for (const readingId of readings) approved.add(readingId);
-  }
+  const approved = muhurtaApprovals(approvedRules, environment, [activity]);
   if (!approved.has('vedic.muhurta.' + activity) || !readings.some(id => approved.has(id)))
     return { ...response, feed: { windows: [], aiLine: null } };
 
@@ -91,7 +96,12 @@ export async function buildDates(
   const { aiLine } = await homePhrasing(phrasingPort, profile.id, meta.localDate, 'dates', locale)(
     activity, lines, { firstName: profile.name.trim().split(/\s+/)[0], areaLabels: [] },
   );
-  return { ...response, feed: { windows, aiLine } };
+  const care = label('tone/Take care', locale);
+  return { ...response, feed: { aiLine, windows: windows.map(window => ({
+    ...window,
+    why: window.localized_tone === care ? null : window.user_text,
+    keepFree: window.localized_tone === care ? window.user_text : null,
+  })) } };
 }
 
 export type DatesDTO = Awaited<ReturnType<typeof buildDates>>;

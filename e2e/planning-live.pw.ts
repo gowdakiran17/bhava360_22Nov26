@@ -44,7 +44,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       let active = 0;
       let stale = true;
       let switched = 0;
-      let joint = false;
+      let checkedPair = false;
       const writes: string[] = [];
       await page.route('**/consumer/**', async request => {
         const route = new URL(request.request().url());
@@ -74,9 +74,13 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
           expect(activity).toBe('griha-pravesha');
           expect(route.searchParams.get('from')).toBe(from);
           expect(route.searchParams.get('to')).toBe(to);
-          joint = route.searchParams.has('partner');
+          const joint = route.searchParams.has('partner');
           if (joint) expect(route.searchParams.get('partner')).toBe('asha');
           return request.fulfill({ json: joint ? data[active].joint : data[active].dates });
+        }
+        if (path === '/consumer/compatibility') {
+          checkedPair = route.searchParams.get('a') === 'ravi' && route.searchParams.get('b') === 'asha';
+          return request.fulfill({ status: 409 });
         }
         return request.abort();
       });
@@ -147,13 +151,37 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await expect(details).toContainText(expected.user_text);
       await expect(details).not.toContainText(c.datesRuleCategories);
       await expect(details).not.toContainText(c.datesAI);
+      await expect(details).not.toContainText(c.comingSoon);
+      await expect(details).toContainText(c.datesOnDayCopy);
+      await page.screenshot({ path: directory + '/' + prefix + '-detail-390x844.png' });
+      await details.getByRole('button', { name: c.datesAddPlanner }).click();
+      await expect(details.getByRole('status')).toHaveText(c.dsSaved);
+      await details.getByRole('button', { name: c.dsSave, exact: true }).click();
+      const dateDownload = page.waitForEvent('download');
+      await details.getByRole('button', { name: c.askAddCalendar }).click();
+      expect((await dateDownload).suggestedFilename()).toBe('bhava360.ics');
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, 'clipboard', { value: {
+          writeText: (text: string) => sessionStorage.setItem('copied-date', text),
+        } });
+      });
+      await details.getByRole('button', { name: c.datesShare }).click();
+      await expect(details.getByRole('status')).toHaveText(c.datesCopied);
+      expect(await page.evaluate(() => sessionStorage.getItem('copied-date'))).toContain(expected.user_text);
       await page.keyboard.press('Escape');
 
-      await page.getByRole('link', { name: new RegExp(c.datesLiveTogether) }).click();
-      await expect(page.getByRole('main')).toContainText('Asha');
-      await expect.poll(() => joint).toBe(true);
+      await page.getByRole('button', { name: c.datesSaveSearch }).click();
+      await expect(page.getByRole('status')).toHaveText(c.dsSaved);
+      await page.goto(datesPath + query);
+      await page.locator('.dates-section').filter({ hasText: c.datesSaved }).getByRole('link').click();
+      await expect(page).toHaveURL(new RegExp('from=' + from));
+      await page.getByRole('link', { name: new RegExp(c.datesOpenCompatibility) }).click();
+      await expect.poll(() => checkedPair).toBe(true);
+      expect(writes).toEqual(['/consumer/profiles/ravi/switch']);
+
       await page.goto(datesPath + '/child' + query);
-      await expect(page.locator('#first-food')).toContainText(c.comingSoon);
+      await expect(page.locator('#first-food')).toHaveCount(0);
+      await expect(page.getByRole('main')).not.toContainText(c.comingSoon);
       await expect(page.getByRole('link').filter({ hasText: c.datesNaming })).toHaveAttribute('href', /activity=naming/);
       await capture(page, prefix + '-child');
     });

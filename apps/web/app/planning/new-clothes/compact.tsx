@@ -49,19 +49,20 @@ export function CompactPanchang({ c, day, planHref, openSoon, moveDay }: {
       </a>
 
       <FactGrid className="clothes-parts" facts={day.parts} />
-      <FactGrid className="clothes-sky" facts={day.sky} />
+      {day.sky.length > 0 && <FactGrid className="clothes-sky" facts={day.sky} />}
 
-      <section className="clothes-day-times" aria-labelledby="clothes-day-times-title">
+      {day.windows.length > 0 && <section className="clothes-day-times" aria-labelledby="clothes-day-times-title">
         <h2 id="clothes-day-times-title">{c.clothesDayTimes}</h2>
         <dl className="clothes-card">
-          {day.windows.map(({ label, tone, value }) => (
+          {day.windows.map(({ label, tone, value, detail }) => (
             <div key={label}>
               <dt className="clothes-eyebrow" data-tone={tone}>{label}</dt>
               <dd>{value}</dd>
+              {detail && <dd className="clothes-time-note">{detail}</dd>}
             </div>
           ))}
         </dl>
-      </section>
+      </section>}
     </>
   );
 }

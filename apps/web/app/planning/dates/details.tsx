@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { downloadCalendar } from '../../ask/calendar';
+import { addSaved } from '../../saved/store';
 import { GlyphIcon } from '@bhava360/ui';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { DatesDTO } from '../../../../api/src/consumer/dates';
@@ -61,44 +64,76 @@ export function DateDetails({ c, comingSoon }: { c: Copy; comingSoon: (title: st
   </>;
 }
 
-export function LiveDateDetails({ locale, day, data, title, comingSoon }: {
-  locale: Locale; day: ResultDay; data: DatesDTO; title: string; comingSoon: (title: string) => void;
+export function LiveDateDetails({ locale, day, data, title }: {
+  locale: Locale; day: ResultDay; data: DatesDTO; title: string;
 }) {
   const c = catalogue(locale);
+  const [status, setStatus] = useState('');
+  const date = civilDate(locale, day.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const lines = (field: 'why' | 'keepFree') => day.windows.flatMap(window => {
+    const line = window[field];
+    return line ? [{ time: windowTime(window, locale, data.timeZone), line }] : [];
+  });
+  const windows = day.windows.map(window => ({
+    startUtc: new Date(window.startLocal).toISOString(),
+    endUtc: new Date(window.endLocal).toISOString(),
+  }));
+  const preferred = windows[Math.max(0, day.windows.findIndex(window => window.why))];
+  const id = JSON.stringify([data.activity, day.date, data.partnerId]);
+  const save = () => setStatus(addSaved('date', data.profileId, {
+    id, title, date: day.date, windows,
+  }) ? c.dsSaved : c.datesDeviceError);
+  async function share() {
+    try {
+      await navigator.clipboard.writeText([title, date, data.city, ...day.windows.map(window =>
+        [windowTime(window, locale, data.timeZone), window.localized_tone, window.user_text].join(' · '),
+      )].join('\n'));
+      setStatus(c.datesCopied);
+    } catch {
+      setStatus(c.datesDeviceError);
+    }
+  }
+
   return <>
     <section className="dates-detail-hero">
       <span className="dates-kicker">{title}</span>
-      <h3>{civilDate(locale, day.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</h3>
-      <span className="dates-badge">{day.windows[0].localized_tone}</span>
+      <h3>{date}</h3>
+      <span className="dates-badge">{(day.windows.find(window => window.why) ?? day.windows[0]).localized_tone}</span>
     </section>
     <section className="dates-detail-panel">
       <h3 className="dates-kicker">{c.datesTimeWindows}</h3>
       <div className="dates-panel">
         {day.windows.map(window => <div className="dates-window" key={window.startLocal}>
           <b>{windowTime(window, locale, data.timeZone)}</b>
-          <span><strong>{window.localized_tone}</strong><small>{window.user_text}</small></span>
+          <span>
+            <strong>{window.localized_tone}</strong>
+            {!window.why && !window.keepFree && <small>{window.user_text}</small>}
+          </span>
         </div>)}
       </div>
     </section>
-    {[c.datesWhy, c.datesKeepFree].map(title => <section className="dates-detail-panel" key={title}>
-      <h3 className="dates-kicker">{title}</h3>
-      <div className="dates-pair"><p>{c.comingSoon}</p></div>
-    </section>)}
-    <section className="dates-detail-panel dates-ai">
-      <h3 className="dates-kicker">{data.feed?.aiLine ? <><Orb />{c.datesAI}</> : c.datesLiveReading}</h3>
-      <p>{data.feed?.aiLine ?? c.comingSoon}</p>
-    </section>
+    {([[c.datesWhy, lines('why')], [c.datesKeepFree, lines('keepFree')]] as const).map(([heading, items]) =>
+      items.length > 0 && <section className="dates-detail-panel" key={heading}>
+        <h3 className="dates-kicker">{heading}</h3>
+        <div className="dates-pair">{items.map(({ time, line }, index) =>
+          <div key={index}><small>{time}</small><strong>{line}</strong></div>)}</div>
+      </section>
+    )}
+    {data.feed?.aiLine && <section className="dates-detail-panel dates-ai">
+      <h3 className="dates-kicker"><Orb />{c.datesAI}</h3><p>{data.feed.aiLine}</p>
+    </section>}
     <section className="dates-detail-panel dates-custom">
       <header><h3 className="dates-kicker">{c.datesOnDay}</h3><span className="dates-outline">{c.datesOptional}</span></header>
-      <p>{c.comingSoon}</p>
+      <p>{c.datesOnDayCopy}</p>
     </section>
-    <div className="dates-row dates-rules">
-      <span className="dates-icon"><GlyphIcon name="lockx" size={18} /></span>
-      <span><strong>{c.comingSoon}</strong></span>
-    </div>
     <div className="dates-pair dates-actions">
-      <button className="dates-pill dates-primary" type="button" onClick={() => comingSoon(c.datesAddPlanner)}><GlyphIcon name="calday" size={16} />{c.datesAddPlanner}</button>
-      <button className="dates-pill" type="button" onClick={() => comingSoon(c.datesShare)}><GlyphIcon name="share" size={16} />{c.datesShare}</button>
+      <button className="dates-pill dates-primary" type="button" onClick={save}><GlyphIcon name="calday" size={16} />{c.datesAddPlanner}</button>
+      <button className="dates-pill" type="button" onClick={save}><GlyphIcon name="bookmark" size={16} />{c.dsSave}</button>
+      <button className="dates-pill" type="button" onClick={() => downloadCalendar(
+        preferred, title, data.activity + '-' + preferred.startUtc,
+      )}><GlyphIcon name="calday" size={16} />{c.askAddCalendar}</button>
+      <button className="dates-pill" type="button" onClick={() => void share()}><GlyphIcon name="share" size={16} />{c.datesShare}</button>
     </div>
+    <p role="status">{status}</p>
   </>;
 }
