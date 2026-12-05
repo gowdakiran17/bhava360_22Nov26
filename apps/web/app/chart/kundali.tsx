@@ -89,6 +89,9 @@ export function Kundali({
             </div>
           </div>
           <p className="chart-help">{data.gridHelp}</p>
+        </>
+      ) : (placeholder ?? <EmptyState title={data?.missingBirthTime ? c.chartAddBirthTime : c.chartOtherLayout} />)}
+      {data && <>
           <div className="chart-chips">
             {data.planets.map(({ key: p, name, house }) => (
               <Chip
@@ -100,16 +103,13 @@ export function Kundali({
               >
                 {name}{' '}
                 <small>
-                  {house === null ? c.comingSoon : ordinal(c, house)}
+                  {house === null ? c.chartAddBirthTime : ordinal(c, house)}
                 </small>
               </Chip>
             ))}
           </div>
           <p className="chart-help">{c.chartTap}</p>
-        </>
-      ) : (
-        (placeholder ?? <EmptyState title={c.comingSoon} />)
-      )}
+      </>}
     </Card>
   );
 }

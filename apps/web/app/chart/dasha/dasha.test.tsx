@@ -31,13 +31,14 @@ describe('Dasha sample views', () => {
     expect(finerPeriods.find(([, start, end]) => start <= today && today < end)?.[0]).toBe('rahu');
   });
 
-  it('renders the four fixed event associations and coming-soon copy', () => {
+  it('renders the four fixed event associations and a comparison', () => {
     const html = renderToStaticMarkup(<Dasha view="events" locale="en" sample={dashaSample('en')} />);
     expect(html.match(/class="dasha-row dasha-event"/g)).toHaveLength(4);
     expect(html.match(/in Jupiter–Mercury/g)).toHaveLength(2);
     expect(html).toContain('in Jupiter–Venus');
     expect(html).toContain('in Jupiter–Moon');
-    expect(html).toContain('Coming soon');
+    expect(html).toContain(dashaCatalogue('en').compareCopy);
+    expect(html).not.toMatch(/\bsoon\b/i);
   });
 
   it.each(['kn', 'hi'] as const)('uses the complete %s draft catalogue', locale => {

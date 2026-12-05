@@ -126,7 +126,7 @@ export async function buildChart(
     );
     for (const { readingId } of signals) if (readingId) approved.add(readingId);
   }
-  function text(match?: NatalMatch) {
+  function text(match?: Pick<NatalMatch, 'ruleId'>) {
     if (!match || !approved.has(match.ruleId)) return null;
     return (
       homeSentences(reading('vedic', match.ruleId, locale) ?? '', locale).find(
@@ -167,6 +167,14 @@ export async function buildChart(
       pada: p.pada,
     };
   }
+  const timeline = timePrecision === 'unknown'
+    ? [] : chartEngine.computeVimshottari(natal).timeline ?? [];
+  const at = Date.parse(instantUtc);
+  const contains = (period: { startUtc: string; endUtc: string }) =>
+    Date.parse(period.startUtc) <= at && at < Date.parse(period.endUtc);
+  const active = timeline.findIndex(contains);
+  const major = timeline[active];
+  const minor = major?.children?.find(contains);
   const placements = planets.map((key) => {
     const id = key.toLowerCase() as keyof VedicFacts['grahas'];
     const p = facts.grahas[id];
@@ -175,6 +183,8 @@ export async function buildChart(
       key,
       name: name(id),
       retrograde: p.retrograde,
+      activeMain: major?.lord === id,
+      activeSub: minor?.lord === id,
       text: text(
         matches.find((m) => m.factor === 'placement' && m.evidence[0] === id),
       ),
@@ -212,10 +222,6 @@ export async function buildChart(
   });
 
   // The overview shows major periods only. Nested periods and calculation evidence stay internal.
-  const timeline = chartEngine.computeVimshottari(natal).timeline ?? [];
-  const active = timeline.findIndex(
-    (period) => period.startUtc <= instantUtc && period.endUtc > instantUtc,
-  );
   const start = Math.max(0, active - 1);
   const periods =
     active < 0
@@ -225,13 +231,22 @@ export async function buildChart(
           start: period.startUtc,
           end: period.endUtc,
           current: start + index === active,
+          text: text({ ruleId: 'vedic.dashas-vimshottari.' + period.lord + '-maha' }),
         }));
 
   return {
     ...meta,
     chart: {
       lagna,
-      houses,
+      houses: houses.map(house => {
+        const lord = ruler(house.number);
+        return {
+          ...house,
+          ruler: lord && { name: lord.name, sign: lord.sign, house: lord.house },
+          text: text(houseLord(house.number)),
+          tone: strengths.houses?.[house.number - 1]?.tone ?? null,
+        };
+      }),
       placements,
       identity: { ...identity, aiLine },
       strengths: strengthHouses.map((house) => {

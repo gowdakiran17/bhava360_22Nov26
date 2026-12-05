@@ -20,6 +20,7 @@ For local development, supply DATABASE_URL for local Postgres, API_ORIGIN for th
 | GET /ask/history | Lists the active profile’s latest 20 questions. An optional thread query parameter returns that owned thread’s read-only transcript. |
 | DELETE /ask/history?profile={id} | Deletes the active profile’s Ask threads and their messages. |
 | POST /feedback | Send threadId, answerId and category (ask-useful or ask-not-useful). Records one vote per owned answer. New votes are limited to ten per minute per account. The feedback body stores only the thread ID. |
+| GET /transits?view=areas | Returns approved area readings for the active profile for today, this week and this month, plus upcoming chapter boundaries where birth time is available. Uses the same session, module flag and test date rules as Chart. |
 
 Known and approximate times use the gazetteer's IANA zone. Unknown time uses local noon with its own precision flag. Skipped local times return 400. Repeated local times return 409 with chooseTime; resubmit with disambiguation set to earlier or later. The historical test uses New York's November 2020 fold. Non-birth edits retain the stored UTC instant. Three live profiles are allowed on the free plan; an active Plus entitlement lifts that cap pending the owner decision.
 

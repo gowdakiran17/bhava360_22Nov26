@@ -28,7 +28,7 @@ describe('Transits', () => {
   it('shows all four drawn steps and leaves family as a non-interactive preview', () => {
     const html = renderToStaticMarkup(<Transits locale="en" sample view="saturn-ahead" />);
     expect(html.match(/class="transits-number"/g)).toHaveLength(4);
-    expect(html).toMatch(/<section class="transits-row transits-family">.*Coming soon<\/span><\/section>/);
+    expect(html).not.toMatch(/\bsoon\b/i);
     expect(html).toContain(catalogue('en').transitsOther);
   });
 

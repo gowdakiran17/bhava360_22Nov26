@@ -5,6 +5,7 @@ export type SavedItems = {
   date: SavedBase & { date: string; windows?: SavedRange[] };
   report: SavedBase;
   name: SavedBase;
+  event: SavedBase & { date: string };
 };
 export type SavedKind = keyof SavedItems;
 type SavedData = { [K in SavedKind]: SavedItems[K][] };

@@ -1,0 +1,16 @@
+{
+  "chartReadingUnavailable": "A reading is unavailable for this placement.",
+  "chartAddBirthTime": "Add a birth time in Profiles to see houses and life periods.",
+  "chartNoDates": "No dates are available for this view.",
+  "chartNoOccupants": "No planets in this house.",
+  "chartNoCompanions": "No other planets in this sign.",
+  "chartNoActivePlanet": "This planet rules neither of your active periods.",
+  "chartActiveMain": "This planet rules your current major period. Its natal themes may be more noticeable.",
+  "chartActiveSub": "This planet rules your current sub-period. Its natal themes may be more noticeable.",
+  "chartReadingDisabled": "This reading is currently turned off.",
+  "chartNoAreaReading": "There is no reading for this life area right now.",
+  "chartOtherLayout": "Select South and D1 to view your birth chart.",
+  "chartWestern": "Western astrology",
+  "chartNumerology": "Numerology",
+  "chartAreasOutlook": "Your outlook by life area"
+}

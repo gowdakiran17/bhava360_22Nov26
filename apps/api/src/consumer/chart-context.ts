@@ -34,7 +34,7 @@ export function chartContext(
       ?? glossaryTerm(body, locale)
       ?? null,
     async reading(slot: string, lines: string[], areaLabels: string[] = []) {
-      const select = homeCopySelection(locale);
+      const select = homeCopySelection(locale, 'consumer');
       const approved = lines.flatMap(line => select(line) ?? []);
       const { text, aiLine } = await rephrase(slot, approved, {
         firstName: name.trim().split(/\s+/)[0], areaLabels,

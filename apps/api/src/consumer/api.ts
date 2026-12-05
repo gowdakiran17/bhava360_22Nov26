@@ -18,6 +18,7 @@ import {
 import { otp, tokenHash, type Settings } from './otp';
 import { buildBabyNames } from './baby-names';
 import { buildHome } from './home';
+import { buildChartAreas } from './chart-areas';
 import { buildChart } from './chart';
 import { buildCompatibility } from './compatibility';
 import { buildPlanner, buildPlannerDates } from './planner';
@@ -169,9 +170,10 @@ export async function consumer(
         if (route === 'home' && period === null) return invalid();
         if (route === 'year-ahead' && url.searchParams.get('year') !== '2027') return invalid();
         const requestedView = url.searchParams.get('view');
+        const chartAreas = route === 'transits' && requestedView === 'areas';
         const view = requestedView === 'sky' || requestedView === 'sade-sati' || requestedView === 'saturn-ahead'
           ? requestedView : null;
-        if (route === 'transits' && view === null) return invalid();
+        if (route === 'transits' && view === null && !chartAreas) return invalid();
         const category = url.searchParams.get('category');
         if (route === 'brands' && category !== 'cars' && category !== 'mobiles') return invalid();
         const babyNames = route === 'baby-names';
@@ -219,13 +221,14 @@ export async function consumer(
             ? 'development'
             : settings.environment;
         const flag = await db.query(
-          "SELECT value FROM feature_flags WHERE environment=$1 AND key='module.vedic'",
-          [env],
+          "SELECT key,value FROM feature_flags WHERE environment=$1 AND (key='module.vedic' OR ($2 AND key IN ('module.western','module.numerology')))",
+          [env, chartAreas],
         );
         const approved = await db.query(
           "SELECT rule_key FROM rule_catalogue WHERE state='approved'",
         );
-        const enabled = flag.rows[0]?.value === true;
+        const moduleEnabled = (key: string) => flag.rows.some(row => row.key === key && row.value === true);
+        const enabled = moduleEnabled('module.vedic');
         const aiConsent =
           enabled &&
           phrasingPort &&
@@ -281,6 +284,9 @@ export async function consumer(
             return json(await buildHome(input, period, ...args));
           if (route === 'chart') return json(await buildChart(input, ...args));
           if (route === 'dasha') return json(await buildDasha(input, ...args));
+          if (chartAreas) return json(await buildChartAreas(input, lang, approvedRules, enabled, settings.environment, pin, now, {
+            western: moduleEnabled('module.western'), numerology: moduleEnabled('module.numerology'),
+          }));
           if (route === 'transits' && view) return json(await buildTransits(input, view, ...args));
           if (route === 'brands' && (category === 'cars' || category === 'mobiles'))
             return json(await buildBrands(input, category, ...args));
@@ -304,6 +310,7 @@ export async function consumer(
           session.user_id, input, partner && toInput(partner), pair?.map(toInput),
           pin ?? calendarDate({ instantUtc: now.toISOString(), timeZone: input.timeZone }),
           lang, route, params.toString(), settings.environment, enabled,
+          chartAreas && [moduleEnabled('module.western'), moduleEnabled('module.numerology')],
           [...approvedRules].sort(), phrasing && portIds.get(phrasing),
         ])).digest('hex');
         return async () => new Response(await cachedDaily(key, build), {

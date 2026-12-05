@@ -1,7 +1,12 @@
+'use client';
+
 import type { ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { BottomNav, GlyphIcon } from '@bhava360/ui';
-import { areas, readings, sharedPeriod, type Area } from './sample';
+import type { ChartAreasDTO } from '../../../../api/src/consumer/chart-areas';
+import { ChartFeedStatus, ChartProfile, useChartFeed } from '../live-feed';
+import { chartDate } from '../live-display';
+import { areas, type Area } from './sample';
 import './tokens.css';
 import './areas.css';
 
@@ -10,7 +15,7 @@ const ids = Object.keys(areas) as Area[];
 type Copy = ReturnType<typeof catalogue>;
 
 function Orb() {
-  return <span className="areas-orb" aria-hidden="true"><GlyphIcon name="spark" size={15} /></span>;
+  return <span className="areas-orb" aria-hidden="true"></span>;
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -27,92 +32,75 @@ function AdminSlot({ c }: { c: Copy }) {
   );
 }
 
-function AreaReading({ c, area, askHref }: { c: Copy; area: Area; askHref: string }) {
-  const filled = area === 'work' || area === 'money' ? area : undefined;
-  const name = areas[area];
-  return <>
-    <section className={`areas-card areas-hero ${filled ? '' : 'areas-unfilled'}`}>
-      <p className="areas-kicker">{c[`areas${name}`]} · {c.areasMonth}</p>
-      <h2>{filled ? c[`areas${areas[filled]}Headline`] : c.areasSoon}</h2>
-    </section>
-    {filled
-      ? <><FilledReading c={c} area={filled} askHref={askHref} /><AdminSlot c={c} /></>
-      : <UnfilledReading c={c} area={area} />}
-  </>;
-}
+const areaKeys: Record<Area, string> = {
+  work: 'career', money: 'money', love: 'love-marriage',
+  health: 'health', family: 'family-home', study: 'learning',
+};
 
-function FilledReading({ c, area, askHref }: { c: Copy; area: keyof typeof readings; askHref: string }) {
-  const { shapes, transit, dates } = readings[area];
-  const name = areas[area];
+function AreaReading({ c, area, askHref, data, locale }: {
+  c: Copy; area: Area; askHref: string; data: ChartAreasDTO; locale: Locale;
+}) {
+  const reading = data.feed?.areas.find(row => row.area === areaKeys[area]);
+  const text = (scope: NonNullable<typeof reading>['month'] | undefined) =>
+    scope?.support[0] ?? scope?.watch[0] ?? c.chartNoAreaReading;
+  const monthStart = data.localDate.slice(0, 7);
+  const dates = data.feed?.changes.filter(change => change.day.startsWith(monthStart)) ?? [];
+  const detail = reading?.month.support[1] ?? reading?.month.watch[0];
+  const month = chartDate(locale, data.timeZone, data.localDate, { month: 'long', year: 'numeric' });
   return <>
-    <section className="areas-ai">
-      <h2 className="areas-kicker"><Orb /><span>✦ {c.areasAi}</span></h2>
-      <p>{c[`areas${name}Ai`]}</p>
+    <section className="areas-card areas-hero">
+      <p className="areas-kicker">{c[`areas${areas[area]}`]} · {month}</p>
+      <h2>{text(reading?.month)}</h2>
     </section>
+    {detail && detail !== text(reading?.month) && <section className="areas-ai">
+      <h2 className="areas-kicker">{c.chartLiveReading}</h2>
+      <p>{detail}</p>
+    </section>}
     <Section title={c.areasShapes}>
       <ul className="areas-card areas-list areas-shapes">
-        {shapes.map(([icon, title, body]) => <li className="areas-row" key={title}>
-          <span className="areas-icon" data-area={area}><GlyphIcon name={icon} size={19} /></span>
-          <div><strong>{c[title]}</strong><small>{c[body]}</small></div>
-        </li>)}
+        {([['today', c.today], ['week', c.chartThisWeek], ['month', c.chartThisMonth]] as const)
+          .map(([key, label]) => <li className="areas-row" key={key}>
+            <span className="areas-icon" data-area={area}><GlyphIcon name={area} size={19} /></span>
+            <div><strong>{label}</strong><small>{text(reading?.[key])}</small></div>
+          </li>)}
       </ul>
     </Section>
     <Section title={c.areasTimeline}>
       <ul className="areas-card areas-list">
-        {[sharedPeriod, transit].map(([icon, title, body]) => <li className="areas-row areas-row-arrow" key={title}>
-          <span className="areas-icon"><GlyphIcon name={icon} size={19} /></span>
-          <div><strong>{c[title]}</strong><small>{c[body]}</small></div>
-          <GlyphIcon name="chev" size={17} />
-        </li>)}
+        {data.feed?.changes.length ? data.feed.changes.map(({ lord, startUtc }) =>
+          <li className="areas-row" key={startUtc + lord}><time dateTime={startUtc}>
+            {chartDate(locale, data.timeZone, startUtc, { day: 'numeric', month: 'short', year: 'numeric' })}
+          </time><strong>{lord ?? c.chartPeriod}</strong></li>)
+          : <li className="areas-row">{c.chartNoDates}</li>}
       </ul>
     </Section>
     <Section title={c.areasDates}>
       <ul className="areas-card areas-list">
-        {dates.map(([day, weekday, title, body]) => <li className="areas-row areas-row-arrow areas-date" key={day}>
-          <time dateTime={`2026-12-${String(day).padStart(2, '0')}`}><b>{day}</b><small>{c[weekday]}</small></time>
-          <div><strong>{c[title]}</strong><small>{c[body]}</small></div>
-          <GlyphIcon name="chev" size={17} />
-        </li>)}
+        {dates.length ? dates.map(({ day, lord }) => <li className="areas-row areas-date" key={day + lord}>
+          <time dateTime={day}><b>{chartDate(locale, data.timeZone, day, { day: 'numeric' })}</b>
+            <small>{chartDate(locale, data.timeZone, day, { weekday: 'short' })}</small></time>
+          <div><strong>{lord ?? c.chartPeriod}</strong><small>{c.chartPeriod}</small></div>
+        </li>) : <li className="areas-row">{c.chartNoDates}</li>}
       </ul>
     </Section>
     <Section title={c.areasTry}>
       <ul className="areas-note areas-tries">
-        <li>{c[`areas${name}TryOne`]}</li>
-        <li>{c[`areas${name}TryTwo`]}</li>
+        {(reading?.month.watch.length ? reading.month.watch : [c.chartNoAreaReading])
+          .map(line => <li key={line}>{line}</li>)}
       </ul>
-      <div className="areas-note areas-custom">
-        <div><strong className="areas-kicker">{c[`areas${name}`]}</strong><span className="areas-badge">{c.areasOptional}</span></div>
-        <p>{c[`areas${name}Lamp`]}</p>
-      </div>
-      {area === 'money' && <p className="areas-disclaimer"><GlyphIcon name="info" size={17} />{c.areasMoneyNote}</p>}
+      {area === 'money' && <p className="areas-disclaimer">{c.areasMoneyNote}</p>}
     </Section>
-    <Section title={c[`areasAsk${name}`]}>
-      <ul className="areas-chips">
-        {(['One', 'Two', 'Three'] as const).map(index => <li key={index}>
-          <a href={askHref}><GlyphIcon name="chat" size={14} />{c[`areas${name}Ask${index}`]}</a>
-        </li>)}
-      </ul>
+    <Section title={c.areasAsk}>
+      <ul className="areas-chips"><li><a href={askHref}><GlyphIcon name="chat" size={14} />{c.navAsk}</a></li></ul>
     </Section>
-  </>;
-}
-
-function UnfilledReading({ c, area }: { c: Copy; area: Area }) {
-  return <>
-    <section className="areas-ai areas-unfilled">
-      <h2 className="areas-kicker">{c.areasAi}</h2>
-      <p>{c.areasSoon}</p>
-    </section>
-    <div className="areas-card areas-list areas-slots">
-      {[c.areasShapes, c.areasTimeline, c.areasDates, c.areasTry, c.areasAsk].map(title => (
-        <Section key={title} title={title}><p>{c.areasSoon}</p></Section>
-      ))}
-    </div>
+    {([[c.chartWestern, data.feed?.western], [c.chartNumerology, data.feed?.numerology]] as const)
+      .map(([label, lines]) => <Section key={label} title={label}>
+        <ul className="areas-note areas-tries">
+          {(lines?.length ? lines : [lines === null ? c.chartReadingDisabled : c.chartNoAreaReading])
+            .map(line => <li key={line}>{line}</li>)}
+        </ul>
+      </Section>)}
     <AdminSlot c={c} />
-    {area === 'family' && <div className="areas-note areas-family">
-      <span className="areas-icon" data-area="family"><GlyphIcon name="family" size={20} /></span>
-      <div><strong>{c.areasFamily}</strong><small>{c.areasFamilyNote}</small></div>
-      <span className="areas-badge">{c.areasSoon}</span>
-    </div>}
   </>;
 }
 
@@ -122,6 +110,7 @@ export function LifeAreas({ locale, preserveLocale = false, area }: {
   area?: Area;
 }) {
   const c = catalogue(locale);
+  const live = useChartFeed<ChartAreasDTO>('transits?view=areas', locale);
   const href = (path: string) => preserveLocale ? `${path}?lang=${locale}` : path;
   return (
     <main className="phone-shell areas-shell" lang={locale}>
@@ -130,23 +119,27 @@ export function LifeAreas({ locale, preserveLocale = false, area }: {
         <h1>{area ? c[`areas${areas[area]}`] : c.areasTitle}</h1>
         <Orb />
       </header>
-      <p className="areas-sample">{c.areasSample}</p>
+      <ChartProfile className="areas-sample" locale={locale} {...live} />
       <div className="areas-content">
-        {area ? <AreaReading c={c} area={area} askHref={href('/ask')} /> : <>
-          <section className="areas-card areas-hero">
-            <p className="areas-kicker">{c.areasMonth}</p>
-            <h2>{c.areasHubHeadline}</h2>
-            <p className="areas-intro">{c.areasIntro}</p>
-          </section>
+        {area ? (live.data?.feed ? <AreaReading c={c} area={area} askHref={href('/ask')} data={live.data} locale={locale} />
+          : <ChartFeedStatus locale={locale} title={c[`areas${areas[area]}`]} {...live} />) : <>
+          {live.data?.feed ? <section className="areas-card areas-hero">
+            <p className="areas-kicker">{chartDate(locale, live.data.timeZone, live.data.localDate, { month: 'long', year: 'numeric' })}</p>
+            <h2>{c.chartAreasOutlook}</h2>
+          </section> : <ChartFeedStatus locale={locale} title={c.areasTitle} {...live} />}
           <ul className="areas-grid">
-            {ids.map(id => <li key={id}><a href={href(`${root}/${id}`)} data-area={id}>
-              <span className="areas-icon"><GlyphIcon name={id} size={22} /></span>
-              <strong>{c[`areas${areas[id]}`]}</strong>
-              <small>{c[`areas${areas[id]}Theme`]}</small>
-            </a></li>)}
+            {ids.map(id => {
+              const month = live.data?.feed?.areas.find(row => row.area === areaKeys[id])?.month;
+              const summary = month?.support[0] ?? month?.watch[0];
+              return <li key={id}><a href={href(`${root}/${id}`)} data-area={id}>
+                <span className="areas-icon"><GlyphIcon name={id} size={22} /></span>
+                <strong>{c[`areas${areas[id]}`]}</strong>
+                {summary && <small>{summary}</small>}
+              </a></li>;
+            })}
           </ul>
         </>}
-        <footer>{c.areasFooter}</footer>
+        <footer>{c.chartLiveFooter}</footer>
       </div>
       <BottomNav floating active="chart" label={c.navigation}
         hrefs={{ home: href('/'), chart: href('/chart'), planning: href('/planning'), ask: href('/ask'), more: href('/more') }}

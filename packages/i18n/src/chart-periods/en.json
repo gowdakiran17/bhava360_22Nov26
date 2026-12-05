@@ -1,0 +1,9 @@
+{
+  "chartReminderDevice": "Show reminders in this app on this device",
+  "chartCurrentChapter": "Current chapter",
+  "chartNextChapter": "Next chapter",
+  "chartUpcomingPeriodChanges": "Upcoming period changes and your personal notes",
+  "chartEventNote": "Personal note",
+  "chartEventDate": "Event date",
+  "chartEventSaveFailed": "The note could not be saved on this device. You can try again."
+}

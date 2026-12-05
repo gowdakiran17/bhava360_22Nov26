@@ -34,6 +34,16 @@ describe('device-local saved items', () => {
     expect(dispatchEvent.mock.lastCall?.[0]).toMatchObject({ type: savedChangeEvent, detail: { profileId: 'asha' } });
   });
 
+  it('stores personal events alongside existing saved items for the same profile', () => {
+    const note = { id: 'event', title: 'Asha’s note', date: '1999-01-20' };
+    expect(addSaved('report', 'asha', { id: 'report', title: 'Asha' })).toBe(true);
+    expect(addSaved('event', 'asha', note)).toBe(true);
+    expect(listSaved('event', 'asha')).toEqual([note]);
+    expect(listSaved('event', 'ravi')).toEqual([]);
+    expect(removeSaved('event', 'asha', note.id)).toBe(true);
+    expect(listSaved('report', 'asha')).toHaveLength(1);
+  });
+
   it('notifies subscribers when another tab changes a profile’s store', async () => {
     const events = new EventTarget();
     vi.stubGlobal('window', { addEventListener: events.addEventListener.bind(events), dispatchEvent });

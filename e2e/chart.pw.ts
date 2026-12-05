@@ -93,10 +93,9 @@ for (const locale of ['en', 'kn'] as const)
         .check();
       await page.getByRole('radio', { name: c.chartD9, exact: true }).check();
       await expect(page.locator('.kundali-grid')).toHaveCount(0);
-      await page
-        .getByRole('button', { name: c.chartTimeline, exact: false })
-        .click();
-      await expect(page.getByRole('dialog')).toContainText(c.comingSoon);
+      await expect(page.getByRole('link', { name: c.chartTimeline, exact: false }))
+        .toHaveAttribute('href', '/chart/dasha?lang=' + locale);
+
       await page.keyboard.press('Escape');
       await page.locator('.appbar button').first().click();
       await page.getByRole('button', { name: /Ravi/ }).click();

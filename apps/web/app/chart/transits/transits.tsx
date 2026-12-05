@@ -5,6 +5,7 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import { BottomNav, GlyphIcon, Sheet } from '@bhava360/ui';
 import type { TransitView, TransitsDTO } from '../../../../api/src/consumer/transits';
 import { ChartFeedStatus, ChartProfile, useChartFeed } from '../live-feed';
+import { useChartReminder } from '../reminder';
 import { chartHref } from '../live-display';
 import { liveTransits, slow, fast, phases, steps } from './display';
 import './transits.css';
@@ -32,7 +33,7 @@ function Hero({ stamp, title, children }: { stamp: ReactNode; title: string; chi
 function Reading({ c, children, ai }: { c: Copy; children: string | null; ai: boolean }) {
   return <section className="transits-reading">
     <h3 className="transits-kicker"><Orb sparkle={ai} />{ai ? c.transitsAI : c.chartLiveReading}</h3>
-    <p>{children ?? c.transitsSoon}</p>
+    <p>{children ?? c.chartReadingUnavailable}</p>
   </section>;
 }
 
@@ -82,7 +83,7 @@ function MoveSheet({ c, open, close, sample, reading }: {
       <section className="transits-sheet-card">
         <h3 className="transits-kicker">{c.transitsFromMoon}</h3><p>{c.transitsMoonNote}</p>
       </section>
-      <Tradition c={c} title={c.transitsRahuName}><p>{c.transitsDusk}</p></Tradition>
+      {sample && <Tradition c={c} title={c.transitsRahuName}><p>{c.transitsDusk}</p></Tradition>}
     </Sheet>
   </div>;
 }
@@ -133,14 +134,14 @@ function SadeSati({ c, ahead, sample, live }: {
         ))}
       </ul>
     </section>
-    <Tradition c={c} title={c.transitsSaturday}>
+    {sample && <Tradition c={c} title={c.transitsSaturday}>
       <ul className="transits-customs"><li>{c.transitsLamp}</li><li>{c.transitsTemple}</li></ul>
       <p>{c.transitsNoPurchase}</p>
-    </Tradition>
+    </Tradition>}
   </>;
 }
 
-function SaturnAhead({ c }: { c: Copy }) {
+function SaturnAhead({ c, familyTone }: { c: Copy; familyTone?: string }) {
   return <>
     <Hero stamp={c.transitsAhead} title={c.transitsAheadHeading} />
     <section className="transits-group">
@@ -155,7 +156,7 @@ function SaturnAhead({ c }: { c: Copy }) {
     <section className="transits-row transits-family">
       <Icon glyph="family" />
       <div><h2>{c.transitsFamily}</h2><small>{c.transitsFamilyCopy}</small></div>
-      <span className="transits-pill">{c.transitsSoon}</span>
+      {familyTone && <span className="transits-pill">{familyTone}</span>}
     </section>
   </>;
 }
@@ -172,8 +173,7 @@ export function Transits({ locale, view, preserveLocale = false, sample = false,
   const live = state.data?.feed ? liveTransits(state.data, locale) : null;
   const c = live?.copy ?? catalogue(locale);
   const [moveOpen, setMoveOpen] = useState(false);
-  const [remind, setRemind] = useState(true);
-  const [comingSoon, setComingSoon] = useState(false);
+  const [remind, toggleReminder] = useChartReminder(sample);
   const href = (path: string) => chartHref(path, locale, preserveLocale, date, sample);
   const back = view === 'sky' ? '/chart' : view === 'sade-sati' ? root : root + '/sade-sati';
   const title = view === 'sky' ? c.transitsTitle : view === 'sade-sati' ? c.transitsSade : c.transitsAhead;
@@ -197,12 +197,13 @@ export function Transits({ locale, view, preserveLocale = false, sample = false,
         <Movers c={c} group="slow" openMove={() => setMoveOpen(true)} />
         <Movers c={c} group="fast" openMove={() => setMoveOpen(true)} />
         <button className="transits-card transits-remind" type="button" role="switch"
-          aria-checked={sample && remind} onClick={() => sample ? setRemind(!remind) : setComingSoon(true)}>
-          <strong>{c.transitsRemind}{!sample && ' · ' + c.transitsSoon}</strong><span aria-hidden="true" />
+          aria-checked={remind} onClick={toggleReminder}>
+          <strong>{sample ? c.transitsRemind : c.chartReminderDevice}</strong><span aria-hidden="true" />
         </button>
+        {!sample && remind && <p className="transits-aside">{c.transitsLastEntryCopy}</p>}
       </>}
       {(sample || live) && view === 'sade-sati' && <SadeSati c={c} sample={sample} live={live} ahead={href(root + '/saturn-ahead')} />}
-      {(sample || live) && view === 'saturn-ahead' && <SaturnAhead c={c} />}
+      {(sample || live) && view === 'saturn-ahead' && <SaturnAhead c={c} familyTone={live?.familyTone} />}
       <footer>{sample ? c.transitsFooter : c.chartLiveFooter}</footer>
     </div>
     <BottomNav floating active="chart" label={c.navigation}
@@ -210,10 +211,5 @@ export function Transits({ locale, view, preserveLocale = false, sample = false,
       labels={{ home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore }} />
     {(sample || live) && view === 'sky' && <MoveSheet c={c} sample={sample} reading={live?.reading}
       open={moveOpen} close={() => setMoveOpen(false)} />}
-    {comingSoon && <div className="transits-move">
-      <Sheet open title={c.transitsRemind} closeLabel={c.transitsClose} onClose={() => setComingSoon(false)}>
-        <p>{c.transitsSoon}</p>
-      </Sheet>
-    </div>}
   </main>;
 }

@@ -1,5 +1,7 @@
 import { resolveBirth } from '../packages/core/src';
 import type { Locale } from '../packages/i18n/src';
+import { buildChart } from '../apps/api/src/consumer/chart';
+import { buildChartAreas } from '../apps/api/src/consumer/chart-areas';
 import { buildDasha } from '../apps/api/src/consumer/dasha';
 import { buildTransits, type TransitView } from '../apps/api/src/consumer/transits';
 
@@ -15,9 +17,11 @@ for (const [id, name, city, latitude, longitude, day, time] of [
 ] as const) {
   const profile = { id, name, city, latitude, longitude, timeZone,
     birthInstantUtc: resolveBirth(day, time, timeZone), timePrecision: 'known' as const };
+  const chart = await buildChart(profile, ...args);
+  const areas = await buildChartAreas(profile, ...args);
   const dasha = await buildDasha(profile, ...args);
   const transits = [];
   for (const view of views) transits.push(await buildTransits(profile, view, ...args));
-  fixtures.push({ dasha, transits });
+  fixtures.push({ chart, areas, dasha, transits });
 }
 process.stdout.write(JSON.stringify(fixtures));

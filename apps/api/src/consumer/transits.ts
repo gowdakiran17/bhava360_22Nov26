@@ -1,7 +1,7 @@
 import type { PhrasingPort } from '@bhava360/ai';
 import { projectGochara, projectVedicTransitAreas } from '@bhava360/engine-vedic';
 import type { Locale } from '@bhava360/i18n';
-import { glossaryTerm, label, reading, fromVedicTransitAreas } from '@bhava360/interpretation';
+import { glossaryTerm, label, reading, fromVedicTransitAreas, homeContent, homeCopySelection, validPhrasing } from '@bhava360/interpretation';
 import { chartContext } from './chart-context';
 import type { HomeProfile } from './home';
 import { getVedicEngine, getVedicTransitAreaEngine } from './runtime';
@@ -46,11 +46,15 @@ export async function buildTransits(
     endUtc: days(horizon), movers: view === 'sky' ? undefined : ['saturn'],
   });
   const { rows, saturn } = facts.admin;
+  const publicLine = (text?: string | null) => {
+    const line = homeCopySelection(locale, 'consumer')(text);
+    return line && validPhrasing(line, line, locale, []) ? line : null;
+  };
   const approved = new Set(approvedRules);
   const forRow = (row: (typeof rows)[number]) => {
     if (environment === 'test' && row.moonHouse !== null)
       approved.add('vedic.transits.' + row.body + '-moon-house-' + row.moonHouse);
-    return projectGochara({ admin: { ...facts.admin, rows: [row] } }, approved, locale)[0]?.text ?? null;
+    return publicLine(projectGochara({ admin: { ...facts.admin, rows: [row] } }, approved, locale)[0]?.text);
   };
   const currentPhase = saturn?.segments.find(contains)?.phase ?? null;
   const activeEpisode = saturn?.episodes.find(contains);
@@ -73,10 +77,12 @@ export async function buildTransits(
     if (environment === 'test')
       for (const signal of fromVedicTransitAreas(areaFacts).signals)
         if (signal.readingId) approved.add(signal.readingId);
+    const balance = homeContent(areaFacts, [], approved, locale, 'consumer').areas;
     return projectVedicTransitAreas(areaFacts, locale, approved)
       .flatMap(({ area, user_text }) => {
         const name = label('life-areas/catalog.yaml#' + area, locale);
-        return name && user_text.length ? [{ name, text: user_text[0] }] : [];
+        const text = user_text.map(publicLine).find(Boolean);
+        return name && text ? [{ area, name, text, tone: balance.find(row => row.area === area)?.tone ?? null }] : [];
       });
   }
   if (view === 'sky') {
@@ -133,6 +139,8 @@ export async function buildTransits(
     nextPhase: nextPhase && phaseEnd ? { startUtc: nextPhase.startUtc, endUtc: phaseEnd } : null,
     nextMainStart: nextMain?.startUtc ?? null,
     nextCycleStart: nextEpisode?.startUtc ?? null,
+    areas: await areaLines(),
+    phaseAvailable: saturn !== null,
   } };
 }
 

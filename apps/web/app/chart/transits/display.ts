@@ -21,58 +21,57 @@ export function liveTransits(data: TransitsDTO, locale: Locale) {
   const phaseIndex = phase ? Object.keys(phaseNames).indexOf(phase) : -1;
   const phaseAvailable = feed && 'phaseAvailable' in feed && feed.phaseAvailable;
   const phaseLabel = phase ? c[`transitsLive${phaseNames[phase]}`]
-    : phaseAvailable ? c.transitsLiveOutside : c.transitsSoon;
+    : phaseAvailable ? c.transitsLiveOutside : c.chartAddBirthTime;
+  const noDates = phaseAvailable ? c.chartNoDates : c.chartAddBirthTime;
+  const noReading = c.chartReadingUnavailable;
   let reading: { text: string | null; aiLine: string | null } | undefined;
   let years = ['', '', '', ''];
   let barStyle: CSSProperties | undefined;
   let phaseStyles: CSSProperties[] | undefined;
+  let familyTone: string | undefined;
 
   if (feed?.view === 'sky') {
     copy.transitsSkyStamp = c.transitsLiveStamp.replace('{date}',
       f(instantUtc, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }));
-    copy.transitsSkyIntro = feed.moon ?? c.transitsSoon;
+    copy.transitsSkyIntro = feed.moon ?? feed.areas.find(a => a.area === 'health')?.text ?? noReading;
     copy.transitsLastEntry = c.transitsSade + ' · ' + phaseLabel;
-    copy.transitsLastEntryCopy = feed.cycleEnd ? c.transitsLiveUntil.replace('{date}', date(feed.cycleEnd)) : c.transitsSoon;
+    copy.transitsLastEntryCopy = feed.cycleEnd ? c.transitsLiveUntil.replace('{date}', date(feed.cycleEnd)) : phaseAvailable ? c.chartNoActiveCycle : noDates;
     for (const name of [...slow, ...fast]) {
       const p = feed.movers.find(mover => mover.body === name.toLowerCase());
       copy[`transits${name}`] = p?.name
-        ? [p.name, p.sign].filter(Boolean).join(' · ') : c.transitsSoon;
-      copy[`transits${name}Copy`] = p?.text ?? c.transitsSoon;
+        ? [p.name, p.sign].filter(Boolean).join(' · ') : noDates;
+      copy[`transits${name}Copy`] = p?.text ?? noReading;
       if (name !== 'Ketu')
         copy[`transits${name}Date`] = p?.next
-          ? c.transitsLiveUntil.replace('{date}', date(p.next.startUtc)) : c.transitsSoon;
+          ? c.transitsLiveUntil.replace('{date}', date(p.next.startUtc)) : noDates;
     }
     const rahu = feed.movers.find(p => p.body === 'rahu');
     const ketu = feed.movers.find(p => p.body === 'ketu');
-    copy.transitsMoveDate = rahu?.next ? date(rahu.next.startUtc) : c.transitsSoon;
+    copy.transitsMoveDate = rahu?.next ? date(rahu.next.startUtc) : noDates;
     copy.transitsMoveHeading = rahu?.next?.sign && ketu?.next?.sign
       ? c.transitsLiveMove.replace('{rahu}', rahu.next.sign).replace('{ketu}', ketu.next.sign)
-      : c.transitsSoon;
-    copy.transitsRahuHouse = rahu?.next?.sign ?? c.transitsSoon;
-    copy.transitsKetuHouse = ketu?.next?.sign ?? c.transitsSoon;
+      : noDates;
+    copy.transitsRahuHouse = rahu?.next?.sign ?? noDates;
+    copy.transitsKetuHouse = ketu?.next?.sign ?? noDates;
     copy.transitsFromMoon = c.transitsLiveAreas;
-    copy.transitsMoonNote = feed.areas.slice(0, 2).map(({ name, text }) => name + ' · ' + text).join(' ') || c.transitsSoon;
-    copy.transitsDusk = c.transitsSoon;
+    copy.transitsMoonNote = feed.areas.slice(0, 2).map(({ name, text }) => name + ' · ' + text).join(' ') || noReading;
     reading = feed.move;
   }
 
   if (feed?.view === 'sade-sati') {
     copy.transitsCycle = c.transitsSade;
     copy.transitsStretch = phaseLabel;
-    copy.transitsCycleIntro = feed.cycle ? dates(feed.cycle) : c.transitsSoon;
+    copy.transitsCycleIntro = feed.cycle ? dates(feed.cycle) : noDates;
     copy.transitsReturn = feed.upcomingReturn
-      ? c.transitsLiveReturn.replace('{date}', date(feed.upcomingReturn)) : c.transitsSoon;
-    copy.transitsRoutine = feed.areas[0]?.text ?? c.transitsSoon;
-    copy.transitsSaving = feed.areas[1]?.text ?? c.transitsSoon;
-    copy.transitsElders = feed.areas[2]?.text ?? c.transitsSoon;
-    copy.transitsLamp = c.transitsSoon;
-    copy.transitsTemple = c.transitsSoon;
-    copy.transitsNoPurchase = c.transitsSoon;
+      ? c.transitsLiveReturn.replace('{date}', date(feed.upcomingReturn)) : c.chartNoReturn;
+    copy.transitsRoutine = feed.areas.find(a => a.area === 'health')?.text ?? noReading;
+    copy.transitsSaving = feed.areas.find(a => a.area === 'money')?.text ?? noReading;
+    copy.transitsElders = feed.areas.find(a => a.area === 'family-home')?.text ?? noReading;
     const marks = phases.map((name, index) => {
       const p = feed.phases[index];
       const phaseKey = phaseNames[p.phase];
       copy[`transits${name}`] = [c[`transitsLive${phaseKey}`], p.sign].filter(Boolean).join(' · ');
-      copy[`transits${name}Copy`] = p.dates ? dates(p.dates) : c.transitsSoon;
+      copy[`transits${name}Copy`] = p.dates ? dates(p.dates) : noDates;
       return p.dates?.startUtc;
     });
     if (feed.cycle) {
@@ -106,12 +105,16 @@ export function liveTransits(data: TransitsDTO, locale: Locale) {
 
   if (feed?.view === 'saturn-ahead') {
     copy.transitsFourth = c.transitsLiveNextPhase;
-    copy.transitsEndsCopy = feed.cycleEnd ? date(feed.cycleEnd) : c.transitsSoon;
-    copy.transitsFourthCopy = feed.nextPhase ? dates(feed.nextPhase) : c.transitsSoon;
-    copy.transitsPeriodCopy = feed.nextMainStart ? date(feed.nextMainStart) : c.transitsSoon;
-    copy.transitsNextCopy = feed.nextCycleStart ? date(feed.nextCycleStart) : c.transitsSoon;
-    copy.transitsOther = c.transitsSoon;
-    copy.transitsFamilyCopy = c.transitsSoon;
+    copy.transitsEndsCopy = feed.cycleEnd ? date(feed.cycleEnd) : phaseAvailable ? c.chartNoActiveCycle : noDates;
+    copy.transitsFourthCopy = feed.nextPhase ? dates(feed.nextPhase) : noDates;
+    copy.transitsPeriodCopy = feed.nextMainStart ? date(feed.nextMainStart) : noDates;
+    copy.transitsNextCopy = feed.nextCycleStart ? date(feed.nextCycleStart) : noDates;
+    copy.transitsOther = feed.areas.find(a => a.area === 'health')?.text ?? noReading;
+    const family = feed.areas.find(a => a.area === 'family-home');
+    copy.transitsFamilyCopy = family?.text ?? noReading;
+    familyTone = family?.tone ? {
+      Supportive: c.chartStrong, Steady: c.steady, 'Take care': c.chartGrowing,
+    }[family.tone] : undefined;
   }
-  return { copy, instantUtc, phaseIndex, years, reading, barStyle, phaseStyles };
+  return { copy, instantUtc, phaseIndex, years, reading, barStyle, phaseStyles, familyTone };
 }
