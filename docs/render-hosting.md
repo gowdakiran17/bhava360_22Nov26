@@ -1,35 +1,147 @@
-# Render hosting
+# Render free-plan TEST stack
 
-The root Blueprint defines two Singapore Starter web services. Both use Node
-22 from `.nvmrc`, build from the monorepo root, and serve `/` as a health check.
-Render supplies `PORT` and Next.js sets `NODE_ENV`. The existing API and database
-are managed separately. Keep Vercel serving the current domains until cutover.
+All resources use the **Free** plan in Singapore. The root `render.yaml`
+defines Node 22 web and admin services and the test Postgres instance. The
+existing API remains dashboard-managed so a Blueprint sync cannot replace it
+or create a suffixed duplicate. Use manual deploys for all three services.
 
-| Service | Dashboard environment variables |
-| --- | --- |
-| `bhava360-22nov26-test-web` | `API_ORIGIN`, `APP_ENV`, `APP_DISPLAY_NAME`, `TRUSTED_CLIENT_IP_HEADER` |
-| `bhava360-22nov26-test-admin` | None for the current admin app |
+| Resource | Render name | Configuration |
+| --- | --- | --- |
+| Postgres | `bhava360-22nov26-test-db` | Database and user both `bhava360` |
+| Consumer web | `bhava360-22nov26-test-web` | Node 22, `/health`, `APP_ENV=test`, `API_ORIGIN=https://bhava360-22nov26-test-api.onrender.com`; supply `APP_DISPLAY_NAME` when creating the service |
+| Admin | `bhava360-22nov26-test-admin` | Node 22, `/health`; no application environment variables because the admin app currently makes no backend calls |
+| Existing API | `bhava360-22nov26-test-api` (`srv-dc7tlqtg1s2s73842h90`) | Node 22, `/health`; dashboard settings below |
 
-Set `API_ORIGIN` to the HTTPS origin of the existing Render API service
-`bhava360-22nov26-test-api`. The web app forwards same-origin `/consumer/*`
-requests there. Set `APP_ENV` for the intended environment and use
-`APP_DISPLAY_NAME` to override the default brand if needed. Configure
-`TRUSTED_CLIENT_IP_HEADER` only with an ingress that overwrites the header and
-prevents clients from supplying its value. Otherwise leave it unset.
+## Creation and cutover order
 
-1. Get Kiran's approval before creating the two Starter services. Budget about
-   US$7 per month for each.
-2. In Render, create a Blueprint from this repository's `main` branch after
-   the PR lands. Supply the web settings in Render. Automatic deploys are off,
-   so use manual deploys for subsequent releases.
-3. Check both Render URLs over HTTPS. Confirm that each root page loads and
-   that a read-only web `/consumer/*` request reaches the existing API. The API
-   accepts consumer mutations only from the exact `WEB_ORIGIN`, so verify the
-   full consumer flow after the origin is switched.
-4. At cutover, add the public domain to the web service and the separate admin
-   subdomain to the admin service. Point their DNS records to the targets shown
-   in Render and confirm TLS for both. If the public origin changes, coordinate
-   the existing API's `WEB_ORIGIN` update with the switch. If the staff API
-   origin allowlist uses the admin hostname, coordinate its `ADMIN_ORIGIN`
-   update as well. Verify the routes on both custom domains. For rollback,
-   restore the prior DNS records and any API origin settings changed at cutover.
+1. Create the empty Free Postgres first in the Render dashboard using the
+   name, region, database and user above. Leave external access at Render's
+   default for the one-time migration.
+2. After this PR merges, plan the Blueprint from the repository root with
+   `render ea blueprints create --branch main --existing-resources adopt --auto-sync false`.
+   Confirm the plan keeps the exact database from step 1 and creates the
+   two Free web services. Supply `APP_DISPLAY_NAME` when approving the plan.
+   See [Render's Blueprint creation steps](https://render.com/docs/infrastructure-as-code).
+   Leave `TRUSTED_CLIENT_IP_HEADER`
+   unset because the web proxy forwards only same-origin `/consumer/*`
+   requests and Render's header cannot be assumed to overwrite client input.
+3. Kiran updates the existing API in the Render dashboard using the settings
+   below, then manually redeploys it.
+4. After direct approval from Kiran, apply the migration and fixture seed
+   below to the empty test database, then tighten its external access.
+5. Open `/health` on the web and admin origins and confirm HTTP 200 with
+   `{"status":"ok"}`. Confirm the existing API's `/health` also returns 200.
+   From the web origin, sign in with fixture phone `9000000001` using the
+   test sign-in flow. In the browser network panel verify that a
+   `/consumer/*` request (for example, `GET /consumer/session`) succeeds
+   through the Render web origin.
+
+The browser talks only to the web origin. The web route
+`apps/web/app/consumer/[...path]` proxies `/consumer/*` to `API_ORIGIN`.
+The API issues a host-only `__Host-bhava-consumer` cookie through the web
+origin and accepts consumer mutations only when the request's `Origin`
+equals `WEB_ORIGIN` exactly. Switch `WEB_ORIGIN` to the Render web URL
+before testing sign-in.
+
+## Existing API dashboard settings
+
+Use the Node runtime, Singapore region, Free plan, `NODE_VERSION=22` and
+manual deploys (turn auto deploy off). Build from the repository root.
+
+```sh
+corepack enable && corepack prepare pnpm@10.32.1 --activate && pnpm install --frozen-lockfile --prod=false --filter @bhava360/api... && pnpm --filter @bhava360/api build
+```
+
+```sh
+cd apps/api && node_modules/.bin/next start --hostname 0.0.0.0 --port $PORT
+```
+
+In the API dashboard, set `DATABASE_URL` by copying the new Postgres
+instance's **Internal Database URL** directly from its dashboard. Set
+`WEB_ORIGIN` and `ADMIN_ORIGIN` to the exact HTTPS origins Render assigned the
+web and admin services, respectively. Use two different origins with no
+trailing slash or path. Keep `APP_ENV=test`, the existing AI settings, and
+the existing `SESSION_SECRET` and `ADMIN_SESSION_SECRET`. Each session secret
+must be at least 32 characters, and their values must differ.
+
+Keep all sensitive values in the dashboard. Dashboard-only variable names
+include `DATABASE_URL`, `SESSION_SECRET`, `ADMIN_SESSION_SECRET`,
+`ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `RESEND_API_KEY`,
+`ADMIN_BOOTSTRAP_OWNER_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, `RAZORPAY_KEY_ID`,
+`RAZORPAY_KEY_SECRET`, and any other configured AI or mail provider key.
+
+## One-time migration and fixture seed
+
+Run this procedure only after Kiran directly approves it and only for the
+new, empty `bhava360-22nov26-test-db` backing the `APP_ENV=test` API. Never
+run it for production. The repo's `pnpm db:migrate` CLI remains loopback-only.
+
+From the repository root on a machine with Bash and `psql`, verify the
+resource name in the Render dashboard. Copy its **External Database URL**
+into the shell variable using silent input below. Keep shell tracing off and
+keep the URL out of shell history, logs, and files. Run this in a private
+shell because the client receives the expanded connection argument.
+
+```bash
+set +x
+IFS= read -rs RENDER_TEST_DB_URL
+```
+
+```bash
+(
+  set -e
+  : "${RENDER_TEST_DB_URL:?Load the external URL in this shell first}"
+  export PGSSLMODE=require
+  psql -X --dbname="$RENDER_TEST_DB_URL" --set=ON_ERROR_STOP=1 --single-transaction \
+    --command="SELECT pg_advisory_xact_lock(hashtext('bhava360.db.migrations'))" \
+    --command='CREATE TABLE IF NOT EXISTS bhava_migrations (version integer PRIMARY KEY)' \
+    --file=packages/db/drizzle/001.up.sql \
+    --command='INSERT INTO bhava_migrations VALUES (1)' \
+    --file=packages/db/drizzle/002.up.sql \
+    --command='INSERT INTO bhava_migrations VALUES (2)' \
+    --file=packages/db/drizzle/003.up.sql \
+    --command='INSERT INTO bhava_migrations VALUES (3)'
+  psql -X --dbname="$RENDER_TEST_DB_URL" --set=ON_ERROR_STOP=1 --single-transaction \
+    --file=scripts/render-test-seed.sql
+)
+unset RENDER_TEST_DB_URL
+```
+
+The migration and ledger updates commit together. The separate fixture seed
+runs only after the migration succeeds. If that seed fails after the migration
+commits, retry just the seed transaction. The seed contains only the five
+synthetic people and example.test staff fixtures. After seeding, remove all
+external IP ranges in the database dashboard to allow only internal access.
+
+### Local verification
+
+Use the test suite's embedded Postgres on loopback and create two empty
+databases. Run the migration and seed block above on the first database
+with a loopback URL and `sslmode=disable` for the disposable server. Run
+`pnpm db:migrate` with the second loopback URL in `DATABASE_URL`. Compare
+`pg_dump --schema-only --schema=public --no-owner --no-privileges` between
+the databases, omitting the random `\restrict` and `\unrestrict` lines
+that newer clients emit. Query `SELECT version FROM bhava_migrations ORDER BY version`
+in both and expect rows 1, 2, and 3. Dump the first database with
+`pg_dump --data-only --schema=public` before and after replaying just the
+seed transaction to check idempotence.
+
+This check passed on embedded Postgres 18.7. The schemas and ledger
+matched, the seed produced five users, six profiles, ten identities and
+six staff users, and replaying it left the data dump unchanged.
+
+## Free-plan limits and rollback
+
+Free web services sleep after about 15 minutes idle and the first request can
+take up to a minute. A first visit can incur two cold starts when both web and
+API are asleep. The web proxy gives the upstream 15 seconds, so a consumer
+request can time out during the API cold start. Retry once the API is awake.
+All free web services in the workspace share about 750 instance hours per
+month. Free Postgres has 1 GB storage and 256 MB RAM, expires 30 days after
+creation, and is limited to one Free Postgres instance per workspace.
+See [Render's Free limits](https://render.com/docs/free).
+
+Keep the Vercel project untouched until Kiran cuts over. Render serves the
+test stack after cutover. Keep the old database untouched throughout. To
+roll back, restore the previous routing and the prior API dashboard
+connection and origin settings, then manually redeploy the API.
