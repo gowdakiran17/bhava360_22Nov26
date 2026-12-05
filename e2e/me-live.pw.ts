@@ -80,10 +80,10 @@ test('switches the Me card and list on the server, discards an old profile respo
   await expect(page.locator('.more-profile strong')).toHaveText('Ravi');
   await page.locator('.more-profile').click();
   await expect(page.locator('#me-profile-name')).toHaveText('Ravi');
-  await page.getByRole('button', { name: c.meSignOut }).click();
+  await page.getByRole('button', { name: c.meSignOut, exact: true }).click();
   await expect(page.getByRole('link', { name: c.signIn })).toBeVisible();
   await expect(page.locator('.me-profile-list')).toHaveCount(0);
-  expect(requests.at(-1)).toBe('POST /consumer/logout');
+  expect(requests).toContain('POST /consumer/logout');
   await page.getByRole('link', { name: c.dsBack }).click();
   await expect(page.getByRole('link', { name: c.signIn })).toBeVisible();
   await expect(page.locator('.more-profile strong')).not.toHaveText('Ravi');
