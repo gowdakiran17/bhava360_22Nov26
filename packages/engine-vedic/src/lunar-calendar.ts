@@ -137,13 +137,16 @@ export type FestivalId =
   | 'ekadashi'
   | 'pradosh'
   | 'purnima'
-  | 'amavasya';
+  | 'amavasya'
+  | 'utpanna' | 'vinayaka' | 'vivah' | 'subramanya' | 'dhanu'
+  | 'mokshada' | 'hanuman' | 'datta' | 'christmas' | 'sankashti';
 interface Festival {
   id: FestivalId;
   date: string;
   startUtc: string;
   endUtc?: string;
   enteredSign?: number;
+  parana?: ReturnType<typeof interval>;
 }
 export function festivals(
   day: SolarDay,
@@ -156,16 +159,46 @@ export function festivals(
 ) {
   const { sunrise: rise, sunset: set, date } = day;
   const result: Festival[] = [];
+  if (day.start !== undefined && date.endsWith('-12-25')) {
+    result.push({ id: 'christmas', date, startUtc: utcAtJulianDay(day.start) });
+  }
   if (rise === null) return result;
   const next = nextDay.sunrise;
   const atRise = tithiInterval(rise);
-  if (calendar.month(rise).name !== null) {
+  const month = calendar.month(rise);
+  let parana: Festival['parana'];
+  if (sunriseLabels.ekadashi.includes(atRise.number) && next !== null && nextDay.sunset !== null) {
+    const start = Math.max(next, atRise.end);
+    const dwadashi = tithiInterval(atRise.end);
+    const end = Math.min(dwadashi.end, next + (nextDay.sunset - next) / 3);
+    if (start < end) parana = interval(start, end);
+  }
+  if (month.name !== null) {
     for (const id of ['ekadashi', 'purnima', 'amavasya'] as const)
       if (sunriseLabels[id].includes(atRise.number))
-        result.push({ id, date, ...interval(atRise.start, atRise.end) });
+        result.push({ id, date, ...interval(atRise.start, atRise.end), ...(id === 'ekadashi' && parana ? { parana } : {}) });
+  }
+  const lunarRules: [FestivalId, number, string?][] = [
+    ['vinayaka', 4], ['sankashti', 19],
+    ['utpanna', 26, 'margashirsha'], ['vivah', 5, 'margashirsha'],
+    ['subramanya', 6, 'margashirsha'], ['mokshada', 11, 'margashirsha'],
+    ['hanuman', 13, 'margashirsha'], ['datta', 15, 'margashirsha'],
+  ];
+  if (previousDay.sunrise === null || previousDay.sunrise < atRise.start) {
+    for (const [id, number, namedMonth] of lunarRules) {
+      const observedMonth = month.profile === 'purnimanta' ? month.name : month.lunationNames[0];
+      // Utpanna follows the Margashirsha dark fortnight in the Purnimanta convention.
+      const matchesMonth = id === 'utpanna' && month.profile === 'amanta'
+        ? month.lunationNames[0] === 'kartika' : observedMonth === namedMonth;
+      if (atRise.number === number && (!namedMonth || (month.kind === 'ordinary' && matchesMonth))) {
+        result.push({ id, date, ...interval(atRise.start, atRise.end),
+          ...((id === 'mokshada' || id === 'utpanna') && parana ? { parana } : {}) });
+      }
+    }
   }
   if (next === null || next <= rise) return result;
-  for (const e of solarIngresses(rise, next, sun))
+  for (const e of solarIngresses(rise, next, sun)) {
+    if (e.sign === 8) result.push({ id: 'dhanu', date, startUtc: utcAtJulianDay(e.at) });
     if (calendar.month(e.at).name !== null)
       result.push({
         id: 'sankranti',
@@ -173,6 +206,7 @@ export function festivals(
         startUtc: utcAtJulianDay(e.at),
         enteredSign: e.sign + 1,
       });
+  }
 
   // A skipped Pratipada belongs to the sunrise immediately before it.
   const candidate =

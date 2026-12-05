@@ -24,6 +24,7 @@ export type Marker =
   | 'plannerSunChange';
 export type Pick = {
   day: number;
+  calendar?: { startUtc: string; endUtc: string };
   title: string;
   text: string;
   windows: readonly string[];
@@ -37,6 +38,9 @@ export type Time = {
 export type Fact = readonly [label: string, value: string, note: string];
 export type DayData = {
   title: string;
+  profileId?: string;
+  date?: string;
+  calendar?: { startUtc: string; endUtc: string };
   tone: Tone | null;
   reading: string | null;
   ai: boolean;
@@ -94,7 +98,7 @@ export function livePlanner(
     },
   );
   const time = (value: string | null) => {
-    if (!value) return c.comingSoon;
+    if (!value) return c.panNoTime;
     const parts = clock.formatToParts(new Date(value));
     return parts
       .map(({ type, value }) =>
@@ -118,22 +122,25 @@ export function livePlanner(
               ? c.plannerGulika
               : c.plannerAvoidTitle,
       time: range(startUtc, endUtc),
-      note: text ?? c.comingSoon,
+      note: text ?? { rahu: c.planRahuNote, yama: c.planYamaNote, gulika: c.planGulikaNote, combined: c.planCombinedNote }[kind],
       kind: 'care',
     }),
   );
-  const { best, venus } = feed.times;
+  const { best, venus, abhijit } = feed.times;
   const times = [
     {
       title: best?.abhijit ? c.homeBestAbhijit : c.homeGoodTimes,
-      time: best ? range(best.startUtc, best.endUtc) : c.comingSoon,
-      note: c.comingSoon,
+      time: best ? range(best.startUtc, best.endUtc) : c.panNoTime,
+      note: best ? best.abhijit ? c.planAbhijitNote : c.planBestNote : c.panNoSchedule,
       kind: 'good',
     },
+    ...(abhijit && !best?.abhijit ? [{
+      title: c.homeBestAbhijit, time: range(abhijit.startUtc, abhijit.endUtc), note: c.planAbhijitNote, kind: 'good',
+    }] : []),
     {
       title: c.homeGoodVenusHora,
-      time: venus ? range(venus.startUtc, venus.endUtc) : c.comingSoon,
-      note: c.comingSoon,
+      time: venus ? range(venus.startUtc, venus.endUtc) : c.panNoTime,
+      note: venus ? c.planVenusNote : c.panNoSchedule,
       kind: 'leaf',
     },
     ...avoid.map((row) => ({
@@ -159,6 +166,7 @@ export function livePlanner(
         day: dayNumber(date),
         title,
         text,
+        calendar: windows[0] && { startUtc: new Date(windows[0].start).toISOString(), endUtc: new Date(windows[0].end).toISOString() },
         windows: windows.map(({ start, end }) => range(start, end)),
       })),
     ]),
@@ -185,6 +193,9 @@ export function livePlanner(
   );
   const currentTone = feed.days[currentDay - 1]?.tone;
   const monthTitle = datePart(1, { month: 'long', year: 'numeric' });
+  const toneNote = (tone: Tone | null | undefined) => tone === 'Supportive' ? c.planNoteSupportive
+    : tone === 'Take care' ? c.planNoteCare : tone === 'Steady' ? c.planNoteSteady
+    : feed.hasBirthTime === false ? c.planNoBirthTime : c.panNoData;
   return {
     detail:
       datePart(currentDay, {
@@ -207,7 +218,7 @@ export function livePlanner(
           ({ date, marker }) =>
             dateLabel(dayNumber(date)) + ' · ' + c[marker],
         )
-        .join(' · ') || c.comingSoon,
+        .join(' · ') || c.planNoKeyDates,
     picks,
     care: feed.days
       .filter(({ tone }) => tone === 'Take care')
@@ -215,7 +226,7 @@ export function livePlanner(
       .map(({ date }) => ({
         date: dateLabel(dayNumber(date)),
         title: c.takeCare,
-        text: c.comingSoon,
+        text: c.planNoteCare,
       })),
     times,
     lightTitle:
@@ -223,11 +234,11 @@ export function livePlanner(
         ? c.plannerLightDay
         : currentTone
           ? c[toneKeys[currentTone]]
-          : c.comingSoon,
-    lightNote: c.comingSoon,
+          : c.panNoData,
+    lightNote: toneNote(currentTone),
     rise,
     set,
-    reminder: c.comingSoon,
+    reminder: c.panReminderDevice,
     datePart,
     day(day, activity) {
       const tone = feed.days[day - 1]?.tone ?? null;
@@ -243,7 +254,10 @@ export function livePlanner(
           month: 'long',
         }),
         tone,
-        reading: today ? feed.reading : null,
+        profileId: data.profileId,
+        date: stamp(day).toISOString().slice(0, 10),
+        calendar: picks[activity]?.find(pick => pick.day === day)?.calendar,
+        reading: (today && feed.reading) || toneNote(tone),
         ai: today && Boolean(feed.aiLine),
         fits,
         windows:
@@ -256,10 +270,10 @@ export function livePlanner(
                 ({ name, end }, i) =>
                   [
                     [c.homeTithi, c.homeNakshatra, c.homeYoga][i],
-                    name ?? c.comingSoon,
+                    name ?? c.panNoTime,
                     name && end
                       ? fill(c.homeUntil, { date: time(end) })
-                      : c.comingSoon,
+                      : c.panNoTime,
                   ] as const,
               ),
               [

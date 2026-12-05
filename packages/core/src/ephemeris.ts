@@ -34,7 +34,16 @@ export interface TropicalHousePort {
 }
 export type WesternEphemerisPort = Pick<EphemerisPort,'longitude'> &
   Partial<Pick<EphemerisPort,'solarGeometry' | 'chiron'>> & TropicalHousePort;
+export type Eclipse = {
+  kind: 'solar' | 'lunar';
+  firstContactUtc: string;
+  maximumUtc: string;
+  lastContactUtc: string;
+  visible: boolean;
+};
+
 export interface EphemerisPort extends Partial<TropicalHousePort> {
+  nextEclipses?(jdUt: number, latitude: number, longitude: number): { events: Eclipse[]; nextVisible: Eclipse | null };
   /** Optional geocentric tropical asteroid position from locally available data. */
   chiron?(jdUt: number): ReturnType<EphemerisPort['longitude']> | null;
   /** Null when Swiss cannot solve Placidus. A numbered chart changes only ARMC. */

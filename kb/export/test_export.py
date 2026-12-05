@@ -251,7 +251,14 @@ class EngineExport(unittest.TestCase):
             'home-chapter-contact': ['mover', 'target', 'area'],
             'home-natal-contact': ['mover', 'target', 'area'],
             'home-best-focus': ['area'],
+            'home-anchor-headline-plain': ['area'],
+            'home-area-why-plain': ['area'],
+            'home-area-row-why-plain': ['area'],
+            'home-current-period-plain': [],
+            'home-longer-period-plain': [],
             **{f'home-star-{direction}': ['ruler', 'reflection']
+               for direction in ('support', 'neutral', 'caution')},
+            **{f'home-star-{direction}-plain': ['reflection']
                for direction in ('support', 'neutral', 'caution')},
         })
         self.assertEqual(set(messages), set(expected))

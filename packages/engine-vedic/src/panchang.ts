@@ -9,6 +9,7 @@ import type { Catalogue } from './catalogue';
 
 import {
   dayWindows,
+  slot,
   interval,
   horizonEvent,
   type SolarDay,
@@ -183,6 +184,7 @@ export function computeFestivalDays(
     const hit = solarDays.get(bounds.start);
     if (hit) return hit;
     const day = {
+      start: bounds.start,
       date: bounds.date,
       weekday: bounds.weekday,
       sunrise: context.onDay(bounds, 'rise'),
@@ -220,6 +222,7 @@ export function computePanchang(port: EphemerisPort, kb: Catalogue, input: Panch
       offset === 0 ? today : localDayBounds(instantUtc, timeZone, offset);
     return {
       weekday: bounds.weekday,
+      start: bounds.start,
       date: bounds.date,
       sunrise: onDay(bounds, 'rise'),
       sunset: onDay(bounds, 'set'),
@@ -230,6 +233,27 @@ export function computePanchang(port: EphemerisPort, kb: Catalogue, input: Panch
     next = solarDay(1);
   const { sunrise: rise, sunset: set } = day;
   const vara = sunriseWeekday(at, day, previous);
+  const weekday = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][day.weekday];
+  const timing = kb.resources['vedic/panchang/election-intervals.yaml'];
+  const durmuhurta = timing.durmuhurta[weekday];
+  const quietTimes = [
+    ...(rise !== null && set !== null && rise < set
+      ? (durmuhurta.day as number[]).map(i => slot(rise, set, i, 15)) : []),
+    ...(set !== null && next.sunrise !== null && set < next.sunrise
+      ? (durmuhurta.night as number[]).map(i => slot(set, next.sunrise!, i, 15)) : []),
+  ];
+  const nextStar = limbInterval(n.end + 1 / 86400, moon, kb.widths.nakshatra);
+  const nextTithi = limbInterval(t.end + 1 / 86400, elongation, kb.widths.tithi);
+  const otherKarana = limbInterval(k.index % 2 === 0 ? k.end + 1 / 86400 : k.start - 1 / 86400, elongation, kb.widths.karana);
+  const nameKarana = (index: number) => kb.tables.karana.fixed[index] ?? kb.tables.karana.movable[(index - 1) % 7];
+  const karanas = [k, otherKarana].sort((a, b) => a.start - b.start).map(value => ({
+    name: nameKarana(value.index), ...interval(value.start, value.end),
+  }));
+  const activeStar = kb.nakshatras[n.index].id.split('.').pop()!;
+  const ghati = (n.end - n.start) / 60;
+  const amritStart = n.start + ghati * timing.stars[activeStar].amrit;
+  const varaStart = vara === day.weekday ? rise : previous.sunrise;
+  const varaEnd = vara === day.weekday ? next.sunrise : rise;
   const resource = (file: string) =>
     kb.resources['vedic/panchang/' + file + '.yaml'];
   function moonEvent(event: 'rise' | 'set') {
@@ -253,6 +277,11 @@ export function computePanchang(port: EphemerisPort, kb: Catalogue, input: Panch
     sunriseUtc: rise === null ? null : utcAtJulianDay(rise),
     sunsetUtc: set === null ? null : utcAtJulianDay(set),
     vara,
+    varaInterval: vara !== null && varaStart !== null && varaEnd !== null ? interval(varaStart, varaEnd) : null,
+    durmuhurta: quietTimes,
+    amritKalam: interval(amritStart, amritStart + ghati * timing.duration_ghatis),
+    nextNakshatra: { ...kb.nakshatras[nextStar.index], ...interval(n.end, nextStar.end) },
+    nextTithi: { ...kb.tables.tithi[nextTithi.index], ...interval(t.end, nextTithi.end) },
     tithi: {
       ...kb.tables.tithi[t.index],
       ...interval(t.start, t.end),
@@ -266,12 +295,11 @@ export function computePanchang(port: EphemerisPort, kb: Catalogue, input: Panch
       name: kb.tables.yoga[y.index],
       ...interval(y.start, y.end),
     },
+    karanas,
     karana: {
       index: k.index,
       ...interval(k.start, k.end),
-      name:
-        kb.tables.karana.fixed[k.index] ??
-        kb.tables.karana.movable[(k.index - 1) % 7],
+      name: nameKarana(k.index),
     },
     convention,
   };
@@ -290,4 +318,29 @@ export function sunriseWeekday(
       : previous.sunrise === null
         ? null
         : previous.weekday;
+}
+
+/** Traditional weekday and lunar-star overlaps on a sunrise-to-sunrise day. */
+export function computeElectionYogas(port: EphemerisPort, kb: Catalogue, input: PanchangInput) {
+  const { today, onDay, moon } = panchangContext(port, kb, input);
+  const sunrise = onDay(today, 'rise');
+  const next = onDay(localDayBounds(input.instantUtc, input.timeZone, 1), 'rise');
+  if (sunrise === null || next === null) return [];
+  const rules = kb.resources['vedic/panchang/election-yogas.yaml'];
+  const weekday = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][today.weekday];
+  const matches: ({ kind: 'sarvartha' | 'amrita'; date: string } & ReturnType<typeof interval>)[] = [];
+  let at = sunrise;
+  let sample = sunrise;
+  while (at < next) {
+    const star = limbInterval(sample, moon, kb.widths.nakshatra);
+    const name = kb.nakshatras[star.index].id.split('.').pop()!;
+    const end = Math.min(star.end, next);
+    const times = interval(at, end);
+    if (rules.sarvartha[weekday].includes(name)) matches.push({ kind: 'sarvartha', date: today.date, ...times });
+    if (rules.amrita_siddhi[weekday] === name) matches.push({ kind: 'amrita', date: today.date, ...times });
+    // A crossing is found to finite precision. Step past it before looking up the next star.
+    at = end;
+    sample = end + 1 / 86400;
+  }
+  return matches;
 }

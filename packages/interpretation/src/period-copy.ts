@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { kbJson } from '@bhava360/core/kb-json';
 
 export type Locale = 'en' | 'kn' | 'hi';
-type Entry = { user_text?: string; term?: string; label?: string };
+type Entry = { user_text?: string; term?: string; meaning?: string; label?: string };
 const entries = kbJson<{ entries: Record<string, Entry> }>('public/catalog')
   .entries;
 const messages = Object.fromEntries(
@@ -38,5 +38,10 @@ export function reading(system: string, id: string, locale: Locale) {
 
 export function glossaryTerm(point: string, locale: Locale) {
   const key = entries[token('glossary/entries/' + point + '.yaml')]?.term;
+  return key ? messages[locale][key] : undefined;
+}
+
+export function glossaryMeaning(point: string, locale: Locale) {
+  const key = entries[token('glossary/entries/' + point + '.yaml')]?.meaning;
   return key ? messages[locale][key] : undefined;
 }

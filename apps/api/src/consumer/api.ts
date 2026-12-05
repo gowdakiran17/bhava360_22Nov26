@@ -23,6 +23,8 @@ import { buildChart } from './chart';
 import { buildCompatibility } from './compatibility';
 import { buildPlanner, buildPlannerDates } from './planner';
 import { buildNewClothes } from './new-clothes';
+import { buildEclipses } from './eclipses';
+import { buildPanchangPlus } from './panchang-plus';
 import { buildPanchang } from './panchang';
 import { buildDasha } from './dasha';
 import { buildTransits } from './transits';
@@ -159,7 +161,7 @@ export async function consumer(
       const ask = route === 'ask' && req.method === 'POST';
       const reports = route === 'reports' || route === 'year-ahead' || route === 'report-area';
       const prediction = req.method === 'GET' && [
-        'home', 'panchang', 'chart', 'brands', 'new-clothes',
+        'home', 'panchang', 'panchang-plus', 'eclipses', 'chart', 'brands', 'new-clothes',
         'compatibility', 'dasha', 'transits', 'baby-names', 'reports', 'year-ahead', 'report-area',
         'festivals', 'dates', 'planner', 'planner-dates',
       ].includes(route);
@@ -248,7 +250,7 @@ export async function consumer(
         });
         const input = toInput(profile);
         const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
-        const pin = url.searchParams.get('date');
+        const pin = route === 'panchang' ? url.searchParams.get('pin') : url.searchParams.get('date');
         const phrasing = aiConsent ? phrasingPort : undefined;
         if (ask) {
           const answer = await prepareAsk(pool, db, session, input, body, {
@@ -275,6 +277,8 @@ export async function consumer(
               western: moduleEnabled('module.western'), numerology: moduleEnabled('module.numerology'),
             }));
           }
+          if (route === 'eclipses') return json(await buildEclipses(input, enabled, settings.environment, pin, now));
+          if (route === 'panchang-plus') return json(await buildPanchangPlus(input, url.searchParams.get('view'), lang, approvedRules, enabled, settings.environment, pin, now, url.searchParams.get('from')));
           if (route === 'planner-dates')
             return json(await buildPlannerDates(input, url.searchParams.get('activity'),
               url.searchParams.get('from'), lang, approvedRules, enabled, settings.environment, pin, now));
@@ -294,13 +298,13 @@ export async function consumer(
             return json(await buildBabyNames({ ...input, timeZone: profile.birthZone }, ...args));
           if (route === 'festivals')
             return json(await buildFestivals(input, url.searchParams.get('month'), enabled,
-              settings.environment, pin, now));
+              settings.environment, pin, now, url.searchParams.get('calendarProfile')));
           if (route === 'dates')
             return json(await buildDates(input, {
               activity: url.searchParams.get('activity'), from: url.searchParams.get('from'),
               to: url.searchParams.get('to'), partner: partner && toInput(partner),
             }, ...args));
-          return json(await buildPanchang(input, ...args));
+          return json(await buildPanchang(input, ...args, true, url.searchParams.get('date')));
         };
         const params = new URLSearchParams(url.searchParams);
         params.delete('lang');

@@ -5,7 +5,7 @@ import type { HomeProfile } from './home';
 import { planningEngine, planningMeta } from './planning-calendar';
 
 type Festival = Pick<ReturnType<Awaited<ReturnType<typeof planningEngine>>['computeFestivalDays']>[number],
-  'id' | 'date' | 'startUtc' | 'endUtc'>;
+  'id' | 'date' | 'startUtc' | 'endUtc' | 'parana'>;
 const festivalMonths = factsCache<Festival[]>(96);
 
 export async function buildFestivals(
@@ -15,7 +15,11 @@ export async function buildFestivals(
   environment: string,
   pin: string | null,
   now = new Date(),
+  calendarProfile: string | null = null,
 ) {
+  calendarProfile ??= 'amanta';
+  if (calendarProfile !== 'amanta' && calendarProfile !== 'purnimanta') return invalid();
+  const convention = calendarProfile;
   const meta = planningMeta(profile, environment, pin, now);
   month ??= meta.localDate.slice(0, 7);
   if (!/^\d{4}-\d{2}$/.test(month)) return invalid();
@@ -28,7 +32,7 @@ export async function buildFestivals(
   }
   if (!enabled) return { ...meta, month, feed: null };
 
-  const festivals = await festivalMonths([timeZone, latitude, longitude, month], async () => {
+  const festivals = await festivalMonths([profile.id, timeZone, latitude, longitude, month, convention], async () => {
     const engine = await planningEngine();
     const instants = Array.from({ length: days }, (_, i) => {
       const day = month + '-' + String(i + 1).padStart(2, '0');
@@ -39,8 +43,8 @@ export async function buildFestivals(
         return [];
       }
     }).flat();
-    return engine.computeFestivalDays({ latitude, longitude, timeZone }, instants)
-      .map(({ id, date, startUtc, endUtc }) => ({ id, date, startUtc, endUtc }));
+    return engine.computeFestivalDays({ latitude, longitude, timeZone, calendarProfile: convention }, instants)
+      .map(({ id, date, startUtc, endUtc, parana }) => ({ id, date, startUtc, endUtc, parana }));
   });
   return { ...meta, month, feed: { festivals } };
 }

@@ -18,5 +18,6 @@ aliases: []
 reference_rules:
 - vedic.panchang.tithi
 used_by:
+- vedic.festivals.datta
 - vedic.panchang.purnima
 - vedic.panchang.tithi

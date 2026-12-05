@@ -74,7 +74,17 @@ and stops once it has three eligible dates. Unavailable activities have an empty
 result. Use `date` to pin the civil day in the test environment.
 
 Festivals uses the same profile bootstrap, then `GET /consumer/festivals` with
-an optional `month=YYYY-MM`. Festival facts are reused for the same month and
+an optional `month=YYYY-MM` and `calendarProfile=amanta|purnimanta`. Festival facts are reused for the same month and
 observer. Planning and Home reuse deterministic chart facts for the same profile
 inputs and calendar period. Session checks, rule approval, feature flags and AI
 consent are evaluated for each request.
+
+Panchang accepts `date=YYYY-MM-DD` in every environment within five years of the
+profile’s current civil date. A selected date uses local noon. The separate
+`pin=YYYY-MM-DD` parameter retains test-only local-noon behavior. Hora and
+Choghadiya slots contain UTC bounds and are displayed in the profile’s zone.
+
+| Route | Response |
+| --- | --- |
+| GET /consumer/panchang-plus | `view=travel` provides seven civil days of travel and pause windows in two-day batches. Pass the `next` cursor as `from`. `view=yogas` provides dated Sarvartha Siddhi and Amrita Siddhi intervals over the next 30 civil days. |
+| GET /consumer/eclipses | The next two solar and two lunar eclipses with UTC contacts, maximum, local visibility and the traditional sutak interval for visible eclipses. |

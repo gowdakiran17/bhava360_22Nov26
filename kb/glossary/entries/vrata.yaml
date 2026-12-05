@@ -17,6 +17,7 @@ aliases: []
 reference_rules: []
 used_by:
 - remedies.conduct.optional-fast
+- vedic.festivals.hanuman
 - vedic.panchang.amavasya
 - vedic.panchang.ekadashi
 - vedic.panchang.purnima

@@ -93,12 +93,16 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       });
       const pradosh = page.locator('.festivals-list').getByRole('button', { name: new RegExp(c.festivalsPradosh) }).first();
       await expect(pradosh).toContainText(pradoshTime[0]);
-      await expect(page.getByRole('button', { name: new RegExp(c.festivalsChristmas) })).toContainText(c.comingSoon);
+      await expect(page.locator('.festivals-list').getByRole('button', { name: new RegExp(c.festivalsChristmas) })).toBeVisible();
+      await expect(page.getByRole('main')).not.toContainText(/Coming soon|\bSoon\b|More coming|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/i);
       await capture(page, prefix + '-festivals');
       await pradosh.click();
       const vrat = page.getByRole('dialog', { name: c.festivalsVratDetails });
       await expect(vrat).toContainText(c.festivalsLiveStarts);
       await expect(vrat).not.toContainText(c.festivalsParanaMethod);
+      const download = page.waitForEvent('download');
+      await vrat.getByRole('button', { name: c.festivalsAdd }).click();
+      expect((await download).suggestedFilename()).toBe('bhava360.ics');
       await page.keyboard.press('Escape');
       await page.getByRole('button', { name: c.dsSwitch }).click();
       await page.getByRole('button', { name: 'Ravi', exact: true }).click();
@@ -114,9 +118,14 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await capture(page, prefix + '-reminders');
       const reminder = page.getByRole('switch', { name: c.festivalsEkadashi });
       await reminder.click();
-      await expect(page.getByRole('dialog', { name: c.festivalsEkadashi })).toContainText(c.comingSoon);
-      await page.keyboard.press('Escape');
-      await expect(reminder).toHaveAttribute('aria-checked', 'false');
+      await expect(reminder).toHaveAttribute('aria-checked', 'true');
+      const calendarRequest = page.waitForRequest(request => new URL(request.url()).searchParams.get('calendarProfile') === 'purnimanta');
+      await page.getByRole('button', { name: c.festivalsPurnimanta }).click();
+      await calendarRequest;
+      await expect(page.getByRole('button', { name: c.festivalsPurnimanta })).toHaveAttribute('aria-pressed', 'true');
+      await page.reload();
+      await expect(reminder).toHaveAttribute('aria-checked', 'true');
+      await expect(page.getByRole('main')).not.toContainText(/Coming soon|\bSoon\b|More coming|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/i);
       expect(writes).toEqual(['/consumer/profiles/ravi/switch']);
 
       await page.goto(datesPath + query);
@@ -142,7 +151,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
 
       await page.getByRole('link', { name: new RegExp(c.datesLiveTogether) }).click();
       await expect(page.getByRole('main')).toContainText('Asha');
-      expect(joint).toBe(true);
+      await expect.poll(() => joint).toBe(true);
       await page.goto(datesPath + '/child' + query);
       await expect(page.locator('#first-food')).toContainText(c.comingSoon);
       await expect(page.getByRole('link').filter({ hasText: c.datesNaming })).toHaveAttribute('href', /activity=naming/);

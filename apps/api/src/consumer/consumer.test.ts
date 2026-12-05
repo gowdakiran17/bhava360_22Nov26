@@ -599,7 +599,8 @@ it('projects local Panchang data for each selected profile and matches the engin
       karana: { startUtc: expected.karana.startUtc, endUtc: expected.karana.endUtc },
       paksha: expected.tithi.paksha, sunriseUtc: expected.sunriseUtc, sunsetUtc: expected.sunsetUtc,
       moonriseUtc: expected.moonriseUtc, moonsetUtc: expected.moonsetUtc,
-      windows: { brahma: expected.windows?.brahma, abhijit: expected.windows?.abhijit,
+      windows: { hora: expected.windows?.hora, choghadiya: expected.windows?.choghadiya,
+        brahma: expected.windows?.brahma, abhijit: expected.windows?.abhijit,
         rahu: expected.windows?.rahuKaal, yamaganda: expected.windows?.yamaganda, gulika: expected.windows?.gulika },
       festivals: expected.festivals.map(({ id, date, startUtc }) => ({ id, date, startUtc })),
       aiLine: null,
@@ -1319,7 +1320,7 @@ it('serves engine festivals and dates for the active place and checks partner ow
     const expected = Array.from({ length: 31 }, (_, i) => engine.computePanchang({
       latitude: Number(place.latitude), longitude: Number(place.longitude), timeZone: place.iana_zone,
       instantUtc: resolveBirth(month + '-' + String(i + 1).padStart(2, '0'), '12:00', place.iana_zone),
-    }).festivals).flat().map(({ id, date, startUtc, endUtc }) => ({ id, date, startUtc, ...(endUtc && { endUtc }) }));
+    }).festivals).flat().map(({ id, date, startUtc, endUtc, parana }) => ({ id, date, startUtc, ...(endUtc && { endUtc }), ...(parana && { parana }) }));
     expect(monthData.feed?.festivals).toEqual(expected);
     pradosh.push(expected.filter(event => event.id === 'pradosh').map(event => event.startUtc));
 
