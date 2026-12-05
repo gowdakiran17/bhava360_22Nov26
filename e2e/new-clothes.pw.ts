@@ -1,4 +1,4 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
@@ -126,7 +126,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
           const dto = data[active];
           const upcoming = dto.feed?.upcoming.find(upcoming => upcoming.date === day)?.facts;
           if (upcoming && dto.feed)
-            return route.fulfill({ json: { ...dto, localDate: day, feed: { ...dto.feed, day: upcoming } } });
+            return route.fulfill({ json: { ...dto, localDate: day, feed: { ...dto.feed, day: upcoming, verdict: upcoming.verdict } } });
           expect(day ?? url.searchParams.get('date')).toBe(date);
           return route.fulfill({ json: dto });
         }
@@ -151,15 +151,19 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const days = page.locator('.clothes-next time');
       await expect(days.first()).toHaveAttribute('datetime', '2026-12-04');
       await expect(days.last()).toHaveAttribute('datetime', '2026-12-06');
-      await expect(page.locator('.clothes-good-day')).toHaveText(c.comingSoon);
-      await expect(page.locator('.clothes-next li').first()).toContainText(c.comingSoon);
+      await expect(page.locator('.clothes-good-day')).toHaveText(data[0].feed!.verdict!.localized_tone);
+      await expect(page.locator('.clothes-next li').first()).toContainText(data[0].feed!.upcoming[0].facts!.verdict!.localized_tone);
+      await expect(main).not.toContainText(c.comingSoon);
       await expect(main).not.toContainText(c.clothesPlanTitle);
       await expect(main).not.toContainText(c.clothesBothSupportive);
       await expect(main).not.toContainText('✦');
       await screenshot('plan');
+      const calendar = page.waitForEvent('download');
       await page.getByRole('button', { name: c.askAddCalendar, exact: true }).click();
-      await expect(page.getByRole('dialog', { name: c.comingSoon })).toBeVisible();
-      await page.keyboard.press('Escape');
+      expect((await calendar).suggestedFilename()).toBe('bhava360.ics');
+      const reminder = page.waitForEvent('download');
+      await page.getByRole('button', { name: c.clothesRemind }).click();
+      expect(await readFile((await (await reminder).path())!, 'utf8')).toContain('BEGIN:VALARM');
       await page.locator('.clothes-next-day').first().click();
       await expect(page).toHaveURL(/\/panchang\?day=2026-12-04/);
       await expect(page.locator('.clothes-date time')).toHaveAttribute('datetime', '2026-12-04');
@@ -170,9 +174,10 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       expect(times[0]).not.toBe(times[1]);
       const sky = page.locator('.clothes-sky');
       await expect(sky).toContainText(times[0]);
-      await expect(page.locator('.clothes-line strong')).toHaveText(c.comingSoon);
-      await expect(page.locator('.clothes-line span span')).toHaveText(c.comingSoon);
-      await expect(page.locator('.clothes-parts dd span')).toHaveText(Array(4).fill(c.comingSoon));
+      await expect(page.locator('.clothes-line strong')).toHaveText(c.clothesPurchaseTiming);
+      await expect(page.locator('.clothes-line span span')).toContainText(data[0].feed!.verdict!.localized_tone);
+      const notes = data[0].feed!.notes;
+      await expect(page.locator('.clothes-parts dd span')).toHaveText([notes.tithi!, notes.nakshatra!, notes.yoga!, notes.karana!]);
       await expect(main).not.toContainText(c.clothesGoodTitle);
       await expect(main).not.toContainText(c.clothesMaybeTitle);
       await expect(main).not.toContainText(c.clothesMaybeSummary);
@@ -202,20 +207,19 @@ test('New clothes renders the sign-in, empty and retry states', async ({ page })
   await expect(page.getByText(c.homeLiveError)).toBeVisible();
   status = 200;
   await page.getByRole('button', { name: c.homeLiveRetry }).click();
-  await expect(page.getByText(c.dsEmpty)).toBeVisible();
-  await expect(page.getByRole('heading', { name: c.clothesUpcoming })).toBeVisible();
+  await expect(page.getByText(c.clothesNoProfile)).toBeVisible();
+  await expect(page.getByRole('heading', { name: c.clothesUpcoming })).toHaveCount(0);
 });
 
-test('an unavailable compact day keeps the fallback facts and Coming soon sheet', async ({ page }) => {
+test('an unavailable compact day keeps the fallback facts and a plain message', async ({ page }) => {
   const c = catalogue('en');
   const { stdout } = await run(process.execPath, ['--import', 'tsx', 'e2e/new-clothes-fixtures.mts', 'en']);
   const [data]: NewClothesDTO[] = JSON.parse(stdout);
   await page.route('**/consumer/session', route => route.fulfill({ json: { active_profile_id: data.profileId } }));
   await page.route('**/consumer/profiles', route => route.fulfill({ json: [{ id: data.profileId, display_name: data.name }] }));
-  await page.route('**/consumer/new-clothes?day=invalid', route => route.fulfill({ json: { ...data, unavailableDay: true } }));
+  await page.route(url => url.pathname === '/consumer/new-clothes' && url.searchParams.get('day') === 'invalid', route => route.fulfill({ json: { ...data, unavailableDay: true } }));
   await page.goto(panchang + '?day=invalid&lang=en');
-  await expect(page.getByRole('dialog', { name: c.comingSoon })).toBeVisible();
-  await page.keyboard.press('Escape');
+  await expect(page.getByRole('status')).toHaveText(c.clothesUnavailableDay);
   await expect(page.locator('.clothes-date time')).toHaveAttribute('datetime', date);
   await expect(page.getByRole('heading', { name: c.clothesDayTimes })).toBeVisible();
 });

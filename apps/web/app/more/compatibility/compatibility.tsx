@@ -24,14 +24,14 @@ type View = {
 };
 const initial: View = { state: 'loading', profiles: [], active: null, data: null };
 
-export function Compatibility({ locale }: { locale: Locale }) {
+export function Compatibility({ locale, pair }: { locale: Locale; pair?: PairIds }) {
   const c = catalogue(locale);
-  const [selection, setSelection] = useState<PairIds | null>(null);
+  const [selection, setSelection] = useState<PairIds | null>(pair ?? null);
   const [view, setView] = useDailyView(initial, 'compatibility:' + (selection?.join('/') ?? ''), locale);
   const [revision, refresh] = useState(0);
   useLayoutEffect(() => {
-    setSelection(savedConsumer<PairIds>('compatibility-pair', locale, true) ?? null);
-  }, [locale]);
+    setSelection(pair ?? savedConsumer<PairIds>('compatibility-pair', locale, true) ?? null);
+  }, [locale, pair]);
   const [sheet, setSheet] = useState<SheetName>();
   const current = useRef(0);
   const pending = useRef(false);

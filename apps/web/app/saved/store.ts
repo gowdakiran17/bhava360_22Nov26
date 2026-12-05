@@ -3,6 +3,7 @@ type SavedBase = { id: string; title: string };
 export type SavedItems = {
   answer: SavedBase & { question: string; date: string; windows: SavedRange[] };
   date: SavedBase & { date: string; windows?: SavedRange[] };
+  'date-search': SavedBase & { activity: string; from: string; to: string; partner?: string };
   report: SavedBase;
   name: SavedBase;
   event: SavedBase & { date: string };
