@@ -1,5 +1,5 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { timeRangeFormatter } from '../../../lib/time-range';
+import { localizedDateTime, timeRangeFormatter } from '../../../lib/time-range';
 import type { CSSProperties } from 'react';
 import type { PanchangDTO } from '../../../../api/src/consumer/panchang';
 
@@ -39,10 +39,10 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
   const c = { ...base };
   const { timeZone, localDate } = data;
   const absent = c.panNoTime;
-  const timeFormat = new Intl.DateTimeFormat(locale, { timeZone, hour: 'numeric', minute: '2-digit', hour12: true });
-  const time = (instant: string | null) => instant ? timeFormat.format(new Date(instant)) : absent;
+  const timeFormat = localizedDateTime(locale, { timeZone, hour: 'numeric', minute: '2-digit', hour12: true });
+  const time = (instant: string | null) => instant ? timeFormat(new Date(instant)) : absent;
   function civil(date: string, options: Intl.DateTimeFormatOptions) {
-    return new Intl.DateTimeFormat(locale === 'en' ? 'en-IN' : locale, { ...options, timeZone: 'UTC' }).format(new Date(date + 'T12:00:00Z'));
+    return localizedDateTime(locale, { ...options, timeZone: 'UTC' })(new Date(date + 'T12:00:00Z'));
   }
   const dateLabel = (date: string) => civil(date, { weekday: 'short', day: 'numeric', month: 'short' });
   const dateFormat = new Intl.DateTimeFormat('en-CA', {
@@ -124,7 +124,8 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
   const windows = p.windows;
   const details = (limb: { name: string; startUtc: string; endUtc: string }, meaning?: string) => ({
     name: limb.name, times: [limb.startUtc, limb.endUtc]
-      .map(instant => dateLabel(instantDate(instant)) + ', ' + time(instant)).join(' – '), meaning,
+      .map(instant => dateLabel(instantDate(instant)) + ', ' + time(instant)).join(' – '),
+    meaning: meaning?.replace(/[೦-೯०-९]/g, digit => String(digit.charCodeAt(0) - (digit < '೦' ? 0x0966 : 0x0ce6))),
   });
   function row(label: string, window: { startUtc: string; endUtc: string; text?: string | null } | null | undefined, tone: string, meaning?: string) {
     return {
@@ -158,7 +159,7 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
       [c.panNextStar]: p.nextNakshatra ? details(p.nextNakshatra, p.meanings?.nakshatra) : { name: absent, times: null },
     },
     copy: c, date: localDate, varaMeaning, times: [time(p.sunriseUtc), time(p.sunsetUtc), time(p.moonsetUtc), time(p.moonriseUtc)],
-    week, partDay: varaInterval ? civil(instantDate(varaInterval.startUtc), { weekday: 'short' }) : absent, tithiGlyph: new Intl.NumberFormat(locale).format(p.tithi.day), timeline,
+    week, partDay: varaInterval ? civil(instantDate(varaInterval.startUtc), { weekday: 'short' }) : absent, tithiGlyph: new Intl.NumberFormat(locale, { numberingSystem: 'latn' }).format(p.tithi.day), timeline,
     ai: Boolean(p.aiLine), waxing: p.paksha === 'shukla',
     tithiProgress: (100 * (Date.parse(data.instantUtc) - Date.parse(p.tithi.startUtc))
       / (Date.parse(p.tithi.endUtc) - Date.parse(p.tithi.startUtc))) + '%',
@@ -176,7 +177,7 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
 
 function duration(start: string, end: string, locale: Locale) {
   const minutes = Math.round((Date.parse(end) - Date.parse(start)) / 60000);
-  const hours = new Intl.NumberFormat(locale, { style: 'unit', unit: 'hour', unitDisplay: 'short' });
-  const mins = new Intl.NumberFormat(locale, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
+  const hours = new Intl.NumberFormat(locale, { numberingSystem: 'latn', style: 'unit', unit: 'hour', unitDisplay: 'short' });
+  const mins = new Intl.NumberFormat(locale, { numberingSystem: 'latn', style: 'unit', unit: 'minute', unitDisplay: 'short' });
   return [Math.floor(minutes / 60) ? hours.format(Math.floor(minutes / 60)) : '', mins.format(minutes % 60)].filter(Boolean).join(' ');
 }

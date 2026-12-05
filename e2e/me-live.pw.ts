@@ -123,7 +123,11 @@ test('Me and More follow the request language and support reminder, consent, sav
   expect(requests).toContain('POST /consumer/consents');
 
   await page.getByRole('button', { name: hi.meEditBirth }).click();
-  await page.getByRole('dialog').locator('input[type="time"]').fill('14:01');
+  const birth = page.getByRole('dialog', { name: hi.meEditBirth });
+  await expect(birth.getByLabel(hi.peopleBirthDate)).toHaveValue('20/01/1999');
+  await expect(birth.getByRole('textbox', { name: hi.peopleBirthTime })).toHaveValue('14:00');
+  await expect(birth.getByText(hi.meBirthClockHint)).toBeVisible();
+  await birth.getByRole('textbox', { name: hi.peopleBirthTime }).fill('14:01');
   await page.getByRole('button', { name: hi.meLaneSave }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   expect(requests.some(request => request.startsWith('PATCH /consumer/profiles/'))).toBe(true);

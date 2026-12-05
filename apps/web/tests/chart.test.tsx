@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import * as React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { SampleChart } from '../app/chart/sample-chart';
+import { houseLabel } from '../app/chart/model';
 import { Kundali } from '../app/chart/kundali';
 import { Chart } from '../app/chart/chart';
 import { presentChart } from '../app/chart/presentation';
@@ -132,4 +133,11 @@ describe('Navamsa chart', () => {
     expect(html).not.toContain('You can select D1 to see your birth chart.');
     expect(html).not.toContain('kundali-grid');
   });
+});
+
+it('uses Hindi ordinal words and a matching tenth-house title', () => {
+  const hi = catalogue('hi');
+  expect([1, 2, 3, 10, 12].map(n => houseLabel(hi, n)))
+    .toEqual(['पहला भाव', 'दूसरा भाव', 'तीसरा भाव', 'दसवाँ भाव', 'बारहवाँ भाव']);
+  expect(hi.chartHouseTitle.startsWith(houseLabel(hi, 10))).toBe(true);
 });

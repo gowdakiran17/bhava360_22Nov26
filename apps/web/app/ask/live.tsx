@@ -1,5 +1,6 @@
 'use client';
 
+import { localizedDateTime } from '../../lib/time-range';
 import { deviceEpoch, deviceKey, saveConsumer, savedConsumer } from '../../lib/consumer-device';
 import { useDailyView } from '../../lib/use-daily-view';
 import { consumerFetch } from '../../lib/consumer-fetch';
@@ -51,13 +52,13 @@ async function latestConsents(signal: AbortSignal) {
 const interpolate = (template: string, key: string, value: string) => template.replace('{' + key + '}', () => value);
 
 function formatTime(locale: Locale, timeZone: string, value: string) {
-  return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone }).format(new Date(value));
+  return localizedDateTime(locale, { hour: 'numeric', minute: '2-digit', timeZone })(new Date(value));
 }
 function formatDate(locale: Locale, date: string) {
   // The API already resolved the profile's civil date.
-  return new Intl.DateTimeFormat(locale, {
+  return localizedDateTime(locale, {
     weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC',
-  }).format(new Date(date + 'T12:00:00Z'));
+  })(new Date(date + 'T12:00:00Z'));
 }
 
 export function display({ question, data, dates }: Turn, locale: Locale): AskTurn {

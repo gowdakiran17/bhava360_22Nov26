@@ -111,7 +111,7 @@ export function ChartProfile({ className, locale, active, profiles, select, capt
   return <>
     <p className={className}>{caption ?? (signedOut ? c.appName :
       <button type="button" aria-label={name ? name + ' · ' + c.dsSwitch : c.dsSwitch} aria-haspopup="dialog"
-        style={{ border: 0, padding: 0, background: 'none', font: 'inherit', letterSpacing: 'inherit', textTransform: 'inherit' }}
+        style={{ border: 0, padding: 0, background: 'none', font: 'inherit', letterSpacing: 'inherit', textTransform: 'none' }}
         onClick={() => setOpen(true)}>{name ?? c.dsSwitch}</button>)}</p>
     {!caption && <ProfileSwitcher locale={locale} open={open} onClose={() => setOpen(false)}
       profiles={profiles} selected={active ?? ''} onSelect={select}

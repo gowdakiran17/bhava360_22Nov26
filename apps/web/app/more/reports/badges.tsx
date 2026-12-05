@@ -14,6 +14,6 @@ export function Badge({
   );
 }
 
-export function AiBadge() {
-  return <Badge tone="outlined">✦ AI</Badge>;
+export function AiBadge({ label }: { label: string }) {
+  return <Badge tone="outlined">{label}</Badge>;
 }

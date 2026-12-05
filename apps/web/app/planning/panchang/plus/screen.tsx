@@ -6,7 +6,7 @@ import { BottomNav, EmptyState } from '@bhava360/ui';
 import type { PanchangPlusDTO } from '../../../../../api/src/consumer/panchang-plus';
 import type { PanchangDTO } from '../../../../../api/src/consumer/panchang';
 import { civilDate, PlanningFeedState, PlanningProfileSwitch, usePlanningProfile } from '../../live-profile';
-import { timeRangeFormatter } from '../../../../lib/time-range';
+import { localizedDateTime, timeRangeFormatter } from '../../../../lib/time-range';
 import { consumerFetch } from '../../../../lib/consumer-fetch';
 import { PlanningSegment } from '../planning-segment';
 import { panchangHref, PlusRow } from './block';
@@ -136,7 +136,7 @@ export function PanchangPlus({ locale, keepLocale = false, view }: {
   }, []);
   const data = live.data;
   const plus = data && !('instantUtc' in data) ? data.feed : null;
-  const format = data && new Intl.DateTimeFormat(locale, {
+  const format = data && localizedDateTime(locale, {
     hour: 'numeric', minute: '2-digit', timeZone: data.timeZone,
   });
   return <main className="phone-shell plus plus-shell" lang={locale}>
@@ -155,7 +155,7 @@ export function PanchangPlus({ locale, keepLocale = false, view }: {
       {live.status === 'empty' && live.active && <EmptyState title={c.panNoSchedule} />}
       {data && format && <div className="plus-clock">
         <h2>{civilDate(locale, data.localDate, { dateStyle: 'full' })} · {data.city}</h2>
-        <p>{c.panLiveNow.replace('{time}', format.format(at))}</p>
+        <p>{c.panLiveNow.replace('{time}', format(at))}</p>
       </div>}
       {data && 'instantUtc' in data && (view === 'hora' || view === 'choghadiya') &&
         <ScheduleTabs key={data.profileId} data={data} locale={locale} view={view} at={at} />}
@@ -177,9 +177,7 @@ export function PanchangPlus({ locale, keepLocale = false, view }: {
         {plus.yogas.length ? <div className="plus-card">
           {plus.yogas.map(yoga => <PlusRow key={yoga.kind + yoga.startUtc}
             title={yoga.kind === 'amrita' ? c.plusAmritSiddhi : c.plusSarvarthaSiddhi}
-            description={new Intl.DateTimeFormat(locale, {
-              dateStyle: 'medium', timeStyle: 'short', timeZone: data.timeZone,
-            }).formatRange(new Date(yoga.startUtc), new Date(yoga.endUtc))} />)}
+            description={timeRangeFormatter(locale, data.timeZone)(yoga, 'always')} />)}
         </div> : <EmptyState title={c.panYogaEmpty} />}
         <ul className="plus-meanings"><li>{c.plusSarvarthaMeaning}</li><li>{c.plusAmritMeaning}</li></ul>
       </section>}

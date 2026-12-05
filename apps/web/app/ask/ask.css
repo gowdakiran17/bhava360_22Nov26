@@ -721,3 +721,14 @@
 .ask-other-dates li + li, .ask-history li + li { border-top: 1px solid var(--hair); }
 .ask-history p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ask-action-status { color: var(--ink2); font-size: 12px; }
+
+.ask-topics:is(:lang(kn), :lang(hi)) {
+  flex-wrap: wrap;
+}
+
+.ask-topics button,
+.ask-follow-ups button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
