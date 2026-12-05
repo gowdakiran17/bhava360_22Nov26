@@ -1,0 +1,48 @@
+services:
+  - type: web
+    name: bhava360-22nov26-test-web
+    runtime: node
+    region: singapore
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: >-
+      corepack enable && corepack prepare pnpm@10.32.1 --activate &&
+      pnpm install --frozen-lockfile --prod=false --filter @bhava360/web... &&
+      pnpm --filter @bhava360/web build
+    startCommand: cd apps/web && node_modules/.bin/next start --hostname 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: API_ORIGIN
+        value: https://bhava360-22nov26-test-api.onrender.com
+      - key: APP_ENV
+        value: test
+      - key: APP_DISPLAY_NAME
+        sync: false
+      # The web proxy forwards only same-origin /consumer/* requests.
+      # Leave TRUSTED_CLIENT_IP_HEADER unset because Render's header is not
+      # guaranteed to overwrite a client-supplied value.
+
+  - type: web
+    name: bhava360-22nov26-test-admin
+    runtime: node
+    region: singapore
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: >-
+      corepack enable && corepack prepare pnpm@10.32.1 --activate &&
+      pnpm install --frozen-lockfile --prod=false --filter @bhava360/admin... &&
+      pnpm --filter @bhava360/admin build
+    startCommand: cd apps/admin && node_modules/.bin/next start --hostname 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+
+databases:
+  - name: bhava360-22nov26-test-db
+    plan: free
+    region: singapore
+    databaseName: bhava360
+    user: bhava360
