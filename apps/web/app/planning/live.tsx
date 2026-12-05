@@ -25,7 +25,7 @@ const initial: View = {
 };
 
 export function Planner({ locale }: { locale: Locale }) {
-  const [view, setView] = useDailyView(initial, 'planner', locale);
+  const [view, setView] = useDailyView(initial, 'planner', locale, { showErrorsAfterEmpty: true });
   const [revision, refresh] = useState(0);
   const [activity, setActivity] = useState<Activity>('plannerVehicle');
   const [datesRevision, refreshDates] = useState(0);

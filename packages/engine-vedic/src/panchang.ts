@@ -134,9 +134,9 @@ function panchangContext(
 }
 
 /** Daily tone needs only the anchor tithi, sunset and calculation conventions. */
-export function panchangToneContext(port: EphemerisPort, kb: Catalogue, input: PanchangInput) {
+export function panchangToneContext(port: EphemerisPort, kb: Catalogue, input: PanchangInput, includeSunset = true) {
   const { at, elongation, today, onDay, convention } = panchangContext(port, kb, input);
-  const sunset = onDay(today, 'set');
+  const sunset = includeSunset ? onDay(today, 'set') : null;
   return {
     tithi: Math.floor((elongation(at) * 3600) / kb.widths.tithi) + 1,
     sunsetUtc: sunset === null ? null : utcAtJulianDay(sunset),
@@ -194,6 +194,12 @@ export function computeFestivalDays(
   return instants.flatMap(instant => onDays(
     solarDay(instant, 0), solarDay(instant, -1), solarDay(instant, 1),
   ));
+}
+
+export function computePanchangTithi(port: EphemerisPort, kb: Catalogue, input: PanchangInput) {
+  const { at, elongation } = panchangContext(port, kb, input);
+  const tithi = limbInterval(at, elongation, kb.widths.tithi);
+  return { number: tithi.index + 1, endUtc: utcAtJulianDay(tithi.end) };
 }
 
 export function computePanchang(port: EphemerisPort, kb: Catalogue, input: PanchangInput) {

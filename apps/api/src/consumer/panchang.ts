@@ -54,7 +54,7 @@ export function projectPanchangDay(p: CalendarDay, locale: Locale) {
   };
 }
 
-export async function buildPanchang(
+export async function buildPanchangWithCalendar(
   profile: HomeProfile,
   locale: Locale,
   approvedRules: ReadonlySet<string>,
@@ -69,7 +69,7 @@ export async function buildPanchang(
   const instantUtc = panchangInstant(timeZone, environment, pin, now);
   const localDate = calendarDate({ instantUtc, timeZone });
   const meta = { profileId: profile.id, name: profile.name, city: profile.city, timeZone, instantUtc, localDate };
-  if (!enabled) return { ...meta, feed: null };
+  if (!enabled) return { response: { ...meta, feed: null }, calendar: null } as const;
 
   const calendar = await getVedicEngine();
   const timingCity = { latitude, longitude, timeZone };
@@ -128,7 +128,7 @@ export async function buildPanchang(
     yamaganda: quiet(p.windows.yamaganda),
     gulika: quiet(p.windows.gulika),
   };
-  return {
+  const response = {
     ...meta,
     feed: {
       ...projectPanchangDay(p, locale),
@@ -141,6 +141,11 @@ export async function buildPanchang(
       })) : [],
     },
   };
+  return { response, calendar: p };
+}
+
+export async function buildPanchang(...args: Parameters<typeof buildPanchangWithCalendar>) {
+  return (await buildPanchangWithCalendar(...args)).response;
 }
 
 export type PanchangDTO = Awaited<ReturnType<typeof buildPanchang>>;
