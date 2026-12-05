@@ -1,0 +1,60 @@
+.appbar button[data-unread],
+.reports-profile-bar button[data-unread] {
+  position: relative;
+}
+
+button[data-unread]::after {
+  content: '';
+  position: absolute;
+  inset: 7px 7px auto auto;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--r-pill);
+  background: var(--plum);
+  box-shadow: 0 0 0 1px var(--card);
+}
+
+.notice-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+
+.notice-list li + li {
+  border-top: 1px solid var(--hair);
+}
+
+.notice-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.notice-list a > span {
+  display: grid;
+  gap: 4px;
+}
+
+.notice-list a > span > span,
+.notice-empty p {
+  color: var(--muted);
+}
+
+.notice-empty p {
+  margin: 0 0 8px;
+}
+
+.notice-empty a {
+  color: var(--plum);
+}
+
+.notice-list a:focus-visible {
+  outline-offset: -3px;
+}

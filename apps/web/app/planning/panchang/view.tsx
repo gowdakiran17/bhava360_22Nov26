@@ -1,5 +1,6 @@
 'use client';
 
+import { useNotifications } from '../../notifications/sheet';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import {
@@ -79,6 +80,7 @@ export function PanchangView({
   sample?: boolean;
 }) {
   const c = display?.copy ?? catalogue(locale);
+  const notices = useNotifications(locale, sample ? null : active);
   const profile = profiles.find(row => row.id === active)?.name;
   const [panel, setPanel] = useState<Panel | null>(null);
   const sheet = useRef<HTMLDivElement>(null);
@@ -111,7 +113,8 @@ export function PanchangView({
             addLabel={c.addProfile}
             bellLabel={c.panInbox}
             onAdd={addProfile ?? (() => open(c.addProfile))}
-            onBell={() => open(c.settingsNotifications)}
+            onBell={notices.onBell}
+            bellDescription={notices.bellDescription}
           />
         }
         greeting={
@@ -228,6 +231,7 @@ export function PanchangView({
         addLabel={c.peopleAdd}
         onClose={close}
       />
+      {notices.sheet}
       <div ref={sheet} className="pan-sheet" data-tithi={tithiOpen}>
         <Sheet
           open={tithiOpen || panel?.kind === 'soon'}

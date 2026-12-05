@@ -1,5 +1,6 @@
 'use client';
 
+import { useNotifications } from '../../notifications/sheet';
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { catalogue, type Locale } from '@bhava360/i18n';
@@ -33,6 +34,7 @@ type Props = {
 export function Reports(props: Props) {
   const { locale, hub, year, status, city, profiles, teasers, sample = false } = props;
   const c = catalogue(locale);
+  const notices = useNotifications(locale, hub && !sample ? profiles?.active ?? null : null);
   const query = useSearchParams();
   const [sheet, setSheet] = useState('');
   const [switcher, setSwitcher] = useState(false);
@@ -50,6 +52,8 @@ export function Reports(props: Props) {
         <ReportsHub
           {...screen}
           display={hub!}
+          onBell={notices.onBell}
+          bellDescription={notices.bellDescription}
           teasers={teasers}
           profileId={profiles?.active ?? undefined}
           onProfile={() => profiles ? setSwitcher(true) : setSheet(c.reportsProfileSwitch)}
@@ -103,13 +107,14 @@ export function Reports(props: Props) {
           locale={locale}
         />
       )}
+      {notices.sheet}
       <Sheet
         open={Boolean(sheet)}
         title={sheet}
         onClose={() => setSheet('')}
         closeLabel={c.closeSheet}
       >
-        {sheet && <p>{sheet === c.settingsNotifications ? c.reportLiveNoNotifications : c.reportsSavedCopy}</p>}
+        {sheet && <p>{c.reportsSavedCopy}</p>}
       </Sheet>
     </main>
   );

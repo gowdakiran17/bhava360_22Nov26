@@ -40,6 +40,9 @@ async function mockSession(page: Page, locale: Locale) {
       return route.fulfill({ json: { active_profile_id: data[active].chart.profileId } });
     }
     if (url.pathname === '/consumer/chart') return route.fulfill({ json: data[active].chart });
+    // The Chart bell reads current dates independently of the pinned Dasha test view.
+    if (url.pathname === '/consumer/dasha' && !url.searchParams.has('date'))
+      return route.fulfill({ json: data[active].dasha });
     if (url.pathname === '/consumer/transits' && url.searchParams.get('view') === 'areas')
       return route.fulfill({ json: data[active].areas });
     if (url.pathname === '/consumer/dasha' || url.pathname === '/consumer/transits') {

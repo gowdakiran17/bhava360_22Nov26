@@ -123,17 +123,6 @@
   width: 34px;
   margin-left: auto;
 }
-.reports-bell::after {
-  content: '';
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--plum);
-  box-shadow: 0 0 0 1px var(--card);
-}
 .reports-content {
   padding: 11px 15px 0;
 }

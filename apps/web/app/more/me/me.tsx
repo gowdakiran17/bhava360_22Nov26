@@ -63,10 +63,10 @@ function ProfileAvatar({ profile, size }: { profile: MeProfile; size: 'sm' | 'md
   );
 }
 
-function Section({ title, aside, children }: { title: string; aside?: string; children: ReactNode }) {
+function Section({ title, aside, children, anchor }: { title: string; aside?: string; children: ReactNode; anchor?: string }) {
   const id = useId();
   return (
-    <section className="me-section" aria-labelledby={id}>
+    <section id={anchor} className="me-section" aria-labelledby={id}>
       <div className="me-section-heading">
         <h2 id={id}>{title}</h2>
         {aside && <span>{aside}</span>}
@@ -365,7 +365,7 @@ export function Me({
           </div>
         </Section>
 
-        <Section title={c.meReminders}>
+        <Section title={c.meReminders} anchor="me-reminders">
           <div className="me-card me-rows">
             {reminderRows.map((item, index) => (
               <SwitchRow key={item.label} title={c[item.label]} detail={sample ? c[item.detail] : ''}

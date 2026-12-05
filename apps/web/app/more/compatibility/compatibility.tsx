@@ -167,6 +167,7 @@ export function Compatibility({ locale, pair }: { locale: Locale; pair?: PairIds
     <CompatibilityView
       locale={locale}
       content={content}
+      profileId={view.active}
       profile={profile && { name: profile.name, initial: Array.from(profile.name)[0] }}
       onProfile={() => setSheet('active')}
       onChange={() => setSheet('pair')}

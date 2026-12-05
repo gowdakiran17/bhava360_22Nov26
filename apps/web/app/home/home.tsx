@@ -1,4 +1,6 @@
 'use client';
+import { useNotifications } from '../notifications/sheet';
+import { useSearchParams } from 'next/navigation';
 import { useDailyView } from '../../lib/use-daily-view';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -49,7 +51,8 @@ const initial: View = {
 };
 type Props = { locale: Locale; planningHref: string; askHref: string };
 export function Home(props: Props) {
-  const [period, setPeriod] = useState<Period>('Today'),
+  const query = useSearchParams();
+  const [period, setPeriod] = useState<Period>(query.get('period') === 'week' ? 'Week' : 'Today'),
     [revision, refresh] = useState(0),
     [view, setView] = useDailyView<View>(initial, 'home?period=' + period.toLowerCase(), props.locale);
   const current = useRef(0),
@@ -165,6 +168,7 @@ export function HomeView({
 }) {
   const c = catalogue(locale),
     [sheet, setSheet] = useState('');
+  const notices = useNotifications(locale, view.active);
   const { data, state } = view,
     live = data?.feed ? { ...data, feed: data.feed } : null;
   const addFirst =
@@ -213,7 +217,7 @@ export function HomeView({
       </header>
     );
     return (
-      <section className={'home-section ' + key}>
+      <section id={'home-' + key} className={'home-section ' + key}>
         {!inside && heading}
         <Card>
           {inside && heading}
@@ -235,7 +239,8 @@ export function HomeView({
     );
   const barProps = {
     onAdd: add,
-    onBell: () => setSheet(c.settingsNotifications),
+    onBell: notices.onBell,
+    bellDescription: notices.bellDescription,
     addLabel: c.peopleAdd,
     bellLabel: c.settingsNotifications,
   };
@@ -395,6 +400,7 @@ export function HomeView({
         onAdd={add}
         addLabel={c.peopleAdd}
       />
+      {notices.sheet}
       <div className={sheet === c.homeDetailTitle ? 'today-detail' : ''}>
         <Sheet
           open={!!sheet && sheet !== c.dsSwitch}
@@ -416,7 +422,7 @@ export function HomeView({
                 ))}
                 {live.feed.why && <p><b>{c.homeWhy}</b> {live.feed.why}</p>}
               </>
-            ) : <p>{c.meLaneReminders}</p>}
+            ) : <p>{c.homeLaneReadingEmpty}</p>}
         </Sheet>
       </div>
     </div>

@@ -177,7 +177,7 @@ function Month({
           {entries.map((event) => {
             const { day, title, note } = event;
             return (
-              <li key={event.key}>
+              <li key={event.key} id={event.live ? 'festival-' + event.live.id + '-' + event.live.date : undefined}>
                 <button className="festivals-row" type="button" onClick={() => open(event)}>
                   <span className="festivals-row-date">
                     <b>{day === undefined ? '–' : numbers.format(day)}</b>
@@ -195,7 +195,7 @@ function Month({
         </ul>
       </section>
       <section className="festivals-section">
-        <h2>{t('Eclipses')}</h2>
+        <h2 id="festival-eclipses">{t('Eclipses')}</h2>
         <button className="festivals-panel festivals-tile" type="button" onClick={eclipses}>
           <span className="festivals-icon">
             <GlyphIcon name="moon" size={16} />

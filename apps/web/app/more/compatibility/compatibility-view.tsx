@@ -1,5 +1,6 @@
 'use client';
 
+import { useNotifications } from '../../notifications/sheet';
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { catalogue, type Locale } from '@bhava360/i18n';
@@ -234,10 +235,11 @@ function Ideas({ c, ideas, sample }: { c: Copy; ideas: CompatibilityContent['ide
   );
 }
 
-export function CompatibilityView({ locale, content, profile, onProfile, onChange, onSwap, onAdd, unavailable, children, gana }: {
+export function CompatibilityView({ locale, content, profile, profileId = null, onProfile, onChange, onSwap, onAdd, unavailable, children, gana }: {
   locale: Locale;
   content?: CompatibilityContent;
   profile?: Pick<Person, 'name' | 'initial'>;
+  profileId?: string | null;
   onProfile?: () => void;
   onChange?: () => void;
   onSwap?: () => void;
@@ -247,6 +249,7 @@ export function CompatibilityView({ locale, content, profile, onProfile, onChang
   gana?: (onAction: OnAction) => ReactNode;
 }) {
   const c = catalogue(locale);
+  const notices = useNotifications(locale, profileId);
   const query = useSearchParams();
   const [panel, setPanel] = useState<Panel>();
   const sheet = useRef<HTMLDivElement>(null);
@@ -280,7 +283,8 @@ export function CompatibilityView({ locale, content, profile, onProfile, onChang
     addLabel: c.addProfile,
     bellLabel: c.settingsNotifications,
     onAdd: onAdd ?? (() => openDetail(c.addProfile)),
-    onBell: () => openDetail(c.settingsNotifications, { summary: c.compatNotesEmpty }),
+    onBell: notices.onBell,
+    bellDescription: notices.bellDescription,
   };
 
   return (
@@ -346,6 +350,7 @@ export function CompatibilityView({ locale, content, profile, onProfile, onChang
             <BandDetail band={panel.detail?.band} summary={panel.detail?.summary ?? c.compatReadingsEmpty} />}
         </Sheet>
       </div>
+      {notices.sheet}
       {children}
     </main>
   );
