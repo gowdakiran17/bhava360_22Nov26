@@ -1,19 +1,11 @@
 import type { PhrasingPort } from '@bhava360/ai';
 import { calendarDate } from '@bhava360/core';
-import {
-  createVedicDashaWindowEngine, createVedicEngine, projectVedicDashaWindow,
-} from '@bhava360/engine-vedic';
-import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
+import { projectVedicDashaWindow } from '@bhava360/engine-vedic';
 import type { Locale } from '@bhava360/i18n';
 import { fromVedicDashaWindow, reading } from '@bhava360/interpretation';
 import { chartContext } from './chart-context';
 import type { HomeProfile } from './home';
-
-async function engines() {
-  const port = await createSwissEphemeris();
-  return { natal: createVedicEngine(port), window: createVedicDashaWindowEngine(port) };
-}
-let runtime: ReturnType<typeof engines> | undefined;
+import { getVedicEngine, getVedicDashaWindowEngine } from './runtime';
 
 export async function buildDasha(
   profile: HomeProfile,
@@ -28,21 +20,18 @@ export async function buildDasha(
   const context = chartContext(profile, locale, environment, pin, now, 'dasha', phrasingPort);
   const { meta, planet } = context;
   if (!enabled) return { ...meta, feed: null };
-  const e = await (runtime ??= engines().catch(error => {
-    runtime = undefined;
-    throw error;
-  }));
+  const dashaEngine = await getVedicDashaWindowEngine();
   const { birthInstantUtc, timePrecision, latitude, longitude, timeZone } = profile;
   const birth = { birthInstantUtc, timePrecision, timeZone };
   const { instantUtc } = meta;
   const at = Date.parse(instantUtc);
-  const window = (start: string, end: string) => e.window.computeFacts({
+  const window = (start: string, end: string) => dashaEngine.computeFacts({
     ...birth, latitude, longitude, viewerTimeZone: timeZone,
     windowStartUtc: start, windowEndUtc: end,
   }, undefined, false);
   const facts = window(instantUtc, new Date(at + 1).toISOString());
   const precise = facts.tier === 'A';
-  const timeline = precise ? e.natal.computeVimshottari(birth).timeline ?? [] : [];
+  const timeline = precise ? (await getVedicEngine()).computeVimshottari(birth).timeline ?? [] : [];
   type Period = (typeof timeline)[number];
   const contains = (p: Period) => Date.parse(p.startUtc) <= at && at < Date.parse(p.endUtc);
   const active = Date.parse(birthInstantUtc) <= at ? facts.periods : [];

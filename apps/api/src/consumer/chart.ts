@@ -1,11 +1,5 @@
 import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
-import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
-import {
-  createVedicEngine,
-  createVedicNatalReadingEngine,
-  type NatalMatch,
-  type VedicFacts,
-} from '@bhava360/engine-vedic';
+import type { NatalMatch, VedicFacts } from '@bhava360/engine-vedic';
 import {
   fromVedicNatalReadings,
   glossaryTerm,
@@ -19,6 +13,7 @@ import type { Locale } from '@bhava360/i18n';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
+import { getVedicEngine, getVedicNatalReadingEngine } from './runtime';
 
 const signs = [
   'Aries',
@@ -51,15 +46,6 @@ const strengthWords = {
   Steady: 'steady',
   'Take care': 'modest',
 } as const;
-
-async function engines() {
-  const port = await createSwissEphemeris();
-  return {
-    chart: createVedicEngine(port),
-    matcher: createVedicNatalReadingEngine(port),
-  };
-}
-let runtime: ReturnType<typeof engines> | undefined;
 
 export async function buildChart(
   profile: HomeProfile,
@@ -114,10 +100,10 @@ export async function buildChart(
   };
   if (!enabled) return { ...meta, chart: null };
 
-  const e = await (runtime ??= engines().catch((error) => {
-    runtime = undefined;
-    throw error;
-  }));
+  const [chartEngine, matcher] = await Promise.all([
+    getVedicEngine(),
+    getVedicNatalReadingEngine(),
+  ]);
   const natal = {
     latitude,
     longitude,
@@ -125,12 +111,12 @@ export async function buildChart(
     birthInstantUtc,
     timePrecision,
   };
-  const facts = e.chart.computeFacts(natal);
-  const strengths = e.chart.computeStrength({
+  const facts = chartEngine.computeFacts(natal);
+  const strengths = chartEngine.computeStrength({
     ...natal,
     periodInstantUtc: instantUtc,
   }).public;
-  const matches = e.matcher.computeFacts(natal, []);
+  const matches = matcher.computeFacts(natal, []);
   const approved = new Set(approvedRules);
   if (environment === 'test') {
     const { signals } = fromVedicNatalReadings(
@@ -226,7 +212,7 @@ export async function buildChart(
   });
 
   // The overview shows major periods only. Nested periods and calculation evidence stay internal.
-  const timeline = e.chart.computeVimshottari(natal).timeline ?? [];
+  const timeline = chartEngine.computeVimshottari(natal).timeline ?? [];
   const active = timeline.findIndex(
     (period) => period.startUtc <= instantUtc && period.endUtc > instantUtc,
   );

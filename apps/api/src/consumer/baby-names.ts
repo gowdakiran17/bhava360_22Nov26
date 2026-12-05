@@ -3,13 +3,12 @@ import { resolve } from 'node:path';
 import { parse } from 'yaml';
 import { calendarDate, resolveBirth } from '@bhava360/core';
 import { numerology } from '@bhava360/engine-numerology';
-import { createVedicEngine } from '@bhava360/engine-vedic';
-import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { PhrasingPort } from '@bhava360/ai';
 import { homePhrasing } from './home-phrasing';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
+import { getVedicEngine } from './runtime';
 
 const readingIds = {
   sounds: 'vedic.padas.check-personal-baby-name-pada',
@@ -51,7 +50,6 @@ function readKb(path: string) {
 
 let syllables: Record<string, string[]> | undefined;
 let lexicon: Lexicon | undefined;
-let runtime: Promise<ReturnType<typeof createVedicEngine>> | undefined;
 
 export async function buildBabyNames(
   profile: HomeProfile,
@@ -94,12 +92,7 @@ export async function buildBabyNames(
   };
   if (!enabled) return { ...meta, feed: null };
 
-  const engine = await (runtime ??= createSwissEphemeris()
-    .then(createVedicEngine)
-    .catch((error) => {
-      runtime = undefined;
-      throw error;
-    }));
+  const engine = await getVedicEngine();
   const moon = engine.computeFacts(profile).grahas.moon;
   const copy = catalogue(locale);
   const starId = moon.nakshatra.id.replace('vedic.nakshatras.', '');

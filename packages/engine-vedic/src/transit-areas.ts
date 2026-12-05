@@ -230,10 +230,13 @@ function moonTestimony(
     }),
   );
 }
-export function createVedicTransitAreaEngine(port: EphemerisPort) {
+export function createVedicTransitAreaEngine(
+  port: EphemerisPort,
+  dashaEngine?: ReturnType<typeof createVedicDashaWindowEngine>,
+) {
   const kb = loadCatalogue(),
     policy = resource(kb, 'transits/qualifiers');
-  const dasha = createVedicDashaWindowEngine(port, kb);
+  const dasha = dashaEngine ?? createVedicDashaWindowEngine(port, kb);
   const aspects = resource(kb, 'aspects/full-graha').inclusive_distances;
   const lords = resource(kb, 'signs/catalog').signs as { lord: string }[];
   const pace = commonData().resources['life-areas/pipeline.yaml'].transit.pace;

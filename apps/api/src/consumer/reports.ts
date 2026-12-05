@@ -1,11 +1,9 @@
 import { calendarDate, resolveBirth, startOfCivilDay } from '@bhava360/core';
 import type { PhrasingPort } from '@bhava360/ai';
-import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
 import { numerology } from '@bhava360/engine-numerology';
 import { natalChart } from '@bhava360/engine-western';
 import {
-  createVedicEngine, createVedicDashaWindowEngine, createVedicMonthEngine,
-  createVedicTransitAreaEngine, projectGochara, projectVedicDashaWindow,
+  projectGochara, projectVedicDashaWindow,
   projectVedicMonth, projectVedicTransitAreas,
 } from '@bhava360/engine-vedic';
 import type { Locale } from '@bhava360/i18n';
@@ -16,6 +14,13 @@ import {
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
+import {
+  getSwissEphemeris,
+  getVedicEngine,
+  getVedicDashaWindowEngine,
+  getVedicTransitAreaEngine,
+  getVedicMonthEngine,
+} from './runtime';
 
 const areaKeys = ['career', 'money', 'love-marriage', 'health'] as const;
 const signs = [
@@ -31,22 +36,6 @@ type Options = {
   now?: Date;
   phrasingPort?: PhrasingPort;
 };
-
-async function engines() {
-  const port = await createSwissEphemeris();
-  return {
-    port, natal: createVedicEngine(port), dashas: createVedicDashaWindowEngine(port),
-    areas: createVedicTransitAreaEngine(port), month: createVedicMonthEngine(port),
-  };
-}
-
-let runtime: ReturnType<typeof engines> | undefined;
-function getEngines() {
-  return runtime ??= engines().catch(error => {
-    runtime = undefined;
-    throw error;
-  });
-}
 
 function context(profile: HomeProfile, { now = new Date(), pin, environment }: Options) {
   const { id, name, city, timeZone, latitude, longitude, birthInstantUtc, timePrecision } = profile;
@@ -69,9 +58,9 @@ function context(profile: HomeProfile, { now = new Date(), pin, environment }: O
 }
 
 type ReportContext = ReturnType<typeof context>;
-type Engines = Awaited<ReturnType<typeof getEngines>>;
-function chartSigns(e: Engines, { natal }: ReportContext, locale: Locale) {
-  const chart = e.natal.computeFacts(natal);
+type VedicEngine = Awaited<ReturnType<typeof getVedicEngine>>;
+function chartSigns(engine: VedicEngine, { natal }: ReportContext, locale: Locale) {
+  const chart = engine.computeFacts(natal);
   const sign = (number?: number | null) => number ? glossaryTerm(signs[number - 1], locale) ?? null : null;
   const d1 = chart.vargas.D1?.positions;
   return {
@@ -83,16 +72,19 @@ function chartSigns(e: Engines, { natal }: ReportContext, locale: Locale) {
 export async function buildReportsHub(profile: HomeProfile, options: Options) {
   const info = context(profile, options);
   if (!options.enabled) return { ...info.meta, feed: null };
-  const e = await getEngines();
+  const [port, natalEngine] = await Promise.all([
+    getSwissEphemeris(),
+    getVedicEngine(),
+  ]);
   const { locale } = options;
   const birthDate = calendarDate({ instantUtc: profile.birthInstantUtc, timeZone: profile.timeZone });
   const { metrics } = numerology.computeFacts({ birthDate, system: 'pythagorean' }).admin;
-  const west = natalChart(e.port, info.natal);
+  const west = natalChart(port, info.natal);
   const term = (sign?: string | null) => sign ? glossaryTerm(sign, locale) ?? null : null;
   return {
     ...info.meta,
     feed: {
-      ...chartSigns(e, info, locale),
+      ...chartSigns(natalEngine, info, locale),
       lifePath: metrics['life-path'].value,
       birthday: metrics.birthday.value,
       western: { sun: term(west.positions.sun.sign), moon: term(west.positions.moon.sign), rising: term(west.asc?.sign) },
@@ -100,10 +92,10 @@ export async function buildReportsHub(profile: HomeProfile, options: Options) {
   };
 }
 
-type Dasha = ReturnType<Engines['dashas']['computeFacts']>;
+type Dasha = ReturnType<Awaited<ReturnType<typeof getVedicDashaWindowEngine>>['computeFacts']>;
 type Period = Dasha['periods'][number];
-type AreaFacts = ReturnType<Engines['areas']['computeFacts']>;
-type MonthFacts = ReturnType<Engines['month']['computeFacts']>;
+type AreaFacts = ReturnType<Awaited<ReturnType<typeof getVedicTransitAreaEngine>>['computeFacts']>;
+type MonthFacts = ReturnType<Awaited<ReturnType<typeof getVedicMonthEngine>>['computeFacts']>;
 type Shift = { body: 'saturn' | 'jupiter'; planet: string | null; atUtc: string; text: string | null };
 
 function planetName(body: string, locale: Locale) {
@@ -150,10 +142,10 @@ function periodDisplay(facts: Dasha, period: Period, locale: Locale, approved: R
 }
 
 function bigShifts(
-  e: Engines, info: ReportContext, startUtc: string, endUtc: string,
+  engine: VedicEngine, info: ReportContext, startUtc: string, endUtc: string,
   locale: Locale, approved: Set<string>, test: boolean,
 ): Shift[] {
-  const gochara = e.natal.computeGochara({ ...info.natal, startUtc, endUtc });
+  const gochara = engine.computeGochara({ ...info.natal, startUtc, endUtc });
   const rows = gochara.admin.rows.flatMap(row => {
     const { body } = row;
     if (body !== 'saturn' && body !== 'jupiter') return [];
@@ -232,14 +224,19 @@ export async function buildYearAhead(profile: HomeProfile, year: 2027, options: 
   const meta = { ...info.meta, year };
   if (!options.enabled) return { ...meta, feed: null };
   const { locale, environment, phrasingPort } = options;
-  const e = await getEngines();
+  const [natalEngine, dashaEngine, areaEngine, monthEngine] = await Promise.all([
+    getVedicEngine(),
+    getVedicDashaWindowEngine(),
+    getVedicTransitAreaEngine(),
+    getVedicMonthEngine(),
+  ]);
   const { timeZone } = profile;
   const startUtc = startOfCivilDay(year + '-01-01', timeZone);
   const endUtc = startOfCivilDay(year + 1 + '-01-01', timeZone);
   const range = { windowStartUtc: startUtc, windowEndUtc: endUtc };
   const input = { ...info.natal, viewerTimeZone: timeZone };
-  const dasha = e.dashas.computeFacts({ ...input, ...range });
-  const timeline = e.natal.computeVimshottari(info.natal).timeline;
+  const dasha = dashaEngine.computeFacts({ ...input, ...range });
+  const timeline = natalEngine.computeVimshottari(info.natal).timeline;
   const reference = Math.min(Date.parse(endUtc) - 1, Math.max(Date.parse(startUtc), Date.parse(meta.instantUtc)));
   const nominal = timeline?.flatMap(period => period.children ?? []) ?? [];
   const currentIndex = nominal.findIndex(p => Date.parse(p.startUtc) <= reference && reference < Date.parse(p.endUtc));
@@ -247,7 +244,7 @@ export async function buildYearAhead(profile: HomeProfile, year: 2027, options: 
   const next = currentIndex < 0 ? null : nominal[currentIndex + 1];
   const at = (instant: number) => {
     const active = new Set<string>();
-    const facts = e.dashas.computeFacts({
+    const facts = dashaEngine.computeFacts({
       ...input,
       windowStartUtc: new Date(instant).toISOString(),
       windowEndUtc: new Date(instant + 1).toISOString(),
@@ -257,8 +254,8 @@ export async function buildYearAhead(profile: HomeProfile, year: 2027, options: 
   const chapter = at(reference);
   // Query inside the next sub-period so its natural dates retain the engine's precision.
   const following = next ? at(Math.floor((Date.parse(next.startUtc) + Date.parse(next.endUtc)) / 2)) : null;
-  const areas = e.areas.computeFacts({ ...info.natal, ...range, areas: areaKeys });
-  const months = Array.from({ length: 12 }, (_, index) => e.month.computeFacts({
+  const areas = areaEngine.computeFacts({ ...info.natal, ...range, areas: areaKeys });
+  const months = Array.from({ length: 12 }, (_, index) => monthEngine.computeFacts({
     ...info.natal, timingCity: info.place, localDate: year + '-' + String(index + 1).padStart(2, '0') + '-01',
   }));
   const approved = new Set(options.approvedRules);
@@ -283,7 +280,7 @@ export async function buildYearAhead(profile: HomeProfile, year: 2027, options: 
     nextPeriod && following ? periodDisplay(following, nextPeriod, locale, approved) : null,
   ];
   const major = chapter.periods.find(p => p.level === 'maha');
-  const shifts = bigShifts(e, info, startUtc, endUtc, locale, approved, test);
+  const shifts = bigShifts(natalEngine, info, startUtc, endUtc, locale, approved, test);
   const windows = keyMonths(dasha, months, locale, approved);
   const baseAreas = areaCopy(areas, locale, approved);
   const summaryLines = plainLines([
@@ -315,7 +312,7 @@ export async function buildYearAhead(profile: HomeProfile, year: 2027, options: 
   return {
     ...meta,
     feed: {
-      ...chartSigns(e, info, locale),
+      ...chartSigns(natalEngine, info, locale),
       periods,
       periodNote: major ? periodCopy(chapter, major, locale, approved).lines[0] ?? null : null,
       shifts, windows, areas: publicAreas,

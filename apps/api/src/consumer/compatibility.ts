@@ -1,12 +1,12 @@
 import type { PhrasingPort } from '@bhava360/ai';
 import { calendarDate, resolveBirth } from '@bhava360/core';
-import { createVedicEngine, projectMatching } from '@bhava360/engine-vedic';
-import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
+import { projectMatching } from '@bhava360/engine-vedic';
 import type { Locale } from '@bhava360/i18n';
 import { glossaryTerm, label } from '@bhava360/interpretation';
 import { invalid } from './common';
 import { homePhrasing } from './home-phrasing';
 import type { HomeProfile } from './home';
+import { getVedicEngine } from './runtime';
 
 const tones = new Map<string, 'natural' | 'good' | 'care'>([
   ['Supportive', 'natural'], ['Steady', 'good'], ['Take care', 'care'],
@@ -18,7 +18,6 @@ export const matchingReadingIds = [
   'varna', 'vashya', 'tara', 'yoni', 'graha-maitri', 'gana', 'bhakoot', 'nadi',
   'manglik-comparison',
 ].map((rule) => 'vedic.matching.' + rule);
-let runtime: Promise<ReturnType<typeof createVedicEngine>> | undefined;
 
 export async function buildCompatibility(
   active: HomeProfile,
@@ -55,12 +54,7 @@ export async function buildCompatibility(
   };
   if (!enabled) return fallback;
 
-  const engine = await (runtime ??= createSwissEphemeris().then((port) =>
-    createVedicEngine(port),
-  ).catch((error) => {
-    runtime = undefined;
-    throw error;
-  }));
+  const engine = await getVedicEngine();
   // The explicit first and second slots determine the table order. No role is
   // inferred from a name or gender. The route has checked ownership of both.
   const row = { ...first, role: 'row', consent: true } as const;

@@ -1,15 +1,7 @@
 import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
 import type { Locale } from '@bhava360/i18n';
-import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
 import {
-  createVedicEngine,
-  createVedicTodayEngine,
-  createVedicWeekEngine,
-  createVedicMonthEngine,
-  createVedicTransitAreaEngine,
-  createVedicDashaWindowEngine,
   projectVedicTodayWindows,
-  createVedicNatalReadingEngine,
   projectVedicDashaWindow,
 } from '@bhava360/engine-vedic';
 import {
@@ -32,6 +24,15 @@ import {
 import type { PhrasingPort } from '@bhava360/ai';
 import { homePhrasing } from './home-phrasing';
 import { invalid } from './common';
+import {
+  getVedicEngine,
+  getVedicNatalReadingEngine,
+  getVedicTodayEngine,
+  getVedicTransitAreaEngine,
+  getVedicDashaWindowEngine,
+  getVedicWeekEngine,
+  getVedicMonthEngine,
+} from './runtime';
 
 export interface HomeProfile {
   id: string;
@@ -43,19 +44,6 @@ export interface HomeProfile {
   birthInstantUtc: string;
   timePrecision: 'known' | 'approximate' | 'unknown';
 }
-async function engines() {
-  const port = await createSwissEphemeris();
-  return {
-    natal: createVedicEngine(port),
-    matcher: createVedicNatalReadingEngine(port),
-    today: createVedicTodayEngine(port),
-    week: createVedicWeekEngine(port),
-    month: createVedicMonthEngine(port),
-    areas: createVedicTransitAreaEngine(port),
-    life: createVedicDashaWindowEngine(port),
-  };
-}
-let runtime: ReturnType<typeof engines> | undefined;
 export async function buildHome(
   profile: HomeProfile,
   period: 'today' | 'week' | 'month',
@@ -93,10 +81,14 @@ export async function buildHome(
     end: bounds.localEnd,
   };
   if (!enabled) return { ...meta, feed: null };
-  const e = await (runtime ??= engines().catch((error) => {
-    runtime = undefined;
-    throw error;
-  }));
+  const [calendarEngine, matcher, todayEngine, areaEngine, dashaEngine] =
+    await Promise.all([
+      getVedicEngine(),
+      getVedicNatalReadingEngine(),
+      getVedicTodayEngine(),
+      getVedicTransitAreaEngine(),
+      getVedicDashaWindowEngine(),
+    ]);
   const timingCity = { latitude, longitude, timeZone };
   const natal = {
     ...timingCity,
@@ -105,7 +97,7 @@ export async function buildHome(
   };
   const input = { ...natal, localDate, timingCity };
   let bestKind = 'best';
-  const today = e.today.computeFacts(input, (kind) => {
+  const today = todayEngine.computeFacts(input, (kind) => {
     bestKind = kind;
   });
   const daily = fromVedicToday(today);
@@ -113,9 +105,13 @@ export async function buildHome(
     kind === 'day'
       ? daily
       : kind === 'week'
-        ? combinedWeekSignals(e.week.computeFacts(input), timeZone, () => [])
-        : fromVedicMonth(e.month.computeFacts(input));
-  const areaFacts = e.areas.computeFacts({
+        ? combinedWeekSignals(
+            (await getVedicWeekEngine()).computeFacts(input),
+            timeZone,
+            () => [],
+          )
+        : fromVedicMonth((await getVedicMonthEngine()).computeFacts(input));
+  const areaFacts = areaEngine.computeFacts({
     ...natal,
     windowStartUtc: bounds.startUtc,
     windowEndUtc: bounds.endUtc,
@@ -124,7 +120,7 @@ export async function buildHome(
   const areaSignals = fromVedicTransitAreas(areaFacts).signals;
   // A one-instant query identifies the active chapter. Retain natural boundaries at the engine's permitted precision.
   const stable = new Set<string>();
-  const life = e.life.computeFacts(
+  const life = dashaEngine.computeFacts(
     {
       ...natal,
       viewerTimeZone: timeZone,
@@ -137,7 +133,7 @@ export async function buildHome(
   const active = life.periods.filter(
     (p) => p.level !== 'pratyantar' && stable.has(p.level + '/' + p.lord),
   );
-  const matches = e.matcher.computeFacts(natal, active);
+  const matches = matcher.computeFacts(natal, active);
   const natalSignals = fromVedicNatalReadings(
     matches,
     bounds,
@@ -147,7 +143,7 @@ export async function buildHome(
     ...life,
     periods: active,
   }).signals;
-  const p = e.natal.computePanchang({ ...timingCity, instantUtc });
+  const p = calendarEngine.computePanchang({ ...timingCity, instantUtc });
   const segment = today.segments.find(
     (s) =>
       Date.parse(s.startUtc) <= Date.parse(instantUtc) &&
@@ -158,7 +154,7 @@ export async function buildHome(
   const dayAreas =
     kind === 'day'
       ? areaFacts
-      : e.areas.computeFacts({
+      : areaEngine.computeFacts({
           ...natal,
           windowStartUtc: dayBounds.startUtc,
           windowEndUtc: dayBounds.endUtc,

@@ -1,12 +1,10 @@
 import type { PhrasingPort } from '@bhava360/ai';
-import {
-  createVedicEngine, createVedicTransitAreaEngine, projectGochara, projectVedicTransitAreas,
-} from '@bhava360/engine-vedic';
-import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
+import { projectGochara, projectVedicTransitAreas } from '@bhava360/engine-vedic';
 import type { Locale } from '@bhava360/i18n';
 import { glossaryTerm, label, reading, fromVedicTransitAreas } from '@bhava360/interpretation';
 import { chartContext } from './chart-context';
 import type { HomeProfile } from './home';
+import { getVedicEngine, getVedicTransitAreaEngine } from './runtime';
 
 export type TransitView = 'sky' | 'sade-sati' | 'saturn-ahead';
 const signs = [
@@ -15,12 +13,6 @@ const signs = [
 ];
 const phases = ['rising', 'middle', 'closing'] as const;
 type Dates = { startUtc: string; endUtc: string };
-
-async function engines() {
-  const port = await createSwissEphemeris();
-  return { natal: createVedicEngine(port), areas: createVedicTransitAreaEngine(port) };
-}
-let runtime: ReturnType<typeof engines> | undefined;
 
 export async function buildTransits(
   profile: HomeProfile,
@@ -36,10 +28,7 @@ export async function buildTransits(
   const context = chartContext(profile, locale, environment, pin, now, 'transits-' + view, phrasingPort);
   const { meta, planet } = context;
   if (!enabled) return { ...meta, feed: null };
-  const e = await (runtime ??= engines().catch(error => {
-    runtime = undefined;
-    throw error;
-  }));
+  const natalEngine = await getVedicEngine();
   const { birthInstantUtc, timePrecision, latitude, longitude, timeZone } = profile;
   const birth = { birthInstantUtc, timePrecision, timeZone };
   const input = { ...birth, latitude, longitude };
@@ -52,7 +41,7 @@ export async function buildTransits(
     label('vedic/signs/catalog.yaml#' + signs[number - 1], locale)
     ?? glossaryTerm(signs[number - 1], locale) ?? null;
   const horizon = view === 'sky' ? 1100 : 13150;
-  const facts = e.natal.computeGochara({
+  const facts = natalEngine.computeGochara({
     ...input, atUtc: instantUtc, startUtc: view === 'sky' ? instantUtc : days(-3653),
     endUtc: days(horizon), movers: view === 'sky' ? undefined : ['saturn'],
   });
@@ -76,8 +65,9 @@ export async function buildTransits(
     index > 0 && p.reentry && p.startUtc !== closing[index - 1].endUtc);
   const upcomingReturn = returned && Date.parse(returned.startUtc) > at
     ? returned.startUtc : null;
-  function areaLines() {
-    const areaFacts = e.areas.computeFacts({
+  async function areaLines() {
+    const engine = await getVedicTransitAreaEngine();
+    const areaFacts = engine.computeFacts({
       ...input, windowStartUtc: instantUtc, windowEndUtc: days(1),
     });
     if (environment === 'test')
@@ -100,7 +90,7 @@ export async function buildTransits(
       next: next ? { sign: sign(next.sign), startUtc: next.startUtc } : null,
       text: forRow(row),
     }));
-    const areas = areaLines();
+    const areas = await areaLines();
     const rahu = windows.find(({ row }) => row.body === 'rahu');
     const moveText = rahu?.next ? forRow({ ...rahu.row, moonHouse: rahu.next.moonHouse }) : null;
     const move = await context.reading('move', moveText ? [moveText] : []);
@@ -128,14 +118,14 @@ export async function buildTransits(
     const phaseReading = await context.reading('phase', text ? [text] : []);
     return { ...meta, feed: {
       view, phase: currentPhase, phaseAvailable: saturn !== null, phases: phaseRows,
-      cycle: cycle ? range(cycle) : null, upcomingReturn, phaseReading, areas: areaLines(),
+      cycle: cycle ? range(cycle) : null, upcomingReturn, phaseReading, areas: await areaLines(),
     } };
   }
   const fourth = saturn?.segments.filter(p => p.dhaiya === 'ardhashtama' && Date.parse(p.startUtc) > at) ?? [];
   const nextPhase = fourth[0];
   const phaseEnd = nextPhase && fourth.filter(p =>
     Date.parse(p.startUtc) < Date.parse(nextPhase.startUtc) + 3653 * 86400000).at(-1)?.endUtc;
-  const timeline = timePrecision === 'known' ? e.natal.computeVimshottari(birth).timeline : null;
+  const timeline = timePrecision === 'known' ? natalEngine.computeVimshottari(birth).timeline : null;
   const nextMain = timeline?.find(p => p.lord === 'saturn' && Date.parse(p.startUtc) > at);
   return { ...meta, feed: {
     view,
