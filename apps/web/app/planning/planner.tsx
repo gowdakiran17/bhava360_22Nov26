@@ -97,7 +97,7 @@ export function PlannerView({
       requestAnimationFrame(() => window.scrollTo(0, y));
     }
   }
-  const empty = <EmptyState title={c.comingSoon} />;
+  const empty = <EmptyState title={c.planNoDates} />;
   const unavailable =
     state === 'loading' ? (
       <Skeleton label={c.plannerHero} />
@@ -107,7 +107,7 @@ export function PlannerView({
           state === 'error'
             ? c.homeLiveError
             : sample
-              ? c.comingSoon
+              ? c.panNoData
               : c.dsEmpty
         }
       />
@@ -131,7 +131,7 @@ export function PlannerView({
             {c.plannerHero} <em>{c.plannerHeroEm}</em>
           </>
         }
-        detail={data?.detail ?? (sample ? c.comingSoon : '')}
+        detail={data?.detail ?? (sample ? c.panNoData : '')}
         art={<HomeSky />}
         bar={
           <AppBar
@@ -218,7 +218,7 @@ export function PlannerView({
         {section(
           c.plannerTimes,
           data && <GoodTimes c={c} data={data} />,
-          <button className="plan-link" onClick={() => soon(c.homeFullDay)}>
+          <button className="plan-link" onClick={() => data && day(data.currentDay)}>
             {c.homeFullDay} <GlyphIcon name="chev" size={13} />
           </button>,
         )}
@@ -230,15 +230,17 @@ export function PlannerView({
               soon={soon}
               reminder={data.reminder}
               sample={sample}
+              profileId={active}
+              locale={locale}
             />
           ),
         )}
         {data ? (
-          <Ask c={c} soon={soon} sample={sample} />
+          <Ask c={c} soon={soon} sample={sample} locale={locale} />
         ) : (
           section(c.plannerAsk, empty)
         )}
-        {state !== 'loading' && <Locked c={c} detail={sample ? c.plannerTech : c.comingSoon} />}
+        {state !== 'loading' && <Locked c={c} detail={sample ? c.plannerTech : ''} />}
         <footer>
           {c.footer}
           {data && <p>{data.footer}</p>}
@@ -278,7 +280,7 @@ export function PlannerView({
           closeLabel={c.closeSheet}
         >
           {selected ? (
-            <Day c={c} data={selected} purchase={purchase} soon={soon} />
+            <Day c={c} data={selected} purchase={purchase} soon={soon} locale={locale} />
           ) : (
             empty
           )}

@@ -91,6 +91,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       });
       await page.goto('/planning?lang=' + locale);
       await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator('.planner')).not.toContainText(/Coming soon|\bSoon\b|More coming|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/i);
       await expect(
         page.getByRole('link', { name: c.navPlanning }),
       ).toHaveAttribute('aria-current', 'page');
@@ -155,7 +156,7 @@ test('switching to Ravi discards a stale response and replaces Asha’s timings'
       .getByRole('heading', { name: c.plannerBestDates })
       .locator('..')
       .locator('..'),
-  ).toContainText(c.comingSoon);
+  ).toContainText(c.planNoDates);
 });
 
 test('Planner handles sign-in, an empty profile and a retryable error', async ({

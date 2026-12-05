@@ -1,11 +1,14 @@
+'use client';
+
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { GlyphIcon, type GlyphName } from '@bhava360/ui';
-import type { ReactNode } from 'react';
-import { summary, views } from './sample';
+import { GlyphIcon, Sheet, type GlyphName } from '@bhava360/ui';
+import { useState, type ReactNode } from 'react';
+import { EclipseDetails } from '../../eclipse-details';
+import { summary, views } from './views';
 import './plus.css';
 
 export function panchangHref(path: string, locale: Locale, keepLocale: boolean) {
-  return keepLocale ? path + '?lang=' + locale : path;
+  return keepLocale ? path + (path.includes('?') ? '&lang=' : '?lang=') + locale : path;
 }
 
 export function PlusRow({ title, description, icon, tone, marker, href, onClick }: {
@@ -24,37 +27,31 @@ export function PlusRow({ title, description, icon, tone, marker, href, onClick 
     {(href || onClick) && <GlyphIcon name="chev" size={16} />}
   </>;
   if (href) return <a className="plus-row" href={href}>{content}</a>;
-  return <button className="plus-row" type="button" onClick={onClick}>{content}</button>;
+  if (onClick) return <button className="plus-row" type="button" onClick={onClick}>{content}</button>;
+  return <div className="plus-row">{content}</div>;
 }
 
-export function PlusNotice({ title, description, label, icon }: {
-  title: string;
-  description?: string;
-  label: string;
-  icon: GlyphName;
-}) {
-  return <div className="plus-notice">
-    <span className="plus-icon"><GlyphIcon name={icon} size={17} /></span>
-    <span><strong>{title}</strong>{description && <small>{description}</small>}</span>
-    <span className="plus-tag">{label}</span>
-  </div>;
-}
-
-export function PanchangPlusBlock({ locale, keepLocale = false }: {
+export function PanchangPlusBlock({ locale, keepLocale = false, profileId }: {
   locale: Locale;
   keepLocale?: boolean;
+  profileId?: string;
 }) {
   const c = catalogue(locale);
+  const [open, setOpen] = useState(false);
   return <section className="plus plus-block" aria-labelledby="plus-today-title">
     <h2 id="plus-today-title">{c.plusMore}</h2>
     <div className="plus-card">
       {views.map((view) => {
-        const [, title, detail, icon] = summary[view];
+        const [title, detail, icon] = summary[view];
         return <PlusRow key={view} title={c[title]} description={c[detail]} icon={icon}
           tone={view} href={panchangHref('/planning/panchang/' + view, locale, keepLocale)} />;
       })}
     </div>
-    <PlusNotice title={c.plusEclipse} description={c.plusEclipseDetail}
-      label={c.comingSoon} icon="moon" />
+    {profileId && <div className="plus-card">
+      <PlusRow title={c.plusEclipse} description={c.panEclipseIntro} icon="moon" onClick={() => setOpen(true)} />
+      <Sheet open={open} onClose={() => setOpen(false)} title={c.plusEclipse} closeLabel={c.closeSheet}>
+        {open && <EclipseDetails key={profileId} locale={locale} profileId={profileId} />}
+      </Sheet>
+    </div>}
   </section>;
 }

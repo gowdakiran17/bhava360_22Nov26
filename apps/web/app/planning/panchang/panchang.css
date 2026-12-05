@@ -641,7 +641,7 @@
   margin-top: 15px;
 }
 .pan-moon-actions button,
-.pan-tithi-actions button {
+.pan-tithi-actions :is(button, a) {
   min-height: var(--tap);
   padding: 6px 8px;
   border: 1px solid var(--chipline);
@@ -656,7 +656,7 @@
 .pan-festivals .pan-section-heading {
   margin-block: -7px 2px;
 }
-.pan-festivals .pan-section-heading button {
+.pan-festivals .pan-section-heading :is(button, a) {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
@@ -940,7 +940,7 @@
   margin: 23px 1px 10px;
   font-size: 13px;
 }
-.pan-tithi-actions button {
+.pan-tithi-actions :is(button, a) {
   display: flex;
   justify-content: center;
   align-items: center;

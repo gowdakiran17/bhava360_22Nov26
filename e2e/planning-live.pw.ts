@@ -93,7 +93,8 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       });
       const pradosh = page.locator('.festivals-list').getByRole('button', { name: new RegExp(c.festivalsPradosh) }).first();
       await expect(pradosh).toContainText(pradoshTime[0]);
-      await expect(page.getByRole('button', { name: new RegExp(c.festivalsChristmas) })).toContainText(c.comingSoon);
+      await expect(page.getByRole('button', { name: new RegExp(c.festivalsChristmas) })).toBeVisible();
+      await expect(page.getByRole('main')).not.toContainText(/Coming soon|\bSoon\b|More coming|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/i);
       await capture(page, prefix + '-festivals');
       await pradosh.click();
       const vrat = page.getByRole('dialog', { name: c.festivalsVratDetails });
@@ -114,9 +115,10 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await capture(page, prefix + '-reminders');
       const reminder = page.getByRole('switch', { name: c.festivalsEkadashi });
       await reminder.click();
-      await expect(page.getByRole('dialog', { name: c.festivalsEkadashi })).toContainText(c.comingSoon);
-      await page.keyboard.press('Escape');
-      await expect(reminder).toHaveAttribute('aria-checked', 'false');
+      await expect(reminder).toHaveAttribute('aria-checked', 'true');
+      await page.reload();
+      await expect(reminder).toHaveAttribute('aria-checked', 'true');
+      await expect(page.getByRole('main')).not.toContainText(/Coming soon|\bSoon\b|More coming|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/i);
       expect(writes).toEqual(['/consumer/profiles/ravi/switch']);
 
       await page.goto(datesPath + query);

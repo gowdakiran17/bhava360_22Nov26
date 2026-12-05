@@ -1,7 +1,10 @@
 'use client';
 
+import { downloadCalendar } from '../../ask/calendar';
+import { usePlanningPreference, usePlanningReminder } from '../reminders';
+import { EclipseDetails } from '../eclipse-details';
 import { useState, type ReactNode } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, festivalNameKeys, type Locale } from '@bhava360/i18n';
 import { BottomNav, GlyphIcon, Sheet } from '@bhava360/ui';
 import { PlanningSegment } from '../panchang/planning-segment';
 import type { FestivalsDTO } from '../../../../api/src/consumer/festivals';
@@ -11,13 +14,6 @@ import { reminderTypes } from './catalogue';
 export type FestivalSample = typeof import('./sample');
 
 type LiveEvent = NonNullable<FestivalsDTO['feed']>['festivals'][number];
-const festivalKeys = {
-  ugadi: 'Ugadi', deepavali: 'Deepavali', sankranti: 'Sankranti', ekadashi: 'Ekadashi',
-  pradosh: 'Pradosh', purnima: 'Purnima', amavasya: 'Amavasya',
-} as const;
-const unavailable = [
-  'Utpanna', 'Vinayaka', 'Vivah', 'Subramanya', 'Dhanu', 'Mokshada', 'Hanuman', 'Datta', 'Christmas', 'Sankashti',
-] as const;
 type Entry = {
   key: string;
   title: FestivalKey;
@@ -27,7 +23,9 @@ type Entry = {
   live?: LiveEvent;
 };
 function eventKind(id: LiveEvent['id']) {
-  return ['ugadi', 'deepavali', 'sankranti'].includes(id) ? 'Festival' : 'Vrat';
+  if (id === 'christmas') return 'Holiday';
+  return ['ugadi', 'deepavali', 'sankranti', 'vivah', 'subramanya', 'dhanu', 'hanuman', 'datta'].includes(id)
+    ? 'Festival' : 'Vrat';
 }
 function festivalTime(event: LiveEvent, locale: Locale, timeZone: string) {
   const format = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone });
@@ -42,7 +40,7 @@ type FestivalKey =
   Extract<keyof Copy, `festivals${string}`> extends `festivals${infer Key}` ? Key : never;
 type Text = (key: FestivalKey) => string;
 type Detail = 'Vivah' | 'Mokshada';
-type Open = { detail: Detail } | { placeholder: string } | { event: LiveEvent };
+type Open = { tithi: true } | { eclipses: true } | { detail: Detail } | { placeholder: string } | { event: LiveEvent };
 
 function Icon({ name }: { name: 'flame' | 'target' | 'spark' | 'orbit' }) {
   const paths = {
@@ -76,7 +74,7 @@ function OrbGlint() {
 }
 
 function Month({
-  c, t, href, locale, soon, open, sample, data,
+  c, t, href, locale, soon, open, sample, data, eclipses, tithi,
 }: {
   c: Copy;
   t: Text;
@@ -84,12 +82,14 @@ function Month({
   locale: Locale;
   soon: (title: string) => void;
   open: (entry: Entry) => void;
+  eclipses: () => void;
+  tithi: () => void;
   sample?: FestivalSample;
   data?: FestivalsDTO | null;
 }) {
   const month = data?.month ?? '';
   const monthTitle = sample ? t('Month') : month
-    ? civilDate(locale, month + '-01', { month: 'long', year: 'numeric' }) : c.comingSoon;
+    ? civilDate(locale, month + '-01', { month: 'long', year: 'numeric' }) : c.panNoData;
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
   const weekdays = Array.from({ length: 7 }, (_, i) => weekday.format(Date.UTC(2026, 10, 30 + i)));
   const firstDay = month ? new Date(month + '-01T00:00:00Z') : null;
@@ -103,9 +103,8 @@ function Month({
   })) : [
     ...(data?.feed?.festivals ?? []).map(event => ({
       key: event.id + event.startUtc, day: Number(event.date.slice(-2)), kind: eventKind(event.id),
-      title: festivalKeys[event.id], note: festivalTime(event, locale, data!.timeZone), live: event,
+      title: festivalNameKeys[event.id], note: festivalTime(event, locale, data!.timeZone), live: event,
     } as const)),
-    ...unavailable.map(title => ({ key: title, title, note: c.comingSoon })),
   ];
   const eventDays = new Set(entries.flatMap(entry => entry.day ?? []));
   const numbers = new Intl.NumberFormat(locale);
@@ -119,7 +118,7 @@ function Month({
       />
       <section className="festivals-section">
         <h2>{monthTitle}</h2>
-        <p className="festivals-context">{sample ? t('Context') : data?.city ?? c.comingSoon}</p>
+        <p className="festivals-context">{sample ? t('Context') : data?.city ?? c.panNoData}</p>
         <div className="festivals-panel festivals-calendar">
           <div className="festivals-grid">
             {weekdays.map((day, index) => (
@@ -172,6 +171,7 @@ function Month({
           <h2>{t('List')}</h2>
           <span>{sample ? t('Count') : c.festivalsLiveCount.replace('{count}', numbers.format(eventDays.size))}</span>
         </div>
+        {!entries.length && <p>{c.festivalFestivalEmpty}</p>}
         <ul className="festivals-panel festivals-list">
           {entries.map((event) => {
             const { day, title, note } = event;
@@ -195,31 +195,30 @@ function Month({
       </section>
       <section className="festivals-section">
         <h2>{t('Eclipses')}</h2>
-        <div className="festivals-panel festivals-tile">
+        <button className="festivals-panel festivals-tile" type="button" onClick={eclipses}>
           <span className="festivals-icon">
             <GlyphIcon name="moon" size={16} />
           </span>
           <div>
-            <strong>{sample ? t('NoEclipse') : c.comingSoon}</strong>
-            <p>{sample ? t('NextEclipse') : ''}</p>
+            <strong>{sample ? t('NoEclipse') : c.panEclipseIntro}</strong>
+            {sample && <p>{t('NextEclipse')}</p>}
           </div>
-        </div>
+        </button>
       </section>
       <section className="festivals-section">
         <h2>{t('TithiDates')}</h2>
         <button
           type="button"
           className="festivals-panel festivals-tile festivals-tithi"
-          onClick={() => soon(t('TithiDates'))}
+          onClick={tithi}
         >
           <span className="festivals-icon">
             <GlyphIcon name="calday" size={16} />
           </span>
           <span>
             <strong>{t('TithiDates')}</strong>
-            <span className="festivals-description">{sample ? t('TithiNote') : c.comingSoon}</span>
+            <span className="festivals-description">{sample ? t('TithiNote') : c.festivalTithiDatesIntro}</span>
           </span>
-          <span className="festivals-badge">{c.comingSoon}</span>
         </button>
       </section>
       <a
@@ -231,7 +230,7 @@ function Month({
         </span>
         <span>
           <strong>{t('Reminders')}</strong>
-          <span className="festivals-description">{sample ? t('ReminderSummary') : c.comingSoon}</span>
+          <span className="festivals-description">{sample ? t('ReminderSummary') : c.panReminderDevice}</span>
         </span>
         <GlyphIcon name="chev" size={18} />
       </a>
@@ -260,13 +259,21 @@ function Toggle({
   );
 }
 
-function Reminders({ t, soon, sample, city, pending }: {
+function SavedReminder({ profile, id, label }: { profile?: string | null; id: string; label: string }) {
+  const [checked, toggle] = usePlanningReminder(profile, id);
+  return <Toggle label={label} checked={checked} change={toggle} />;
+}
+
+function Reminders({ t, soon, sample, city, pending, profile, calendarProfile, setCalendarProfile, switchProfile, copy }: {
   t: Text; soon: (title: string) => void; sample?: FestivalSample; city?: string; pending: string;
+  copy: Copy; profile?: string | null; calendarProfile?: string; setCalendarProfile?: (profile: string) => void; switchProfile: () => void;
 }) {
   const [checked, setChecked] = useState(() =>
     reminderTypes.map(([, , , enabled]) => Boolean(sample && enabled)),
   );
-  const [timing, setTiming] = useState<FestivalKey | null>(sample ? 'DayBefore' : null);
+  const [sampleTiming, setSampleTiming] = useState<FestivalKey>('DayBefore');
+  const [savedTiming, saveTiming] = usePlanningPreference(profile, 'reminder-timing', 'SameDay');
+  const timing = sample ? sampleTiming : savedTiming;
   return (
     <>
       <p className="festivals-intro">{sample ? t('ReminderIntro') : pending}</p>
@@ -278,15 +285,13 @@ function Reminders({ t, soon, sample, city, pending }: {
             </span>
             <span>
               <strong>{t(name)}</strong>
-              <span className="festivals-description">{sample ? t(description) : pending}</span>
+              <span className="festivals-description">{t(description)}</span>
             </span>
-            <Toggle
+            {sample ? <Toggle
               label={t(name)}
               checked={checked[index]}
-              change={() => sample
-                ? setChecked(previous => previous.map((value, i) => i === index ? !value : value))
-                : soon(t(name))}
-            />
+              change={() => setChecked(previous => previous.map((value, i) => i === index ? !value : value))}
+            /> : <SavedReminder profile={profile} id={name} label={t(name)} />}
           </li>
         ))}
       </ul>
@@ -298,7 +303,7 @@ function Reminders({ t, soon, sample, city, pending }: {
               type="button"
               key={option}
               aria-pressed={timing === option}
-              onClick={() => sample ? setTiming(option) : soon(t(option))}
+              onClick={() => sample ? setSampleTiming(option) : saveTiming(option)}
             >
               {t(option)}
             </button>
@@ -312,21 +317,21 @@ function Reminders({ t, soon, sample, city, pending }: {
           role="group"
           aria-labelledby="festivals-style"
         >
-          <button type="button" aria-pressed={Boolean(sample)} onClick={() => soon(t('Amanta'))}>
+          <button type="button" aria-pressed={sample ? true : calendarProfile === 'amanta'} onClick={() => sample ? soon(t('Amanta')) : setCalendarProfile?.('amanta')}>
             {t('Amanta')}
           </button>
-          <button type="button" aria-pressed="false" onClick={() => soon(t('Purnimanta'))}>
+          <button type="button" aria-pressed={calendarProfile === 'purnimanta'} onClick={() => sample ? soon(t('Purnimanta')) : setCalendarProfile?.('purnimanta')}>
             {t('Purnimanta')}
           </button>
         </div>
-        <p className="festivals-style-note">{sample ? t('StyleNote') : pending}</p>
+        <p className="festivals-style-note">{sample ? t('StyleNote') : copy.festivalCalendarStyle}</p>
       </section>
       <section className="festivals-section">
         <h2>{t('City')}</h2>
         <button
           type="button"
           className="festivals-panel festivals-tile"
-          onClick={() => soon(t('City'))}
+          onClick={switchProfile}
         >
           <span className="festivals-icon">
             <GlyphIcon name="pin" size={16} />
@@ -459,8 +464,8 @@ function Details({ detail, t, soon }: { detail: Detail; t: Text; soon: (title: s
   );
 }
 
-function LiveDetails({ event, locale, data, t, soon }: {
-  event: LiveEvent; locale: Locale; data: FestivalsDTO; t: Text; soon: (title: string) => void;
+function LiveDetails({ event, locale, data, t }: {
+  event: LiveEvent; locale: Locale; data: FestivalsDTO; t: Text;
 }) {
   const c = catalogue(locale);
   const vrat = eventKind(event.id) === 'Vrat';
@@ -470,42 +475,50 @@ function LiveDetails({ event, locale, data, t, soon }: {
   });
   const rows = [
     [c.festivalsLiveStarts, time.format(new Date(event.startUtc))],
-    [c.festivalsLiveEnds, event.endUtc ? time.format(new Date(event.endUtc)) : c.comingSoon],
+    ...(event.endUtc ? [[c.festivalsLiveEnds, time.format(new Date(event.endUtc))]] : []),
     [t('Observed'), day],
-    [vrat ? t('Parana') : t('Region'), vrat ? c.comingSoon : data.city],
+    [t('Region'), data.city],
+    ...(event.parana ? [[t('Parana'), time.formatRange(new Date(event.parana.startUtc), new Date(event.parana.endUtc))]] : []),
   ];
   return <div className="festivals-details">
     <div className="festivals-sheet-intro">
       <div>{t(eventKind(event.id))} · {civilDate(locale, event.date, { month: 'long', year: 'numeric' })}</div>
-      <h3>{t(festivalKeys[event.id])}</h3><p>{day}</p>
+      <h3>{t(festivalNameKeys[event.id])}</h3><p>{day}</p>
     </div>
-    <DetailCard title={t('What')}><p>{c.comingSoon}</p></DetailCard>
     <DetailCard title={t('When')}>
       <dl className="festivals-times">
         {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
     </DetailCard>
-    {vrat && <DetailCard title={t('Ways')}><p>{c.comingSoon}</p></DetailCard>}
     <DetailCard title={t(vrat ? 'Notes' : 'Families')} badge={t('Optional')}>
-      <p>{c.comingSoon}</p>
+      <p>{c.festivalFestivalPractice}</p>
     </DetailCard>
-    {vrat ? <p className="festivals-health"><span aria-hidden="true">ⓘ</span>{t('Health')}</p>
-      : <div className="festivals-reflection"><DetailCard title={t('ForYou')}><p>{c.comingSoon}</p></DetailCard></div>}
     <div className="festivals-detail-remind">
       <strong>{t('Remind')}</strong>
-      <Toggle label={t('Remind')} checked={false} change={() => soon(t('Remind'))} />
+      <SavedReminder profile={data.profileId} id={event.id + ':' + event.date} label={t('Remind')} />
     </div>
-    <button type="button" className="festivals-add" onClick={() => soon(t('Add'))}>
+    <button type="button" className="festivals-add" onClick={() => downloadCalendar(event.endUtc
+      ? { startUtc: event.startUtc, endUtc: event.endUtc } : { date: event.date },
+    t(festivalNameKeys[event.id]), event.id + ':' + event.date)}>
       <GlyphIcon name="calday" size={17} />{t('Add')}
     </button>
   </div>;
+}
+
+function TithiDates({ data, locale, t }: { data: FestivalsDTO; locale: Locale; t: Text }) {
+  const events = data.feed?.festivals.filter(event => ['ekadashi', 'pradosh', 'purnima', 'amavasya'].includes(event.id));
+  if (!events?.length) return <p>{catalogue(locale).festivalTithiEmpty}</p>;
+  return <ul>{events.map(event => <li key={event.id + event.startUtc}>
+    <strong>{t(festivalNameKeys[event.id])}</strong>{' '}
+    {civilDate(locale, event.date, { weekday: 'short', day: 'numeric', month: 'short' })}
+  </li>)}</ul>;
 }
 
 export function Festivals({
   screen,
   locale,
   explicitLocale = false,
-  live, sample, gallery = false, month, date,
+  live, sample, gallery = false, month, date, calendarProfile, setCalendarProfile,
 }: {
   screen: 'month' | 'reminders';
   locale: Locale;
@@ -515,6 +528,8 @@ export function Festivals({
   gallery?: boolean;
   month?: string;
   date?: string;
+  calendarProfile?: string;
+  setCalendarProfile?: (value: string) => void;
 }) {
   const c = catalogue(locale);
   const t: Text = (key) => c[`festivals${key}`];
@@ -557,7 +572,8 @@ export function Festivals({
       <div className="festivals-content">
         {live && <PlanningFeedState locale={locale} live={live} />}
         {(!live || live.status === 'ready' || (live.status === 'empty' && live.active)) && (reminders ? (
-          <Reminders t={t} soon={soon} sample={sample} city={live?.data?.city} pending={c.comingSoon} />
+          <Reminders copy={c} t={t} soon={soon} sample={sample} city={live?.data?.city} pending={c.panReminderDevice} profile={live?.active} calendarProfile={calendarProfile}
+            setCalendarProfile={setCalendarProfile} switchProfile={() => setProfilesOpen(true)} />
         ) : (
           <Month
             c={c}
@@ -567,6 +583,8 @@ export function Festivals({
             soon={soon}
             sample={sample}
             data={live?.data}
+            eclipses={() => setSheet({ eclipses: true })}
+            tithi={() => setSheet({ tithi: true })}
             open={({ title, live: entry }) => {
               if (entry) setSheet({ event: entry });
               else if (sample && (title === 'Vivah' || title === 'Mokshada')) setSheet({ detail: title });
@@ -604,15 +622,19 @@ export function Festivals({
             detail
               ? t(detail === 'Vivah' ? 'FestivalDetails' : 'VratDetails')
               : event ? t(eventKind(event.id) === 'Vrat' ? 'VratDetails' : 'FestivalDetails')
-                : sheet && 'placeholder' in sheet ? sheet.placeholder : ''
+                : sheet && 'tithi' in sheet ? t('TithiDates')
+                : sheet && 'eclipses' in sheet ? t('Eclipses') : sheet && 'placeholder' in sheet ? sheet.placeholder : ''
           }
         >
           {detail ? (
             <Details detail={detail} t={t} soon={setDetailAction} />
           ) : event && live?.data ? (
-            <LiveDetails event={event} locale={locale} data={live.data} t={t} soon={setDetailAction} />
+            <LiveDetails event={event} locale={locale} data={live.data} t={t} />
           ) : sheet ? (
-            <p>{c.comingSoon}</p>
+            'tithi' in sheet && live?.data ? <TithiDates data={live.data} locale={locale} t={t} />
+              : 'eclipses' in sheet && live?.active
+              ? <EclipseDetails key={live.active} locale={locale} profileId={live.active} />
+              : <p>{c.panNoSchedule}</p>
           ) : null}
         </Sheet>
       </div>
@@ -623,7 +645,7 @@ export function Festivals({
           closeLabel={c.closeSheet}
           title={detailAction}
         >
-          {detailAction && <p>{c.comingSoon}</p>}
+          {detailAction && <p>{c.panNoData}</p>}
         </Sheet>
       </div>
       {live && <PlanningProfileSwitch locale={locale} live={live} open={profilesOpen} close={() => setProfilesOpen(false)} />}

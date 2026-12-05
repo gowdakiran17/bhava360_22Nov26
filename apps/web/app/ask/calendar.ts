@@ -19,16 +19,19 @@ function fold(line: string) {
   return result;
 }
 
-export function calendarFile(window: SavedRange, title: string, uid: string, now: string) {
+type CalendarTime = SavedRange | { date: string };
+
+export function calendarFile(window: CalendarTime, title: string, uid: string, now: string) {
   return [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bhava360//Ask//EN', 'BEGIN:VEVENT',
     'UID:' + escapeText(uid) + '@bhava360', 'DTSTAMP:' + stamp(now),
-    'DTSTART:' + stamp(window.startUtc), 'DTEND:' + stamp(window.endUtc),
+    ...('date' in window ? ['DTSTART;VALUE=DATE:' + window.date.replaceAll('-', '')]
+      : ['DTSTART:' + stamp(window.startUtc), 'DTEND:' + stamp(window.endUtc)]),
     'SUMMARY:' + escapeText(title), 'END:VEVENT', 'END:VCALENDAR',
   ].map(fold).join('\r\n') + '\r\n';
 }
 
-export function downloadCalendar(window: SavedRange, title: string, id: string) {
+export function downloadCalendar(window: CalendarTime, title: string, id: string) {
   const blob = new Blob([calendarFile(window, title, id, new Date().toISOString())], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

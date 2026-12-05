@@ -1,7 +1,7 @@
 import { cookies, headers } from 'next/headers';
 import { resolveLocale } from '../../../../lib/locale';
 import { PanchangPlus } from './screen';
-import type { View } from './sample';
+import type { View } from './views';
 
 export async function PanchangPlusRoute({ view, searchParams }: {
   view: View;

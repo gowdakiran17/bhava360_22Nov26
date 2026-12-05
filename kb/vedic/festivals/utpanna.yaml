@@ -1,0 +1,42 @@
+id: vedic.festivals.utpanna
+system: vedic
+topic: festivals
+title: "Utpanna Ekadashi"
+doctrine_profile: vedic-editorial-v1
+approval: draft
+rule: "Use Krishna Ekadashi at local sunrise in Purnimanta Margashirsha, corresponding to Amanta Kartika."
+conditions:
+  all:
+  - fact: panchang.tithi.number
+    op: eq
+    value: 26
+meaning: You can check the local observance date and its calendar basis.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ: []
+sources:
+- book: Bhava360 engine and reading conventions
+  work_id: bhava360-engine-and-reading-conventions
+  edition: bhava360-engine-and-reading-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: vedic.festivals.utpanna
+  supports: Original product or reflection wording only; any historical or calculation claim requires its own evidence.
+  verification: editorial-no-classical-claim
+confidence: medium
+review_notes: Draft Kannada name ಉತ್ಪನ್ನ ಏಕಾದಶಿ and draft Hindi name उत्पन्ना एकादशी pending native review. Review the regional date convention before release.
+user_text:
+  en: You can check the local observance date and its calendar basis.
+  kn: ಸ್ಥಳೀಯ ಆಚರಣೆಯ ದಿನಾಂಕ ಮತ್ತು ಪಂಚಾಂಗದ ಆಧಾರ ನೋಡಬಹುದು.
+  hi: स्थानीय पर्व की तिथि और उसका पंचांग आधार देख सकते हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: day
+  reference: none
+  area_strength: {}

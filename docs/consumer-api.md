@@ -53,6 +53,8 @@ Western and numerology contribute no signals in this release.
 | areas | Career, money and love-marriage mapped to Work, Money and Relationships. Approved chapter, area-specific transit and natal sentences. Each row carries its own balance of supportive and cautionary chips, with a nullable tone and explanation |
 | strip, bestDays, bestDaysLine, goGentlyDay, highlights | Composer's week dates, daily tones, recommendations and dated month lines |
 | times | Selected best window with an available area of focus, merged avoidance windows and public timing lines. A supportive hora is labelled generically unless its ruler is known |
+| eclipses | The next two solar and two lunar eclipses with UTC contacts, local visibility and a traditional observance interval for visible eclipses. |
+| panchang-plus | `view=travel` for seven civil days of travel timing in two-day batches (follow the `next` cursor with `from`) or `view=yogas` for the next 30 days of Sarvartha Siddhi and Amrita Siddhi. |
 | panchang | Current tithi and end, nakshatra and yoga and their starts, sunrise and sunset. Optional context relates the current star ruler to the birth star. Instants are formatted in the profile's place zone |
 | life, addBirthTime | Active stable Maha and Antar, natural boundaries where precise, projected themes including eligible Antar house-lord readings, focus, and the composer's precision prompt |
 | ahead | Up to three future dated highlights on Today |

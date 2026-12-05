@@ -80,7 +80,7 @@ it('keeps the same section headings for a profile without fixture data', () => {
   ]) {
     expect(html).toContain(heading.replace("'", '&#x27;'));
   }
-  expect(html).toContain(c.comingSoon);
+  expect(html).toContain(c.panNoData);
   for (const value of [
     c.panHeroDetail,
     c.panTithiTitle,

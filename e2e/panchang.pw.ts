@@ -41,7 +41,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
           return request.fulfill({ json: { active_profile_id: 'ravi' } });
         }
         if (url.pathname === '/consumer/panchang') {
-          expect(url.searchParams.get('date')).toBe(date);
+          expect(url.searchParams.get('date')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
           if (active === 1 && !stale) {
             stale = true;
             return request.fulfill({ json: { ...data[0], city: 'Stale profile' } });
@@ -74,17 +74,21 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await tithi.click();
       const dialog = page.getByRole('dialog', { name: tithiName, exact: true });
       await expect(dialog).toContainText(format.format(new Date(data[0].feed!.tithi.endUtc)));
-      await expect(dialog.getByRole('heading', { name: c.panMeaning }).locator('..')).toContainText(c.comingSoon);
+      await expect(dialog.getByRole('heading', { name: c.panMeaning }).locator('..')).toContainText(data[0].feed!.meanings.tithi ?? c.panNoData);
       await checkAccessibility(page);
       await page.screenshot({ path: prefix + '-tithi-390x844.png' });
       await page.keyboard.press('Escape');
       await expect(tithi).toBeFocused();
 
-      for (const label of [c.panPreviousWeek, c.panNextWeek, c.panPickDate, c.panAllDec, c.panAsk]) {
-        await page.getByRole('button', { name: label, exact: label !== c.panAsk }).click();
-        await expect(page.getByRole('dialog', { name: label })).toContainText(c.comingSoon);
-        await page.keyboard.press('Escape');
-      }
+      await page.getByRole('button', { name: c.panPickDate }).click();
+      await expect(page.locator('input[type=date]')).toHaveValue(date);
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('link', { name: new RegExp(c.festivalsTab) })).toHaveAttribute('href', /planning\/festivals/);
+      await expect(page.getByRole('link', { name: new RegExp(c.panAsk) })).toHaveAttribute('href', /ask\?question=/);
+      await page.locator('.pan-part[data-part=Nakshatra]').click();
+      await expect(page.getByRole('dialog')).toContainText(data[0].feed!.nakshatra.name);
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('main')).not.toContainText(/Coming soon|\bSoon\b|More coming|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/i);
 
       await page.getByRole('button', { name: c.dsSwitch, exact: true }).click();
       await page.getByRole('button', { name: 'Ravi', exact: true }).click();

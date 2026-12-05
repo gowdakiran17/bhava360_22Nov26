@@ -1,7 +1,7 @@
-import { calendarDate, resolveBirth } from '@bhava360/core';
+import { calendarDate, gregorianDay, resolveBirth } from '@bhava360/core';
 import { projectVedicTodayWindows } from '@bhava360/engine-vedic';
-import { combinedWeekSignals, composePeriod, fromVedicToday, glossaryTerm, homeCopySelection, homeSentences, homeStar, label, projectPeriod } from '@bhava360/interpretation';
-import type { Locale } from '@bhava360/i18n';
+import { combinedWeekSignals, composePeriod, fromVedicToday, glossaryMeaning, glossaryTerm, reading as kbReading, homeCopySelection, homeSentences, homeStar, label, projectPeriod } from '@bhava360/interpretation';
+import { catalogue, festivalNameKeys, type Locale } from '@bhava360/i18n';
 import type { PhrasingPort } from '@bhava360/ai';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
@@ -47,8 +47,19 @@ export function projectPanchangDay(p: CalendarDay, locale: Locale) {
   return {
     tithi: { ...limb(p.tithi), day: (p.tithi.number - 1) % 15 + 1 },
     nakshatra: limb(p.nakshatra), yoga,
+    karanas: p.karanas.map(limb),
     karana: { ...limb(p.karana), half: p.karana.index % 2 === 0 ? 1 : 2 },
-    vara: weekday, masa: p.masa.name ? panchangPart(p.masa.name, locale) : null,
+    vara: weekday, varaInterval: p.varaInterval,
+    nextNakshatra: limb(p.nextNakshatra), nextTithi: limb(p.nextTithi),
+    meanings: {
+      tithi: glossaryMeaning('tithi', locale),
+      nakshatra: glossaryMeaning('nakshatra', locale),
+      yoga: glossaryMeaning('panchang-yoga', locale) ?? glossaryMeaning('yoga', locale),
+      karana: glossaryMeaning('karana', locale),
+      vara: glossaryMeaning('vara', locale),
+    },
+    tithiNote: kbReading('vedic', 'vedic.panchang.tithi', locale) ?? null,
+    masa: p.masa.name ? panchangPart(p.masa.name, locale) : null,
     paksha: p.tithi.paksha,
     sunriseUtc: p.sunriseUtc, sunsetUtc: p.sunsetUtc, moonriseUtc: p.moonriseUtc, moonsetUtc: p.moonsetUtc,
   };
@@ -64,9 +75,29 @@ export async function buildPanchang(
   now = new Date(),
   phrasingPort?: PhrasingPort,
   includeWeek = true,
+  date: string | null = null,
 ) {
   const { timeZone, latitude, longitude } = profile;
-  const instantUtc = panchangInstant(timeZone, environment, pin, now);
+  const current = panchangInstant(timeZone, environment, pin, now);
+  let instantUtc = current;
+  if (date !== null) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return invalid();
+    const today = calendarDate({ instantUtc: now.toISOString(), timeZone });
+    const bound = (years: number) => {
+      const boundary = new Date(today + 'T00:00:00Z');
+      const month = boundary.getUTCMonth();
+      boundary.setUTCFullYear(boundary.getUTCFullYear() + years);
+      if (boundary.getUTCMonth() !== month) boundary.setUTCDate(0);
+      return boundary.toISOString().slice(0, 10);
+    };
+    if (date < bound(-5) || date > bound(5)) return invalid();
+    try {
+      gregorianDay(date);
+      instantUtc = resolveBirth(date, '12:00', timeZone);
+    } catch {
+      return invalid();
+    }
+  }
   const localDate = calendarDate({ instantUtc, timeZone });
   const meta = { profileId: profile.id, name: profile.name, city: profile.city, timeZone, instantUtc, localDate };
   if (!enabled) return { ...meta, feed: null };
@@ -122,6 +153,11 @@ export async function buildPanchang(
       ? quietText.find(w => w.startUtc === window.startUtc)?.text ?? null : null,
   });
   const windows = p.windows && {
+    durmuhurta: p.durmuhurta,
+    amritKalam: p.amritKalam,
+    hora: p.windows.hora,
+    previousNight: p.windows.previousNight,
+    choghadiya: p.windows.choghadiya,
     brahma: p.windows.brahma,
     abhijit: p.windows.abhijit,
     rahu: quiet(p.windows.rahuKaal),
@@ -133,8 +169,9 @@ export async function buildPanchang(
     feed: {
       ...projectPanchangDay(p, locale),
       windows,
-      festivals: p.festivals.map(({ id, date, startUtc, endUtc }) => ({ id, name: panchangPart(id, locale), date, startUtc, endUtc })),
+      festivals: p.festivals.map(({ id, date, startUtc, endUtc }) => ({ id, name: catalogue(locale)[`festivals${festivalNameKeys[id]}`], date, startUtc, endUtc })),
       suits: suits.text || null, aiLine: suits.aiLine,
+      tithiGuidance: projectedWindows.easy.slice(0, 2),
       moonNote: context ?? null,
       week: week ? compose('week', week).strip.map(({ date, tone }) => ({
         date, tone: toneNames.find(key => label('tone/' + key, locale) === tone) ?? null,

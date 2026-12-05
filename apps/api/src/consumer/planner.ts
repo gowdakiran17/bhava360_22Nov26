@@ -109,6 +109,9 @@ export async function buildPlanner(
     { ...timed.yamaganda, kind: 'yama' as const },
     { ...timed.gulika, kind: 'gulika' as const },
   ];
+  const combined = projected.avoidWindows.filter(window =>
+    !exactAvoid?.some(exact => exact.startUtc === window.startUtc && exact.endUtc === window.endUtc))
+    .map(window => ({ ...window, text: null, kind: 'combined' as const }));
   const venus = calendar.windows?.hora
     .slice(0, 12)
     .find(
@@ -128,9 +131,11 @@ export async function buildPlanner(
     feed: {
       ...month,
       days: month.days.map(({ date, tone }) => ({ date, tone: date < localDate ? null : tone })),
+      hasBirthTime: profile.timePrecision !== 'unknown',
       reading: daily.suits,
       aiLine: daily.aiLine,
       times: {
+        abhijit: timed?.abhijit ?? null,
         best: projected.bestTime && {
           ...projected.bestTime,
           abhijit: bestKind === 'abhijit',
@@ -138,13 +143,7 @@ export async function buildPlanner(
         venus: venus
           ? { startUtc: venus.startUtc, endUtc: venus.endUtc }
           : null,
-        avoid:
-          exactAvoid ??
-          projected.avoidWindows.map((range) => ({
-            ...range,
-            text: null,
-            kind: 'combined' as const,
-          })),
+        avoid: [...(exactAvoid ?? []), ...combined],
         rise: daily.sunriseUtc,
         set: daily.sunsetUtc,
       },

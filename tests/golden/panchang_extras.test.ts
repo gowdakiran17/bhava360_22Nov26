@@ -62,7 +62,9 @@ for (const row of ref.rows) {
           row.kind as 'ordinary' | 'adhika' | 'kshaya'
         ],
       );
-      expect(result.festivals.map((f) => f.id).sort()).toEqual(
+      // The independent reference predates the regional observances tested in planning-calendar.test.ts.
+      const referenceFestivals = new Set(['ugadi', 'deepavali', 'sankranti', 'ekadashi', 'pradosh', 'purnima', 'amavasya']);
+      expect(result.festivals.filter(f => referenceFestivals.has(f.id)).map(f => f.id).sort()).toEqual(
         row.festivals[calendarProfile],
       );
       for (const f of result.festivals) {

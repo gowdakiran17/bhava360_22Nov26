@@ -47,12 +47,23 @@ export function WeekStrip({
   ready,
   display,
   open,
+  navigate,
 }: {
   c: Copy;
   ready: boolean;
   display: Display | null;
   open: OpenSheet;
+  navigate?: (date: string) => void;
 }) {
+  function shift(days: number, title: string) {
+    if (!display || !navigate) {
+      open(title);
+      return;
+    }
+    const date = new Date(display.date + 'T00:00:00Z');
+    date.setUTCDate(date.getUTCDate() + days);
+    navigate(date.toISOString().slice(0, 10));
+  }
   return (
     <div className="pan-week">
       <Card>
@@ -60,7 +71,7 @@ export function WeekStrip({
           <button
             type="button"
             aria-label={c.panPreviousWeek}
-            onClick={() => open(c.panPreviousWeek)}
+            onClick={() => shift(-7, c.panPreviousWeek)}
           >
             <GlyphIcon name="back" size={17} />
           </button>
@@ -68,7 +79,7 @@ export function WeekStrip({
           <button
             type="button"
             aria-label={c.panNextWeek}
-            onClick={() => open(c.panNextWeek)}
+            onClick={() => shift(7, c.panNextWeek)}
           >
             <GlyphIcon name="chev" size={17} />
           </button>
@@ -89,7 +100,7 @@ export function WeekStrip({
                 key={date}
                 aria-current={current ? 'date' : undefined}
                 aria-description={ready && tone ? `${name}, ${c[tone]}` : name}
-                onClick={current && ready ? undefined : () => open(name)}
+                onClick={current && ready ? undefined : () => navigate ? navigate(date) : open(name)}
               >
                 <span className="pan-eyebrow">{short}</span>{' '}
                 <strong>{day}</strong>
@@ -110,7 +121,7 @@ export function WeekStrip({
               ))}
             </>
           ) : (
-            c.comingSoon
+            c.panNoData
           )}
         </div>
       </Card>
@@ -203,11 +214,9 @@ export function Suits({ c, display }: { c: Copy; display: Display }) {
       <p>
         <Emphasis text={c.panSuitsText} />
       </p>
-      <Chips
-        labels={display.sample ? [c.panRoutine, c.panFollowups, c.panSkill] : [c.comingSoon]}
-        calm={display.sample ? c.panBigStarts : undefined}
-      />
-      <p>{c.panSuitsNote}</p>
+      {display.sample ? <Chips labels={[c.panRoutine, c.panFollowups, c.panSkill]} calm={c.panBigStarts} />
+        : !!display.tithiGuidance?.length && <Chips labels={display.tithiGuidance} />}
+      {c.panSuitsNote && <p>{c.panSuitsNote}</p>}
     </>
   );
 }
@@ -283,7 +292,7 @@ export function Glance({ c, display }: { c: Copy; display: Display }) {
         </span>
         <span>
           <i className="pan-time-overlap" />
-          {display.sample ? c.panDurmuhurta : c.comingSoon}
+          {c.panDurmuhurta}
         </span>
         <span aria-label={c.panNowAlt}>
           <i className="pan-time-now" />
@@ -304,7 +313,7 @@ export function Windows({ c, display, quiet = false }: { c: Copy; display: Displ
   return (
     <Card>
       {(quiet ? display.quiet : display.good).map(({ label, time, text, tone, earlier }) => (
-        <div key={label} className="pan-window" data-window={tone}>
+        <div key={label + time} className="pan-window" data-window={tone}>
           <div>
             <small className="pan-eyebrow">{label}</small>
             <strong className="display">{time}</strong>
@@ -385,26 +394,26 @@ export function Festivals({ c, display }: { c: Copy; display: Display }) {
 
 export function Ask({
   c,
-  open,
+  href,
   ready,
 }: {
   c: Copy;
-  open: OpenSheet;
+  href: string;
   ready: boolean;
 }) {
   return (
-    <button type="button" className="pan-ask" onClick={() => open(c.panAsk)}>
+    <a className="pan-ask" href={href}>
       <span className="pan-ask-orb" aria-hidden="true">
-        <GlyphIcon name="spark" size={16} />
+        <GlyphIcon name="clock" size={16} />
       </span>
       <span>
         <strong>{c.panAsk}</strong> {ready && <AIBadge label={c.aiBadge} />}
-        <span>{ready ? c.panQuestion : c.comingSoon}</span>
+        <span>{ready ? c.panQuestion : c.panAskLive}</span>
       </span>
       <span className="pan-send" aria-hidden="true">
         <SendIcon />
       </span>
-    </button>
+    </a>
   );
 }
 

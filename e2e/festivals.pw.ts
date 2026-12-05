@@ -80,7 +80,7 @@ for (const locale of ['en', 'kn'] as const) {
 
         await dialog.getByRole('button', { name: c.festivalsAdd }).click();
         await expect(page.getByRole('dialog', { name: c.festivalsAdd })).toContainText(
-          c.comingSoon,
+          c.panNoData,
         );
         await page.keyboard.press('Escape');
         await expect(dialog).toBeVisible();
@@ -91,7 +91,7 @@ for (const locale of ['en', 'kn'] as const) {
 
       await page.getByRole('button', { name: new RegExp(`^${4} · ${c.festivalsUtpanna}`) }).click();
       await expect(page.getByRole('dialog', { name: c.festivalsUtpanna })).toContainText(
-        c.comingSoon,
+        c.panNoData,
       );
       await page.keyboard.press('Escape');
       await page.getByRole('link', { name: new RegExp(c.festivalsReminders) }).click();
@@ -109,7 +109,7 @@ for (const locale of ['en', 'kn'] as const) {
       );
       await page.getByRole('button', { name: c.festivalsPurnimanta }).click();
       await expect(page.getByRole('dialog', { name: c.festivalsPurnimanta })).toContainText(
-        c.comingSoon,
+        c.panNoData,
       );
       await page.keyboard.press('Escape');
       await page.getByRole('link', { name: c.dsBack }).click();

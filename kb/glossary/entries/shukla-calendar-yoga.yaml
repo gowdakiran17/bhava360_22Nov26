@@ -18,6 +18,11 @@ aliases:
 reference_rules:
 - vedic.panchang.yoga
 used_by:
+- vedic.festivals.hanuman
+- vedic.festivals.mokshada
+- vedic.festivals.subramanya
+- vedic.festivals.vinayaka
+- vedic.festivals.vivah
 - vedic.panchang.ugadi
 - vedic.panchang.yoga
 systems:
