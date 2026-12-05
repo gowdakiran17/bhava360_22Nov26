@@ -15,10 +15,30 @@ messages:
     en: 'As {mover} moves through the sign of your natal {target}, it may put {area} in focus.'
     kn: 'ಜನ್ಮಕಾಲದ {target} ಇರುವ ರಾಶಿಯಲ್ಲಿ {mover} ಸಂಚಾರದಿಂದ {area} ವಿಷಯ ಗಮನಕ್ಕೆ ಬರಬಹುದು.'
     hi: 'जन्म के {target} की राशि में {mover} का गोचर {area} की ओर ध्यान दिला सकता है।'
+  home-anchor-headline-plain:
+    en: 'A familiar theme around {area} may come up again.'
+    kn: '{area} ಕುರಿತ ಪರಿಚಿತ ವಿಷಯ ಮತ್ತೆ ಗಮನಕ್ಕೆ ಬರಬಹುದು.'
+    hi: '{area} से जुड़ी कोई जानी-पहचानी बात फिर सामने आ सकती है।'
   home-area-why:
     en: 'The transit of {movers} may bring {area} into focus.'
     kn: '{movers} ಸಂಚಾರದಿಂದ {area} ವಿಷಯ ಗಮನಕ್ಕೆ ಬರಬಹುದು.'
     hi: '{movers} का गोचर {area} की ओर ध्यान दिला सकता है।'
+  home-area-why-plain:
+    en: 'This may be a good time to give {area} some calm attention.'
+    kn: 'ಈ ಸಮಯದಲ್ಲಿ {area} ಕುರಿತು ಶಾಂತವಾಗಿ ಯೋಚಿಸಬಹುದು.'
+    hi: 'यह {area} पर इत्मीनान से ध्यान देने का अच्छा समय हो सकता है।'
+  home-area-row-why-plain:
+    en: 'You can make a little room for {area}.'
+    kn: '{area} ಕುರಿತು ಯೋಚಿಸಲು ಸ್ವಲ್ಪ ಸಮಯ ಮೀಸಲಿಡಬಹುದು.'
+    hi: 'आप {area} पर ध्यान देने के लिए थोड़ा समय रख सकते हैं।'
+  home-current-period-plain:
+    en: Current period
+    kn: ಈಗಿನ ಅವಧಿ
+    hi: मौजूदा दौर
+  home-longer-period-plain:
+    en: Longer period
+    kn: ದೀರ್ಘ ಅವಧಿ
+    hi: लंबा दौर
   home-chapter-contact:
     en: 'As {mover} crosses the sign of your chapter ruler {target}, you may notice a connection with {area}.'
     kn: 'ಈ ಅವಧಿಯ ಅಧಿಪತಿ {target} ಇರುವ ರಾಶಿಯಲ್ಲಿ {mover} ಸಂಚರಿಸುವಾಗ {area} ವಿಷಯ ಗಮನಕ್ಕೆ ಬರಬಹುದು.'
@@ -43,6 +63,18 @@ messages:
     en: 'With {ruler} ruling this star, its steady link to your birth star may leave room for reflection: {reflection}'
     kn: 'ಈ ನಕ್ಷತ್ರದ ಅಧಿಪತಿ {ruler}; ಜನ್ಮ ನಕ್ಷತ್ರದೊಂದಿಗಿನ ಸ್ಥಿರ ಸಂಬಂಧದಲ್ಲಿ ಹೀಗೆ ಯೋಚಿಸಬಹುದು: {reflection}'
     hi: 'इस नक्षत्र के स्वामी {ruler} और जन्म नक्षत्र से इसके स्थिर संबंध को देखते हुए आप इस बात पर विचार कर सकते हैं: {reflection}'
+  home-star-support-plain:
+    en: 'You can start with something that feels manageable. {reflection}'
+    kn: 'ನಿಭಾಯಿಸಬಹುದಾದ ಒಂದು ಕೆಲಸದಿಂದ ಆರಂಭಿಸಬಹುದು. {reflection}'
+    hi: 'आप किसी ऐसे काम से शुरू कर सकते हैं जो सहज लगे। {reflection}'
+  home-star-caution-plain:
+    en: 'You can leave room to go at a gentler pace. {reflection}'
+    kn: 'ನಿಧಾನವಾಗಿ ಮುಂದುವರಿಯಲು ಸ್ವಲ್ಪ ಬಿಡುವು ಇಟ್ಟುಕೊಳ್ಳಬಹುದು. {reflection}'
+    hi: 'आप आराम से आगे बढ़ने के लिए थोड़ा वक्त रख सकते हैं। {reflection}'
+  home-star-neutral-plain:
+    en: 'You may find a little room to pause and reflect. {reflection}'
+    kn: 'ಸ್ವಲ್ಪ ನಿಂತು ಯೋಚಿಸಲು ಬಿಡುವು ಸಿಗಬಹುದು. {reflection}'
+    hi: 'रुककर सोचने के लिए आपको थोड़ा वक्त मिल सकता है। {reflection}'
   agreement-1:
     en: Several readings may draw your attention to {area}.
     kn: "ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಪದ್ಧತಿಗಳು {area} ಕಡೆಗೆ ಗಮನ ಸೆಳೆಯಬಹುದು."
