@@ -74,6 +74,11 @@ export async function mockAccount(page: Page, locale: Locale = 'en', staleAfterS
       Object.assign(person, request.postDataJSON());
       return route.fulfill({ json: person });
     }
+    if (method === 'GET' && ['/consumer/dasha', '/consumer/festivals'].includes(url.pathname)) {
+      return route.fulfill({ json: {
+        profileId: person.id, timeZone: 'Asia/Kolkata', localDate: '2027-01-08', month: '2027-01', feed: null,
+      } });
+    }
     if (url.pathname === '/consumer/home' && method === 'GET') {
       const index = stale ? 1 - active : active;
       stale = false;

@@ -1,4 +1,5 @@
 'use client';
+import { useNotifications } from './notifications/sheet';
 import { useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { catalogue, type Locale } from '@bhava360/i18n';
@@ -57,6 +58,7 @@ export function Shell({
   };
   const title = active ? labels[active] : c.offlineTitle;
   const [sheet, setSheet] = useState('');
+  const notices = useNotifications(locale, ['home', 'chart', 'planning'].includes(active ?? '') ? null : undefined);
   const { choice, choose } = useTheme();
   const bar = (
     <AppBar
@@ -64,7 +66,8 @@ export function Shell({
       addLabel={c.addProfile}
       bellLabel={c.settingsNotifications}
       onAdd={() => setSheet(c.addProfile)}
-      onBell={() => setSheet(c.settingsNotifications)}
+      onBell={notices.onBell}
+      bellDescription={notices.bellDescription}
     />
   );
   const hrefs = { ...routes } as Record<NavItem, string>;
@@ -132,7 +135,7 @@ export function Shell({
                     <button
                       type="button"
                       key={label}
-                      onClick={() => setSheet(label)}
+                      onClick={label === c.settingsNotifications ? notices.onBell : () => setSheet(label)}
                     >
                       {label}
                       <span aria-hidden="true">›</span>
@@ -156,6 +159,7 @@ export function Shell({
         labels={labels}
         label={c.navigation}
       />
+      {notices.sheet}
       <Sheet
         open={!!sheet}
         onClose={() => setSheet('')}

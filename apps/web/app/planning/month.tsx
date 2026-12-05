@@ -81,6 +81,7 @@ export function Month({
               return (
                 <button
                   key={day}
+                  id={data.month ? 'plan-day-' + data.month + '-' + String(day).padStart(2, '0') : undefined}
                   className="plan-date"
                   data-past={!tone}
                   data-best={best}

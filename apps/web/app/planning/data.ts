@@ -52,6 +52,7 @@ export type DayData = {
   question?: string;
 };
 export type PlannerData = {
+  month?: string;
   detail: string;
   monthTitle: string;
   footer: string;
@@ -206,6 +207,7 @@ export function livePlanner(
       }) +
       ' · ' +
       city,
+    month: data.localDate.slice(0, 7),
     monthTitle,
     footer: fill(c.plannerPlaceFooter, { place: city }),
     currentDay,

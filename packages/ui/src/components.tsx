@@ -159,6 +159,7 @@ type AppBarProps =
       variant?: 'home';
       addLabel: string;
       bellLabel: string;
+      bellDescription?: string;
       onAdd: () => void;
       onBell: () => void;
     } & (
@@ -204,7 +205,8 @@ export function AppBar(props: AppBarProps) {
       <button aria-label={addLabel} onClick={onAdd}>
         <Icon name="plus" size={16} />
       </button>
-      <button aria-label={bellLabel} onClick={onBell}>
+      <button aria-label={bellLabel} aria-description={props.bellDescription}
+        data-unread={props.bellDescription ? true : undefined} onClick={onBell}>
         <Icon name="bell" size={16} />
       </button>
     </div>

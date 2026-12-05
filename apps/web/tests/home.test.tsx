@@ -7,6 +7,7 @@ import { TodayDetail, AreaRows } from '../app/home/period';
 import { periods, profiles, titles } from '../app/home/sample';
 
 vi.mock('react', { spy: true });
+vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
 vi.mock('../lib/use-daily-view', { spy: true });
 
 const props = {

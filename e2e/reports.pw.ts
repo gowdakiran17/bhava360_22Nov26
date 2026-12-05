@@ -4,7 +4,7 @@ import { promisify } from 'node:util';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import type { AreaReportDTO } from '../apps/api/src/consumer/reports-areas';
-import { catalogue, type Locale } from '../packages/i18n/src';
+import { catalogue, notificationsCatalogue, type Locale } from '../packages/i18n/src';
 
 const dir = 'artifacts/screens/S12';
 const hub = '/more/reports';
@@ -43,6 +43,9 @@ async function mockConsumer(page: Page, options: { mismatch?: boolean; initial?:
     if (pathname === '/consumer/profiles/ravi/switch' && method === 'POST') {
       active = 'ravi';
       return route.fulfill({ json: {} });
+    }
+    if (['/consumer/home', '/consumer/dasha', '/consumer/festivals'].includes(pathname)) {
+      return route.fulfill({ json: { profileId: active, feed: null } });
     }
     if (['/consumer/reports', '/consumer/year-ahead', '/consumer/report-area'].includes(pathname)) {
       const year = pathname === '/consumer/year-ahead';
@@ -206,7 +209,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await page.getByRole('button', { name: c.reportsAll, exact: true }).click();
         await page.getByRole('button', { name: c.settingsNotifications }).click();
         const notice = page.getByRole('dialog', { name: c.settingsNotifications });
-        await expect(notice).toContainText(c.reportLiveNoNotifications);
+        await expect(notice).toContainText(notificationsCatalogue(locale).empty);
         await expect(notice).not.toContainText(unfinished);
         await page.keyboard.press('Escape');
       }

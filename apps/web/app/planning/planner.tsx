@@ -1,4 +1,5 @@
 'use client';
+import { useNotifications } from '../notifications/sheet';
 import { useState, useRef, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import {
@@ -59,6 +60,7 @@ export function PlannerView({
   retryDates?: () => void;
 }) {
   const c = catalogue(locale);
+  const notices = useNotifications(locale, sample ? null : active);
   const [sampleActivity, setSampleActivity] = useState<Activity>('plannerVehicle'),
     [overlay, setOverlay] = useState<Overlay | null>(null);
   const calendar = useRef<HTMLDivElement>(null),
@@ -143,7 +145,8 @@ export function PlannerView({
                 }
               : { appName: c.appName })}
             onAdd={add ?? (() => soon(c.addProfile))}
-            onBell={() => soon(c.settingsNotifications)}
+            onBell={notices.onBell}
+            bellDescription={notices.bellDescription}
             addLabel={c.addProfile}
             bellLabel={c.settingsNotifications}
           />
@@ -158,7 +161,7 @@ export function PlannerView({
                 (sample ? c.sampleMonthSubtitle : c.homeYourMonth)}
             </h2>
           </header>
-          <div ref={calendar}>
+          <div id="plan-dates" ref={calendar}>
             <Month
               c={c}
               locale={locale}
@@ -259,6 +262,7 @@ export function PlannerView({
         onAdd={add}
         addLabel={c.addProfile}
       />
+      {notices.sheet}
       <div className={overlay?.kind === 'day' ? 'plan-day' : ''}>
         <Sheet
           open={!!overlay && overlay.kind !== 'profiles'}

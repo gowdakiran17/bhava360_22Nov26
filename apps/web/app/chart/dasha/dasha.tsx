@@ -93,7 +93,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
     liveDasha,
   );
   const display = sample?.display ?? live.data;
-  const [remind, toggleReminder] = useChartReminder(Boolean(sample));
+  const [remind, toggleReminder] = useChartReminder(Boolean(sample), live.active);
   const [sheet, setSheet] = useState(false);
   const [detail, setDetail] = useState<{ title: string; note?: string }>();
   const [adding, setAdding] = useState<string | null>(null);

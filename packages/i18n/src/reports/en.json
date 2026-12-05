@@ -38,6 +38,5 @@
   "reportLiveRemove": "Remove report",
   "reportLiveSavedTitle": "Your saved reports",
   "reportLiveSavedEmpty": "Reports you save appear here on this device.",
-  "reportLiveSavedError": "This device could not update your saved reports. You can try again.",
-  "reportLiveNoNotifications": "No report notifications to show."
+  "reportLiveSavedError": "This device could not update your saved reports. You can try again."
 }

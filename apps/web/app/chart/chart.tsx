@@ -1,4 +1,5 @@
 'use client';
+import { useNotifications } from '../notifications/sheet';
 import { Fragment, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import {
@@ -164,6 +165,7 @@ export function Chart({
   add?: () => void;
 }) {
   const c = catalogue(locale);
+  const notices = useNotifications(locale, view.auth === 'signed-in' ? view.active : null);
   const [sheet, open] = useState('');
   const profile = view.profiles.find(({ id }) => id === view.active)?.name;
   const placeholder =
@@ -184,7 +186,8 @@ export function Chart({
     addLabel: c.addProfile,
     bellLabel: c.settingsNotifications,
     onAdd: add ?? (() => open(c.addProfile)),
-    onBell: () => open(c.settingsNotifications),
+    onBell: notices.onBell,
+    bellDescription: notices.bellDescription,
   };
 
   const sections = [
@@ -277,6 +280,7 @@ export function Chart({
         onSelect={id => { open(''); select(id); }}
         onClose={() => open('')}
       />
+      {notices.sheet}
       <div className={sheetTitle}>
         <Sheet
           open={!!sheet && sheet !== c.dsSwitch}

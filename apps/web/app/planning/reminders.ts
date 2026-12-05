@@ -2,12 +2,12 @@
 
 import { useSyncExternalStore } from 'react';
 
-const changed = 'bhava-planning-preference';
+export const planningPreferenceChange = 'bhava-planning-preference';
 function subscribe(listener: () => void) {
-  window.addEventListener(changed, listener);
+  window.addEventListener(planningPreferenceChange, listener);
   window.addEventListener('storage', listener);
   return () => {
-    window.removeEventListener(changed, listener);
+    window.removeEventListener(planningPreferenceChange, listener);
     window.removeEventListener('storage', listener);
   };
 }
@@ -33,7 +33,7 @@ export function usePlanningPreference(profile: string | null | undefined, name: 
     if (!profile) return;
     try {
       localStorage.setItem(preferenceKey(profile, name), next);
-      window.dispatchEvent(new Event(changed));
+      window.dispatchEvent(new Event(planningPreferenceChange));
     } catch {
       // Storage may be unavailable in private browsing.
     }

@@ -6,7 +6,7 @@ import { hubAreas } from '../reports/display';
 
 export const savedKinds = ['answer', 'date', 'report'] as const;
 const reminderPrefix = 'bhava360:me-reminders:';
-const reminderChange = 'bhava360:me-reminders-change';
+export const meReminderChange = 'bhava360:me-reminders-change';
 
 export function getSaved(profile: string) {
   return {
@@ -15,24 +15,29 @@ export function getSaved(profile: string) {
   };
 }
 
+export function readMeReminders(profile: string) {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(reminderPrefix + profile) ?? '[]');
+    if (Array.isArray(value)) return value.map(item => item === true);
+  } catch {
+    // Storage can be unavailable or contain an older value.
+  }
+  return [];
+}
+
 export function useMeDevice(profile: string | null) {
   const [state, setState] = useState<{ profile: string; reminders: boolean[]; saved: ReturnType<typeof getSaved> }>();
   useEffect(() => {
     if (!profile) return;
     const id = profile;
     function sync() {
-      let reminders: boolean[] = [];
-      try {
-        const value = JSON.parse(localStorage.getItem(reminderPrefix + id) ?? '[]');
-        if (Array.isArray(value)) reminders = value.map(item => item === true);
-      } catch {}
-      setState({ profile: id, reminders, saved: getSaved(id) });
+      setState({ profile: id, reminders: readMeReminders(id), saved: getSaved(id) });
     }
     sync();
-    for (const event of ['storage', savedChangeEvent, reminderChange])
+    for (const event of ['storage', savedChangeEvent, meReminderChange])
       window.addEventListener(event, sync);
     return () => {
-      for (const event of ['storage', savedChangeEvent, reminderChange])
+      for (const event of ['storage', savedChangeEvent, meReminderChange])
         window.removeEventListener(event, sync);
     };
   }, [profile]);
@@ -43,7 +48,7 @@ export function useMeDevice(profile: string | null) {
       position === index ? !current?.reminders[position] : Boolean(current?.reminders[position]));
     try {
       localStorage.setItem(reminderPrefix + profile, JSON.stringify(reminders));
-      window.dispatchEvent(new Event(reminderChange));
+      window.dispatchEvent(new Event(meReminderChange));
     } catch {
       if (current) setState({ ...current, reminders });
     }

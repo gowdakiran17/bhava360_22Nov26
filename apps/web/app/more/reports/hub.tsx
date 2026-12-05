@@ -17,7 +17,9 @@ export function ReportsHub({
   profileId,
   onProfile,
   onAdd,
-}: ReportProps & { display: HubDisplay; status?: ReactNode; profileId?: string; teasers?: Partial<Record<ReportArea, { text: string; ready: boolean }>>; onProfile: () => void; onAdd: () => void }) {
+  onBell,
+  bellDescription,
+}: ReportProps & { display: HubDisplay; status?: ReactNode; profileId?: string; teasers?: Partial<Record<ReportArea, { text: string; ready: boolean }>>; onProfile: () => void; onAdd: () => void; onBell: () => void; bellDescription?: string }) {
   const [system, setSystem] = useState(0);
   const filters = [
     c.reportsAll,
@@ -76,7 +78,9 @@ export function ReportsHub({
             type="button"
             className="reports-bell"
             aria-label={c.settingsNotifications}
-            onClick={() => openNotice(c.settingsNotifications)}
+            onClick={onBell}
+            aria-description={bellDescription}
+            data-unread={bellDescription ? true : undefined}
           >
             <GlyphIcon name="bell" size={20} />
           </button>

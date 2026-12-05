@@ -173,7 +173,7 @@ export function Transits({ locale, view, preserveLocale = false, sample = false,
   const live = state.data?.feed ? liveTransits(state.data, locale) : null;
   const c = live?.copy ?? catalogue(locale);
   const [moveOpen, setMoveOpen] = useState(false);
-  const [remind, toggleReminder] = useChartReminder(sample);
+  const [remind, toggleReminder] = useChartReminder(sample, state.active);
   const href = (path: string) => chartHref(path, locale, preserveLocale, date, sample);
   const back = view === 'sky' ? '/chart' : view === 'sade-sati' ? root : root + '/sade-sati';
   const title = view === 'sky' ? c.transitsTitle : view === 'sade-sati' ? c.transitsSade : c.transitsAhead;
