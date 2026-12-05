@@ -5,6 +5,7 @@ import { consumerFetch } from '../../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '@bhava360/i18n';
 import type { BrandsDTO } from '../../../../api/src/consumer/brands';
+import { isBrandCategory } from '../../../../api/src/consumer/brands-data';
 import { Brands } from './brands';
 import { liveDisplay, type Screen } from './display';
 
@@ -34,7 +35,7 @@ export function LiveBrands({ locale, screen, explicitLocale, date }: {
   const [revision, refresh] = useState(0);
   const request = useRef<AbortController | null>(null);
   const switching = useRef<AbortController | null>(null);
-  const category = screen === 'mobiles' ? 'mobiles' : 'cars';
+  const category = isBrandCategory(screen) ? screen : 'cars';
   const retry = () => refresh(value => value + 1);
 
   function failure(error: unknown) {

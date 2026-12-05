@@ -1,15 +1,18 @@
 import type { BrandsKey } from '../../../../packages/i18n/src/brands';
 
-export type BrandCategory = 'cars' | 'mobiles';
+export const brandCategories = ['cars', 'mobiles', 'bikes', 'laptops', 'tvs', 'banks', 'clothing', 'fuel'] as const;
+export type BrandCategory = (typeof brandCategories)[number];
+
+export function isBrandCategory(value: string | null): value is BrandCategory {
+  return brandCategories.some(category => category === value);
+}
 export type BrandDetail = 'toyota' | 'hyundai';
 export type BrandGroup = 'good' | 'neutral' | 'skip';
 export type BrandRow = readonly [name: string, sound: string, models?: string, detail?: BrandDetail];
 export type BrandModel = readonly [name: string, sound: string, style: BrandsKey, sampleGroup?: BrandGroup];
 
-type BrandEntry = { row: BrandRow; star?: string };
+type BrandEntry = { row: BrandRow };
 
-// The S08 sample supplies the display names and sounds. A frozen group alone
-// cannot identify a star. Entries without a documented assignment stay ungrouped.
 export const brandCatalogue: Record<BrandCategory, readonly BrandEntry[]> = {
   cars: [
     { row: ['Tata Motors', 'Ta', 'Nexon, Punch, Harrier'] },
@@ -42,13 +45,42 @@ export const brandCatalogue: Record<BrandCategory, readonly BrandEntry[]> = {
     { row: ['Nothing', 'No'] },
     { row: ['Nokia', 'No'] },
     { row: ['Poco', 'Po'] },
-    // S08's brandsSharedStar explicitly identifies this as Asha's frozen birth star.
-    { row: ['Samsung', 'Sam'], star: 'vedic.nakshatras.shatabhisha' },
+    { row: ['Samsung', 'Sam'] },
     { row: ['Realme', 'Ri'] },
     { row: ['Redmi', 'Re'] },
     { row: ['Apple', 'A'] },
     { row: ['iQOO', 'I'] },
     { row: ['Lava', 'La'] },
+  ],
+  bikes: [
+    { row: ['Hero MotoCorp', 'He'] }, { row: ['Bajaj Auto', 'Ba'] },
+    { row: ['TVS Motor', 'Ti'] }, { row: ['Royal Enfield', 'Ro'] },
+    { row: ['Honda', 'Ho'] }, { row: ['Suzuki', 'Su'] }, { row: ['Yamaha', 'Ya'] },
+  ],
+  laptops: [
+    { row: ['Acer', 'E'] }, { row: ['Asus', 'E'] }, { row: ['Apple', 'A'] },
+    { row: ['Dell', 'De'] }, { row: ['HP', 'E'] }, { row: ['Lenovo', 'Le'] },
+  ],
+  tvs: [
+    { row: ['Godrej', 'Go'] }, { row: ['Havells', 'Ha'] }, { row: ['Voltas', 'Vo'] },
+    { row: ['Blue Star', 'Blu'] }, { row: ['Crompton', 'Kro'] },
+    { row: ['Bajaj Electricals', 'Ba'] }, { row: ['Samsung', 'Sam'] },
+    { row: ['Sony', 'So'] }, { row: ['LG', 'El'] },
+  ],
+  banks: [
+    { row: ['State Bank of India', 'Ste'] }, { row: ['HDFC Bank', 'E'] },
+    { row: ['ICICI Bank', 'Ai'] }, { row: ['Axis Bank', 'A'] },
+    { row: ['Kotak Mahindra Bank', 'Ko'] }, { row: ['Canara Bank', 'Ka'] },
+  ],
+  clothing: [
+    { row: ['Bata India', 'Ba'] }, { row: ['Fabindia', 'Fa'] }, { row: ['Raymond', 'Re'] },
+    { row: ['Arvind', 'Ar'] }, { row: ['Page Industries', 'Pe'] },
+    { row: ['Siyaram’s', 'Si'] }, { row: ['Puma', 'Pu'] },
+  ],
+  fuel: [
+    { row: ['IndianOil', 'In'] }, { row: ['Bharat Petroleum', 'Bha'] },
+    { row: ['Hindustan Petroleum', 'Hi'] }, { row: ['Shell', 'She'] },
+    { row: ['Nayara Energy', 'Na'] }, { row: ['Jio-bp', 'Ji'] },
   ],
 };
 

@@ -1,4 +1,5 @@
 import type { Locale } from '../packages/i18n/src';
+import { brandCategories } from '../apps/api/src/consumer/brands-data';
 import { buildBrands } from '../apps/api/src/consumer/brands';
 
 const profiles = [
@@ -8,8 +9,8 @@ const profiles = [
 const locale = process.argv[2] as Locale;
 const date = '2026-12-03';
 
-const data = await Promise.all(profiles.map(async profile => ({
-  cars: await buildBrands(profile, 'cars', locale, new Set(), true, 'test', date),
-  mobiles: await buildBrands(profile, 'mobiles', locale, new Set(), true, 'test', date),
-})));
+const data = await Promise.all(profiles.map(async profile => Object.fromEntries(
+  await Promise.all(brandCategories.map(async category =>
+    [category, await buildBrands(profile, category, locale, new Set(), true, 'test', date)] as const)),
+)));
 process.stdout.write(JSON.stringify(data));

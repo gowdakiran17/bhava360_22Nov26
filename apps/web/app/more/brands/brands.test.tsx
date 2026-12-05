@@ -16,7 +16,7 @@ it('shows the hub categories and keeps the shipped More destination', () => {
   expect(html).toContain('href="/more/brands/cars"');
   expect(html).toContain('href="/more/brands/mobiles"');
   expect(html).toContain('href="/more" aria-current="page"');
-  expect(html).toContain('Admin only');
+  expect(html).not.toContain('Admin only');
   expect(html).not.toContain('SAMPLE');
   expect(html).not.toContain('<input');
   expect(profile.birthDate).toBe('1999-01-20');

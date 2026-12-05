@@ -59,3 +59,4 @@ export { dashaCatalogue } from './dasha';
 export { chartDivisionCatalogue } from './chart-division';
 
 export { festivalNameKeys } from './planning-festivals/names';
+export { brandsNamesCopy } from './brands-names';

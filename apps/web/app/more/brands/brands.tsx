@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
+import { brandsNamesCopy } from '@bhava360/i18n';
 import type { Locale } from '@bhava360/i18n';
 import { BottomNav, EmptyState, GlyphIcon, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
 import { SignInCard } from '../../signin/sign-in-card';
@@ -22,12 +23,12 @@ const modelLabels = { good: 'brandsModelGood', neutral: 'brandsModelNeutral', sk
 const categoryTiles = [
   ['brandsCars', 'car', 'cars', 'brandsCarsCount'],
   ['brandsMobiles', 'phone', 'mobiles', 'brandsMobilesCount'],
-  ['brandsBikes', 'scooter'],
-  ['brandsLaptops', 'laptop'],
-  ['brandsTvs', 'monitor'],
-  ['brandsBanks', 'bank'],
-  ['brandsClothing', 'shirt'],
-  ['brandsFuel', 'fuel'],
+  ['brandsBikes', 'scooter', 'bikes', undefined],
+  ['brandsLaptops', 'laptop', 'laptops', undefined],
+  ['brandsTvs', 'monitor', 'tvs', undefined],
+  ['brandsBanks', 'bank', 'banks', undefined],
+  ['brandsClothing', 'shirt', 'clothing', undefined],
+  ['brandsFuel', 'fuel', 'fuel', undefined],
 ] as const;
 
 const categoryPaths = {
@@ -108,18 +109,8 @@ function Safety({ title, children }: { title: string; children: ReactNode }) {
   return <div className="brands-safety"><GlyphIcon name="shield" size={17} /><p><strong>{title}</strong>{' '}{children}</p></div>;
 }
 
-function Technical({ t, description, soon }: { t: Text; description: BrandsKey; soon?: string }) {
-  return (
-    <aside className="brands-panel brands-technical">
-      <span className="brands-icon"><GlyphIcon name="lockx" size={16} /></span>
-      <div><strong>{t('brandsTechnical')}</strong><span>{soon ?? t(description)}</span></div>
-      <span className="brands-admin">{t('brandsAdmin')}</span>
-    </aside>
-  );
-}
-
-function Footer({ t, sample }: { t: Text; sample: boolean }) {
-  return <footer className="brands-footer">{t('brandsFooter')}<br />{t(sample ? 'brandsFooterSample' : 'brandsLiveFooter')}</footer>;
+function Footer({ t }: { t: Text }) {
+  return <footer className="brands-footer">{t('brandsFooter')}<br />{t('brandsLiveFooter')}</footer>;
 }
 
 function Person({ t, act, person, detail = false }: {
@@ -144,8 +135,8 @@ function ProfileHero({ t, act, hub, data, soon }: { t: Text; act: Action; hub: b
       <Mandala />
       <h2>{t(hub ? 'brandsHero' : 'brandsMobileHero')}{' '}<em>{t(hub ? 'brandsHeroAccent' : 'brandsMobileAccent')}</em></h2>
       <Person t={t} act={act} person={data.person} />
-      {hub && (
-        <div className="brands-intro"><Orb /><p>{data.aiLine && <><AiBadge t={t} />{' '}</>}{data.intro ?? soon}</p></div>
+      {hub && data.intro && (
+        <div className="brands-intro"><Orb /><p>{data.aiLine && <><AiBadge t={t} />{' '}</>}{data.intro}</p></div>
       )}
     </section>
   );
@@ -160,26 +151,25 @@ function Hub({ t, act, href, base, data, soon }: LinkedProps) {
     <>
       <ProfileHero t={t} act={act} data={data} soon={soon} hub />
       <section>
-        <SectionTitle aside={t('brandsMoreComing')}>{t('brandsCategories')}</SectionTitle>
+        <SectionTitle>{t('brandsCategories')}</SectionTitle>
         <div className="brands-grid">
           {categoryTiles.map(([key, icon, page, count], index) => {
             const content = <>
               <span className="brands-tile-top">
                 <span className="brands-icon"><CategoryIcon icon={icon} /></span>
-                {page && <GlyphIcon name="chev" />}
+                {(!sample || count) && <GlyphIcon name="chev" />}
               </span>
               <strong>{t(key)}</strong>
-              <span>{count ? t(count) : sample ? soon : t('brandsMoreComing')}</span>
+              <span>{sample && count && t(count)}</span>
             </>;
-            return page
+            return !sample || count
               ? <a key={key} className="brands-tile" data-tile={index} href={href(base + '/' + page)}>{content}</a>
               : <button key={key} className="brands-tile" data-tile={index} type="button" onClick={() => act(t(key))}>{content}</button>;
           })}
         </div>
       </section>
       <Safety title={t('brandsSafety')}>{t('brandsSafetyHub')}</Safety>
-      <Technical t={t} description="brandsTechnicalHub" soon={sample ? undefined : soon} />
-      <Footer t={t} sample={sample} />
+      <Footer t={t} />
     </>
   );
 }
@@ -187,13 +177,13 @@ function Hub({ t, act, href, base, data, soon }: LinkedProps) {
 function Row({ name, sound, description, label, tone, model, highlight, href, act }: {
   name: string;
   sound: string;
-  description: string;
+  description?: string;
   label?: string;
   tone?: Tone;
   model?: boolean;
   highlight?: boolean;
   href?: string;
-  act: Action;
+  act?: Action;
 }) {
   const content = <>
     <Sound>“{sound}”</Sound>
@@ -202,14 +192,15 @@ function Row({ name, sound, description, label, tone, model, highlight, href, ac
         <strong>{highlight ? <><mark>{name.slice(0, 2)}</mark>{name.slice(2)}</> : name}</strong>
         {!model && tone && <Tag tone={tone}>{label}</Tag>}
       </span>
-      <span>{description}</span>
+      {description && <span>{description}</span>}
       {model && tone && <Tag tone={tone}>{label}</Tag>}
     </span>
-    {!model && <GlyphIcon name="chev" />}
+    {!model && href && <GlyphIcon name="chev" />}
   </>;
   return href
     ? <a className="brands-row" href={href}>{content}</a>
-    : <button className="brands-row" type="button" data-model={model} onClick={() => act(name)}>{content}</button>;
+    : act ? <button className="brands-row" type="button" data-model={model} onClick={() => act(name)}>{content}</button>
+      : <div className="brands-row">{content}</div>;
 }
 
 function searchState(query: string, data: BrandsDisplay) {
@@ -238,7 +229,7 @@ function Cars({ t, act, href, base, data, soon }: LinkedProps) {
   const brandRow = (brand: RowData | undefined, highlight = false, prefix = '') => {
     if (!brand) return null;
     const { row: [name, sound, names, page], group } = brand;
-    return <Row key={name} name={name} sound={sound} description={prefix + (names ?? t('brandsModelsSoon'))}
+    return <Row key={name} name={name} sound={sound} description={names ? prefix + names : undefined}
       label={group ? t(toneLabels[group]) : soon} tone={group ?? 'neutral'} highlight={highlight}
       href={page ? href(base + '/' + page) : undefined} act={act} />;
   };
@@ -288,8 +279,7 @@ function Cars({ t, act, href, base, data, soon }: LinkedProps) {
           {filter === 'all' && inGroup(null).length > 0 && (
             <div className="brands-panel brands-rows">{inGroup(null).map(brand => brandRow(brand))}</div>
           )}
-          <Technical t={t} description="brandsTechnicalList" soon={sample ? undefined : soon} />
-          <Footer t={t} sample={sample} />
+          <Footer t={t} />
         </>}
         {state === 'typing' && <>
           <section>
@@ -370,8 +360,7 @@ function Mobiles({ t, act, data, soon }: ContentProps) {
       {data.rows.some(entry => entry.group === null) && (
         <div className="brands-panel brands-rows">{data.rows.filter(entry => entry.group === null).map(row)}</div>
       )}
-      <Technical t={t} description="brandsTechnicalList" soon={sample ? undefined : soon} />
-      <Footer t={t} sample={sample} />
+      <Footer t={t} />
     </>
   );
 }
@@ -431,7 +420,7 @@ function Detail({ screen, t, act, data, soon }: ContentProps & { screen: 'toyota
         <Person t={t} act={act} person={data.person} detail />
       </section>
       <section className="brands-panel brands-why">
-        <div><Orb /><h2>{t((tone ? tone !== 'skip' : toyota) ? 'brandsWhyToyota' : 'brandsWhyHyundai')}</h2>{sample && <AiBadge t={t} />}</div>
+        <div><Orb /><h2>{t((tone ? tone !== 'skip' : toyota) ? 'brandsWhyToyota' : 'brandsWhyHyundai')}</h2></div>
         <p>{sample ? t(toyota ? 'brandsToyotaIntro' : 'brandsHyundaiIntro') : soon}</p>
         <p>{sample ? t(toyota ? 'brandsToyotaNote' : 'brandsHyundaiNote') : soon}</p>
       </section>
@@ -469,7 +458,7 @@ function Detail({ screen, t, act, data, soon }: ContentProps & { screen: 'toyota
               <article className="brands-panel" key={index}>
                 <h3>{sample && brand === 'Tata Motors' ? 'Tata' : brand}</h3>
                 <Tag tone={compared[index] ? 'good' : 'neutral'}>{compared[index] ? t('brandsGood') : soon}</Tag>
-                <p>{names ?? (compared[index] ? t('brandsModelsSoon') : soon)}</p>
+                {names && <p>{names}</p>}
                 <ActionButton act={act} label={t('brandsCompare')} />
               </article>
             );
@@ -481,10 +470,86 @@ function Detail({ screen, t, act, data, soon }: ContentProps & { screen: 'toyota
         <ActionButton act={act} label={t('brandsSave')} icon="bookmark" iconOnly />
         <ActionButton act={act} label={t('brandsShare')} icon="share" iconOnly />
       </div>
-      <Technical t={t} description="brandsTechnicalDetail" soon={sample ? undefined : soon} />
-      <Footer t={t} sample={sample} />
+      <Footer t={t} />
     </>
   );
+}
+
+function LiveList({ t, act, data, href, base, screen, empty, searchLabel, guide }: LinkedProps & {
+  screen: Exclude<Screen, 'hub'>;
+  empty: string;
+  searchLabel: string;
+  guide: string;
+}) {
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<Tone | 'all'>('all');
+  const detail = screen === 'toyota' || screen === 'hyundai' ? screen : null;
+  const mobile = screen === 'mobiles';
+  const entry = detail && data.rows.find(({ row }) => row[3] === detail);
+  const models = detail ? data.models?.[detail] : undefined;
+  const activity = ['cars', 'bikes', 'toyota', 'hyundai'].includes(screen) ? 'vehicle-purchase' : 'purchase';
+  const filtered = data.rows.filter(({ row: [name, , names], group }) =>
+    (filter === 'all' || filter === group) &&
+    (name + ' ' + (names ?? '')).toLowerCase().includes(query.trim().toLowerCase()));
+  const brandRow = ({ row: [name, sound, names, page], group }: RowData) => (
+    <Row key={name} name={name} sound={sound} description={names}
+      tone={group ?? undefined} label={group ? t(toneLabels[group]) : undefined}
+      href={page ? href(base + '/' + page) : undefined} />
+  );
+  return <>
+    {entry ? <section className="brands-panel brands-hero brands-detail-hero">
+      <Mandala />
+      <h2>{entry.row[0]}</h2>
+      <div className="brands-detail-tags">
+        {entry.group && <Tag tone={entry.group}>{t(detailLabels[entry.group])}</Tag>}
+        <Sound>{t('brandsSound').replace('{sound}', entry.row[1])}</Sound>
+      </div>
+      <Person t={t} act={act} person={data.person} detail />
+    </section> : mobile ? <ProfileHero t={t} act={act} data={data} soon="" hub={false} />
+      : <section className="brands-panel"><Person t={t} act={act} person={data.person} /></section>}
+    <Safety title={t('brandsPractical')}>{guide}</Safety>
+    {models?.length ? <section>
+      <SectionTitle aside={models.length}>{t('brandsPopular')}</SectionTitle>
+      <div className="brands-grid">{models.map(([model, , style]) => (
+        <div className="brands-panel brands-model" key={model}>
+          <span className="brands-icon"><GlyphIcon name="car" size={20} /></span>
+          <strong>{model}</strong><span>{t(style)}</span>
+        </div>
+      ))}</div>
+    </section> : null}
+    <a className="brands-panel brands-mobile-day" href={href('/planning/dates/results?activity=' + activity)}>
+      <span className="brands-icon"><GlyphIcon name="calday" size={21} /></span>
+      <span><strong>{t('brandsDay')}</strong></span>
+      <GlyphIcon name="chev" />
+    </a>
+    {!detail && <>
+      <div className="brands-search-tools">
+        <div className="brands-search">
+          <GlyphIcon name="search" size={19} />
+          <input type="search" value={query} onChange={event => setQuery(event.target.value)} aria-label={searchLabel} />
+        </div>
+        <div className="brands-filters">{(['all', ...groups] as const).map(tone => (
+          <button key={tone} type="button" data-tone={tone} aria-pressed={filter === tone} onClick={() => setFilter(tone)}>
+            {tone === 'all' ? t('brandsAll') : t(toneLabels[tone])}
+          </button>
+        ))}</div>
+      </div>
+      <div className="brands-results" aria-live="polite">
+        {!filtered.length && <p>{empty}</p>}
+        {groups.map(tone => {
+          const rows = filtered.filter(entry => entry.group === tone);
+          return rows.length ? <section key={tone} className="brands-mobile-group" data-tone={tone}>
+            <SectionTitle aside={rows.length}>{t(toneLabels[tone])}</SectionTitle>
+            <div className="brands-panel brands-rows">{rows.map(brandRow)}</div>
+          </section> : null;
+        })}
+        {filtered.some(entry => !entry.group) && <div className="brands-panel brands-rows">
+          {filtered.filter(entry => !entry.group).map(brandRow)}
+        </div>}
+      </div>
+    </>}
+    <Footer t={t} />
+  </>;
 }
 
 export function Brands({ locale, screen, data, state = 'ready', signedOut, profiles = [], active, select, retry,
@@ -510,12 +575,14 @@ export function Brands({ locale, screen, data, state = 'ready', signedOut, profi
     else setSheet(label);
   };
   const href = (path: string) => {
-    const query = new URLSearchParams();
+    const [pathname, existing] = path.split('?');
+    const query = new URLSearchParams(existing);
     if (locale !== 'en' || explicitLocale) query.set('lang', locale);
     if (date && path.startsWith(base + '/')) query.set('date', date);
-    return query.size ? path + '?' + query : path;
+    return query.size ? pathname + '?' + query : pathname;
   };
-  const titles = { hub: t('brandsHub'), cars: t('brandsCarTitle'), mobiles: t('brandsMobiles'), toyota: 'Toyota', hyundai: 'Hyundai' };
+  const copy = brandsNamesCopy(locale);
+  const titles = { hub: t('brandsHub'), cars: t('brandsCarTitle'), mobiles: t('brandsMobiles'), toyota: 'Toyota', hyundai: 'Hyundai', bikes: t('brandsBikes'), laptops: t('brandsLaptops'), tvs: t('brandsTvs'), banks: t('brandsBanks'), clothing: t('brandsClothing'), fuel: t('brandsFuel') };
   return (
     <main className="phone-shell brands-shell" lang={locale} data-screen={screen}>
       <header className="brands-header">
@@ -528,7 +595,7 @@ export function Brands({ locale, screen, data, state = 'ready', signedOut, profi
         {state === 'loading' && <Skeleton label={titles[screen]} />}
         {!signedOut && (state === 'empty' || state === 'error') && (
           <div className="brands-panel">
-            <EmptyState title={state === 'error' ? c.homeLiveError : active ? c.comingSoon : c.dsEmpty} />
+            <EmptyState title={state === 'error' ? c.homeLiveError : active ? copy.brandsTryProfile : c.dsEmpty} />
             {state === 'error' && <ActionButton label={c.homeLiveRetry} act={() => retry?.()} />}
             {state === 'empty' && (
               <ActionButton label={active ? t('brandsSwitchProfile') : c.addProfile}
@@ -536,10 +603,13 @@ export function Brands({ locale, screen, data, state = 'ready', signedOut, profi
             )}
           </div>
         )}
-        {state !== 'loading' && data && screen === 'hub' && <Hub t={t} act={act} href={href} base={base} data={data} soon={c.comingSoon} />}
-        {state !== 'loading' && data && screen === 'cars' && <Cars t={t} act={act} href={href} base={base} data={data} soon={c.comingSoon} />}
-        {state !== 'loading' && data && screen === 'mobiles' && <Mobiles t={t} act={act} data={data} soon={c.comingSoon} />}
-        {state !== 'loading' && data && (screen === 'toyota' || screen === 'hyundai') && <Detail screen={screen} t={t} act={act} data={data} soon={c.comingSoon} />}
+        {state !== 'loading' && data && screen === 'hub' && <Hub t={t} act={act} href={href} base={base} data={data} soon={copy.brandsTrySearch} />}
+        {state !== 'loading' && data?.sampleDay && screen === 'cars' && <Cars t={t} act={act} href={href} base={base} data={data} soon={copy.brandsTrySearch} />}
+        {state !== 'loading' && data?.sampleDay && screen === 'mobiles' && <Mobiles t={t} act={act} data={data} soon={copy.brandsTrySearch} />}
+        {state !== 'loading' && data?.sampleDay && (screen === 'toyota' || screen === 'hyundai') && <Detail screen={screen} t={t} act={act} data={data} soon={copy.brandsTrySearch} />}
+        {state === 'ready' && data && !data.sampleDay && screen !== 'hub' &&
+          <LiveList t={t} act={act} href={href} base={base} screen={screen} data={data} soon="" empty={copy.brandsTrySearch} searchLabel={screen === 'cars' ? t('brandsSearch') : copy.brandsSearchCategory}
+            guide={['cars', 'bikes', 'toyota', 'hyundai'].includes(screen) ? t('brandsPracticalExtra') : copy.brandsPurchaseGuide} />}
       </div>
       <BottomNav floating active="more"
         hrefs={{ home: href('/'), chart: href('/chart'), planning: href('/planning'), ask: href('/ask'), more: href('/more') }}
@@ -549,7 +619,7 @@ export function Brands({ locale, screen, data, state = 'ready', signedOut, profi
         profiles={profiles} selected={active ?? ''} onSelect={select}
         onAdd={() => window.location.assign(href('/more/me/family'))} addLabel={c.addProfile} />}
       <Sheet open={!!sheet} title={sheet} onClose={() => setSheet('')} closeLabel={c.closeSheet}>
-        {sheet && state !== 'loading' && <p>{c.comingSoon}</p>}
+        {sheet && state !== 'loading' && <p>{copy.demoContinue}</p>}
       </Sheet>
     </main>
   );

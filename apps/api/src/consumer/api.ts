@@ -32,6 +32,7 @@ import { prepareAsk } from './ask-route';
 import { askExtras } from './ask-extras';
 import { buildFestivals } from './festivals';
 import { buildDates } from './dates';
+import { isBrandCategory } from './brands-data';
 import { buildBrands } from './brands';
 import { prepareReport } from './reports-areas';
 import { consents, profiles } from './profiles';
@@ -177,7 +178,7 @@ export async function consumer(
           ? requestedView : null;
         if (route === 'transits' && view === null && !chartAreas) return invalid();
         const category = url.searchParams.get('category');
-        if (route === 'brands' && category !== 'cars' && category !== 'mobiles') return invalid();
+        if (route === 'brands' && !isBrandCategory(category)) return invalid();
         const babyNames = route === 'baby-names';
         const requestedProfile = babyNames ? url.searchParams.get('profile') : null;
         if (requestedProfile !== null && uuid(requestedProfile).toLowerCase() !== session.active_profile_id)
@@ -292,10 +293,10 @@ export async function consumer(
             western: moduleEnabled('module.western'), numerology: moduleEnabled('module.numerology'),
           }));
           if (route === 'transits' && view) return json(await buildTransits(input, view, ...args));
-          if (route === 'brands' && (category === 'cars' || category === 'mobiles'))
+          if (route === 'brands' && isBrandCategory(category))
             return json(await buildBrands(input, category, ...args));
           if (babyNames)
-            return json(await buildBabyNames({ ...input, timeZone: profile.birthZone }, ...args));
+            return json(await buildBabyNames({ ...input, timeZone: profile.birthZone }, ...args, url.searchParams.get('due')));
           if (route === 'festivals')
             return json(await buildFestivals(input, url.searchParams.get('month'), enabled,
               settings.environment, pin, now, url.searchParams.get('calendarProfile')));
