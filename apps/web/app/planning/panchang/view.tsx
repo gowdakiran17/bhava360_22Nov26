@@ -183,8 +183,8 @@ export function PanchangView({
           title={c.panFestivals}
           className="pan-festivals"
           action={
-            <a href={href('/planning/festivals')}>
-              {sample ? c.panAllDec : c.festivalsTab} <GlyphIcon name="chev" size={14} />
+            <a href={href('/planning/festivals' + (!sample && display ? '?month=' + display.date.slice(0, 7) : ''))}>
+              {c.panAllDec} <GlyphIcon name="chev" size={14} />
             </a>
           }
         >
@@ -248,11 +248,16 @@ export function PanchangView({
             <p>{part.times ?? c.panNoTime}</p>
             <p>{part.meaning ?? c.panNoData}</p>
           </> : panel?.kind === 'soon' && panel.title === c.panPickDate && display ? (
-            <label>{c.panPickDate}
-              <input type="date" defaultValue={display.date} onChange={event => {
-                if (event.target.value) navigate(event.target.value);
-              }} />
-            </label>
+            <form onSubmit={event => {
+              event.preventDefault();
+              const value = new FormData(event.currentTarget).get('date');
+              if (typeof value === 'string' && value) navigate(value);
+            }}>
+              <label>{c.panPickDate}
+                <input name="date" type="date" defaultValue={display.date} required />
+              </label>
+              <button type="submit">{c.panPickDate}</button>
+            </form>
           ) : panel?.kind === 'soon' && !unavailable ? <p>{c.panNoData}</p> : null}
         </Sheet>
       </div>

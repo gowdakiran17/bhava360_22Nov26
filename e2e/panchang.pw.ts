@@ -83,7 +83,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await page.getByRole('button', { name: c.panPickDate }).click();
       await expect(page.locator('input[type=date]')).toHaveValue(date);
       await page.keyboard.press('Escape');
-      await expect(page.getByRole('link', { name: new RegExp(c.festivalsTab) })).toHaveAttribute('href', /planning\/festivals/);
+      await expect(page.locator('.pan-festivals .pan-section-heading a')).toHaveAttribute('href', /planning\/festivals\?month=2026-12/);
       await expect(page.getByRole('link', { name: new RegExp(c.panAsk) })).toHaveAttribute('href', /ask\?question=/);
       await page.locator('.pan-part[data-part=Nakshatra]').click();
       await expect(page.getByRole('dialog')).toContainText(data[0].feed!.nakshatra.name);

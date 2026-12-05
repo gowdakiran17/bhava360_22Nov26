@@ -28,5 +28,6 @@
   "panNextStar": "Next Moon star",
   "panQuietNote": "You can use this traditional pause for routine work or leave room to change plans.",
   "panNoFestivalDay": "No observance is listed for this date.",
-  "panTravelDirection": "Some families may choose a different day to start a trip toward {direction}."
+  "panTravelDirection": "Some families may choose a different day to start a trip toward {direction}.",
+  "panAllMonth": "All {month}"
 }

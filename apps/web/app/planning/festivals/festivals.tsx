@@ -103,7 +103,8 @@ function Month({
   })) : [
     ...(data?.feed?.festivals ?? []).map(event => ({
       key: event.id + event.startUtc, day: Number(event.date.slice(-2)), kind: eventKind(event.id),
-      title: festivalNameKeys[event.id], note: festivalTime(event, locale, data!.timeZone), live: event,
+      title: festivalNameKeys[event.id],
+      note: event.id === 'christmas' ? t('PublicHoliday') : festivalTime(event, locale, data!.timeZone), live: event,
     } as const)),
   ];
   const eventDays = new Set(entries.flatMap(entry => entry.day ?? []));
@@ -474,7 +475,7 @@ function LiveDetails({ event, locale, data, t }: {
     timeZone: data.timeZone, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
   });
   const rows = [
-    [c.festivalsLiveStarts, time.format(new Date(event.startUtc))],
+    ...(event.id === 'christmas' ? [] : [[c.festivalsLiveStarts, time.format(new Date(event.startUtc))]]),
     ...(event.endUtc ? [[c.festivalsLiveEnds, time.format(new Date(event.endUtc))]] : []),
     [t('Observed'), day],
     [t('Region'), data.city],

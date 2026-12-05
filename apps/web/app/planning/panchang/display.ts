@@ -60,6 +60,7 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
   c.panDots = c.panDotsLive.replace('{name}', data.name);
   c.panNow = c.panNowAlt = c.panNowLive.replace('{time}', time(data.instantUtc));
   c.panMoonNext = c.panNextStar;
+  c.panAllDec = c.panAllMonth.replace('{month}', civil(localDate, { month: 'long' }));
   c.panRemind = c.panRemindLive;
   c.panWaning = phase;
   c.panDaylight = p.sunriseUtc && p.sunsetUtc
@@ -78,7 +79,7 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
   c.panMoonTitle = p.nakshatra.name;
   c.panMoonDates = [p.nakshatra.startUtc, p.nakshatra.endUtc]
     .map(instant => dateLabel(instantDate(instant)) + ', ' + time(instant)).join(' – ');
-  c.panMoonText = p.moonNote ?? c.panNoData;
+  c.panMoonText = p.moonNote ?? (p.hasBirthTime === false ? c.planNoBirthTime : c.panNoData);
   c.panNowNote = time(data.instantUtc);
   c.panAlso = '';
   c.panConvention = c.panTimesCity.replace('{city}', data.city);
@@ -97,7 +98,7 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
   c.panKrishna = paksha;
   c.panWaningMoon = phase;
   c.panForAsha = c.panMoonNote;
-  c.panForAshaText = p.moonNote ?? c.panNoData;
+  c.panForAshaText = p.moonNote ?? (p.hasBirthTime === false ? c.planNoBirthTime : c.panNoData);
   const dayLabels = [c.panMo, c.panTu, c.panWe, c.panTh, c.panFr, c.panSa, c.panSu];
   const tone = { Supportive: 'supportive', Steady: 'steady', 'Take care': 'takeCare' } as const;
   const monday = new Date(localDate + 'T12:00:00Z');
