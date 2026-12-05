@@ -254,7 +254,72 @@ function KnowledgeEntry({ soon }: { soon: () => void }) {
   </>;
 }
 
-function Flags({ soon }: { soon: () => void }) {
+type Flag = { key: string; value: boolean | string };
+type FlagSession = {
+  flags: Flag[];
+  environment: string;
+  csrf: string | null;
+};
+
+export async function readFlags(signal?: AbortSignal): Promise<FlagSession> {
+  const reply = await fetch('/staff/flags', { credentials: 'same-origin', cache: 'no-store', signal });
+  if (!reply.ok) throw new Error('Feature flags unavailable');
+  const environment = reply.headers.get('X-Staff-Flags-Environment');
+  if (!environment || !['development', 'staging', 'production'].includes(environment))
+    throw new Error('Feature flag environment unavailable');
+  return { environment, csrf: reply.headers.get('X-Staff-CSRF'), flags: await reply.json() };
+}
+
+export async function changeFlag({ environment, csrf }: FlagSession, key: string, value: boolean, approval: string): Promise<Flag> {
+  if (!csrf || (environment === 'production' && !approval))
+    throw new Error('Staff permission or approval required');
+  const reply = await fetch('/staff/flags/change', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'X-Staff-CSRF': csrf },
+    body: JSON.stringify({ environment, key, value, ...(environment === 'production' ? { approval } : {}) }),
+  });
+  if (!reply.ok) throw new Error('Feature flag change failed');
+  return await reply.json();
+}
+
+function Flags() {
+  const [session, setSession] = useState<FlagSession>();
+  const [pending, setPending] = useState<{ key: string; value: boolean }>();
+  const [approval, setApproval] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const production = session?.environment === 'production';
+
+  useEffect(() => {
+    const controller = new AbortController();
+    readFlags(controller.signal).then(setSession).catch(() => {
+      if (!controller.signal.aborted) setError('Feature flags could not be loaded. A verified staff session is required.');
+    });
+    return () => controller.abort();
+  }, []);
+
+  async function confirm() {
+    if (!session || !pending || saving) return;
+    setSaving(true);
+    setError('');
+    try {
+      const flag = await changeFlag(session, pending.key, pending.value, approval.trim());
+      setSession({ ...session, flags: session.flags.map(row => row.key === flag.key ? flag : row) });
+      setPending(undefined);
+    } catch {
+      setError('The change could not be confirmed. Refresh to check the current value before retrying.');
+      setPending(undefined);
+      setSession(undefined);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function dismiss() {
+    if (!saving) setPending(undefined);
+  }
+
   return <>
     <Heading title={copy['admin.flags']}>KN and HI roll out when you say so. Engine values are pinned. Secrets never appear here.</Heading>
     <h2 className="section">Language rollout</h2>
@@ -266,9 +331,32 @@ function Flags({ soon }: { soon: () => void }) {
       <h3>{name} <code>{code}</code> <Pill tone={tone}>{status}</Pill></h3><strong>{share}</strong><p className="muted">{description}</p><progress className="bar" aria-label={name + ' rollout'} value={code === 'EN' ? 100 : 0} max={100} />
     </section>)}</div>
     <h2 className="section">Feature flags</h2>
-    <section className="card flags">{data.flags.map(([label, id, detail]) => <div key={id} className="list-row">
-      <button className="switch" role="switch" aria-label={label} aria-checked={id !== 'compatibility'} onClick={soon} /><b>{label}</b><small><code>{id}</code> · {detail}</small>
-    </div>)}</section>
+    <section className="card flags" aria-busy={!session && !error}>
+      {error && <p role="alert">{error}</p>}
+      {!session && !error && <p role="status">Loading feature flags…</p>}
+      {session?.flags.length === 0 && <p>No feature flags for {session.environment}.</p>}
+      {session?.flags.map(({ key, value }) => <div key={key} className="list-row">
+        {typeof value === 'boolean' && <button type="button" className="switch" role="switch" aria-label={key}
+          aria-checked={value} disabled={!session.csrf || saving} onClick={() => {
+            setApproval('');
+            setPending({ key, value: !value });
+          }} />}
+        <b><code>{key}</code></b><small>{typeof value === 'boolean' ? (value ? 'On' : 'Off') : value}</small>
+      </div>)}
+    </section>
+    {session && pending && <Drawer title="Confirm flag change" subtitle={session.environment} close={dismiss}>
+      <form onSubmit={event => { event.preventDefault(); void confirm(); }}>
+        <p>Turn <code>{pending.key}</code> {pending.value ? 'on' : 'off'} in {session.environment}?</p>
+        {production && <>
+          <label htmlFor="flag-approval">Owner approval ID</label>
+          <input id="flag-approval" value={approval} required disabled={saving} onChange={event => setApproval(event.target.value)} />
+        </>}
+        <div className="actions">
+          <button type="button" className="button" onClick={dismiss} disabled={saving}>Cancel</button>
+          <button type="submit" className="button primary" disabled={saving || (production && !approval.trim())}>Confirm change</button>
+        </div>
+      </form>
+    </Drawer>}
     <h2 className="section">Settings</h2>
     <section className="card"><Settings items={[
       ['Timezone', 'Asia/Kolkata', 'All admin timestamps are IST'], ['Ayanamsha', 'Lahiri', 'Locked with the engine'],
@@ -347,7 +435,7 @@ export function Portal({ screen }: { screen: string }) {
   const pages: Record<string, ReactNode> = {
     dashboard: <Dashboard />, users: <Users soon={soon} />, inspector: <Inspector soon={soon} />,
     ask: <Ask soon={soon} />, kb: <Knowledge />, 'kb/KB-214': <KnowledgeEntry soon={soon} />,
-    brands: <Brands soon={soon} />, flags: <Flags soon={soon} />, audit: <Audit />,
+    brands: <Brands soon={soon} />, flags: <Flags />, audit: <Audit />,
   };
   return <NoticeContext.Provider value={notice}><div className="shell"><aside className="sidebar"><Brand /><nav aria-label="Admin portal">
     {groups.map(([label, ...links]) => <div className="nav-group" key={label}><p className="eyebrow">{label}</p>{links.map(([route, title, symbol]) =>

@@ -123,13 +123,20 @@ export async function admin(req: Request, pool: Pool, c: Context) {
           b.reason ? reason(b.reason) : 'Staff operation',
           details,
         );
-        return response(
+        const reply = response(
           value,
           200,
           op === 'logout'
             ? [headerCookie(session, '', 0), headerCookie(pending, '', 0)]
             : [],
         );
+        if (op === 'flags') {
+          const environment = b.environment ?? c.environment;
+          reply.headers.set('X-Staff-Flags-Environment', environment === 'test' ? 'development' : String(environment));
+          if (allowed('flags/change', s.role))
+            reply.headers.set('X-Staff-CSRF', mac(c, 'csrf', cookie(req, session)));
+        }
+        return reply;
       } catch (error) {
         if (!(error instanceof Failure)) throw error;
         await db.query('ROLLBACK TO SAVEPOINT staff_action');

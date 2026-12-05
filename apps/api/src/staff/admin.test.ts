@@ -294,6 +294,23 @@ it('requires an audited reason for sensitive access and scopes inspections and e
     flags.find((f: { key: string }) => f.key === 'modern_outer').value,
   ).toBe(false);
 });
+it('provides flag write authorization only to verified owners and admins', async () => {
+  const anonymous = await call(empty(), 'flags');
+  expect(anonymous.status).toBe(401);
+  expect(anonymous.headers.has('X-Staff-CSRF')).toBe(false);
+
+  for (const role of ['owner', 'admin', 'tester']) {
+    const listing = await call(jars[role], 'flags', undefined, ctx, { 'x-staff-csrf': '' });
+    expect(listing.status).toBe(200);
+    expect(listing.headers.get('X-Staff-Flags-Environment')).toBe('development');
+    expect(listing.headers.get('cache-control')).toBe('no-store');
+    if (role === 'tester') {
+      expect(listing.headers.has('X-Staff-CSRF')).toBe(false);
+    } else {
+      expect(listing.headers.get('X-Staff-CSRF') === jars[role].csrf).toBe(true);
+    }
+  }
+});
 it('validates overlays, publishes only as owner and requires a scoped revert approval', async () => {
   const entry = 'vedic.yogas.harsha',
     params = { entry, state: 'validated' };

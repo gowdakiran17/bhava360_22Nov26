@@ -36,7 +36,7 @@ Use only these five people in code, tests, seeds, mockups, docs, and screenshots
 
 | Name | Date | Time | Place |
 |---|---|---|---|
-| Asha | 12 Mar 1992 | 05:40 | Bengaluru |
+| Asha | 20 Jan 1999 | 2:00 PM | Bengaluru |
 | Ravi | 3 Aug 1985 | 14:10 | Mysuru |
 | Meera | 21 Dec 2001 | 22:30 | Delhi |
 | Kabir | 9 Jun 1978 | 07:15 | Mumbai |
