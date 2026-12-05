@@ -130,6 +130,7 @@ it.each(['Asha', 'Ravi'])(
         end: period === 'Week' ? '2027-01-10' : '2027-01-31',
         feed: {
           headline: name + ' may plan ahead.',
+          detail: [],
           reading: name + ' can make time for reflection.',
           aiLine: null,
           why: 'Mercury may bring work into focus.',
@@ -157,6 +158,7 @@ it.each(['Asha', 'Ravi'])(
             },
           ],
           times: {
+            good: [{ startUtc: instant, endUtc: afternoon }],
             best: {
               startUtc: instant,
               endUtc: afternoon,
@@ -181,7 +183,11 @@ it.each(['Asha', 'Ravi'])(
           bestDays: [],
           bestDaysLine: undefined,
           goGentlyDay: null,
-          ahead: [],
+          ahead: [{ date: '2027-01-09', text: '', tone: 'Supportive' }],
+          month: {
+            days: [{ date: '2027-01-09', tone: 'Supportive' }, { date: '2027-01-19', tone: 'Steady' }],
+            events: [{ date: '2027-01-20', event: 'full' }],
+          },
         },
       };
       const view = {
@@ -212,6 +218,12 @@ it.each(['Asha', 'Ravi'])(
         c.homeAsk,
         c.homePanchang,
       ]);
+      expect(html).not.toContain(c.comingSoon);
+      if (period === 'Month') {
+        expect(html).toContain(c.homeLaneFirst);
+        expect(html).toContain(c.homeLaneSecond);
+        expect(html).toContain(c.plannerFullMoon);
+      }
       expect(html).toContain(data.feed!.headline);
       expect(html).toContain(data.feed!.reading);
       expect(
@@ -232,7 +244,7 @@ it.each(['Asha', 'Ravi'])(
       expect(html).not.toMatch(/\d:\d\d\s*[ap]m\b/);
       if (period === 'Week') expect(html).toContain('Mon 4 Jan – Sun 10 Jan');
       expect(html.match(/data-testid="ToneTag"/g)).toHaveLength(
-        complete ? 3 : 2,
+        (complete ? 3 : 2) + (period === 'Today' ? 1 : 0),
       );
       if (!complete) {
         const money = html

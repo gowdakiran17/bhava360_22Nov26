@@ -211,6 +211,11 @@
   overflow-wrap: anywhere;
 }
 
+.me-stats > .me-birth-details {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+
 .me-stats dt {
   margin-bottom: 3px;
   color: var(--goldtext);
@@ -662,4 +667,42 @@
   padding: 12px 14px;
   font-size: 12.5px;
   line-height: 18px;
+}
+
+.me-sheet-form,
+.me-sheet-form label,
+.me-sheet-form fieldset,
+.me-saved-list li {
+  display: grid;
+  gap: .5rem;
+}
+
+.me-sheet-form {
+  gap: 1rem;
+}
+
+.me-sheet-form input,
+.me-sheet-form select {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--chipline);
+  border-radius: .5rem;
+  padding: .5rem;
+}
+
+.me-saved-list {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.me-saved-list li > button:first-child {
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: .5rem 0;
 }

@@ -1,0 +1,22 @@
+.learn-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.learn-header h1 {
+  margin: 0;
+}
+
+.learn-entries .more-support-row {
+  display: block;
+}
+
+.learn-entries dt {
+  font-weight: 700;
+}
+
+.learn-entries dd {
+  margin: .25rem 0 0;
+}

@@ -53,6 +53,11 @@ it('returns personal, allowlisted projections for all periods and birth-time pre
   expect(week.feed?.strip).toHaveLength(7);
   expect(week.feed?.strip[0].date).toBe(week.start);
   expect(month.start).toBe('2027-01-01');
+  expect(month.feed?.month?.days).toHaveLength(31);
+  expect(month.feed?.month?.days.every(day => day.tone)).toBe(true);
+  expect(a.feed?.ahead.every(day => day.date > a.localDate && day.tone)).toBe(true);
+  expect(a.feed?.ahead.map(day => day.tone)).not.toEqual(r.feed?.ahead.map(day => day.tone));
+  expect(a.feed?.times.good.every(window => window.startUtc < window.endUtc)).toBe(true);
   for (const dto of [a, r, dev, week, month]) {
     expect(dto.feed?.areas.map((a) => a.area).sort()).toEqual([
       'career',
@@ -280,6 +285,7 @@ it.each(['en', 'kn', 'hi'] as const)(
       const lines = [
         f.headline,
         f.reading,
+        ...f.detail,
         f.why,
         ...f.areas.flatMap((a) => [a.text, a.why]),
         ...(f.life?.user_text ?? []),

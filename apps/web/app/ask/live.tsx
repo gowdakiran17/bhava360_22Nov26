@@ -448,6 +448,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
       regenerate: () => { submit(question); },
       save: () => addSaved('answer', data.profileId, {
         id, question, title: shown.answer.title, date: data.timingDate ?? data.localDate, windows,
+        answer: data.feed?.text ? { text: data.feed.text, ai: Boolean(data.feed.aiLine) } : undefined,
       }),
       calendar: first ? () => downloadCalendar(first, interpolate(c.askCalendarTitle, 'area', first.general ? c.askTiming : data.feed?.title ?? shown.answer.title), id) : undefined,
       vote: data.answerId ? async category => {

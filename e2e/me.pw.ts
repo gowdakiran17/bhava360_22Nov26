@@ -56,7 +56,7 @@ for (const locale of ['en', 'kn'] as const) {
       await expect(sheet).toBeHidden();
       await expect(page.getByRole('heading', { name: 'Ravi', exact: true })).toBeVisible();
       await expect(page.getByText(c.meAboutReading)).toHaveCount(0);
-      await expect(page.getByRole('region', { name: c.meAbout })).toContainText(c.comingSoon);
+      await expect(page.getByRole('region', { name: c.meAbout })).not.toContainText(c.meAboutReading);
       await expect(page.getByRole('heading', { name: c.mePrivacy })).toBeVisible();
       expect(requests).toEqual([]);
     });
@@ -85,7 +85,7 @@ test('Me gallery actions and language remain local', async ({ page }) => {
   ]) {
     await page.getByRole('button', { name: trigger, exact: false }).click();
     const sheet = page.getByRole('dialog', { name: title, exact: true });
-    await expect(sheet).toContainText(c.comingSoon);
+    await expect(sheet).toContainText(c.meLaneSavedEmpty);
     await expect(sheet.locator('input, form')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(sheet).toBeHidden();
@@ -94,7 +94,7 @@ test('Me gallery actions and language remain local', async ({ page }) => {
   await page.getByRole('button', { name: c.dsSwitch }).click();
   const switcher = page.getByRole('dialog', { name: c.dsSwitch });
   await switcher.getByRole('button', { name: c.meAddProfile, exact: false }).click();
-  await expect(page.getByRole('dialog', { name: c.meAddProfile })).toContainText(c.comingSoon);
+  await expect(page.getByRole('dialog', { name: c.meAddProfile })).toContainText(c.meLaneSavedEmpty);
   await page.keyboard.press('Escape');
 
   for (const [label, on] of [

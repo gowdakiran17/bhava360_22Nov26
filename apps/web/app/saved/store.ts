@@ -1,7 +1,7 @@
 export type SavedRange = { startUtc: string; endUtc: string };
 type SavedBase = { id: string; title: string };
 export type SavedItems = {
-  answer: SavedBase & { question: string; date: string; windows: SavedRange[] };
+  answer: SavedBase & { question: string; date: string; windows: SavedRange[]; answer?: { text: string; ai: boolean } }
   date: SavedBase & { date: string; windows?: SavedRange[] };
   report: SavedBase;
   name: SavedBase;

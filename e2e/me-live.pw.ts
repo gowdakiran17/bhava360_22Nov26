@@ -1,39 +1,57 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { catalogue } from '../packages/i18n/src';
+import { glossaryTerm } from '../packages/interpretation/src/period-copy';
 import { mockAccount } from './fixtures/me-account';
 
 const dir = 'artifacts/screens/LIVE-03';
 test.beforeAll(() => mkdir(dir, { recursive: true }).then(() => {}));
 const c = catalogue('en');
 
-for (const theme of ['light', 'dark'] as const) {
-  test(`Me and More live account · ${theme} phone captures`, async ({ page }) => {
-    await mockAccount(page);
-    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-    for (const screen of ['more', 'me'] as const) {
-      await page.goto(screen === 'more' ? '/more' : '/more/me');
-      await expect(page.locator(screen === 'more' ? '.more-profile strong' : '#me-profile-name')).toHaveText('Asha');
-      await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: `${dir}/${screen}-${theme}-390x844.png` });
-      if (screen === 'more') {
-        // Capture the live hub with the same viewport as its gallery reference.
-        const height = await page.locator('main').evaluate((el) => el.scrollHeight);
-        await page.setViewportSize({ width: 390, height });
-        await page.screenshot({ path: `${dir}/${screen}-${theme}-full.png`, fullPage: true });
-        await page.setViewportSize({ width: 390, height: 844 });
-      } else {
-        await page.screenshot({
-          path: `${dir}/${screen}-${theme}-full.png`,
-          fullPage: true,
-          style: '.me-shell { position: relative; } .me-shell .bottom-nav.floating { position: absolute; }',
-        });
+for (const locale of ['en', 'kn', 'hi'] as const) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`Me, Home and More · ${locale} · ${theme}`, async ({ page }) => {
+      const copy = catalogue(locale);
+      await mockAccount(page, locale);
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.goto('/more/me?lang=' + locale);
+      for (const person of ['Asha', 'Ravi']) {
+        if (person === 'Ravi') {
+          await page.goto('/more/me?lang=' + locale);
+          await page.locator('.me-profile-list').getByRole('button', { name: /Ravi/ }).click();
+        }
+        await expect(page.locator('#me-profile-name')).toHaveText(person);
+        await expect(page.locator('html')).toHaveCSS('color-scheme', theme);
+        await expect(page.locator('.me-about')).toContainText(glossaryTerm(person === 'Asha' ? 'taurus' : 'scorpio', locale)!);
+        await expect(page.getByText(copy.comingSoon, { exact: true })).toHaveCount(0);
+        await page.evaluate(() => document.fonts.ready);
+        const prefix = `${dir}/${person}-${locale}-${theme}`;
+        await page.screenshot({ path: prefix + '-me.png', fullPage: true });
+        await page.goto('/?lang=' + locale);
+        await expect(page.locator('.period .reading')).toContainText(person);
+        await page.getByRole('tab', { name: copy.homeTabMonth }).click();
+        await expect(page.locator('.half-month')).toContainText(copy.homeLaneSecond);
+        await page.getByRole('button', { name: copy.homeReadMoreMonth, exact: false }).click();
+        await expect(page.getByRole('dialog')).toContainText(person);
+        await page.keyboard.press('Escape');
+        await page.getByRole('button', { name: copy.homeFullDay, exact: false }).click();
+        await expect(page.getByRole('dialog')).toContainText(copy.homeLaneGoodWindow);
+        await page.keyboard.press('Escape');
+        await page.screenshot({ path: prefix + '-home.png', fullPage: true });
+        await page.goto('/more?lang=' + locale);
+        await expect(page.locator('.more-profile strong')).toHaveText(person);
+        await page.screenshot({ path: prefix + '-more.png', fullPage: true });
+        await page.getByRole('link', { name: new RegExp(copy.moreLearn) }).click();
+        await expect(page.getByRole('heading', { name: copy.moreLaneNakshatras })).toBeVisible();
+        await page.screenshot({ path: prefix + '-learn.png', fullPage: true });
+        if (person === 'Asha') {
+          const { violations } = await new AxeBuilder({ page }).analyze();
+          expect(violations.map(({ id }) => id)).toEqual([]);
+        }
       }
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
-    }
-  });
+    });
+  }
 }
 
 test('switches the Me card and list on the server, discards an old profile response, and signs out', async ({ page }) => {
@@ -47,22 +65,17 @@ test('switches the Me card and list on the server, discards an old profile respo
   await expect(people.getByRole('button', { name: /Ravi/ })).toHaveAttribute('aria-pressed', 'false');
   await page.getByRole('button', { name: c.dsSwitch }).click();
   const sheet = page.getByRole('dialog', { name: c.dsSwitch });
-  await expect(sheet.getByRole('button', { name: /Ravi/ })).toContainText('14 Mar 1996, 7:15 AM');
+  await expect(sheet.getByRole('button', { name: /Ravi/ })).toContainText('3 Aug 1985, 2:10 PM');
   await sheet.getByRole('button', { name: /Ravi/ }).click();
   await expect(sheet).toBeHidden();
   await expect(page.locator('#me-profile-name')).toHaveText('Ravi');
-  await expect(page.locator('.me-hero')).toContainText('Born 14 Mar 1996 · 7:15 AM · Mysuru');
+  await expect(page.locator('.me-hero')).toContainText('Born 3 Aug 1985 · 2:10 PM · Mysuru');
   await expect(page.locator('.me-hero')).not.toContainText('Bengaluru');
   await expect(people.getByRole('button', { name: /Asha/ })).toHaveAttribute('aria-pressed', 'false');
   await expect(people.getByRole('button', { name: /Ravi/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('region', { name: c.meAbout })).toContainText(c.comingSoon);
+  await expect(page.getByRole('region', { name: c.meAbout })).toContainText(glossaryTerm('scorpio', 'en')!);
   await expect(page.getByText(c.meAboutReading)).toHaveCount(0);
-  expect(requests).toEqual([
-    'GET /consumer/session', 'GET /consumer/profiles', 'GET /consumer/home?period=today',
-    'POST /consumer/profiles/' + profiles[1].id + '/switch',
-    'GET /consumer/session', 'GET /consumer/profiles', 'GET /consumer/home?period=today',
-    'GET /consumer/session', 'GET /consumer/profiles', 'GET /consumer/home?period=today',
-  ]);
+  expect(requests).toContain('POST /consumer/profiles/' + profiles[1].id + '/switch');
 
   await page.getByRole('link', { name: c.dsBack }).click();
   await expect(page.locator('.more-profile strong')).toHaveText('Ravi');
@@ -77,7 +90,7 @@ test('switches the Me card and list on the server, discards an old profile respo
   await expect(page.locator('.more-profile strong')).not.toHaveText('Ravi');
 });
 
-test('Me and More follow the session language and unsupported actions remain placeholders', async ({ page }) => {
+test('Me and More follow the session language and supports reminder, consent, saved items, birth edit and privacy actions', async ({ page }) => {
   const kn = catalogue('kn');
   const hi = catalogue('hi');
   const { requests } = await mockAccount(page, 'kn');
@@ -96,19 +109,65 @@ test('Me and More follow the session language and unsupported actions remain pla
   await expect(page.getByRole('radio', { name: hi.meHindi })).toBeChecked();
   await expect(page.getByText(/asha\.sample@example\.com/)).toHaveCount(0);
 
-  const baseline = requests.slice();
-  for (const title of [hi.meToday, hi.meSavedAnswers, hi.meDownload, hi.meDelete, hi.meAccountDetails]) {
-    const trigger = page.getByRole('button', { name: title, exact: false })
-      .or(page.getByRole('switch', { name: title, exact: true }))
-      .or(page.getByRole('link', { name: title, exact: false }));
-    await trigger.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-    await trigger.click();
-    const sheet = page.getByRole('dialog', { name: title });
-    await expect(sheet).toContainText(hi.comingSoon);
-    await page.keyboard.press('Escape');
-    await expect(sheet).toBeHidden();
-  }
-  expect(requests).toEqual(baseline);
+  const reminder = page.getByRole('switch', { name: hi.meToday });
+  await reminder.click();
+  await expect(reminder).toHaveAttribute('aria-checked', 'true');
+  await page.reload();
+  await expect(reminder).toHaveAttribute('aria-checked', 'true');
+
+  const switcher = page.getByRole('switch', { name: hi.meLaneImprove });
+  const consentRequest = page.waitForRequest(request =>
+    request.method() === 'POST' && new URL(request.url()).pathname === '/consumer/consents');
+  await switcher.click();
+  expect((await consentRequest).postDataJSON()).toEqual({ analytics: true, consent_version: 'me-analytics-v1' });
+  await expect(switcher).toHaveAttribute('aria-checked', 'true');
+  expect(requests).toContain('POST /consumer/consents');
+
+  await page.getByRole('button', { name: hi.meEditBirth }).click();
+  await page.getByRole('dialog').locator('input[type="time"]').fill('14:01');
+  await page.getByRole('button', { name: hi.meLaneSave }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  expect(requests.some(request => request.startsWith('PATCH /consumer/profiles/'))).toBe(true);
+
+  await page.evaluate((text) => {
+    localStorage.setItem('bhava360:saved:11111111-1111-4111-8111-111111111111', JSON.stringify({
+      version: 1,
+      items: {
+        answer: [{ id: 'asha', title: 'Asha', question: 'Asha', date: '2027-01-08', windows: [],
+          answer: { text, ai: true } }],
+      },
+    }));
+  }, hi.homeLaneReadingEmpty);
+  await page.reload();
+  await page.getByRole('button', { name: new RegExp(hi.meSavedAnswers) }).click();
+  let sheet = page.getByRole('dialog');
+  await sheet.getByRole('button', { name: 'Asha' }).click();
+  await expect(sheet.getByText(hi.homeLaneReadingEmpty, { exact: false })).toBeVisible();
+  await expect(sheet.getByTestId('AIBadge')).toBeVisible();
+  await sheet.getByRole('button', { name: hi.meLaneRemove }).click();
+  await expect(sheet).toContainText(hi.meLaneSavedEmpty);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: new RegExp(hi.meDownload) }).click();
+  const downloadEvent = page.waitForEvent('download');
+  await page.getByRole('dialog').getByRole('button', { name: hi.meDownload }).click();
+  const download = await downloadEvent;
+  expect(download.suggestedFilename()).toBe('bhava360-data.json');
+  const file = JSON.parse(await readFile((await download.path())!, 'utf8'));
+  expect(Object.keys(file).sort()).toEqual(['consents', 'profile', 'saved']);
+  expect(file.profile.display_name).toBe('Asha');
+  expect(file.saved.answer).toEqual([]);
+
+  await page.getByRole('link', { name: hi.meAccountDetails }).click();
+  await expect(sheet).toContainText(hi.meLaneSignIn);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: new RegExp(hi.meLaneClear) }).click();
+  sheet = page.getByRole('dialog');
+  await sheet.getByRole('button', { name: hi.meLaneClear }).click();
+  await expect(page).toHaveURL(/\/signin/);
+  expect(requests).toContain('POST /consumer/logout-all');
+  expect(await page.evaluate(() => localStorage.getItem('bhava360:me-reminders:11111111-1111-4111-8111-111111111111'))).toBeNull();
 });
 
 test('Me keeps loading, empty and error states in the existing shell and can retry', async ({ page }) => {

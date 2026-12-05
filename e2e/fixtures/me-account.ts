@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
-import type { Locale } from '../../packages/i18n/src';
+import { glossaryTerm } from '../../packages/interpretation/src/period-copy';
+import { catalogue, type Locale } from '../../packages/i18n/src';
 
 const profiles = [
   {
@@ -13,8 +14,8 @@ const profiles = [
   {
     id: '22222222-2222-4222-8222-222222222222',
     display_name: 'Ravi',
-    local_date: '1996-03-14',
-    local_time: '07:15:00',
+    local_date: '1985-08-03',
+    local_time: '14:10:00',
     time_precision: 'known',
     relation: 'partner',
   },
@@ -22,6 +23,8 @@ const profiles = [
 const cities = { en: ['Bengaluru', 'Mysuru'], kn: ['ಬೆಂಗಳೂರು', 'ಮೈಸೂರು'], hi: ['बेंगलुरु', 'मैसूरु'] };
 
 export async function mockAccount(page: Page, locale: Locale = 'en', staleAfterSwitch = false) {
+  const people = profiles.map(profile => ({ ...profile }));
+  let analytics = false;
   let active = 0;
   let signedIn = true;
   let stale = false;
@@ -33,16 +36,65 @@ export async function mockAccount(page: Page, locale: Locale = 'en', staleAfterS
     const path = url.pathname + url.search;
     requests.push(method + ' ' + path);
     if (!signedIn) return route.fulfill({ status: 401, json: {} });
-    if (path === '/consumer/session') {
+    if (url.pathname === '/consumer/session') {
       if (method === 'PATCH') locale = request.postDataJSON().locale;
-      return route.fulfill({ json: { locale, active_profile_id: profiles[active].id } });
+      return route.fulfill({ json: { locale, active_profile_id: people[active].id,
+        method: 'otp', expires: '2027-02-01T00:00:00Z' } });
     }
     if (path === '/consumer/profiles' && method === 'GET')
-      return route.fulfill({ json: profiles });
-    if (path === '/consumer/home?period=today' && method === 'GET') {
+      return route.fulfill({ json: people });
+    const person = people[active];
+    const c = catalogue(locale);
+    const tone = active ? c.steady : c.supportive;
+    const term = (key: string) => glossaryTerm(key, locale);
+    const rising = term(active ? 'scorpio' : 'taurus');
+    if (url.pathname === '/consumer/chart')
+      return route.fulfill({ json: { profileId: person.id, chart: {
+        lagna: { sign: { name: rising } },
+        placements: [{ key: 'Moon', sign: { name: term('aquarius') }, nakshatra: term('shatabhisha') }],
+        identity: {},
+      } } });
+    if (url.pathname === '/consumer/dasha')
+      return route.fulfill({ json: { profileId: person.id, timeZone: 'Asia/Kolkata',
+        feed: { main: { lord: term(active ? 'mercury' : 'jupiter') }, sub: {
+          lord: term(active ? 'ketu' : 'mars'), end: active ? '2027-11-27T10:29:22Z' : '2027-09-04T15:56:42Z',
+        } } } });
+    if (url.pathname === '/consumer/ask/history')
+      return route.fulfill({ json: { profileId: person.id, questions: [], daily: { used: 2, limit: 5 } } });
+    if (url.pathname === '/consumer/consents') {
+      if (method === 'POST') analytics = request.postDataJSON().analytics;
+      return route.fulfill({ json: [{ purpose: 'analytics', version: 'me-analytics-v1', required: false, granted: analytics }] });
+    }
+    if (method === 'PATCH' && path === '/consumer/profiles/' + person.id) {
+      Object.assign(person, request.postDataJSON());
+      return route.fulfill({ json: person });
+    }
+    if (url.pathname === '/consumer/home' && method === 'GET') {
       const index = stale ? 1 - active : active;
       stale = false;
-      return route.fulfill({ json: { profileId: profiles[index].id, city: cities[locale][index], feed: null } });
+      const period = url.searchParams.get('period');
+      const startUtc = '2027-01-08T06:00:00Z', endUtc = '2027-01-08T07:00:00Z';
+      const keyDay = '2027-01-20';
+      return route.fulfill({ json: {
+        profileId: people[index].id, name: people[index].display_name, city: cities[locale][index],
+        instantUtc: startUtc, localDate: '2027-01-08', start: '2027-01-01', end: '2027-01-31',
+        timeZone: 'Asia/Kolkata', period,
+        feed: {
+          headline: tone, reading: people[index].display_name + ' · ' + tone, areas: [], strip: [],
+          highlights: [{ date: keyDay, text: tone }], ahead: [{ date: keyDay, text: tone }],
+          bestDays: [], life: null,
+          month: {
+            days: [{ date: '2027-01-10', tone: active ? 'Steady' : 'Supportive' },
+              { date: keyDay, tone: active ? 'Supportive' : 'Steady' }],
+            events: [{ date: keyDay, event: 'full' }],
+          },
+          times: { best: null, good: [{ startUtc, endUtc }], avoid: [], noWindow: null },
+          panchang: {
+            tithi: { name: tone, until: endUtc }, nakshatra: { name: tone, from: startUtc },
+            yoga: { name: tone, from: startUtc }, rise: null, set: null,
+          },
+        },
+      } });
     }
     if (method === 'POST' && /^\/consumer\/profiles\/[^/]+\/switch$/.test(path)) {
       const index = profiles.findIndex(({ id }) => path === '/consumer/profiles/' + id + '/switch');
@@ -51,7 +103,7 @@ export async function mockAccount(page: Page, locale: Locale = 'en', staleAfterS
       stale = staleAfterSwitch;
       return route.fulfill({ json: { active_profile_id: profiles[active].id } });
     }
-    if (path === '/consumer/logout' && method === 'POST') {
+    if (['/consumer/logout', '/consumer/logout-all'].includes(path) && method === 'POST') {
       signedIn = false;
       return route.fulfill({ json: {} });
     }
