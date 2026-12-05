@@ -2,8 +2,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { catalogue } from '../packages/i18n/src';
-import { glossaryTerm } from '../packages/interpretation/src/period-copy';
-import { mockAccount } from './fixtures/me-account';
+import { accountRising, mockAccount } from './fixtures/me-account';
 
 const dir = 'artifacts/screens/LIVE-03';
 test.beforeAll(() => mkdir(dir, { recursive: true }).then(() => {}));
@@ -23,7 +22,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         }
         await expect(page.locator('#me-profile-name')).toHaveText(person);
         await expect(page.locator('html')).toHaveCSS('color-scheme', theme);
-        await expect(page.locator('.me-about')).toContainText(glossaryTerm(person === 'Asha' ? 'taurus' : 'scorpio', locale)!);
+        await expect(page.locator('.me-about')).toContainText(accountRising(locale, person === 'Asha' ? 0 : 1));
         await expect(page.getByText(copy.comingSoon, { exact: true })).toHaveCount(0);
         await page.evaluate(() => document.fonts.ready);
         const prefix = `${dir}/${person}-${locale}-${theme}`;
@@ -73,7 +72,7 @@ test('switches the Me card and list on the server, discards an old profile respo
   await expect(page.locator('.me-hero')).not.toContainText('Bengaluru');
   await expect(people.getByRole('button', { name: /Asha/ })).toHaveAttribute('aria-pressed', 'false');
   await expect(people.getByRole('button', { name: /Ravi/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('region', { name: c.meAbout })).toContainText(glossaryTerm('scorpio', 'en')!);
+  await expect(page.getByRole('region', { name: c.meAbout })).toContainText(accountRising('en', 1));
   await expect(page.getByText(c.meAboutReading)).toHaveCount(0);
   expect(requests).toContain('POST /consumer/profiles/' + profiles[1].id + '/switch');
 

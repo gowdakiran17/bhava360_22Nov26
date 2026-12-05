@@ -1,5 +1,4 @@
 import type { Page } from '@playwright/test';
-import { glossaryTerm } from '../../packages/interpretation/src/period-copy';
 import { catalogue, type Locale } from '../../packages/i18n/src';
 
 const profiles = [
@@ -20,6 +19,13 @@ const profiles = [
     relation: 'partner',
   },
 ];
+const birthChart = {
+  en: { rising: ['Taurus', 'Scorpio'], moon: 'Aquarius', star: 'Shatabhisha', main: ['Jupiter', 'Mercury'], sub: ['Mars', 'Ketu'] },
+  kn: { rising: ['ವೃಷಭ', 'ವೃಶ್ಚಿಕ'], moon: 'ಕುಂಭ', star: 'ಶತಭಿಷ', main: ['ಗುರು', 'ಬುಧ'], sub: ['ಮಂಗಳ', 'ಕೇತು'] },
+  hi: { rising: ['वृषभ', 'वृश्चिक'], moon: 'कुंभ', star: 'शतभिषा', main: ['गुरु', 'बुध'], sub: ['मंगल', 'केतु'] },
+};
+export const accountRising = (locale: Locale, index: number) => birthChart[locale].rising[index];
+
 const cities = { en: ['Bengaluru', 'Mysuru'], kn: ['ಬೆಂಗಳೂರು', 'ಮೈಸೂರು'], hi: ['बेंगलुरु', 'मैसूरु'] };
 
 export async function mockAccount(page: Page, locale: Locale = 'en', staleAfterSwitch = false) {
@@ -46,18 +52,17 @@ export async function mockAccount(page: Page, locale: Locale = 'en', staleAfterS
     const person = people[active];
     const c = catalogue(locale);
     const tone = active ? c.steady : c.supportive;
-    const term = (key: string) => glossaryTerm(key, locale);
-    const rising = term(active ? 'scorpio' : 'taurus');
+    const chart = birthChart[locale];
     if (url.pathname === '/consumer/chart')
       return route.fulfill({ json: { profileId: person.id, chart: {
-        lagna: { sign: { name: rising } },
-        placements: [{ key: 'Moon', sign: { name: term('aquarius') }, nakshatra: term('shatabhisha') }],
+        lagna: { sign: { name: chart.rising[active] } },
+        placements: [{ key: 'Moon', sign: { name: chart.moon }, nakshatra: chart.star }],
         identity: {},
       } } });
     if (url.pathname === '/consumer/dasha')
       return route.fulfill({ json: { profileId: person.id, timeZone: 'Asia/Kolkata',
-        feed: { main: { lord: term(active ? 'mercury' : 'jupiter') }, sub: {
-          lord: term(active ? 'ketu' : 'mars'), end: active ? '2027-11-27T10:29:22Z' : '2027-09-04T15:56:42Z',
+        feed: { main: { lord: chart.main[active] }, sub: {
+          lord: chart.sub[active], end: active ? '2027-11-27T10:29:22Z' : '2027-09-04T15:56:42Z',
         } } } });
     if (url.pathname === '/consumer/ask/history')
       return route.fulfill({ json: { profileId: person.id, questions: [], daily: { used: 2, limit: 5 } } });
