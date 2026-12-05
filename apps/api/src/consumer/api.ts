@@ -31,6 +31,7 @@ import { askExtras } from './ask-extras';
 import { buildFestivals } from './festivals';
 import { buildDates } from './dates';
 import { buildBrands } from './brands';
+import { buildDecisions } from './decisions';
 import { buildReportsHub, buildYearAhead } from './reports';
 import { consents, profiles } from './profiles';
 
@@ -161,9 +162,9 @@ export async function consumer(
       const prediction = req.method === 'GET' && [
         'home', 'panchang', 'chart', 'brands', 'new-clothes',
         'compatibility', 'dasha', 'transits', 'baby-names', 'reports', 'year-ahead',
-        'festivals', 'dates', 'planner', 'planner-dates',
+        'festivals', 'dates', 'planner', 'planner-dates', 'decisions',
       ].includes(route);
-      if (ask || prediction) {
+      if (ask || prediction || (route === 'decisions' && req.method === 'POST')) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
@@ -180,7 +181,7 @@ export async function consumer(
         const requestedProfile = babyNames ? url.searchParams.get('profile') : null;
         if (requestedProfile !== null && uuid(requestedProfile).toLowerCase() !== session.active_profile_id)
           throw new ApiError(404, 'missing');
-        // Only the listed prediction reads and the Ask action accept a locale override.
+        // These reads and actions accept a locale override.
         const lang = locale(url.searchParams.get('lang') || session.locale);
         const ownedProfile = async (id: string | null) => (
           await db.query(
@@ -222,12 +223,16 @@ export async function consumer(
             : settings.environment;
         const flag = await db.query(
           "SELECT key,value FROM feature_flags WHERE environment=$1 AND (key='module.vedic' OR ($2 AND key IN ('module.western','module.numerology')))",
-          [env, chartAreas],
+          [env, chartAreas || route === 'decisions'],
         );
+        const moduleEnabled = (key: string) => flag.rows.some(row => row.key === key && row.value === true);
+        if (route === 'decisions') return json(buildDecisions(
+          { ...profile, birthInstantUtc: profile.birth_instant.toISOString() },
+          moduleEnabled('module.numerology'), settings.environment, req.method === 'POST' ? body : undefined, lang,
+        ));
         const approved = await db.query(
           "SELECT rule_key FROM rule_catalogue WHERE state='approved'",
         );
-        const moduleEnabled = (key: string) => flag.rows.some(row => row.key === key && row.value === true);
         const enabled = moduleEnabled('module.vedic');
         const aiConsent =
           enabled &&

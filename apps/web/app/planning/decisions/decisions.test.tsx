@@ -1,56 +1,24 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { catalogue } from '@bhava360/i18n';
-import { expect, it, vi } from 'vitest';
-import { Decisions } from './decisions';
+import { expect, it } from 'vitest';
+import { catalogue, decisionsPremiumCatalogue } from '@bhava360/i18n';
+import { Hub, NumberCheck } from './screens';
 
-vi.mock('next/navigation', () => ({
-  useSearchParams: () => new URLSearchParams('lang=en'),
-}));
-
-const base = '/planning/decisions';
-const c = catalogue('en');
-
-it('links to the three frozen checks and marks Planning current', () => {
-  const html = renderToStaticMarkup(<Decisions locale="en" screen="hub" />);
-  for (const path of ['/house', '/vehicle', '/mobile', '/house/result']) {
-    expect(html).toContain(`href="${base}${path}?lang=en"`);
+it.each(['en', 'kn', 'hi'] as const)('links only available decisions in %s', locale => {
+  const c = catalogue(locale);
+  const render = (access: string) => renderToStaticMarkup(<Hub locale={locale} access={access} profileId="asha"
+    href={path => path} datesHref={activity => '/planning/dates/range?activity=' + activity} />);
+  const html = render('enabled');
+  for (const activity of ['griha-pravesha', 'purchase', 'vehicle-purchase', 'joining-job']) {
+    expect(html).toContain('href="/planning/dates/range?activity=' + activity + '"');
   }
-  expect(html).toContain('href="/planning?lang=en" aria-current="page"');
-  expect(html).toContain(c.decisionsOpens);
-  expect(html.split('href="/planning/dates?lang=en"')).toHaveLength(3);
-  expect(html).not.toMatch(/href="[^"]*good-dates|design review|<form/);
-});
-
-it('renders the fixed house input without collecting address or birth data', () => {
-  const html = renderToStaticMarkup(<Decisions locale="en" screen="house" />);
-  expect(html).toContain('aria-pressed="true"><strong>N</strong>');
-  expect(html).toContain(c.decisionsPrivacy);
-  expect(html).toContain(`href="${base}/house/result?lang=en"`);
-  expect(html).not.toMatch(/<input|<form/);
-});
-
-it('shows the house comparison and locked method', () => {
-  const html = renderToStaticMarkup(<Decisions locale="en" screen="result" />);
-  expect(html).toContain(c.decisionsMostly);
-  expect(html).toContain(`href="/planning/dates?lang=en">${c.decisionsFind}</a>`);
-  expect(html).toContain(c.decisionsPurchase);
-  expect(html).toContain(c.decisionsAdmin);
-  expect(html.match(/data-tone="Different"/g)).toHaveLength(2);
-});
-
-it.each([
-  ['vehicle', 'KA 05 MN 4521', 3],
-  ['mobile', '98450 31226', 4],
-] as const)('shows the frozen %s sample and highlights its group digit', (screen, number, reduced) => {
-  const html = renderToStaticMarkup(<Decisions locale="en" screen={screen} />);
-  expect(html).toContain(number);
-  expect(html).toContain(`class="decisions-highlight">${reduced}</b>`);
-  expect(html).toContain(c.decisionsAdmin);
-  expect(html).not.toMatch(/<input|<form/);
-});
-
-it.each(['kn', 'hi'] as const)('renders localized copy in %s', (locale) => {
-  expect(renderToStaticMarkup(<Decisions locale={locale} screen="hub" />)).toContain(
-    catalogue(locale).decisionsIntro,
-  );
+  expect(html).toContain('href="/more/compatibility"');
+  expect(html).toContain('href="/planning/decisions/mobile"');
+  expect(html).not.toContain(c.comingSoon);
+  expect(html).not.toContain(c.decisionsRecent);
+  expect(html).not.toContain('href="/planning/decisions/house"');
+  expect(render('off')).not.toContain('href="/planning/decisions/mobile"');
+  expect(render('review')).not.toContain('href="/planning/decisions/vehicle"');
+  const form = renderToStaticMarkup(<NumberCheck locale={locale} kind="mobile" profileId="asha" />);
+  expect(form).toContain(decisionsPremiumCatalogue(locale).dpCheck);
+  expect(form).toContain('value=""');
 });

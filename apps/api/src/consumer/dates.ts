@@ -10,7 +10,7 @@ import { planningEngine, planningMeta } from './planning-calendar';
 
 const activities = new Set([
   'marriage', 'griha-pravesha', 'business-start', 'signing', 'purchase',
-  'vehicle-purchase', 'naming', 'travel',
+  'vehicle-purchase', 'joining-job', 'naming', 'travel',
 ]);
 const readings = ['supportive', 'steady', 'take-care'].map(tone => 'vedic.muhurta.window-' + tone);
 type Window = ReturnType<typeof projectMuhurta>[number];

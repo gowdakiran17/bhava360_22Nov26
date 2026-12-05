@@ -4,6 +4,7 @@ export type SavedItems = {
   answer: SavedBase & { question: string; date: string; windows: SavedRange[] };
   date: SavedBase & { date: string; windows?: SavedRange[] };
   report: SavedBase;
+  decision: SavedBase & { check: 'mobile' | 'vehicle'; band: 'supportive' | 'steady' | 'take-care' };
   name: SavedBase;
   event: SavedBase & { date: string };
 };

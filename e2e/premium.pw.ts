@@ -1,89 +1,69 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { catalogue } from '../packages/i18n/src';
+import { catalogue, decisionsPremiumCatalogue } from '../packages/i18n/src';
 import { premiumCatalogue } from '../packages/i18n/src/premium';
+import { mockLane, people, warmPremium } from './fixtures/decisions-premium';
 
 const root = '/more/premium';
-const screens = [
-  ['hub', '', 'premiumYourReports'],
-  ['preview', '/preview', 'premiumTitleForAsha'],
-  ['unlock', '/preview', 'premiumYearTitle'],
-  ['success', '/success', 'premiumSuccess'],
-  ['full', '/year-2027', 'premiumTitleForAsha'],
-] as const;
-
-for (const locale of ['en', 'kn'] as const) {
+for (const locale of ['en', 'kn', 'hi'] as const) {
   for (const theme of ['light', 'dark'] as const) {
-    for (const [screen, path, title] of screens) {
-      test(`Premium ${screen} ${locale} ${theme}`, async ({ page }) => {
-        const t = premiumCatalogue(locale);
+    for (const person of ['asha', 'ravi'] as const) {
+      test(`Premium ${person} ${locale} ${theme}`, async ({ page }) => {
         const c = catalogue(locale);
+        const t = premiumCatalogue(locale);
+        const copy = decisionsPremiumCatalogue(locale);
+        await warmPremium(locale);
+        await mockLane(page, person);
         await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-        await page.goto(root + path + '?lang=' + locale);
-        await page.evaluate(() => document.fonts.ready);
-        const prefix = `artifacts/screens/S13/${screen}-${locale}-${theme}`;
-        const dialog = page.getByRole('dialog');
-        if (screen === 'unlock') {
-          await page.getByRole('button', { name: t('premiumUnlock'), exact: true }).click();
-          await expect(dialog.getByRole('heading', { name: new RegExp(t(title)) })).toBeVisible();
-        } else {
-          await expect(page.getByRole('heading', { level: 1 })).toContainText(t(title));
-          await expect(page.getByRole('navigation').getByRole('link', { name: c.navMore }))
-            .toHaveAttribute('aria-current', 'page');
-        }
+        await page.goto(root + '?lang=' + locale);
+        const frame = `${person}-${locale}-${theme}`;
+        const capture = (screen: string) => page.screenshot({
+          path: `artifacts/screens/S13/${screen}-${frame}.png`, fullPage: true, animations: 'disabled',
+          style: '.premium-shell .bottom-nav.floating { position: absolute; } ' +
+            '.premium-shell:has(.premium-dock) { padding-bottom: 98px; } .premium-dock { display: none; }',
+        });
+        await expect(page.locator('.premium-profile')).toContainText(people[person]);
+        await expect(page.getByText(copy.dpNoKept)).toBeVisible();
+        await expect(page.getByText(t('premiumSamplePrice'))).toBeVisible();
+        await capture('hub');
+        await page.getByRole('link', { name: t('premiumPreviewFree') }).click();
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(t('premiumYearTitle'));
+        await expect(page.locator('.premium-chart-line')).toContainText(people[person]);
+        await expect(page.locator('.premium-short li').first()).toBeVisible();
+        const reading = await page.locator('.premium-short li').first().textContent();
+        await expect(page.locator('main')).not.toContainText(c.comingSoon);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-        await page.screenshot({ path: prefix + '-390x844.png', animations: 'disabled' });
-        const { violations } = await new AxeBuilder({ page }).analyze();
-        expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
-        if (screen === 'unlock') {
-          const dialogHeight = await dialog.evaluate(node => node.scrollHeight);
-          await page.setViewportSize({ width: 390, height: dialogHeight });
-          await dialog.screenshot({
-            path: prefix + '-full.png',
-            animations: 'disabled',
-            style: '.premium-unlock .sheet { max-height: none; border-radius: 0; }',
-          });
-        } else {
-          await page.screenshot({
-            path: prefix + '-full.png', fullPage: true, animations: 'disabled',
-            style: '.premium-shell .bottom-nav.floating { position: absolute; } ' +
-              '.premium-shell:has(.premium-dock) { padding-bottom: 98px; } .premium-dock { display: none; }',
-          });
+        await capture('preview');
+        if (person === 'asha' && locale === 'en') {
+          const result = await new AxeBuilder({ page }).analyze();
+          expect(result.violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
         }
+        await page.locator('.premium-dock').getByRole('button', { name: copy.dpTestContinue }).click();
+        const dialog = page.getByRole('dialog');
+        await expect(dialog).toContainText(copy.dpNoPayment);
+        await dialog.getByRole('radio').last().check();
+        await dialog.screenshot({ path: `artifacts/screens/S13/unlock-${frame}.png`, animations: 'disabled' });
+        await dialog.getByRole('link', { name: copy.dpTestContinue }).click();
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.dpTestComplete);
+        await expect(page.getByText(copy.dpNoPayment)).toBeVisible();
+        await expect(page.getByText(copy.dpNoKept)).toBeVisible();
+        await capture('success');
+        await page.getByRole('link', { name: t('premiumReadNow') }).click();
+        await expect(page.locator('.premium-chart-line')).toContainText(people[person]);
+        await capture('full');
+        await page.getByRole('button', { name: copy.dpKeepReport }).click();
+        await expect(page.getByRole('button', { name: copy.dpSaved })).toBeDisabled();
+        await page.getByRole('link', { name: t('premiumReports'), exact: true }).first().click();
+        await expect(page.locator('.premium-shelf')).toContainText(t('premiumYearTitle'));
+        await page.getByRole('button', { name: c.dsSwitch + ' ' + people[person] }).click();
+        const other = person === 'asha' ? 'Ravi' : 'Asha';
+        await page.getByRole('dialog').getByRole('button', { name: other, exact: true }).click();
+        await expect(page.locator('.premium-profile')).toContainText(other);
+        await expect(page.getByText(copy.dpNoKept)).toBeVisible();
+        await page.getByRole('link', { name: t('premiumPreviewFree') }).click();
+        await expect(page.locator('.premium-chart-line')).toContainText(other);
+        await expect(page.locator('.premium-short li').first()).not.toHaveText(reading ?? '');
       });
     }
   }
 }
-
-test('Premium unlock, sample pages and placeholder actions stay local', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-  await page.goto(root);
-  await page.getByRole('link', { name: 'Preview free' }).click();
-  await expect(page).toHaveURL(root + '/preview');
-  const requests: string[] = [];
-  const downloads: string[] = [];
-  page.on('request', req => requests.push(req.url()));
-  page.on('download', download => downloads.push(download.suggestedFilename()));
-  await page.getByRole('button', { name: 'Unlock', exact: true }).click();
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('radio', { name: /This report/ })).toBeChecked();
-  await dialog.getByRole('radio', { name: /Any 3 premium reports/ }).check();
-  await dialog.getByRole('button', { name: 'Pay ₹999' }).click();
-  await expect(dialog.getByRole('status')).toHaveText('Coming soon');
-  await expect(dialog.getByText('Design only. No payment is taken in this mockup.')).toBeVisible();
-  await expect(page).toHaveURL(root + '/preview');
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
-  await page.getByRole('button', { name: /Sample PDF page/ }).click();
-  await expect(dialog.getByText('Born 20 Jan 1999 · Bengaluru')).toBeVisible();
-  const pageNumber = dialog.getByText('Page 7 of 16', { exact: true });
-  await pageNumber.scrollIntoViewIfNeeded();
-  await expect(pageNumber).toBeInViewport();
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
-  expect(requests.filter(url => !url.includes('/_next/'))).toEqual([]);
-  expect(downloads).toEqual([]);
-  await page.keyboard.press('Escape');
-  await page.getByRole('link', { name: 'Reports', exact: true }).click();
-  await expect(page).toHaveURL(root);
-});

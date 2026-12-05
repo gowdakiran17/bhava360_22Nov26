@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { brandsCatalogue } from '../../../../packages/i18n/src/brands';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, decisionsPremiumCatalogue, type Locale } from '@bhava360/i18n';
 import {
   Avatar,
   BottomNav,
@@ -189,6 +189,10 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
           </a>
         </section>
 
+        <div className="more-support-card">
+          <a className="more-support-row" href={localized('/planning/decisions')}><span className="more-support-copy"><strong>{c.decisionsTitle}</strong></span><GlyphIcon name="chev" size={16} /></a>
+          <a className="more-support-row" href={localized('/more/premium')}><span className="more-support-copy"><strong>{decisionsPremiumCatalogue(locale).dpPremium}</strong></span><GlyphIcon name="chev" size={16} /></a>
+        </div>
         <section aria-labelledby="more-explore">
           <h2 className="more-section-heading" id="more-explore">
             {c.moreExplore}

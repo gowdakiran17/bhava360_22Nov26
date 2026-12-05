@@ -2,64 +2,66 @@
 
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { catalogue, type Locale } from '@bhava360/i18n';
-import { BottomNav, GlyphIcon, Sheet } from '@bhava360/ui';
-import { Hub, House, HouseResult, NumberCheck, Orb, type DecisionContext } from './screens';
+import { catalogue, decisionsPremiumCatalogue, type Locale } from '@bhava360/i18n';
+import { BottomNav, GlyphIcon } from '@bhava360/ui';
+import type { DecisionResponse } from '../../../../api/src/consumer/decisions';
+import { PlanningFeedState, PlanningProfileSwitch, usePlanningProfile } from '../live-profile';
+import { Hub, NumberCheck, Orb } from './screens';
 
 const root = '/planning/decisions';
 const titles = {
-  hub: 'Title',
-  house: 'HouseTitle',
-  result: 'HouseTitle',
-  vehicle: 'VehicleTitle',
-  mobile: 'MobileTitle',
+  hub: 'decisionsTitle',
+  house: 'decisionsHouseTitle',
+  result: 'decisionsHouseTitle',
+  vehicle: 'decisionsVehicleTitle',
+  mobile: 'decisionsMobileTitle',
 } as const;
+const endpoint = () => 'decisions';
 
 export function Decisions({ locale, screen }: { locale: Locale; screen: keyof typeof titles }) {
   const c = catalogue(locale);
+  const copy = decisionsPremiumCatalogue(locale);
   const params = useSearchParams();
-  const [sheet, setSheet] = useState('');
-  const localize = (path: string) => path + (params.has('lang') ? '?lang=' + locale : '');
-  const context: DecisionContext = {
-    t: (key) => c[`decisions${key}`],
-    soon: setSheet,
-    route: (path = '') => localize(root + path),
-    datesHref: localize('/planning/dates'),
-    comingSoon: c.comingSoon,
-  };
+  const live = usePlanningProfile<DecisionResponse>(locale, endpoint);
+  const [switchOpen, setSwitchOpen] = useState(false);
+  const profile = live.profiles.find(person => person.id === live.active);
+  function href(path: string, query = new URLSearchParams()) {
+    if (params.has('lang')) query.set('lang', locale);
+    return path + (query.size ? '?' + query : '');
+  }
+  const datesHref = (activity: string) => href('/planning/dates/range', new URLSearchParams({ activity }));
+  const access = live.data?.feed.access;
 
   return (
     <main className="phone-shell decisions-shell" lang={locale}>
       <header className="decisions-header">
-        <a href={screen === 'hub' ? localize('/planning') : context.route()} aria-label={c.dsBack}>
+        <a href={href(screen === 'hub' ? '/planning' : root)} aria-label={c.dsBack}>
           <GlyphIcon name="back" size={24} />
         </a>
-        <h1>{context.t(titles[screen])}</h1>
+        <h1>{c[titles[screen]]}</h1>
         <Orb />
       </header>
       <div className="decisions-content">
-        {screen === 'hub' && <Hub {...context} />}
-        {screen === 'house' && <House {...context} />}
-        {screen === 'result' && <HouseResult {...context} />}
-        {(screen === 'mobile' || screen === 'vehicle') && <NumberCheck {...context} mobile={screen === 'mobile'} />}
-        <footer>{c.footer} {c.decisionsFixture}</footer>
+        {profile && <button type="button" className="decisions-panel decisions-row decisions-profile"
+          onClick={() => setSwitchOpen(true)} aria-label={c.dsSwitch + ' ' + profile.name}>
+          <GlyphIcon name="chart" size={19} /><strong>{profile.name}</strong><GlyphIcon name="down" size={16} />
+        </button>}
+        <PlanningFeedState locale={locale} live={live} />
+        {screen === 'hub' && <Hub key={live.active} locale={locale} href={href} datesHref={datesHref} access={access} profileId={live.active} />}
+        {(screen === 'house' || screen === 'result') && <section className="decisions-panel">
+          <p>{copy.dpHouseEmpty}</p><a className="decisions-action" href={datesHref('griha-pravesha')}>{c.decisionsFind}</a>
+        </section>}
+        {(screen === 'mobile' || screen === 'vehicle') && (access === 'enabled' && live.active
+          ? <NumberCheck key={live.active} locale={locale} kind={screen} profileId={live.active} />
+          : access && <section className="decisions-panel"><p>{access === 'off' ? copy.dpOff : copy.dpReview}</p>
+              <a className="decisions-action" href={href('/planning/dates')}>{c.decisionsFind}</a>
+            </section>)}
+        <footer>{c.footer}</footer>
       </div>
-      <BottomNav
-        active="planning"
-        floating
-        label={c.navigation}
+      <PlanningProfileSwitch locale={locale} live={live} open={switchOpen} close={() => setSwitchOpen(false)} />
+      <BottomNav active="planning" floating label={c.navigation}
         labels={{ home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore }}
-        hrefs={{
-          home: localize('/'),
-          chart: localize('/chart'),
-          planning: localize('/planning'),
-          ask: localize('/ask'),
-          more: localize('/more'),
-        }}
-      />
-      <Sheet open={Boolean(sheet)} title={sheet} closeLabel={c.closeSheet} onClose={() => setSheet('')}>
-        <p>{c.comingSoon}</p>
-      </Sheet>
+        hrefs={{ home: href('/'), chart: href('/chart'), planning: href('/planning'), ask: href('/ask'), more: href('/more') }} />
     </main>
   );
 }

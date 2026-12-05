@@ -10,7 +10,9 @@ export const events = [
   ['Naming', 'pen', 'purchase', 'naming'],
 ] as const;
 
-export type Activity = (typeof events)[number][3];
+const job = ['Job', 'work', 'opening', 'joining-job'] as const;
+export type Activity = (typeof events)[number][3] | typeof job[3];
 export function eventFor(activity: Activity) {
+  if (activity === 'joining-job') return job;
   return events.find(event => event[3] === activity) ?? events[1];
 }
