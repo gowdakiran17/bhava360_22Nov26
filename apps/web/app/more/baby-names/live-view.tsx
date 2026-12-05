@@ -147,7 +147,7 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
       <div className="names-eyebrow">{c.namesStarting}</div>
       <h2 className="display">{star}</h2>
       <div className="names-pills">
-        {sounds.map(sound => <Pill key={sound} tone={primary === sound ? 'good' : undefined}>{sound}</Pill>)}
+        {sounds.map(sound => <Pill key={sound} tone={primary === sound ? 'dsHarmonious' : undefined}>{sound}</Pill>)}
       </div>
     </section>;
   }
@@ -166,6 +166,10 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
   const timeNote = data?.timePrecision !== 'known' && <Note>{copy.namesEnterTime}</Note>;
   const dueSounds = due?.feed?.dueStars.map(row => soundCard(row.star, [...new Set(row.sounds)]));
   const activeDetail: LiveEntry | undefined = detail ? entry(detail) : undefined;
+  const comparison = [
+    { label: c.namesMeaning, values: picked.map(name => entry(name)?.meanings[locale]) },
+    { label: c.namesStarting, values: picked.map(name => entry(name)?.opening) },
+  ].filter(fact => fact.values.every(Boolean));
   const back = view === 'compare' ? 'shortlist' : view === 'shortlist' ? 'results' : view === 'results' || view === 'profile' ? 'input' : null;
   const title = view === 'profile' ? data?.name ?? c.namesProfile : view === 'shortlist' ? c.namesShortlist : view === 'compare' ? c.namesCompare : c.namesTitle;
 
@@ -230,10 +234,13 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
       {data && view === 'results' && <>
         {mode === 'due' ? dueSounds : birthSounds}
         {mode === 'born' && timeNote}
-        {availableNames && <label className="names-search" htmlFor="names-spelling">
-          <GlyphIcon name="search" size={19} />{copy.namesFindSpelling}
-          <input id="names-spelling" type="search" value={query} onChange={event => setQuery(event.target.value)} />
-        </label>}
+        {availableNames && <section>
+          <h2><label htmlFor="names-spelling">{copy.namesFindSpelling}</label></h2>
+          <div className="names-search">
+            <GlyphIcon name="search" size={19} />
+            <input id="names-spelling" type="search" value={query} onChange={event => setQuery(event.target.value)} />
+          </div>
+        </section>}
         <div className="names-actions">
           {exact && <FilterChip selected={all} onClick={() => setAll(!all)}>{c.namesAllPadas}</FilterChip>}
           <FilterChip selected={reverse} onClick={() => setReverse(!reverse)}>{reverse ? copy.namesSortReverse : c.namesSort}</FilterChip>
@@ -260,13 +267,11 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
       {data && view === 'compare' && <section className="names-comparison" aria-label={c.namesCompare}>
         {picked.length < 2 ? <Note>{copy.namesCompareMinimum}</Note> : <div className="names-panel"><table className="names-table">
           <thead><tr>{picked.map(name => <th key={name} scope="col"><strong className="display" lang="en">{name}</strong></th>)}</tr></thead>
-          <tbody>
-            <tr><th colSpan={picked.length} scope="rowgroup">{c.namesMeaning}</th></tr>
-            <tr>{picked.map(name => <td key={name}>{entry(name)?.meanings[locale] ?? '—'}</td>)}</tr>
-            <tr><th colSpan={picked.length} scope="rowgroup">{c.namesStarting}</th></tr>
-            <tr>{picked.map(name => <td key={name}>{entry(name)?.opening ?? '—'}</td>)}</tr>
-          </tbody>
-        </table></div>}
+          {comparison.map(({ label, values }) => <tbody key={label}>
+            <tr><th colSpan={picked.length} scope="rowgroup">{label}</th></tr>
+            <tr>{values.map((value, index) => <td key={picked[index]}>{value}</td>)}</tr>
+          </tbody>)}
+        </table>{!comparison.length && <Note>{copy.namesNoMeaning}</Note>}</div>}
       </section>}
       <footer>{c.footer}</footer>
     </div>

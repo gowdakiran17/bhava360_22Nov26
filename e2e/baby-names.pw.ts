@@ -348,15 +348,24 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await expect(page.locator('html')).toHaveAttribute('data-spoken', last);
       await page.keyboard.press('Escape');
 
+      const alternate = kabir.feed!.names!.find(row => !row.opening && row.meanings[locale])!;
+      await page.getByRole('searchbox', { name: copy.namesFindSpelling }).fill(alternate.spelling);
+      await page.locator('.names-name-list .names-name-content').click();
+      await expect(page.getByRole('dialog').getByText(copy.namesDifferentSound)).toBeVisible();
+      await page.keyboard.press('Escape');
+      await page.locator('.names-name-list .names-heart').click();
+
       await page.getByRole('button', { name: c.namesShortlist, exact: true }).click();
-      await expect(page.locator('.names-shortlist li')).toHaveCount(2);
+      await expect(page.locator('.names-shortlist li')).toHaveCount(3);
       await capture(page, prefix, 'shortlist');
       await page.goto(liveRoute + lang + '&view=shortlist');
-      await expect(page.locator('.names-shortlist li')).toHaveCount(2);
-      await page.locator('.names-pick').nth(0).click();
-      await page.locator('.names-pick').nth(1).click();
+      await expect(page.locator('.names-shortlist li')).toHaveCount(3);
+      for (const name of [last, alternate.spelling]) {
+        await page.getByRole('button', { name: c.namesPick.replace('{name}', name), exact: true }).click();
+      }
       await page.getByRole('button', { name: c.namesCompare, exact: true }).click();
       await expect(page.getByRole('table').locator('thead th')).toHaveCount(2);
+      await expect(page.getByRole('table')).not.toContainText(c.namesStarting);
       await capture(page, prefix, 'compare');
 
       await page.goto(liveRoute + '/profile' + lang);
