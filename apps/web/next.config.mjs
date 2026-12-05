@@ -7,6 +7,9 @@ export default {
     '@bhava360/interpretation',
   ],
   devIndicators: false,
+  outputFileTracingIncludes: {
+    '/offline-assets': ['./offline-assets.generated.json'],
+  },
   env: {
     BHAVA_THEME_CSS: readFileSync(
       new URL('../../packages/ui/src/tokens.css', import.meta.url),
