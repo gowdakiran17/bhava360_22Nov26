@@ -80,7 +80,6 @@
 }
 .decisions-badge[data-tone="Good"] { background: var(--goodbg); color: var(--good); border-color: transparent; }
 .decisions-badge[data-tone="Different"] { background: var(--calmbg); color: var(--ink); }
-.decisions-badge[data-tone="Soon"] { background: var(--more-panel); color: var(--ink2); text-transform: uppercase; font-size: 10px; }
 .decisions-badge[data-tone="Admin"] { text-transform: uppercase; font-size: 10px; }
 .decisions-badge[data-tone="Optional"] { background: var(--calmbg); color: var(--ink); border-style: dashed; }
 .decisions-section { margin-top: 22px; }
@@ -300,3 +299,18 @@
 .decisions-highlight { box-shadow: inset 0 0 0 2px var(--selline); }
 .decisions-shell > .bottom-nav.floating { border: 1px solid var(--hair); }
 .decisions-shell > .bottom-nav a { font-size: 11px; padding-inline: 0; }
+
+.decisions-number + .decisions-number { margin-top: 8px; }
+.decisions-number label { display: block; flex: 1; min-width: 0; }
+.decisions-number input {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
+.decisions-number:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.decisions-profile > strong { flex: 1; }
+.decisions-shell .decisions-number .decisions-action { flex: 0 0 44px; width: 44px; padding: 0; }
+.decisions-shell .decisions-number { gap: 8px; }

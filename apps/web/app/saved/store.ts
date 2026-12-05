@@ -5,6 +5,7 @@ export type SavedItems = {
   date: SavedBase & { date: string; windows?: SavedRange[] };
   'date-search': SavedBase & { activity: string; from: string; to: string; partner?: string };
   report: SavedBase;
+  decision: SavedBase & { check: 'mobile' | 'vehicle'; band: 'supportive' | 'steady' | 'take-care' };
   name: SavedBase;
   event: SavedBase & { date: string };
 };

@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { decisionsPremiumCatalogue, catalogue, type Locale } from '@bhava360/i18n';
 import { BottomNav, GlyphIcon, Sheet } from '@bhava360/ui';
 import { addSaved, listSaved, savedChangeEvent, type SavedItems } from '../../saved/store';
 import { DateDetails, LiveDateDetails, Orb } from './details';
@@ -148,7 +148,8 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
   const datesHref = (suffix = '') => href(root + suffix);
   const activity = search.activity ?? 'griha-pravesha';
   const [event, icon, tone] = eventFor(activity);
-  const eventTitle = c[`dates${event}`];
+  const decisionCopy = decisionsPremiumCatalogue(locale);
+  const eventTitle = event === 'Job' ? decisionCopy.datesJob : c[`dates${event}`];
   const title = view === 'pick' ? c.datesTitle : view === 'child' ? c.datesChild : eventTitle;
   const data = live?.data;
   const activeProfile = live?.profiles.find(profile => profile.id === live.active);
@@ -219,7 +220,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
           </Section>
         </>}
         {showContent && view === 'range' && <>
-          <div className="dates-panel"><Row title={eventTitle} copy={sample || event !== 'Naming' ? c[`dates${event}Copy`] : c.datesLiveNaming}
+          <div className="dates-panel"><Row title={eventTitle} copy={event === 'Job' ? decisionCopy.datesJobCopy : sample || event !== 'Naming' ? c[`dates${event}Copy`] : c.datesLiveNaming}
             icon={icon} tone={tone} href={datesHref()} /></div>
           <Section title={c.datesWhen}>
             <div className="dates-segment">{choice(c.datesThirty, !sample && preset === 'month', sample ? undefined : () => setPreset('month'))}

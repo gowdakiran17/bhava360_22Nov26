@@ -60,3 +60,4 @@ export { chartDivisionCatalogue } from './chart-division';
 
 export { festivalNameKeys } from './planning-festivals/names';
 export { brandsNamesCopy } from './brands-names';
+export { decisionsPremiumCatalogue, type DecisionsPremiumKey } from './decisions-premium';
