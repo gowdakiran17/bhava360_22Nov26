@@ -4,7 +4,7 @@ import { fill } from '../home/chrome';
 import { houseLabel, strengthTiles, type ChartData, type Copy } from './model';
 import type { Grade } from './grade';
 
-export function chartBirth(c: Copy, data: ChartDTO) {
+export function chartBirth(c: Copy, data: Pick<ChartDTO, 'birthDate' | 'birthTime'>) {
   return fill(data.birthTime ? c.chartLiveBornAt : c.chartLiveBorn, {
     date: data.birthDate,
     time: data.birthTime ?? '',

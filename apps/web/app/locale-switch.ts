@@ -15,11 +15,13 @@ export function changeLocale(
   }).catch(() => {}).finally(() => {
     const hadOverride = query.has('lang');
     rememberLocale(value);
-    if (hadOverride) {
-      const next = new URLSearchParams(query);
-      next.delete('lang');
-      router.replace(path + (next.size ? '?' + next : ''));
-    }
-    router.refresh();
+    queueMicrotask(() => {
+      if (hadOverride) {
+        const next = new URLSearchParams(query);
+        next.delete('lang');
+        router.replace(path + (next.size ? '?' + next : ''));
+      }
+      router.refresh();
+    });
   });
 }

@@ -1,3 +1,4 @@
+import { consumerStorageKey } from '../apps/web/lib/consumer-device';
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
@@ -112,14 +113,20 @@ test('live Chart uses the engine through the proxy and rejects an older profile 
     await create('Asha', 'Bengaluru', '1999-01-20', '14:00', asha.id);
     const ravi = await create('Ravi', 'Mysuru', '1985-08-03', '14:10');
     await write('profiles/' + asha.id + '/switch', {});
+    // Fixture writes use the API directly, outside the browser's mutation handler.
+    await page.evaluate(key => localStorage.removeItem(key), consumerStorageKey);
     const result = await request.get('/consumer/chart?date=2026-12-03');
     expect(result.status()).toBe(200);
     expect(result.headers()['cache-control']).toBe('no-store');
     const ashaData: ChartDTO = await result.json();
     expect(ashaData.profileId).toBe(asha.id);
-    await page.route('**/consumer/chart', (route) =>
-      route.continue({ url: route.request().url() + '?date=2026-12-03' }),
-    );
+    const chartPath = (url: URL) => url.pathname === '/consumer/chart';
+    const pin = (url: string) => {
+      const pinned = new URL(url);
+      pinned.searchParams.set('date', '2026-12-03');
+      return pinned.href;
+    };
+    await page.route(chartPath, route => route.continue({ url: pin(route.request().url()) }));
 
     for (const theme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
@@ -164,17 +171,17 @@ test('live Chart uses the engine through the proxy and rejects an older profile 
       .locator('.planet-list article strong')
       .allTextContents();
 
-    await page.unroute('**/consumer/chart');
+    await page.unroute(chartPath);
     let requests = 0;
     const hold = new Promise<void>((release) => {
       releaseOldResponse = release;
     });
-    await page.route('**/consumer/chart', async (route) => {
+    await page.route(chartPath, async (route) => {
       if (++requests === 1) await route.fulfill({ json: ashaData });
       else {
         await hold;
         await route.continue({
-          url: route.request().url() + '?date=2026-12-03',
+          url: pin(route.request().url()),
         });
       }
     });

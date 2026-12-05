@@ -2,15 +2,20 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import type { CompatibilityDTO } from '../../../../api/src/consumer/compatibility';
 import type { CompatibilityContent } from './compatibility-view';
 
-export function liveCompatibilityContent(data: CompatibilityDTO, locale: Locale): CompatibilityContent {
+export function liveCompatibilityContent(
+  data: CompatibilityDTO,
+  locale: Locale,
+  birthInstants: Readonly<Record<string, string>> = {},
+): CompatibilityContent {
   const c = catalogue(locale);
   const { feed } = data;
   const person = ({ id, name, city, timeZone, birthInstantUtc, timePrecision, birthStar }: CompatibilityDTO['partners'][number]) => {
-    const date = new Date(birthInstantUtc);
-    const day = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+    const instant = birthInstantUtc || birthInstants[id];
+    const date = instant ? new Date(instant) : null;
+    const day = date && new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
       day: 'numeric', month: 'short', year: 'numeric', timeZone,
     }).format(date);
-    const time = timePrecision === 'unknown' ? null : new Intl.DateTimeFormat(locale, {
+    const time = !date || timePrecision === 'unknown' ? null : new Intl.DateTimeFormat(locale, {
       hour: 'numeric', minute: '2-digit', timeZone, hour12: true,
     }).format(date);
     return {

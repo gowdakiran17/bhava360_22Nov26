@@ -128,9 +128,31 @@ export function Compatibility({ locale }: { locale: Locale }) {
   }
 
   const profile = view.profiles.find((p) => p.id === view.active);
-  const content = view.data ? liveCompatibilityContent(view.data, locale) : undefined;
   const first = view.data?.partners[0].id;
   const second = view.data?.partners[1].id;
+  const needsBirthDetails = view.data?.partners.some(person => !person.birthInstantUtc) ?? false;
+  const [birthDetails, setBirthDetails] = useState<{
+    first: string; second: string; instants: Record<string, string>;
+  }>();
+
+  useEffect(() => {
+    if (!needsBirthDetails || !first || !second) return;
+    const controller = new AbortController();
+    void consumerFetch('profiles?details=1', { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) return;
+        const profiles: { id: string; birth_instant: string }[] = await response.json();
+        const instants = Object.fromEntries(profiles
+          .filter(person => person.id === first || person.id === second)
+          .map(person => [person.id, person.birth_instant]));
+        // Only the live view reads birth details. The compatibility cache stays scrubbed.
+        if (!controller.signal.aborted) setBirthDetails({ first, second, instants });
+      }).catch(() => {});
+    return () => controller.abort();
+  }, [first, needsBirthDetails, second]);
+
+  const instants = birthDetails?.first === first && birthDetails?.second === second ? birthDetails?.instants : undefined;
+  const content = view.data ? liveCompatibilityContent(view.data, locale, instants) : undefined;
   const unavailable = view.auth === 'signed-out' ? <SignInCard locale={locale} />
     : view.state === 'loading' ? <Skeleton label={c.moreCompatibility} />
     : view.state === 'error' ? <>

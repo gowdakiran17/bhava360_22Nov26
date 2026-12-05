@@ -68,29 +68,30 @@ export function Planner({ locale }: { locale: Locale }) {
     async function load() {
       setView((v) => ({ ...v, state: 'loading', data: null }));
       try {
-        const [session, rows]: [
-          { active_profile_id: string | null },
-          { id: string; display_name: string }[],
-        ] = await Promise.all([get('session'), get('profiles')]);
-        if (id !== current.current) return;
-        const base = {
-          auth: 'signed-in' as const,
-          profiles: rows.map((r) => ({ id: r.id, name: r.display_name })),
-          active: session.active_profile_id,
-        };
-        setView({
-          ...base,
-          data: null,
-          state: base.active ? 'loading' : 'empty',
-        });
-        if (!base.active) return;
-        const data: PlannerDTO = await get('planner');
-        if (id !== current.current) return;
-        if (data.profileId !== base.active) {
-          fail(503);
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const [session, rows]: [
+            { active_profile_id: string | null },
+            { id: string; display_name: string }[],
+          ] = await Promise.all([get('session'), get('profiles')]);
+          if (id !== current.current) return;
+          const base = {
+            auth: 'signed-in' as const,
+            profiles: rows.map((r) => ({ id: r.id, name: r.display_name })),
+            active: session.active_profile_id,
+          };
+          setView({
+            ...base,
+            data: null,
+            state: base.active ? 'loading' : 'empty',
+          });
+          if (!base.active) return;
+          const data: PlannerDTO = await get('planner');
+          if (id !== current.current) return;
+          if (data.profileId !== base.active) continue;
+          setView({ ...base, data, state: data.feed ? 'ready' : 'empty' });
           return;
         }
-        setView({ ...base, data, state: data.feed ? 'ready' : 'empty' });
+        if (id === current.current) fail(503);
       } catch (error) {
         if (id === current.current) fail(error);
       }

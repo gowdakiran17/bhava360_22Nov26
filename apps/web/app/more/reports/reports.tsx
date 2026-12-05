@@ -20,12 +20,13 @@ type Profiles = {
 type Props = {
   locale: Locale;
   status?: ReactNode;
+  hideContent?: boolean;
   city?: string;
   profiles?: Profiles;
   sample?: boolean;
 } & ({ hub: HubDisplay; year?: never } | { hub?: never; year: YearDisplay });
 
-export function Reports({ locale, hub, year, status, city, profiles, sample = false }: Props) {
+export function Reports({ locale, hub, year, status, hideContent = Boolean(status), city, profiles, sample = false }: Props) {
   const c = catalogue(locale);
   const query = useSearchParams();
   const [sheet, setSheet] = useState('');
@@ -36,7 +37,7 @@ export function Reports({ locale, hub, year, status, city, profiles, sample = fa
     return target + (query.has('lang') ? '?lang=' + locale : '');
   }
 
-  const screen = { c, comingSoon: setSheet, localized, sample, status };
+  const screen = { c, comingSoon: setSheet, localized, sample, status, hideContent };
   return (
     <main className="phone-shell reports-shell" lang={locale}>
       {year ? <YearAhead {...screen} display={year} /> : (
@@ -48,7 +49,7 @@ export function Reports({ locale, hub, year, status, city, profiles, sample = fa
         />
       )}
       <div className="reports-content reports-end">
-        {!status && <div className="reports-panel reports-row reports-lock">
+        {!hideContent && <div className="reports-panel reports-row reports-lock">
           <span className="reports-lock-icon">
             <GlyphIcon name="lockx" size={16} />
           </span>
@@ -95,12 +96,12 @@ export function Reports({ locale, hub, year, status, city, profiles, sample = fa
         />
       )}
       <Sheet
-        open={Boolean(sheet) && !status}
+        open={Boolean(sheet) && !hideContent}
         title={sheet}
         onClose={() => setSheet('')}
         closeLabel={c.closeSheet}
       >
-        {sheet && !status && <p>{c.comingSoon}</p>}
+        {sheet && !hideContent && <p>{c.comingSoon}</p>}
       </Sheet>
     </main>
   );

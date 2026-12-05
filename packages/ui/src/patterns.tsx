@@ -254,15 +254,18 @@ export function EmptyState({
   title,
   children,
   icon,
+  heading = 'h3',
 }: {
   title: string;
   children?: ReactNode;
   icon?: ReactNode;
+  heading?: 'h2' | 'h3';
 }) {
+  const Heading = heading;
   return (
     <div className="empty-state">
       {icon}
-      <h3>{title}</h3>
+      <Heading>{title}</Heading>
       {children}
     </div>
   );

@@ -10,7 +10,7 @@ const asha = {
   latitude: 12.9716,
   longitude: 77.5946,
   timeZone,
-  birthInstantUtc: resolveBirth('1992-03-12', '05:40', timeZone),
+  birthInstantUtc: resolveBirth('1999-01-20', '14:00', timeZone),
   timePrecision: 'known' as const,
 };
 const date = '2026-12-03';

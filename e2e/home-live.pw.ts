@@ -67,9 +67,13 @@ test('live Home through the consumer proxy with a secure fixture session', async
     });
     await post('profiles/' + asha.id + '/switch');
     // Pin only the test request date. The proxy, authorization, engines and response are real.
-    await page.route('**/consumer/home?period=*', (route) =>
-      route.continue({ url: route.request().url() + '&date=2027-01-08' }),
-    );
+    let todayRequests = 0;
+    await page.route(url => url.pathname === '/consumer/home', route => {
+      const url = new URL(route.request().url());
+      if (url.searchParams.get('period') === 'today') todayRequests++;
+      url.searchParams.set('date', '2027-01-08');
+      return route.continue({ url: url.href });
+    });
     for (const lang of ['en', 'kn']) {
       await req.patch('/consumer/session', {
         headers: { origin },
@@ -80,13 +84,10 @@ test('live Home through the consumer proxy with a secure fixture session', async
           colorScheme: theme,
           reducedMotion: 'reduce',
         });
-        const pending = page.waitForResponse((r) =>
-          r.url().includes('/consumer/home?'),
-        );
+        const previous = todayRequests;
         await page.goto('/?lang=' + lang);
-        const home = await pending;
-        expect(home.status(), await home.text()).toBe(200);
         await expect(page.locator('.period .reading')).toBeVisible();
+        expect(todayRequests).toBe(previous + (theme === 'light' ? 1 : 0));
         if (lang === 'kn') {
           await expect(page.locator('.period-sub')).toHaveText('ಜನ 8, 2027');
         } else {

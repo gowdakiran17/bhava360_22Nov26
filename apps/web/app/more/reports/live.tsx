@@ -118,7 +118,7 @@ export function LiveReports({ locale, year = false, date }: { locale: Locale; ye
     list: view.profiles, active: view.active, onSelect: select,
     onAdd: () => window.location.assign(addPath),
   };
-  const props = { locale, status, city: data?.city, profiles };
+  const props = { locale, status, hideContent: !view.signedOut && Boolean(status), city: data?.city, profiles };
   return year
     ? <Reports {...props} year={yearDisplay(c, locale, name, data && 'year' in data ? data : null)} />
     : <Reports {...props} hub={hubDisplay(c, locale, name, data && !('year' in data) ? data : null)} />;

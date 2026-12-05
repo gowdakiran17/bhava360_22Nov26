@@ -53,7 +53,8 @@ export function YearAhead({
   display,
   sample,
   status,
-}: ReportProps & { display: YearDisplay; status?: ReactNode; loading?: boolean }) {
+  hideContent,
+}: ReportProps & { display: YearDisplay; status?: ReactNode; hideContent: boolean; }) {
   const share = () => comingSoon(c.reportsShare);
   const pdf = () => comingSoon(c.reportsPDF);
   return (
@@ -82,7 +83,7 @@ export function YearAhead({
       </header>
 
       {status}
-        {!status && <>
+        {!hideContent && <>
       <section className="reports-cover reports-panel">
         <div className="reports-cover-top">
           <div>

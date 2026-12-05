@@ -4,7 +4,7 @@ import {
   civilDay, consumerStorageKey, deviceKey, endpointKey, invalidateDevice, savedConsumer, setBackNavigation,
 } from './consumer-device';
 
-const profile = { id: 'asha', iana_zone: 'Asia/Kolkata', local_date: '1992-03-12', local_time: '05:40' };
+const profile = { id: 'asha', iana_zone: 'Asia/Kolkata', local_date: '1999-01-20', local_time: '14:00' };
 const ravi = { id: 'ravi', iana_zone: 'Asia/Kolkata' };
 let active = 'asha';
 let scope: string;
@@ -83,7 +83,7 @@ it('isolates profile and locale, scrubs birth details, and clears the device on 
   await bootstrap();
   const profiles = await (await consumerFetch('profiles')).json();
   expect(profiles[0]).not.toHaveProperty('local_date');
-  expect(storage.get(consumerStorageKey)).not.toContain('05:40');
+  expect(storage.get(consumerStorageKey)).not.toContain('14:00');
   await consumerFetch('chart', {}, 'en');
   await consumerFetch('chart', {}, 'hi');
   expect(savedConsumer('chart', 'hi')).toMatchObject({ feed: { language: 'hi' } });

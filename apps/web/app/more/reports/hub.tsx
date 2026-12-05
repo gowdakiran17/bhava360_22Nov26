@@ -11,9 +11,10 @@ export function ReportsHub({
   sample,
   display,
   status,
+  hideContent,
   onProfile,
   onAdd,
-}: ReportProps & { display: HubDisplay; status?: ReactNode; onProfile: () => void; onAdd: () => void }) {
+}: ReportProps & { display: HubDisplay; status?: ReactNode; hideContent: boolean; onProfile: () => void; onAdd: () => void }) {
   const filters = [
     c.reportsAll,
     c.reportsVedic,
@@ -77,7 +78,7 @@ export function ReportsHub({
         <h1>
           {c.reportsYour} <em>{c.reportsTitle}</em>
         </h1>
-        {!status && <p>{display.date}</p>}
+        {!hideContent && <p>{display.date}</p>}
       </header>
 
       <div className="reports-content">
@@ -86,7 +87,7 @@ export function ReportsHub({
           {c.navMore}
         </a>
         {status}
-        {!status && <>
+        {!hideContent && <>
         <p className="reports-intro">{display.intro}</p>
         <div className="reports-filters">
           {filters.map((filter, index) => (
