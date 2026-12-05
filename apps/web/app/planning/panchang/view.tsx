@@ -83,7 +83,7 @@ export function PanchangView({
   const [panel, setPanel] = useState<Panel | null>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const ready = display !== null;
-  const unavailable = signedOut || state === 'loading' || state === 'error';
+  const unavailable = signedOut || state === 'loading' || state === 'error' || (!sample && state === 'empty');
   const tithiOpen = panel?.kind === 'tithi';
   const switchProfile = () => setPanel({ kind: 'profiles' });
   const close = () => setPanel(null);
@@ -133,7 +133,7 @@ export function PanchangView({
         {signedOut && <SignInCard locale={locale} />}
         {state === 'loading' && <Skeleton label={c.panTitle} />}
         {!signedOut && (state === 'empty' || state === 'error') && (
-          <EmptyState heading="h2" title={state === 'error' ? c.homeLiveError : c.dsEmpty} />
+          <EmptyState heading="h2" title={state === 'error' ? c.homeLiveError : active ? c.panNoSchedule : c.dsEmpty} />
         )}
         {state === 'error' && <button type="button" className="pan-ask" onClick={retry}>{c.homeLiveRetry}</button>}
         {!unavailable && <>
