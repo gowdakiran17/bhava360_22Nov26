@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { catalogue } from '../packages/i18n/src';
+import type { HomeDTO } from '../apps/api/src/consumer/home';
+import { catalogue, type Locale } from '../packages/i18n/src';
 import AxeBuilder from '@axe-core/playwright';
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { once } from 'node:events';
 import { mkdir } from 'node:fs/promises';
+import { promisify } from 'node:util';
 
 test('live Home through the consumer proxy with a secure fixture session', async ({
   page,
@@ -163,3 +165,55 @@ test('live Home through the consumer proxy with a secure fixture session', async
     if (child.exitCode === null) await once(child, 'exit');
   }
 });
+
+
+const run = promisify(execFile);
+const readings = new Map<Locale, Promise<[HomeDTO, HomeDTO]>>();
+
+for (const locale of ['en', 'kn', 'hi'] as const) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`Home recovers every section in ${locale} ${theme}`, async ({ page }) => {
+      const c = catalogue(locale);
+      if (!readings.has(locale)) {
+        readings.set(locale, run(process.execPath, ['--import', 'tsx', 'e2e/home-live-fixtures.mts', locale])
+          .then(({ stdout }) => JSON.parse(stdout)));
+      }
+      const [today, week] = await readings.get(locale)!;
+      const profile = { id: today.profileId, display_name: today.name };
+      let failToday = true;
+      let weekCalls = 0;
+      await page.route('**/consumer/session', route => route.fulfill({ json: { active_profile_id: profile.id } }));
+      await page.route('**/consumer/profiles', route => route.fulfill({
+        json: [profile],
+      }));
+      await page.route(url => url.pathname === '/consumer/home', route => {
+        if (new URL(route.request().url()).searchParams.get('period') === 'week') {
+          return ++weekCalls === 1 ? route.fulfill({ status: 503 }) : route.fulfill({ json: week });
+        }
+        return failToday ? route.fulfill({ status: 500 }) : route.fulfill({ json: today });
+      });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.goto('/?lang=' + locale);
+      const retries = page.getByRole('button', { name: c.homeLiveRetry, exact: true });
+      const errors = page.getByText(c.homeLiveError, { exact: true });
+      const prefix = `artifacts/screens/S01b/retry-${locale}-${theme}`;
+      await expect(retries).toHaveCount(5);
+      await expect(errors).toHaveCount(5);
+      await page.locator('.home-section.times').scrollIntoViewIfNeeded();
+      await page.screenshot({ path: prefix + '-error.png' });
+
+      failToday = false;
+      await page.locator('.home-section.times').getByRole('button', { name: c.homeLiveRetry }).click();
+      await expect(errors).toHaveCount(0);
+      await expect(retries).toHaveCount(0);
+      await expect(page.locator('.period .area-rows')).toBeVisible();
+      await page.screenshot({ path: prefix + '-recovered.png' });
+
+      await page.getByRole('tab', { name: c.homeTabWeek, exact: true }).click();
+      await expect(page.getByTestId('Skeleton').first()).toBeVisible();
+      await expect(page.locator('.period .area-rows')).toBeVisible();
+      expect(weekCalls).toBe(2);
+      await expect(errors).toHaveCount(0);
+    });
+  }
+}

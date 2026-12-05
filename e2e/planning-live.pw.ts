@@ -208,7 +208,7 @@ test('signed-out, empty and retry states keep the planning screens private', asy
     await expect(page.getByRole('link', { name: c.signIn })).toBeVisible();
     status = 503;
     await page.reload();
-    await expect(page.getByText(c.homeLiveError)).toBeVisible();
+    await expect(page.getByText(c.homeLiveError)).toBeVisible({ timeout: 20_000 });
     status = 200;
     await page.getByRole('button', { name: c.homeLiveRetry }).click();
     await expect(page.getByText(c.dsEmpty)).toBeVisible();

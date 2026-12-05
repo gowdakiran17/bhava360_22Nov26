@@ -5,6 +5,5 @@
   "chartEventTitle": "Event title",
   "chartDeleteEvent": "Delete event",
   "chartNoOwnEvents": "Add an event to see it here.",
-  "chartNorthHelp": "Houses stay in fixed places. Your rising sign, {sign}, is shaded in the top house.",
-  "chartChooseD1": "You can select D1 to see your birth chart."
+  "chartNorthHelp": "Houses stay in fixed places. Your rising sign, {sign}, is shaded in the top house."
 }

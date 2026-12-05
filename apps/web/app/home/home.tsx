@@ -58,7 +58,7 @@ export function Home(props: Props) {
     if (pending.current) return;
     const id = ++current.current,
       abort = new AbortController();
-    const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(15_000)]);
+    const signal = abort.signal;
     async function get(path: string) {
       const res = await consumerFetch(path, {
         cache: 'no-store',
@@ -218,7 +218,7 @@ export function HomeView({
         <Card>
           {inside && heading}
           {live || key === 'ask' ? body : unavailable}
-          {state === 'error' && key === 'period' && (
+          {state === 'error' && key !== 'ask' && (
             <button className="read-more" onClick={retry}>
               {c.homeLiveRetry}
             </button>

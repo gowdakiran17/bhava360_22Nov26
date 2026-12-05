@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { consumerFetch } from './consumer-fetch';
 import {
-  civilDay, consumerStorageKey, deviceKey, endpointKey, invalidateDevice, savedConsumer, setBackNavigation,
+  civilDay, consumerStorageKey, deviceKey, deviceSession, endpointKey, invalidateDevice, saveConsumer, savedConsumer, setBackNavigation,
 } from './consumer-device';
 
 const profile = { id: 'asha', iana_zone: 'Asia/Kolkata', local_date: '1999-01-20', local_time: '14:00' };
@@ -13,7 +13,7 @@ let requests: string[];
 const root = { dataset: { consumerScope: '' }, lang: 'en' };
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
   vi.setSystemTime(new Date('2026-12-05T18:29:00Z'));
   scope = 'consumer-test';
   active = 'asha';
@@ -39,7 +39,11 @@ beforeEach(() => {
       active_profile_id: active, locale: 'en', expires: '2026-12-06T20:00:00Z',
     });
     if (url.pathname.endsWith('/profiles')) return Response.json([profile, ravi]);
-    return Response.json({ profileId: active, feed: { language: url.searchParams.get('lang') } });
+    return Response.json({
+      profileId: active,
+      feed: { language: url.searchParams.get('lang') },
+      ...(url.pathname.endsWith('/chart') ? { chart: { navamsa: null } } : {}),
+    });
   }));
 });
 afterEach(() => {
@@ -51,6 +55,53 @@ afterEach(() => {
 async function bootstrap() {
   await Promise.all([consumerFetch('session'), consumerFetch('profiles')]);
 }
+
+it('removes the legacy cache key on first read', () => {
+  for (const key of ['bhava-consumer-v1', 'bhava360-consumer-v1']) storage.set(key, '{}');
+  expect(deviceSession()).toBeUndefined();
+  expect(storage.size).toBe(0);
+});
+
+it.each([undefined, 1])('discards the entire current-key snapshot with schema %s', async schema => {
+  await bootstrap();
+  const stored = JSON.parse(storage.get(consumerStorageKey)!);
+  storage.set(consumerStorageKey, JSON.stringify({ ...stored, schema }));
+  expect(deviceSession()).toBeUndefined();
+  expect(storage.has(consumerStorageKey)).toBe(false);
+  await bootstrap();
+  expect(requests).toHaveLength(4);
+  expect(JSON.parse(storage.get(consumerStorageKey)!).schema).toBe(2);
+});
+
+it('rejects legacy chart and view entries and fetches the chart once', async () => {
+  await bootstrap();
+  const data = { profileId: 'asha', chart: {} };
+  saveConsumer(deviceKey('chart', 'en')!, data);
+  saveConsumer(deviceKey('view:chart', 'en')!, { state: 'ready', data });
+  expect(savedConsumer('view:chart', 'en')).toBeUndefined();
+  expect(savedConsumer('view:chart', 'en', true)).toBeUndefined();
+  for (let read = 0; read < 2; read++) {
+    const response = await consumerFetch('chart');
+    expect(await response.json()).toMatchObject({ chart: { navamsa: null } });
+  }
+  expect(requests.filter(path => path.startsWith('/consumer/chart'))).toHaveLength(1);
+});
+
+it('aborts a pending reading retry when the active profile changes', async () => {
+  await bootstrap();
+  const fetch = vi.mocked(globalThis.fetch);
+  const previousCalls = fetch.mock.calls.length;
+  fetch.mockResolvedValueOnce(new Response(null, { status: 503 }));
+  const reading = consumerFetch('home?period=week');
+  const stale = expect(reading).rejects.toMatchObject({ name: 'AbortError' });
+  await vi.advanceTimersByTimeAsync(1);
+  await consumerFetch('profiles/ravi/switch', { method: 'POST' });
+  await vi.runAllTimersAsync();
+  await stale;
+  expect(fetch.mock.calls.slice(previousCalls).map(([path]) => path)).toEqual([
+    '/consumer/home?period=week&lang=en', '/consumer/profiles/ravi/switch',
+  ]);
+});
 
 it('uses the profile civil date and preserves the previous view until the first new-day read', async () => {
   expect(endpointKey('festivals?month=2026-12&date=2026-12-05&lang=kn'))

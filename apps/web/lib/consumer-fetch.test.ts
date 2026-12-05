@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { consumerFetch } from './consumer-fetch';
 
 it('bounds a consumer request and also allows its caller to cancel it', async () => {
@@ -25,4 +25,70 @@ it('bounds a consumer request and also allows its caller to cancel it', async ()
     timeout.mockRestore();
     fetch.mockRestore();
   }
+});
+
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+it.each(['week', 'month'])('retries a 503 for Home %s with a fresh timeout', async period => {
+  vi.useFakeTimers();
+  const first = new AbortController();
+  const second = new AbortController();
+  const timeout = vi.spyOn(AbortSignal, 'timeout')
+    .mockReturnValueOnce(first.signal).mockReturnValueOnce(second.signal);
+  const fetch = vi.spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(Response.json({ period }));
+
+  const reading = consumerFetch('home?period=' + period);
+  await vi.advanceTimersByTimeAsync(1_999);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  first.abort();
+  await vi.advanceTimersByTimeAsync(1);
+  expect(await (await reading).json()).toEqual({ period });
+  expect(timeout.mock.calls).toEqual([[15_000], [15_000]]);
+  expect(fetch.mock.calls.map(([, init]) => init?.signal)).toEqual([first.signal, second.signal]);
+  expect(second.signal.aborted).toBe(false);
+});
+
+it.each([401, 404, 409])('does not retry status %i', async status => {
+  const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status }));
+  expect((await consumerFetch('home?period=week')).status).toBe(status);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('retries a timeout, a network failure and a gateway error on the backoff schedule', async () => {
+  vi.useFakeTimers();
+  const fetch = vi.spyOn(globalThis, 'fetch')
+    .mockRejectedValueOnce(new DOMException('Deadline elapsed', 'TimeoutError'))
+    .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    .mockResolvedValueOnce(new Response(null, { status: 504 }))
+    .mockResolvedValueOnce(Response.json({}));
+  const reading = consumerFetch('chart');
+  for (const [index, delay] of [2_000, 4_000, 8_000].entries()) {
+    await vi.advanceTimersByTimeAsync(delay - 1);
+    expect(fetch).toHaveBeenCalledTimes(index + 1);
+    await vi.advanceTimersByTimeAsync(1);
+  }
+  expect((await reading).ok).toBe(true);
+  expect(fetch).toHaveBeenCalledTimes(4);
+});
+
+it('cancels a retry during backoff and never retries writes', async () => {
+  vi.useFakeTimers();
+  const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+    new Response(null, { status: 502 }));
+  const caller = new AbortController();
+  const reading = consumerFetch('session', { signal: caller.signal });
+  const cancelled = expect(reading).rejects.toMatchObject({ name: 'AbortError' });
+  await vi.advanceTimersByTimeAsync(1);
+  caller.abort();
+  await cancelled;
+  await vi.runAllTimersAsync();
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect((await consumerFetch('session', { method: 'PATCH' })).status).toBe(502);
+  expect(fetch).toHaveBeenCalledTimes(2);
 });

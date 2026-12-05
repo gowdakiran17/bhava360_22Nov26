@@ -1,9 +1,13 @@
 import { renderToStaticMarkup as render } from 'react-dom/server';
-import { expect, it } from 'vitest';
+import * as React from 'react';
+import { expect, it, vi } from 'vitest';
 import { catalogue } from '@bhava360/i18n';
 import { Home } from '../app/home/sample-home';
 import { TodayDetail, AreaRows } from '../app/home/period';
 import { periods, profiles, titles } from '../app/home/sample';
+
+vi.mock('react', { spy: true });
+vi.mock('../lib/use-daily-view', { spy: true });
 
 const props = {
   locale: 'en',
@@ -83,7 +87,8 @@ it('uses only the synthetic profiles and localizes the detail worksheet', () => 
   }
 });
 
-import { HomeView } from '../app/home/home';
+import * as dailyView from '../lib/use-daily-view';
+import { Home as LiveHome, HomeView } from '../app/home/home';
 import type { HomeDTO } from '../../api/src/consumer/home';
 it('keeps the live section order while loading, signed out or unavailable', () => {
   for (const state of ['empty', 'error', 'loading'] as const)
@@ -105,7 +110,16 @@ it('keeps the live section order while loading, signed out or unavailable', () =
       expect(html).not.toMatch(/Asha|9:40 AM|3 Dec 2026/);
       expect(html).not.toContain(c.sampleTodayReading);
       expect(html).toContain('<form action="/ask">');
-      if (state === 'error') expect(html).toContain(c.homeLiveError);
+      if (state === 'error') {
+        const failed = period === 'Today' ? ['period', 'times', 'life', 'ahead', 'panchang']
+          : ['period', 'times', 'life', 'panchang'];
+        for (const section of failed) {
+          const body = html.match(new RegExp('class="home-section ' + section + '".*?</section>', 's'))?.[0];
+          expect(body).toContain(c.homeLiveError);
+          expect(body).toContain(c.homeLiveRetry);
+        }
+        expect(html.match(/class="read-more"/g)).toHaveLength(failed.length);
+      }
     }
 });
 
@@ -269,3 +283,43 @@ it.each(['Asha', 'Ravi'])(
     }
   },
 );
+
+
+it.each(['Week', 'Month'] as const)('keeps Home %s loading while a cold read retries', async period => {
+  vi.useFakeTimers();
+  let cleanup = () => {};
+  const effect = vi.mocked(React.useEffect).mockImplementation(run => { cleanup = run() || (() => {}); });
+  const state = vi.mocked(React.useState)
+    .mockReturnValueOnce([period, vi.fn()]).mockReturnValueOnce([0, vi.fn()]);
+  const refs = vi.mocked(React.useRef)
+    .mockReturnValueOnce({ current: 0 }).mockReturnValueOnce({ current: false });
+  type View = React.ComponentProps<typeof HomeView>['view'];
+  let view: View = { state: 'loading', data: null, profiles: [], active: null };
+  const snapshot = vi.mocked(dailyView.useDailyView<View>).mockReturnValue([
+    view, (update: React.SetStateAction<View>) => { view = typeof update === 'function' ? update(view) : update; },
+  ]);
+  const endpoint = '/consumer/home?period=' + period.toLowerCase();
+  let readingAttempts = 0;
+  const data = { profileId: 'asha', period: period.toLowerCase(), feed: {} };
+  const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async path => {
+    if (path === '/consumer/session') return Response.json({ active_profile_id: 'asha' });
+    if (path === '/consumer/profiles') return Response.json([{ id: 'asha', display_name: 'Asha' }]);
+    expect(path).toBe(endpoint);
+    if (++readingAttempts === 1) return new Response(null, { status: 503 });
+    return Response.json(data);
+  });
+  try {
+    LiveHome(props);
+    await vi.advanceTimersByTimeAsync(1_999);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(view).toMatchObject({ state: 'loading', active: 'asha', data: null });
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fetch).toHaveBeenCalledTimes(4);
+    expect(view).toMatchObject({ state: 'ready', data });
+  } finally {
+    cleanup();
+    for (const mock of [effect, state, refs, snapshot]) mock.mockReset();
+    fetch.mockRestore();
+    vi.useRealTimers();
+  }
+});

@@ -183,7 +183,7 @@ test('Me keeps loading, empty and error states in the existing shell and can ret
   await page.route('**/consumer/session', async (route) => {
     if (++sessionCalls === 1) {
       await waiting;
-      return route.fulfill({ status: 503, json: {} });
+      return route.fulfill({ status: 500, json: {} });
     }
     return route.fulfill({ json: { locale: 'en', active_profile_id: null } });
   });

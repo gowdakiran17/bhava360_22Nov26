@@ -48,7 +48,7 @@ async function mockConsumer(page: Page, options: { mismatch?: boolean; initial?:
       const year = pathname === '/consumer/year-ahead';
       if (options.initial === 'error') {
         options.initial = undefined;
-        return route.fulfill({ status: 503 });
+        return route.fulfill({ status: 500 });
       }
       if (year) expect(searchParams.get('year')).toBe('2027');
       const lang = searchParams.get('lang');
@@ -90,7 +90,7 @@ for (const locale of ['en', 'kn'] as const) {
           await expect(main).not.toContainText(/best months|design review/i);
           if (mode === 'live') {
             const data = screen === 'hub' ? page.locator('.reports-profile') : page.locator('.reports-cover h1');
-            await expect(data).toContainText('Asha');
+            await expect(data).toContainText('Asha', { timeout: 15_000 });
             await expect(page.locator(screen === 'hub' ? '.reports-intro' : '.reports-ribbon strong').first())
               .not.toHaveText(c.comingSoon, { timeout: 15_000 });
             await expect(main).not.toContainText(/✦ AI|[₹$]\s*\d|\b(?:price|payment)\b/i);
@@ -197,7 +197,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     for (const [suffix, ready] of screens) {
       await page.goto(hub + suffix + '?lang=' + locale);
       const main = page.locator('main');
-      await expect(main.locator(ready).first()).toBeVisible();
+      await expect(main.locator(ready).first()).toBeVisible({ timeout: 15_000 });
       if (suffix === '') {
         await expect(main.locator('.reports-tile-meta').filter({ hasText: c.reportsReady })).toHaveCount(4);
         await page.getByRole('button', { name: c.reportsWestern, exact: true }).click();
