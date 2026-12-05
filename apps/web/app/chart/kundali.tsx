@@ -93,8 +93,10 @@ export function Kundali({
               'data-side': geometry ? geometry[1] < 10 || geometry[1] > 90 : undefined,
               style: geometry ? { clipPath: `polygon(${geometry[0]})` } : { gridRow: row, gridColumn: col },
             };
-            return natal ? <button key={sign} {...props} type="button" aria-label={accessible}
-              aria-pressed={selected === title} onClick={() => open(title)}>{content}</button>
+            return natal ? <button key={sign} {...props} type="button"
+              aria-pressed={selected === title} onClick={() => open(title)}>
+                {content}<span className="sr-only">{accessible}</span>
+              </button>
               : <div key={sign} {...props} tabIndex={0} role="group" aria-label={accessible}>{content}</div>;
           })}
           {!north && <div className="kundali-center">
