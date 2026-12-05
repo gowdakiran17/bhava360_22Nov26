@@ -171,7 +171,7 @@ export async function buildPanchang(
       windows,
       festivals: p.festivals.map(({ id, date, startUtc, endUtc }) => ({ id, name: catalogue(locale)[`festivals${festivalNameKeys[id]}`], date, startUtc, endUtc })),
       suits: suits.text || null, aiLine: suits.aiLine,
-      tithiGuidance: projectedWindows.easy.slice(0, 2),
+      tithiGuidance: [...new Set([...projectedWindows.good, ...projectedWindows.easy])].slice(0, 3),
       moonNote: context ?? null,
       hasBirthTime: profile.timePrecision !== 'unknown',
       week: week ? compose('week', week).strip.map(({ date, tone }) => ({
