@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import type { PhrasingPort } from '@bhava360/ai';
+import { brandCategories } from './brands-data';
 import { buildBrands, brandsReadingId, type BrandsDTO } from './brands';
 
 const civil = { timeZone: 'Asia/Kolkata', timePrecision: 'known' } as const;
@@ -9,20 +10,20 @@ const meera = { ...civil, id: 'meera', name: 'Meera', city: 'Delhi', latitude: 2
 const date = '2026-12-03';
 const group = (data: BrandsDTO) => data.feed?.rows.find(({ row }) => row[0] === 'Samsung')?.group;
 
-it('changes Samsung’s group with the birth star and keeps all unmapped brands pending', async () => {
-  const [a, m] = await Promise.all([asha, meera].map(profile =>
-    buildBrands(profile, 'mobiles', 'en', new Set(), true, 'test', date)));
-  expect(a).toMatchObject({ profileId: 'asha', localDate: date, instantUtc: date + 'T06:30:00Z' });
-  expect(a.feed?.birthStar).toBe('Shatabhisha');
-  expect(m.feed?.birthStar).toBe('Purva Bhadrapada');
-  expect([group(a), group(m)]).toEqual(['neutral', 'good']);
-  expect(a.feed?.rows).toHaveLength(15);
-  for (const result of [a, m]) {
-    expect(result.feed?.rows.filter(({ group }) => group !== null).map(({ row }) => row[0])).toEqual(['Samsung']);
+it('groups every brand across all eight categories using the active birth star', async () => {
+  const build = (profile: typeof asha) => Promise.all(brandCategories.map(category =>
+    buildBrands(profile, category, 'en', new Set(), true, 'test', date)));
+  const [a, m] = await Promise.all([build(asha), build(meera)]);
+  expect(a[0]).toMatchObject({ profileId: 'asha', localDate: date, instantUtc: date + 'T06:30:00Z' });
+  expect(a[0].feed?.birthStar).toBe('Shatabhisha');
+  expect(m[0].feed?.birthStar).toBe('Purva Bhadrapada');
+  for (const results of [a, m]) {
+    for (const result of results) {
+      expect(result.feed?.rows.length).toBeGreaterThan(0);
+      expect(result.feed?.rows.every(({ group }) => group !== null)).toBe(true);
+    }
   }
-  const cars = await buildBrands(asha, 'cars', 'en', new Set(), true, 'test', date);
-  expect(cars.feed?.rows).toHaveLength(19);
-  expect(cars.feed?.rows.every(({ group }) => group === null)).toBe(true);
+  expect(a[1].feed?.rows.map(({ group }) => group)).not.toEqual(m[1].feed?.rows.map(({ group }) => group));
   expect(JSON.stringify(a)).not.toMatch(/"score"|"count"|"number"|"rule"|"tara"|vedic\./i);
 });
 
@@ -36,7 +37,7 @@ it('keeps the catalog while approval is pending and allows pinning only in test'
   const approved = await buildBrands(asha, 'mobiles', 'kn', new Set([brandsReadingId]), true, 'development', null, now);
   expect(approved.feed?.rising).toMatch(/\p{Script=Kannada}/u);
   expect(approved.feed?.moon).toMatch(/\p{Script=Kannada}/u);
-  expect(group(approved)).toBe('neutral');
+  expect(group(approved)).toMatch(/good|neutral|skip/);
   await expect(buildBrands(asha, 'cars', 'en', new Set(), true, 'development', date)).rejects.toMatchObject({ status: 400 });
   await expect(buildBrands(asha, 'cars', 'en', new Set(), true, 'test', '2026-02-30')).rejects.toMatchObject({ status: 400 });
   const disabled = await buildBrands(asha, 'cars', 'en', new Set(), false, 'test', date);

@@ -17,8 +17,8 @@ export function SampleBrands({ locale, screen, explicitLocale, base }: {
       ? groups.flatMap(group => mobiles[group].map(([name, sound, note]) => ({ row: [name, sound], group, note })))
       : groups.flatMap(group => cars[group].map(row => ({ row, group }))),
     models,
-    intro: text('brandsIntro'),
-    aiLine: text('brandsIntro'),
+    intro: text('brandsLiveIntro'),
+    aiLine: null,
     sampleDay: bestDay,
   };
   return <Brands locale={locale} screen={screen} explicitLocale={explicitLocale} base={base} data={data} />;

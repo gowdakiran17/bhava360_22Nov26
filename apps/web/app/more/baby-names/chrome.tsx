@@ -40,7 +40,7 @@ export function Row({
   tone?: string;
 } & (
   | { href: string; onClick?: never }
-  | { href?: never; onClick: () => void }
+  | { href?: never; onClick?: () => void }
 )) {
   const content = (
     <>
@@ -51,7 +51,7 @@ export function Row({
         <strong>{title}</strong>
         <span>{detail}</span>
       </span>
-      <GlyphIcon name="chev" size={17} />
+      {(href || onClick) && <GlyphIcon name="chev" size={17} />}
     </>
   );
   const className = field ? 'names-row names-field' : 'names-row';
@@ -59,11 +59,11 @@ export function Row({
     <a className={className} href={href}>
       {content}
     </a>
-  ) : (
+  ) : onClick ? (
     <button className={className} type="button" onClick={onClick}>
       {content}
     </button>
-  );
+  ) : <div className={className}>{content}</div>;
 }
 
 export function Note({

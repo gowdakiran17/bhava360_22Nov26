@@ -39,3 +39,4 @@ export function catalogue(language: string): typeof catalogues.en {
 }
 
 export { dashaCatalogue } from './dasha';
+export { brandsNamesCopy } from './brands-names';

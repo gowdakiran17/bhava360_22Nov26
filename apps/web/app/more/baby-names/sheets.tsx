@@ -3,7 +3,6 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import { GlyphIcon, SegmentedControl, Toggle } from '@bhava360/ui';
 import { Action, FilterChip, Note, Pill, ScriptCards } from './chrome';
 import { Tags } from './results';
-import type { LiveEntry, LiveNames } from './live';
 import { format, languages, origins, styles, type Copy } from './copy';
 import { GalleryData } from './gallery-data';
 import type { DetailName } from './sample';
@@ -209,114 +208,6 @@ export function Detail({
         </Action>
         <Action icon="heart" onClick={() => notice(c.namesSaved)}>
           {c.namesSaved}
-        </Action>
-      </div>
-    </div>
-  );
-}
-
-export function LiveDetail({
-  c,
-  live,
-  entry,
-  notice,
-}: {
-  c: Copy;
-  live: LiveNames;
-  entry: LiveEntry;
-  notice: Notice;
-}) {
-  const feed = live.feed;
-  const sound = feed?.sounds?.[entry.pada - 1];
-  return (
-    <div className="names-detail">
-      <ScriptCards
-        values={{ en: entry.spelling, kn: null, hi: null }}
-        unavailable={c.comingSoon}
-        compact
-      />
-      <div className="names-pronunciation">
-        <button
-          type="button"
-          className="names-icon-button"
-          aria-label={c.namesSay}
-          onClick={() => notice(c.namesSay)}
-        >
-          <GlyphIcon name="speak" size={21} />
-        </button>
-        <span>
-          {c.namesSay} <strong>{c.comingSoon}</strong>
-        </span>
-      </div>
-      <div className="names-pills names-detail-tags">
-        <Pill>{c.comingSoon}</Pill>
-        <Pill>{c.comingSoon}</Pill>
-      </div>
-      <section className="names-detail-card">
-        <div className="names-heading">
-          <h3 className="names-eyebrow">{c.namesMeaning}</h3>
-          <Pill>{c.comingSoon}</Pill>
-        </div>
-        {(['en', 'kn', 'hi'] as const).map((locale) => (
-          <p key={locale} lang={locale}>
-            {entry.meanings[locale] ?? catalogue(locale).comingSoon}
-          </p>
-        ))}
-      </section>
-      <section className="names-detail-card">
-        <h3 className="names-eyebrow">{c.namesSound}</h3>
-        <p>
-          {sound && feed
-            ? format(c.namesLiveBegins, {
-                sound,
-                star: feed.star,
-                pada: format(c.namesPada, { n: entry.pada }),
-              })
-            : c.comingSoon}
-        </p>
-      </section>
-      <section className="names-detail-card">
-        <h3 className="names-eyebrow">{c.namesNameNumbers}</h3>
-        <dl className="names-numbers">
-          {(
-            [
-              [c.namesChaldean, null],
-              [c.namesPythagorean, entry.nameNumber],
-              [c.namesBirthNumber, feed?.birthNumber],
-            ] as const
-          ).map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd className="display">{value ?? c.comingSoon}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="names-fit-card">
-          <strong>{c.namesFit}</strong>
-          <h3 className="display">{c.comingSoon}</h3>
-          <p>{c.comingSoon}</p>
-        </div>
-        <button
-          className="names-admin"
-          type="button"
-          onClick={() => notice(c.comingSoon)}
-        >
-          <GlyphIcon name="lockx" size={19} />
-          <span>
-            <strong>{c.comingSoon}</strong>
-          </span>
-          <Pill tone="accent">{c.chartAdmin}</Pill>
-        </button>
-      </section>
-      <div className="names-actions">
-        <Action icon="cmp" secondary onClick={() => notice(c.namesAddCompare)}>
-          {c.namesAddCompare}
-        </Action>
-        <Action
-          icon="heart"
-          onClick={() => notice(format(c.namesSave, { name: entry.spelling }))}
-        >
-          {format(c.namesSave, { name: entry.spelling })}
         </Action>
       </div>
     </div>

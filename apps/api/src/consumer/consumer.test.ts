@@ -612,7 +612,7 @@ it('projects local Panchang data for each selected profile and matches the engin
   expect((await get('panchang?date=2026-02-30')).status).toBe(400);
 });
 
-it('serves live Baby names for the session-owned active child and keeps AI opt-in', async () => {
+it('serves live Baby names for the session-owned active child without sending names to AI', async () => {
   const route = 'baby-names';
   expect((await call(route, 'GET', undefined, '')).status).toBe(401);
   await pool.query("UPDATE otp_challenges SET created_at=created_at-interval '31 seconds'");
@@ -641,14 +641,14 @@ it('serves live Baby names for the session-owned active child and keeps AI opt-i
   await pool.query(flagSQL, [true]);
   const outputs: BabyNamesDTO[] = [];
   const engine = createVedicEngine(await createSwissEphemeris());
-  for (const [name, city, local_date, local_time] of [
-    ['Kabir', 'Bengaluru', '2026-01-08', '01:20'],
-    ['Dev', 'Chennai', '2026-04-03', '08:10'],
-  ]) {
+  for (const [name, city, local_date, local_time, timePrecision] of [
+    ['Kabir', 'Mumbai', '1978-06-09', '07:15', 'known'],
+    ['Dev', 'Chennai', '1995-01-05', '12:00', 'unknown'],
+  ] as const) {
     const [place] = await (await get('places?q=' + city)).json();
     const saved = await call('profiles', 'POST', {
       display_name: name, local_date, local_time, place_id: place.id,
-      time_precision: 'known', relation: 'child',
+      time_precision: timePrecision, relation: 'child',
     }, auth);
     expect(saved.status).toBe(200);
     const { id } = await saved.json();
@@ -661,15 +661,17 @@ it('serves live Baby names for the session-owned active child and keeps AI opt-i
     const dto: BabyNamesDTO = await response.json();
     const birthInstantUtc = resolveBirth(local_date, local_time, place.iana_zone);
     const { nakshatra, pada } = engine.computeFacts({
-      birthInstantUtc, timeZone: place.iana_zone, timePrecision: 'known',
+      birthInstantUtc, timeZone: place.iana_zone, timePrecision,
       latitude: Number(place.latitude), longitude: Number(place.longitude),
     }).grahas.moon;
     expect(dto).toMatchObject({
       profileId: id, name, city, timeZone: place.iana_zone, birthInstantUtc: new Date(birthInstantUtc).toISOString(),
-      localDate: '2026-12-03', feed: { star: nakshatra.name, pada, sounds: expect.any(Array), aiLine: null },
+      localDate: '2026-12-03', feed: { star: nakshatra.name, pada: timePrecision === 'known' ? pada : null, sounds: expect.any(Array) },
     });
     expect(await (await get(query + '&date=2026-02-30')).json()).toHaveProperty('error', 'invalid');
     expect(JSON.stringify(dto)).not.toMatch(/\b(?:unlucky|lucky|score)\b|rule_key|source|alternatives|longitude/i);
+    const due = await (await get(query + '&due=2027-04-07')).json();
+    expect(due.feed.dueStars.length).toBeGreaterThan(0);
     outputs.push(dto);
   }
   expect(outputs[0].feed?.star).not.toBe(outputs[1].feed?.star);
@@ -680,12 +682,12 @@ it('serves live Baby names for the session-owned active child and keeps AI opt-i
     adult: true, terms: true, birthDetails: true, consent_version: 'fixture-v1', ai: true,
   }, auth)).status).toBe(200);
   await get(route + '?profile=' + outputs[1].profileId, port);
-  expect(phrase).toHaveBeenCalledTimes(1);
+  expect(phrase).not.toHaveBeenCalled();
 
   try {
     await pool.query(flagSQL, [false]);
     expect(await (await get(route + '?profile=' + outputs[1].profileId, port)).json()).toMatchObject({ feed: null });
-    expect(phrase).toHaveBeenCalledTimes(1);
+    expect(phrase).not.toHaveBeenCalled();
   } finally {
     await pool.query(flagSQL, [previousFlag]);
     for (const { profileId } of outputs)
@@ -969,7 +971,7 @@ it('serves Brands for the active session only and returns private responses', as
   const auth = await login('email', 'asha@example.test');
   const get = (path: string) => call(path, 'GET', undefined, auth);
   expect((await get(route)).status).toBe(409);
-  expect((await get('brands?category=bikes')).status).toBe(400);
+  expect((await get('brands?category=unknown')).status).toBe(400);
   const rows = await (await get('profiles')).json();
   const asha = rows.find((row: { display_name: string }) => row.display_name === 'Asha');
   const [place] = await (await get('places?q=Bengaluru')).json();
@@ -984,6 +986,7 @@ it('serves Brands for the active session only and returns private responses', as
   );
   const response = await get(route + '&lang=en');
   expect(response.status).toBe(200);
+  expect(await (await get('brands?category=bikes')).json()).toMatchObject({ profileId: asha.id, category: 'bikes' });
   expect(response.headers.get('cache-control')).toBe('no-store');
   expect(await response.json()).toMatchObject({
     profileId: asha.id, category: 'mobiles', feed: { birthStar: 'Shatabhisha', aiLine: null },
