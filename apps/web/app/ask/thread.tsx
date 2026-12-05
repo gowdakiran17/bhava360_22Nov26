@@ -1,6 +1,32 @@
+import { Fragment } from 'react';
 import { GlyphIcon } from '@bhava360/ui';
 import { AnswerActionIcon, AskOrb } from './art';
-import type { AskCopy, AskSample } from './sample';
+import type { AskCopy } from './sample';
+
+type WindowIcon = 'sunrise' | 'sun' | 'sunset';
+export type AskTurn = { message: string; time: string; answer: {
+  title: string;
+  intro: string;
+  ai?: string;
+  sunrise: string;
+  sunset: string;
+  windows: readonly { icon: WindowIcon; time: string; label: string }[];
+  avoidLabel: string;
+  avoidTime: string;
+  alternativeTitle: string;
+  alternative: string;
+  price: string;
+  reasons: readonly string[];
+  basis: string;
+  windowTitle?: string;
+} };
+export type PendingTurn = {
+  message: string;
+  time: string;
+  thinking: string;
+  title: string;
+  partial?: { lead: string; time: string; body: string; tail: string };
+};
 
 export function Sparkle() {
   return <span className="ask-sparkle" aria-hidden="true">✦</span>;
@@ -15,29 +41,29 @@ function UserMessage({ message, time }: { message: string; time: string }) {
   );
 }
 
-function Sender({ copy, thinking = false }: { copy: AskCopy; thinking?: boolean }) {
+function Sender({ copy, time, thinking }: { copy: AskCopy; time?: string; thinking?: string }) {
   return (
     <div className="ask-sender">
-      <AskOrb thinking={thinking} />
+      <AskOrb thinking={Boolean(thinking)} />
       <strong>{copy.askBrand}</strong>
       {thinking ? (
         <>
-          <span>{copy.askThinkingThrough}</span>
+          <span>{thinking}</span>
           <span className="ask-dots" aria-hidden="true"><i /><i /><i /></span>
         </>
-      ) : <time>{copy.askChatTime}</time>}
+      ) : <time>{time}</time>}
     </div>
   );
 }
 
-function GoodTimes({ copy, sample }: { copy: AskCopy; sample: AskSample }) {
+function GoodTimes({ copy, answer }: { copy: AskCopy; answer: AskTurn['answer'] }) {
   return (
     <>
-      <h3 className="ask-eyebrow"><GlyphIcon name="sun" size={14} />{copy.askGoodTimes}</h3>
+      <h3 className="ask-eyebrow"><GlyphIcon name="sun" size={14} />{answer.windowTitle ?? copy.askGoodTimes}</h3>
       <div className="ask-daybar" aria-hidden="true"><i /><i /><i /><i /></div>
-      <div className="ask-daylight"><span>{copy.askSunrise}</span><span>{copy.askSunset}</span></div>
+      <div className="ask-daylight"><span>{answer.sunrise}</span><span>{answer.sunset}</span></div>
       <ul className="ask-windows">
-        {sample.windows.map(({ icon, time, label }) => (
+        {answer.windows.map(({ icon, time, label }) => (
           <li key={icon}>
             <span className="ask-window-icon"><GlyphIcon name={icon} size={18} /></span>
             <strong>{time}</strong><span className="ask-window-label">{label}</span>
@@ -45,7 +71,7 @@ function GoodTimes({ copy, sample }: { copy: AskCopy; sample: AskSample }) {
         ))}
         <li className="ask-avoid">
           <span className="ask-window-icon"><GlyphIcon name="pause" size={18} /></span>
-          <span>{copy.askAvoid} <strong>{copy.askAvoidTime}</strong></span>
+          <span>{answer.avoidLabel} <strong>{answer.avoidTime}</strong></span>
         </li>
       </ul>
     </>
@@ -66,54 +92,60 @@ function AnswerActions({ copy, comingSoon }: { copy: AskCopy; comingSoon: () => 
   );
 }
 
-export function AskThread({ copy, sample, stream, initialWhy, comingSoon, showStream }: {
+export function AskThread({ copy, turns, pending, initialWhy, date, followUps, comingSoon, send }: {
   copy: AskCopy;
-  sample: AskSample;
-  stream: boolean;
-  initialWhy: boolean;
+  turns: readonly AskTurn[];
+  pending?: PendingTurn;
+  initialWhy?: boolean;
+  date: string;
+  followUps: readonly { label: string; question?: string }[];
   comingSoon: () => void;
-  showStream: () => void;
+  send: (question: string) => void;
 }) {
   return (
     <div className="ask-thread">
-      <p className="ask-date">{copy.today} · {copy.askChatTime}</p>
-      <UserMessage message={copy.askCarMessage} time={copy.askChatTime} />
-      <Sender copy={copy} />
-      <article className="ask-answer">
-        <h2>{copy.askAnswerTitle}</h2>
-        <p>{copy.askAnswerIntro}</p>
-        <GoodTimes copy={copy} sample={sample} />
-        <h3 className="ask-eyebrow"><GlyphIcon name="spark" size={14} />{copy.askAlternativeTitle}</h3>
-        <p>{copy.askAlternative}</p>
-        <aside className="ask-price"><GlyphIcon name="info" size={15} /><p>{copy.askPrice}</p></aside>
-        <details className="ask-why" key={stream ? 'stream' : 'chat'} open={initialWhy && !stream}>
-          <summary>
-            <span><GlyphIcon name="spark" size={17} /></span>
-            <strong>{copy.askWhy}</strong>
-            <span><GlyphIcon name="chev" size={17} /></span>
-          </summary>
-          <ol>
-            {sample.reasons.map((reason) => <li key={reason}>{reason}</li>)}
-          </ol>
-        </details>
-        <AnswerActions copy={copy} comingSoon={comingSoon} />
-      </article>
-      <p className="ask-basis"><GlyphIcon name="spark" size={13} />{copy.askBasis}</p>
-      {stream ? (
+      <p className="ask-date">{date}</p>
+      {turns.map(({ message, time, answer }, index) => (
+        <Fragment key={index}>
+          <UserMessage message={message} time={time} />
+          <Sender copy={copy} time={time} />
+          <article className="ask-answer">
+            <h2>{answer.title}</h2>
+            <p>{answer.intro}{answer.ai && <> <span className="ask-sparkle">{answer.ai}</span></>}</p>
+            <GoodTimes copy={copy} answer={answer} />
+            <h3 className="ask-eyebrow"><GlyphIcon name="spark" size={14} />{answer.alternativeTitle}</h3>
+            <p>{answer.alternative}</p>
+            <aside className="ask-price"><GlyphIcon name="info" size={15} /><p>{answer.price}</p></aside>
+            <details className="ask-why" key={pending ? 'stream' : 'chat'} open={initialWhy && !pending || undefined}>
+              <summary>
+                <span><GlyphIcon name="spark" size={17} /></span>
+                <strong>{copy.askWhy}</strong>
+                <span><GlyphIcon name="chev" size={17} /></span>
+              </summary>
+              <ol>
+                {answer.reasons.map((reason) => <li key={reason}>{reason}</li>)}
+              </ol>
+            </details>
+            <AnswerActions copy={copy} comingSoon={comingSoon} />
+          </article>
+          <p className="ask-basis"><GlyphIcon name="spark" size={13} />{answer.basis}</p>
+        </Fragment>
+      ))}
+      {pending ? (
         <>
-          <UserMessage message={copy.askDeliveryMessage} time={copy.askStreamTime} />
-          <Sender copy={copy} thinking />
-          <article className="ask-answer ask-partial">
-            <h2>{copy.askStreamTitle}</h2>
-            <p>{copy.askStreamLead} <strong>{copy.askMorningTime}</strong> {copy.askStreamBody} <span className="ask-highlight">{copy.askStreamTail}</span><span className="ask-cursor" aria-hidden="true" /></p>
+          <UserMessage message={pending.message} time={pending.time} />
+          <Sender copy={copy} thinking={pending.thinking} />
+          <article className="ask-answer ask-partial" aria-busy={pending.partial ? undefined : true}>
+            <h2>{pending.title}</h2>
+            <p>{pending.partial && <>{pending.partial.lead} <strong>{pending.partial.time}</strong> {pending.partial.body} <span className="ask-highlight">{pending.partial.tail}</span></>}<span className="ask-cursor" aria-hidden="true" /></p>
             <div className="ask-static-lines" aria-hidden="true"><i /><i /></div>
           </article>
         </>
       ) : (
         <div className="ask-follow-ups">
-          {sample.followUps.map((question, index) => (
-            <button type="button" key={question} onClick={index === 2 ? showStream : comingSoon}>
-              <GlyphIcon name="arrow" size={16} />{question}
+          {followUps.map(({ label, question }) => (
+            <button type="button" key={label} onClick={question ? () => send(question) : comingSoon}>
+              <GlyphIcon name="arrow" size={16} />{label}
             </button>
           ))}
         </div>

@@ -85,5 +85,17 @@
   "transitsOther": "शनि के अन्य चरण (अष्टम, कंटक) आने पर यहाँ सूचीबद्ध होते हैं।",
   "transitsFamily": "आपके परिवार की साढ़े साती",
   "transitsFamilyCopy": "रवि और कबीर के शनि चक्र देखें",
-  "transitsSoon": "जल्द आ रहा है"
+  "transitsSoon": "जल्द आ रहा है",
+  "transitsLiveStamp": "अभी का आकाश · {date}",
+  "transitsLiveUntil": "{date} तक",
+  "transitsLiveRising": "शुरुआती चरण",
+  "transitsLiveMiddle": "मध्य चरण",
+  "transitsLiveClosing": "अंतिम चरण",
+  "transitsLiveOutside": "साढ़े साती का कोई सक्रिय चरण नहीं",
+  "transitsLiveMove": "राहु {rahu} में, केतु {ketu} में",
+  "transitsLiveAreas": "जीवन के क्षेत्र",
+  "transitsLiveReturn": "शनि {date} को लौटते हैं।",
+  "transitsLiveNextPhase": "शनि का अगला चरण",
+  "chartLiveReading": "पाठ",
+  "chartLiveFooter": "मनन के लिए मार्गदर्शन।"
 }

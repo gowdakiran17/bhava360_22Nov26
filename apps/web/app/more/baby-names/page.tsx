@@ -1,4 +1,4 @@
-import { BabyNames } from './baby-names';
+import { LiveBabyNames } from './live';
 import { namesLocale, type NamesQuery } from './request';
 import './names.css';
 
@@ -13,5 +13,5 @@ export default async function BabyNamesPage({
     query.view === 'results' || query.view === 'shortlist'
       ? query.view
       : 'input';
-  return <BabyNames locale={locale} initial={initial} />;
+  return <LiveBabyNames locale={locale} view={initial} />;
 }

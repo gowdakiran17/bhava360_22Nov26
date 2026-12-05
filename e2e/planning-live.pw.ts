@@ -1,0 +1,172 @@
+import { execFile } from 'node:child_process';
+import { mkdir } from 'node:fs/promises';
+import { promisify } from 'node:util';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { catalogue, type Locale } from '../packages/i18n/src';
+import type { DatesDTO } from '../apps/api/src/consumer/dates';
+import type { FestivalsDTO } from '../apps/api/src/consumer/festivals';
+
+const directory = 'artifacts/screens/LIVE-07';
+const festivalPath = '/planning/festivals';
+const datesPath = '/planning/dates';
+const date = '2026-12-03';
+const from = '2027-01-15';
+const to = '2027-01-21';
+type Fixture = { festival: FestivalsDTO; dates: DatesDTO; joint: DatesDTO; food: DatesDTO };
+const fixtures = new Map<Locale, Promise<Fixture[]>>();
+function engineFixtures(locale: Locale) {
+  if (!fixtures.has(locale)) fixtures.set(locale, promisify(execFile)(process.execPath,
+    ['--import', 'tsx', 'e2e/planning-live-fixtures.mts', locale]).then(({ stdout }) => JSON.parse(stdout)));
+  return fixtures.get(locale)!;
+}
+
+async function capture(page: Page, file: string) {
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('body')).not.toContainText(/best months/i);
+  const result = await new AxeBuilder({ page }).analyze();
+  expect(result.violations.map(({ id, nodes }) => [id, nodes.map(node => node.target)])).toEqual([]);
+  await page.screenshot({ path: directory + '/' + file + '-390x844.png' });
+  await page.screenshot({
+    path: directory + '/' + file + '-full.png',
+    fullPage: true,
+    style: ':is(.dates-shell, .festivals-shell) .bottom-nav.floating { position: absolute; }',
+  });
+}
+
+test.beforeAll(() => mkdir(directory, { recursive: true }));
+
+for (const locale of ['en', 'kn', 'hi'] as const) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`live planning in ${locale} ${theme}`, async ({ page }) => {
+      const c = catalogue(locale);
+      const data = await engineFixtures(locale);
+      let active = 0;
+      let stale = true;
+      let switched = 0;
+      let joint = false;
+      const writes: string[] = [];
+      await page.route('**/consumer/**', async request => {
+        const route = new URL(request.request().url());
+        const path = route.pathname;
+        if (request.request().method() !== 'GET') writes.push(path);
+        if (path === '/consumer/session') return request.fulfill({ json: { active_profile_id: data[active].festival.profileId } });
+        if (path === '/consumer/profiles') return request.fulfill({
+          json: data.map(({ festival }, i) => ({
+            id: festival.profileId, display_name: festival.name, iana_zone: festival.timeZone, relation: i ? 'partner' : 'self',
+          })),
+        });
+        if (path.endsWith('/switch')) {
+          active = path.includes('/ravi/') ? 1 : 0;
+          switched++;
+          return request.fulfill({ json: { active_profile_id: data[active].festival.profileId } });
+        }
+        if (path === '/consumer/festivals') {
+          if (active === 1 && stale) {
+            stale = false;
+            return request.fulfill({ json: { ...data[0].festival, city: 'Stale profile' } });
+          }
+          return request.fulfill({ json: data[active].festival });
+        }
+        if (path === '/consumer/dates') {
+          const activity = route.searchParams.get('activity');
+          if (activity === 'first-food') return request.fulfill({ json: data[active].food });
+          expect(activity).toBe('griha-pravesha');
+          expect(route.searchParams.get('from')).toBe(from);
+          expect(route.searchParams.get('to')).toBe(to);
+          joint = route.searchParams.has('partner');
+          if (joint) expect(route.searchParams.get('partner')).toBe('asha');
+          return request.fulfill({ json: joint ? data[active].joint : data[active].dates });
+        }
+        return request.abort();
+      });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      const prefix = locale + '-' + theme;
+      const query = '?lang=' + locale + '&date=' + date;
+      const range = '&from=' + from + '&to=' + to;
+      await page.goto(festivalPath + query + '&month=2026-12');
+      await expect(page.locator('.festivals-context')).toHaveText('Bengaluru');
+      const pradoshTime = data.map(({ festival }) => {
+        const event = festival.feed!.festivals.find(event => event.id === 'pradosh')!;
+        const format = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: festival.timeZone });
+        return format.format(new Date(event.startUtc)) + ' – ' + format.format(new Date(event.endUtc!));
+      });
+      const pradosh = page.locator('.festivals-list').getByRole('button', { name: new RegExp(c.festivalsPradosh) }).first();
+      await expect(pradosh).toContainText(pradoshTime[0]);
+      await expect(page.getByRole('button', { name: new RegExp(c.festivalsChristmas) })).toContainText(c.comingSoon);
+      await capture(page, prefix + '-festivals');
+      await pradosh.click();
+      const vrat = page.getByRole('dialog', { name: c.festivalsVratDetails });
+      await expect(vrat).toContainText(c.festivalsLiveStarts);
+      await expect(vrat).not.toContainText(c.festivalsParanaMethod);
+      await page.keyboard.press('Escape');
+      await page.getByRole('button', { name: c.dsSwitch }).click();
+      await page.getByRole('button', { name: 'Ravi', exact: true }).click();
+      await expect(page.locator('.festivals-context')).toHaveText('Mysuru');
+      await expect(pradosh).toContainText(pradoshTime[1]);
+      expect(pradoshTime[0]).not.toBe(pradoshTime[1]);
+      await expect(page.getByText('Stale profile')).toHaveCount(0);
+      expect(switched).toBe(1);
+
+      await page.getByRole('link', { name: new RegExp(c.festivalsReminders) }).click();
+      await expect(page.getByRole('switch')).toHaveCount(6);
+      await expect(page.getByText('Mysuru', { exact: true })).toBeVisible();
+      await capture(page, prefix + '-reminders');
+      const reminder = page.getByRole('switch', { name: c.festivalsEkadashi });
+      await reminder.click();
+      await expect(page.getByRole('dialog', { name: c.festivalsEkadashi })).toContainText(c.comingSoon);
+      await page.keyboard.press('Escape');
+      await expect(reminder).toHaveAttribute('aria-checked', 'false');
+      expect(writes).toEqual(['/consumer/profiles/ravi/switch']);
+
+      await page.goto(datesPath + query);
+      await expect(page.getByRole('link', { name: new RegExp(c.datesWedding) })).toHaveAttribute('href', /activity=marriage/);
+      await capture(page, prefix + '-dates');
+      await page.goto(datesPath + '/range' + query + range);
+      await expect(page.getByRole('button', { name: 'Ravi' })).toHaveAttribute('aria-pressed', 'true');
+      await capture(page, prefix + '-range');
+      await page.getByRole('link', { name: c.datesFind }).click();
+      const first = page.locator('.dates-day-row').first();
+      const expected = data[1].dates.feed!.windows[0];
+      const format = new Intl.DateTimeFormat(locale, { timeZone: data[1].dates.timeZone, hour: 'numeric', minute: '2-digit' });
+      const start = new Date(expected.startLocal);
+      const startHour = format.formatToParts(start).filter(part => part.type === 'hour' || part.type === 'minute');
+      await expect(first).toContainText(startHour.map(part => part.value).join(':'));
+      await capture(page, prefix + '-results');
+      await first.click();
+      const details = page.getByRole('dialog', { name: c.datesDetails });
+      await expect(details).toContainText(expected.user_text);
+      await expect(details).not.toContainText(c.datesRuleCategories);
+      await expect(details).not.toContainText(c.datesAI);
+      await page.keyboard.press('Escape');
+
+      await page.getByRole('link', { name: new RegExp(c.datesLiveTogether) }).click();
+      await expect(page.getByRole('main')).toContainText('Asha');
+      expect(joint).toBe(true);
+      await page.goto(datesPath + '/child' + query);
+      await expect(page.locator('#first-food')).toContainText(c.comingSoon);
+      await expect(page.getByRole('link').filter({ hasText: c.datesNaming })).toHaveAttribute('href', /activity=naming/);
+      await capture(page, prefix + '-child');
+    });
+  }
+}
+
+test('signed-out, empty and retry states keep the planning screens private', async ({ page }) => {
+  const c = catalogue('en');
+  let status = 401;
+  await page.route('**/consumer/**', request => {
+    if (new URL(request.request().url()).pathname === '/consumer/profiles') return request.fulfill({ json: [] });
+    return request.fulfill({ status, json: { active_profile_id: null } });
+  });
+  for (const path of [festivalPath, datesPath + '/results']) {
+    status = 401;
+    await page.goto(path + '?lang=en');
+    await expect(page.getByRole('link', { name: c.signIn })).toBeVisible();
+    status = 503;
+    await page.reload();
+    await expect(page.getByText(c.homeLiveError)).toBeVisible();
+    status = 200;
+    await page.getByRole('button', { name: c.homeLiveRetry }).click();
+    await expect(page.getByText(c.dsEmpty)).toBeVisible();
+  }
+});

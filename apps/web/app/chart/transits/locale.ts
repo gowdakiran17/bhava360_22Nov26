@@ -1,7 +1,8 @@
 import { cookies, headers } from 'next/headers';
 import { resolveLocale } from '../../../lib/locale';
+import { galleryEnabled } from '../../dev/gallery/access';
 
-export type TransitsSearchParams = Promise<{ lang?: string | string[] }>;
+export type TransitsSearchParams = Promise<{ lang?: string | string[]; date?: string; sample?: string }>;
 
 export async function transitLocale(searchParams: TransitsSearchParams) {
   const [query, preferences, requestHeaders] = await Promise.all([searchParams, cookies(), headers()]);
@@ -9,5 +10,7 @@ export async function transitLocale(searchParams: TransitsSearchParams) {
   return {
     locale: resolveLocale(lang, preferences.get('bhava-lang')?.value, requestHeaders.get('accept-language') ?? ''),
     preserveLocale: Boolean(lang),
+    date: process.env.APP_ENV === 'test' && typeof query.date === 'string' ? query.date : undefined,
+    sample: galleryEnabled(process.env.APP_ENV) && query.sample === '1',
   };
 }

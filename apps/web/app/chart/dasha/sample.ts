@@ -48,3 +48,61 @@ export function position(date: string) {
   const start = Date.parse(jupiterStart);
   return (Date.parse(date) - start) / (Date.parse(jupiterEnd) - start);
 }
+
+import { dashaCatalogue, type Locale } from '@bhava360/i18n';
+import { chartDate } from '../live-display';
+import type { DashaDisplay } from './display';
+
+export type DashaSample = {
+  display: DashaDisplay;
+  events: { name: string; month: string }[];
+  eventsReading: string;
+  addEventMin: string;
+  subPeriods: typeof subPeriods;
+  bounds: [string, string];
+};
+
+export function dashaSample(locale: Locale): DashaSample {
+  const c = dashaCatalogue(locale);
+  const f = (value: string, options: Intl.DateTimeFormatOptions) => chartDate(locale, 'UTC', value, options);
+  const date = (value: string) => f(value, { day: 'numeric', month: 'short', year: 'numeric' });
+  const range = (start: string, end: string) => date(start) + ' – ' + date(end);
+  const ai = (text: string) => ({ text, aiLine: text });
+  return {
+    display: {
+      today, timeZone: 'UTC', headline: c.nowTitle, overview: ai(c.nowAI),
+      main: mainPeriods.map(({ planet, ages: [start, end], theme, years }) => ({
+        id: planet, lord: c[planet], caption: c.ageRange.replace('{range}', start + '–' + end),
+        title: c[planet] + ' · ' + years, note: c[theme], current: planet === 'jupiter',
+        segment: { start: start / 80, end: (planet === 'venus' ? 80 : end) / 80, active: planet === 'jupiter' },
+      })),
+      sub: subPeriods.map(([planet, start, end]) => ({
+        id: planet, lord: c[planet], title: c.jupiter + '–' + c[planet],
+        note: range(start, end), caption: f(start, { month: 'short', year: 'numeric' }),
+        current: planet === 'mars', past: end <= today,
+        segment: { start: position(start), end: position(end), active: planet === 'mars' },
+      })),
+      axis: ['0', '20', '40', '60', '80'], mainMarker: 28.4 / 80, subMarker: position(today),
+      periodTitle: c.period, periodLabel: c.main + ' · ' + range(jupiterStart, jupiterEnd),
+      periodHeadline: c.periodHeadline, placementsTitle: c.jupiterBrings,
+      placements: [c.jupiterRules, c.jupiterPlace],
+      nextTitle: c.nextRahu.replace('{date}', date(subPeriods[8][1])),
+      nextNote: c.nextSaturn.replace('{date}', date(jupiterEnd)), nextId: 'rahu',
+      finerTitle: c.marsPeriod,
+      finerLabel: c.jupiter + '–' + c.mars + ' · ' + range(subPeriods[7][1], subPeriods[7][2]),
+      finerHeadline: c.marsHeadline, subReading: ai(c.marsAI),
+      finer: finerPeriods.map(([planet, start, end]) => ({
+        title: c.mars + '–' + c[planet], current: start <= today && today < end,
+        dates: f(start, { month: 'short', day: 'numeric' }) + ' – ' +
+          f(end, { month: 'short', day: 'numeric' }) + ' ' + f(end, { year: '2-digit' }),
+      })),
+      tries: [c.exercise, c.tasks], traditionTitle: c.mars, tradition: c.chalisa,
+      eventBar: { title: c.jupiter, caption: '2014–2030' },
+    },
+    events: eventFixtures.map(([key, month]) => ({ name: c[key], month })),
+    eventsReading: c.eventsAI,
+    addEventMin: '1999-01',
+    subPeriods,
+    bounds: [jupiterStart, jupiterEnd],
+  };
+}

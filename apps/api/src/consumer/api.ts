@@ -13,12 +13,20 @@ import {
   type Body,
 } from './common';
 import { otp, tokenHash, type Settings } from './otp';
+import { buildBabyNames } from './baby-names';
 import { buildHome } from './home';
 import { buildChart } from './chart';
 import { buildCompatibility } from './compatibility';
+import { buildPlanner } from './planner';
 import { buildNewClothes } from './new-clothes';
 import { buildPanchang } from './panchang';
+import { buildDasha } from './dasha';
+import { buildTransits } from './transits';
+import { prepareAsk } from './ask-route';
+import { buildFestivals } from './festivals';
+import { buildDates } from './dates';
 import { buildBrands } from './brands';
+import { buildReportsHub, buildYearAhead } from './reports';
 import { consents, profiles } from './profiles';
 
 const cookie = '__Host-bhava-consumer';
@@ -138,29 +146,51 @@ export async function consumer(
       ).rows[0];
       if (!session) throw new ApiError(401, 'signIn');
       language = session.locale;
+      const ask = route === 'ask' && req.method === 'POST';
+      const reports = route === 'reports' || route === 'year-ahead';
       if (
-        req.method === 'GET' &&
-        ['home', 'panchang', 'chart', 'brands', 'new-clothes', 'compatibility'].includes(route)
+        ask ||
+        (req.method === 'GET' && [
+          'home', 'panchang', 'chart', 'brands', 'new-clothes',
+          'compatibility', 'dasha', 'transits', 'baby-names', 'reports', 'year-ahead',
+          'festivals', 'dates', 'planner',
+        ].includes(route))
       ) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
         if (route === 'home' && period === null) return invalid();
+        if (route === 'year-ahead' && url.searchParams.get('year') !== '2027') return invalid();
+        const requestedView = url.searchParams.get('view');
+        const view = requestedView === 'sky' || requestedView === 'sade-sati' || requestedView === 'saturn-ahead'
+          ? requestedView : null;
+        if (route === 'transits' && view === null) return invalid();
         const category = url.searchParams.get('category');
         if (route === 'brands' && category !== 'cars' && category !== 'mobiles') return invalid();
+        const babyNames = route === 'baby-names';
+        const requestedProfile = babyNames ? url.searchParams.get('profile') : null;
+        if (requestedProfile !== null && uuid(requestedProfile).toLowerCase() !== session.active_profile_id)
+          throw new ApiError(404, 'missing');
         const lang = locale(
-          ((route === 'brands' || route === 'compatibility') && url.searchParams.get('lang')) || session.locale,
+          ((reports || route === 'brands' || route === 'compatibility') && url.searchParams.get('lang')) || session.locale,
         );
-        const profile = (
+        const ownedProfile = async (id: string | null) => (
           await db.query(
-            `SELECT p.id,p.display_name AS name,p.birth_instant,p.time_precision AS "timePrecision",
-          l.latitude,l.longitude,l.iana_zone AS "timeZone",l.city,l.name_kn,l.name_hi
+            `SELECT p.id,p.display_name AS name,p.birth_instant,p.relation,p.time_precision AS "timePrecision",
+          l.latitude,l.longitude,l.iana_zone AS "timeZone",p.iana_zone AS "birthZone",l.city,l.name_kn,l.name_hi
           FROM profiles p JOIN places l ON l.id=p.place_id
           WHERE p.id=$1 AND p.user_id=$2 AND p.deleted_at IS NULL`,
-            [session.active_profile_id, session.user_id],
+            [id, session.user_id],
           )
         ).rows[0];
-        if (!profile) throw new ApiError(409, 'addProfile');
+        const profile = await ownedProfile(session.active_profile_id);
+        if (requestedProfile !== null && !profile) throw new ApiError(404, 'missing');
+        if (!profile || (babyNames && profile.relation !== 'child'))
+          throw new ApiError(409, 'addProfile');
+        const partnerId = route === 'dates' ? url.searchParams.get('partner') : null;
+        const partner = partnerId === null ? undefined : await ownedProfile(uuid(partnerId));
+        if (partnerId !== null && !partner) throw new ApiError(404, 'missing');
+        if (partner?.id === profile.id) return invalid();
         let pair;
         if (route === 'compatibility') {
           const a = uuid(url.searchParams.get('a')).toLowerCase();
@@ -209,22 +239,51 @@ export async function consumer(
         });
         const input = toInput(profile);
         const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
+        const pin = url.searchParams.get('date');
+        const phrasing = aiConsent ? phrasingPort : undefined;
+        if (ask) {
+          const answer = await prepareAsk(pool, db, session, input, body, {
+            locale: lang, approved: approvedRules, enabled, environment: settings.environment,
+            pin, phrasingPort: phrasing,
+          });
+          return async () => json(await answer());
+        }
         if (route === 'new-clothes') return async () => json(await buildNewClothes(
           input, lang, approvedRules, enabled, settings.environment,
-          url.searchParams.get('day'), url.searchParams.get('date'),
+          url.searchParams.get('day'), pin,
         ));
-        const args = [lang, approvedRules, enabled, settings.environment,
-          url.searchParams.get('date'), undefined, aiConsent ? phrasingPort : undefined] as const;
+        if (reports) {
+          const options = { locale: lang, approvedRules, enabled, environment: settings.environment,
+            pin, phrasingPort: phrasing } as const;
+          return async () => json(route === 'reports'
+            ? await buildReportsHub(input, options)
+            : await buildYearAhead(input, 2027, options));
+        }
+        const args = [lang, approvedRules, enabled, settings.environment, pin, undefined, phrasing] as const;
         if (pair) {
           const partners = [toInput(pair[0]), toInput(pair[1])] as const;
           return async () => json(await buildCompatibility(input, partners, ...args));
         }
+        if (route === 'planner')
+          return async () => json(await buildPlanner(input, ...args));
         return async () => {
           if (period && route === 'home')
             return json(await buildHome(input, period, ...args));
           if (route === 'chart') return json(await buildChart(input, ...args));
+          if (route === 'dasha') return json(await buildDasha(input, ...args));
+          if (route === 'transits' && view) return json(await buildTransits(input, view, ...args));
           if (route === 'brands' && (category === 'cars' || category === 'mobiles'))
             return json(await buildBrands(input, category, ...args));
+          if (babyNames)
+            return json(await buildBabyNames({ ...input, timeZone: profile.birthZone }, ...args));
+          if (route === 'festivals')
+            return json(await buildFestivals(input, url.searchParams.get('month'), enabled,
+              settings.environment, pin));
+          if (route === 'dates')
+            return json(await buildDates(input, {
+              activity: url.searchParams.get('activity'), from: url.searchParams.get('from'),
+              to: url.searchParams.get('to'), partner: partner && toInput(partner),
+            }, ...args));
           return json(await buildPanchang(input, ...args));
         };
       }

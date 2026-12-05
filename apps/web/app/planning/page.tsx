@@ -1,7 +1,7 @@
 import { catalogue } from '@bhava360/i18n';
 import { requestLocale } from '../../lib/request-locale';
 import { Shell } from '../shell';
-import { Planner } from './planner';
+import { Planner } from './live';
 
 export default async function PlannerPage() {
   const locale = await requestLocale();

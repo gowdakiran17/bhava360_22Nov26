@@ -85,5 +85,17 @@
   "transitsOther": "Other Saturn phases (Ashtama, Kantaka) are listed here as they come.",
   "transitsFamily": "Sade Sati for your family",
   "transitsFamilyCopy": "See Ravi's and Kabir's Saturn cycles",
-  "transitsSoon": "Coming soon"
+  "transitsSoon": "Coming soon",
+  "transitsLiveStamp": "Sky now · {date}",
+  "transitsLiveUntil": "Until {date}",
+  "transitsLiveRising": "Rising phase",
+  "transitsLiveMiddle": "Middle phase",
+  "transitsLiveClosing": "Last phase",
+  "transitsLiveOutside": "No active Sade Sati phase",
+  "transitsLiveMove": "Rahu to {rahu}, Ketu to {ketu}",
+  "transitsLiveAreas": "Life areas",
+  "transitsLiveReturn": "Saturn returns on {date}.",
+  "transitsLiveNextPhase": "Saturn’s next phase",
+  "chartLiveReading": "Reading",
+  "chartLiveFooter": "Guidance for reflection."
 }

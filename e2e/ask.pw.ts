@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir } from 'node:fs/promises';
 import { catalogue } from '../packages/i18n/src';
@@ -17,7 +17,7 @@ for (const locale of ['en', 'kn'] as const) {
           if (new URL(request.url()).pathname.startsWith('/consumer/')) consumerRequests.push(request.url());
         });
         await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-        await page.goto(`/ask?lang=${locale}&view=${view}`);
+        await page.goto(`/dev/gallery/ask?lang=${locale}&view=${view}`);
         await page.evaluate(() => document.fonts.ready);
         await expect(page.locator('main')).toHaveAttribute('data-view', view);
         await expect(page.getByRole('navigation')).toHaveCount(0);
@@ -36,7 +36,7 @@ for (const locale of ['en', 'kn'] as const) {
         expect(consumerRequests).toEqual([]);
 
         if (view === 'chat') {
-          await page.goto(`/ask?lang=${locale}&view=chat&why=1`);
+          await page.goto(`/dev/gallery/ask?lang=${locale}&view=chat&why=1`);
           await page.evaluate(() => document.fonts.ready);
           await expect(page.locator('details')).toHaveAttribute('open', '');
           // Give the scrollable thread enough room to show the expanded answer in one image.
@@ -55,7 +55,7 @@ for (const locale of ['en', 'kn'] as const) {
 
 test('only the two approved questions advance the local thread', async ({ page }) => {
   const copy = catalogue('en');
-  await page.goto('/ask?lang=en');
+  await page.goto('/dev/gallery/ask?lang=en');
   const main = page.locator('main');
   const dialog = page.getByRole('dialog', { name: copy.comingSoon });
   const input = page.getByRole('textbox', { name: copy.askPlaceholder });
@@ -103,4 +103,136 @@ test('Back uses page history and falls back to Home on a direct visit', async ({
   await direct.getByRole('link', { name: 'Back' }).click();
   await expect(direct).toHaveURL(/\/\s*$/);
   await direct.close();
+});
+
+const liveDir = 'artifacts/screens/LIVE-10';
+test.beforeAll(async () => { await mkdir(liveDir, { recursive: true }); });
+
+async function liveFixture(page: Page, {
+  signedOut = false, ai = false, mismatch = false, waitForAnswer,
+}: { signedOut?: boolean; ai?: boolean; mismatch?: boolean; waitForAnswer?: Promise<void> } = {}) {
+  const profiles = ['Asha', 'Ravi'].map(display_name => ({
+    id: display_name.toLowerCase(), display_name, iana_zone: 'Asia/Kolkata',
+  }));
+  let active = profiles[0].id;
+  const changes: unknown[] = [];
+  let sent = 0;
+  let consentReads = 0;
+  const instantUtc = '2026-12-03T04:11:00.000Z';
+  await page.route('**/consumer/**', async route => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (signedOut) return route.fulfill({ status: 401, json: {} });
+    if (path === '/consumer/session') return route.fulfill({ json: { active_profile_id: active } });
+    if (path === '/consumer/profiles') return route.fulfill({ json: profiles });
+    if (path.endsWith('/switch')) {
+      active = path.split('/')[3];
+      return route.fulfill({ json: { active_profile_id: active } });
+    }
+    if (path === '/consumer/panchang') return route.fulfill({ json: {
+      profileId: active, localDate: '2026-12-03', timeZone: 'Asia/Kolkata', instantUtc,
+      feed: { suits: catalogue('en').askTodayLead, aiLine: null },
+    } });
+    if (path === '/consumer/consents') {
+      if (request.method() === 'POST') {
+        changes.push(request.postDataJSON());
+        ai = true;
+      } else consentReads++;
+      return route.fulfill({ json: Object.entries({
+        adult: true, terms: true, birthDetails: true, ai, updates: consentReads > 1, analytics: false,
+      }).flatMap(([purpose, granted]) => [
+        { purpose, granted, version: 'fixture-v1', recorded_at: '2026-12-03T03:00:00Z' },
+        { purpose, granted: !granted, version: 'fixture-v0', recorded_at: '2026-12-02T03:00:00Z' },
+      ]) });
+    }
+    if (path === '/consumer/ask') {
+      sent++;
+      await waitForAnswer;
+      if (mismatch) active = profiles[1].id;
+      const text = 'You can compare collection times that leave room for the handover checks.';
+      return route.fulfill({ json: {
+        profileId: active, localDate: '2026-12-03', timeZone: 'Asia/Kolkata', instantUtc,
+        threadId: 'thread-fixture', remaining: 4, timingDate: '2026-12-14',
+        feed: {
+          title: catalogue('en').askTiming, text, aiLine: ai ? text : null,
+          grounded: true, purchaseNote: true,
+          sunriseUtc: '2026-12-14T01:03:00Z', sunsetUtc: '2026-12-14T12:25:00Z',
+          windows: [
+            { startUtc: '2026-12-14T01:03:00Z', endUtc: '2026-12-14T02:00:00Z', label: catalogue('en').askMorning },
+            { startUtc: '2026-12-14T06:44:00Z', endUtc: '2026-12-14T07:41:00Z', label: catalogue('en').askMidday },
+            { startUtc: '2026-12-14T09:35:00Z', endUtc: '2026-12-14T10:32:00Z', label: catalogue('en').askAfternoon },
+          ],
+          quiet: { startUtc: '2026-12-14T02:28:00Z', endUtc: '2026-12-14T03:54:00Z' },
+        },
+      } });
+    }
+    await route.fulfill({ status: 404, json: {} });
+  });
+  return { changes, sent: () => sent };
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test('live Ask on a ' + theme + ' phone keeps the empty, consent and chat layouts', async ({ page }) => {
+    const c = catalogue('en');
+    const fixture = await liveFixture(page);
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+    await page.goto('/ask?lang=en');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('main')).toHaveAttribute('data-view', 'empty');
+    await expect(page.getByText('Hi Asha,', { exact: false })).toBeVisible();
+    await expect(page.getByText(c.askChartProfile.replace('{name}', 'Asha'))).toBeVisible();
+    await page.screenshot({ path: liveDir + '/' + theme + '-empty-390x844.png' });
+    await page.getByRole('button', { name: c.askCar, exact: true }).click();
+    const consent = page.getByRole('dialog', { name: c.askConsentTitle });
+    await expect(consent).toBeVisible();
+    expect(fixture.sent()).toBe(0);
+    await page.screenshot({ path: liveDir + '/' + theme + '-consent-390x844.png' });
+    await consent.getByRole('button', { name: c.askConsentNo }).click();
+    await expect(page.locator('main')).toHaveAttribute('data-view', 'chat');
+    await expect(page.locator('.ask-answer .ask-sparkle')).toHaveCount(0);
+    await expect(page.locator('.ask-answer h2')).toBeInViewport();
+    await page.screenshot({ path: liveDir + '/' + theme + '-chat-390x844.png' });
+    await page.getByText(c.askWhy, { exact: true }).click();
+    await expect(page.locator('.ask-why ol')).toHaveText(c.comingSoon);
+    expect(fixture.changes).toEqual([]);
+    await page.getByRole('button', { name: /Asha’s chart/ }).click();
+    await page.getByRole('button', { name: 'Ravi', exact: true }).click();
+    await expect(page.getByText('Hi Ravi,', { exact: false })).toBeVisible();
+    await expect(page.locator('.ask-user-message')).toHaveCount(0);
+  });
+}
+
+test('live Ask preserves latest consent values and marks only phrased text', async ({ page }) => {
+  const c = catalogue('en');
+  let release!: () => void;
+  const waitForAnswer = new Promise<void>(resolve => { release = resolve; });
+  const fixture = await liveFixture(page, { waitForAnswer });
+  await page.goto('/ask?lang=en');
+  await page.getByRole('button', { name: c.askCar, exact: true }).click();
+  await page.getByRole('button', { name: c.askConsentYes }).click();
+  try {
+    await expect(page.locator('main')).toHaveAttribute('data-view', 'stream');
+    await expect(page.locator('.ask-partial')).toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('.ask-answer .ask-sparkle')).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(page.locator('.ask-answer .ask-sparkle')).toHaveText(c.aiBadge);
+  expect(fixture.changes).toEqual([{
+    adult: true, terms: true, birthDetails: true, ai: true, updates: true, analytics: false, consent_version: 'fixture-v1',
+  }]);
+});
+
+test('live Ask shows sign-in after a 401 and ignores a response for another profile', async ({ page, context }) => {
+  const signedOut = await context.newPage();
+  await liveFixture(signedOut, { signedOut: true });
+  await signedOut.goto('/ask?lang=en');
+  await expect(signedOut.getByRole('link', { name: catalogue('en').signIn })).toBeVisible();
+  await signedOut.close();
+
+  await liveFixture(page, { ai: true, mismatch: true });
+  await page.goto('/ask?lang=en');
+  await page.getByRole('button', { name: catalogue('en').askCar, exact: true }).click();
+  await expect(page.getByText('Hi Ravi,', { exact: false })).toBeVisible();
+  await expect(page.locator('.ask-answer')).toHaveCount(0);
 });

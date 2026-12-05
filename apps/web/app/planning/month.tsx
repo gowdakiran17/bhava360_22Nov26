@@ -1,23 +1,33 @@
-import { Card, EmptyState, GlyphIcon } from '@bhava360/ui';
+import { Card, GlyphIcon } from '@bhava360/ui';
 import type { Locale } from '@bhava360/i18n';
-import { bestDates, tones, markers, datePart, type Copy } from './sample';
+import type { Copy, PlannerData, Pick } from './data';
 export function Month({
   c,
   locale,
-  ready,
-  purchase,
+  data,
+  picks,
+  unavailable,
   selected,
   onDay,
   onSoon,
 }: {
   c: Copy;
   locale: Locale;
-  ready: boolean;
-  purchase: boolean;
-  selected: boolean;
+  data: PlannerData | null;
+  picks: readonly Pick[];
+  unavailable: React.ReactNode;
+  selected: number | null;
   onDay: (n: number) => void;
   onSoon: (s: string) => void;
 }) {
+  const weekday = new Intl.DateTimeFormat(
+    locale === 'en' ? 'en-GB' : locale,
+    {
+      weekday: 'short',
+      timeZone: 'UTC',
+    },
+  );
+  const number = new Intl.NumberFormat(locale);
   const legend = [
     'supportive',
     'steady',
@@ -45,35 +55,41 @@ export function Month({
           <GlyphIcon name="chev" size={16} />
         </button>
       </header>
-      {ready ? (
+      {data ? (
         <>
           <div
             className="plan-grid"
             role="group"
-            aria-label={c.sampleMonthSubtitle}
+            aria-label={data.monthTitle}
           >
-            {[7, 8, 9, 10, 11, 12, 13].map((n) => (
-              <strong key={n}>
-                {locale === 'en'
-                  ? datePart(locale, n, { weekday: 'short' }).slice(0, 2)
-                  : datePart(locale, n, { weekday: 'short' })}
-              </strong>
+            {Array.from({ length: 7 }, (_, i) => {
+              // 5 January 1970 was a Monday.
+              const name = weekday.format(Date.UTC(1970, 0, 5 + i));
+              return (
+                <strong key={i}>
+                  {locale === 'en' ? name.slice(0, 2) : name}
+                </strong>
+              );
+            })}
+            {Array.from({ length: data.firstWeekday }, (_, i) => (
+              <span key={i} />
             ))}
-            <span />
-            {tones.map((tone, i) => {
+            {data.tones.map((tone, i) => {
               const day = i + 1,
-                best = purchase && bestDates.some((x) => x.day === day),
-                mark = markers[day];
+                best = picks.some((x) => x.day === day),
+                mark = data.markers[day];
               return (
                 <button
                   key={day}
                   className="plan-date"
                   data-past={!tone}
                   data-best={best}
-                  aria-current={day === 3 ? 'date' : undefined}
-                  aria-pressed={day === 14 && selected}
+                  aria-current={
+                    day === data.currentDay ? 'date' : undefined
+                  }
+                  aria-pressed={day === selected}
                   aria-label={[
-                    datePart(locale, day, { day: 'numeric', month: 'long' }),
+                    data.datePart(day, { day: 'numeric', month: 'long' }),
                     tone && c[tone],
                     best && c.plannerBestMark,
                     mark && c[mark],
@@ -82,7 +98,7 @@ export function Month({
                     .join(', ')}
                   onClick={() => onDay(day)}
                 >
-                  {day}
+                  {number.format(day)}
                   {tone && <i data-mark={tone} />}
                   {mark && <i className="corner-pip" data-mark={mark} />}
                 </button>
@@ -98,11 +114,11 @@ export function Month({
             ))}
           </div>
           <p className="plan-key">
-            <b>{c.homeKeyDates}:</b> {c.plannerKeys}
+            <b>{c.homeKeyDates}:</b> {data.keys}
           </p>
         </>
       ) : (
-        <EmptyState title={c.comingSoon} />
+        unavailable
       )}
     </Card>
   );

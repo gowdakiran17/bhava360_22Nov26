@@ -1,23 +1,20 @@
 'use client';
 
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode, type CSSProperties } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { BottomNav, GlyphIcon, Sheet } from '@bhava360/ui';
+import type { TransitView, TransitsDTO } from '../../../../api/src/consumer/transits';
+import { ChartFeedStatus, ChartProfile, useChartFeed } from '../live-feed';
+import { chartHref } from '../live-display';
+import { liveTransits, slow, fast, phases, steps } from './display';
 import './transits.css';
 
 type Copy = ReturnType<typeof catalogue>;
 type Glyph = ComponentProps<typeof GlyphIcon>['name'];
-type View = 'sky' | 'sade-sati' | 'saturn-ahead';
-
 const root = '/chart/transits';
-// Asha's frozen Lahiri sample uses mean-node dates.
-const slow = ['Saturn', 'Jupiter', 'Rahu', 'Ketu'] as const;
-const fast = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars'] as const;
-const phases = ['RisingPhase', 'MiddlePhase', 'LastPhase'] as const;
-const steps = ['Ends', 'Fourth', 'Period', 'Next'] as const;
 
-function Orb() {
-  return <span className="transits-orb" aria-hidden="true"><GlyphIcon name="spark" size={16} /></span>;
+function Orb({ sparkle = true }: { sparkle?: boolean }) {
+  return <span className="transits-orb" aria-hidden="true">{sparkle && <GlyphIcon name="spark" size={16} />}</span>;
 }
 
 function Icon({ glyph, tone }: { glyph: Glyph; tone?: 'slow' | 'current' }) {
@@ -32,10 +29,10 @@ function Hero({ stamp, title, children }: { stamp: ReactNode; title: string; chi
   </section>;
 }
 
-function Reading({ c, children }: { c: Copy; children: string }) {
+function Reading({ c, children, ai }: { c: Copy; children: string | null; ai: boolean }) {
   return <section className="transits-reading">
-    <h3 className="transits-kicker"><Orb />{c.transitsAI}</h3>
-    <p>{children}</p>
+    <h3 className="transits-kicker"><Orb sparkle={ai} />{ai ? c.transitsAI : c.chartLiveReading}</h3>
+    <p>{children ?? c.transitsSoon}</p>
   </section>;
 }
 
@@ -67,7 +64,10 @@ function Movers({ c, group, openMove }: { c: Copy; group: 'slow' | 'fast'; openM
   </section>;
 }
 
-function MoveSheet({ c, open, close }: { c: Copy; open: boolean; close: () => void }) {
+function MoveSheet({ c, open, close, sample, reading }: {
+  c: Copy; open: boolean; close: () => void; sample: boolean;
+  reading?: { text: string | null; aiLine: string | null };
+}) {
   return <div className="transits-move">
     <Sheet open={open} onClose={close} title={c.transitsMove} closeLabel={c.transitsClose}>
       <section className="transits-move-hero">
@@ -78,7 +78,7 @@ function MoveSheet({ c, open, close }: { c: Copy; open: boolean; close: () => vo
         <div><dt>{c.transitsRahuName}</dt><dd>{c.transitsRahuHouse}</dd></div>
         <div><dt>{c.transitsKetuName}</dt><dd>{c.transitsKetuHouse}</dd></div>
       </dl>
-      <Reading c={c}>{c.transitsMoveAI}</Reading>
+      <Reading c={c} ai={sample || Boolean(reading?.aiLine)}>{sample ? c.transitsMoveAI : reading?.text ?? null}</Reading>
       <section className="transits-sheet-card">
         <h3 className="transits-kicker">{c.transitsFromMoon}</h3><p>{c.transitsMoonNote}</p>
       </section>
@@ -87,25 +87,36 @@ function MoveSheet({ c, open, close }: { c: Copy; open: boolean; close: () => vo
   </div>;
 }
 
-function SadeSati({ c, ahead }: { c: Copy; ahead: string }) {
+function SadeSati({ c, ahead, sample, live }: {
+  c: Copy; ahead: string; sample: boolean; live: ReturnType<typeof liveTransits> | null;
+}) {
+  const active = sample ? 2 : live?.phaseIndex ?? -1;
+  const years = sample ? ['2020', '2023', '2025', '2028'] : live?.years ?? [];
+  const barStyle = sample ? undefined : {
+    '--tr-marker': 'var(--goldtext)',
+  } as CSSProperties;
+  const inactive = { background: 'var(--tr-band)' };
   return <>
     <Hero stamp={c.transitsCycle} title={c.transitsStretch}>{c.transitsCycleIntro}</Hero>
     <section className="transits-group">
       <div className="transits-card">
-        <div className="transits-timeline" aria-hidden="true">
-          <div className="transits-bar"><i /><i /><i /></div>
-          <div className="transits-years"><span>2020</span><span>2023</span><span>2025</span><span>2028</span></div>
+        <div className="transits-timeline" aria-hidden="true" style={barStyle}>
+          <div className="transits-bar" style={sample ? undefined : live?.barStyle ?? { '--goldtext': 'transparent' } as CSSProperties}>
+            {phases.map((phase, index) => <i key={phase}
+              style={sample ? undefined : live?.phaseStyles?.[index] ?? inactive} />)}
+          </div>
+          <div className="transits-years">{years.map((year, index) => <span key={index}>{year}</span>)}</div>
         </div>
         <ul>
-          {phases.map(phase => {
-            const current = phase === 'LastPhase';
+          {phases.map((phase, index) => {
+            const current = index === active;
             const row = <>
               <Icon glyph="orbit" tone={current ? 'current' : undefined} />
               <span><strong>{c[`transits${phase}`]}</strong><small>{c[`transits${phase}Copy`]}</small></span>
               {current && <span className="transits-pill">{c.transitsNow}</span>}
             </>;
             return <li key={phase}>
-              {current ? <a className="transits-row" href={ahead} aria-description={c.transitsAhead}>{row}</a>
+              {current || (!sample && active === -1 && index === phases.length - 1) ? <a className="transits-row" href={ahead} aria-description={c.transitsAhead}>{row}</a>
                 : <div className="transits-row">{row}</div>}
             </li>;
           })}
@@ -113,12 +124,12 @@ function SadeSati({ c, ahead }: { c: Copy; ahead: string }) {
       </div>
       <p className="transits-aside">{c.transitsReturn}</p>
     </section>
-    <Reading c={c}>{c.transitsSadeAI}</Reading>
+    <Reading c={c} ai={sample || Boolean(live?.reading?.aiLine)}>{sample ? c.transitsSadeAI : live?.reading?.text ?? null}</Reading>
     <section className="transits-group">
       <h2>{c.transitsHelp}</h2>
       <ul className="transits-card">
-        {[c.transitsRoutine, c.transitsSaving, c.transitsElders].map(help => (
-          <li key={help} className="transits-help"><span aria-hidden="true"><GlyphIcon name="check2" size={14} /></span>{help}</li>
+        {[c.transitsRoutine, c.transitsSaving, c.transitsElders].map((help, index) => (
+          <li key={index} className="transits-help"><span aria-hidden="true"><GlyphIcon name="check2" size={14} /></span>{help}</li>
         ))}
       </ul>
     </section>
@@ -149,15 +160,21 @@ function SaturnAhead({ c }: { c: Copy }) {
   </>;
 }
 
-export function Transits({ locale, view, preserveLocale = false }: {
+export function Transits({ locale, view, preserveLocale = false, sample = false, date }: {
   locale: Locale;
-  view: View;
+  view: TransitView;
   preserveLocale?: boolean;
+  sample?: boolean;
+  date?: string;
 }) {
-  const c = catalogue(locale);
+  const state = useChartFeed<TransitsDTO>(sample ? null : 'transits?view=' + view +
+    (date ? '&date=' + encodeURIComponent(date) : ''), locale);
+  const live = state.data?.feed ? liveTransits(state.data, locale) : null;
+  const c = live?.copy ?? catalogue(locale);
   const [moveOpen, setMoveOpen] = useState(false);
   const [remind, setRemind] = useState(true);
-  const href = (path: string) => preserveLocale ? `${path}?lang=${locale}` : path;
+  const [comingSoon, setComingSoon] = useState(false);
+  const href = (path: string) => chartHref(path, locale, preserveLocale, date, sample);
   const back = view === 'sky' ? '/chart' : view === 'sade-sati' ? root : root + '/sade-sati';
   const title = view === 'sky' ? c.transitsTitle : view === 'sade-sati' ? c.transitsSade : c.transitsAhead;
 
@@ -165,12 +182,13 @@ export function Transits({ locale, view, preserveLocale = false }: {
     <header className="transits-header">
       <a href={href(back)} aria-label={c.transitsBack}><GlyphIcon name="back" size={22} /></a>
       <h1>{title}</h1>
-      <Orb />
+      <Orb sparkle={sample} />
     </header>
-    <p className="transits-banner">{c.transitsBanner}</p>
+    <ChartProfile className="transits-banner" locale={locale} {...state} caption={sample ? c.transitsBanner : undefined} />
     <div className="transits-content" data-view={view}>
-      {view === 'sky' && <>
-        <Hero stamp={<time dateTime="2026-12-03T09:40:00+05:30">{c.transitsSkyStamp}</time>} title={c.transitsSkyHeading}>{c.transitsSkyIntro}</Hero>
+      {!sample && !live && <ChartFeedStatus locale={locale} title={title} {...state} />}
+      {(sample || live) && view === 'sky' && <>
+        <Hero stamp={<time dateTime={live?.instantUtc ?? '2026-12-03T09:40:00+05:30'}>{c.transitsSkyStamp}</time>} title={c.transitsSkyHeading}>{c.transitsSkyIntro}</Hero>
         <a className="transits-card transits-row transits-entry" href={href(root + '/sade-sati')}>
           <Icon glyph="clock" tone="current" />
           <span><strong>{c.transitsLastEntry}</strong><small>{c.transitsLastEntryCopy}</small></span>
@@ -179,17 +197,23 @@ export function Transits({ locale, view, preserveLocale = false }: {
         <Movers c={c} group="slow" openMove={() => setMoveOpen(true)} />
         <Movers c={c} group="fast" openMove={() => setMoveOpen(true)} />
         <button className="transits-card transits-remind" type="button" role="switch"
-          aria-checked={remind} onClick={() => setRemind(!remind)}>
-          <strong>{c.transitsRemind}</strong><span aria-hidden="true" />
+          aria-checked={sample && remind} onClick={() => sample ? setRemind(!remind) : setComingSoon(true)}>
+          <strong>{c.transitsRemind}{!sample && ' · ' + c.transitsSoon}</strong><span aria-hidden="true" />
         </button>
       </>}
-      {view === 'sade-sati' && <SadeSati c={c} ahead={href(root + '/saturn-ahead')} />}
-      {view === 'saturn-ahead' && <SaturnAhead c={c} />}
-      <footer>{c.transitsFooter}</footer>
+      {(sample || live) && view === 'sade-sati' && <SadeSati c={c} sample={sample} live={live} ahead={href(root + '/saturn-ahead')} />}
+      {(sample || live) && view === 'saturn-ahead' && <SaturnAhead c={c} />}
+      <footer>{sample ? c.transitsFooter : c.chartLiveFooter}</footer>
     </div>
     <BottomNav floating active="chart" label={c.navigation}
       hrefs={{ home: href('/'), chart: href('/chart'), planning: href('/planning'), ask: href('/ask'), more: href('/more') }}
       labels={{ home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore }} />
-    {view === 'sky' && <MoveSheet c={c} open={moveOpen} close={() => setMoveOpen(false)} />}
+    {(sample || live) && view === 'sky' && <MoveSheet c={c} sample={sample} reading={live?.reading}
+      open={moveOpen} close={() => setMoveOpen(false)} />}
+    {comingSoon && <div className="transits-move">
+      <Sheet open title={c.transitsRemind} closeLabel={c.transitsClose} onClose={() => setComingSoon(false)}>
+        <p>{c.transitsSoon}</p>
+      </Sheet>
+    </div>}
   </main>;
 }

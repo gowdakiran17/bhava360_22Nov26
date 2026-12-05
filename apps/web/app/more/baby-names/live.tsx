@@ -1,0 +1,176 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { catalogue, type Locale } from '@bhava360/i18n';
+import { EmptyState, ProfileSwitcher, Skeleton } from '@bhava360/ui';
+import type { BabyNamesDTO } from '../../../../api/src/consumer/baby-names';
+import { SignInCard } from '../../signin/sign-in-card';
+import { BabyNames, type View } from './baby-names';
+import { Action } from './chrome';
+
+export type LiveNames = BabyNamesDTO;
+export type LiveEntry = NonNullable<
+  NonNullable<BabyNamesDTO['feed']>['names']
+>[number];
+
+type Profile = { id: string; display_name: string; relation: string };
+type Load = {
+  state: 'loading' | 'ready' | 'empty' | 'error' | 'signed-out';
+  profiles: { id: string; name: string }[];
+  active: string | null;
+  data: LiveNames | null;
+};
+
+const initial: Load = {
+  state: 'loading',
+  profiles: [],
+  active: null,
+  data: null,
+};
+
+export function LiveBabyNames({
+  locale,
+  view,
+}: {
+  locale: Locale;
+  view: View;
+}) {
+  const c = catalogue(locale);
+  const [load, setLoad] = useState(initial);
+  const [revision, refresh] = useState(0);
+  const [switcher, setSwitcher] = useState(false);
+  const current = useRef(0);
+  const pending = useRef(false);
+
+  useEffect(() => {
+    if (pending.current) return;
+    const id = ++current.current;
+    const abort = new AbortController();
+    async function get(path: string) {
+      const response = await fetch('/consumer/' + path, {
+        cache: 'no-store',
+        signal: abort.signal,
+      });
+      if (!response.ok) throw response.status;
+      return response.json();
+    }
+    async function read() {
+      setLoad((previous) => ({ ...previous, state: 'loading', data: null }));
+      try {
+        const session = await get('session');
+        const rows: Profile[] = await get('profiles');
+        const active = session.active_profile_id;
+        const profiles = rows
+          .filter((row) => row.relation === 'child')
+          .map((row) => ({ id: row.id, name: row.display_name }));
+        if (id !== current.current) return;
+        const hasChild = profiles.some((profile) => profile.id === active);
+        const base = { profiles, active, data: null };
+        setLoad({ ...base, state: hasChild ? 'loading' : 'empty' });
+        if (!hasChild) return;
+        const data: LiveNames = await get(
+          'baby-names?profile=' + encodeURIComponent(active),
+        );
+        if (id !== current.current) return;
+        if (data.profileId !== active) {
+          refresh((previous) => previous + 1);
+          return;
+        }
+        setLoad({ ...base, state: 'ready', data });
+      } catch (error) {
+        if (id !== current.current) return;
+        setLoad((previous) =>
+          error === 401
+            ? { ...initial, state: 'signed-out' }
+            : {
+                ...previous,
+                state: error === 409 ? 'empty' : 'error',
+                data: null,
+              },
+        );
+      }
+    }
+    void read();
+    return () => {
+      ++current.current;
+      abort.abort();
+    };
+  }, [locale, revision]);
+
+  async function select(id: string) {
+    if (pending.current || id === load.active) return;
+    ++current.current;
+    pending.current = true;
+    setLoad((previous) => ({
+      ...previous,
+      active: null,
+      state: 'loading',
+      data: null,
+    }));
+    try {
+      const response = await fetch(
+        '/consumer/profiles/' + encodeURIComponent(id) + '/switch',
+        {
+          method: 'POST',
+          cache: 'no-store',
+        },
+      );
+      if (!response.ok) throw response.status;
+      refresh((previous) => previous + 1);
+    } catch (error) {
+      setLoad((previous) =>
+        error === 401
+          ? { ...initial, state: 'signed-out' }
+          : { ...previous, state: 'error' },
+      );
+    } finally {
+      pending.current = false;
+    }
+  }
+
+  const openProfiles = () => setSwitcher(true);
+  const add = () => window.location.assign('/more/me/family?lang=' + locale);
+  const unavailable =
+    load.state === 'signed-out' ? (
+      <SignInCard locale={locale} />
+    ) : load.state === 'loading' ? (
+      <Skeleton label={c.namesTitle} />
+    ) : load.state === 'error' ? (
+      <section className="names-panel">
+        <EmptyState title={c.homeLiveError} />
+        <Action onClick={() => refresh((previous) => previous + 1)}>
+          {c.homeLiveRetry}
+        </Action>
+      </section>
+    ) : (
+      <section className="names-panel">
+        <EmptyState title={c.dsEmpty} />
+        <Action onClick={load.profiles.length ? openProfiles : add}>
+          {load.profiles.length ? c.namesLiveChooseChild : c.namesLiveAddChild}
+        </Action>
+      </section>
+    );
+
+  return (
+    <>
+      <BabyNames
+        key={load.data?.profileId ?? ''}
+        locale={locale}
+        initial={view}
+        live={load.data}
+        unavailable={load.data ? null : unavailable}
+        openProfiles={openProfiles}
+      />
+      <ProfileSwitcher
+        locale={locale}
+        open={switcher}
+        onClose={() => setSwitcher(false)}
+        profiles={load.profiles}
+        selected={load.active ?? ''}
+        onSelect={select}
+        onAdd={add}
+        addLabel={c.namesLiveAddChild}
+      />
+    </>
+  );
+}

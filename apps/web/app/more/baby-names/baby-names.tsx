@@ -1,34 +1,47 @@
 'use client';
 
-import { useState } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { BottomNav, GlyphIcon, Sheet } from '@bhava360/ui';
 import { Orb } from './chrome';
 import { Inputs, Profile, type Mode } from './inputs';
 import { Compare, Results, Shortlist, type Scope } from './results';
-import { compareNames, type DetailName, type Name } from './sample';
-import { Detail, Filters, Share } from './sheets';
+import type { DetailName, Name } from './sample';
+import { GalleryData } from './gallery-data';
+import { Detail, Filters, LiveDetail, Share } from './sheets';
+import type { LiveNames, LiveEntry } from './live';
 
-type View = 'input' | 'profile' | 'results' | 'shortlist' | 'compare';
+export type View = 'input' | 'profile' | 'results' | 'shortlist' | 'compare';
 type Dialog = 'filters' | 'share' | DetailName;
-
-const root = '/more/baby-names';
-const samplePicks = compareNames.map(({ en }) => en);
 
 export function BabyNames({
   locale,
   initial = 'input',
+  root = '/more/baby-names',
+  live,
+  unavailable,
+  openProfiles,
 }: {
   locale: Locale;
   initial?: View;
+  root?: string;
+  live?: LiveNames | null;
+  unavailable?: ReactNode;
+  openProfiles?: () => void;
 }) {
   const c = catalogue(locale);
+  const gallery = useContext(GalleryData);
+  const isLive = !gallery;
+  const samplePicks = gallery?.compareNames.map(({ en }) => en) ?? [];
   const [view, setView] = useState(initial);
   const [mode, setMode] = useState<Mode>('born');
   const [allPadas, setAllPadas] = useState(false);
   const [scope, setScope] = useState<Scope>('exact');
-  const [picked, setPicked] = useState<readonly Name[]>(samplePicks);
+  const [picked, setPicked] = useState<readonly Name[]>(
+    isLive ? [] : samplePicks,
+  );
   const [dialog, setDialog] = useState<Dialog>();
+  const [liveDetail, setLiveDetail] = useState<LiveEntry>();
   const [notice, setNotice] = useState('');
   const [unfilteredScope, setUnfilteredScope] = useState<'exact' | 'all'>(
     'exact',
@@ -48,6 +61,7 @@ export function BabyNames({
 
   function move(next: View) {
     setDialog(undefined);
+    setLiveDetail(undefined);
     setNotice('');
     setView(next);
     window.scrollTo(0, 0);
@@ -63,7 +77,14 @@ export function BabyNames({
     setDialog(name);
   }
 
-  function openName(name: Name) {
+  function openName(name: string) {
+    if (isLive) {
+      setLiveDetail(
+        live?.feed?.names?.find((entry) => entry.spelling === name),
+      );
+      window.scrollTo(0, 0);
+      return;
+    }
     if (name === 'Rajeev' || name === 'Raghav') showDialog(name);
     else setNotice(name);
   }
@@ -95,7 +116,7 @@ export function BabyNames({
     view === 'results' || view === 'shortlist' || view === 'compare';
   const pageTitle =
     view === 'profile'
-      ? c.namesBaby
+      ? (live?.name ?? c.namesBaby)
       : view === 'shortlist'
         ? c.namesShortlist
         : view === 'compare'
@@ -103,6 +124,7 @@ export function BabyNames({
           : c.namesTitle;
   const sheetTitle =
     notice ||
+    (live ? liveDetail?.spelling : null) ||
     (dialog === 'filters'
       ? c.namesFilters
       : dialog === 'share'
@@ -132,9 +154,12 @@ export function BabyNames({
         </a>
       </header>
       <div className="names-content">
-        {view === 'input' && (
+        {unavailable}
+        {!unavailable && view === 'input' && (
           <Inputs
             c={c}
+            live={live ?? undefined}
+            locale={locale}
             mode={mode}
             setMode={setMode}
             all={allPadas}
@@ -147,50 +172,67 @@ export function BabyNames({
             }}
           />
         )}
-        {view === 'profile' && (
+        {!unavailable && view === 'profile' && (
           <Profile
             c={c}
+            live={live ?? undefined}
+            locale={locale}
+            openProfiles={openProfiles}
             resultsHref={localize(root + '?view=results')}
             shortlistHref={localize(root + '?view=shortlist')}
             notice={setNotice}
           />
         )}
-        {view === 'results' && (
+        {!unavailable && view === 'results' && (
           <Results
             c={c}
+            locale={locale}
+            live={live ?? undefined}
             scope={scope}
             setScope={changeScope}
-            openFilters={() => showDialog('filters')}
+            openFilters={() =>
+              isLive ? setNotice(c.namesFilters) : showDialog('filters')
+            }
             openShortlist={() => move('shortlist')}
             openName={openName}
             notice={setNotice}
           />
         )}
-        {view === 'shortlist' && (
+        {!unavailable && view === 'shortlist' && (
           <Shortlist
             c={c}
+            locale={locale}
+            live={live ?? undefined}
             picked={picked}
             pick={pick}
             openName={openName}
             notice={setNotice}
-            openShare={() => showDialog('share')}
+            openShare={() =>
+              isLive ? setNotice(c.namesShare) : showDialog('share')
+            }
             openCompare={() =>
-              samplePicks.every((name) => picked.includes(name))
+              !isLive && samplePicks.every((name) => picked.includes(name))
                 ? move('compare')
                 : setNotice(c.namesCompare)
             }
           />
         )}
-        {view === 'compare' && (
+        {!unavailable && view === 'compare' && (
           <Compare
             c={c}
             notice={setNotice}
-            openShare={() => showDialog('share')}
+            openShare={() =>
+              isLive ? setNotice(c.namesShare) : showDialog('share')
+            }
           />
         )}
-        <footer>
-          {c.footer} {c.namesFamilySample}
-        </footer>
+        {isLive ? (
+          <footer>{c.footer}</footer>
+        ) : (
+          <footer>
+            {c.footer} {c.namesFamilySample}
+          </footer>
+        )}
       </div>
       <BottomNav
         floating
@@ -208,7 +250,13 @@ export function BabyNames({
       <div className="names-dialog" data-sheet={notice ? 'notice' : dialog}>
         <Sheet
           open={!!sheetTitle}
-          onClose={() => (notice ? setNotice('') : setDialog(undefined))}
+          onClose={() => {
+            if (notice) setNotice('');
+            else {
+              setDialog(undefined);
+              setLiveDetail(undefined);
+            }
+          }}
           title={sheetTitle}
           closeLabel={c.closeSheet}
         >
@@ -229,6 +277,14 @@ export function BabyNames({
             )}
             {dialog === 'share' && (
               <Share c={c} locale={locale} notice={setNotice} />
+            )}
+            {live && liveDetail && (
+              <LiveDetail
+                c={c}
+                live={live}
+                entry={liveDetail}
+                notice={setNotice}
+              />
             )}
             {(dialog === 'Rajeev' || dialog === 'Raghav') && (
               <Detail
