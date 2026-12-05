@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import type { AreaReportDTO } from '../apps/api/src/consumer/reports-areas';
 import { catalogue, type Locale } from '../packages/i18n/src';
 
 const dir = 'artifacts/screens/S12';
@@ -15,8 +16,7 @@ const profiles = [
 ];
 const run = promisify(execFile);
 const reports = new Map<string, Promise<unknown>>();
-function fixture(id: string, locale: Locale, year: boolean) {
-  const report = year ? 'year' : 'hub';
+function fixture(id: string, locale: Locale, report: string) {
   const key = [id, locale, report].join('/');
   const pending = reports.get(key) ?? run(process.execPath, [
     '--import', 'tsx', 'e2e/reports-fixtures.mts', id, locale, report,
@@ -25,7 +25,7 @@ function fixture(id: string, locale: Locale, year: boolean) {
   return pending;
 }
 
-async function mockConsumer(page: Page, options: { mismatch?: boolean; initial?: 'signed-out' | 'empty' | 'error' } = {}) {
+async function mockConsumer(page: Page, options: { mismatch?: boolean; initial?: 'signed-out' | 'empty' | 'error'; numerologyOff?: boolean } = {}) {
   let active = 'asha';
   let mismatch = options.mismatch;
   const calls: string[] = [];
@@ -44,17 +44,24 @@ async function mockConsumer(page: Page, options: { mismatch?: boolean; initial?:
       active = 'ravi';
       return route.fulfill({ json: {} });
     }
-    if (pathname === '/consumer/reports' || pathname === '/consumer/year-ahead') {
+    if (['/consumer/reports', '/consumer/year-ahead', '/consumer/report-area'].includes(pathname)) {
       const year = pathname === '/consumer/year-ahead';
       if (options.initial === 'error') {
         options.initial = undefined;
         return route.fulfill({ status: 503 });
       }
       if (year) expect(searchParams.get('year')).toBe('2027');
-      const locale = searchParams.get('lang');
+      const lang = searchParams.get('lang');
+      const locale = lang === 'kn' || lang === 'hi' ? lang : 'en';
       const id = mismatch ? (active === 'asha' ? 'ravi' : 'asha') : active;
       mismatch = false;
-      const data = await fixture(id, locale === 'kn' || locale === 'hi' ? locale : 'en', year);
+      const area = searchParams.get('area');
+      if (area && ['career', 'love-marriage', 'money', 'health'].includes(area)) {
+        const data = await fixture(id, locale, 'areas') as Record<string, AreaReportDTO>;
+        return route.fulfill({ json: data[area] });
+      }
+      const report = area === 'numerology' && options.numerologyOff ? 'numerology-off' : area;
+      const data = await fixture(id, locale, report ?? (year ? 'year' : options.numerologyOff ? 'hub-off' : 'hub'));
       return route.fulfill({ json: data });
     }
     throw new Error('Unexpected consumer request ' + pathname);
@@ -89,7 +96,7 @@ for (const locale of ['en', 'kn'] as const) {
             await expect(main).not.toContainText(/✦ AI|[₹$]\s*\d|\b(?:price|payment)\b/i);
             await expect(main).not.toContainText(c.reportsMethodCopy);
             await expect(main).not.toContainText(c.reportsTechCopy);
-            await expect(main.getByText(c.reportsTech, { exact: true })).toBeVisible();
+            await expect(main.getByText(c.reportsTech, { exact: true })).toHaveCount(0);
           }
           const prefix = `${dir}/${mode === 'live' ? 'live-' : ''}${screen}-${locale}-${theme}`;
           await page.screenshot({ path: prefix + '-390x844.png' });
@@ -106,58 +113,7 @@ for (const locale of ['en', 'kn'] as const) {
   }
 }
 
-async function checkPlaceholders(page: Page, titles: string[], requests: string[]) {
-  const c = catalogue('en');
-  const before = requests.length;
-  for (const title of titles) {
-    const trigger = page.getByRole('button', { name: title, exact: true })
-      .or(page.locator('.reports-tile, button.reports-row').filter({ has: page.getByText(title, { exact: true }) })).first();
-    await trigger.evaluate(el => el.scrollIntoView({ block: 'center' }));
-    await trigger.click();
-    const sheet = page.getByRole('dialog', { name: title });
-    await expect(sheet.getByText(c.comingSoon, { exact: true })).toBeVisible();
-    await expect(sheet.locator('input, form')).toHaveCount(0);
-    await page.keyboard.press('Escape');
-    await expect(trigger).toBeFocused();
-  }
-  expect(requests.slice(before)).toEqual([]);
-}
-
-test('More, Reports and Year Ahead navigate and placeholders stay on device', async ({ page }) => {
-  const c = catalogue('en');
-  const requests: string[] = [];
-  page.on('request', request => {
-    const { pathname } = new URL(request.url());
-    if (pathname.startsWith('/consumer/') || ['fetch', 'xhr'].includes(request.resourceType()))
-      requests.push(request.method() + ' ' + pathname);
-  });
-  await page.route('**/consumer/session', route => route.fulfill({ status: 401, json: {} }));
-
-  const afterSession = async (navigate: () => Promise<unknown>) => {
-    const start = requests.length;
-    const session = page.waitForResponse(response =>
-      response.request().method() === 'GET' &&
-      new URL(response.url()).pathname === '/consumer/session',
-    );
-    await navigate();
-    expect((await session).status()).toBe(401);
-    expect(requests.slice(start)).toEqual(['GET /consumer/session']);
-  };
-
-  await afterSession(() => page.goto('/more?lang=en'));
-  await afterSession(() => page.locator('a[data-art="reports"]').click());
-  await expect(page).toHaveURL(hub + '?lang=en');
-  await expect(page.locator('a.reports-control')).toHaveAttribute('href', '/more?lang=en');
-  await checkPlaceholders(page, [c.reportsCareer, c.reportsSaved, c.settingsNotifications], requests);
-
-  await afterSession(() => page.getByRole('link', { name: c.reportsRead }).click());
-  await expect(page).toHaveURL(hub + yearPath + '?lang=en');
-  await checkPlaceholders(page, [c.reportsShare, c.reportsPDF, c.reportsAsk], requests);
-  await afterSession(() => page.getByRole('link', { name: c.reportsReports }).click());
-  await expect(page).toHaveURL(hub + '?lang=en');
-});
-
-test('uses the active profile and keeps unfinished controls on the device', async ({ page }) => {
+test('uses the active profile across the hub and Year Ahead', async ({ page }) => {
   test.setTimeout(90_000);
   const c = catalogue('en');
   const calls = await mockConsumer(page, { mismatch: true });
@@ -181,18 +137,12 @@ test('uses the active profile and keeps unfinished controls on the device', asyn
   await expect(page.locator('.reports-row-copy').nth(1)).toContainText('Sun in Capricorn');
   expect(calls.filter(call => call === 'GET /consumer/reports')).toHaveLength(2);
 
-  await checkPlaceholders(page, [
-    c.reportsVedic, c.reportsNumerology, c.reportsWestern, c.reportsCareer,
-    c.reportsRelationships, c.reportsMoney, c.reportsHealth, c.reportsProfile,
-    c.reportsWesternTitle, c.reportsSaved, c.settingsNotifications,
-  ], fetches);
   await openYear();
   await expect(page).toHaveURL(hub + yearPath + '?lang=en');
   await expect(page.locator('.reports-cover h1')).toContainText('for Asha');
   await expect(page.locator('.reports-ribbon strong').first()).not.toHaveText(c.comingSoon);
   const ashaPeriods = await page.locator('.reports-ribbon strong').allTextContents();
   const ashaWindows = await page.locator('.reports-key-month .reports-date').allTextContents();
-  await checkPlaceholders(page, [c.reportsShare, c.reportsPDF, c.reportsAsk], fetches);
 
   await page.getByRole('link', { name: c.reportsReports }).click();
   await page.getByRole('button', { name: 'Asha · ' + c.reportsProfileSwitch }).click();
@@ -229,4 +179,70 @@ test('shows sign-in, empty and recoverable error states', async ({ page }) => {
   await expect(page.getByRole('heading', { name: c.homeLiveError })).toBeVisible();
   await page.getByRole('button', { name: c.homeLiveRetry }).click();
   await expect(page.locator('.reports-intro')).toContainText('rising');
+});
+
+const unfinished = /coming soon|\bsoon\b|more coming|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/iu;
+
+for (const locale of ['en', 'kn', 'hi'] as const) {
+  test(`complete Reports screens in ${locale}`, async ({ page }) => {
+    test.setTimeout(90_000);
+    const c = catalogue(locale);
+    await mockConsumer(page);
+    const screens = [
+      ['', '.reports-feature'], [yearPath, '.reports-cover h1'],
+      ['/career', '.reports-summary h2'], ['/love-marriage', '.reports-summary h2'],
+      ['/money', '.reports-summary h2'], ['/health', '.reports-summary h2'],
+      ['/numerology', '.reports-area h2'], ['/western', '.reports-area h2'],
+    ] as const;
+    for (const [suffix, ready] of screens) {
+      await page.goto(hub + suffix + '?lang=' + locale);
+      const main = page.locator('main');
+      await expect(main.locator(ready).first()).toBeVisible();
+      if (suffix === '') {
+        await expect(main.locator('.reports-tile-meta').filter({ hasText: c.reportsReady })).toHaveCount(4);
+        await page.getByRole('button', { name: c.reportsWestern, exact: true }).click();
+        await expect(main.locator('.reports-tile')).toHaveCount(0);
+        await expect(main.getByRole('link', { name: new RegExp(c.reportsWesternTitle) })).toBeVisible();
+        await page.getByRole('button', { name: c.reportsAll, exact: true }).click();
+      }
+      await expect(main).not.toContainText(unfinished);
+    }
+  });
+}
+
+test('numerology explains the disabled module on the hub and report', async ({ page }) => {
+  const c = catalogue('en');
+  await mockConsumer(page, { numerologyOff: true });
+  await page.goto(hub + '?lang=en');
+  await expect(page.getByText(c.reportLiveNumbersOff)).toBeVisible();
+  await page.locator('a[href^="/more/reports/numerology"]').click();
+  await expect(page.getByText(c.reportLiveNumbersOff)).toBeVisible();
+  await expect(page.locator('main')).not.toContainText(unfinished);
+});
+
+test('year actions copy locally, print locally and link to a prefilled Ask question', async ({ page }) => {
+  const c = catalogue('en');
+  const calls = await mockConsumer(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text: string) => document.body.dataset.clipboard = text },
+    });
+    window.print = () => { document.body.dataset.printed = 'yes'; };
+  });
+  await page.goto(hub + yearPath + '?lang=en');
+  const ask = page.getByRole('link', { name: new RegExp(c.reportsAsk) });
+  await expect(ask).toBeVisible();
+  expect(new URL((await ask.getAttribute('href'))!, 'https://local.invalid').searchParams.get('question')).toBe(c.reportLiveAskYear);
+  const before = calls.length;
+  await page.locator('.reports-toolbar').getByRole('button', { name: c.reportsShare, exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: c.reportsShare });
+  await sheet.getByRole('button', { name: c.reportLiveCopyText }).click();
+  await expect(sheet.getByRole('status')).toHaveText(c.reportLiveCopied);
+  await expect(page.locator('body')).toHaveAttribute('data-clipboard', /2027.*Asha/);
+  await sheet.getByRole('button', { name: c.reportLiveCopyLink }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-clipboard', /\/more\/reports\/year-2027/);
+  await page.keyboard.press('Escape');
+  await page.locator('.reports-toolbar').getByRole('button', { name: c.reportsPDF, exact: true }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-printed', 'yes');
+  expect(calls.length).toBe(before);
 });

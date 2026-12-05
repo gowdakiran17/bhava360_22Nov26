@@ -793,3 +793,31 @@
 .reports-filters button[aria-pressed='true'] {
   border-color: var(--plum);
 }
+
+@media print {
+  .reports-shell .bottom-nav,
+  .reports-shell .reports-toolbar,
+  .reports-shell .reports-share,
+  .reports-shell .reports-ask,
+  .reports-shell .reports-lock {
+    display: none !important;
+  }
+
+  .phone-shell.reports-shell {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .reports-shell .reports-panel {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
+
+.reports-shell :is(a.reports-tile, a.reports-row) {
+  color: inherit;
+  text-decoration: none;
+}

@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { ReportActions, useReportActions } from './actions';
 import { AskMedallion, GlyphIcon, LifeLandscape } from '@bhava360/ui';
 import { AiBadge, Badge } from './badges';
 import { ReportAreaArt } from './area-art';
@@ -48,15 +50,15 @@ function Periods({ c, periods, note, sample }: Pick<ReportProps, 'c' | 'sample'>
 
 export function YearAhead({
   c,
-  comingSoon,
   localized,
   display,
   sample,
   status,
-  hideContent,
-}: ReportProps & { display: YearDisplay; status?: ReactNode; hideContent: boolean; }) {
-  const share = () => comingSoon(c.reportsShare);
-  const pdf = () => comingSoon(c.reportsPDF);
+}: ReportProps & { display: YearDisplay; status?: ReactNode }) {
+  const content = useRef<HTMLElement>(null);
+  const actions = useReportActions(c, content);
+  const ask = new URL(localized('/ask'), 'https://local.invalid');
+  ask.searchParams.set('question', c.reportLiveAskYear);
   return (
     <div className="reports-content reports-year">
       <header className="reports-toolbar">
@@ -64,164 +66,143 @@ export function YearAhead({
           <GlyphIcon name="back" size={16} />
           {c.reportsReports}
         </a>
-        <button
-          type="button"
-          className="reports-control"
-          aria-label={c.reportsShare}
-          onClick={share}
-        >
-          <ReportActionIcon kind="share" size={19} />
-        </button>
-        <button
-          type="button"
-          className="reports-control"
-          aria-label={c.reportsPDF}
-          onClick={pdf}
-        >
-          <ReportActionIcon kind="pdf" size={19} />
-        </button>
+        {!status && <>
+          <button type="button" className="reports-control" aria-label={c.reportsShare} onClick={actions.show}>
+            <ReportActionIcon kind="share" size={19} />
+          </button>
+          <button type="button" className="reports-control" aria-label={c.reportsPDF} onClick={actions.print}>
+            <ReportActionIcon kind="pdf" size={19} />
+          </button>
+        </>}
       </header>
 
       {status}
-        {!hideContent && <>
-      <section className="reports-cover reports-panel">
-        <div className="reports-cover-top">
-          <div>
-            <div className="reports-badges">
-              <span className="reports-kicker">{c.reportsYear}</span>
-              <Badge>{c.reportsVedic}</Badge>
+      {!status && <>
+        {display.addBirthTime && <a className="reports-control" href={localized('/more/me/family')}>{c.reportLiveNeedsTime}</a>}
+        <article ref={content}>
+          <section className="reports-cover reports-panel">
+            <div className="reports-cover-top">
+              <div>
+                <div className="reports-badges">
+                  <span className="reports-kicker">{c.reportsYear}</span>
+                  <Badge>{c.reportsVedic}</Badge>
+                </div>
+                <h1>
+                  {display.year + ' '}<em>{display.forName}</em>
+                </h1>
+                <p>{display.chart}</p>
+              </div>
+              <LifeLandscape />
             </div>
-            <h1>
-              {display.year + ' '}<em>{display.forName}</em>
-            </h1>
-            <p>{display.chart}</p>
-          </div>
-          <LifeLandscape />
-        </div>
-        <div className="reports-byline">
-          {sample && <AiBadge />}
-          <p>{display.byline}</p>
-        </div>
-      </section>
+            <div className="reports-byline">
+              {sample && <AiBadge />}
+              <p>{display.byline}</p>
+            </div>
+          </section>
 
-      <section className="reports-panel reports-summary">
-        <h2>
-          {c.reportsShort} {display.summary.ai && <AiBadge />}
-        </h2>
-        <ul className="reports-checklist">
-          {display.summary.lines.map((copy) => (
-            <li key={copy}>
-              <GlyphIcon name="check2" size={12} />
-              <span>{copy}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+          <section className="reports-panel reports-summary">
+            <h2>
+              {c.reportsShort} {display.summary.ai && <AiBadge />}
+            </h2>
+            <ul className="reports-checklist">
+              {display.summary.lines.map((copy) => (
+                <li key={copy}>
+                  <GlyphIcon name="check2" size={12} />
+                  <span>{copy}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-      <Periods c={c} periods={display.periods} note={display.note} sample={sample} />
+          <Periods c={c} periods={display.periods} note={display.note} sample={sample} />
 
-      <section className="reports-section">
-        <h2>{c.reportsShifts}</h2>
-        <div className="reports-panel reports-list">
-          {display.shifts.map(({ title, date, copy }, index) => (
-            <article className="reports-line-item" key={index}>
-              <span className="reports-art reports-art-small" data-tone={shiftArt[index].tone}>
-                <GlyphIcon name={shiftArt[index].icon} size={20} />
-              </span>
-              <div>
-                <h3>{title}</h3>
-                <Badge tone="date">{date}</Badge>
-                <p>{copy}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+          <section className="reports-section">
+            <h2>{c.reportsShifts}</h2>
+            <div className="reports-panel reports-list">
+              {display.shifts.map(({ title, date, copy }, index) => (
+                <article className="reports-line-item" key={index}>
+                  <span className="reports-art reports-art-small" data-tone={shiftArt[index % shiftArt.length].tone}>
+                    <GlyphIcon name={shiftArt[index % shiftArt.length].icon} size={20} />
+                  </span>
+                  <div>
+                    <h3>{title}</h3>
+                    <Badge tone="date">{date}</Badge>
+                    <p>{copy}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
 
-      <section className="reports-section">
-        <h2>{c.reportsKeyMonths}</h2>
-        <div className="reports-panel reports-list">
-          {display.windows.map(({ months, title, date, copy }, index) => (
-            <article
-              className="reports-line-item reports-key-month"
-              key={index}
-            >
-              <span className="reports-month-tile" data-month={windowSlots[index]}>
-                {months}
-                <small>{display.year}</small>
-              </span>
-              <div>
-                <h3>{title}</h3>
-                <strong className="reports-date">
-                  {date}
-                </strong>
-                <p>{copy}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+          <section className="reports-section">
+            <h2>{c.reportsKeyMonths}</h2>
+            <div className="reports-panel reports-list">
+              {display.windows.map(({ months, title, date, copy }, index) => (
+                <article
+                  className="reports-line-item reports-key-month"
+                  key={index}
+                >
+                  <span className="reports-month-tile" data-month={windowSlots[index]}>
+                    {months}
+                    <small>{display.year}</small>
+                  </span>
+                  <div>
+                    <h3>{title}</h3>
+                    <strong className="reports-date">
+                      {date}
+                    </strong>
+                    <p>{copy}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
 
-      <section className="reports-section">
-        <h2>{c.reportsAreas}</h2>
-        <div className="reports-stack">
-          {yearAreas.map(({ title, art }, index) => (
-            <article className="reports-panel reports-area" key={title}>
-              <header>
-                <span className="reports-art reports-art-small" data-tone={art}>
-                  <ReportAreaArt kind={art} />
-                </span>
-                <h3>{c[title]}</h3>
-                {display.areas[index].ai && <AiBadge />}
-              </header>
-              <p>{display.areas[index].text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+          <section className="reports-section">
+            <h2>{c.reportsAreas}</h2>
+            <div className="reports-stack">
+              {yearAreas.map(({ title, art }, index) => (
+                <article className="reports-panel reports-area" key={title}>
+                  <header>
+                    <span className="reports-art reports-art-small" data-tone={art}>
+                      <ReportAreaArt kind={art} />
+                    </span>
+                    <h3>{c[title]}</h3>
+                    {display.areas[index].ai && <AiBadge />}
+                  </header>
+                  <p>{display.areas[index].text}</p>
+                </article>
+              ))}
+            </div>
+          </section>
 
-      <section className="reports-section">
-        <h2>{c.reportsTips}{display.tips.ai && <> <AiBadge /></>}</h2>
-        <ul className="reports-panel reports-checklist reports-tips">
-          {display.tips.lines.map(
-            (tip) => (
-              <li key={tip}>
-                <GlyphIcon name="check2" size={12} />
-                <span>{tip}</span>
-              </li>
-            ),
-          )}
-        </ul>
-      </section>
+          <section className="reports-section">
+            <h2>{c.reportsTips}{display.tips.ai && <> <AiBadge /></>}</h2>
+            <ul className="reports-panel reports-checklist reports-tips">
+              {display.tips.lines.map(
+                (tip) => (
+                  <li key={tip}>
+                    <GlyphIcon name="check2" size={12} />
+                    <span>{tip}</span>
+                  </li>
+                ),
+              )}
+            </ul>
+          </section>
 
-      <div className="reports-panel reports-share">
-        <div>
-          <button type="button" className="reports-primary" onClick={share}>
-            <ReportActionIcon kind="share" size={16} />
-            {c.reportsShare}
-          </button>
-          <button type="button" className="reports-control" onClick={pdf}>
-            <ReportActionIcon kind="pdf" size={16} />
-            {c.reportsPDF}
-          </button>
-        </div>
-        <p>{sample ? c.reportsDesign : c.comingSoon}</p>
-      </div>
-      <button
-        className="reports-panel reports-row reports-ask"
-        type="button"
-        onClick={() => comingSoon(c.reportsAsk)}
-      >
-        <AskMedallion />
-        <span>
-          <strong>{c.reportsAsk}</strong> {sample && <AiBadge />}
-          <span>{sample ? c.reportsQuestion : c.comingSoon}</span>
-        </span>
-        <span className="reports-send">
-          <ReportActionIcon kind="ask" size={17} />
-        </span>
-      </button>
-            </>}
-      </div>
+        </article>
+        <ReportActions c={c} actions={actions} />
+        <a className="reports-panel reports-row reports-ask" href={ask.pathname + ask.search}>
+          <AskMedallion />
+          <span>
+            <strong>{c.reportsAsk}</strong>
+            <span>{c.reportLiveAskYear}</span>
+          </span>
+          <span className="reports-send">
+            <ReportActionIcon kind="ask" size={17} />
+          </span>
+        </a>
+      </>}
+    </div>
   );
 }
