@@ -386,13 +386,13 @@
   border-radius: inherit;
   background: var(--good);
 }
-.ask-daybar i:nth-child(2) {
+.ask-daybar[data-live="false"] i:nth-child(2) {
   left: 12.7%;
   width: 12.4%;
   background: var(--ask-bar-quiet);
 }
-.ask-daybar i:nth-child(3) { left: 50%; }
-.ask-daybar i:nth-child(4) { left: 75%; }
+.ask-daybar[data-live="false"] i:nth-child(3) { left: 50%; }
+.ask-daybar[data-live="false"] i:nth-child(4) { left: 75%; }
 .ask-daylight {
   display: flex;
   justify-content: space-between;
@@ -713,3 +713,11 @@
   padding-inline: 8px;
   font-size: 12px;
 }
+
+.ask-daybar .ask-quiet-segment { background: var(--ask-bar-quiet); }
+.ask-voice-help { margin: 4px 0 0; color: var(--ink2); font-size: 11px; }
+.ask-other-dates, .ask-history { list-style: none; margin: 6px 0; padding: 0; }
+.ask-date-option { color: var(--ink); padding: 8px 0; text-align: start; }
+.ask-other-dates li + li, .ask-history li + li { border-top: 1px solid var(--hair); }
+.ask-history p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ask-action-status { color: var(--ink2); font-size: 12px; }

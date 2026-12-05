@@ -15,6 +15,11 @@ For local development, supply DATABASE_URL for local Postgres, API_ORIGIN for th
 | GET or POST /profiles | List owned active profiles or create one with display_name, local_date, local_time, time_precision, place_id, relation and optional gender. For another adult, set adult_permission. |
 | GET, PATCH or DELETE /profiles/{id} | Read, update or soft-delete an owned profile. Deletion also clears active selection in other sessions. |
 | POST /profiles/{id}/switch | Persist active selection for the current session. |
+| POST /ask | Send question and optional threadId. Returns localized answer, profile-local timing, threadId, answerId and remaining question allowance. Accepts lang and a test-only date pin. |
+| POST /ask/other-dates | Send question for the active profile. Returns supportive dates and UTC windows for the first two of the next seven civil days. Pass the returned nextOffset and baseDate as offset and baseDate for each subsequent batch. The client ranks the results and shows up to three. Accepts lang and a test-only date pin. |
+| GET /ask/history | Lists the active profile’s latest 20 questions. An optional thread query parameter returns that owned thread’s read-only transcript. |
+| DELETE /ask/history?profile={id} | Deletes the active profile’s Ask threads and their messages. |
+| POST /feedback | Send threadId, answerId and category (ask-useful or ask-not-useful). Records one vote per owned answer. New votes are limited to ten per minute per account. The feedback body stores only the thread ID. |
 
 Known and approximate times use the gazetteer's IANA zone. Unknown time uses local noon with its own precision flag. Skipped local times return 400. Repeated local times return 409 with chooseTime; resubmit with disambiguation set to earlier or later. The historical test uses New York's November 2020 fold. Non-birth edits retain the stored UTC instant. Three live profiles are allowed on the free plan; an active Plus entitlement lifts that cap pending the owner decision.
 

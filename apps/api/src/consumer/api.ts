@@ -26,6 +26,7 @@ import { buildPanchang } from './panchang';
 import { buildDasha } from './dasha';
 import { buildTransits } from './transits';
 import { prepareAsk } from './ask-route';
+import { askExtras } from './ask-extras';
 import { buildFestivals } from './festivals';
 import { buildDates } from './dates';
 import { buildBrands } from './brands';
@@ -153,16 +154,15 @@ export async function consumer(
       ).rows[0];
       if (!session) throw new ApiError(401, 'signIn');
       language = session.locale;
+      if (['ask/history', 'ask/other-dates', 'feedback'].includes(route)) return askExtras(db, session, req, url, route, body, settings.environment);
       const ask = route === 'ask' && req.method === 'POST';
       const reports = route === 'reports' || route === 'year-ahead';
-      if (
-        ask ||
-        (req.method === 'GET' && [
-          'home', 'panchang', 'chart', 'brands', 'new-clothes',
-          'compatibility', 'dasha', 'transits', 'baby-names', 'reports', 'year-ahead',
-          'festivals', 'dates', 'planner', 'planner-dates',
-        ].includes(route))
-      ) {
+      const prediction = req.method === 'GET' && [
+        'home', 'panchang', 'chart', 'brands', 'new-clothes',
+        'compatibility', 'dasha', 'transits', 'baby-names', 'reports', 'year-ahead',
+        'festivals', 'dates', 'planner', 'planner-dates',
+      ].includes(route);
+      if (ask || prediction) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
@@ -178,9 +178,8 @@ export async function consumer(
         const requestedProfile = babyNames ? url.searchParams.get('profile') : null;
         if (requestedProfile !== null && uuid(requestedProfile).toLowerCase() !== session.active_profile_id)
           throw new ApiError(404, 'missing');
-        const lang = locale(
-          (req.method === 'GET' && url.searchParams.get('lang')) || session.locale,
-        );
+        // Only the listed prediction reads and the Ask action accept a locale override.
+        const lang = locale(url.searchParams.get('lang') || session.locale);
         const ownedProfile = async (id: string | null) => (
           await db.query(
             `SELECT p.id,p.display_name AS name,p.birth_instant,p.relation,p.time_precision AS "timePrecision",

@@ -512,14 +512,21 @@ export function createVedicTodayEngine(
       selected,
     };
   }
+  function timingFacts(
+    { day, rise, sunsetUtc }: Pick<ReturnType<typeof toneFacts>, 'day' | 'rise' | 'sunsetUtc'>,
+    selectedKind?: (kind: string) => void,
+  ) {
+    const set =
+      sunsetUtc === null ? null : birthEpoch(sunsetUtc, 'UTC', 'known').jdUt;
+    return dailyWindows(port, kb, policy, day, rise, set, selectedKind);
+  }
   function computeFacts(
     input: VedicTodayInput,
     selectedKind?: (kind: string) => void,
   ) {
-    const { facts, day, rise, sunsetUtc, selected } = toneFacts(input);
-    const set =
-      sunsetUtc === null ? null : birthEpoch(sunsetUtc, 'UTC', 'known').jdUt;
-    const timing = dailyWindows(port, kb, policy, day, rise, set, selectedKind);
+    const tone = toneFacts(input);
+    const { facts, rise, selected } = tone;
+    const timing = timingFacts(tone, selectedKind);
     const start = timing.bestTime && utcNanoseconds(timing.bestTime.startUtc);
     const segment =
       start === null
@@ -571,6 +578,7 @@ export function createVedicTodayEngine(
     featureFlag: 'engine.vedic',
     computeFacts,
     toneFacts,
+    timingFacts,
   };
 }
 type Today = ReturnType<

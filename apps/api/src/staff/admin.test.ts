@@ -230,6 +230,20 @@ it('requires an audited reason for sensitive access and scopes inspections and e
     await call(jars.tester, 'inspector', { id: p.id })
   ).json();
   expect(fixture.user_saw).toBeNull();
+  const { rows: [ravi] } = await pool.query("SELECT id FROM profiles WHERE display_name='Ravi'");
+  const ask = { id: ravi.id, askQuestion: 'Career', date: '2026-12-14' };
+  expect((await call(jars.tester, 'inspector', ask)).status).toBe(403);
+  expect((await call(jars.support, 'inspector', ask)).status).toBe(403);
+  const preview = await (await call(jars.admin, 'inspector', ask)).json();
+  expect(preview.ask_preview.text).toEqual(expect.any(String));
+  expect(preview.staff_evidence.rule_chains.length).toBeGreaterThan(0);
+  const { rows: [asha] } = await pool.query("SELECT id FROM profiles WHERE display_name='Asha'");
+  const boundary = await (await call(jars.tester, 'inspector', {
+    ...ask, id: asha.id, askQuestion: 'Can you diagnose my symptoms?',
+  })).json();
+  expect(boundary.ask_preview.text).toContain('qualified clinician');
+  expect(boundary.staff_evidence.rule_chains).toEqual([]);
+
   expect(fixture.staff_evidence).toMatchObject({
     engine: 'not_built',
     matching_points: null,

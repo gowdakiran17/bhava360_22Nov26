@@ -66,3 +66,11 @@ describe('the Ask sample', () => {
     }
   });
 });
+
+describe.each(['en', 'kn', 'hi'] as const)('Ask rendered copy in %s', locale => {
+  it.each(['empty', 'chat', 'stream'] as const)('renders %s without release placeholders', view => {
+    const html = renderToStaticMarkup(<Ask locale={locale} initialView={view} initialWhy />);
+    const text = html.replace(/<[^>]*>/g, ' ');
+    expect(text).not.toMatch(/\b(?:coming soon|soon|more coming)\b|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/iu);
+  });
+});
