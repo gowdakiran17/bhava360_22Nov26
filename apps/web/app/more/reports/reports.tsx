@@ -42,7 +42,7 @@ export function Reports(props: Props) {
     return target + (query.has('lang') ? '?lang=' + locale : '');
   }
 
-  const screen = { c, comingSoon: setSheet, localized, sample, status };
+  const screen = { c, openNotice: setSheet, localized, sample, status };
   return (
     <main className="phone-shell reports-shell" lang={locale}>
       {props.kind ? <ReportDetail {...screen} locale={locale} kind={props.kind} data={props.detail} />
@@ -109,7 +109,7 @@ export function Reports(props: Props) {
         onClose={() => setSheet('')}
         closeLabel={c.closeSheet}
       >
-        {sheet && <p>{c.comingSoon}</p>}
+        {sheet && <p>{sheet === c.settingsNotifications ? c.reportLiveNoNotifications : c.reportsSavedCopy}</p>}
       </Sheet>
     </main>
   );

@@ -48,7 +48,7 @@ export const windowSlots = [1, 2, 3, 4, 5, 6] as const;
 export type ReportProps = {
   c: Strings;
   sample: boolean;
-  comingSoon: (title: string) => void;
+  openNotice: (title: string) => void;
   localized: (path: string) => string;
 };
 

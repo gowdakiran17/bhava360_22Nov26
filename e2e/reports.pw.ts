@@ -204,6 +204,11 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await expect(main.locator('.reports-tile')).toHaveCount(0);
         await expect(main.getByRole('link', { name: new RegExp(c.reportsWesternTitle) })).toBeVisible();
         await page.getByRole('button', { name: c.reportsAll, exact: true }).click();
+        await page.getByRole('button', { name: c.settingsNotifications }).click();
+        const notice = page.getByRole('dialog', { name: c.settingsNotifications });
+        await expect(notice).toContainText(c.reportLiveNoNotifications);
+        await expect(notice).not.toContainText(unfinished);
+        await page.keyboard.press('Escape');
       }
       await expect(main).not.toContainText(unfinished);
     }

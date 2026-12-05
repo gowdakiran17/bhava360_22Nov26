@@ -73,7 +73,10 @@ export function LiveReports({ locale, year = false, date, kind }: { locale: Loca
             invalidateDevice();
             continue;
           }
-          setView({ ...base, data, state: data.feed || kind ? 'ready' : 'empty' });
+          setView(previous => ({
+            ...base, data, state: data.feed || kind ? 'ready' : 'empty',
+            teasers: previous.active === base.active ? previous.teasers : undefined,
+          }));
           if (!year && !kind && data.feed) {
             const c = catalogue(locale);
             const epoch = deviceEpoch();

@@ -8,7 +8,7 @@ import { hubAreas, type HubDisplay, type ReportProps } from './display';
 
 export function ReportsHub({
   c,
-  comingSoon,
+  openNotice,
   localized,
   sample,
   display,
@@ -76,7 +76,7 @@ export function ReportsHub({
             type="button"
             className="reports-bell"
             aria-label={c.settingsNotifications}
-            onClick={() => comingSoon(c.settingsNotifications)}
+            onClick={() => openNotice(c.settingsNotifications)}
           >
             <GlyphIcon name="bell" size={20} />
           </button>
@@ -235,7 +235,7 @@ export function ReportsHub({
           <button
             className="reports-panel reports-row"
             type="button"
-            onClick={() => comingSoon(c.reportsSaved)}
+            onClick={() => openNotice(c.reportsSaved)}
           >
             <span className="reports-art reports-art-small">
               <GlyphIcon name="bookmark" size={16} />
