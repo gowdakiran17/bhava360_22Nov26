@@ -54,7 +54,7 @@ export function Planner({ locale }: { locale: Locale }) {
     if (pending.current) return;
     const id = ++current.current;
     const abort = new AbortController();
-    const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(15_000)]);
+    const signal = abort.signal;
 
     async function get(path: string) {
       const res = await consumerFetch(path, {

@@ -1,12 +1,16 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, it, expect } from 'vitest';
+import * as React from 'react';
+import { describe, it, expect, vi } from 'vitest';
 import { SampleChart } from '../app/chart/sample-chart';
+import { Kundali } from '../app/chart/kundali';
 import { Chart } from '../app/chart/chart';
 import { presentChart } from '../app/chart/presentation';
 import { buildChart } from '../../api/src/consumer/chart';
 import { resolveBirth } from '../../../packages/core/src';
 import { CareerHouse, Venus } from '../app/chart/detail';
-import { catalogue } from '@bhava360/i18n';
+import { catalogue, chartDivisionCatalogue } from '@bhava360/i18n';
+vi.mock('react', { spy: true });
+
 const c = catalogue('en');
 describe('local Chart tab', () => {
   it('renders Asha’s frozen chart, five sections and the consumer lock', () => {
@@ -90,4 +94,42 @@ it.each(['en', 'kn', 'hi'] as const)('renders deterministic live identity and pe
   expect(html).toContain(catalogue(locale).chartTimeline);
   expect(html).not.toContain('data-testid="AIBadge"');
   expect(html).not.toMatch(/\bsoon\b|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/iu);
+});
+
+
+describe('Navamsa chart', () => {
+  const timeZone = 'Asia/Kolkata';
+  const asha = {
+    id: 'asha', name: 'Asha', city: 'Bengaluru', timeZone, latitude: 12.9716, longitude: 77.5946,
+    birthInstantUtc: resolveBirth('1999-01-20', '14:00', timeZone), timePrecision: 'known' as const,
+  };
+
+  function renderD9(data: React.ComponentProps<typeof Kundali>['data'], layout: 'South' | 'North') {
+    const state = vi.mocked(React.useState)
+      .mockReturnValueOnce([layout, vi.fn()]).mockReturnValueOnce(['D9', vi.fn()]);
+    try {
+      return renderToStaticMarkup(<Kundali c={c} locale="en" data={data} open={() => {}} selected="" />);
+    } finally {
+      state.mockReset();
+    }
+  }
+
+  it.each(['South', 'North'] as const)('draws all D9 signs and planets with %s selected', async layout => {
+    const dto = await buildChart(asha, 'en', new Set(), true, 'test', '2026-12-03');
+    const data = presentChart('en', dto)!;
+    const html = renderD9(data, layout);
+    expect(html.match(/class="kundali-cell"/g)).toHaveLength(12);
+    const planetLabels = [...html.matchAll(/<b data-active="false">([^<]+)/g)].map(match => match[1]);
+    expect(planetLabels.sort()).toEqual(data.navamsa!.planets.map(p => c[`chartAbbr${p.key}`]).sort());
+    expect(html).not.toContain('kundali-north');
+    expect(html.includes(chartDivisionCatalogue('en').chartChooseSouth)).toBe(layout === 'North');
+  });
+
+  it('shows the unavailable reading when a chart has no D9', async () => {
+    const dto = await buildChart(asha, 'en', new Set(), true, 'test', '2026-12-03');
+    const html = renderD9(presentChart('en', { ...dto, chart: { ...dto.chart!, navamsa: null } }), 'North');
+    expect(html).toContain(c.chartReadingUnavailable);
+    expect(html).not.toContain('You can select D1 to see your birth chart.');
+    expect(html).not.toContain('kundali-grid');
+  });
 });

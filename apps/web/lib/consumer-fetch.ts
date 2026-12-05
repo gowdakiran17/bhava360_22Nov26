@@ -30,6 +30,36 @@ function untilAbort<T>(request: Promise<T>, signal?: AbortSignal | null): Promis
   });
 }
 
+const retryDelays = [2_000, 4_000, 8_000];
+const retryStatuses = new Set([502, 503, 504]);
+
+async function backoff(ms: number, signal?: AbortSignal | null) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await untilAbort(new Promise<void>(resolve => { timer = setTimeout(resolve, ms); }), signal);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function retryRead(request: () => Promise<Response>, signal?: AbortSignal | null) {
+  for (const delay of retryDelays) {
+    signal?.throwIfAborted();
+    try {
+      const response = await request();
+      if (!retryStatuses.has(response.status)) return response;
+    } catch (error) {
+      signal?.throwIfAborted();
+      // Fetch rejects with TypeError on network failures and TimeoutError on deadline.
+      if (!(error instanceof TypeError) && !(error instanceof DOMException && error.name === 'TimeoutError'))
+        throw error;
+    }
+    await backoff(delay, signal);
+  }
+  signal?.throwIfAborted();
+  return request();
+}
+
 export async function consumerFetch(path: string, init: RequestInit = {}, language?: Locale) {
   init.signal?.throwIfAborted();
   const [route, query] = path.split('?');
@@ -46,14 +76,16 @@ export async function consumerFetch(path: string, init: RequestInit = {}, langua
     } else if (response.status === 401 && scope) invalidateDevice();
     return response;
   }
-  if (!scope) return network(path, init);
+  const bootstrap = path === 'session' || path === 'profiles' ? path : undefined;
+  const isPrediction = predictions.has(route);
+  if (!scope) return bootstrap || isPrediction
+    ? retryRead(() => network(path, init), init.signal)
+    : network(path, init);
   const params = new URLSearchParams(query);
   const locale = language ?? deviceLocale(params.get('lang'));
-  const bootstrap = path === 'session' || path === 'profiles' ? path : undefined;
   const cached = bootstrap === 'session' ? deviceSession()
     : bootstrap === 'profiles' ? deviceProfiles() : savedConsumer(path, locale, isBackNavigation());
   if (cached !== undefined) return Response.json(cached);
-  const isPrediction = predictions.has(route);
   if (!bootstrap && !isPrediction) {
     const response = await network(path, init);
     if (response.status === 401) invalidateDevice();
@@ -66,24 +98,30 @@ export async function consumerFetch(path: string, init: RequestInit = {}, langua
   const key = isPrediction ? deviceKey(path, locale) : undefined;
   const epoch = deviceEpoch();
   const pendingKey = JSON.stringify([scope, epoch, key, endpoint]);
-  let request = pending.get(pendingKey);
-  if (!request) {
-    request = network(endpoint, { ...init, signal: undefined }).then(async response => {
-      if (response.status === 401 && deviceEpoch() === epoch) invalidateDevice();
-      if (response.ok) {
-        const value = await response.clone().json();
-        if (deviceEpoch() === epoch) {
-          if (bootstrap) saveBootstrap(bootstrap, value);
-          else if (key && value?.profileId === key.profile) saveConsumer(key, value);
-        }
-      }
-      return response;
-    }).finally(() => pending.delete(pendingKey));
-    pending.set(pendingKey, request);
-  }
-  return untilAbort(request.then(response => {
-    if (response.status !== 401 && deviceEpoch() !== epoch)
+  function checkEpoch() {
+    if (deviceEpoch() !== epoch)
       throw new DOMException('The consumer session changed', 'AbortError');
-    return response.clone();
-  }), init.signal);
+  }
+  return retryRead(() => {
+    checkEpoch();
+    let request = pending.get(pendingKey);
+    if (!request) {
+      request = network(endpoint, { ...init, signal: undefined }).then(async response => {
+        if (response.status === 401 && deviceEpoch() === epoch) invalidateDevice();
+        if (response.ok) {
+          const value = await response.clone().json();
+          if (deviceEpoch() === epoch) {
+            if (bootstrap) saveBootstrap(bootstrap, value);
+            else if (key && value?.profileId === key.profile) saveConsumer(key, value);
+          }
+        }
+        return response;
+      }).finally(() => pending.delete(pendingKey));
+      pending.set(pendingKey, request);
+    }
+    return untilAbort(request.then(response => {
+      if (response.status !== 401) checkEpoch();
+      return response.clone();
+    }), init.signal);
+  }, init.signal);
 }

@@ -169,7 +169,7 @@ test('LIVE-06 handles sign-in, missing profiles and retryable errors', async ({ 
   await expect(page.getByRole('link', { name: c.signIn })).toHaveAttribute('href', '/signin?lang=en');
   status = 503;
   await page.goto(path('transits', 'en'));
-  await expect(page.getByText(c.homeLiveError)).toBeVisible();
+  await expect(page.getByText(c.homeLiveError)).toBeVisible({ timeout: 20_000 });
   status = 409;
   await page.getByRole('button', { name: c.homeLiveRetry }).click();
   await expect(page.getByText(c.dsEmpty)).toBeVisible();
@@ -269,7 +269,11 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const navamsa = asha.chart.chart!.navamsa!;
       expect(navamsa.rising).toBeUndefined();
       await expect(page.getByText(divisions.chartChooseSouth, { exact: false })).toBeVisible();
-      await page.screenshot({ path: prefix + '-asha-north-d9.png' });
+      await expect(grid).not.toHaveClass(/kundali-north/);
+      await expect(grid.locator('.kundali-cell')).toHaveCount(12);
+      for (const planet of navamsa.placements)
+        await expect(grid.getByRole('group', { name: new RegExp(planet.name!) })).toHaveCount(1);
+      await captureGrid('asha-north-d9');
       await south.check();
       await expect(rising).toHaveCount(0);
       for (const planet of navamsa.placements)
@@ -298,7 +302,8 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await expect(grid.getByRole('group', { name: new RegExp(planet.name!) })).toHaveCount(1);
       await captureGrid('dev-south-d9');
       await north.check();
-      await expect(grid).toHaveCount(0);
+      await expect(grid).not.toHaveClass(/kundali-north/);
+      await expect(grid.locator('.kundali-cell')).toHaveCount(12);
       await expect(page.getByText(divisions.chartChooseSouth, { exact: false })).toBeVisible();
       await page.screenshot({ path: prefix + '-dev-north-d9.png' });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);

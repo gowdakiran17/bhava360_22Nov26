@@ -392,7 +392,7 @@ test('LIVE-09 Baby names shows sign-in, empty, and retry states without sample d
   let state = 'signed-out';
   await page.route('**/consumer/session', async (route) => {
     if (state === 'signed-out') return route.fulfill({ status: 401 });
-    if (state === 'error') return route.fulfill({ status: 503 });
+    if (state === 'error') return route.fulfill({ status: 500 });
     return route.fulfill({ json: { active_profile_id: 'asha' } });
   });
   await page.route('**/consumer/profiles', async (route) => route.fulfill({

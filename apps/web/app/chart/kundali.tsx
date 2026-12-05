@@ -32,17 +32,19 @@ export function Kundali({
   const [layout, setLayout] = useState<'South' | 'North'>('South');
   const [division, setDivision] = useState<'D1' | 'D9'>('D1');
   const copy = chartDivisionCatalogue(locale);
-  const north = layout === 'North';
   const natal = division === 'D1';
   const chart = natal ? data : data?.navamsa;
   const houses = cells.flatMap(cell => {
     const house = chart?.houses[cell.sign];
     return house ? [{ ...cell, ...house }] : [];
   });
-  const visible = houses.length > 0 && (!north || houses.some(h => h.n === 1));
+  const rising = houses.find(h => h.n === 1);
+  const southFallback = layout === 'North' && !natal && !rising && houses.length > 0;
+  const north = layout === 'North' && !southFallback;
+  const visible = houses.length > 0 && (!north || rising);
   const empty = data?.missingBirthTime && natal ? c.chartAddBirthTime :
     chart && north ? chart.gridHelp + ' ' + copy.chartChooseSouth :
-      !natal && data ? copy.chartChooseD1 : c.chartReadingUnavailable;
+      c.chartReadingUnavailable;
 
   return (
     <Card>
@@ -106,8 +108,9 @@ export function Kundali({
           </div>}
         </div>
         <p className="chart-help">{north
-          ? copy.chartNorthHelp.replace('{sign}', houses.find(h => h.n === 1)!.label)
+          ? copy.chartNorthHelp.replace('{sign}', rising!.label)
           : chart!.gridHelp}</p>
+        {southFallback && <p className="chart-help">{copy.chartChooseSouth}</p>}
       </> : (placeholder ?? <EmptyState title={empty} />)}
       {chart && <>
         <div className="chart-chips">

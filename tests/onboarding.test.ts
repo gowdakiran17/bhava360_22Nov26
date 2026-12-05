@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { afterSignIn, onboardingLinks, welcomeRedirect } from '../apps/web/app/welcome/navigation';
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 describe('onboarding links', () => {
   it('keeps the active locale on Welcome, Home, sign-in and the add-person form', () => {
@@ -46,8 +49,13 @@ describe('Welcome access', () => {
     expect(fetch).toHaveBeenCalledTimes(endpoint === 'profiles' ? 2 : 1);
   });
 
-  it('propagates service errors so Welcome can offer a retry', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
-    await expect(welcomeRedirect('en')).rejects.toMatchObject({ status: 503 });
+  it('propagates service errors after the shared reads exhaust their retries', async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn().mockImplementation(async () => new Response(null, { status: 503 }));
+    vi.stubGlobal('fetch', fetch);
+    const result = expect(welcomeRedirect('en')).rejects.toMatchObject({ status: 503 });
+    await vi.runAllTimersAsync();
+    await result;
+    expect(fetch).toHaveBeenCalledTimes(4);
   });
 });

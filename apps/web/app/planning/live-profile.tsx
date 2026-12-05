@@ -43,7 +43,7 @@ export function usePlanningProfile<T extends Feed>(
   useEffect(() => {
     if (switching.current) return;
     const controller = new AbortController();
-    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]);
+    const signal = controller.signal;
     request.current = controller;
 
     async function load() {

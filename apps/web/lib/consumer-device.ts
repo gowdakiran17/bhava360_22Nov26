@@ -1,11 +1,12 @@
 import type { Locale } from '@bhava360/i18n';
 
-export const consumerStorageKey = 'bhava-consumer-v1';
+const schema = 2;
+export const consumerStorageKey = 'bhava-consumer-v2';
 const maxStorage = 1_500_000;
 type Session = { active_profile_id: string | null; locale: Locale; expires: string };
 type Profile = { id: string; iana_zone: string };
 type Entry = { page?: string; profile: string; date: string; locale: Locale; endpoint: string; value: unknown };
-type Device = { scope: string; epoch: string; session?: Session; profiles?: Profile[]; entries: Entry[] };
+type Device = { schema: number; scope: string; epoch: string; session?: Session; profiles?: Profile[]; entries: Entry[] };
 
 export function civilDay(zone: string, now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -23,10 +24,21 @@ export function endpointKey(endpoint: string) {
   return route + (params.size ? '?' + params : '');
 }
 
+function currentChart(entry: Entry) {
+  if (entry.endpoint !== 'view:chart' && entry.endpoint.split('?')[0] !== 'chart') return true;
+  type ChartResponse = { chart?: object | null };
+  const response = entry.endpoint === 'view:chart'
+    ? (entry.value as { data?: ChartResponse | null } | null)?.data
+    : entry.value as ChartResponse | null;
+  const chart = response?.chart;
+  return chart === null || (typeof chart === 'object' && Object.hasOwn(chart, 'navamsa')) ||
+    (entry.endpoint === 'view:chart' && response === null);
+}
+
 export function cacheEntry<T>(entries: Entry[], key: Omit<Entry, 'value'>, stale = false): T | undefined {
   return entries.find(entry =>
     entry.profile === key.profile && entry.locale === key.locale &&
-    entry.endpoint === key.endpoint && (stale ? entry.date <= key.date : entry.date === key.date),
+    entry.endpoint === key.endpoint && currentChart(entry) && (stale ? entry.date <= key.date : entry.date === key.date),
   )?.value as T | undefined;
 }
 
@@ -42,16 +54,33 @@ export function consumerScope() {
 
 let volatile: Device | undefined;
 let persistent = true;
+let removedLegacy = false;
 function read(): Device | undefined {
   const scope = consumerScope();
   if (!scope) return;
   let stored = volatile;
   if (persistent) {
     try {
+      if (!removedLegacy) {
+        localStorage.removeItem('bhava-consumer-v1');
+        localStorage.removeItem('bhava360-consumer-v1');
+        removedLegacy = true;
+      }
       stored = JSON.parse(localStorage.getItem(consumerStorageKey) ?? 'null') ?? undefined;
     } catch {
       persistent = false;
     }
+  }
+  if (stored && (typeof stored.schema !== 'number' || stored.schema < schema)) {
+    if (persistent) {
+      try {
+        localStorage.removeItem(consumerStorageKey);
+      } catch {
+        persistent = false;
+      }
+    }
+    volatile = undefined;
+    return;
   }
   if (stored?.scope !== scope || !Array.isArray(stored.entries)) return;
   if (stored.session && !(Date.parse(stored.session.expires) > Date.now())) return;
@@ -94,7 +123,7 @@ export function deviceEpoch() {
 
 export function prepareDevice() {
   const scope = consumerScope();
-  if (scope && !read()) write({ scope, epoch: globalThis.crypto.randomUUID(), entries: [] });
+  if (scope && !read()) write({ schema, scope, epoch: globalThis.crypto.randomUUID(), entries: [] });
 }
 
 export function invalidateDevice() {
@@ -119,7 +148,7 @@ export function deviceProfiles() {
 export function saveBootstrap(path: 'session' | 'profiles', value: unknown) {
   const scope = consumerScope();
   if (!scope) return;
-  const device = read() ?? { scope, epoch: globalThis.crypto.randomUUID(), entries: [] };
+  const device = read() ?? { schema, scope, epoch: globalThis.crypto.randomUUID(), entries: [] };
   if (path === 'session') {
     const session = value as Session;
     if (!(Date.parse(session.expires) > Date.now())) return;
@@ -172,7 +201,7 @@ export function saveConsumer(key: Omit<Entry, 'value'>, value: unknown) {
 export const consumerDeviceBootstrap = `try {
   const root = document.documentElement;
   const cache = JSON.parse(localStorage.getItem('${consumerStorageKey}'));
-  if (root.dataset.consumerScope && cache?.scope === root.dataset.consumerScope &&
+  if (cache?.schema >= ${schema} && root.dataset.consumerScope && cache.scope === root.dataset.consumerScope &&
       Date.parse(cache.session?.expires) > Date.now() &&
       cache.entries.some(entry => entry.page === location.pathname &&
         entry.profile === cache.session.active_profile_id && entry.locale === root.lang)) {
