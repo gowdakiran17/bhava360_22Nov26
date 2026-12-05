@@ -6,10 +6,12 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import { AIBadge, AppBar, BottomNav, Button, GlyphIcon, Hero, Sheet } from '@bhava360/ui';
 import { CompatibilityArt } from '../illustrations';
 import { AskOrb, CompatibilitySky, MarsIcon, PairRings, PauseIcon, SendIcon } from './illustrations';
+import { BandDetail } from './gana';
 import { Band, BandIcon, Initial, LockedRow, type BandTone, type Copy } from './sections';
 
-type OnAction = (title: string) => void;
-type Panel = { kind: 'gana' } | { kind: 'soon'; title: string };
+type Detail = { band?: Chip; summary?: string };
+type OnAction = (title: string, detail?: Detail) => void;
+type Panel = { kind: 'gana' } | { kind: 'detail'; title: string; detail?: Detail };
 
 type Chip = { label: string; tone: BandTone };
 type Person = {
@@ -17,7 +19,7 @@ type Person = {
   name: string;
   initial: string;
   birth: string;
-  moon: string;
+  moon: string | null;
   mars?: { title: string; summary: string };
   life?: { title: string; path: number; reduction?: string };
 };
@@ -30,13 +32,14 @@ export type CompatibilityContent = {
   ask: string;
   askQuestion?: string;
   technicalSummary?: string;
-  glance: { title: string; overview: string; chips: Chip[]; note: string; ai?: boolean };
+  glance?: { title: string; overview: string; chips: Chip[]; note: string; ai?: boolean };
+  timeNote?: string;
   checks: Check[];
   mars?: { together: string; band: Chip };
   western: WesternCheck[];
   sunNote?: string;
-  life?: { title: string; summary: string; band: Chip };
-  ideas: { icon: 'pause' | 'calday' | 'chat' | 'sun'; title: string; summary: string }[];
+  life?: { title?: string; summary?: string; band: Chip };
+  ideas: { icon: 'pause' | 'calday' | 'chat' | 'sun'; title: string; summary: string; ai?: boolean }[];
 };
 
 function Pair({ c, people, title, change, swap }: {
@@ -51,7 +54,7 @@ function Pair({ c, people, title, change, swap }: {
             <Initial profile={profile} alternate={index === 1} large />
             <strong>{profile.name}</strong>
             <p>{profile.birth}</p>
-            <p className="compat-person-moon">{profile.moon}</p>
+            {profile.moon && <p className="compat-person-moon">{profile.moon}</p>}
           </div>
         ))}
         <PairRings />
@@ -67,7 +70,7 @@ function Pair({ c, people, title, change, swap }: {
   );
 }
 
-function Glance({ c, glance }: { c: Copy; glance: CompatibilityContent['glance'] }) {
+function Glance({ c, glance }: { c: Copy; glance: NonNullable<CompatibilityContent['glance']> }) {
   return (
     <section className="compat-card compat-glance" aria-labelledby="compat-glance">
       <div className="compat-glance-heading">
@@ -98,7 +101,7 @@ function VedicChecks({ c, checks, ganaOpen, onGana, onAction }: {
         {checks.map(({ title, eyebrow, summary, band, gana }) => (
           <button type="button" className="compat-check" key={title}
             aria-haspopup="dialog" aria-expanded={gana ? ganaOpen : undefined}
-            onClick={gana ? onGana : () => onAction(title)}>
+            onClick={gana ? onGana : () => onAction(title, { band, summary })}>
             <span className="compat-check-icon" data-band={band?.tone}>
               {band ? <BandIcon tone={band.tone} size={20} /> : <GlyphIcon name="info" size={20} />}
             </span>
@@ -119,23 +122,24 @@ function VedicChecks({ c, checks, ganaOpen, onGana, onAction }: {
 function MarsCheck({ c, people, mars, onAction }: {
   c: Copy; people: CompatibilityContent['people']; mars: CompatibilityContent['mars']; onAction: OnAction;
 }) {
-  const heading = mars ? c.compatMars : c.compatAdditionalCheck;
-  const title = mars ? c.compatManglik : c.moreTechnical;
+  const heading = c.compatMars;
+  const demo = people.some(person => person.mars);
+  const title = demo ? c.compatManglik : c.compatAdditionalCheck;
   return (
     <section className="compat-section" aria-labelledby="compat-mars">
       <h2 id="compat-mars">{heading}</h2>
       <div className="compat-card compat-mars">
-        <button type="button" className="compat-mars-heading" onClick={() => onAction(title)}>
+        <button type="button" className="compat-mars-heading" onClick={() => onAction(title, { band: mars?.band, summary: mars?.together })}>
           <span className="compat-mars-icon">{mars ? <MarsIcon /> : <GlyphIcon name="lockx" size={18} />}</span>
           <strong>{title}</strong>
           {mars && <Band tone={mars.band.tone}>{mars.band.label}</Band>}
         </button>
-        {people.map((profile, index) => (
+        {demo && people.map((profile, index) => (
           <div key={profile.id} className="compat-mars-person">
             <Initial profile={profile} alternate={index === 1} />
             <div>
               <strong>{profile.mars?.title ?? profile.name}</strong>
-              <p>{profile.mars?.summary ?? c.comingSoon}</p>
+              <p>{profile.mars?.summary}</p>
             </div>
           </div>
         ))}
@@ -158,7 +162,7 @@ function Western({ c, people, western, sunNote, onAction }: {
       <div className="compat-card compat-western">
         {western.map(({ title, signs, summary, band }, index) => (
           <button type="button" key={title} className="compat-western-row"
-            onClick={() => onAction(title)}>
+            onClick={() => onAction(title, { band, summary })}>
             <span className="compat-western-label">
               <span className="compat-eyebrow">{title}</span>
               {band && <Band tone={band.tone}>{band.label}</Band>}
@@ -168,7 +172,7 @@ function Western({ c, people, western, sunNote, onAction }: {
               <span className="compat-sign-join" aria-hidden="true">&amp;</span>
               <Initial profile={people[1]} alternate />{signs?.[1] ?? people[1].name}
             </strong>
-            <span className="compat-western-summary">{summary}</span>
+            {summary && <span className="compat-western-summary">{summary}</span>}
             {index === 0 && sunNote && (
               <span className="compat-sun-note"><GlyphIcon name="info" size={17} />{sunNote}</span>
             )}
@@ -180,7 +184,7 @@ function Western({ c, people, western, sunNote, onAction }: {
 }
 
 function Numerology({ c, people, life, onAction }: {
-  c: Copy; people: CompatibilityContent['people']; life: CompatibilityContent['life']; onAction: OnAction;
+  c: Copy; people: CompatibilityContent['people']; life: NonNullable<CompatibilityContent['life']>; onAction: OnAction;
 }) {
   return (
     <section className="compat-section" aria-labelledby="compat-life">
@@ -188,22 +192,22 @@ function Numerology({ c, people, life, onAction }: {
         <h2 id="compat-life">{c.compatLifePair}</h2>
         <span className="compat-system" data-system="numerology">{c.compatNumerology}</span>
       </header>
-      <button type="button" className="compat-card compat-numerology" onClick={() => onAction(c.compatLifePair)}>
+      <button type="button" className="compat-card compat-numerology" onClick={() => onAction(c.compatLifePair, life)}>
         <span className="compat-life-paths">
           {people.map((profile) => (
             <span key={profile.id}>
               <span className="compat-eyebrow">{profile.life?.title ?? profile.name}</span>
-              <strong className="display">{profile.life?.path ?? '—'}</strong>
+              {profile.life && <strong className="display">{profile.life.path}</strong>}
               {profile.life?.reduction && <span>{profile.life.reduction}</span>}
             </span>
           ))}
           <GlyphIcon name="plus" size={14} />
         </span>
         <span className="compat-life-fit">
-          <strong>{life?.title ?? c.comingSoon}</strong>
-          {life && <Band tone={life.band.tone}>{life.band.label}</Band>}
+          {life.title && <strong>{life.title}</strong>}
+          <Band tone={life.band.tone}>{life.band.label}</Band>
         </span>
-        <span className="compat-life-summary">{life?.summary}</span>
+        {life.summary && <span className="compat-life-summary">{life.summary}</span>}
       </button>
     </section>
   );
@@ -222,7 +226,7 @@ function Ideas({ c, ideas, sample }: { c: Copy; ideas: CompatibilityContent['ide
             <span className="compat-idea-icon">
               {idea.icon === 'pause' ? <PauseIcon /> : <GlyphIcon name={idea.icon} size={18} />}
             </span>
-            <div><strong>{idea.title}</strong><p>{idea.summary}</p></div>
+            <div><strong>{idea.title}</strong><p>{idea.ai && <AIBadge label={c.aiBadge} />}{idea.summary}</p></div>
           </div>
         ))}
       </div>
@@ -255,8 +259,8 @@ export function CompatibilityView({ locale, content, profile, onProfile, onChang
   const [titleBefore, titleAfter] = c.compatTitle.split('{pair}');
   const name = profile ?? (!onProfile ? content?.people[0] : undefined);
 
-  function openSoon(title: string) {
-    setPanel({ kind: 'soon', title });
+  function openDetail(title: string, detail?: Detail) {
+    setPanel({ kind: 'detail', title, detail: gana ? { summary: c.comingSoon } : detail });
     if (ganaOpen) {
       requestAnimationFrame(() => {
         const dialog = sheet.current?.querySelector('dialog');
@@ -275,15 +279,15 @@ export function CompatibilityView({ locale, content, profile, onProfile, onChang
   const bar = {
     addLabel: c.addProfile,
     bellLabel: c.settingsNotifications,
-    onAdd: onAdd ?? (() => openSoon(c.addProfile)),
-    onBell: () => openSoon(c.settingsNotifications),
+    onAdd: onAdd ?? (() => openDetail(c.addProfile)),
+    onBell: () => openDetail(c.settingsNotifications, { summary: c.compatNotesEmpty }),
   };
 
   return (
     <main className="phone-shell compat-shell" lang={locale}>
       <Hero bar={name
         ? <AppBar {...bar} profile={name.name} initial={name.initial}
-            onProfile={onProfile ?? (() => openSoon(c.compatChangeProfiles))} />
+            onProfile={onProfile ?? (() => openDetail(c.compatChangeProfiles))} />
         : <AppBar {...bar} appName={c.appName} />}
         greeting={content
           ? <>{titleBefore}<em>{content.title}</em>{titleAfter}</>
@@ -297,19 +301,30 @@ export function CompatibilityView({ locale, content, profile, onProfile, onChang
         <p className="compat-intro">{c.compatIntro}</p>
         {content ? <>
           <Pair c={c} people={content.people} title={content.title}
-            change={onChange ?? (() => openSoon(c.compatChangeProfiles))}
-            swap={onSwap ?? (() => openSoon(c.compatSwap))} />
-          <Glance c={c} glance={content.glance} />
-          <VedicChecks c={c} checks={content.checks} ganaOpen={ganaOpen} onGana={openGana} onAction={openSoon} />
-          <MarsCheck c={c} people={content.people} mars={content.mars} onAction={openSoon} />
-          <Western c={c} people={content.people} western={content.western} sunNote={content.sunNote} onAction={openSoon} />
-          <Numerology c={c} people={content.people} life={content.life} onAction={openSoon} />
-          <Ideas c={c} ideas={content.ideas} sample={Boolean(gana)} />
-          <button type="button" className="compat-card compat-ask" onClick={() => openSoon(content.ask)}>
+            change={onChange ?? (() => openDetail(c.compatChangeProfiles))}
+            swap={onSwap ?? (() => openDetail(c.compatSwap))} />
+          {content.glance && <Glance c={c} glance={content.glance} />}
+          {content.checks.length > 0
+            ? <VedicChecks c={c} checks={content.checks} ganaOpen={ganaOpen} onGana={openGana} onAction={openDetail} />
+            : <section className="compat-section">
+                <h2>{c.compatVedic}</h2>
+                <p className="compat-section-intro">{content.timeNote ?? c.compatReadingsEmpty}</p>
+              </section>}
+          {content.mars
+            ? <MarsCheck c={c} people={content.people} mars={content.mars} onAction={openDetail} />
+            : content.timeNote && <section className="compat-section">
+                <h2>{c.compatMars}</h2>
+                <p className="compat-section-intro">{content.timeNote}</p>
+              </section>}
+          {content.western.length > 0 && <Western c={c} people={content.people} western={content.western} sunNote={content.sunNote} onAction={openDetail} />}
+          {content.life && <Numerology c={c} people={content.people} life={content.life} onAction={openDetail} />}
+          {content.ideas.length > 0 && <Ideas c={c} ideas={content.ideas} sample={Boolean(gana)} />}
+          <button type="button" className="compat-card compat-ask" onClick={() =>
+            gana ? openDetail(content.ask) : window.location.assign(hrefs.ask)}>
             <AskOrb sample={Boolean(gana)} />
             <span className="compat-ask-copy">
               <strong>{content.ask}</strong>
-              <span>{content.askQuestion ?? c.comingSoon}</span>
+              {content.askQuestion && <span>{content.askQuestion}</span>}
             </span>
             <span className="compat-ask-send"><SendIcon /></span>
           </button>
@@ -324,10 +339,11 @@ export function CompatibilityView({ locale, content, profile, onProfile, onChang
       <BottomNav floating active="more" hrefs={hrefs} label={c.navigation} labels={{
         home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore,
       }} />
-      <div className={ganaOpen ? 'compat-gana' : 'compat-soon'} ref={sheet}>
+      <div className={ganaOpen || panel?.kind === 'detail' ? 'compat-gana' : undefined} ref={sheet}>
         <Sheet open={Boolean(panel)} onClose={() => setPanel(undefined)} closeLabel={c.closeSheet}
-          title={ganaOpen ? c.compatDifferentPace : panel?.kind === 'soon' ? panel.title : ''}>
-          {ganaOpen ? gana?.(openSoon) : <p>{c.comingSoon}</p>}
+          title={ganaOpen ? c.compatDifferentPace : panel?.kind === 'detail' ? panel.title : ''}>
+          {ganaOpen ? gana?.(openDetail) : panel?.kind === 'detail' &&
+            <BandDetail band={panel.detail?.band} summary={panel.detail?.summary ?? c.compatReadingsEmpty} />}
         </Sheet>
       </div>
       {children}

@@ -21,35 +21,54 @@ export function liveCompatibilityContent(
     return {
       id, name, initial: Array.from(name)[0],
       birth: [day, time, city].filter(Boolean).join(' · '),
-      moon: birthStar ? c.compatBirthStar.replace('{star}', birthStar) : c.comingSoon,
+      moon: birthStar ? c.compatBirthStar.replace('{star}', birthStar) : null,
     };
   };
   const people = [person(data.partners[0]), person(data.partners[1])] as const;
   const title = new Intl.ListFormat(locale, { style: 'short', type: 'conjunction' })
     .format(people.map(({ name }) => name));
+  const missing = data.partners.filter(person => person.timePrecision === 'unknown').map(person => person.name);
+  const timeNote = missing.length ? c.compatBirthTimeNeeded.replace('{pair}', () =>
+    new Intl.ListFormat(locale, { type: 'conjunction' }).format(missing)) : undefined;
+  const chip = (item: { band: string; tone: 'natural' | 'good' | 'care' }) => ({
+    label: item.band, tone: item.tone,
+  });
+  const titles = [
+    c.compatSharedValues, c.compatFamilyGrowth, c.compatEnergy, c.compatMutualPull,
+    c.compatWellbeing, c.compatCloseness, c.compatFriendship, c.compatTemperament,
+  ];
+  const ideas = {
+    conversation: { icon: 'chat', title: c.compatConversation },
+    calendar: { icon: 'calday', title: c.compatCalendarIdea },
+    pause: { icon: 'pause', title: c.compatPauseWord },
+    sunMoon: { icon: 'sun', title: c.compatSunMoonIdea },
+  } as const;
+
   return {
     people,
     title,
-    systems: c.compatLiveSystems,
+    systems: [c.compatVedicSystem, feed?.western && c.compatWestern, feed?.numerology && c.compatNumerology]
+      .filter(Boolean).join(' · '),
     ask: c.compatAskLive.replace('{pair}', () => title),
     technicalSummary: c.compatLiveTechnical,
-    glance: {
-      title: feed?.band ?? c.comingSoon,
-      overview: feed?.overview ?? '',
-      chips: feed ? [{ label: feed.band, tone: feed.tone }] : [],
+    glance: feed?.band && feed.tone ? {
+      title: feed.band,
+      overview: feed.overview ?? '',
+      chips: [chip({ band: feed.band, tone: feed.tone })],
       note: c.compatLiveBandNote,
-      ai: Boolean(feed?.aiLine),
-    },
-    checks: [
-      c.compatSharedValues, c.compatFamilyGrowth, c.compatEnergy, c.compatMutualPull,
-      c.compatWellbeing, c.compatCloseness, c.compatFriendship, c.compatTemperament,
-    ].map((title) => ({ title, summary: c.comingSoon })),
-    western: [c.compatSun, c.compatMoon, c.compatVenus]
-      .map((title) => ({ title, summary: c.comingSoon })),
-    ideas: (['pause', 'calday', 'chat', 'sun'] as const).map((icon, index) => ({
-      icon,
-      title: index === 0 && feed?.idea ? c.compatConversation : c.comingSoon,
-      summary: index === 0 ? feed?.idea ?? '' : '',
+      ai: Boolean(feed.aiLine),
+    } : undefined,
+    timeNote,
+    checks: (feed?.checks ?? []).map((item, index) => ({
+      title: titles[index], summary: item.sentence ?? '', band: chip(item),
     })),
+    mars: feed?.additional ? { together: feed.additional.sentence ?? '', band: chip(feed.additional) } : undefined,
+    western: feed?.western?.map((item, index) => ({
+      title: [c.compatSun, c.compatMoon, c.compatVenus][index],
+      summary: item ? '' : timeNote ?? '',
+      band: item ? chip(item) : undefined,
+    })) ?? [],
+    life: feed?.numerology ? { band: chip(feed.numerology) } : undefined,
+    ideas: (feed?.ideas ?? []).map(({ kind, sentence, ai }) => ({ ...ideas[kind], summary: sentence, ai })),
   };
 }

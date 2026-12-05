@@ -161,7 +161,7 @@ export function Compatibility({ locale }: { locale: Locale }) {
           mismatched.current = false;
           refresh((v) => v + 1);
         }}>{c.homeLiveRetry}</Button>
-      </> : <EmptyState title={c.dsEmpty} />;
+      </> : <EmptyState title={c.compatPairEmpty} />;
 
   return (
     <CompatibilityView

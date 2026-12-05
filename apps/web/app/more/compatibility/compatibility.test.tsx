@@ -2,7 +2,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { expect, it, vi } from 'vitest';
 import { SampleCompatibility } from './sample-view';
-import { Gana } from './gana';
+import { resolveBirth } from '../../../../../packages/core/src';
+import { compatibilityPeople } from '../../../../../tests/compatibility/fixtures';
+import { CompatibilityView } from './compatibility-view';
+import { liveCompatibilityContent } from './live-content';
+import { BandDetail, Gana } from './gana';
 
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
@@ -69,4 +73,30 @@ it.each(['en', 'kn', 'hi'] as const)('renders the %s catalogue without requests'
   } finally {
     fetch.mockRestore();
   }
+});
+
+it.each(['en', 'kn', 'hi'] as const)('renders only available signed-in content and band details in %s', (locale) => {
+  const c = catalogue(locale);
+  const person = (index: 0 | 1) => {
+    const { name, city, date, time } = compatibilityPeople[index];
+    const timeZone = 'Asia/Kolkata';
+    return {
+      id: name, name, city, timeZone, birthInstantUtc: resolveBirth(date, time, timeZone),
+      timePrecision: index ? 'unknown' as const : 'known' as const, birthStar: null,
+    };
+  };
+  const content = liveCompatibilityContent({
+    profileId: 'Asha', localDate: '2027-01-08', partners: [person(0), person(1)], feed: null,
+  }, locale);
+  const html = renderToStaticMarkup(<CompatibilityView locale={locale} content={content} />);
+  expect(html).toContain(c.compatBirthTimeNeeded.replace('{pair}', 'Ravi'));
+  expect(html).not.toContain(c.comingSoon);
+  expect(html).not.toContain(c.compatWesternHeading);
+  expect(html).not.toContain(c.compatLifePair);
+  expect(html).not.toContain(c.compatHelp);
+
+  const panel = renderToStaticMarkup(<BandDetail band={{ label: c.compatCare, tone: 'care' }} summary={c.compatBandCareLine} />);
+  expect(panel).toContain(c.compatCare);
+  expect(panel).toContain(c.compatBandCareLine);
+  expect(panel).not.toContain(c.compatRawGana);
 });

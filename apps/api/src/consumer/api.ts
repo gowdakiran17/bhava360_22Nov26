@@ -222,7 +222,7 @@ export async function consumer(
             : settings.environment;
         const flag = await db.query(
           "SELECT key,value FROM feature_flags WHERE environment=$1 AND (key='module.vedic' OR ($2 AND key IN ('module.western','module.numerology')))",
-          [env, chartAreas],
+          [env, chartAreas || Boolean(pair)],
         );
         const approved = await db.query(
           "SELECT rule_key FROM rule_catalogue WHERE state='approved'",
@@ -271,7 +271,9 @@ export async function consumer(
           const args = [lang, approvedRules, enabled, settings.environment, pin, now, phrasing] as const;
           if (pair) {
             const partners = [toInput(pair[0]), toInput(pair[1])] as const;
-            return json(await buildCompatibility(input, partners, ...args));
+            return json(await buildCompatibility(input, partners, ...args, {
+              western: moduleEnabled('module.western'), numerology: moduleEnabled('module.numerology'),
+            }));
           }
           if (route === 'planner-dates')
             return json(await buildPlannerDates(input, url.searchParams.get('activity'),
@@ -308,7 +310,7 @@ export async function consumer(
           session.user_id, input, partner && toInput(partner), pair?.map(toInput),
           pin ?? calendarDate({ instantUtc: now.toISOString(), timeZone: input.timeZone }),
           lang, route, params.toString(), settings.environment, enabled, report?.numerologyEnabled,
-          chartAreas && [moduleEnabled('module.western'), moduleEnabled('module.numerology')],
+          (chartAreas || pair) && [moduleEnabled('module.western'), moduleEnabled('module.numerology')],
           [...approvedRules].sort(), phrasing && portIds.get(phrasing),
         ])).digest('hex');
         return async () => new Response(await cachedDaily(key, build), {
