@@ -99,7 +99,7 @@ test('live Home through the consumer proxy with a secure fixture session', async
         await expect(page.locator('.period .reading')).toBeVisible();
         expect(todayRequests).toBe(previous + (theme === 'light' ? 1 : 0));
         if (lang === 'kn') {
-          await expect(page.locator('.period-sub')).toHaveText('ಜನ 8, 2027');
+          await expect(page.locator('.period-sub')).toHaveText('8 ಜನವರಿ 2027');
         } else {
           for (const section of ['.times', '.panchang']) {
             const text = await page.locator(section).innerText();
