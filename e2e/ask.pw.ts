@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir } from 'node:fs/promises';
+import { once } from 'node:events';
+import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
 import { catalogue } from '../packages/i18n/src';
 
 const dir = 'artifacts/screens/S05';
@@ -57,21 +60,9 @@ test('only the two approved questions advance the local thread', async ({ page }
   const copy = catalogue('en');
   await page.goto('/dev/gallery/ask?lang=en');
   const main = page.locator('main');
-  const dialog = page.getByRole('dialog', { name: copy.comingSoon });
   const input = page.getByRole('textbox', { name: copy.askPlaceholder });
-  async function comingSoon(name: string, index = 0) {
-    await page.getByRole('button', { name, exact: true }).nth(index).click();
-    await expect(dialog).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(dialog).not.toBeVisible();
-  }
-
-  for (const name of [copy.askNewChat, copy.askMenu, copy.askCareer, copy.askJob, copy.askSpeak]) {
-    await comingSoon(name);
-    await expect(main).toHaveAttribute('data-view', 'empty');
-  }
   await input.fill('Can I ask another question?');
-  await comingSoon(copy.homeAskSend);
+  await input.press('Enter');
   await expect(page.locator('.ask-user-message')).toHaveCount(0);
   await page.getByRole('button', { name: copy.askCar, exact: true }).click();
   await expect(main).toHaveAttribute('data-view', 'chat');
@@ -80,16 +71,14 @@ test('only the two approved questions advance the local thread', async ({ page }
   await page.getByText(copy.askWhy, { exact: true }).click();
   await expect(reasons).toHaveAttribute('open', '');
   await expect(reasons.locator('li')).toHaveCount(5);
-  for (const name of [copy.askCopy, copy.askUseful, copy.askNotUseful, copy.askRegenerate, copy.askAddCalendar, copy.askFollowAvoid]) {
-    await comingSoon(name);
-    await expect(page.locator('.ask-user-message')).toHaveCount(1);
-  }
   await page.getByRole('button', { name: copy.askFollowDelivery, exact: true }).click();
   await expect(main).toHaveAttribute('data-view', 'stream');
-  await comingSoon(copy.askStop);
-  await comingSoon(copy.askStop, 1);
   await expect(page.locator('.ask-user-message')).toHaveCount(2);
   await expect(page.getByRole('heading', { name: copy.askStreamTitle })).toBeVisible();
+  await page.getByRole('button', { name: copy.askStop }).first().click();
+  await expect(main).toHaveAttribute('data-view', 'chat');
+  await page.getByRole('button', { name: copy.askNewChat }).click();
+  await expect(main).toHaveAttribute('data-view', 'empty');
 });
 
 test('Back uses page history and falls back to Home on a direct visit', async ({ page }) => {
@@ -122,6 +111,7 @@ async function liveFixture(page: Page, {
   }));
   let active = profiles[0].id;
   const writes: { path: string; body: unknown }[] = [];
+  let answers = 0;
   const terms = hasTerms ? [
     { purpose: 'terms', granted: true, version: 'fixture-v0', recorded_at: '2026-12-02T03:00:00Z' },
     { purpose: 'terms', granted: true, version: 'fixture-v1', recorded_at: '2026-12-03T03:00:00Z' },
@@ -150,6 +140,21 @@ async function liveFixture(page: Page, {
         ...terms, { purpose: 'ai', granted: true, version: 'fixture-v1', recorded_at: instantUtc },
       ] : terms });
     }
+    if (path === '/consumer/ask/other-dates') return route.fulfill({ json: { profileId: active, otherDates: [{
+      date: '2026-12-04', tone: catalogue('en').askPlainSupportive,
+      window: { startUtc: '2026-12-04T01:03:00Z', endUtc: '2026-12-04T02:00:00Z' },
+    }] } });
+    if (path === '/consumer/ask/history') {
+      if (request.method() === 'DELETE') return route.fulfill({ json: { profileId: active } });
+      const row = { id: 'history-fixture', body: catalogue('en').askCar, createdAt: instantUtc };
+      return route.fulfill({ json: new URL(request.url()).searchParams.has('thread')
+        ? { profileId: active, messages: [{ ...row, speaker: 'user' }] }
+        : { profileId: active, questions: [{ ...row, threadId: 'thread-fixture' }] } });
+    }
+    if (path === '/consumer/feedback') {
+      writes.push({ path, body: request.postDataJSON() });
+      return route.fulfill({ json: { recorded: true } });
+    }
     if (path === '/consumer/ask') {
       writes.push({ path, body: request.postDataJSON() });
       await waitForAnswer;
@@ -157,7 +162,7 @@ async function liveFixture(page: Page, {
       const text = 'You can compare collection times that leave room for the handover checks.';
       return route.fulfill({ json: {
         profileId: active, localDate: '2026-12-03', timeZone: 'Asia/Kolkata', instantUtc,
-        threadId: 'thread-fixture', remaining: 4, timingDate: '2026-12-14',
+        threadId: 'thread-fixture', answerId: ++answers === 1 ? 'answer-fixture' : 'answer-fixture-' + answers, remaining: 4, timingDate: '2026-12-14',
         feed: {
           title: catalogue('en').askTiming, text, aiLine: ai ? text : null,
           grounded: true, purchaseNote: true,
@@ -197,8 +202,8 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('.ask-answer .ask-sparkle')).toHaveCount(0);
     await expect(page.locator('.ask-answer h2')).toBeInViewport();
     await page.screenshot({ path: liveDir + '/' + theme + '-chat-390x844.png' });
-    await page.getByText(c.askWhy, { exact: true }).click();
-    await expect(page.locator('.ask-why ol')).toHaveText(c.comingSoon);
+    await expect(page.locator('.ask-basis')).toHaveText(c.askPlainBasis);
+    await expect(page.locator('.ask-why')).toHaveCount(0);
     expect(writes).toEqual([{ path: '/consumer/ask', body: { question: c.askCar } }]);
     await page.getByRole('button', { name: /Asha’s chart/ }).click();
     await page.getByRole('button', { name: 'Ravi', exact: true }).click();
@@ -243,4 +248,145 @@ test('live Ask shows sign-in after a 401 and ignores a response for another prof
   await page.getByRole('button', { name: catalogue('en').askCar, exact: true }).click();
   await expect(page.getByText('Hi Ravi,', { exact: false })).toBeVisible();
   await expect(page.locator('.ask-answer')).toHaveCount(0);
+});
+
+const releasePlaceholder = /\b(?:coming soon|soon|more coming)\b|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/iu;
+for (const locale of ['en', 'kn', 'hi'] as const) {
+  test('live Ask has timing, actions and history without placeholders in ' + locale, async ({ page }) => {
+    const copy = catalogue(locale);
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined });
+      Object.defineProperty(window, 'SpeechRecognition', { value: undefined });
+    });
+    const writes = await liveFixture(page, { ai: true });
+    await page.goto('/ask?lang=' + locale);
+    const main = page.locator('main');
+    await expect(page.getByText(copy.askVoiceUnavailable)).toBeVisible();
+    await expect(main).not.toContainText(releasePlaceholder);
+    await page.getByRole('button', { name: copy.askCar, exact: true }).click();
+    await expect(main).toHaveAttribute('data-view', 'chat');
+    const card = page.locator('.ask-answer').first();
+    await expect(card.locator('.ask-daybar i')).toHaveCount(4);
+    await expect(card.locator('.ask-windows li')).toHaveCount(4);
+    await card.getByRole('button', { name: copy.askShowOtherDates }).click();
+    await expect(card.locator('.ask-other-dates li')).toHaveCount(1);
+    await expect(main).not.toContainText(releasePlaceholder);
+    const downloading = page.waitForEvent('download');
+    await card.getByRole('button', { name: copy.askAddCalendar }).click();
+    expect((await downloading).suggestedFilename()).toBe('bhava360.ics');
+    await card.getByRole('button', { name: copy.askSaveAnswer }).click();
+    await expect(card.getByRole('status')).toHaveText(copy.askSaved);
+    await card.getByRole('button', { name: copy.askUseful, exact: true }).click();
+    await expect(card.getByRole('status')).toHaveText(copy.askFeedbackThanks);
+    if (locale === 'en') {
+      await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+      await card.getByRole('button', { name: copy.askCopy, exact: true }).click();
+      await expect(card.getByRole('status')).toHaveText(copy.askCopied);
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('You can compare collection times');
+      await card.getByRole('button', { name: copy.askRegenerate }).click();
+      await expect(page.locator('.ask-answer:not(.ask-partial)')).toHaveCount(2);
+      expect(writes.at(-1)).toEqual({ path: '/consumer/ask',
+        body: { question: copy.askCar, threadId: 'thread-fixture' } });
+      await card.locator('.ask-other-dates button').click();
+      await expect(page.locator('.ask-answer:not(.ask-partial)')).toHaveCount(3);
+      expect(writes.at(-1)).toEqual({ path: '/consumer/ask',
+        body: { question: copy.askDateQuestion.replace('{question}', copy.askCar).replace('{date}', '2026-12-04'),
+          threadId: 'thread-fixture' } });
+    }
+    expect(writes).toContainEqual({ path: '/consumer/feedback',
+      body: { threadId: 'thread-fixture', answerId: 'answer-fixture', category: 'ask-useful' } });
+    await page.getByRole('button', { name: copy.askMenu }).click();
+    await page.getByRole('dialog', { name: copy.askHistory }).locator('.ask-history button').click();
+    await expect(page.getByRole('dialog', { name: copy.askHistoryReadOnly })).not.toContainText(releasePlaceholder);
+    await page.getByRole('button', { name: copy.askHistory, exact: true }).click();
+    page.once('dialog', dialog => dialog.accept());
+    await page.getByRole('button', { name: copy.askHistoryDelete }).click();
+    await expect(page.getByText(copy.askHistoryEmpty)).toBeVisible();
+  });
+}
+
+test('live Ask can dictate a draft and stop a pending reply', async ({ page }) => {
+  const copy = catalogue('en');
+  let release!: () => void;
+  const waitForAnswer = new Promise<void>(resolve => { release = resolve; });
+  await page.addInitScript((question: string) => {
+    class Recognition {
+      onresult?: (event: { results: { transcript: string }[][] }) => void;
+      onend?: () => void;
+      start() {
+        queueMicrotask(() => {
+          this.onresult?.({ results: [[{ transcript: question }]] });
+          this.onend?.();
+        });
+      }
+      abort() { this.onend?.(); }
+    }
+    Object.defineProperty(window, 'SpeechRecognition', { value: Recognition });
+  }, copy.askCareer);
+  await liveFixture(page, { ai: true, waitForAnswer });
+  try {
+    await page.goto('/ask?lang=en');
+    await page.getByRole('button', { name: copy.askSpeak }).click();
+    const input = page.getByRole('textbox', { name: copy.askPlaceholder });
+    await expect(input).toHaveValue(copy.askCareer);
+    await input.press('Enter');
+    await expect(page.locator('.ask-partial')).toHaveAttribute('aria-busy', 'true');
+    await page.getByRole('button', { name: copy.askStop }).first().click();
+    await expect(page.locator('main')).toHaveAttribute('data-view', 'empty');
+  } finally {
+    release();
+  }
+  await expect(page.locator('.ask-answer')).toHaveCount(0);
+});
+
+test('the seeded profile renders real area timing through the API in all three languages', async ({ page, context }) => {
+  const origin = 'http://127.0.0.1:3215';
+  const child = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts'], {
+    env: { ...process.env, APP_ENV: 'test', AI_API_KEY: '', ANTHROPIC_API_KEY: '', GEMINI_API_KEY: '' },
+    stdio: ['pipe', 'pipe', 'inherit'],
+  });
+  try {
+    const lines = createInterface({ input: child.stdout });
+    const { code } = await Promise.race([
+      once(lines, 'line').then(([line]) => JSON.parse(String(line))),
+      once(child, 'exit').then(() => { throw new Error('Ask fixture exited before setup'); }),
+    ]);
+    const request = context.request;
+    const write = async (path: string, data: object, method = 'POST') => {
+      const res = await request.fetch(origin + '/consumer/' + path, { method, data, headers: { origin } });
+      expect(res.ok(), path + ' returned ' + res.status()).toBe(true);
+      return res.json();
+    };
+    await write('otp/verify', { channel: 'email', identifier: 'asha@example.test', code, locale: 'en' });
+    const [asha] = await (await request.get(origin + '/consumer/profiles')).json();
+    const [place] = await (await request.get(origin + '/consumer/places?q=Bengaluru')).json();
+    await write('profiles/' + asha.id, {
+      display_name: 'Asha', local_date: '1999-01-20', local_time: '14:00',
+      place_id: place.id, time_precision: 'known', relation: 'self', adult_permission: true,
+    }, 'PATCH');
+    await write('profiles/' + asha.id + '/switch', {});
+    for (const locale of ['en', 'kn', 'hi'] as const) {
+      const copy = catalogue(locale);
+      await page.goto('/ask?date=2026-12-14&lang=' + locale);
+      await expect(page.locator('.ask-hero')).not.toContainText(releasePlaceholder);
+      await page.getByRole('button', { name: copy.askCareer, exact: true }).click();
+      const consent = page.getByRole('dialog', { name: copy.askConsentTitle });
+      await expect(consent).not.toContainText(releasePlaceholder);
+      await consent.getByRole('button', { name: copy.askConsentNo }).click();
+      await expect(page.locator('.ask-daylight span')).toHaveCount(2);
+      await expect(page.locator('.ask-windows li').first()).toBeVisible();
+      if (locale === 'en') {
+        const card = page.locator('.ask-answer');
+        await card.getByRole('button', { name: copy.askShowOtherDates }).click();
+        await expect(card.locator('.ask-other-dates, section p')).not.toHaveCount(0);
+      }
+      await expect(page.locator('main')).not.toContainText(releasePlaceholder);
+      await page.getByRole('button', { name: copy.askMenu }).click();
+      await expect(page.getByRole('dialog', { name: copy.askHistory }).locator('.ask-history li').first()).toBeVisible();
+      await expect(page.getByRole('dialog')).not.toContainText(releasePlaceholder);
+    }
+  } finally {
+    child.stdin.end();
+    if (child.exitCode === null) await once(child, 'exit');
+  }
 });

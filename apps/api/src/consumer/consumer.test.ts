@@ -815,6 +815,32 @@ it('grounds Ask in the selected profile, gates phrasing by consent, and caps acc
     expect(await (await ask('Could you guarantee investment returns?', undefined, second)).json())
       .toMatchObject({ remaining: 4, feed: { text: expect.stringContaining('qualified financial adviser'), aiLine: null } });
     expect(phrase).toHaveBeenCalledTimes(2);
+
+    await call('profiles/' + asha + '/switch', 'POST', {}, session);
+    const dateResponse = await call('ask/other-dates?date=2026-12-03&lang=hi', 'POST', { question: 'Career' }, session);
+    expect(dateResponse.status).toBe(200);
+    expect(await dateResponse.json()).toMatchObject({
+      profileId: asha, baseDate: '2026-12-03', nextOffset: 3, otherDates: expect.any(Array),
+    });
+    const list = await (await call('ask/history', 'GET', undefined, session)).json();
+    expect(list.questions[0]).toMatchObject({ body: 'Could you guarantee investment returns?' });
+    expect(list.questions[1]).toMatchObject({ threadId: a.threadId, body: 'For you' });
+    const detail = await (await call('ask/history?thread=' + a.threadId, 'GET', undefined, session)).json();
+    expect(detail.messages.map((message: { speaker: string }) => message.speaker)).toEqual(['user', 'assistant']);
+    expect((await call('ask/history?thread=' + b.threadId, 'GET', undefined, session)).status).toBe(404);
+
+    const vote = (threadId: string, answerId: string, category: string) =>
+      call('feedback', 'POST', { threadId, answerId, category }, session);
+    expect((await vote(b.threadId, b.answerId, 'ask-useful')).status).toBe(404);
+    expect((await vote(a.threadId, a.answerId, 'ask-useful')).status).toBe(200);
+    expect((await vote(a.threadId, a.answerId, 'ask-not-useful')).status).toBe(200);
+    const feedback = await pool.query('SELECT category, body FROM feedback WHERE user_id=$1', [owner.id]);
+    expect(feedback.rows).toEqual([{ category: 'ask-useful', body: a.threadId }]);
+    expect((await call('ask/history?profile=' + ravi, 'DELETE', undefined, session)).status).toBe(404);
+    expect((await call('ask/history?profile=' + asha, 'DELETE', undefined, session)).status).toBe(200);
+    expect(await (await call('ask/history', 'GET', undefined, session)).json()).toEqual({ profileId: asha, questions: [] });
+    expect((await pool.query('SELECT id FROM ask_messages WHERE thread_id=$1', [a.threadId])).rowCount).toBe(0);
+    expect((await pool.query('SELECT id FROM ask_messages WHERE thread_id=$1', [b.threadId])).rowCount).toBeGreaterThan(0);
   } finally {
     vi.useRealTimers();
     await pool.query('UPDATE feature_flags SET value=$1 ' + flag, [JSON.stringify(prior)]);

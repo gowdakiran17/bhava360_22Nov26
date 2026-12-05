@@ -1,3 +1,4 @@
+import { inspectAsk } from './ask-inspector';
 import { issueFixtureCode, FixtureMailbox } from '../consumer/otp';
 import type { PoolClient } from 'pg';
 import { content, consumeApproval, scopedLocale } from './content';
@@ -163,9 +164,13 @@ export async function operate(
     }
     case 'inspector': {
       const p = await first(
-        `SELECT id,time_precision,${fixtureProfileSQL('p')} AS fixture FROM profiles p WHERE id=$1 AND deleted_at IS NULL`,
+        `SELECT id,user_id,time_precision,${fixtureProfileSQL('p')} AS fixture FROM profiles p WHERE id=$1 AND deleted_at IS NULL`,
         [id(b.id)],
       );
+      if (b.askQuestion !== undefined) {
+        demand(p.fixture && (approvers.includes(s.role) || tester && p.user_id === s.fixture_user_id), 403);
+        return inspectAsk(db, p.id, b);
+      }
       if (p.fixture) demand(!support, 403);
       if (!p.fixture) {
         demand(!tester, 403);

@@ -1,11 +1,11 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { GlyphIcon, Sheet } from '@bhava360/ui';
+import { GlyphIcon } from '@bhava360/ui';
 import { AskOrb, QuestionArt, TodayArt } from './art';
 import type { AskCopy, AskView } from './sample';
-import { AskThread, Sparkle, type AskTurn, type PendingTurn } from './thread';
+import { AskThread, type AskTurn, type PendingTurn } from './thread';
 
 type EmptyContent = {
   greeting: string;
@@ -16,11 +16,23 @@ type EmptyContent = {
   questions: readonly { label: string; send?: string }[];
 };
 
-function EmptyAsk({ copy, content, send, comingSoon }: {
+type Recognition = {
+  lang: string;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  abort: () => void;
+};
+type VoiceWindow = Window & {
+  SpeechRecognition?: new () => Recognition;
+  webkitSpeechRecognition?: new () => Recognition;
+};
+
+function EmptyAsk({ copy, content, send }: {
   copy: AskCopy;
   content: EmptyContent;
   send: (text: string) => void;
-  comingSoon: () => void;
 }) {
   return (
     <section className="ask-empty">
@@ -29,7 +41,7 @@ function EmptyAsk({ copy, content, send, comingSoon }: {
         <h2>{content.greeting}<em>{copy.askGreetingQuestion}</em></h2>
         <p>{copy.askIntro}</p>
       </div>
-      <button type="button" className="ask-today" onClick={comingSoon}>
+      <button type="button" className="ask-today" onClick={() => send(copy.askTiming)}>
         <TodayArt />
         <span><span className="ask-eyebrow">{content.date}</span><strong>{content.lead}{content.ai && <> <span className="ask-sparkle">{content.ai}</span></>}</strong></span>
         <span className="ask-round-chevron"><GlyphIcon name="chev" size={17} /></span>
@@ -38,14 +50,14 @@ function EmptyAsk({ copy, content, send, comingSoon }: {
         <div className="ask-topics" role="group" aria-label={copy.askTopics}>
           {content.topics.map((topic, index) => (
             <button type="button" key={topic} aria-pressed={index === 0}
-              onClick={index === 0 ? undefined : comingSoon}>
+              onClick={index === 0 ? undefined : () => send(topic)}>
               {index === 0 && <GlyphIcon name="spark" size={15} />}{topic}
             </button>
           ))}
         </div>
         <div className="ask-questions">
           {content.questions.map(({ label, send: prompt }, index) => (
-            <button type="button" key={label} onClick={prompt ? () => send(prompt) : comingSoon}>
+            <button type="button" key={label} onClick={() => send(prompt ?? label)}>
               <QuestionArt index={index} />{label}
             </button>
           ))}
@@ -57,19 +69,21 @@ function EmptyAsk({ copy, content, send, comingSoon }: {
 
 export function AskScreen({
   locale, empty, turns, pending, date, followUps, profile, footer, onSend,
-  changeProfile, newChat, unavailable, initialWhy, gallery, children,
+  changeProfile, newChat, stop, menu, unavailable, initialWhy, gallery, children,
 }: {
   locale: Locale;
   empty: EmptyContent;
   turns: readonly AskTurn[];
   pending?: PendingTurn;
   date: string;
-  followUps: readonly { label: string; question?: string }[];
+  followUps: readonly { label: string; question?: string; action?: () => void }[];
   profile: string;
   footer: string;
   onSend: (question: string) => boolean;
   changeProfile?: () => void;
   newChat?: () => void;
+  stop?: () => void;
+  menu?: () => void;
   unavailable?: ReactNode;
   initialWhy?: boolean;
   gallery?: boolean;
@@ -77,12 +91,60 @@ export function AskScreen({
 }) {
   const copy = catalogue(locale);
   const [question, setQuestion] = useState('');
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [voiceAvailable, setVoiceAvailable] = useState<boolean>();
+  const [listening, setListening] = useState(false);
+  const [voiceError, setVoiceError] = useState(false);
+  const voice = useRef<Recognition>(null);
+  useEffect(() => {
+    const browser = window as VoiceWindow;
+    setVoiceAvailable(Boolean(browser.SpeechRecognition ?? browser.webkitSpeechRecognition));
+    return () => {
+      if (!voice.current) return;
+      voice.current.onresult = voice.current.onend = voice.current.onerror = null;
+      voice.current.abort();
+    };
+  }, []);
+
+  function speak() {
+    const browser = window as VoiceWindow;
+    const Speech = browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
+    if (!Speech || voice.current) return;
+    const recognition = new Speech();
+    voice.current = recognition;
+    recognition.lang = locale + '-IN';
+    recognition.onresult = ({ results }) => {
+      const transcript = Array.from(results, result => result[0].transcript).join(' ');
+      setQuestion(transcript.slice(0, 1000));
+      input.current?.focus();
+    };
+    recognition.onerror = () => setVoiceError(true);
+    recognition.onend = () => {
+      voice.current = null;
+      setListening(false);
+    };
+    setVoiceError(false);
+    try {
+      recognition.start();
+      setListening(true);
+    } catch {
+      voice.current = null;
+      setVoiceError(true);
+    }
+  }
+
+  function reset() {
+    if (voice.current) {
+      voice.current.onresult = null;
+      voice.current.abort();
+    }
+    setQuestion('');
+    setVoiceError(false);
+    newChat?.();
+  }
   const scroll = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const stream = Boolean(pending);
   const view: AskView = stream ? 'stream' : turns.length ? 'chat' : 'empty';
-  const comingSoon = () => setSheetOpen(true);
   const home = locale === 'en' ? '/' : '/?lang=' + locale;
   const follow = stream || turns.length > 1;
 
@@ -102,7 +164,7 @@ export function AskScreen({
       input.current?.blur();
       setQuestion('');
       scroll.current?.focus({ preventScroll: true });
-    } else if (gallery) comingSoon();
+    }
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -128,29 +190,29 @@ export function AskScreen({
         </a>
         <AskOrb thinking={stream} />
         <div className="ask-brand">
-          <h1>{copy.askBrand}{gallery && <> <Sparkle /></>}</h1>
+          <h1>{copy.askBrand}</h1>
           <p>{stream ? copy.askThinking : copy.askKnowsChart}</p>
         </div>
-        <button type="button" className="ask-icon-button" aria-label={copy.askNewChat} onClick={newChat ? () => { setQuestion(''); newChat(); } : comingSoon}>
+        <button type="button" className="ask-icon-button" aria-label={copy.askNewChat} onClick={reset}>
           <GlyphIcon name="new" size={23} />
         </button>
-        <button type="button" className="ask-icon-button ask-menu" aria-label={copy.askMenu} onClick={comingSoon}>
+        <button type="button" className="ask-icon-button ask-menu" aria-label={copy.askMenu} onClick={menu} disabled={!menu}>
           <GlyphIcon name="more" size={23} />
         </button>
       </header>
 
       <div className="ask-scroll" ref={scroll} tabIndex={0} role="region" aria-label={copy.askThread}>
         {unavailable ?? (view === 'empty' ? (
-          <EmptyAsk copy={copy} content={empty} send={send} comingSoon={comingSoon} />
+          <EmptyAsk copy={copy} content={empty} send={send} />
         ) : (
           <AskThread copy={copy} turns={turns} pending={pending} initialWhy={initialWhy} date={date}
-            followUps={followUps} comingSoon={comingSoon} send={send} />
+            followUps={followUps} send={send} />
         ))}
       </div>
 
       <div className="ask-dock">
         {stream && (
-          <button type="button" className="ask-stop" onClick={comingSoon}>
+          <button type="button" className="ask-stop" onClick={stop}>
             <span className="ask-stop-square" aria-hidden="true" />{copy.askStop}
           </button>
         )}
@@ -158,14 +220,14 @@ export function AskScreen({
           <input ref={input} type="text" aria-label={copy.askPlaceholder} placeholder={copy.askPlaceholder}
             maxLength={gallery ? undefined : 1000} value={question} onChange={(event) => setQuestion(event.target.value)} />
           <div className="ask-composer-actions">
-            <button type="button" className="ask-context" onClick={changeProfile ?? comingSoon}>
+            <button type="button" className="ask-context" onClick={changeProfile} disabled={!changeProfile}>
               <GlyphIcon name="chart" size={16} /><span>{copy.askUsing} <strong>{profile}</strong></span>
             </button>
-            <button type="button" className="ask-icon-button" aria-label={copy.askSpeak} onClick={comingSoon}>
+            {voiceAvailable && !gallery && <button type="button" className="ask-icon-button" aria-label={copy.askSpeak} onClick={speak} disabled={listening || stream}>
               <GlyphIcon name="mic" size={22} />
-            </button>
+            </button>}
             {stream ? (
-              <button type="button" className="ask-send" aria-label={copy.askStop} onClick={comingSoon}>
+              <button type="button" className="ask-send" aria-label={copy.askStop} onClick={stop}>
                 <span className="ask-stop-square" aria-hidden="true" />
               </button>
             ) : (
@@ -175,12 +237,11 @@ export function AskScreen({
             )}
           </div>
         </form>
-        <footer className="ask-footer">{gallery && <><Sparkle /> </>}{footer}</footer>
+        {!gallery && voiceAvailable === false && <p className="ask-voice-help">{copy.askVoiceUnavailable}</p>}
+        {voiceError && <p className="ask-voice-help" role="alert">{copy.askLiveError}</p>}
+        <footer className="ask-footer">{footer}</footer>
       </div>
 
-      <Sheet open={sheetOpen} title={copy.comingSoon} closeLabel={copy.closeSheet} onClose={() => setSheetOpen(false)}>
-        {null}
-      </Sheet>
       {children}
     </main>
   );
