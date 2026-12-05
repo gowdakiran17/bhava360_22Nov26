@@ -59,20 +59,20 @@ export function DatedRows({
   rows,
   locale,
 }: {
-  rows: Data['feed']['highlights'];
+  rows: (Data['feed']['highlights'][number] & { tone?: Data['feed']['strip'][number]['tone'] })[];
   locale: Locale;
 }) {
-  if (!rows.length) return <EmptyState title={catalogue(locale).dsEmpty} />;
+  if (!rows.length) return <EmptyState title={catalogue(locale).homeLaneMoreDates} />;
   return (
     <div className="date-rows">
-      {rows.map(({ date, text }) => (
+      {rows.map(({ date, text, tone }) => (
         <div key={date + text}>
           <span className="date-tile">
             <small>{civil(locale, date, { weekday: 'short' })}</small>
             <b className="display">{civil(locale, date, { day: 'numeric' })}</b>
             <small>{civil(locale, date, { month: 'short' })}</small>
           </span>
-          <p>{text}</p>
+          <p>{text}{tone && <ToneTag locale={locale} tone={tone} />}</p>
         </div>
       ))}
     </div>
@@ -92,12 +92,20 @@ export function LiveReading({
   const { feed } = data,
     c = catalogue(locale),
     [vote, setVote] = useState('');
-  const empty = <EmptyState title={c.dsEmpty} />;
+  const empty = <EmptyState title={c.homeLaneReadingEmpty} />;
+  const toneText = { Supportive: c.supportive, Steady: c.steady, 'Take care': c.takeCare };
+  const month = feed.month;
+  const eventText = { new: c.plannerNewMoon, full: c.plannerFullMoon, solar: c.plannerSunChange };
+  const keyDates = [
+    ...feed.highlights,
+    ...(month?.events.map(({ date, event }) => {
+      const tone = month.days.find(day => day.date === date)?.tone;
+      return { date, text: [eventText[event], tone && toneText[tone]].filter(Boolean).join(' · ') };
+    }) ?? []),
+  ].sort((a, b) => a.date.localeCompare(b.date));
   return (
     <>
-      <h3 data-period={period} className="display reading-head">
-        {feed.headline || c.comingSoon}
-      </h3>
+      {feed.headline && <h3 data-period={period} className="display reading-head">{feed.headline}</h3>}
       {feed.reading ? (
         <p className="reading">
           {feed.aiLine && <AIBadge label={c.aiBadge} />} {feed.reading}
@@ -127,9 +135,7 @@ export function LiveReading({
                 ) : (
                   empty
                 )}
-                <p>
-                  <b>{c.homeWhy}</b> {a?.why || c.comingSoon}
-                </p>
+                {a?.why && <p><b>{c.homeWhy}</b> {a.why}</p>}
               </div>
             </div>
           );
@@ -210,19 +216,24 @@ export function LiveReading({
       {period === 'Month' && (
         <>
           <h3>{c.homeKeyDates}</h3>
-          <DatedRows rows={feed.highlights} locale={locale} />
+          <DatedRows rows={keyDates} locale={locale} />
           <div className="half-month">
-            <div>{c.comingSoon}</div>
-            <div>{c.comingSoon}</div>
+            {[c.homeLaneFirst, c.homeLaneSecond].map((title, index) => {
+              const days = month?.days.filter(day => (Number(day.date.slice(-2)) > 15) === Boolean(index)) ?? [];
+              const tones = (Object.keys(toneText) as (keyof typeof toneText)[]).flatMap(tone => {
+                const dates = days.filter(day => day.tone === tone)
+                  .map(day => civil(locale, day.date, { day: 'numeric' }));
+                return dates.length ? [<p key={tone}>{toneText[tone]} · {new Intl.ListFormat(locale).format(dates)}</p>] : [];
+              });
+              return <div key={title}><small>{title}</small>{tones.length ? tones : <p>{c.homeLaneMoreDates}</p>}</div>;
+            })}
           </div>
         </>
       )}
-      <div className="why">
+      {feed.why && <div className="why">
         <Icon name="clock" />
-        <p>
-          <b>{c.homeWhy}</b> {feed.why || c.comingSoon}
-        </p>
-      </div>
+        <p><b>{c.homeWhy}</b> {feed.why}</p>
+      </div>}
       <button
         className="read-more"
         onClick={() =>
@@ -248,7 +259,7 @@ export function LiveReading({
     </>
   );
 }
-export function LiveTimes({ data, locale }: { data: Data; locale: Locale }) {
+export function LiveTimes({ data, locale, full = false }: { data: Data; locale: Locale; full?: boolean }) {
   const c = catalogue(locale),
     {
       times,
@@ -269,12 +280,15 @@ export function LiveTimes({ data, locale }: { data: Data; locale: Locale }) {
           },
         ]
       : []),
+    ...(full ? (times.good ?? []).map(w => ({
+      ...w, text: undefined, style: 'homeGoodVenusHora', label: c.homeLaneGoodWindow,
+    })) : []),
     ...times.avoid.map((w) => ({
       ...w,
       style: 'homeAvoidRahuKaal',
       label: c.homeLiveAvoid,
     })),
-  ];
+  ].sort((a, b) => a.startUtc.localeCompare(b.startUtc));
   const now = fill(c.homeNow, { time: time(data.instantUtc) });
   const daylight =
     rise &&
@@ -485,7 +499,7 @@ export function LivePanchang({ data, locale }: { data: Data; locale: Locale }) {
           </div>
         ))}
       </div>
-      <p>{p.context || c.comingSoon}</p>
+      {p.context && <p>{p.context}</p>}
     </>
   );
 }

@@ -6,7 +6,7 @@ import { askInstant, buildAsk } from './ask';
 import { ApiError, text, transaction, uuid, type Body } from './common';
 import type { HomeProfile } from './home';
 
-const dailyLimit = 5;
+export const dailyLimit = 5;
 const burstLimit = 3;
 const burstMs = 2_000;
 const ist = 'Asia/Kolkata';

@@ -27,7 +27,7 @@ for (const locale of ['en', 'kn'] as const) {
         page.getByText(c.moreSampleName, { exact: true }),
       ).toBeVisible();
       await expect(
-        page.getByText(c.moreCompatibilityDescription),
+        page.getByText(c.moreLaneCompatibility),
       ).toBeVisible();
       await expect(
         page.getByRole('navigation').locator('[aria-current="page"]'),
@@ -52,7 +52,7 @@ for (const locale of ['en', 'kn'] as const) {
   }
 }
 
-test('More keeps future links and opens every available placeholder without sending requests', async ({
+test('More keeps future links and opens the available details without sending requests', async ({
   page,
 }) => {
   const c = catalogue('en');
@@ -86,15 +86,15 @@ test('More keeps future links and opens every available placeholder without send
     [c.namesTitle, '/more/baby-names'],
     [c.moreBrandsExplore, '/more/brands'],
     [c.moreReports, '/more/reports'],
+    [c.moreLearn, '/more/learn'],
     [c.moreFestivals, '/planning/festivals'],
   ]) {
     await expect(page.getByRole('link', { name: new RegExp(name) })).toHaveAttribute('href', href);
   }
-  await expect(page.locator('.more-content').getByText(c.comingSoon, { exact: true })).toHaveCount(1);
+  await expect(page.locator('.more-content').getByText(c.comingSoon, { exact: true })).toHaveCount(0);
 
   const dialog = page.getByRole('dialog');
   for (const label of [
-    c.moreLearn,
     c.moreNumerology,
     c.moreWestern,
     c.moreHelp,
@@ -103,7 +103,7 @@ test('More keeps future links and opens every available placeholder without send
     const trigger = page.getByRole('button').filter({ hasText: label });
     await trigger.click();
     await expect(dialog).toHaveAccessibleName(label);
-    await expect(dialog.getByText(c.comingSoon, { exact: true })).toBeVisible();
+    await expect(dialog).toContainText(label === c.moreAbout ? c.moreLaneAbout : label === c.moreHelp ? c.moreLaneHelp : c.moreLaneExplore);
     await dialog.getByRole('button', { name: c.closeSheet }).click();
     await expect(dialog).not.toBeVisible();
     await expect(trigger).toBeFocused();

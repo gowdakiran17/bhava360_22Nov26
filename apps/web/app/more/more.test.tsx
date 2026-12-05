@@ -2,6 +2,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { ThemeProvider } from '@bhava360/ui';
+import webPackage from '../../package.json';
+import { Learn } from './learn/learn';
 import { SampleMore } from '../dev/gallery/account-samples';
 
 vi.mock('next/navigation', () => ({
@@ -37,7 +39,7 @@ it('renders the Asha sample, local navigation and mockup sections in order', () 
     c.moreSampleName,
     c.moreProfileDescription,
     c.moreCompatibility,
-    c.moreCompatibilityDescription,
+    c.moreLaneCompatibility,
     c.compatOpen,
     c.moreNamesFeature,
     c.namesFind,
@@ -75,8 +77,9 @@ it('retains every tile status and exposes the technical lock', () => {
   const html = renderMore('en');
   expect(
     html.match(/class="more-status" data-tone="open">Open</g),
-  ).toHaveLength(3);
-  expect(html.match(/class="more-status">Coming soon</g)).toHaveLength(1);
+  ).toHaveLength(4);
+  expect(html).toContain('href="/more/learn"');
+  expect(html).not.toContain(c.comingSoon);
   expect(
     html.match(/class="more-status" data-tone="phase">Phase one</g),
   ).toHaveLength(2);
@@ -91,7 +94,7 @@ it('retains every tile status and exposes the technical lock', () => {
     c.moreNumerologyDescription,
     c.moreWesternDescription,
     c.moreHelpDescription,
-    c.moreAboutDescription,
+    c.moreLaneVersion.replace('{version}', webPackage.version),
     c.moreTechnicalDescription,
   ]) {
     expect(html).toContain(label);
@@ -121,3 +124,11 @@ it.each(['en', 'kn', 'hi'] as const)(
     }
   },
 );
+
+it.each(['en', 'kn', 'hi'] as const)('renders the %s glossary on the server', locale => {
+  const html = renderToStaticMarkup(<Learn locale={locale} />);
+  const local = catalogue(locale);
+  for (const title of [local.moreLearn, local.moreLanePlanets, local.moreLaneSigns, local.moreLaneHouses, local.moreLaneNakshatras])
+    expect(html).toContain(title);
+  expect(html.match(/<dt>/g)).toHaveLength(61);
+});

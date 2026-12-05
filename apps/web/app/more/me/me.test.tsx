@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { ThemeProvider } from '@bhava360/ui';
 import { describe, expect, it, vi } from 'vitest';
+import { Me } from './me';
 import { SampleMe } from '../../dev/gallery/account-samples';
 
 vi.mock('next/navigation', () => ({
@@ -42,6 +43,27 @@ describe('Me', () => {
       expect(html).toContain(`role="switch" aria-checked="false" aria-label="${name}"`);
     }
     expect(html).toContain('class="me-row me-locked" aria-disabled="true"');
+  });
+
+  it.each(['en', 'kn', 'hi'] as const)('uses the active profile data in %s', locale => {
+    const c = catalogue(locale);
+    const profiles = ['Asha', 'Ravi'].map(name => ({
+      id: name, name, avatar: name.toLowerCase(), relation: c.peopleSelf, birth: name, detail: name,
+    }));
+    for (const profile of profiles) {
+      const html = renderToStaticMarkup(<ThemeProvider>
+        <Me locale={locale} profiles={profiles} active={profile.id} status="ready" retry={() => {}}
+          select={() => {}} changeLocale={() => {}} live={{
+            rising: profile.name, reading: c.meLaneRetry, usage: { used: 2, limit: 5 },
+            consent: true, toggleConsent: async () => {}, clear: async () => {},
+          }} />
+      </ThemeProvider>);
+      expect(html).toContain(c.meLaneClear);
+      expect(html).toContain(c.meLaneReminders);
+      expect(html).toContain(c.meLaneQuestions.replace('{used}', '2').replace('{limit}', '5'));
+      expect(html).not.toContain(c.comingSoon);
+      expect(html).not.toContain(c.meAboutReading);
+    }
   });
 
   it('links to More and Ask, with More current', () => {

@@ -7,8 +7,7 @@ import {
   BottomNav,
   Card,
   Chip,
-  ComingSoon,
-  Icon,
+  Button,
   SegmentedControl,
   Sheet,
   useTheme,
@@ -143,13 +142,10 @@ export function Shell({
               </Card>
             </>
           ) : (
-            <ComingSoon
-              heading="h2"
-              title={title}
-              text={active ? c.comingSoon : c.offlineBody}
-              areaKey={active === 'ask' ? 'love-marriage' : 'career'}
-              icon={<Icon name={active || 'home'} />}
-            />
+            <Card title={title}>
+              <p>{c.offlineBody}</p>
+              <Button onClick={() => path === '/offline' ? router.replace(hrefs.home) : window.location.reload()}>{c.homeLiveRetry}</Button>
+            </Card>
           )}
         </div>
       )}

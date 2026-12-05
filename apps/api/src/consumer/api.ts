@@ -343,6 +343,7 @@ export async function consumer(
           locale: session.locale,
           active_profile_id: session.active_profile_id,
           ...(url.searchParams.get('device') === '1' ? { expires: session.expires_at } : {}),
+          ...(url.searchParams.get('details') === '1' ? { expires: session.expires_at, method: 'otp' } : {}),
         });
       }
       if (req.method === 'POST' && ['logout', 'logout-all'].includes(route)) {

@@ -19,6 +19,10 @@ import {
 import { AccountStatus } from '../account-status';
 import type { AccountStatus as Status } from '../account';
 import { MeMandala, MeOrb, MonitorIcon } from './illustrations';
+import { removeSaved } from '../../saved/store';
+import { savedHref, savedKinds, useMeDevice } from './data';
+import { BirthForm } from './birth-form';
+import type { MeLiveDetails } from './live';
 import { profileLimit, type MeProfile } from './profile';
 
 const reminderRows = [
@@ -39,12 +43,10 @@ type SheetKey =
   | 'meEditBirth'
   | 'meAddProfile'
   | (typeof savedRows)[number]['label']
-  | (typeof reminderRows)[number]['label']
-  | 'meImprove'
   | 'meAccountDetails'
-  | 'meQuestions'
   | 'meDownload'
   | 'meDelete'
+  | 'meLaneClear'
   | 'meSignOut';
 type RowArt = {
   icon: GlyphName | 'diya';
@@ -82,7 +84,7 @@ function RowContent({ icon, tint, title, detail }: RowArt & { title: string; det
       </span>
       <span className="me-row-copy">
         <strong>{title}</strong>
-        <span>{detail}</span>
+        {detail && <span>{detail}</span>}
       </span>
     </>
   );
@@ -100,18 +102,18 @@ function ActionRow({
   return (
     <button type="button" className="me-row" onClick={onClick}>
       <RowContent {...content} />
-      {badge && <span className="me-count">{badge}</span>}
+      {badge != null && <span className="me-count">{badge}</span>}
       {chevron && <GlyphIcon name="chev" size={17} />}
     </button>
   );
 }
 
 function SwitchRow({
-  on, onChange, placeholder, ...content
-}: RowArt & { title: string; detail: string; on: boolean; onChange: () => void; placeholder?: boolean }) {
+  on, onChange, disabled, ...content
+}: RowArt & { title: string; detail: string; on: boolean; onChange: () => void; disabled?: boolean }) {
   return (
     <button type="button" className="me-row" role="switch" aria-checked={on}
-      aria-haspopup={placeholder ? 'dialog' : undefined}
+      disabled={disabled}
       aria-label={content.title} onClick={onChange}>
       <RowContent {...content} />
       <span className="me-switch" aria-hidden="true" />
@@ -199,7 +201,7 @@ type Sample = {
 };
 
 export function Me({
-  locale, profiles, active, status, retry, select, changeLocale, signOut, sample,
+  locale, profiles, active, status, retry, select, changeLocale, signOut, sample, live,
 }: {
   locale: Locale;
   profiles: readonly MeProfile[];
@@ -210,6 +212,7 @@ export function Me({
   changeLocale: (value: Locale) => void;
   signOut?: () => void;
   sample?: Sample;
+  live?: MeLiveDetails;
 }) {
   const c = catalogue(locale);
   const hasLanguageQuery = useSearchParams().has('lang');
@@ -218,6 +221,30 @@ export function Me({
   const [sheet, setSheet] = useState<SheetKey>();
   const [reminders, setReminders] = useState(() => sample?.reminderDefaults ?? []);
   const [consent, setConsent] = useState(false);
+  const device = useMeDevice(sample ? null : active);
+  const [opened, setOpened] = useState<string>();
+  const [pending, setPending] = useState(false);
+  const [actionError, setActionError] = useState(false);
+  const savedKind = savedKinds[savedRows.findIndex(row => row.label === sheet)];
+  const saved = savedKind && device.saved?.[savedKind];
+  const number = (value: number) => new Intl.NumberFormat(locale).format(value);
+  function open(key?: SheetKey) {
+    setOpened(undefined);
+    setActionError(false);
+    setSheet(key);
+  }
+  async function act(action?: () => void | Promise<void>) {
+    if (!action || pending) return;
+    setPending(true);
+    setActionError(false);
+    try {
+      await action();
+    } catch {
+      setActionError(true);
+    } finally {
+      setPending(false);
+    }
+  }
   const about = Boolean(sample && profile?.id === sample.aboutProfile);
   const placesLeft = Math.max(0, profileLimit - profiles.length);
   const switching = sheet === 'dsSwitch';
@@ -261,7 +288,7 @@ export function Me({
         <section className="me-card me-hero" aria-labelledby="me-profile-name">
           <MeMandala />
           {profile && <ProfileAvatar profile={profile} size="xl" />}
-          <h2 id="me-profile-name" lang={sample ? 'en' : undefined}>{profile?.name ?? c.devGalleryProfile}</h2>
+          <h2 id="me-profile-name" lang={sample ? 'en' : undefined}>{profile?.name ?? (sample ? c.devGalleryProfile : c.addProfile)}</h2>
           {profile && <p>{profile.birth}</p>}
           <AccountStatus status={status} locale={locale} retry={retry} />
           <div className="me-chips">
@@ -271,30 +298,32 @@ export function Me({
                 <Chip>{c.meAquariusMoon}</Chip>
                 <Chip>{c.meShatabhishaStar}</Chip>
               </>
-            ) : <Chip>{c.comingSoon}</Chip>}
+            ) : [live?.rising, live?.moon, live?.star].filter(Boolean).map((label, index) => <Chip key={index}>{label}</Chip>)}
           </div>
-          <Button className="me-outline" onClick={() => setSheet('meEditBirth')}>
+          {(sample || live?.raw) && <Button className="me-outline" onClick={() => open('meEditBirth')}>
             <GlyphIcon name="edit" size={18} />{c.meEditBirth}
-          </Button>
+          </Button>}
         </section>
 
         <section className="me-card me-about" aria-labelledby="me-about-title">
           <header>
             <MeOrb />
             <h2 id="me-about-title">{c.meAbout}</h2>
-            {about && <AIBadge label={c.aiBadge} />}
+            {(about || live?.ai && live.reading) && <AIBadge label={c.aiBadge} />}
           </header>
-          <p>{about ? c.meAboutReading : c.comingSoon}</p>
+          {(about || live?.reading) && <p>{about ? c.meAboutReading : live?.reading}</p>}
+          {!profile && <p>{c.addProfile}</p>}
           <dl className="me-stats">
             {[
-              [c.meRising, c.meTaurus, c.meRisingDetail],
-              [c.meMoonStar, c.meShatabhisha, c.meMoonDetail],
-              [c.mePeriod, c.meJupiterMars, c.mePeriodUntil],
-            ].map(([label, value, detail]) => (
-              <div key={label}>
+              [c.meRising, about ? c.meTaurus : live?.rising, about ? c.meRisingDetail : undefined],
+              [c.meMoonStar, about ? c.meShatabhisha : live?.star, about ? c.meMoonDetail : undefined],
+              [c.mePeriod, about ? c.meJupiterMars : live?.period, about ? c.mePeriodUntil : live?.until && c.homeUntil.replace('{date}', live.until)],
+              ...(!sample && profile?.birth ? [[c.meLaneBirth, profile.birth]] : []),
+            ].filter(([, value]) => value).map(([label, value, detail]) => (
+              <div key={label} className={label === c.meLaneBirth ? 'me-birth-details' : undefined}>
                 <dt>{label}</dt>
-                <dd><strong>{about ? value : c.comingSoon}</strong>
-                  {about && <span>{detail}</span>}
+                <dd><strong>{value}</strong>
+                  {detail && <span>{detail}</span>}
                 </dd>
               </div>
             ))}
@@ -329,9 +358,9 @@ export function Me({
         <Section title={c.meSaved}>
           <div className="me-card me-rows">
             {savedRows.map((item, index) => (
-              <ActionRow key={item.label} title={c[item.label]} detail={sample ? c[item.detail] : c.comingSoon}
-                icon={item.icon} tint={item.tint} badge={sample?.savedCounts[index] ?? c.meSoon}
-                chevron={item.chevron} onClick={() => setSheet(item.label)} />
+              <ActionRow key={item.label} title={c[item.label]} detail={sample ? c[item.detail] : ''}
+                icon={item.icon} tint={item.tint} badge={sample ? sample.savedCounts[index] ?? c.meSoon : device.saved && number(device.saved[savedKinds[index]].length)}
+                chevron={sample ? item.chevron : true} onClick={() => open(item.label)} />
             ))}
           </div>
         </Section>
@@ -339,13 +368,14 @@ export function Me({
         <Section title={c.meReminders}>
           <div className="me-card me-rows">
             {reminderRows.map((item, index) => (
-              <SwitchRow key={item.label} title={c[item.label]} detail={sample ? c[item.detail] : c.comingSoon}
-                icon={item.icon} tint={item.tint} on={reminders[index] ?? false}
+              <SwitchRow key={item.label} title={c[item.label]} detail={sample ? c[item.detail] : ''}
+                icon={item.icon} tint={item.tint} on={(sample ? reminders[index] : device.reminders?.[index]) ?? false}
                 onChange={() => sample
                   ? setReminders((values) => values.map((value, position) => position === index ? !value : value))
-                  : setSheet(item.label)}
-                placeholder={!sample} />
+                  : device.toggle(index)}
+                disabled={!sample && !active} />
             ))}
+            {!sample && <ConsentNote>{c.meLaneReminders}</ConsentNote>}
           </div>
         </Section>
 
@@ -356,7 +386,6 @@ export function Me({
               { key: 'kn', lang: 'kn', label: catalogue('kn').kannada },
               { key: 'hi', lang: 'hi', label: c.meHindi },
             ]} />
-          <p className="me-language-note">{c.meLanguageNote}</p>
         </Section>
 
         <Section title={c.meTheme}>
@@ -368,24 +397,28 @@ export function Me({
             ]} />
         </Section>
 
-        <Section title={c.meQuestions}>
+        {(sample || live?.usage) && <Section title={c.meQuestions}>
           <div className="me-card me-row me-questions">
             <span className="me-dots" aria-hidden="true">{sample && <><i /><i /><i /><i /><i /></>}</span>
             <span className="me-row-copy">
-              <strong>{sample ? c.meQuestionCount : c.comingSoon}</strong>
+              <strong>{sample ? c.meQuestionCount : live?.usage && c.meLaneQuestions
+                .replace('{used}', number(live.usage.used)).replace('{limit}', number(live.usage.limit))}</strong>
               {sample && <span>{c.meQuestionReset}</span>}
             </span>
           </div>
-        </Section>
+        </Section>}
 
         <Section title={c.mePrivacy}>
           <div className="me-card me-rows">
-            <ActionRow title={c.meDownload} detail={c.meDownloadDetail} icon="download" tint="info"
-              onClick={() => setSheet('meDownload')} />
-            <SwitchRow title={c.meImprove} detail={sample ? (consent ? c.meImproveOn : c.meImproveOff) : c.comingSoon}
-              icon="shield" tint="health" on={consent} onChange={() => sample ? setConsent((value) => !value) : setSheet('meImprove')} placeholder={!sample} />
-            <ActionRow title={c.meDelete} detail={c.meDeleteDetail} icon="erase" tint="lilac"
-              onClick={() => setSheet('meDelete')} />
+            {(sample || live?.download) && <ActionRow title={c.meDownload} detail={sample ? c.meDownloadDetail : c.meLaneDownloadDetail} icon="download" tint="info"
+              onClick={() => open('meDownload')} />}
+            {(sample || live?.toggleConsent) && <SwitchRow title={sample ? c.meImprove : c.meLaneImprove}
+              detail={(sample ? consent : live?.consent) ? c.meImproveOn : c.meImproveOff}
+              icon="shield" tint="health" on={(sample ? consent : live?.consent) ?? false}
+              onChange={() => sample ? setConsent(value => !value) : void act(live?.toggleConsent)} disabled={pending} />}
+            <ActionRow title={sample ? c.meDelete : c.meLaneClear} detail={sample ? c.meDeleteDetail : c.meLaneClearDetail} icon="erase" tint="lilac"
+              onClick={() => open(sample ? 'meDelete' : 'meLaneClear')} />
+            {actionError && !sheet && <p role="alert">{c.meLaneRetry}</p>}
             <ConsentNote>{c.mePrivacyConsent}</ConsentNote>
           </div>
         </Section>
@@ -402,9 +435,8 @@ export function Me({
             <GlyphIcon name="out" size={17} />{c.meSignOut}
           </Button>
           <p>{sample ? c.meSignedIn.replace('{email}', sample.email) : (
-            <a href="#me-account-details" aria-label={c.meAccountDetails + ' · ' + c.comingSoon}
-              onClick={(event) => { event.preventDefault(); setSheet('meAccountDetails'); }}>
-              {c.comingSoon}
+            <a href="#me-account-details" onClick={(event) => { event.preventDefault(); open('meAccountDetails'); }}>
+              {c.meAccountDetails}
             </a>
           )}</p>
           <p>{c.footer}</p>
@@ -415,13 +447,50 @@ export function Me({
         labels={{ home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore }} />
       <div className={switching ? 'me-switcher' : undefined}>
         <Sheet open={!!sheet && !unavailable} title={sheet ? c[sheet] : ''} closeLabel={c.closeSheet}
-          onClose={() => setSheet(undefined)}>
+          onClose={() => open()}>
           {switching ? (
             <ProfileOptions c={c} profiles={profiles} selected={active} onSelect={selectProfile}
               onAdd={addProfile} namesLang={sample ? 'en' : undefined} addDetail={sample ? c.meAddDetail
                 : placesLeft === 1 ? c.meLiveOnePlace
                 : c.meLivePlaces.replace('{n}', String(placesLeft))} />
-          ) : sheet && !unavailable && <p>{sheet === 'meAddProfile' && !sample && !placesLeft ? c.profileCap : c.comingSoon}</p>}
+          ) : sample ? <p>{c.meLaneSavedEmpty}</p>
+          : sheet === 'meAddProfile' ? <p>{c.profileCap}</p>
+          : sheet === 'meEditBirth' && live?.raw ? <BirthForm key={live.raw.id} profile={live.raw} locale={locale}
+              onSave={() => { open(); retry(); }} />
+          : sheet === 'meAccountDetails' ? (
+            <>
+              {live?.session?.method === 'otp' && <p>{c.meLaneSignIn}</p>}
+              {live?.session?.expires ? <p>{c.meLaneExpiry.replace('{date}', new Intl.DateTimeFormat(locale, {
+                dateStyle: 'medium', timeStyle: 'short',
+              }).format(new Date(live.session.expires)))}</p> : <p>{c.meLaneRetry}</p>}
+            </>
+          ) : sheet === 'meDownload' ? <Button onClick={() => { live?.download?.(); open(); }}>{c.meDownload}</Button>
+          : sheet === 'meLaneClear' ? (
+            <><p>{c.meLaneClearDetail}</p><Button disabled={pending} onClick={() => void act(live?.clear)}>{c.meLaneClear}</Button></>
+          ) : savedKind && (
+            saved?.length ? <ul className="me-saved-list">{saved.map(item => (
+              <li key={item.id}>
+                <button type="button" aria-expanded={opened === item.id} onClick={() => setOpened(opened === item.id ? undefined : item.id)}>
+                  {item.title}
+                </button>
+                {opened === item.id && <>
+                  {'question' in item && <p>{item.question}</p>}
+                  {'answer' in item && item.answer && (
+                    <p>{item.answer.ai && <AIBadge label={c.aiBadge} />} {item.answer.text}</p>
+                  )}
+                  {'date' in item && <p>{new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' })
+                    .format(new Date(item.date + 'T12:00:00Z'))}</p>}
+                  {'windows' in item && item.windows?.map(({ startUtc, endUtc }) => {
+                    const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' });
+                    return <p key={startUtc}>{time.formatRange(new Date(startUtc), new Date(endUtc))}</p>;
+                  })}
+                  <a href={savedHref(savedKind, item.id, locale)}>{c.moreOpen}</a>
+                  <Button onClick={() => { if (active && !removeSaved(savedKind, active, item.id)) setActionError(true); }}>{c.meLaneRemove}</Button>
+                </>}
+              </li>
+            ))}</ul> : <p>{c.meLaneSavedEmpty}</p>
+          )}
+          {actionError && sheet && <p role="alert">{c.meLaneRetry}</p>}
         </Sheet>
       </div>
     </main>

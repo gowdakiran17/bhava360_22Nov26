@@ -56,3 +56,5 @@ export function formatProfile(
     detail: [relation, [date, birthTime].filter(Boolean).join(', '), city].filter(Boolean).join(' · '),
   };
 }
+
+export type EditableBirth = Pick<AccountProfile, 'id' | 'local_date' | 'local_time' | 'time_precision'>;
