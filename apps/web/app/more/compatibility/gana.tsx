@@ -1,6 +1,6 @@
 import { AIBadge, Button, GlyphIcon } from '@bhava360/ui';
 import { pair } from './sample';
-import { Band, Initial, LockedRow, type Copy } from './sections';
+import { Band, Initial, LockedRow, type BandTone, type Copy } from './sections';
 
 export function Gana({ c, onAction }: { c: Copy; onAction: (title: string) => void }) {
   return (
@@ -59,5 +59,17 @@ export function Gana({ c, onAction }: { c: Copy; onAction: (title: string) => vo
         <LockedRow title={c.compatRawGana} label={c.meAdminOnly} />
       </div>
     </>
+  );
+}
+
+export function BandDetail({ band, summary }: {
+  band?: { label: string; tone: BandTone };
+  summary?: string;
+}) {
+  return (
+    <div className="compat-gana-content">
+      {band && <Band tone={band.tone}>{band.label}</Band>}
+      {summary && <p>{summary}</p>}
+    </div>
   );
 }
