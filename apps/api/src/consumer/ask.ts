@@ -188,10 +188,25 @@ export async function buildAsk(
   }
   const first = reply.windows[0];
   const range = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone });
-  const fallback = sentences.join(' ') || (first
+  const ordinaryFallback = sentences.join(' ') || (first
     ? (first.general ? copy.askGeneralWindowIntro : copy.askWindowIntro).replace('{time}', range.formatRange(new Date(first.startUtc), new Date(first.endUtc)))
     : copy.askNoWindow);
-  const phrased = await phrase(sentences, locale, phrasingPort, {
+  const activityLabel = activity && {
+    'vehicle-purchase': copy.askActivityVehicle,
+    'joining-job': copy.plannerWork,
+    signing: copy.askActivitySigning,
+    purchase: copy.askActivityPurchase,
+    'important-talk': copy.askActivityTalk,
+    travel: copy.plannerTravel,
+  }[activity];
+  const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-IN' : locale, {
+    day: 'numeric', month: 'long', timeZone: 'UTC',
+  }).format(new Date(timingDate + 'T12:00:00Z'));
+  const fallback = activityLabel
+    ? (reply.windows.some(window => !window.general) ? copy.askActivityHeadline : copy.askActivityGeneralHeadline)
+      .replace('{activity}', () => locale === 'en' ? activityLabel.toLowerCase() : activityLabel).replace('{date}', date)
+    : ordinaryFallback;
+  const phrased = await phrase(activityLabel ? [fallback] : sentences, locale, phrasingPort, {
     areaLabels: focusedArea ? [focusedArea] : [],
   });
   const ai = phrased.aiLine && homeSentences(phrased.aiLine, locale).every(line => safeProse(line, locale));

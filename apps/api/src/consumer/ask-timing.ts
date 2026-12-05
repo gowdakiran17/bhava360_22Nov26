@@ -85,7 +85,7 @@ export function activityWindows(
     rules.add('vedic.muhurta.window-' + window.tone!.toLowerCase());
   }
   return (['Supportive', 'Steady'] as const).flatMap(tone =>
-    projectMuhurta({ admin: { windows: [], ranked: ranked.filter(w => w.tone === tone) } }, rules, locale)
+    projectMuhurta({ admin: { ranked: ranked.filter(w => w.tone === tone) } }, rules, locale)
       .map(w => ({ tone, startUtc: new Date(w.startLocal).toISOString(), endUtc: new Date(w.endLocal).toISOString() })));
 
 }

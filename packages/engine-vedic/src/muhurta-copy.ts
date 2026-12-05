@@ -2,7 +2,7 @@ import { kbJson } from '@bhava360/core/kb-json';
 import { localScheduleTime } from '@bhava360/core';
 import type { computeMuhurta } from './muhurta';
 export function projectMuhurta(
-  result: ReturnType<typeof computeMuhurta>,
+  result: { admin: Pick<ReturnType<typeof computeMuhurta>['admin'], 'ranked'> },
   approved: ReadonlySet<string>,
   locale: 'en' | 'kn' | 'hi',
 ) {

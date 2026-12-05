@@ -11,5 +11,6 @@
   "planCombinedNote": "You can leave some breathing room in your schedule while these traditional pauses overlap.",
   "planNoDates": "There are no dates to show here. You can choose another activity or open Panchang for daily timings.",
   "planNoKeyDates": "No full moon, new moon or Sun sign change is listed here.",
-  "planNoBirthTime": "You can add a birth time to see more personal timing."
+  "planNoBirthTime": "You can add a birth time to see more personal timing.",
+  "planGulikaRangeNote": "You can use {time} for ordinary chores or follow-up tasks."
 }

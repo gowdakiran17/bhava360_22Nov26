@@ -154,7 +154,7 @@ export function PlannerView({
       />
       <div className="plan-content">
         {auth === 'signed-out' && <SignInCard locale={locale} />}
-        <section>
+        {auth !== 'signed-out' && <><section>
           <header className="plan-heading">
             <h2>
               {data?.monthTitle ??
@@ -244,6 +244,7 @@ export function PlannerView({
           section(c.plannerAsk, empty)
         )}
         {state !== 'loading' && state !== 'error' && <Locked c={c} detail={sample ? c.plannerTech : ''} />}
+        </>}
         <footer>
           {c.footer}
           {data && <p>{data.footer}</p>}

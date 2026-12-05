@@ -118,6 +118,13 @@ export function yearDisplay(c: Strings, locale: Locale, name: string, data: Year
     };
   });
   const checklist = (value: Checklist | undefined) => value?.lines.length ? value : { lines: [unavailable], ai: false };
+  const seenShiftCopy = new Set<string>();
+  const seenWindowCopy = new Set<string>();
+  function uniqueCopy(copy: string | null, seen: Set<string>) {
+    if (!copy || seen.has(copy)) return '';
+    seen.add(copy);
+    return copy;
+  }
   return {
     year: number(data?.year ?? 2027),
     addBirthTime: data?.birthTimeKnown === false,
@@ -131,7 +138,7 @@ export function yearDisplay(c: Strings, locale: Locale, name: string, data: Year
       return {
         title: shift?.planet ? fill(c.reportsLiveShift, { planet: shift.planet }) : unavailable,
         date: fill(c.reportsLiveFrom, { date: date(shift.atUtc) }),
-        copy: shift?.text ?? unavailable,
+        copy: uniqueCopy(shift?.text ?? null, seenShiftCopy),
       };
     }),
     windows: (feed?.windows ?? []).map(window => {
@@ -142,7 +149,7 @@ export function yearDisplay(c: Strings, locale: Locale, name: string, data: Year
       return {
         months, title: window.title ?? months,
         date: date(window.startUtc) + ' – ' + date(end),
-        copy: window.text ?? unavailable,
+        copy: uniqueCopy(window.text, seenWindowCopy),
       };
     }),
     areas: yearAreas.map((_, index) => ({

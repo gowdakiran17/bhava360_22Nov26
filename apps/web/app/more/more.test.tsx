@@ -128,7 +128,7 @@ it.each(['en', 'kn', 'hi'] as const)(
 it.each(['en', 'kn', 'hi'] as const)('renders the %s glossary on the server', locale => {
   const html = renderToStaticMarkup(<Learn locale={locale} />);
   const local = catalogue(locale);
-  for (const title of [local.moreLearn, local.moreLanePlanets, local.moreLaneSigns, local.moreLaneHouses, local.moreLaneNakshatras])
+  for (const title of [local.moreLearn, local.learnChartTravel, local.moreLanePlanets, local.moreLaneSigns, local.moreLaneHouses, local.moreLaneNakshatras])
     expect(html).toContain(title);
-  expect(html.match(/<dt>/g)).toHaveLength(61);
+  expect(html.match(/<dt>/g)).toHaveLength(67);
 });

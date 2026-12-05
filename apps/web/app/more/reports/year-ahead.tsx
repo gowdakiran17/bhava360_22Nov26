@@ -37,7 +37,7 @@ function Periods({ c, periods, note, sample }: Pick<ReportProps, 'c' | 'sample'>
             </div>
             <h3>{title}</h3>
             <strong className="reports-date">{dates}</strong>
-            <p>{copy}</p>
+            {copy && <p>{copy}</p>}
           </article>
         ))}
         <p className="reports-period-note">
@@ -128,7 +128,7 @@ export function YearAhead({
                   <div>
                     <h3>{title}</h3>
                     <Badge tone="date">{date}</Badge>
-                    <p>{copy}</p>
+                    {copy && <p>{copy}</p>}
                   </div>
                 </article>
               ))}
@@ -152,7 +152,7 @@ export function YearAhead({
                     <strong className="reports-date">
                       {date}
                     </strong>
-                    <p>{copy}</p>
+                    {copy && <p>{copy}</p>}
                   </div>
                 </article>
               ))}

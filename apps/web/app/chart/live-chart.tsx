@@ -39,11 +39,11 @@ export function LiveChart({ locale }: { locale: Locale }) {
         if (!date) return;
         const timeZone = row.iana_zone;
         const birthDate = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
-          day: 'numeric', month: 'short', year: 'numeric', timeZone,
+          day: 'numeric', month: locale === 'en' ? 'short' : 'long', year: 'numeric', timeZone,
         }).format(date);
         const birthTime = row.time_precision === 'unknown' ? null
           : new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, {
-            hour: 'numeric', minute: '2-digit', hour12: true, timeZone,
+            hour: 'numeric', minute: '2-digit', hour12: locale === 'en', timeZone,
           }).format(date);
         // A restored chart omits raw birth details. Keep the caption in this view only.
         if (!signal.signal.aborted) setBirthCaption({ profile, locale, label: chartBirth(c, { birthDate, birthTime }) });
@@ -64,7 +64,7 @@ export function LiveChart({ locale }: { locale: Locale }) {
       const response = await consumerFetch(path, {
         cache: 'no-store',
         signal: abort.signal,
-      });
+      }, locale);
       if (!response.ok) throw response.status;
       return response.json();
     }
@@ -94,7 +94,7 @@ export function LiveChart({ locale }: { locale: Locale }) {
             state: base.active ? 'loading' : 'empty',
           });
           if (!base.active) return;
-          const data = await get<ChartDTO>('chart');
+          const data = await get<ChartDTO>('chart?lang=' + locale);
           if (!latest()) return;
           if (data.profileId === base.active) {
             setView({ ...base, data, state: data.chart ? 'ready' : 'empty' });

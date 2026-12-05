@@ -82,16 +82,23 @@ export async function consumerFetch(
   }
   const bootstrap = path === 'session' || path === 'profiles' ? path : undefined;
   const isPrediction = predictions.has(route);
-  if (!scope) return bootstrap || isPrediction
-    ? retryRead(() => network(path, init), init.signal)
-    : network(path, init);
   const params = new URLSearchParams(query);
   const locale = language ?? deviceLocale(params.get('lang'));
+  // These reads also originate from notices and Me, including before device bootstrap.
+  if (route === 'chart' || route === 'dasha') {
+    params.set('lang', locale);
+    path = route + '?' + params;
+  }
+  if (!scope) return bootstrap || isPrediction || route === 'dasha'
+    ? retryRead(() => network(path, init), init.signal)
+    : network(path, init);
   const cached = bootstrap === 'session' ? deviceSession()
     : bootstrap === 'profiles' ? deviceProfiles() : savedConsumer(path, locale, isBackNavigation());
   if (cached !== undefined && !refreshDevice) return Response.json(cached);
   if (!bootstrap && !isPrediction) {
-    const response = await network(path, init);
+    const response = route === 'dasha'
+      ? await retryRead(() => network(path, init), init.signal)
+      : await network(path, init);
     if (response.status === 401) invalidateDevice();
     return response;
   }

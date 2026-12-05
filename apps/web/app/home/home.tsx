@@ -310,7 +310,7 @@ export function HomeView({
       />
       <div className="home-content">
         {view.auth === 'signed-out' && <SignInCard locale={locale} />}
-        {addFirst ? (
+        {view.auth !== 'signed-out' && <>{addFirst ? (
           <div className="home-add-first">
             <Card>
               <span className="home-add-first-icon">
@@ -373,7 +373,7 @@ export function HomeView({
         {section(
           'life',
           c.homeLife,
-          live && <LiveLife data={live} locale={locale} open={setSheet} />,
+          live && <LiveLife data={live} locale={locale} />,
           true,
         )}
         {period === 'Today' &&
@@ -406,6 +406,7 @@ export function HomeView({
           false,
           c.homeMore,
         )}
+        </>}
         <footer>
           {c.footer}
           {data?.city && (
@@ -439,7 +440,6 @@ export function HomeView({
               <LivePanchang data={live} locale={locale} nowUtc={currentUtc} />
               <a className="section-link" href={'/panchang?lang=' + locale}>{c.panTitle}</a>
             </>
-            : live && sheet === c.homeFullTimeline ? <a href={'/chart/dasha?lang=' + locale}>{c.navChart}</a>
             : live && [c.homeDetailTitle, c.homeReadMoreWeek, c.homeReadMoreMonth].includes(sheet) ? (
               <>
                 {live.feed.headline && <h3>{live.feed.headline}</h3>}

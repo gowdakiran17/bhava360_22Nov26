@@ -87,7 +87,8 @@ export function display({ question, data, dates }: Turn, locale: Locale): AskTur
     time: time(data.instantUtc),
     answer: {
       title: data.timingDate && data.timingDate !== data.localDate
-        ? interpolate(c.askTimingFor, 'date', formatDate(locale, data.timingDate)) : feed?.title ?? c.askForYou,
+        ? (feed?.purchaseNote ? c.askVehicleTimingFor : c.askTimingFor).replace('{date}', formatDate(locale, data.timingDate))
+        : feed?.title ?? c.askForYou,
       intro: feed?.text ?? c.askNoWindow,
       ai: feed?.aiLine ? c.aiBadge : undefined,
       sunrise: feed?.sunriseUtc ? interpolate(c.askRiseTime, 'time', time(feed.sunriseUtc)) : '',

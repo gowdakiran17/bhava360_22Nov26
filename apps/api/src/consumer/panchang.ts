@@ -156,11 +156,11 @@ export async function buildPanchangWithCalendar(
     : null;
   const toneNames = ['Supportive', 'Steady', 'Take care'] as const;
   const projectedWindows = projectVedicTodayWindows(today, locale, approved);
-  const quietText = reading.avoid.map(w => ({ startUtc: w.startUtc, text: take(w.text) }));
+  const quietText = reading.avoid.map(w => ({ startUtc: w.startUtc, endUtc: w.endUtc, text: take(w.text) }));
   const quiet = (window: { startUtc: string; endUtc: string }) => ({
     ...window,
-    text: projectedWindows.avoidWindows.some(w => w.startUtc === window.startUtc)
-      ? quietText.find(w => w.startUtc === window.startUtc)?.text ?? null : null,
+    text: projectedWindows.avoidWindows.some(w => w.startUtc === window.startUtc && w.endUtc === window.endUtc)
+      ? quietText.find(w => w.startUtc === window.startUtc && w.endUtc === window.endUtc)?.text ?? null : null,
   });
   const traditional = traditionalDayWindows(p.windows);
   const windows = p.windows && traditional && {

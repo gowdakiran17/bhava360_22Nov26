@@ -89,11 +89,11 @@ test('switches the Me card and list on the server, discards an old profile respo
   await expect(page.locator('.more-profile strong')).not.toHaveText('Ravi');
 });
 
-test('Me and More follow the session language and supports reminder, consent, saved items, birth edit and privacy actions', async ({ page }) => {
+test('Me and More follow the request language and support reminder, consent, saved items, birth edit and privacy actions', async ({ page }) => {
   const kn = catalogue('kn');
   const hi = catalogue('hi');
   const { requests } = await mockAccount(page, 'kn');
-  await page.goto('/more?lang=en');
+  await page.goto('/more?lang=kn');
   await expect(page.locator('main')).toHaveAttribute('lang', 'kn');
   await expect(page.getByRole('button', { name: kn.kannada })).toHaveAttribute('aria-pressed', 'true');
   const patch = page.waitForRequest((request) => request.method() === 'PATCH' && request.url().endsWith('/consumer/session'));

@@ -152,6 +152,9 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await expect(days.first()).toHaveAttribute('datetime', '2026-12-04');
       await expect(days.last()).toHaveAttribute('datetime', '2026-12-06');
       await expect(page.locator('.clothes-good-day')).toHaveText(data[0].feed!.verdict!.localized_tone);
+      const windows = page.locator('.clothes-window');
+      await expect(windows.getByText(c.clothesPurchaseWindow, { exact: true }).first()).toBeVisible();
+      await expect(windows.getByText(data[0].feed!.verdict!.localized_tone, { exact: true })).toHaveCount(0);
       await expect(page.locator('.clothes-next li').first()).toContainText(data[0].feed!.upcoming[0].facts!.verdict!.localized_tone);
       await expect(main).not.toContainText(c.comingSoon);
       await expect(main).not.toContainText(c.clothesPlanTitle);

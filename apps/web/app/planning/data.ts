@@ -1,6 +1,7 @@
 import type { catalogue, Locale } from '@bhava360/i18n';
 import type { PlannerDTO, PlannerPick } from '../../../api/src/consumer/planner';
 import { timeRangeFormatter } from '../../lib/time-range';
+import { steadyWindowLabel } from './date-quality';
 import { fill } from '../home/chrome';
 
 export type Copy = ReturnType<typeof catalogue>;
@@ -124,7 +125,9 @@ export function livePlanner(
               ? c.plannerGulika
               : c.plannerAvoidTitle,
       time: range(startUtc, endUtc),
-      note: text ?? { rahu: c.panRahuMeaning, yama: c.panYamaMeaning, gulika: c.panGulikaMeaning, combined: c.planCombinedNote }[kind],
+      note: kind === 'gulika'
+        ? c.planGulikaRangeNote.replace('{time}', range(startUtc, endUtc))
+        : text ?? { rahu: c.panRahuMeaning, yama: c.panYamaMeaning, combined: c.planCombinedNote }[kind],
       kind: 'care',
     }),
   );
@@ -168,7 +171,8 @@ export function livePlanner(
       activity,
       values.map(({ date, title, text, windows }) => ({
         day: dayNumber(date),
-        title,
+        title: title === c.steady ? steadyWindowLabel(c, Math.max(...windows.map(({ start, end }) =>
+          Date.parse(end) - Date.parse(start)))) : title,
         text,
         calendar: windows[0] && { startUtc: new Date(windows[0].start).toISOString(), endUtc: new Date(windows[0].end).toISOString() },
         windows: windows.map(({ start, end }) => range(start, end)),

@@ -34,6 +34,7 @@ export function Kundali({
   const copy = chartDivisionCatalogue(locale);
   const natal = division === 'D1';
   const chart = natal ? data : data?.navamsa;
+  const showTerms = data && data.details !== 'sample';
   const houses = cells.flatMap(cell => {
     const house = chart?.houses[cell.sign];
     return house ? [{ ...cell, ...house }] : [];
@@ -62,6 +63,7 @@ export function Kundali({
           onChange={setDivision}
         />
       </div>
+      {showTerms && <p className="chart-help">{natal ? c.learnD1Meaning : c.learnD9Meaning}</p>}
       {visible ? <>
         <div className={north ? 'kundali-grid kundali-north' : 'kundali-grid'} role="group"
           aria-label={natal ? c.chartCenter : c.chartD9}>
@@ -109,7 +111,7 @@ export function Kundali({
         </div>
         <p className="chart-help">{north
           ? copy.chartNorthHelp.replace('{sign}', rising!.label)
-          : chart!.gridHelp}</p>
+          : chart!.gridHelp}{showTerms && ' ' + c.learnLagnaMeaning}</p>
         {southFallback && <p className="chart-help">{copy.chartChooseSouth}</p>}
       </> : (placeholder ?? <EmptyState title={empty} />)}
       {chart && <>

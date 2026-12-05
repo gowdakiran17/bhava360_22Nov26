@@ -3,6 +3,7 @@ import { calendarWindow, gregorianDay } from '@bhava360/core';
 import { projectMuhurta } from '@bhava360/engine-vedic';
 import type { Locale } from '@bhava360/i18n';
 import { homeCopySelection, label } from '@bhava360/interpretation';
+import { practicalDateWindows } from './date-windows';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
@@ -88,7 +89,7 @@ export async function buildDates(
     windows = compute(partner ? [profile, partner] : [profile]);
   }
 
-  windows.sort((a, b) => Date.parse(a.startLocal) - Date.parse(b.startLocal));
+  windows = practicalDateWindows(windows);
   const take = homeCopySelection(locale);
   const lines = [...new Set(windows.map(window => take(window.user_text)))].filter(
     (line): line is string => Boolean(line),

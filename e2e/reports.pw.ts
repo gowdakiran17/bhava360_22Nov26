@@ -82,7 +82,10 @@ for (const locale of ['en', 'kn'] as const) {
       for (const [mode, route] of [['frozen', gallery], ['live', hub]] as const) {
         test(`Reports ${mode} ${screen} ${locale} ${theme}`, async ({ page }) => {
           const c = catalogue(locale);
-          if (mode === 'live') await mockConsumer(page);
+          if (mode === 'live') {
+            if (screen === 'year-2027') await fixture('asha', locale, 'year');
+            await mockConsumer(page);
+          }
           await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
           await page.goto(route + suffix + '?lang=' + locale);
           await page.evaluate(() => document.fonts.ready);
@@ -119,6 +122,9 @@ for (const locale of ['en', 'kn'] as const) {
 test('uses the active profile across the hub and Year Ahead', async ({ page }) => {
   test.setTimeout(90_000);
   const c = catalogue('en');
+  for (const id of ['asha', 'ravi']) {
+    for (const report of ['hub', 'year']) await fixture(id, 'en', report);
+  }
   const calls = await mockConsumer(page, { mismatch: true });
   const fetches: string[] = [];
   page.on('request', request => {
@@ -190,6 +196,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
   test(`complete Reports screens in ${locale}`, async ({ page }) => {
     test.setTimeout(90_000);
     const c = catalogue(locale);
+    for (const report of ['hub', 'year', 'areas', 'numerology', 'western']) await fixture('asha', locale, report);
     await mockConsumer(page);
     const screens = [
       ['', '.reports-feature'], [yearPath, '.reports-cover h1'],
@@ -230,6 +237,7 @@ test('numerology explains the disabled module on the hub and report', async ({ p
 
 test('year actions copy locally, print locally and link to a prefilled Ask question', async ({ page }) => {
   const c = catalogue('en');
+  await fixture('asha', 'en', 'year');
   const calls = await mockConsumer(page);
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {

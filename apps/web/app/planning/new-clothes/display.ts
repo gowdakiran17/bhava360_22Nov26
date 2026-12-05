@@ -51,15 +51,17 @@ export function clothesDisplay(locale: Locale, data: NewClothesDTO | null) {
     { label: c.panYama, tone: 'calm', value: range(fact?.windows?.yamaganda) },
     { label: c.panGulika, tone: 'calm', value: range(fact?.windows?.gulika) },
   ].filter(row => row.value);
+  const shownDescriptions = new Set([verdict?.user_text]);
   const plan: PlanDisplay = {
     date: localDate ? c.clothesTodayDate.replace('{date}', civil(localDate, shortDate)) : '',
     title: c.clothesPurchaseTiming,
     verdict: verdict?.localized_tone ?? '',
     windows: [
-      ...grouped.map(window => ({
-        id: window.startLocal, label: window.localized_tone, time: windowTime(window, locale, zone),
-        description: window.user_text === verdict?.user_text ? '' : window.user_text,
-      })),
+      ...grouped.map(window => {
+        const description = shownDescriptions.has(window.user_text) ? '' : window.user_text;
+        shownDescriptions.add(window.user_text);
+        return { id: window.startLocal, label: c.clothesPurchaseWindow, time: windowTime(window, locale, zone), description };
+      }),
       ...panchangWindows.filter(row => row.detail).map(({ label, value, detail }) =>
         ({ label, time: value, description: detail ?? '' })),
     ],

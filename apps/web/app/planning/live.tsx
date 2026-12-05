@@ -33,7 +33,7 @@ export function Planner({ locale }: { locale: Locale }) {
     planner: PlannerDTO; activity: Activity; revision: number;
     state: 'loading' | 'ready' | 'error'; picks: PlannerPick[];
   }>();
-  const picksEndpoint = 'planner-picks?activity=' + activity;
+  const picksEndpoint = 'planner-picks-v2?activity=' + activity;
   useLayoutEffect(() => {
     if (!view.data?.feed || activity === 'plannerHealth') return;
     const picks = savedConsumer<PlannerPick[]>(picksEndpoint, locale, true);

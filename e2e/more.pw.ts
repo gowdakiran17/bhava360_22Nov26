@@ -52,7 +52,7 @@ for (const locale of ['en', 'kn'] as const) {
   }
 }
 
-test('More keeps future links and opens the available details without sending requests', async ({
+test('More links to reports and opens local help and about sheets', async ({
   page,
 }) => {
   const c = catalogue('en');
@@ -86,6 +86,8 @@ test('More keeps future links and opens the available details without sending re
     [c.namesTitle, '/more/baby-names'],
     [c.moreBrandsExplore, '/more/brands'],
     [c.moreReports, '/more/reports'],
+    [c.moreNumerology, '/more/reports/numerology'],
+    [c.moreWestern, '/more/reports/western'],
     [c.moreLearn, '/more/learn'],
     [c.moreFestivals, '/planning/festivals'],
   ]) {
@@ -95,15 +97,13 @@ test('More keeps future links and opens the available details without sending re
 
   const dialog = page.getByRole('dialog');
   for (const label of [
-    c.moreNumerology,
-    c.moreWestern,
     c.moreHelp,
     c.moreAbout,
   ]) {
     const trigger = page.getByRole('button').filter({ hasText: label });
     await trigger.click();
     await expect(dialog).toHaveAccessibleName(label);
-    await expect(dialog).toContainText(label === c.moreAbout ? c.moreLaneAbout : label === c.moreHelp ? c.moreLaneHelp : c.moreLaneExplore);
+    await expect(dialog).toContainText(label === c.moreAbout ? c.moreLaneAbout : c.moreLaneHelp);
     await dialog.getByRole('button', { name: c.closeSheet }).click();
     await expect(dialog).not.toBeVisible();
     await expect(trigger).toBeFocused();

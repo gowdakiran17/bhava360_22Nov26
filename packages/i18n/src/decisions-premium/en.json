@@ -33,5 +33,6 @@
   "dpBundlePrice": "Bundle",
   "dpVehicleDates": "Vehicle purchase",
   "dpIntro": "You can consider these checks alongside your own judgment.",
-  "dpOff": "You can explore Good dates or Compatibility from Decision checks."
+  "dpOff": "You can explore Good dates or Compatibility from Decision checks.",
+  "dpNumberOff": "Number checks are currently unavailable. You can explore Good dates."
 }
