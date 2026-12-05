@@ -484,7 +484,7 @@ export function Me({
                     const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' });
                     return <p key={startUtc}>{time.formatRange(new Date(startUtc), new Date(endUtc))}</p>;
                   })}
-                  <a href={savedHref(savedKind, locale)}>{c.moreOpen}</a>
+                  <a href={savedHref(savedKind, item.id, locale)}>{c.moreOpen}</a>
                   <Button onClick={() => { if (active && !removeSaved(savedKind, active, item.id)) setActionError(true); }}>{c.meLaneRemove}</Button>
                 </>}
               </li>

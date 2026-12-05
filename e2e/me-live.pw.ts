@@ -129,15 +129,16 @@ test('Me and More follow the session language and supports reminder, consent, sa
   await expect(page.getByRole('dialog')).toBeHidden();
   expect(requests.some(request => request.startsWith('PATCH /consumer/profiles/'))).toBe(true);
 
-  await page.evaluate((text) => {
+  await page.evaluate(({ text, reportTitle }) => {
     localStorage.setItem('bhava360:saved:11111111-1111-4111-8111-111111111111', JSON.stringify({
       version: 1,
       items: {
         answer: [{ id: 'asha', title: 'Asha', question: 'Asha', date: '2027-01-08', windows: [],
           answer: { text, ai: true } }],
+        report: [{ id: 'career', title: reportTitle }],
       },
     }));
-  }, hi.homeLaneReadingEmpty);
+  }, { text: hi.homeLaneReadingEmpty, reportTitle: hi.reportsCareer });
   await page.reload();
   await page.getByRole('button', { name: new RegExp(hi.meSavedAnswers) }).click();
   let sheet = page.getByRole('dialog');
@@ -146,6 +147,12 @@ test('Me and More follow the session language and supports reminder, consent, sa
   await expect(sheet.getByTestId('AIBadge')).toBeVisible();
   await sheet.getByRole('button', { name: hi.meLaneRemove }).click();
   await expect(sheet).toContainText(hi.meLaneSavedEmpty);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: new RegExp(hi.meReports) }).click();
+  await sheet.getByRole('button', { name: hi.reportsCareer }).click();
+  await expect(sheet.getByRole('link', { name: hi.moreOpen })).toHaveAttribute('href', '/more/reports/career?lang=hi');
+  await sheet.getByRole('button', { name: hi.meLaneRemove }).click();
   await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: new RegExp(hi.meDownload) }).click();

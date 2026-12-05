@@ -113,7 +113,7 @@ export function display({ question, data, dates }: Turn, locale: Locale): AskTur
   };
 }
 
-export function Ask({ locale, date }: { locale: Locale; date?: string }) {
+export function Ask({ locale, date, initialQuestion }: { locale: Locale; date?: string; initialQuestion?: string }) {
   const c = catalogue(locale);
   const [view, setView] = useDailyView(initial, 'ask:' + (date ?? ''), locale);
   const [revision, refresh] = useState(0);
@@ -469,7 +469,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     : view.status === 'empty' ? <EmptyState title={c.dsEmpty}><Button onClick={add}>{c.addProfile}</Button></EmptyState>
     : undefined;
 
-  return <AskScreen
+  return <AskScreen initialQuestion={initialQuestion}
     key={view.active?.id ?? 'ask'}
     locale={locale}
     empty={{

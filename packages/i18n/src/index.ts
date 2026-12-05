@@ -23,13 +23,17 @@ import askEn from './ask/en.json';
 import askKn from './ask/kn.json';
 import askHi from './ask/hi.json';
 
+import reportsEn from './reports/en.json';
+import reportsKn from './reports/kn.json';
+import reportsHi from './reports/hi.json';
+
 // All Life areas Kannada and Hindi copy is draft pending native review.
 export const areasNativeReview = { kn: 'draft', hi: 'draft' } as const;
 
 export const catalogues = {
-  en: { ...en, ...meHomeMoreEn, ...areasEn, ...transitsEn, ...chartTransitsEn, ...chartPeriodsEn, ...chartReadingEn, ...askEn },
-  kn: { ...kn, ...meHomeMoreKn, ...areasKn, ...transitsKn, ...chartTransitsKn, ...chartPeriodsKn, ...chartReadingKn, ...askKn } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof meHomeMoreEn), string>,
-  hi: { ...hi, ...meHomeMoreHi, ...areasHi, ...transitsHi, ...chartTransitsHi, ...chartPeriodsHi, ...chartReadingHi, ...askHi } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof meHomeMoreEn), string>,
+  en: { ...en, ...areasEn, ...transitsEn, ...chartTransitsEn, ...chartPeriodsEn, ...chartReadingEn, ...askEn, ...reportsEn, ...meHomeMoreEn },
+  kn: { ...kn, ...areasKn, ...transitsKn, ...chartTransitsKn, ...chartPeriodsKn, ...chartReadingKn, ...askKn, ...reportsKn, ...meHomeMoreKn } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof meHomeMoreEn), string>,
+  hi: { ...hi, ...areasHi, ...transitsHi, ...chartTransitsHi, ...chartPeriodsHi, ...chartReadingHi, ...askHi, ...reportsHi, ...meHomeMoreHi } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof meHomeMoreEn), string>,
 };
 export type Locale = keyof typeof catalogues;
 // Kannada and Hindi Transits strings are drafts pending native review.

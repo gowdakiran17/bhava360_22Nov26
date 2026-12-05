@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { SavedKind } from '../../saved/store';
 import { listSaved, savedChangeEvent } from '../../saved/store';
+import { hubAreas } from '../reports/display';
 
 export const savedKinds = ['answer', 'date', 'report'] as const;
 const reminderPrefix = 'bhava360:me-reminders:';
@@ -68,9 +68,10 @@ export function downloadMe(profile: object, consents: readonly object[], id: str
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function savedHref(kind: SavedKind, locale: string) {
-  const routes: Record<SavedKind, string> = {
-    answer: '/ask', date: '/planning', report: '/more/reports', name: '/more/baby-names', event: '/chart/dasha',
-  };
-  return routes[kind] + '?lang=' + locale;
+const reportIds = new Set([...hubAreas.map(area => area.slug), 'year-2027', 'numerology', 'western']);
+
+export function savedHref(kind: (typeof savedKinds)[number], id: string, locale: string) {
+  const routes = { answer: '/ask', date: '/planning', report: '/more/reports' };
+  const report = kind === 'report' && reportIds.has(id) ? '/' + id : '';
+  return routes[kind] + report + '?lang=' + locale;
 }

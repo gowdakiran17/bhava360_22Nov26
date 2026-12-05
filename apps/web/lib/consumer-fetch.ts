@@ -7,7 +7,7 @@ import {
 const consumerTimeoutMs = 15_000;
 const predictions = new Set([
   'home', 'chart', 'transits', 'planner', 'planner-dates', 'panchang', 'festivals',
-  'reports', 'year-ahead', 'brands', 'compatibility', 'new-clothes', 'dates', 'baby-names',
+  'reports', 'year-ahead', 'report-area', 'brands', 'compatibility', 'new-clothes', 'dates', 'baby-names',
 ]);
 const pending = new Map<string, Promise<Response>>();
 
