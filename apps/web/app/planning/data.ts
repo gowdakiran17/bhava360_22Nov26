@@ -1,5 +1,5 @@
 import type { catalogue, Locale } from '@bhava360/i18n';
-import type { PlannerDTO } from '../../../api/src/consumer/planner';
+import type { PlannerDTO, PlannerPick } from '../../../api/src/consumer/planner';
 import { fill } from '../home/chrome';
 
 export type Copy = ReturnType<typeof catalogue>;
@@ -73,6 +73,7 @@ export function livePlanner(
   data: Live,
   locale: Locale,
   c: Copy,
+  dates: Partial<Record<Activity, PlannerPick[]>> = {},
 ): PlannerData {
   const { feed, localDate, timeZone, city } = data;
   const month = localDate.slice(0, 7);
@@ -152,7 +153,7 @@ export function livePlanner(
     })),
   ];
   const picks: PlannerData['picks'] = Object.fromEntries(
-    Object.entries(feed.dates).map(([activity, values]) => [
+    Object.entries(dates).map(([activity, values]) => [
       activity,
       values.map(({ date, title, text, windows }) => ({
         day: dayNumber(date),

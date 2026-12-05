@@ -48,7 +48,7 @@ export function Reports({ locale, hub, year, status, city, profiles, sample = fa
         />
       )}
       <div className="reports-content reports-end">
-        <div className="reports-panel reports-row reports-lock">
+        {!status && <div className="reports-panel reports-row reports-lock">
           <span className="reports-lock-icon">
             <GlyphIcon name="lockx" size={16} />
           </span>
@@ -57,7 +57,7 @@ export function Reports({ locale, hub, year, status, city, profiles, sample = fa
             <p>{sample ? c.reportsTechCopy : c.comingSoon}</p>
           </div>
           <Badge tone="outlined">{c.reportsAdmin}</Badge>
-        </div>
+        </div>}
         <footer className="reports-footer">
           <p>{c.footer}</p>
           <p>{sample ? c.reportsFixture : city}</p>
@@ -95,12 +95,12 @@ export function Reports({ locale, hub, year, status, city, profiles, sample = fa
         />
       )}
       <Sheet
-        open={Boolean(sheet)}
+        open={Boolean(sheet) && !status}
         title={sheet}
         onClose={() => setSheet('')}
         closeLabel={c.closeSheet}
       >
-        <p>{c.comingSoon}</p>
+        {sheet && !status && <p>{c.comingSoon}</p>}
       </Sheet>
     </main>
   );

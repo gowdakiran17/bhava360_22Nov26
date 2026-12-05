@@ -148,7 +148,7 @@ export function AskScreen({
         ))}
       </div>
 
-      <div className="ask-dock">
+      {!unavailable && <div className="ask-dock">
         {stream && (
           <button type="button" className="ask-stop" onClick={comingSoon}>
             <span className="ask-stop-square" aria-hidden="true" />{copy.askStop}
@@ -176,9 +176,9 @@ export function AskScreen({
           </div>
         </form>
         <footer className="ask-footer">{gallery && <><Sparkle /> </>}{footer}</footer>
-      </div>
+      </div>}
 
-      <Sheet open={sheetOpen} title={copy.comingSoon} closeLabel={copy.closeSheet} onClose={() => setSheetOpen(false)}>
+      <Sheet open={sheetOpen && !unavailable} title={sheetOpen && !unavailable ? copy.comingSoon : ''} closeLabel={copy.closeSheet} onClose={() => setSheetOpen(false)}>
         {null}
       </Sheet>
       {children}

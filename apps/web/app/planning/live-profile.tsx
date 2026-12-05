@@ -1,5 +1,6 @@
 'use client';
 
+import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { EmptyState, ProfileSwitcher, Skeleton } from '@bhava360/ui';
@@ -17,7 +18,7 @@ type State<T> = {
 
 const initial = { status: 'loading', data: null, active: null, profiles: [] } as const;
 async function get<T>(path: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch('/consumer/' + path, { cache: 'no-store', signal });
+  const response = await consumerFetch(path, { cache: 'no-store', signal });
   if (!response.ok) throw response.status;
   return response.json();
 }
@@ -38,16 +39,19 @@ export function usePlanningProfile<T extends Feed>(locale: Locale, path: (profil
   useEffect(() => {
     if (switching.current) return;
     const controller = new AbortController();
-    const { signal } = controller;
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]);
     request.current = controller;
 
     async function load() {
       setState(previous => ({ ...previous, status: 'loading', data: null }));
       try {
         for (let attempt = 0; attempt < 2; attempt++) {
-          const session = await get<{ active_profile_id: string | null }>('session', signal);
-          const rows = await get<ProfileRow[]>('profiles', signal);
-          if (signal.aborted) return;
+          const [session, rows] = await Promise.all([
+            get<{ active_profile_id: string | null }>('session', signal),
+            get<ProfileRow[]>('profiles', signal),
+          ]);
+          if (controller.signal.aborted) return;
+          signal.throwIfAborted();
           const profiles = rows.map(({ id, display_name, iana_zone, relation }) =>
             ({ id, name: display_name, timeZone: iana_zone, relation }));
           const active = profiles.find(profile => profile.id === session.active_profile_id);
@@ -63,14 +67,15 @@ export function usePlanningProfile<T extends Feed>(locale: Locale, path: (profil
           }
           setState({ ...base, data: null, status: 'loading' });
           const data = await get<T>(endpoint, signal);
-          if (signal.aborted) return;
+          if (controller.signal.aborted) return;
+          signal.throwIfAborted();
           if (data.profileId !== active.id) continue;
           setState({ ...base, data, status: data.feed ? 'ready' : 'empty' });
           return;
         }
-        failure(409);
+        failure(503);
       } catch (error) {
-        if (!signal.aborted) failure(error);
+        if (!controller.signal.aborted) failure(error);
       }
     }
     void load();
@@ -86,7 +91,7 @@ export function usePlanningProfile<T extends Feed>(locale: Locale, path: (profil
     switching.current = controller;
     setState(previous => ({ ...previous, active: null, data: null, status: 'loading' }));
     try {
-      const response = await fetch('/consumer/profiles/' + encodeURIComponent(id) + '/switch', {
+      const response = await consumerFetch('profiles/' + encodeURIComponent(id) + '/switch', {
         method: 'POST', cache: 'no-store', signal: controller.signal,
       });
       if (!response.ok) throw response.status;

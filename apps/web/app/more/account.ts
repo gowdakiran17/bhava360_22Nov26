@@ -34,11 +34,12 @@ export function useAccount(locale: Locale, withBirthCity = false) {
   const mutation = useRef(false);
 
   const load = useCallback(async (signal: AbortSignal, fallback: Locale) => {
+    const timed = AbortSignal.any([signal, AbortSignal.timeout(30_000)]);
     try {
       // A parallel switch can change the session between the account and Home reads.
       for (let attempt = 0; attempt < 2; attempt++) {
-        const session = await consumer<Session>(fallback, 'session', { signal });
-        const profiles = await consumer<AccountProfile[]>(session.locale, 'profiles', { signal });
+        const session = await consumer<Session>(fallback, 'session', { signal: timed });
+        const profiles = await consumer<AccountProfile[]>(session.locale, 'profiles', { signal: timed });
         if (signal.aborted) return;
         const active = profiles.find(({ id }) => id === session.active_profile_id)?.id ?? null;
         const account = { locale: session.locale, profiles, active };
@@ -50,7 +51,7 @@ export function useAccount(locale: Locale, withBirthCity = false) {
           // Home's city is the localized birthplace. Its reading is for a different
           // screen, so only use the profile identity and city from this response.
           const data = await consumer<{ profileId: string; city: string }>(
-            session.locale, 'home?period=today', { signal },
+            session.locale, 'home?period=today', { signal: timed },
           );
           if (signal.aborted) return;
           if (data.profileId === active) {

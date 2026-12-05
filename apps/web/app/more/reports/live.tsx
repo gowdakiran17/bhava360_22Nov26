@@ -1,5 +1,6 @@
 'use client';
 
+import { consumerFetch } from '../../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { EmptyState, Skeleton } from '@bhava360/ui';
@@ -18,7 +19,7 @@ type View = {
 const initial: View = { state: 'loading', data: null, profiles: [], active: null };
 
 async function get<T>(path: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch('/consumer/' + path, { cache: 'no-store', signal });
+  const response = await consumerFetch(path, { cache: 'no-store', signal });
   if (!response.ok) throw response.status;
   return response.json();
 }
@@ -82,7 +83,7 @@ export function LiveReports({ locale, year = false, date }: { locale: Locale; ye
     switching.current = controller;
     setView(previous => ({ ...previous, active: null, data: null, state: 'loading' }));
     try {
-      const result = await fetch('/consumer/profiles/' + encodeURIComponent(id) + '/switch', {
+      const result = await consumerFetch('profiles/' + encodeURIComponent(id) + '/switch', {
         method: 'POST', cache: 'no-store', signal: controller.signal,
       });
       if (!result.ok) throw result.status;

@@ -77,7 +77,7 @@ export function ReportsHub({
         <h1>
           {c.reportsYour} <em>{c.reportsTitle}</em>
         </h1>
-        <p>{display.date}</p>
+        {!status && <p>{display.date}</p>}
       </header>
 
       <div className="reports-content">
@@ -86,6 +86,7 @@ export function ReportsHub({
           {c.navMore}
         </a>
         {status}
+        {!status && <>
         <p className="reports-intro">{display.intro}</p>
         <div className="reports-filters">
           {filters.map((filter, index) => (
@@ -242,6 +243,7 @@ export function ReportsHub({
             </p>
           </div>
         </div>
+              </>}
       </div>
     </>
   );

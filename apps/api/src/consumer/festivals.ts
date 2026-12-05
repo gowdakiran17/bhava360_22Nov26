@@ -1,7 +1,12 @@
 import { calendarWindow, resolveBirth } from '@bhava360/core';
 import { invalid } from './common';
+import { factsCache } from './facts-cache';
 import type { HomeProfile } from './home';
 import { planningEngine, planningMeta } from './planning-calendar';
+
+type Festival = Pick<ReturnType<Awaited<ReturnType<typeof planningEngine>>['computeFestivalDays']>[number],
+  'id' | 'date' | 'startUtc' | 'endUtc'>;
+const festivalMonths = factsCache<Festival[]>(96);
 
 export async function buildFestivals(
   profile: HomeProfile,
@@ -23,19 +28,20 @@ export async function buildFestivals(
   }
   if (!enabled) return { ...meta, month, feed: null };
 
-  const engine = await planningEngine();
-  const festivals = Array.from({ length: days }, (_, i) => {
-    const day = month + '-' + String(i + 1).padStart(2, '0');
-    let instantUtc: string;
-    try {
-      instantUtc = resolveBirth(day, '12:00', timeZone, 'earlier');
-    } catch {
-      // An IANA zone can skip a civil date altogether.
-      return [];
-    }
-    return engine.computePanchang({ latitude, longitude, timeZone, instantUtc }).festivals
+  const festivals = await festivalMonths([timeZone, latitude, longitude, month], async () => {
+    const engine = await planningEngine();
+    const instants = Array.from({ length: days }, (_, i) => {
+      const day = month + '-' + String(i + 1).padStart(2, '0');
+      try {
+        return [resolveBirth(day, '12:00', timeZone, 'earlier')];
+      } catch {
+        // An IANA zone can skip a civil date altogether.
+        return [];
+      }
+    }).flat();
+    return engine.computeFestivalDays({ latitude, longitude, timeZone }, instants)
       .map(({ id, date, startUtc, endUtc }) => ({ id, date, startUtc, endUtc }));
-  }).flat();
+  });
   return { ...meta, month, feed: { festivals } };
 }
 

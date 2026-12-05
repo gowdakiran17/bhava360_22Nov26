@@ -536,10 +536,10 @@ export function Brands({ locale, screen, data, state = 'ready', signedOut, profi
             )}
           </div>
         )}
-        {data && screen === 'hub' && <Hub t={t} act={act} href={href} base={base} data={data} soon={c.comingSoon} />}
-        {data && screen === 'cars' && <Cars t={t} act={act} href={href} base={base} data={data} soon={c.comingSoon} />}
-        {data && screen === 'mobiles' && <Mobiles t={t} act={act} data={data} soon={c.comingSoon} />}
-        {data && (screen === 'toyota' || screen === 'hyundai') && <Detail screen={screen} t={t} act={act} data={data} soon={c.comingSoon} />}
+        {state !== 'loading' && data && screen === 'hub' && <Hub t={t} act={act} href={href} base={base} data={data} soon={c.comingSoon} />}
+        {state !== 'loading' && data && screen === 'cars' && <Cars t={t} act={act} href={href} base={base} data={data} soon={c.comingSoon} />}
+        {state !== 'loading' && data && screen === 'mobiles' && <Mobiles t={t} act={act} data={data} soon={c.comingSoon} />}
+        {state !== 'loading' && data && (screen === 'toyota' || screen === 'hyundai') && <Detail screen={screen} t={t} act={act} data={data} soon={c.comingSoon} />}
       </div>
       <BottomNav floating active="more"
         hrefs={{ home: href('/'), chart: href('/chart'), planning: href('/planning'), ask: href('/ask'), more: href('/more') }}
@@ -549,7 +549,7 @@ export function Brands({ locale, screen, data, state = 'ready', signedOut, profi
         profiles={profiles} selected={active ?? ''} onSelect={select}
         onAdd={() => window.location.assign(href('/more/me/family'))} addLabel={c.addProfile} />}
       <Sheet open={!!sheet} title={sheet} onClose={() => setSheet('')} closeLabel={c.closeSheet}>
-        <p>{c.comingSoon}</p>
+        {sheet && state !== 'loading' && <p>{c.comingSoon}</p>}
       </Sheet>
     </main>
   );

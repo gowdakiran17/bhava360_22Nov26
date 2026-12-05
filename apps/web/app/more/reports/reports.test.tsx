@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
+import { Skeleton } from '@bhava360/ui';
 import { catalogue } from '@bhava360/i18n';
+import { hubDisplay, yearDisplay } from './display';
 import { Reports } from './reports';
 import { sampleHub, sampleYear } from './sample';
 
@@ -54,3 +56,16 @@ it.each(['kn', 'hi'] as const)(
     );
   },
 );
+
+
+it('shows only a skeleton while the hub or year data is pending', () => {
+  const status = <Skeleton label={c.reportsReports} />;
+  for (const node of [
+    <Reports locale="en" status={status} hub={hubDisplay(c, 'en', '', null)} />,
+    <Reports locale="en" status={status} year={yearDisplay(c, 'en', '', null)} />,
+  ]) {
+    const html = renderToStaticMarkup(node);
+    expect(html).toContain('data-testid="Skeleton"');
+    expect(html).not.toContain(c.comingSoon);
+  }
+});

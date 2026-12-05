@@ -54,3 +54,20 @@ Production reading IDs require an approved catalogue overlay. Test runs can
 approve IDs of the calculated fixture signals in memory. No session history
 or feedback is written. Week activity words, month halves, the detail
 worksheet and undated future events have no public engine projection.
+
+
+### Planning and Festivals
+
+Planning reads `GET /consumer/session` and `GET /consumer/profiles`, then
+`GET /consumer/planner` for the active profile’s calendar and daily guidance.
+`GET /consumer/planner-dates?activity=plannerVehicle&from=YYYY-MM-DD` returns
+approved public choices for up to three civil days and a `next` cursor when the
+month has more dates. The client requests this separately for the selected activity
+and stops once it has three eligible dates. Unavailable activities have an empty
+result. Use `date` to pin the civil day in the test environment.
+
+Festivals uses the same profile bootstrap, then `GET /consumer/festivals` with
+an optional `month=YYYY-MM`. Festival facts are reused for the same month and
+observer. Planning and Home reuse deterministic chart facts for the same profile
+inputs and calendar period. Session checks, rule approval, feature flags and AI
+consent are evaluated for each request.

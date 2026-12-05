@@ -1,5 +1,6 @@
 'use client';
 
+import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { Button, EmptyState, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
@@ -22,7 +23,7 @@ type Consent = { purpose: Purpose; version: string; granted: boolean; recorded_a
 const initial: State = { status: 'loading', profiles: [], active: null, today: null };
 
 async function consumer<T>(path: string, signal: AbortSignal, options?: RequestInit): Promise<T> {
-  const response = await fetch('/consumer/' + path, { ...options, cache: 'no-store', signal });
+  const response = await consumerFetch(path, { ...options, cache: 'no-store', signal });
   if (!response.ok) throw response.status;
   return response.json();
 }

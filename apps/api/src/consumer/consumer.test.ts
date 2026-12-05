@@ -446,6 +446,9 @@ it('requires an owned active profile, validates the civil date and honors the Ve
   expect(requests).toHaveLength(count);
   const planner = 'planner?date=2026-12-03';
   expect((await call(planner, 'GET', undefined, '')).status).toBe(401);
+  const plannerDates = 'planner-dates?activity=plannerVehicle&date=2026-12-03';
+  expect((await call(plannerDates, 'GET', undefined, '')).status).toBe(401);
+  expect((await call(plannerDates + '&from=2027-01-01', 'GET', undefined, auth)).status).toBe(400);
   expect((await get('planner?date=2026-12-32')).status).toBe(400);
   async function plannerFor(name: string, city: string, date: string, time: string, id?: string) {
     const [place] = await (await get('places?q=' + city)).json();
@@ -478,6 +481,7 @@ it('requires an owned active profile, validates the civil date and honors the Ve
   );
   expect((await (await get(route)).json()).feed).toBeNull();
   expect((await (await get(planner)).json()).feed).toBeNull();
+  expect(await (await get(plannerDates)).json()).toMatchObject({ picks: [], next: null });
 }, 60000);
 
 it('returns an in-app fixture code for test email and phone without logging it', async () => {

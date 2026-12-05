@@ -17,7 +17,7 @@ import { buildBabyNames } from './baby-names';
 import { buildHome } from './home';
 import { buildChart } from './chart';
 import { buildCompatibility } from './compatibility';
-import { buildPlanner } from './planner';
+import { buildPlanner, buildPlannerDates } from './planner';
 import { buildNewClothes } from './new-clothes';
 import { buildPanchang } from './panchang';
 import { buildDasha } from './dasha';
@@ -153,7 +153,7 @@ export async function consumer(
         (req.method === 'GET' && [
           'home', 'panchang', 'chart', 'brands', 'new-clothes',
           'compatibility', 'dasha', 'transits', 'baby-names', 'reports', 'year-ahead',
-          'festivals', 'dates', 'planner',
+          'festivals', 'dates', 'planner', 'planner-dates',
         ].includes(route))
       ) {
         const requestedPeriod = url.searchParams.get('period');
@@ -264,6 +264,9 @@ export async function consumer(
           const partners = [toInput(pair[0]), toInput(pair[1])] as const;
           return async () => json(await buildCompatibility(input, partners, ...args));
         }
+        if (route === 'planner-dates')
+          return async () => json(await buildPlannerDates(input, url.searchParams.get('activity'),
+            url.searchParams.get('from'), lang, approvedRules, enabled, settings.environment, pin));
         if (route === 'planner')
           return async () => json(await buildPlanner(input, ...args));
         return async () => {

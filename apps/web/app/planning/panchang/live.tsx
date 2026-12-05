@@ -1,5 +1,6 @@
 'use client';
 
+import { consumerFetch } from '../../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '@bhava360/i18n';
 import type { PanchangDTO } from '../../../../api/src/consumer/panchang';
@@ -16,7 +17,7 @@ type View = {
 const initial: View = { state: 'loading', data: null, profiles: [], active: null };
 
 async function get<T>(path: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch('/consumer/' + path, { cache: 'no-store', signal });
+  const response = await consumerFetch(path, { cache: 'no-store', signal });
   if (!response.ok) throw response.status;
   return response.json();
 }
@@ -78,7 +79,7 @@ export function LivePanchang({ locale, keepLocale, date }: {
     switching.current = controller;
     setView(previous => ({ ...previous, active: null, data: null, state: 'loading' }));
     try {
-      const response = await fetch('/consumer/profiles/' + encodeURIComponent(id) + '/switch', {
+      const response = await consumerFetch('profiles/' + encodeURIComponent(id) + '/switch', {
         method: 'POST', cache: 'no-store', signal: controller.signal,
       });
       if (!response.ok) throw response.status;

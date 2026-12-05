@@ -20,7 +20,7 @@ import { ashtakavarga } from './ashtakavarga';
 import { createVedicDashaWindowEngine } from './dasha-window';
 import { vedhaAt, transitBindus } from './gochara';
 import { personalElection, electionPolicy } from './muhurta';
-import { computePanchang } from './panchang';
+import { panchangToneContext } from './panchang';
 import {
   dailyActivities,
   dailyWindows,
@@ -196,12 +196,12 @@ export function createVedicTodayEngine(
         city.timeZone,
         'known',
       ).jdUt;
-    const panchang = computePanchang(port, kb, {
+    const panchang = panchangToneContext(port, kb, {
       ...city,
       instantUtc: utcAtJulianDay(anchor),
       nodeType: input.nodeType,
     });
-    const tithi = panchang.tithi.number,
+    const tithi = panchang.tithi,
       tithiClass = policy.factors.tithi.classes[(tithi - 1) % 5] as string;
     function bodyAt(t: number, g: Graha) {
       const p =
