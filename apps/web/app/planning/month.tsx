@@ -6,19 +6,21 @@ export function Month({
   locale,
   data,
   picks,
+  care,
   unavailable,
   selected,
   onDay,
-  onSoon,
+  onMove,
 }: {
   c: Copy;
   locale: Locale;
   data: PlannerData | null;
   picks: readonly Pick[];
+  care: PlannerData['care'];
   unavailable: React.ReactNode;
   selected: number | null;
   onDay: (n: number) => void;
-  onSoon: (s: string) => void;
+  onMove?: (offset: number) => void;
 }) {
   const weekday = new Intl.DateTimeFormat(
     locale === 'en' ? 'en-GB' : locale,
@@ -43,13 +45,15 @@ export function Month({
       <header className="plan-month-head">
         <h3>{c.homeYourMonth}</h3>
         <button
-          onClick={() => onSoon(c.plannerPrev)}
+          disabled={!onMove}
+          onClick={() => onMove?.(-1)}
           aria-label={c.plannerPrev}
         >
           <GlyphIcon name="back" size={16} />
         </button>
         <button
-          onClick={() => onSoon(c.plannerNext)}
+          disabled={!onMove}
+          onClick={() => onMove?.(1)}
           aria-label={c.plannerNext}
         >
           <GlyphIcon name="chev" size={16} />
@@ -76,7 +80,8 @@ export function Month({
             ))}
             {data.tones.map((tone, i) => {
               const day = i + 1,
-                best = picks.some((x) => x.day === day),
+                best = picks.some((x) => x.day === day && (!data.month || x.date?.slice(0, 7) === data.month)),
+                activityCare = care.some(row => row.iso === data.month + '-' + String(day).padStart(2, '0')),
                 mark = data.markers[day];
               return (
                 <button
@@ -85,6 +90,7 @@ export function Month({
                   className="plan-date"
                   data-past={!tone}
                   data-best={best}
+                  data-activity-care={activityCare}
                   aria-current={
                     day === data.currentDay ? 'date' : undefined
                   }
@@ -93,6 +99,7 @@ export function Month({
                     data.datePart(day, { day: 'numeric', month: 'long' }),
                     tone && c[tone],
                     best && c.plannerBestMark,
+                    activityCare && c.homeDaysToTakeCare,
                     mark && c[mark],
                   ]
                     .filter(Boolean)
@@ -100,8 +107,8 @@ export function Month({
                   onClick={() => onDay(day)}
                 >
                   {number.format(day)}
-                  {tone && <i data-mark={tone} />}
-                  {mark && <i className="corner-pip" data-mark={mark} />}
+                  {tone && <i data-mark={tone} aria-hidden="true" />}
+                  {mark && <i className="corner-pip" data-mark={mark} aria-hidden="true" />}
                 </button>
               );
             })}
@@ -109,7 +116,7 @@ export function Month({
           <div className="plan-legend">
             {legend.map((key) => (
               <span key={key}>
-                <i data-mark={key} />
+                <i data-mark={key} aria-hidden="true" />
                 {c[key]}
               </span>
             ))}

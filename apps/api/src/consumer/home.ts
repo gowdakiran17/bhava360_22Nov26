@@ -1,4 +1,5 @@
 import { traditionalDayWindows } from './panchang';
+import { planningDayAnchor } from './planning-calendar';
 import { calendarDate, calendarWindow, localDayBounds, resolveBirth } from '@bhava360/core';
 import type { Locale } from '@bhava360/i18n';
 import {
@@ -140,7 +141,7 @@ export async function buildHome(
     ),
   ]);
   const month = planner?.feed;
-  const upcoming = month?.days.filter(day => day.date > localDate && day.tone).slice(0, 3) ?? [];
+  const upcoming = month?.days.flatMap(({ date, tone }) => date > localDate && tone ? [{ date, tone }] : []).slice(0, 3) ?? [];
   const events = [
     ...(month?.moonDays.map(({ date, phase }) => ({ date, event: phase })) ?? []),
     ...(month?.sunChanges.map(date => ({ date, event: 'solar' as const })) ?? []),
@@ -288,13 +289,10 @@ export async function buildHome(
     'plain-home',
   );
   const firstName = profile.name.trim().split(/\s+/)[0];
-  const strip = projected.strip.map(({ date, tone }) => ({
+  const strip = await Promise.all(projected.strip.map(async ({ date }) => ({
     date,
-    tone:
-      (['Supportive', 'Steady', 'Take care'] as const).find(
-        (t) => label('tone/' + t, locale) === tone,
-      ) ?? null,
-  }));
+    tone: (await planningDayAnchor(profile, date)).dayTone,
+  })));
   const paragraph = [dailyLine, content.spare].filter(
     (s): s is string => !!s,
   );
@@ -339,7 +337,7 @@ export async function buildHome(
     rephrase('reading', paragraph, {
       firstName,
       areaLabels: [],
-      tone: periodTone,
+      tone: kind === 'day' ? (await planningDayAnchor(profile, localDate)).dayTone : periodTone,
     }),
   ]);
   return {

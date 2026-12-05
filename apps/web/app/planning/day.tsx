@@ -28,40 +28,38 @@ export function Day({
         </h3>
         <p>{data.reading ?? c.panNoData}</p>
       </section>
-      <section>
-        <h3>{c.plannerGoodFor}</h3>
-        {data.fits.length ? (
-          <div className="plan-fits">
-            {data.fits.map((a) => (
-              <span key={a}>
-                <Icon name="check" size={13} /> {c[a]}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <p>{c.panNoData}</p>
+      {!data.past && <>
+        {(data.fits.length > 0 || !data.profileId) && (
+          <section>
+            <h3>{c.plannerGoodFor}</h3>
+            {data.fits.length ? (
+              <div className="plan-fits">
+                {data.fits.map((a) => (
+                  <span key={a}>
+                    <Icon name="check" size={13} /> {c[a]}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p>{c.panNoData}</p>
+            )}
+          </section>
         )}
-      </section>
-      <section>
-        <h3>
-          {purchase ? c.plannerPurchaseWindows : c.plannerActivityWindows}
-        </h3>
-        {data.windows.length ? (
-          <Windows values={data.windows} />
-        ) : (
-          <p>{c.panNoData}</p>
-        )}
-      </section>
-      <section>
-        <h3>{c.plannerAvoidTitle}</h3>
-        {data.avoid.length ? (
-          data.avoid.map((row) => (
-            <TimeRow key={row.title + row.time} {...row} />
-          ))
-        ) : (
-          <p>{c.panNoData}</p>
-        )}
-      </section>
+        <section>
+          <h3>{data.generalWindows ? c.homeGoodTimes : purchase ? c.plannerPurchaseWindows : c.plannerActivityWindows}</h3>
+          {data.windows.length ? <Windows values={data.windows} /> : <p>{c.panNoData}</p>}
+        </section>
+        <section>
+          <h3>{c.plannerAvoidTitle}</h3>
+          {data.avoid.length ? (
+            data.avoid.map((row) => (
+              <TimeRow key={row.title + row.time} {...row} />
+            ))
+          ) : (
+            <p>{c.panNoData}</p>
+          )}
+        </section>
+      </>}
       <section>
         <h3>{data.panchangTitle}</h3>
         {data.facts.length ? (
@@ -78,26 +76,28 @@ export function Day({
           <p>{c.panNoData}</p>
         )}
       </section>
-      <div className="plan-actions">
-        <Button onClick={() => data.calendar ? downloadCalendar(data.calendar, data.title, data.date ?? data.title) : soon(c.plannerAddCalendar)}>
-          <GlyphIcon name="nav-plan" size={16} /> {c.plannerAddCalendar}
-        </Button>
-        <Button variant="secondary" aria-pressed={reminder} onClick={data.profileId ? toggle : () => soon(c.plannerRemind)}>
-          <Icon name="bell" size={16} /> {c.plannerRemind}
-        </Button>
-      </div>
-      <button
-        className="plan-day-ask"
-        onClick={() => data.profileId
-          ? window.location.assign('/ask?' + new URLSearchParams({ question: data.question ?? c.panAskLive, lang: locale }))
-          : soon(c.plannerAskDay)}
-      >
-        <b>{c.plannerAskDay}</b>{' '}
-        <span>
-          {data.question ? '“' + data.question + '”' : c.panAskLive}
-        </span>
-        <SendIcon />
-      </button>
+      {!data.past && <>
+        <div className="plan-actions">
+          <Button onClick={() => data.calendar ? downloadCalendar(data.calendar, data.title, data.date ?? data.title) : soon(c.plannerAddCalendar)}>
+            <GlyphIcon name="nav-plan" size={16} /> {c.plannerAddCalendar}
+          </Button>
+          <Button variant="secondary" aria-pressed={reminder} onClick={data.profileId ? toggle : () => soon(c.plannerRemind)}>
+            <Icon name="bell" size={16} /> {c.plannerRemind}
+          </Button>
+        </div>
+        <button
+          className="plan-day-ask"
+          onClick={() => data.profileId
+            ? window.location.assign('/ask?' + new URLSearchParams({ question: data.question ?? c.panAskLive, lang: locale }))
+            : soon(c.plannerAskDay)}
+        >
+          <b>{c.plannerAskDay}</b>{' '}
+          <span>
+            {data.question ? '“' + data.question + '”' : c.panAskLive}
+          </span>
+          <SendIcon />
+        </button>
+      </>}
     </div>
   );
 }

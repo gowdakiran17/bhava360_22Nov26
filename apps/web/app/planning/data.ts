@@ -26,6 +26,7 @@ export type Marker =
   | 'plannerSunChange';
 export type Pick = {
   day: number;
+  date?: string;
   calendar?: { startUtc: string; endUtc: string };
   title: string;
   text: string;
@@ -44,10 +45,12 @@ export type DayData = {
   date?: string;
   calendar?: { startUtc: string; endUtc: string };
   tone: Tone | null;
+  past?: boolean;
   reading: string | null;
   ai: boolean;
   fits: readonly Activity[];
   windows: readonly string[];
+  generalWindows?: boolean;
   avoid: readonly Time[];
   panchangTitle: string;
   facts: readonly Fact[];
@@ -64,7 +67,7 @@ export type PlannerData = {
   markers: Readonly<Partial<Record<number, Marker>>>;
   keys: string;
   picks: Partial<Record<Activity, readonly Pick[]>>;
-  care: readonly { date: string; title: string; text: string }[];
+  care: readonly { iso?: string; date: string; title: string; text: string }[];
   times: readonly Time[];
   lightTitle: string;
   lightNote: string;
@@ -81,6 +84,7 @@ export function livePlanner(
   locale: Locale,
   c: Copy,
   dates: Partial<Record<Activity, PlannerPick[]>> = {},
+  careDates: readonly string[] = [],
 ): PlannerData {
   const { feed, localDate, timeZone, city } = data;
   const month = localDate.slice(0, 7);
@@ -170,6 +174,7 @@ export function livePlanner(
     Object.entries(dates).map(([activity, values]) => [
       activity,
       values.map(({ date, title, text, windows }) => ({
+        date,
         day: dayNumber(date),
         title: title === c.steady ? steadyWindowLabel(c, Math.max(...windows.map(({ start, end }) =>
           Date.parse(end) - Date.parse(start)))) : title,
@@ -214,10 +219,10 @@ export function livePlanner(
       }) +
       ' · ' +
       city,
-    month: data.localDate.slice(0, 7),
+    month,
     monthTitle,
     footer: fill(c.plannerPlaceFooter, { place: city }),
-    currentDay,
+    currentDay: (data.todayDate ?? localDate).startsWith(month) ? dayNumber(data.todayDate ?? localDate) : 0,
     firstWeekday: (stamp(1).getUTCDay() + 6) % 7,
     tones: feed.days.map(({ tone }) => (tone ? toneKeys[tone] : null)),
     markers,
@@ -229,10 +234,11 @@ export function livePlanner(
         )
         .join(' · ') || c.planNoKeyDates,
     picks,
-    care: feed.days
-      .filter(({ tone }) => tone === 'Take care')
+    care: careDates
+      .filter(date => date.startsWith(month))
       .slice(0, 5)
-      .map(({ date }) => ({
+      .map(date => ({
+        iso: date,
         date: dateLabel(dayNumber(date)),
         title: c.takeCare,
         text: c.planNoteCare,
@@ -251,10 +257,13 @@ export function livePlanner(
     datePart,
     day(day, activity) {
       const tone = feed.days[day - 1]?.tone ?? null;
-      if (!tone) return null;
+      if (day < 1 || day > feed.days.length) return null;
       const today = day === currentDay;
+      const date = stamp(day).toISOString().slice(0, 10);
+      const past = date < (data.todayDate ?? localDate);
+      const pick = picks[activity]?.find(pick => pick.date === date);
       const fits = activities.filter((key) =>
-        picks[key]?.some((pick) => pick.day === day),
+        picks[key]?.some((pick) => pick.date === date),
       );
       return {
         title: datePart(day, {
@@ -263,14 +272,16 @@ export function livePlanner(
           month: 'long',
         }),
         tone,
+        past,
         profileId: data.profileId,
-        date: stamp(day).toISOString().slice(0, 10),
-        calendar: picks[activity]?.find(pick => pick.day === day)?.calendar,
-        reading: (today && feed.reading) || toneNote(tone),
-        ai: today && Boolean(feed.aiLine),
+        date,
+        calendar: pick?.calendar ?? (today && best ? { startUtc: best.startUtc, endUtc: best.endUtc } : undefined),
+        reading: past ? c.plannerDayPassed : (today && feed.reading) || toneNote(tone),
+        ai: !past && today && Boolean(feed.aiLine),
         fits,
+        generalWindows: !pick,
         windows:
-          picks[activity]?.find((pick) => pick.day === day)?.windows ?? [],
+          pick?.windows ?? (today ? [...new Set([best, abhijit, venus].flatMap(window => window ? [range(window.startUtc, window.endUtc)] : []))] : []),
         avoid: today ? avoid : [],
         panchangTitle: fill(c.plannerDayPanchang, { place: city }),
         facts: today

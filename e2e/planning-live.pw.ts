@@ -5,6 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { catalogue, type Locale } from '../packages/i18n/src';
 import { timeRangeFormatter } from '../apps/web/lib/time-range';
+import { dateTone, groupDates, preferredDateWindow, rankDates, windowDuration } from '../apps/web/app/planning/dates/live-results';
 import type { DatesDTO } from '../apps/api/src/consumer/dates';
 import type { FestivalsDTO } from '../apps/api/src/consumer/festivals';
 
@@ -142,17 +143,30 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await page.goto(datesPath + '/range' + query + range);
       await expect(page.getByRole('button', { name: 'Ravi' })).toHaveAttribute('aria-pressed', 'true');
       await capture(page, prefix + '-range');
+      await page.getByRole('button', { name: c.datesPick, exact: true }).click();
+      const datePicker = page.getByRole('dialog', { name: c.datesPick });
+      const startInput = datePicker.getByRole('textbox', { name: c.datesFrom });
+      await expect(startInput).toHaveValue(/^15[^0-9]01[^0-9]2027$/);
+      await expect(datePicker.locator('#dates-input-format')).toBeVisible();
+      await page.screenshot({ path: directory + '/' + prefix + '-custom-range-390x844.png' });
+      await startInput.fill('31/02/2027');
+      await datePicker.getByRole('button', { name: c.datesPick }).click();
+      await expect(datePicker.getByRole('alert')).toBeVisible();
+      await startInput.fill('15/01/2027');
+      await datePicker.getByRole('button', { name: c.datesPick }).click();
+      await expect(datePicker).toHaveCount(0);
       await page.getByRole('link', { name: c.datesFind }).click();
       const first = page.locator('.dates-day-row').first();
       const windows = data[1].dates.feed!.windows;
-      const firstDay = windows[0].startLocal.slice(0, 10);
-      const firstDayWindows = windows.filter(window => window.startLocal.startsWith(firstDay));
-      const supportive = firstDayWindows.filter(window => window.localized_tone === c.supportive);
-      const usable = firstDayWindows.filter(window => window.why);
-      const candidates = supportive.length ? supportive : usable.length ? usable : firstDayWindows;
-      const duration = (window: (typeof candidates)[number]) => Date.parse(window.endLocal) - Date.parse(window.startLocal);
-      const expected = candidates.reduce((longest, window) => duration(window) > duration(longest) ? window : longest);
-      expect(firstDayWindows.every(window => duration(window) >= 15 * 60_000)).toBe(true);
+      const days = [...groupDates(windows).values()].flatMap(month => [...month.values()]);
+      const ranked = rankDates(days, c.supportive, c.takeCare, date => dateTone(data[1].dates, date, c));
+      const expected = ranked[0]?.window ?? preferredDateWindow(days[0], c.supportive);
+      expect(windows.every(window => windowDuration(window) >= 15 * 60_000)).toBe(true);
+      if (ranked.length) {
+        await expect(page.getByRole('heading', { name: c.datesTopPicks })).toBeVisible();
+        await expect(first.locator('time')).toHaveAttribute('datetime', ranked[0].day.date);
+        await expect(first).toContainText(expected.localized_tone === c.supportive ? c.datesTopSupportive : c.datesTopFlexible);
+      }
       const format = new Intl.DateTimeFormat(locale, { timeZone: data[1].dates.timeZone, hour: 'numeric', minute: '2-digit' });
       const start = new Date(expected.startLocal);
       const startHour = format.formatToParts(start).filter(part => part.type === 'hour' || part.type === 'minute');

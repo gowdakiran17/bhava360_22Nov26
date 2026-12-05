@@ -1,6 +1,6 @@
 'use client';
+import { useState, useRef, useEffect, type ReactNode } from 'react';
 import { useNotifications } from '../notifications/sheet';
-import { useState, useRef, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import {
   AppBar,
@@ -16,14 +16,14 @@ import {
   ToneTag,
 } from '@bhava360/ui';
 import { Locked } from '../chart/detail';
-import { activities, type Activity, type PlannerData } from './data';
+import { activities, type Activity, type DayData, type PlannerData } from './data';
 import { SignInCard } from '../signin/sign-in-card';
 import { Month } from './month';
 import { Ask, BestDates, Care, GoodTimes, Reminders } from './sections';
 import { Day } from './day';
 import './planner.css';
 type Overlay =
-  | { kind: 'day'; number: number }
+  | { kind: 'day'; number: number; date?: string; title: string }
   | { kind: 'profiles' }
   | { kind: 'soon'; label: string };
 export function PlannerView({
@@ -42,6 +42,7 @@ export function PlannerView({
   changeActivity,
   datesState,
   retryDates,
+  loadCalendar,
 }: {
   locale: Locale;
   profile?: string;
@@ -58,6 +59,7 @@ export function PlannerView({
   changeActivity?: (activity: Activity) => void;
   datesState?: 'loading' | 'ready' | 'error';
   retryDates?: () => void;
+  loadCalendar?: (query: Record<string, string>, signal: AbortSignal) => Promise<PlannerData>;
 }) {
   const c = catalogue(locale);
   const notices = useNotifications(locale, sample ? null : active);
@@ -69,27 +71,84 @@ export function PlannerView({
   const setActivity = changeActivity ?? setSampleActivity;
   const purchase = activity === 'plannerVehicle';
   const picks = data?.picks[activity] ?? [];
+  const [month, setMonth] = useState<string>();
+  const [monthData, setMonthData] = useState<PlannerData>();
+  const [monthError, setMonthError] = useState(false);
+  const [monthRetry, retryMonth] = useState(0);
+  const [dayDetail, setDayDetail] = useState<{ date: string; value: DayData | null }>();
+  const dayCache = useRef(new Map<string, PlannerData>());
+  const loader = useRef(loadCalendar);
+  loader.current = loadCalendar;
+  const visibleMonth = month ?? data?.month;
+  const calendarData = visibleMonth === data?.month ? data : monthData?.month === visibleMonth ? monthData ?? null : null;
   const selectedDay = overlay?.kind === 'day' ? overlay.number : null;
-  const selected =
-    selectedDay !== null ? data?.day(selectedDay, activity) : null;
+  const selectedDate = overlay?.kind === 'day' ? overlay.date : undefined;
+  const isToday = Boolean(selectedDate && data?.month &&
+    selectedDate === data.month + '-' + String(data.currentDay).padStart(2, '0'));
+  const detail = selectedDate && !isToday
+    ? dayDetail?.date === selectedDate ? dayDetail.value : undefined
+    : selectedDay === null ? null : (isToday ? data : calendarData)?.day(selectedDay, activity);
+  const pick = picks.find(item => item.date === selectedDate);
+  const selected = detail && selectedDate && pick ? {
+    ...detail, calendar: pick.calendar, windows: pick.windows, fits: [activity], generalWindows: false,
+  } : detail;
+
+  useEffect(() => {
+    if (!visibleMonth || visibleMonth === data?.month || !active || !loader.current) return;
+    const controller = new AbortController();
+    setMonthError(false);
+    void loader.current({ month: visibleMonth }, controller.signal).then(
+      value => { if (!controller.signal.aborted) setMonthData(value); },
+      () => { if (!controller.signal.aborted) setMonthError(true); },
+    );
+    return () => controller.abort();
+  }, [visibleMonth, data?.month, active, locale, monthRetry]);
+
+  useEffect(() => {
+    if (!selectedDate || isToday || !active || !loader.current) return;
+    const controller = new AbortController();
+    const key = locale + '/' + active + '/' + selectedDate;
+    const number = Number(selectedDate.slice(-2));
+    const read = (value: PlannerData) => setDayDetail({ date: selectedDate, value: value.day(number, 'plannerVehicle') });
+    const cached = dayCache.current.get(key);
+    if (cached) {
+      read(cached);
+      return;
+    }
+    void loader.current({ day: selectedDate }, controller.signal).then(value => {
+      if (controller.signal.aborted) return;
+      dayCache.current.set(key, value);
+      read(value);
+    }, () => {
+      if (!controller.signal.aborted) setDayDetail({ date: selectedDate, value: null });
+    });
+    return () => controller.abort();
+  }, [selectedDate, isToday, active, locale]);
+
+  function moveMonth(offset: number) {
+    if (!visibleMonth) return;
+    const date = new Date(visibleMonth + '-01T00:00:00Z');
+    date.setUTCMonth(date.getUTCMonth() + offset);
+    setMonth(date.toISOString().slice(0, 7));
+  }
   function soon(label: string) {
     setOverlay({ kind: 'soon', label });
   }
-  function day(n: number) {
-    if (!data) return;
-    if (!data.day(n, activity)) {
-      soon(
-        data.datePart(n, {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-        }),
-      );
+  function day(n: number, source = calendarData) {
+    if (!source || !n) return;
+    const date = source.month ? source.month + '-' + String(n).padStart(2, '0') : undefined;
+    const title = date
+      ? new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+          weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC',
+        }).format(new Date(date + 'T12:00:00Z'))
+      : source.datePart(n, { weekday: 'long', day: 'numeric', month: 'long' });
+    if (!date && !source.day(n, activity)) {
+      soon(title);
       return;
     }
     returnY.current = window.scrollY;
     calendar.current?.scrollIntoView({ block: 'start' });
-    setOverlay({ kind: 'day', number: n });
+    setOverlay({ kind: 'day', number: n, date, title });
   }
   function close() {
     setOverlay(null);
@@ -157,7 +216,7 @@ export function PlannerView({
         {auth !== 'signed-out' && <><section>
           <header className="plan-heading">
             <h2>
-              {data?.monthTitle ??
+              {calendarData?.monthTitle ??
                 (sample ? c.sampleMonthSubtitle : c.homeYourMonth)}
             </h2>
           </header>
@@ -165,12 +224,15 @@ export function PlannerView({
             <Month
               c={c}
               locale={locale}
-              data={data}
+              data={calendarData}
               picks={picks}
-              unavailable={unavailable}
+              care={data?.care ?? []}
+              unavailable={monthError
+                ? <EmptyState title={c.homeLiveError}><button onClick={() => retryMonth(value => value + 1)}>{c.homeLiveRetry}</button></EmptyState>
+                : data ? <Skeleton label={c.planningLiveLoading} /> : unavailable}
               selected={selectedDay}
               onDay={day}
-              onSoon={soon}
+              onMove={loadCalendar && visibleMonth ? moveMonth : undefined}
             />
           </div>
           {state === 'error' && retry && (
@@ -197,7 +259,7 @@ export function PlannerView({
           purchase ? c.plannerBestVehicle : c.plannerBestDates,
           data && <>
             {picks.length > 0 && (
-              <BestDates c={c} picks={picks} datePart={data.datePart} soon={soon} day={day} />
+              <BestDates c={c} picks={picks} datePart={data.datePart} soon={soon} day={n => day(n, data)} />
             )}
             {datesState === 'error' ? (
               <Card>
@@ -207,21 +269,23 @@ export function PlannerView({
               </Card>
             ) : datesState === 'loading' && !picks.length ? (
               <Card><Skeleton label={c.plannerBestDates} /></Card>
-            ) : !picks.length && <Card>{empty}</Card>}
+            ) : !picks.length && <Card>{activity === 'plannerHealth'
+              ? <EmptyState title={c.plannerHealthEmpty}><a className="plan-link" href={'/planning/panchang?lang=' + locale}>{c.panTitle}</a></EmptyState>
+              : empty}</Card>}
           </>,
         )}
-        {section(
+        {activity !== 'plannerHealth' && section(
           c.homeDaysToTakeCare,
           data?.care.length ? (
             <Care rows={data.care} />
           ) : (
-            <Card>{empty}</Card>
+            <Card>{datesState === 'loading' ? <Skeleton label={c.planningLiveLoading} /> : empty}</Card>
           ),
         )}
         {section(
           c.plannerTimes,
           data && <GoodTimes c={c} data={data} />,
-          <button className="plan-link" onClick={() => data && day(data.currentDay)}>
+          <button className="plan-link" onClick={() => data && day(data.currentDay, data)}>
             {c.homeFullDay} <GlyphIcon name="chev" size={13} />
           </button>,
         )}
@@ -278,17 +342,15 @@ export function PlannerView({
               </>
             ) : overlay?.kind === 'soon' ? (
               overlay.label
-            ) : (
-              ''
-            )
+            ) : overlay?.kind === 'day' ? overlay.title : ''
           }
           closeLabel={c.closeSheet}
         >
           {selected ? (
             <Day c={c} data={selected} purchase={purchase} soon={soon} locale={locale} />
-          ) : (
-            empty
-          )}
+          ) : selectedDate ? (
+            selected === undefined ? <Skeleton label={c.planningLiveLoading} /> : <EmptyState title={c.homeLiveError} />
+          ) : empty}
         </Sheet>
       </div>
     </div>

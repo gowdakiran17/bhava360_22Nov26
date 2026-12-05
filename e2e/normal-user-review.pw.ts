@@ -185,7 +185,12 @@ test('Planning uses the Gulika row range in its note and refreshes each activity
     await request;
     const picks = data.picks[activity].picks;
     if (picks.length) await expect(rows).toHaveCount(picks.length);
-    else await expect(page.getByRole('heading', { name: c.planNoDates })).toBeVisible();
+    else {
+      const bestDates = page.locator('section').filter({
+        has: page.getByRole('heading', { name: c.plannerBestDates, exact: true }),
+      });
+      await expect(bestDates.getByRole('heading', { name: c.planNoDates })).toBeVisible();
+    }
     expect(await rows.allTextContents()).not.toEqual(vehicle);
   }
 });

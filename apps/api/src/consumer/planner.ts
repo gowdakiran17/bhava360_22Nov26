@@ -14,8 +14,8 @@ import { muhurtaApprovals } from './dates';
 import { practicalDateWindows } from './date-windows';
 import { invalid } from './common';
 import { factsCache } from './facts-cache';
-import { planningMeta } from './planning-calendar';
-import { getConsumerTodayFacts, getSwissEphemeris, getVedicEngine, getVedicTodayEngine } from './runtime';
+import { planningDayAnchor, planningMeta } from './planning-calendar';
+import { getConsumerTodayFacts, getSwissEphemeris, getVedicEngine } from './runtime';
 
 const activities = {
   plannerVehicle: 'vehicle-purchase',
@@ -40,15 +40,11 @@ export async function buildPlanner(
   pin: string | null,
   now = new Date(),
   phrasingPort?: PhrasingPort,
+  selection?: { month?: string | null; day?: string | null },
 ) {
   const { id: profileId, city, timeZone, latitude, longitude } = profile;
-  if (pin !== null) {
-    try {
-      gregorianDay(pin);
-    } catch {
-      return invalid();
-    }
-  }
+  const todayDate = planningMeta(profile, environment, pin, now).localDate;
+  const chosenDate = selection?.day ?? (selection?.month ? selection.month + '-01' : null);
   const { response: panchang, calendar } = await buildPanchangWithCalendar(
     profile,
     locale,
@@ -57,16 +53,16 @@ export async function buildPlanner(
     environment,
     pin,
     now,
-    phrasingPort,
+    chosenDate === null ? phrasingPort : undefined,
     false,
+    chosenDate,
   );
   const { localDate, feed: daily } = panchang;
-  const meta = { profileId, city, timeZone, localDate, locale };
+  const meta = { profileId, city, timeZone, localDate, locale, ...(selection?.day || selection?.month ? { todayDate } : {}) };
   if (!daily || !calendar) return { ...meta, feed: null };
 
-  const [calendarEngine, todayEngine, ephemeris] = await Promise.all([
+  const [calendarEngine, ephemeris] = await Promise.all([
     getVedicEngine(),
-    getVedicTodayEngine(),
     getSwissEphemeris(),
   ]);
   const timingCity = { timeZone, latitude, longitude };
@@ -89,9 +85,7 @@ export async function buildPlanner(
       // Let other HTTP requests progress while filling a cold month.
       await setImmediate();
       const date = bounds.localStart.slice(0, -2) + String(day).padStart(2, '0');
-      const facts = date === localDate
-        ? { dayTone: today.dayTone, tithi: today.tithi, anchorUtc: today.convention.anchorUtc }
-        : todayEngine.anchorTone({ ...input, localDate: date });
+      const facts = await planningDayAnchor(profile, date);
       if (facts.tithi === 15 || facts.tithi === 30) {
         const phase = calendarEngine.computePanchangTithi({
           ...timingCity,
@@ -136,7 +130,7 @@ export async function buildPlanner(
     ...meta,
     feed: {
       ...month,
-      days: month.days.map(({ date, tone }) => ({ date, tone: date < localDate ? null : tone })),
+      days: month.days.map(({ date, tone }) => ({ date, tone: date < todayDate ? null : tone })),
       hasBirthTime: profile.timePrecision !== 'unknown',
       reading: daily.suits,
       aiLine: daily.aiLine,
@@ -206,7 +200,7 @@ export async function buildPlannerDates(
   }
   if (date < localDate || date > bounds.localEnd) return invalid();
 
-  const empty = { profileId, localDate, picks: [] as PlannerPick[], next: null as string | null };
+  const empty = { profileId, localDate, picks: [] as PlannerPick[], care: [] as string[], next: null as string | null };
   const approved = muhurtaApprovals(approvedRules, environment, Object.values(activities));
   if (!enabled || !approved.has('vedic.muhurta.' + electionActivity) ||
     !['supportive', 'steady'].some(tone => approved.has('vedic.muhurta.window-' + tone)))
@@ -240,6 +234,9 @@ export async function buildPlannerDates(
     .sort((a, b) => Number(b.localized_tone === supportive) - Number(a.localized_tone === supportive));
   const cutoff = pin ? Date.parse(startOfCivilDay(localDate, timeZone)) : now.getTime();
   const grouped = new Map<string, PlannerPick>();
+  const careDays = new Set(projectMuhurta(election, approved, locale)
+    .filter(window => window.localized_tone === care && Date.parse(window.startLocal) >= cutoff)
+    .map(window => window.startLocal.slice(0, 10)));
   for (const window of windows) {
     if (window.localized_tone === care || Date.parse(window.startLocal) < cutoff) continue;
     const date = window.startLocal.slice(0, 10);
@@ -253,6 +250,7 @@ export async function buildPlannerDates(
   return {
     profileId,
     localDate,
+    care: [...careDays].filter(date => !grouped.has(date)).sort(),
     picks: [...grouped.values()].sort((a, b) => a.date.localeCompare(b.date)),
     next: next <= bounds.localEnd ? next : null,
   };
