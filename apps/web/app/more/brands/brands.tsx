@@ -119,7 +119,7 @@ function Person({ t, act, person, detail = false }: {
   return (
     <div className="brands-person">
       <span aria-hidden="true" className="brands-avatar">{Array.from(person.name)[0]}</span>
-      <div title={person.localBirth}><strong>{person.profileLabel}</strong><span>{person.birthStar}</span></div>
+      <div title={[person.localBirth, person.city].filter(Boolean).join(' · ') || undefined}><strong>{person.profileLabel}</strong><span>{person.birthStar}</span></div>
       <ActionButton act={act} icon="swap" label={t(detail ? 'brandsSwitchProfile' : 'brandsSwitch')} />
     </div>
   );

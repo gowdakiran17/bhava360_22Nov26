@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { Avatar, BottomNav, Sheet } from '@bhava360/ui';
 import { ConsumerError, consumer } from '../../../signin/consumer';
+import { optionalDate } from '../../../../lib/optional-date';
 import { BirthForm } from '../birth-form';
 import { SignInCard } from '../../../signin/sign-in-card';
 import {
@@ -300,21 +301,23 @@ export function Family({ locale }: { locale: Locale }) {
               {profiles.map((row) => {
                 const relation =
                   relationLabels[row.relation as keyof typeof relationLabels];
+                const birthDay = row.local_date && optionalDate(row.local_date + 'T00:00:00Z');
+                const birthClock = row.local_time && optionalDate('2000-01-01T' + row.local_time + 'Z');
                 const date =
-                  row.local_date &&
+                  birthDay &&
                   new Intl.DateTimeFormat(dateLocale[locale], {
                     dateStyle: 'medium',
                     timeZone: 'UTC',
-                  }).format(new Date(row.local_date + 'T00:00:00Z'));
+                  }).format(birthDay);
                 const time =
-                  row.local_time &&
+                  birthClock &&
                   row.time_precision !== 'unknown' &&
                   new Intl.DateTimeFormat(dateLocale[locale], {
                     hour: 'numeric',
                     minute: '2-digit',
                     hour12: true,
                     timeZone: 'UTC',
-                  }).format(new Date('2000-01-01T' + row.local_time + 'Z'));
+                  }).format(birthClock);
                 return (
                   <li key={row.id}>
                     <Avatar name={row.display_name} size="md" />

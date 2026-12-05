@@ -1,4 +1,5 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
+import { optionalDate } from '../../../lib/optional-date';
 import type { CompatibilityDTO } from '../../../../api/src/consumer/compatibility';
 import type { CompatibilityContent } from './compatibility-view';
 
@@ -10,8 +11,7 @@ export function liveCompatibilityContent(
   const c = catalogue(locale);
   const { feed } = data;
   const person = ({ id, name, city, timeZone, birthInstantUtc, timePrecision, birthStar }: CompatibilityDTO['partners'][number]) => {
-    const instant = birthInstantUtc || birthInstants[id];
-    const date = instant ? new Date(instant) : null;
+    const date = optionalDate(birthInstantUtc) ?? optionalDate(birthInstants[id]);
     const day = date && new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
       day: 'numeric', month: 'short', year: 'numeric', timeZone,
     }).format(date);

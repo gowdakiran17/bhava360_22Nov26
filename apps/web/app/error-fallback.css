@@ -1,0 +1,36 @@
+.screen-error-body {
+  margin: 0;
+}
+
+.screen-error {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 2rem;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+}
+
+.screen-error p {
+  max-width: 28rem;
+  margin: 0;
+}
+
+.screen-error button,
+.screen-error a {
+  color: inherit;
+  font: inherit;
+}
+
+.screen-error button {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  padding: .65rem 1.25rem;
+  cursor: pointer;
+}

@@ -1,0 +1,52 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { BrandsDTO } from '../../../../api/src/consumer/brands';
+import { brandCategories, brandCatalogue, brandModels } from '../../../../api/src/consumer/brands-data';
+import { deviceKey, saveBootstrap, saveConsumer, savedConsumer } from '../../../lib/consumer-device';
+import { Brands } from './brands';
+import { liveDisplay } from './display';
+
+beforeEach(() => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('document', { documentElement: { dataset: { consumerScope: 'asha-test' } } });
+  vi.stubGlobal('location', { pathname: '/more/brands' });
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+  });
+  saveBootstrap('session', {
+    active_profile_id: 'asha', locale: 'en', expires: new Date(Date.now() + 60_000).toISOString(),
+  });
+  saveBootstrap('profiles', [{ id: 'asha', iana_zone: 'Asia/Kolkata' }]);
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+it.each(brandCategories)('renders cached %s without the birth instant', category => {
+  const data = {
+    profileId: 'asha', name: 'Asha', city: 'Bengaluru', timeZone: 'Asia/Kolkata',
+    instantUtc: '2026-12-03T06:30:00Z', localDate: '2026-12-03', category,
+    feed: {
+      birthStar: 'Mrigashira', rising: null, moon: undefined,
+      birthInstantUtc: '1999-01-20T08:30:00Z', timePrecision: 'known',
+      rows: brandCatalogue[category].map(({ row }) => ({ row, group: null })),
+      models: category === 'cars' ? brandModels : null, intro: null, aiLine: null,
+    },
+  } satisfies BrandsDTO;
+  const endpoint = 'view:brands:' + category + ':';
+  const key = deviceKey(endpoint, 'en')!;
+  saveConsumer(key, { state: 'ready', data });
+
+  const cached = savedConsumer<{ state: 'ready'; data: BrandsDTO }>(endpoint, 'en')!;
+  expect(cached.data.feed).not.toHaveProperty('birthInstantUtc');
+  const display = liveDisplay(cached.data, 'en');
+  expect(display?.person.localBirth).toBeUndefined();
+  const markup = renderToStaticMarkup(<Brands locale="en" screen={category} state={cached.state} data={display} />);
+  expect(markup).toContain('For Asha');
+  expect(markup).toContain('Mrigashira');
+  expect(markup).toContain('title="Bengaluru"');
+
+  const invalid = { ...data, feed: { ...data.feed, birthInstantUtc: 'invalid' } };
+  expect(liveDisplay(invalid, 'en')?.person.localBirth).toBeUndefined();
+  expect(liveDisplay(data, 'en')?.person.localBirth).toContain('1999');
+});

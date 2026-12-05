@@ -5,7 +5,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { brandCategories, isBrandCategory } from '../apps/api/src/consumer/brands-data';
 import type { BrandsDTO } from '../apps/api/src/consumer/brands';
-import { brandsNamesCopy } from '../packages/i18n/src';
+import { consumerStorageKey } from '../apps/web/lib/consumer-device';
+import { brandsNamesCopy, catalogue } from '../packages/i18n/src';
 import { brandsCatalogue } from '../packages/i18n/src/brands';
 
 const dir = 'artifacts/screens/S08';
@@ -100,13 +101,15 @@ async function signIn(page: Page, locale: (typeof locales)[number]) {
     const req = route.request();
     const url = new URL(req.url());
     if (url.pathname === '/consumer/session')
-      return route.fulfill({ json: { active_profile_id: active.cars.profileId } });
+      return route.fulfill({ json: {
+        active_profile_id: active.cars.profileId, locale, expires: new Date(Date.now() + 86_400_000).toISOString(),
+      } });
     if (url.pathname === '/consumer/profiles')
-      return route.fulfill({ json: profiles.map(({ cars }) => ({ id: cars.profileId, display_name: cars.name })) });
+      return route.fulfill({ json: profiles.map(({ cars }) => ({ id: cars.profileId, display_name: cars.name, iana_zone: cars.timeZone, relation: 'self' })) });
     const next = profiles.find(({ cars }) => url.pathname === '/consumer/profiles/' + cars.profileId + '/switch');
     if (next && req.method() === 'POST') {
+      if (next !== active) switches.push(next.cars.profileId);
       active = next;
-      switches.push(next.cars.profileId);
       return route.fulfill({ json: { active_profile_id: next.cars.profileId } });
     }
     if (url.pathname === '/consumer/brands') {
@@ -189,4 +192,78 @@ test('Brands shows the sign-in card for a 401', async ({ page }) => {
   await page.goto('/more/brands');
   await expect(page.getByRole('link', { name: brandsCatalogue('en').common.signIn, exact: true })).toHaveAttribute('href', '/signin?lang=en');
   await expect(page.locator('.brands-person')).toHaveCount(0);
+});
+
+
+test('Brands restores Asha’s cached categories before refreshing the birth line', async ({ page, context }) => {
+  const c = catalogue('en');
+  const { profiles } = await signIn(page, 'en');
+  const number = '9000000001';
+  const code = String(Math.floor(Math.random() * 1_000_000)).padStart(6, '0');
+  const errors: Error[] = [];
+  page.on('pageerror', error => errors.push(error));
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.route('**/consumer/otp/request', route => {
+    expect(route.request().postDataJSON().identifier).toBe(number);
+    return route.fulfill({ status: 202, json: { accepted: true, test_code: code } });
+  });
+  await page.route('**/consumer/otp/verify', async route => {
+    expect(route.request().postDataJSON()).toMatchObject({ identifier: number, code });
+    await context.addCookies([{
+      name: '__Host-bhava-consumer', value: 'x'.repeat(43), domain: '127.0.0.1',
+      path: '/', httpOnly: true, secure: true,
+    }]);
+    await route.fulfill({ json: {} });
+  });
+  await page.goto('/signin?lang=en');
+  await page.getByRole('textbox', { name: c.loginNumberAccent }).fill(number);
+  await page.getByRole('button', { name: c.loginSend }).click();
+  await page.getByRole('button', { name: c.loginFill }).click();
+  await page.getByRole('button', { name: c.loginVerify }).click();
+  await page.waitForURL(url => url.pathname !== '/signin');
+
+  const query = '?lang=en&date=' + date;
+  const hub = '/more/brands';
+  const categories = ['cars', 'mobiles'] as const;
+  const assertAsha = async () => {
+    await expect(page.getByText('For Asha', { exact: true })).toBeVisible();
+    await expect(page.getByText('Application error')).toHaveCount(0);
+    await expect(page.getByText(c.screenErrorMessage)).toHaveCount(0);
+  };
+  const title = page.locator('.brands-person div');
+  const birthTitle = (category: typeof categories[number]) => {
+    const { city, feed, timeZone } = profiles[0][category];
+    return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone })
+      .format(new Date(feed!.birthInstantUtc)) + ' · ' + city;
+  };
+
+  await page.goto(hub + query);
+  await assertAsha();
+  for (const category of categories) {
+    await page.goto(hub + '/' + category + query);
+    await assertAsha();
+    await expect(title).toHaveAttribute('title', birthTitle(category));
+  }
+  const snapshot = await page.evaluate(key => localStorage.getItem(key), consumerStorageKey);
+  for (const category of categories) expect(snapshot).toContain('view:brands:' + category + ':' + date);
+  expect(snapshot).not.toContain('birthInstantUtc');
+
+  for (const category of categories) {
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    await page.route(url => url.pathname === '/consumer/brands', async route => {
+      await pending;
+      await route.fallback();
+    }, { times: 1 });
+    try {
+      await page.goto(hub + '/' + category + query);
+      await assertAsha();
+      await expect(title).toHaveAttribute('title', profiles[0][category].city);
+    } finally {
+      release();
+    }
+    await expect(title).toHaveAttribute('title', birthTitle(category));
+    await assertAsha();
+  }
+  expect(errors).toEqual([]);
 });

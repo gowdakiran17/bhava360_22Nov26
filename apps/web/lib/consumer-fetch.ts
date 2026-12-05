@@ -60,7 +60,11 @@ async function retryRead(request: () => Promise<Response>, signal?: AbortSignal 
   return request();
 }
 
-export async function consumerFetch(path: string, init: RequestInit = {}, language?: Locale) {
+export async function consumerFetch(
+  path: string,
+  { refreshDevice = false, ...init }: RequestInit & { refreshDevice?: boolean } = {},
+  language?: Locale,
+) {
   init.signal?.throwIfAborted();
   const [route, query] = path.split('?');
   const method = (init.method ?? 'GET').toUpperCase();
@@ -85,7 +89,7 @@ export async function consumerFetch(path: string, init: RequestInit = {}, langua
   const locale = language ?? deviceLocale(params.get('lang'));
   const cached = bootstrap === 'session' ? deviceSession()
     : bootstrap === 'profiles' ? deviceProfiles() : savedConsumer(path, locale, isBackNavigation());
-  if (cached !== undefined) return Response.json(cached);
+  if (cached !== undefined && !refreshDevice) return Response.json(cached);
   if (!bootstrap && !isPrediction) {
     const response = await network(path, init);
     if (response.status === 401) invalidateDevice();
