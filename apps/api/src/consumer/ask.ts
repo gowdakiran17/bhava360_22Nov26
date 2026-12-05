@@ -1,11 +1,6 @@
 import type { PhrasingPort } from '@bhava360/ai';
 import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
-import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
 import {
-  createVedicDashaWindowEngine,
-  createVedicEngine,
-  createVedicMonthEngine,
-  createVedicTodayEngine,
   projectMuhurta,
   projectVedicTodayWindows,
 } from '@bhava360/engine-vedic';
@@ -17,6 +12,12 @@ import {
 import { askDate, askIntent } from './ask-question';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
+import {
+  getVedicTodayEngine,
+  getVedicDashaWindowEngine,
+  getVedicEngine,
+  getVedicMonthEngine,
+} from './runtime';
 
 type Range = { startUtc: string; endUtc: string };
 type AskWindow = Range & { label: string };
@@ -31,17 +32,6 @@ type Answer = {
   purchaseNote: boolean;
   grounded: boolean;
 };
-
-async function engines() {
-  const port = await createSwissEphemeris();
-  return {
-    calendar: createVedicEngine(port),
-    today: createVedicTodayEngine(port),
-    month: createVedicMonthEngine(port),
-    life: createVedicDashaWindowEngine(port),
-  };
-}
-let runtime: ReturnType<typeof engines> | undefined;
 
 export function askInstant(pin: string | null, environment: string, timeZone: string, now: Date) {
   if (pin === null) return now.toISOString();
@@ -102,17 +92,17 @@ export async function buildAsk(
   const timingCity = { latitude, longitude, timeZone };
   const natal = { ...timingCity, birthInstantUtc: profile.birthInstantUtc, timePrecision: profile.timePrecision };
   const input = { ...natal, timingCity, localDate: timingDate };
-  const e = await (runtime ??= engines().catch(error => {
-    runtime = undefined;
-    throw error;
-  }));
-  const today = e.today.computeFacts(input);
+  const [todayEngine, dashaEngine] = await Promise.all([
+    getVedicTodayEngine(),
+    getVedicDashaWindowEngine(),
+  ]);
+  const today = todayEngine.computeFacts(input);
   const daily = fromVedicToday(today);
   const month = intent.month || intent.area && !timing
-    ? fromVedicMonth(e.month.computeFacts(input))
+    ? fromVedicMonth((await getVedicMonthEngine()).computeFacts(input))
     : undefined;
   const stable = new Set<string>();
-  const life = e.life.computeFacts({
+  const life = dashaEngine.computeFacts({
     ...natal,
     viewerTimeZone: timeZone,
     windowStartUtc: reference,
@@ -149,10 +139,11 @@ export async function buildAsk(
   };
 
   if (timing && !intent.month) {
+    const calendar = await getVedicEngine();
     const windows = projectVedicTodayWindows(today, locale, approved);
     const cutoff = timingDate === localDate ? Date.parse(instantUtc) : Date.parse(day.startUtc);
     if (activity) {
-      const election = e.calendar.computeMuhurta({
+      const election = calendar.computeMuhurta({
         ...timingCity, city: profile.city, activity, startUtc: day.startUtc, endUtc: day.endUtc,
         participants: [{ ...natal, chartId: profile.id }],
       });
@@ -185,7 +176,7 @@ export async function buildAsk(
     }
     if (!activity || reply.windows.length) {
       reply.quiet = windows.avoidWindows.find(w => Date.parse(w.endUtc) > cutoff) ?? null;
-      const panchang = e.calendar.computePanchang({ ...timingCity, instantUtc: reference });
+      const panchang = calendar.computePanchang({ ...timingCity, instantUtc: reference });
       reply.sunriseUtc = panchang.sunriseUtc;
       reply.sunsetUtc = panchang.sunsetUtc;
     }

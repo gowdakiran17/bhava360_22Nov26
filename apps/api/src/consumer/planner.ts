@@ -1,9 +1,5 @@
 import { calendarDate, calendarWindow, gregorianDay } from '@bhava360/core';
-import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
 import {
-  createVedicEngine,
-  createVedicMonthEngine,
-  createVedicTodayEngine,
   projectMuhurta,
   projectVedicTodayWindows,
 } from '@bhava360/engine-vedic';
@@ -13,6 +9,7 @@ import type { PhrasingPort } from '@bhava360/ai';
 import type { HomeProfile } from './home';
 import { buildPanchang } from './panchang';
 import { invalid } from './common';
+import { getVedicEngine, getVedicTodayEngine, getVedicMonthEngine } from './runtime';
 
 const activities = {
   plannerVehicle: 'vehicle-purchase',
@@ -21,17 +18,6 @@ const activities = {
   plannerProperty: 'property-registration',
   plannerCeremony: 'puja',
 } as const;
-
-async function engines() {
-  const port = await createSwissEphemeris();
-  return {
-    vedic: createVedicEngine(port),
-    today: createVedicTodayEngine(port),
-    month: createVedicMonthEngine(port),
-  };
-}
-
-let runtime: ReturnType<typeof engines> | undefined;
 
 export async function buildPlanner(
   profile: HomeProfile,
@@ -65,10 +51,11 @@ export async function buildPlanner(
   const meta = { profileId, city, timeZone, localDate, locale };
   if (!daily) return { ...meta, feed: null };
 
-  const e = await (runtime ??= engines().catch((error) => {
-    runtime = undefined;
-    throw error;
-  }));
+  const [calendarEngine, todayEngine, monthEngine] = await Promise.all([
+    getVedicEngine(),
+    getVedicTodayEngine(),
+    getVedicMonthEngine(),
+  ]);
   const timingCity = { timeZone, latitude, longitude };
   const natal = {
     ...timingCity,
@@ -76,13 +63,13 @@ export async function buildPlanner(
     timePrecision: profile.timePrecision,
   };
   const input = { ...natal, timingCity, localDate };
-  const month = e.month.computeFacts(input);
+  const month = monthEngine.computeFacts(input);
   const bounds = calendarWindow(localDate, 'month', timeZone);
   let bestKind = '';
-  const today = e.today.computeFacts(input, (kind) => {
+  const today = todayEngine.computeFacts(input, (kind) => {
     bestKind = kind;
   });
-  const calendar = e.vedic.computePanchang({ ...timingCity, instantUtc });
+  const calendar = calendarEngine.computePanchang({ ...timingCity, instantUtc });
   const projected = projectVedicTodayWindows(today, locale, approvedRules);
   const term = (name: string) =>
     glossaryTerm(name.toLowerCase().replaceAll(' ', '-'), locale) ?? null;
@@ -95,9 +82,9 @@ export async function buildPlanner(
       const facts =
         date === localDate
           ? today
-          : e.today.toneFacts({ ...input, localDate: date }).facts;
+          : todayEngine.toneFacts({ ...input, localDate: date }).facts;
       if (facts.tithi === 15 || facts.tithi === 30) {
-        const phase = e.vedic.computePanchang({
+        const phase = calendarEngine.computePanchang({
           ...timingCity,
           instantUtc: facts.convention.anchorUtc,
         }).tithi;
@@ -137,7 +124,7 @@ export async function buildPlanner(
   const dates = Object.fromEntries(
     Object.entries(activities).map(([key, activity]) => {
       if (!approvedRules.has('vedic.muhurta.' + activity)) return [key, []];
-      const election = e.vedic.computeMuhurta({
+      const election = calendarEngine.computeMuhurta({
         ...timingCity,
         city,
         activity,

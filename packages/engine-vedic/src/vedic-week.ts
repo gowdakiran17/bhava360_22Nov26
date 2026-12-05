@@ -127,10 +127,12 @@ export function transitChanges(
   const ordered = events.sort((a, b) => a.atUtc.localeCompare(b.atUtc));
   return { cuts, ordered, lead };
 }
-export function createVedicWeekEngine(port: EphemerisPort) {
-  const kb = loadCatalogue(),
-    daily = createVedicTodayEngine(port),
-    dasha = createVedicDashaWindowEngine(port);
+export function createVedicWeekEngine(
+  port: EphemerisPort,
+  daily = createVedicTodayEngine(port),
+  dasha = createVedicDashaWindowEngine(port),
+) {
+  const kb = loadCatalogue();
   function computeFacts(input: VedicTodayInput) {
     const zone = input.timingCity.timeZone,
       utc = startOfCivilDay(input.localDate, zone);

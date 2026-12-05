@@ -114,7 +114,10 @@ export function antarRulership(
     .filter(([, ruler]) => ruler === lord)
     .map(([link]) => link);
 }
-export function createVedicTodayEngine(port: EphemerisPort) {
+export function createVedicTodayEngine(
+  port: EphemerisPort,
+  dashas = createVedicDashaWindowEngine(port),
+) {
   const kb = loadCatalogue(),
     common = commonData().resources;
   const policy = common['modules/home/day.yaml'] as DailyTimingPolicy & {
@@ -126,8 +129,7 @@ export function createVedicTodayEngine(port: EphemerisPort) {
   const tiers =
     common['shared/confidence/birth-time-tiers.yaml'].declared_precision;
   const matrix = common['shared/confidence/output-matrix.yaml'].rows;
-  const election = electionPolicy(kb),
-    dashas = createVedicDashaWindowEngine(port);
+  const election = electionPolicy(kb);
   const signs: { id: string; lord: string }[] = resource(
     kb,
     'signs/catalog',

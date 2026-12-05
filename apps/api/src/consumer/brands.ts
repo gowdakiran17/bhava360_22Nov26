@@ -1,6 +1,4 @@
 import { calendarDate, resolveBirth } from '@bhava360/core';
-import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
-import { createVedicEngine } from '@bhava360/engine-vedic';
 import { glossaryTerm } from '@bhava360/interpretation';
 import type { Locale } from '@bhava360/i18n';
 import type { PhrasingPort } from '@bhava360/ai';
@@ -9,6 +7,7 @@ import { brandCatalogue, brandModels, type BrandCategory, type BrandGroup } from
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
+import { getVedicEngine } from './runtime';
 
 export const brandsReadingId = 'vedic.muhurta.check-big-decision-muhurta-tara-support';
 const groups = { support: 'good', neutral: 'neutral', caution: 'skip' } as const;
@@ -17,11 +16,6 @@ const signs = [
   'aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo',
   'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces',
 ] as const;
-
-async function engine() {
-  return createVedicEngine(await createSwissEphemeris());
-}
-let runtime: ReturnType<typeof engine> | undefined;
 
 export async function buildBrands(
   profile: HomeProfile,
@@ -48,10 +42,7 @@ export async function buildBrands(
   const meta = { profileId: profile.id, name: profile.name, city: profile.city, timeZone, instantUtc, localDate, category };
   if (!enabled) return { ...meta, feed: null };
 
-  const vedic = await (runtime ??= engine().catch(error => {
-    runtime = undefined;
-    throw error;
-  }));
+  const vedic = await getVedicEngine();
   const { grahas, lagna } = vedic.computeFacts(profile);
   const birthStar = grahas.moon.nakshatra;
   const approved = new Set(approvedRules);

@@ -1,24 +1,19 @@
 import { calendarDate, resolveBirth } from '@bhava360/core';
-import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
-import { createVedicEngine, createVedicTodayEngine, createVedicWeekEngine, projectVedicTodayWindows } from '@bhava360/engine-vedic';
+import { projectVedicTodayWindows } from '@bhava360/engine-vedic';
 import { combinedWeekSignals, composePeriod, fromVedicToday, glossaryTerm, homeCopySelection, homeSentences, homeStar, label, projectPeriod } from '@bhava360/interpretation';
 import type { Locale } from '@bhava360/i18n';
 import type { PhrasingPort } from '@bhava360/ai';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
 import { invalid } from './common';
+import { getVedicEngine, getVedicTodayEngine, getVedicWeekEngine } from './runtime';
 
-async function engines() {
-  const port = await createSwissEphemeris();
-  return { calendar: createVedicEngine(port), today: createVedicTodayEngine(port), week: createVedicWeekEngine(port) };
-}
-let runtime: ReturnType<typeof engines> | undefined;
-
-export function panchangEngines() {
-  return runtime ??= engines().catch(error => {
-    runtime = undefined;
-    throw error;
-  });
+export async function panchangEngines() {
+  const [calendar, today] = await Promise.all([
+    getVedicEngine(),
+    getVedicTodayEngine(),
+  ]);
+  return { calendar, today };
 }
 
 export function panchangInstant(timeZone: string, environment: string, pin: string | null, now: Date) {
@@ -31,7 +26,7 @@ export function panchangInstant(timeZone: string, environment: string, pin: stri
   }
 }
 
-type CalendarDay = ReturnType<Awaited<ReturnType<typeof engines>>['calendar']['computePanchang']>;
+type CalendarDay = ReturnType<Awaited<ReturnType<typeof getVedicEngine>>['computePanchang']>;
 
 function panchangPart(name: string, locale: Locale) {
   return glossaryTerm(name.toLowerCase().replaceAll(' ', '-'), locale) ?? name;
@@ -75,7 +70,10 @@ export async function buildPanchang(
   const meta = { profileId: profile.id, name: profile.name, city: profile.city, timeZone, instantUtc, localDate };
   if (!enabled) return { ...meta, feed: null };
 
-  const e = await panchangEngines();
+  const [{ calendar, today: todayEngine }, weekEngine] = await Promise.all([
+    panchangEngines(),
+    getVedicWeekEngine(),
+  ]);
   const timingCity = { latitude, longitude, timeZone };
   const input = {
     ...timingCity,
@@ -84,10 +82,10 @@ export async function buildPanchang(
     birthInstantUtc: profile.birthInstantUtc,
     timePrecision: profile.timePrecision,
   };
-  const p = e.calendar.computePanchang({ ...timingCity, instantUtc });
-  const today = e.today.computeFacts(input);
+  const p = calendar.computePanchang({ ...timingCity, instantUtc });
+  const today = todayEngine.computeFacts(input);
   const daily = fromVedicToday(today);
-  const week = combinedWeekSignals(e.week.computeFacts(input), timeZone, () => []);
+  const week = combinedWeekSignals(weekEngine.computeFacts(input), timeZone, () => []);
   const at = Date.parse(instantUtc);
   const segment = today.segments.find(s => Date.parse(s.startUtc) <= at && at < Date.parse(s.endUtc));
   const approved = new Set(approvedRules);

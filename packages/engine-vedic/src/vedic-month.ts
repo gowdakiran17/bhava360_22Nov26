@@ -245,9 +245,11 @@ function phaseBackground(
   });
 }
 
-export function createVedicMonthEngine(port: EphemerisPort) {
-  const kb = loadCatalogue(),
-    dashas = createVedicDashaWindowEngine(port);
+export function createVedicMonthEngine(
+  port: EphemerisPort,
+  dashas = createVedicDashaWindowEngine(port),
+) {
+  const kb = loadCatalogue();
   function computeFacts(input: VedicTodayInput) {
     const zone = input.timingCity.timeZone;
     const month = {
