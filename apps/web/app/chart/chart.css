@@ -714,6 +714,9 @@
   width: 100%;
   flex: 1;
 }
+.kundali-cell-heading {
+  display: contents;
+}
 .kundali-cell sup {
   font-size: .7em;
 }
@@ -735,16 +738,20 @@
   position: absolute;
   width: min(25%, 75px);
   transform: translate(-50%, -50%);
-  display: grid;
-  grid-template-columns: minmax(0, auto) auto;
-  justify-content: center;
   align-items: center;
-  gap: 1px 3px;
+  gap: 1px;
   text-align: center;
   line-height: 1.12;
 }
 .kundali-north .kundali-cell[data-side='true'] .kundali-cell-content {
-  width: 17%;
+  width: 16%;
+  font-size: 9px;
+}
+.kundali-north .kundali-cell-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  white-space: nowrap;
 }
 .kundali-north .kundali-cell small {
   position: static;
@@ -753,7 +760,6 @@
   display: none;
 }
 .kundali-north .cell-planets {
-  grid-column: 1 / -1;
   justify-content: center;
   width: 100%;
 }

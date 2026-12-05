@@ -7,15 +7,15 @@ import { cells, houseLabel, ordinal, type ChartData, type Copy } from './model';
 const northHouses = [
   ['50% 0%,75% 25%,50% 50%,25% 25%', 50, 23],
   ['0% 0%,50% 0%,25% 25%', 25, 10],
-  ['0% 0%,25% 25%,0% 50%', 9, 25],
+  ['0% 0%,25% 25%,0% 50%', 8, 25],
   ['0% 50%,25% 25%,50% 50%,25% 75%', 24, 49],
-  ['0% 50%,25% 75%,0% 100%', 9, 75],
+  ['0% 50%,25% 75%,0% 100%', 8, 75],
   ['0% 100%,25% 75%,50% 100%', 25, 90],
   ['25% 75%,50% 50%,75% 75%,50% 100%', 50, 75],
   ['50% 100%,75% 75%,100% 100%', 75, 90],
-  ['75% 75%,100% 50%,100% 100%', 91, 75],
+  ['75% 75%,100% 50%,100% 100%', 92, 75],
   ['50% 50%,75% 25%,100% 50%,75% 75%', 76, 49],
-  ['75% 25%,100% 0%,100% 50%', 91, 25],
+  ['75% 25%,100% 0%,100% 50%', 92, 25],
   ['50% 0%,100% 0%,75% 25%', 75, 10],
 ] as const;
 
@@ -72,9 +72,11 @@ export function Kundali({
             const title = n === 10 ? c.chartHouseTitle : houseLabel(c, n);
             const content = <span className="kundali-cell-content" style={geometry
               ? { left: geometry[1] + '%', top: geometry[2] + '%' } : undefined}>
-              <span className="sign-name">{c[`chartShort${sign}`]}</span>
-              {n !== null && <small>{n}</small>}
-              {n === 1 && <strong>{c.chartLagna}</strong>}
+              <span className="kundali-cell-heading">
+                <span className="sign-name">{c[`chartShort${sign}`]}</span>
+                {n !== null && <small>{n}</small>}
+                {n === 1 && <strong>{c.chartLagna}</strong>}
+              </span>
               <span className="cell-planets">
                 {planets.map(({ key, motion }) => <b key={key} data-active={natal && key === 'Venus' && selected === c.chartVenusTitle}>
                   {c[`chartAbbr${key}`]}{motion && <sup>℞</sup>}
