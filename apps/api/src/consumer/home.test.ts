@@ -1,9 +1,14 @@
 import { expect, it } from 'vitest';
 import { buildHome } from './home';
 import { profiles } from '../../../../tests/period/fixtures';
-import { calendarDate } from '@bhava360/core';
+import { calendarDate, resolveBirth } from '@bhava360/core';
 const profile = (index: number) => ({
   ...profiles[index],
+  ...(index === 0 && {
+    birthInstantUtc: resolveBirth('1999-01-20', '14:00', 'Asia/Kolkata'),
+    latitude: 12.9716,
+    longitude: 77.5946,
+  }),
   id: profiles[index].name,
   city: ['Bengaluru', 'Mysuru', 'Delhi', 'Mumbai', 'Chennai'][index],
   timePrecision: index === 4 ? ('unknown' as const) : ('known' as const),
@@ -103,21 +108,24 @@ it.each(['en', 'kn', 'hi'] as const)(
     const expected = {
       en: [
         'You may be looking for guidance on a larger question.',
-        'You can make room for changing needs at home.',
+        'You can choose a manageable first step.',
+        'You can discuss a new initiative with a business partner.',
       ],
       kn: [
         'ದೊಡ್ಡ ಪ್ರಶ್ನೆಯೊಂದಕ್ಕೆ ಮಾರ್ಗದರ್ಶನ ಹುಡುಕುತ್ತಿರಬಹುದು.',
-        'ಮನೆಯ ಬದಲಾಗುವ ಅಗತ್ಯಗಳಿಗೆ ಅವಕಾಶ ನೀಡಬಹುದು.',
+        'ನಿಭಾಯಿಸಬಹುದಾದ ಮೊದಲ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಬಹುದು.',
+        'ಪಾಲುದಾರರೊಂದಿಗೆ ಹೊಸ ಪ್ರಯತ್ನದ ಬಗ್ಗೆ ಮಾತನಾಡಬಹುದು.',
       ],
       hi: [
         'आप किसी बड़े सवाल पर मार्गदर्शन तलाश सकते हैं।',
-        'आप घर की बदलती ज़रूरतों के लिए जगह बना सकते हैं।',
+        'आप शुरुआत के लिए कोई ऐसा कदम चुन सकते हैं जो सहज लगे।',
+        'साझेदार के साथ नई पहल पर बात कर सकते हैं।',
       ],
     };
     expect(themes).toEqual(expected[locale]);
     expect(
       dto.feed?.life?.periods.find((p) => p.level === 'antar')?.end,
-    ).toMatch(/^2028-02-17/);
+    ).toMatch(/^2027-09-04/);
   },
 );
 
@@ -125,14 +133,14 @@ it.each(['en', 'kn', 'hi'] as const)(
   'grounds each area in localized Vedic readings and derives its own tone (%s)',
   async (locale) => {
     const { homeSentences } = await import('@bhava360/interpretation');
-    const { reading, message, label, glossaryTerm } = await import(
+    const { reading, message } = await import(
       '../../../../packages/interpretation/src/period-copy'
     );
     const { rules } = await import(
       '../../../../packages/interpretation/src/signal-catalogue'
     );
     const expected = [
-      ['Supportive', 'Supportive', 'Take care'],
+      ['Steady', 'Take care', 'Supportive'],
       ['Supportive', 'Supportive', 'Supportive'],
       ['Steady', 'Steady', 'Take care'],
     ];
@@ -146,16 +154,7 @@ it.each(['en', 'kn', 'hi'] as const)(
             : 'area-noun-' + key),
         locale,
       );
-    const planet = (key: string) =>
-      label(
-        'modules/home/composer.yaml#planet-forms/' + key + '/nominative',
-        locale,
-      ) ?? glossaryTerm(key, locale)!;
-    const contacts = [
-      ['home-chapter-contact', 'mars', 'jupiter', 'love-marriage'],
-      ['home-chapter-contact', 'ketu', 'mercury', 'money'],
-      ['home-natal-contact', 'jupiter', 'mars', 'money'],
-    ];
+    const whyAreas = ['career', 'money', 'money'];
     const signatures = new Set<string>();
     for (const [n, i] of [0, 1, 3].entries()) {
       const dto = await buildHome(
@@ -174,31 +173,16 @@ it.each(['en', 'kn', 'hi'] as const)(
       ).toBeGreaterThanOrEqual(2);
       signatures.add(JSON.stringify(feed.areas.map((a) => a.text)));
       const paragraph = homeSentences(feed.reading!, locale);
-      expect(paragraph.length).toBeGreaterThanOrEqual(2);
-      expect(paragraph.length).toBeLessThanOrEqual(4);
-      const [contact, mover, target, area] = contacts[n];
-      const contactLine = message(composer + contact, locale)
-        .replace('{mover}', planet(mover))
-        .replace('{target}', planet(target))
-        .replace('{area}', noun(area));
-      expect(feed.reading).toContain(contactLine);
+      expect(paragraph.length).toBeGreaterThanOrEqual(1);
+      expect(paragraph.length).toBeLessThanOrEqual(3);
       expect(feed.why).toBe(
-        message(composer + 'home-area-why', locale)
-          .replace('{movers}', planet(mover))
-          .replace('{area}', noun(area)),
+        message(composer + 'home-area-why-plain', locale)
+          .replace('{area}', noun(whyAreas[n])),
       );
-      const transitLines = Object.keys(rules)
-        .filter((id) => id.startsWith('vedic.transits.'))
-        .flatMap((id) =>
-          homeSentences(reading('vedic', id, locale) ?? '', locale),
-        );
-      if (paragraph.length > 2)
-        expect(transitLines).toContain(paragraph.at(-1));
       if (i === 0)
-        expect(feed.reading).toContain(
-          message(copy + 'over-natal-graha-named', locale)
-            .replace('{planet}', planet('rahu'))
-            .replace('{area}', noun('travel-relocation')),
+        expect(paragraph[0]).toBe(
+          message(composer + 'home-anchor-headline-plain', locale)
+            .replace('{area}', noun('learning')),
         );
       else {
         const activity = i === 1 ? 'good-family-visit' : 'easy-travel';
@@ -226,7 +210,9 @@ it.each(['en', 'kn', 'hi'] as const)(
         expect(sentences.length).toBeLessThanOrEqual(3);
         for (const sentence of sentences)
           expect(grounded.has(sentence), sentence).toBe(true);
-        expect(row.why).not.toBe(feed.why);
+        expect(row.why).toBe(
+          message(composer + 'home-area-row-why-plain', locale).replace('{area}', noun(row.area)),
+        );
         expect(row.aiLine).toBeNull();
       }
       expect(JSON.stringify(feed)).not.toMatch(
@@ -239,10 +225,10 @@ it.each(['en', 'kn', 'hi'] as const)(
 );
 
 it.each(['en', 'kn', 'hi'] as const)(
-  'uses one headline sentence, unique visible prose and distinct contact bodies (%s)',
+  'keeps technical reasoning out of Asha’s Home JSON and avoids duplicate prose (%s)',
   async (locale) => {
     const { homeSentences } = await import('@bhava360/interpretation');
-    const { label, glossaryTerm, message } = await import(
+    const { label, glossaryTerm } = await import(
       '../../../../packages/interpretation/src/period-copy'
     );
     const bodies = [
@@ -256,23 +242,20 @@ it.each(['en', 'kn', 'hi'] as const)(
       'rahu',
       'ketu',
     ];
-    const repeated = bodies.flatMap((body) => {
-      const name =
-        label(
-          'modules/home/composer.yaml#planet-forms/' + body + '/nominative',
-          locale,
-        ) ?? glossaryTerm(body, locale)!;
-      return [
-        'home-chapter-contact',
-        'home-natal-contact',
-        'home-anchor-headline',
-      ].map((key) =>
-        message('modules/home/composer.yaml#messages/' + key, locale)
-          .replace('{mover}', name)
-          .replace('{target}', name)
-          .split('{area}'),
-      );
-    });
+    const spellings = bodies.flatMap((body) => [
+      body,
+      ...(['en', 'kn', 'hi'] as const).flatMap((language) => [
+        glossaryTerm(body, language),
+        label('modules/home/composer.yaml#planet-forms/' + body + '/nominative', language),
+        label('modules/home/composer.yaml#planet-forms/' + body + '/genitive', language),
+      ]),
+    ]);
+    const planetNames = new RegExp(
+      '(?<![\\p{L}\\p{M}])(?:' +
+        spellings.flatMap((name) => name ? [name.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&')] : [])
+          .join('|') + ')(?![\\p{L}\\p{M}])',
+      'iu',
+    );
     for (const [index, period] of [
       [0, 'today'],
       [1, 'today'],
@@ -280,7 +263,7 @@ it.each(['en', 'kn', 'hi'] as const)(
       [0, 'week'],
       [0, 'month'],
     ] as const) {
-      const { feed } = await buildHome(
+      const dto = await buildHome(
         profile(index),
         period,
         locale,
@@ -289,7 +272,10 @@ it.each(['en', 'kn', 'hi'] as const)(
         'test',
         '2027-01-08',
       );
-      const f = feed!;
+      const f = dto.feed!;
+      const json = JSON.stringify(dto).normalize('NFC');
+      expect(json).not.toMatch(planetNames);
+      expect(json).not.toMatch(/\b(?:transits?|chapter ruler|sign of your|birth placement)\b|ಸಂಚಾರ|ರಾಶಿ|ಅಧಿಪತಿ|गोचर|स्वामी|जन्म[ -]कुंडली/iu);
       expect(homeSentences(f.headline, locale)).toHaveLength(1);
       const lines = [
         f.headline,
@@ -311,13 +297,8 @@ it.each(['en', 'kn', 'hi'] as const)(
         ).map((h) => h.text),
       ].flatMap((t) => homeSentences(t ?? '', locale));
       expect(lines.filter((line, i) => lines.indexOf(line) !== i)).toEqual([]);
-      for (const line of lines)
-        expect(
-          repeated.some(([a, b]) => line.startsWith(a) && line.endsWith(b)),
-        ).toBe(false);
-      expect(lines.join(' ')).not.toMatch(/पैसा (?:की|के)|With Sun ruling/);
-      if (locale === 'en')
-        expect(f.panchang.context).toMatch(/^With the Sun ruling/);
+      expect(lines.join(' ')).not.toMatch(/पैसा (?:की|के)/u);
+      if (index === 0 && period === 'today') expect(f.panchang.context).toBeTruthy();
     }
   },
   120000,

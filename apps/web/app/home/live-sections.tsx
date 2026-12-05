@@ -96,7 +96,7 @@ export function LiveReading({
   return (
     <>
       <h3 data-period={period} className="display reading-head">
-        {feed.headline || c.dsEmpty}
+        {feed.headline || c.comingSoon}
       </h3>
       {feed.reading ? (
         <p className="reading">
@@ -127,11 +127,9 @@ export function LiveReading({
                 ) : (
                   empty
                 )}
-                {a?.why && (
-                  <p>
-                    <b>{c.homeWhy}</b> {a.why}
-                  </p>
-                )}
+                <p>
+                  <b>{c.homeWhy}</b> {a?.why || c.comingSoon}
+                </p>
               </div>
             </div>
           );
@@ -274,7 +272,7 @@ export function LiveTimes({ data, locale }: { data: Data; locale: Locale }) {
     ...times.avoid.map((w) => ({
       ...w,
       style: 'homeAvoidRahuKaal',
-      label: w.kind === 'rahu' ? c.homeAvoidRahuKaal : c.homeLiveAvoid,
+      label: c.homeLiveAvoid,
     })),
   ];
   const now = fill(c.homeNow, { time: time(data.instantUtc) });
@@ -383,7 +381,7 @@ export function LiveLife({
       {maha || antar ? (
         <>
           <h3 className="display life-title">
-            {[maha?.lord, antar?.lord].filter(Boolean).join(' · ')}
+            {antar?.label ?? maha?.label}
           </h3>
           {antar?.end && (
             <b className="until">
@@ -392,7 +390,7 @@ export function LiveLife({
           )}
           {maha && (
             <p>
-              {maha.lord}
+              {maha.label}
               {maha.end && ' · ' + fill(c.homeUntil, { date: date(maha.end) })}
             </p>
           )}
@@ -487,7 +485,7 @@ export function LivePanchang({ data, locale }: { data: Data; locale: Locale }) {
           </div>
         ))}
       </div>
-      {p.context && <p>{p.context}</p>}
+      <p>{p.context || c.comingSoon}</p>
     </>
   );
 }

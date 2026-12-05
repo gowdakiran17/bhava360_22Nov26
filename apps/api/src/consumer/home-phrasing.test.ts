@@ -90,3 +90,20 @@ it('caches only validated public text, isolates model and request scope, and bud
     ).toBeNull();
   expect(send).toHaveBeenCalledTimes(11);
 });
+
+it('keeps technical phrasing cached for other callers out of plain Home copy', async () => {
+  const source = ['You may review your plans.'];
+  const technical = 'You may review plans during a transit.';
+  const port = {
+    phrase: async () => ({ text: technical, attribution: '✦ AI' as const }),
+  };
+  const context = { areaLabels: [] };
+  const general = homePhrasing(port, 'Asha', '2027-01-08', 'day', 'en');
+  expect((await general('reading', source, context)).aiLine).toBe(technical);
+
+  const plain = homePhrasing(port, 'Asha', '2027-01-08', 'day', 'en', 'plain-home');
+  await expect(plain('reading', source, context)).resolves.toEqual({
+    text: source[0],
+    aiLine: null,
+  });
+});

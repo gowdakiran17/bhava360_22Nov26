@@ -21,12 +21,14 @@ import {
   fromVedicDashaWindow,
   fromVedicTransitAreas,
   label,
+  message,
   glossaryTerm,
   fromVedicNatalReadings,
   homeContent,
   homeStar,
   homeSignals,
   homeSentences,
+  homePublicSentences,
   homeCopySelection,
 } from '@bhava360/interpretation';
 import type { PhrasingPort } from '@bhava360/ai';
@@ -193,6 +195,7 @@ export async function buildHome(
       ]),
       homeDayBudget: 3,
       compactMonthHeadline: true,
+      plainHomeCopy: true,
       tier: s.tier,
       tones: s.tones,
       approvedReadingIds: approved,
@@ -217,11 +220,11 @@ export async function buildHome(
     locale,
     approved,
   );
-  const take = homeCopySelection(locale);
+  const take = homeCopySelection(locale, 'consumer');
   const headline =
-    take(homeSentences(projected.headline.text, locale)[0]) ?? '';
+    take(homePublicSentences(projected.headline.text, locale)[0]) ?? '';
   const baseLines = projected.bySystem.vedic.flatMap((l) =>
-    homeSentences(l.text, locale),
+    homePublicSentences(l.text, locale),
   );
   const dailyLine = take(baseLines[0]);
   // Use the Moon fallback only when this very area supplied the public headline.
@@ -239,6 +242,7 @@ export async function buildHome(
     matches,
     approved,
     locale,
+    'consumer',
     moonHeadlineArea,
     take,
   );
@@ -249,24 +253,25 @@ export async function buildHome(
   ].flatMap((key) => label('life-areas/catalog.yaml#' + key, locale) ?? []);
   const periods = active.map((p) => ({
     level: p.level,
-    lord:
-      label(
-        'modules/home/composer.yaml#planet-forms/' + p.lord + '/nominative',
-        locale,
-      ) ?? publicTerm(p.lord),
+    label: message(
+      'modules/home/composer.yaml#messages/' +
+        (p.level === 'antar' ? 'home-current-period-plain' : 'home-longer-period-plain'),
+      locale,
+    ),
     start: typeof p.startUtc === 'string' ? p.startUtc : null,
     end: typeof p.endUtc === 'string' ? p.endUtc : null,
   }));
   const dayFocus =
     kind === 'day'
       ? content.bestFocus
-      : homeContent(dayAreas, matches, approved, locale).bestFocus;
+      : homeContent(dayAreas, matches, approved, locale, 'consumer').bestFocus;
   const rephrase = homePhrasing(
     phrasingPort,
     profile.id,
     localDate,
     kind,
     locale,
+    'plain-home',
   );
   const firstName = profile.name.trim().split(/\s+/)[0];
   const strip = projected.strip.map(({ date, tone }) => ({
@@ -276,7 +281,7 @@ export async function buildHome(
         (t) => label('tone/' + t, locale) === tone,
       ) ?? null,
   }));
-  const paragraph = [dailyLine, content.contactLine, content.spare].filter(
+  const paragraph = [dailyLine, content.spare].filter(
     (s): s is string => !!s,
   );
   if (paragraph.length < 2) {
@@ -346,9 +351,8 @@ export async function buildHome(
               [dayReading.bestTime?.text, dayFocus].filter(Boolean).join(' '),
             ) || undefined,
         },
-        avoid: windows.avoidWindows.map((w, i) => ({
+        avoid: windows.avoidWindows.map((w) => ({
           ...w,
-          kind: today.avoidWindows[i].kind,
           text:
             take(
               dayReading.avoid.find(
@@ -371,6 +375,7 @@ export async function buildHome(
                   segment.taraDirection,
                   approved,
                   locale,
+                  'consumer',
                 ),
               )
             : null,

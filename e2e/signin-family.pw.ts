@@ -222,10 +222,23 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await capture(page, 'saved-' + colorScheme, true);
     }
+    const profiles = await context.request.get('/consumer/profiles');
+    expect(profiles.ok()).toBe(true);
+    const ravi = (await profiles.json()).find(
+      (profile: { display_name: string }) => profile.display_name === 'Test Ravi',
+    );
+    expect(ravi).toBeDefined();
+    const home = page.waitForResponse((response) =>
+      response.request().method() === 'GET' &&
+      new URL(response.url()).pathname === '/consumer/home',
+    );
     await seeHome.click();
+    const response = await home;
+    expect(response.ok()).toBe(true);
+    // A correct switch can still yield the same plain reading on a given day.
+    expect(await response.json()).toMatchObject({ profileId: ravi.id, name: 'Test Ravi' });
     await expect(page.locator('.hero-copy h1')).toContainText('Test Ravi');
     await expect(reading).toBeVisible();
-    expect(await reading.innerText()).not.toBe(asha);
     for (const colorScheme of themes) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await audit(page);

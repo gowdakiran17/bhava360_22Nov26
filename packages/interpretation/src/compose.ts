@@ -30,6 +30,8 @@ export interface ComposePeriodInput {
   homeDayBudget?: 3;
   /** Home already displays the month above its single-sentence headline. */
   compactMonthHeadline?: boolean;
+  /** Use public Home wording for personal alignments. */
+  plainHomeCopy?: boolean;
   approvedReadingIds?: ReadonlySet<string>;
 }
 const systems = ['vedic', 'western', 'numerology'] as const;
@@ -527,7 +529,25 @@ export function composePeriod(input: ComposePeriodInput) {
     }
     if (period === 'day' && i.s.factor === 'moon-over-natal') {
       const grahas = i.s.evidence.slice(i.s.evidence.indexOf(key) + 1);
-      if (!grahas.length || grahas.includes('moon')) return null;
+      if (!grahas.length || grahas.includes('moon') || !i.areas.length) return null;
+      const area = areaList(
+        i.s.lifeAreas
+          .filter((a) => i.areas.includes(a))
+          .map((a) =>
+            message(
+              'modules/home/copy.yaml#messages/' +
+                (input.plainHomeCopy && locale === 'hi' && a === 'money'
+                  ? 'home-money-postposition'
+                  : 'area-noun-' + a),
+              locale,
+            ),
+          ),
+        locale,
+      );
+      if (input.plainHomeCopy) {
+        const key = 'home-anchor-headline-plain';
+        return { key, text: copy(key, { area }) };
+      }
       const names = grahas.map(
         (g) =>
           label(
@@ -538,7 +558,6 @@ export function composePeriod(input: ComposePeriodInput) {
           glossaryTerm(g, locale),
       );
       if (!names.every((v): v is string => !!v)) return null;
-      if (!i.areas.length) return null;
       const copyKey =
         i.areas.length === 1
           ? 'over-natal-graha-named'
@@ -547,20 +566,7 @@ export function composePeriod(input: ComposePeriodInput) {
         key: copyKey,
         text: message('modules/home/copy.yaml#messages/' + copyKey, locale)
           .replace('{planet}', localizedList(names, locale))
-          .replace(
-            '{area}',
-            areaList(
-              i.s.lifeAreas
-                .filter((a) => i.areas.includes(a))
-                .map((a) =>
-                  message(
-                    'modules/home/copy.yaml#messages/area-noun-' + a,
-                    locale,
-                  ),
-                ),
-              locale,
-            ),
-          ),
+          .replace('{area}', area),
       };
     }
     const text = reading(i.s.system, key, locale);
