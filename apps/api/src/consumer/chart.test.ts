@@ -58,6 +58,9 @@ it('projects the engine positions, nakshatra, pada and qualitative strengths for
       chart?.houses.map(({ number }) => number).sort((a, b) => a - b),
     ).toEqual(Array.from({ length: 12 }, (_, i) => i + 1));
     expect(chart?.placements).toHaveLength(9);
+    expect(chart?.periods.filter(p => p.current)).toHaveLength(1);
+    expect(chart?.placements.filter(p => p.activeMain)).toHaveLength(1);
+    expect(chart?.placements.filter(p => p.activeSub)).toHaveLength(1);
     for (const placement of chart!.placements) {
       const id = placement.key.toLowerCase() as keyof typeof expected.grahas;
       const p = expected.grahas[id];
@@ -132,6 +135,7 @@ it('withholds unapproved copy, date pins outside test and Lagna for unknown birt
   expect(unknown.birthTime).toBeNull();
   expect(unknown.chart?.lagna).toBeNull();
   expect(unknown.chart?.houses).toEqual([]);
+  expect(unknown.chart?.periods).toEqual([]);
   expect(unknown.chart?.placements.every((p) => p.house === null)).toBe(true);
 });
 

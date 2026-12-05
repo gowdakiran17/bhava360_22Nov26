@@ -13,6 +13,7 @@ export function GradePill({
   grade: Grade | null;
   label?: string;
 }) {
+  if (!grade && !label) return null;
   return (
     <b className="grade" data-grade={grade}>
       {grade === null ? null : grade === 'steady' ||
@@ -24,7 +25,7 @@ export function GradePill({
           size={13}
         />
       )}
-      {label ?? (grade ? c[grade] : c.comingSoon)}
+      {label ?? (grade ? c[grade] : null)}
     </b>
   );
 }

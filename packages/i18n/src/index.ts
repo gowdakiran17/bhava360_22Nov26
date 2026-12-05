@@ -1,3 +1,12 @@
+import chartReadingEn from './chart-reading/en.json';
+import chartReadingKn from './chart-reading/kn.json';
+import chartReadingHi from './chart-reading/hi.json';
+import chartPeriodsEn from './chart-periods/en.json';
+import chartPeriodsKn from './chart-periods/kn.json';
+import chartPeriodsHi from './chart-periods/hi.json';
+import chartTransitsEn from './chart-transits/en.json';
+import chartTransitsKn from './chart-transits/kn.json';
+import chartTransitsHi from './chart-transits/hi.json';
 import en from './en.json';
 import kn from './kn.json';
 import hi from './hi.json';
@@ -17,9 +26,9 @@ import askHi from './ask/hi.json';
 export const areasNativeReview = { kn: 'draft', hi: 'draft' } as const;
 
 export const catalogues = {
-  en: { ...en, ...areasEn, ...transitsEn, ...askEn },
-  kn: { ...kn, ...areasKn, ...transitsKn, ...askKn } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn & typeof askEn), string>,
-  hi: { ...hi, ...areasHi, ...transitsHi, ...askHi } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn & typeof askEn), string>,
+  en: { ...en, ...areasEn, ...transitsEn, ...chartTransitsEn, ...chartPeriodsEn, ...chartReadingEn, ...askEn },
+  kn: { ...kn, ...areasKn, ...transitsKn, ...chartTransitsKn, ...chartPeriodsKn, ...chartReadingKn, ...askKn } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn), string>,
+  hi: { ...hi, ...areasHi, ...transitsHi, ...chartTransitsHi, ...chartPeriodsHi, ...chartReadingHi, ...askHi } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn), string>,
 };
 export type Locale = keyof typeof catalogues;
 // Kannada and Hindi Transits strings are drafts pending native review.

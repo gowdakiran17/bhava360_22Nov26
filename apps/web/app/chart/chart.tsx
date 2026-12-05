@@ -44,7 +44,7 @@ function Identity({ c, data }: { c: Copy; data: ChartData }) {
             <AIBadge label={c.aiBadge} /> {data.aiLine}
           </>
         ) : (
-          c.comingSoon
+          data.identityNote ?? data.identity.map(({ text }) => text).filter(Boolean).join(' ')
         )}
       </p>
     </>
@@ -92,17 +92,17 @@ function PlanetList({ c, data }: { c: Copy; data: ChartData }) {
 function Periods({
   c,
   data,
-  open,
+  href,
 }: {
   c: Copy;
   data: ChartData;
-  open: (s: string) => void;
+  href: string;
 }) {
   const { ribbon, years, chapter, next } = data.periods;
+  if (!ribbon.length) return <Card><p>{data.missingBirthTime ? c.chartAddBirthTime : c.chartNoDates}</p></Card>;
   return (
     <Card>
       <div className="period-ribbon">
-        {!ribbon.length && <b>{c.comingSoon}</b>}
         {ribbon.map(({ name, current }, index) => (
           <b key={index} data-current={current}>
             {current && <small>{c.chartNow}</small>}
@@ -130,9 +130,9 @@ function Periods({
           </Fragment>
         ))}
       </div>
-      <button className="chart-link" onClick={() => open(c.chartTimeline)}>
+      <a className="chart-link" href={href}>
         {c.chartTimeline} <GlyphIcon name="chev" size={14} />
-      </button>
+      </a>
     </Card>
   );
 }
@@ -176,7 +176,7 @@ export function Chart({
             ? c.chartLiveError
             : view.auth && !view.active
               ? c.dsEmpty
-              : c.comingSoon
+              : c.chartReadingDisabled
         }
       />
     );
@@ -202,15 +202,21 @@ export function Chart({
     ],
     [c.chartStrengths, data && <Strengths c={c} data={data} />],
     [c.chartPlanets, data && <PlanetList c={c} data={data} />],
-    [c.chartPeriods, data && <Periods c={c} data={data} open={open} />],
+    [c.chartPeriods, data && <Periods c={c} data={data} href={'/chart/dasha?lang=' + locale} />],
   ] as const;
+  const details = data?.details;
+  const planet = data?.planets.find(p => sheet === (p.key === 'Venus' ? c.chartVenusTitle : p.name));
+  const house = Object.values(data?.houses ?? {}).find(({ n }) => sheet === (n === 10 ? c.chartHouseTitle : houseLabel(c, n)));
+  const livePlanet = details && details !== 'sample' && planet
+    ? details.planets?.[planet.key] ?? (planet.key === 'Venus' ? details.venus : undefined) : undefined;
+  const liveHouse = details && details !== 'sample' && house
+    ? details.houses?.[house.n] ?? (house.n === 10 ? details.career : undefined) : undefined;
   const sheetTitle =
-    sheet === c.chartHouseTitle
+    (house || sheet === c.chartHouseTitle)
       ? 'house-detail'
-      : sheet === c.chartVenusTitle
+      : (planet || sheet === c.chartVenusTitle)
         ? 'venus-detail'
         : '';
-  const details = data?.details;
   return (
     <div className="home-feed chart-feed">
       <Hero
@@ -232,7 +238,7 @@ export function Chart({
           </>
         }
         detail={
-          birth ?? (view.auth ? '' : view.state === 'empty' ? c.comingSoon : '')
+          birth ?? (view.auth ? '' : view.state === 'empty' ? c.chartReadingDisabled : '')
         }
         art={<HomeSky />}
       />
@@ -253,6 +259,10 @@ export function Chart({
             )}
           </section>
         ))}
+        {data && data.details !== 'sample' && <Card>
+          <a className="chart-link" href={'/chart/areas?lang=' + locale}>{c.areasTitle}</a>
+          <a className="chart-link" href={'/chart/transits?lang=' + locale}>{c.transitsTitle}</a>
+        </Card>}
         <Locked c={c} detail={c.chartTechHint} />
         <footer>
           {c.footer}
@@ -274,19 +284,14 @@ export function Chart({
           closeLabel={c.closeSheet}
           onClose={() => open('')}
         >
-          {details && sheet === c.chartVenusTitle ? (
-            <Venus
-              c={c}
-              live={details === 'sample' ? undefined : details.venus}
-            />
-          ) : details && sheet === c.chartHouseTitle ? (
-            <CareerHouse
-              c={c}
-              ask={() => open(c.chartAskCareer)}
-              live={details === 'sample' ? undefined : details.career}
-            />
+          {livePlanet || (details === 'sample' && sheet === c.chartVenusTitle) ? (
+            <Venus c={c} live={livePlanet} symbol={planet && c[`chartAbbr${planet.key}`]} />
+          ) : liveHouse || (details === 'sample' && sheet === c.chartHouseTitle) ? (
+            <CareerHouse c={c}
+              ask={() => liveHouse ? window.location.assign('/ask?lang=' + locale) : open(c.chartAskCareer)}
+              live={liveHouse} number={house?.n} locale={locale} />
           ) : (
-            <EmptyState title={c.comingSoon} />
+            <EmptyState title={c.chartReadingDisabled} />
           )}
         </Sheet>
       </div>

@@ -4,12 +4,14 @@ import { promisify } from 'node:util';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { catalogue, dashaCatalogue, type Locale } from '../packages/i18n/src';
+import type { ChartDTO } from '../apps/api/src/consumer/chart';
+import type { ChartAreasDTO } from '../apps/api/src/consumer/chart-areas';
 import type { DashaDTO } from '../apps/api/src/consumer/dasha';
 import type { TransitsDTO } from '../apps/api/src/consumer/transits';
 
 const dir = 'artifacts/screens/LIVE-06';
 const date = '2026-12-03';
-type Fixture = { dasha: DashaDTO; transits: TransitsDTO[] };
+type Fixture = { chart: ChartDTO; areas: ChartAreasDTO; dasha: DashaDTO; transits: TransitsDTO[] };
 const run = promisify(execFile);
 const fixtures = new Map<Locale, Promise<Fixture[]>>();
 const method = /Vimshottari|Lahiri|\bkakshya\b|vedic\.(?:dashas|transits)|\d+°|Best months/i;
@@ -36,6 +38,9 @@ async function mockSession(page: Page, locale: Locale) {
       active = 1;
       return route.fulfill({ json: { active_profile_id: 'ravi' } });
     }
+    if (url.pathname === '/consumer/chart') return route.fulfill({ json: data[active].chart });
+    if (url.pathname === '/consumer/transits' && url.searchParams.get('view') === 'areas')
+      return route.fulfill({ json: data[active].areas });
     if (url.pathname === '/consumer/dasha' || url.pathname === '/consumer/transits') {
       expect(url.searchParams.get('date')).toBe(date);
       const current = active === 1 && !stale ? 0 : active;
@@ -106,23 +111,36 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
   });
 }
 
-test('LIVE-06 shows Coming soon for life events and reminders without writing data', async ({ page }) => {
+test('LIVE-06 persists dated personal notes and reminder preferences on device', async ({ page }) => {
   await mockSession(page, 'en');
-  const d = dashaCatalogue('en');
   const c = catalogue('en');
+  const d = dashaCatalogue('en');
   const writes: string[] = [];
   page.on('request', request => {
     if (request.method() !== 'GET' && request.url().includes('/consumer/')) writes.push(request.url());
   });
   await page.goto(path('dasha/events', 'en'));
-  await expect(page.locator('.dasha-event')).toHaveCount(4);
-  await page.getByRole('button', { name: new RegExp(d.add) }).click();
-  await expect(page.getByRole('dialog')).toContainText(d.soon);
-  await expect(page.getByRole('dialog').locator('input')).toHaveCount(0);
+  await expect(page.locator('.dasha-list .dasha-row').first()).toBeVisible();
+  await expect(page.locator('.dasha-compare .dasha-row')).toHaveCount(2);
+  await page.getByRole('button', { name: d.add, exact: true }).click();
+  await page.getByLabel(c.chartEventNote).fill('Asha’s personal note');
+  await page.getByLabel(c.chartEventDate).fill('1999-01-20');
+  await page.getByRole('button', { name: d.save, exact: true }).click();
+  await expect(page.getByRole('button', { name: /Asha’s personal note/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: /Asha’s personal note/ })).toBeVisible();
   await page.goto(path('transits', 'en'));
   await page.getByRole('switch').click();
-  await expect(page.getByRole('dialog', { name: c.transitsRemind })).toContainText(c.transitsSoon);
+  await expect(page.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
+  await page.goto(path('dasha', 'en'));
+  await expect(page.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
   expect(writes).toEqual([]);
+  await page.goto(path('dasha/events', 'en'));
+  await expect(page.getByRole('button', { name: /Asha’s personal note/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Asha · ' + c.dsSwitch, exact: true }).click();
+  await page.getByRole('button', { name: 'Ravi', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Ravi · ' + c.dsSwitch, exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Asha’s personal note/ })).toHaveCount(0);
 });
 
 test('LIVE-06 handles sign-in, missing profiles and retryable errors', async ({ page }) => {
@@ -157,7 +175,46 @@ test('LIVE-06 refreshes Saturn ahead after a profile switch', async ({ page }) =
   await expect(mainPeriod).toContainText('28 Jan 2030');
   await page.getByRole('button', { name: c.dsSwitch }).click();
   await page.getByRole('button', { name: 'Ravi', exact: true }).click();
-  await expect(mainPeriod).toContainText(c.transitsSoon);
+  await expect(mainPeriod).toContainText(c.chartNoDates);
   expect(switched()).toBe(1);
   expect(stale()).toBe(true);
 });
+
+const placeholders = /\b(?:Coming soon|Soon|More coming)\b|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/iu;
+
+for (const locale of ['en', 'kn', 'hi'] as const) {
+  test(`Chart shows no placeholder text in ${locale}`, async ({ page }) => {
+    await mockSession(page, locale);
+    await page.goto('/chart?lang=' + locale);
+    await expect(page.locator('.identity-note')).not.toBeEmpty();
+    await expect(page.locator('.period-ribbon b').first()).toBeVisible();
+    expect(await page.getByRole('main').innerText()).not.toMatch(placeholders);
+    for (const selector of ['.chart-chips button', '.kundali-cell']) {
+      const targets = page.locator(selector);
+      expect(await targets.count()).toBe(selector === '.kundali-cell' ? 12 : 9);
+      for (const target of await targets.all()) {
+        await target.click();
+        const dialog = page.getByRole('dialog');
+        await expect(dialog).toBeVisible();
+        if (selector === '.kundali-cell') await expect(dialog.locator('.right-now').first()).toBeVisible();
+        expect(await dialog.innerText()).not.toMatch(placeholders);
+        await page.keyboard.press('Escape');
+        await expect(dialog).not.toBeVisible();
+      }
+    }
+
+    for (const [route, ready] of [
+      ['areas', '.areas-grid'], ['areas/work', '.areas-section'],
+      ['areas/money', '.areas-section'], ['areas/love', '.areas-section'],
+      ['areas/health', '.areas-section'], ['areas/family', '.areas-section'],
+      ['areas/study', '.areas-section'], ['dasha', '.dasha-hero'],
+      ['dasha/period', '.dasha-hero'], ['dasha/events', '.dasha-compare'],
+      ['transits', '.transits-hero'], ['transits/sade-sati', '.transits-hero'],
+      ['transits/saturn-ahead', '.transits-hero'],
+    ]) {
+      await page.goto(path(route, locale));
+      await expect(page.locator(ready).first()).toBeVisible();
+      expect(await page.getByRole('main').innerText()).not.toMatch(placeholders);
+    }
+  });
+}

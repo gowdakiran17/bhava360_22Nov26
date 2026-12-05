@@ -2,7 +2,7 @@ import type { PhrasingPort } from '@bhava360/ai';
 import { calendarDate } from '@bhava360/core';
 import { projectVedicDashaWindow } from '@bhava360/engine-vedic';
 import type { Locale } from '@bhava360/i18n';
-import { fromVedicDashaWindow, reading } from '@bhava360/interpretation';
+import { fromVedicDashaWindow, homeCopySelection, reading, validPhrasing } from '@bhava360/interpretation';
 import { chartContext } from './chart-context';
 import type { HomeProfile } from './home';
 import { getVedicEngine, getVedicDashaWindowEngine } from './runtime';
@@ -37,7 +37,7 @@ export async function buildDasha(
   const active = Date.parse(birthInstantUtc) <= at ? facts.periods : [];
   const maha = active.find(p => p.level === 'maha');
   const antar = active.find(p => p.level === 'antar');
-  const current = maha && timeline.find(contains);
+  const current = timeline.find(contains);
   const subPeriods = current?.children ?? [];
   const currentSub = antar && subPeriods.find(contains);
   const finer = new Map<string, { lord: string | null; startUtc: string; endUtc: string }>();
@@ -82,14 +82,18 @@ export async function buildDasha(
     const period = periods.find(p => Date.parse(p.startUtc) > at);
     return period ? row(period) : null;
   }
+  function mainCopy(lord: string) {
+    const id = 'vedic.dashas-vimshottari.' + lord + '-maha';
+    if (!approved.has(id) && environment !== 'test') return null;
+    const line = homeCopySelection(locale, 'consumer')(reading('vedic', id, locale));
+    return line && validPhrasing(line, line, locale, []) ? line : null;
+  }
   return {
     ...meta,
     feed: {
       birthDate: calendarDate({ instantUtc: birthInstantUtc, timeZone }),
-      mainPeriods: timeline.map(p => {
-        const id = 'vedic.dashas-vimshottari.' + p.lord + '-maha';
-        return { ...row(p), text: approved.has(id) ? reading('vedic', id, locale) ?? null : null };
-      }),
+      mainPeriods: timeline.map(p => ({ ...row(p), text: mainCopy(p.lord) })),
+      missingBirthTime: timePrecision === 'unknown',
       subPeriods: subPeriods.map(row),
       finerPeriods: [...finer.values()],
       main: currentPeriod(maha), sub: currentPeriod(antar),

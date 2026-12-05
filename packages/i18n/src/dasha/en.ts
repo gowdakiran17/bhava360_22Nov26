@@ -65,7 +65,6 @@ export default {
   "eventsAI": "College and your first job both came in the Jupiter–Mercury sub-period, a time of study and skills. Marriage and Kabir's birth came in the Venus and Moon sub-periods, linked with love and home.",
   "compare": "Compare with Ravi's timeline",
   "compareCopy": "See both of your periods on one line",
-  "soon": "Coming soon",
   "liveReading": "Reading",
   "liveMain": "{planet} period",
   "liveSub": "{planet} sub-period",
@@ -74,7 +73,6 @@ export default {
   "liveNextSub": "{planet} sub-period from {date}",
   "liveNextMain": "Then {planet} main period from {date}",
   "liveTimelineIntro": "Each period may bring a different theme into focus.",
-  "liveEventsIntro": "Life events · Coming soon",
   "liveCompare": "Compare timelines",
   "liveFooter": "Guidance for reflection."
 };

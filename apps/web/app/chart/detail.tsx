@@ -1,4 +1,9 @@
 import { AIBadge, GlyphIcon } from '@bhava360/ui';
+import type { ChartAreasDTO } from '../../../api/src/consumer/chart-areas';
+import { chartDate } from './live-display';
+import { ChartFeedStatus, useChartFeed } from './live-feed';
+import { houseAreas } from './area-reading';
+import type { Locale } from '@bhava360/i18n';
 import { Fragment } from 'react';
 import { GradePill } from './grade';
 import { SendIcon } from '../home/illustrations';
@@ -46,11 +51,11 @@ function Checks({ items }: { items: string[] }) {
     </ul>
   );
 }
-export function Venus({ c, live }: { c: Copy; live?: LiveDetails['venus'] }) {
+export function Venus({ c, live, symbol }: { c: Copy; live?: LiveDetails['venus']; symbol?: string }) {
   return (
     <div className="chart-detail">
       <div className="ruler-lead">
-        <b className="chart-symbol">{c.chartAbbrVenus}</b>
+        <b className="chart-symbol">{symbol ?? c.chartAbbrVenus}</b>
         <div>
           <h3>{live?.heading ?? c.chartRulerTitle}</h3>
           <p>{live?.intro ?? c.chartRulerText}</p>
@@ -72,14 +77,14 @@ export function Venus({ c, live }: { c: Copy; live?: LiveDetails['venus'] }) {
       <section>
         <h3>{c.chartBring}</h3>
         {live ? (
-          <p>{c.comingSoon}</p>
+          <Checks items={live.bring?.length ? live.bring : [live.text]} />
         ) : (
           <Checks items={[c.chartBring1, c.chartBring2, c.chartBring3]} />
         )}
       </section>
       <section>
         <h3>{c.chartActive}</h3>
-        <p>{live ? c.comingSoon : c.chartActiveText}</p>
+        <p>{live ? live.active ?? c.chartNoActivePlanet : c.chartActiveText}</p>
       </section>
       <Locked c={c} detail={c.chartVenusTech} />
     </div>
@@ -89,11 +94,20 @@ export function CareerHouse({
   c,
   ask,
   live,
+  number,
+  locale,
 }: {
   c: Copy;
   ask: () => void;
   live?: LiveDetails['career'];
+  number?: number;
+  locale?: Locale;
 }) {
+  const language = locale ?? 'en';
+  const areaState = useChartFeed<ChartAreasDTO>(live && number ? 'transits?view=areas' : null, language);
+  const areaFeed = areaState.data?.feed;
+  const area = areaFeed?.areas.find(row => row.area === houseAreas[number ?? 0]);
+  const grades = { Supportive: 'chartStrong', Steady: 'steady', 'Take care': 'chartGrowing' } as const;
   const blocks = [
     {
       title: c.chartHouseStrengths,
@@ -116,7 +130,7 @@ export function CareerHouse({
   ] as const;
   return (
     <div className="chart-detail">
-      <p className="house-intro">{live ? c.comingSoon : c.chartHouseIntro}</p>
+      <p className="house-intro">{live?.text ?? c.chartHouseIntro}</p>
       <Tiles
         items={[
           [
@@ -142,12 +156,21 @@ export function CareerHouse({
         </h3>
         <p>{live?.text ?? c.chartHouseReading}</p>
       </section>
+      {live && !areaFeed && <ChartFeedStatus locale={language} title={c.chartRightNow} {...areaState} />}
+      {(!live || areaFeed) && <>
       {blocks.map(({ title, entries, style }) => (
         <section key={title} className={'house-block ' + style}>
           <small>{title}</small>
           {live ? (
             <div>
-              <p>{c.comingSoon}</p>
+              <header>
+                {style === 'gain' && live.tone && <GradePill c={c} grade={live.tone} />}
+                {style === 'watch' && area?.month.tone === 'Take care' && <GradePill c={c} grade={grades[area.month.tone]} />}
+              </header>
+              {(style === 'gain' ? [live.text, ...(area?.month.support ?? [])] : area?.month.watch ?? []).map(line => (
+                <p key={line}>{line}</p>
+              ))}
+              {style === 'watch' && !area?.month.watch.length && <p>{c.chartNoAreaReading}</p>}
             </div>
           ) : (
             entries.map(([label, grade, text]) => (
@@ -165,8 +188,20 @@ export function CareerHouse({
       <section>
         <h3>{c.chartWhen}</h3>
         <ol className="house-events">
+          {live && area && <>
+            <li className="now-divider"><b>{c.chartTimeNow}</b></li>
+            <li data-event="current-transit">
+              <small>{c.today}</small>
+              <p>{area.today.support[0] ?? area.today.watch[0] ?? c.chartNoAreaReading}</p>
+            </li>
+          </>}
           {live ? (
-            <li>{c.comingSoon}</li>
+            areaFeed?.changes.length ? areaFeed.changes.map(({ startUtc, lord }) => (
+              <li key={startUtc + lord} data-event="period">
+                <small>{chartDate(language, areaState.data!.timeZone, startUtc, { day: 'numeric', month: 'short', year: 'numeric' })}</small>
+                <b>{lord ?? c.chartPeriod}</b>
+              </li>
+            )) : <li>{c.chartNoDates}</li>
           ) : (
             (
               [
@@ -204,9 +239,9 @@ export function CareerHouse({
       <section>
         <h3>{c.chartRightNow}</h3>
         {[
-          [c.today, live ? c.comingSoon : c.chartTodayText],
-          [c.chartThisWeek, live ? c.comingSoon : c.chartWeekText],
-          [c.chartThisMonth, live ? c.comingSoon : c.chartMonthText],
+          [c.today, live ? area?.today.support[0] ?? area?.today.watch[0] ?? c.chartNoAreaReading : c.chartTodayText],
+          [c.chartThisWeek, live ? area?.week.support[0] ?? area?.week.watch[0] ?? c.chartNoAreaReading : c.chartWeekText],
+          [c.chartThisMonth, live ? area?.month.support[0] ?? area?.month.watch[0] ?? c.chartNoAreaReading : c.chartMonthText],
         ].map(([k, v]) => (
           <div key={k} className="right-now">
             <small>{k}</small>
@@ -217,18 +252,19 @@ export function CareerHouse({
       <section>
         <h3>{c.chartHelp}</h3>
         {live ? (
-          <p>{c.comingSoon}</p>
+          <Checks items={area?.month.watch.length ? area.month.watch : [c.chartNoAreaReading]} />
         ) : (
           <Checks items={[c.chartHelp1, c.chartHelp2, c.chartHelp3]} />
         )}
       </section>
-      <button className="career-ask" onClick={ask}>
+      </>}
+      {(!live || number === 10) && <button className="career-ask" onClick={ask}>
         <b>{c.chartAskCareer}</b> {!live && <AIBadge label={c.aiBadge} />}
         <span>“{c.chartQuestion}”</span>
         <span className="career-send">
           <SendIcon />
         </span>
-      </button>
+      </button>}
       <Locked c={c} detail={c.chartHouseTech} />
     </div>
   );

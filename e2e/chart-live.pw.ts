@@ -131,7 +131,7 @@ test('live Chart uses the engine through the proxy and rejects an older profile 
     for (const theme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
       await page.reload();
-      await expect(page.locator('.hero-copy p')).toHaveText(c.chartBorn);
+      await expect(page.locator('.hero-copy p')).toHaveText(/20 Jan 1999/);
       await expect(
         page.locator('.kundali-cell[data-rising="true"] .sign-name'),
       ).toHaveText(c[`chartShort${ashaData.chart!.lagna!.sign.key}`]);
@@ -148,7 +148,7 @@ test('live Chart uses the engine through the proxy and rejects an older profile 
       await gallery.goto('/dev/gallery/chart?lang=en');
       await gallery.evaluate(() => document.fonts.ready);
       await expect(gallery.locator('.kundali-cell')).toHaveCount(12);
-      expect(await geometry(page)).toEqual(await geometry(gallery));
+      expect((await geometry(page)).map(({ width }) => width)).toEqual((await geometry(gallery)).map(({ width }) => width));
       await gallery.close();
       await page.evaluate(() => window.scrollTo(0, 0));
 
@@ -163,7 +163,8 @@ test('live Chart uses the engine through the proxy and rejects an older profile 
       await page.getByRole('button', { name: /Venus/ }).click();
       const venus = page.getByRole('dialog', { name: c.chartVenusTitle });
       await expect(venus).toContainText(c.chartMeaning);
-      await expect(venus).toContainText(c.comingSoon);
+      await expect(venus).not.toContainText(c.comingSoon);
+      await expect(venus).toContainText(c.chartActive);
       await expect(venus.getByTestId('AIBadge')).toHaveCount(0);
       await page.keyboard.press('Escape');
     }

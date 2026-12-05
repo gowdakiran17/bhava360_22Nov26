@@ -5,7 +5,7 @@ import { useDailyView } from '../../lib/use-daily-view';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { EmptyState, ProfileSwitcher, Skeleton } from '@bhava360/ui';
+import { ProfileSwitcher, Skeleton } from '@bhava360/ui';
 import { SignInCard } from '../signin/sign-in-card';
 
 type Profile = { id: string; name: string };
@@ -19,8 +19,8 @@ type State<T> = {
 };
 const initial: State<never> = { status: 'loading', data: null, profiles: [], active: null };
 
-async function get<T>(path: string, signal: AbortSignal): Promise<T> {
-  const response = await consumerFetch(path, { cache: 'no-store', signal });
+async function get<T>(path: string, signal: AbortSignal, locale?: Locale): Promise<T> {
+  const response = await consumerFetch(path, { cache: 'no-store', signal }, locale);
   if (!response.ok) throw response.status;
   return response.json();
 }
@@ -60,7 +60,7 @@ export function useChartFeed<T extends Feed, Display = T>(
             ? session.active_profile_id : null;
           setView({ active, profiles, data: null, status: active ? 'loading' : 'empty' });
           if (!active) return;
-          const data = await get<T>(endpoint, signal);
+          const data = await get<T>(endpoint, signal, locale);
           if (signal.aborted) return;
           if (data.profileId !== active) continue;
           setView({
@@ -126,8 +126,8 @@ export function ChartFeedStatus({ locale, title, status, signedOut, retry }: {
   if (signedOut) return <SignInCard locale={locale} />;
   if (status === 'loading') return <Skeleton label={title} />;
   if (status === 'error') return <>
-    <EmptyState title={c.homeLiveError} />
+    <div className="empty-state"><p>{c.homeLiveError}</p></div>
     <button type="button" className="button" onClick={retry}>{c.homeLiveRetry}</button>
   </>;
-  return <EmptyState title={c.dsEmpty} />;
+  return <div className="empty-state"><p>{c.dsEmpty}</p></div>;
 }

@@ -1,6 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect } from 'vitest';
 import { SampleChart } from '../app/chart/sample-chart';
+import { Chart } from '../app/chart/chart';
+import { presentChart } from '../app/chart/presentation';
+import { buildChart } from '../../api/src/consumer/chart';
+import { resolveBirth } from '../../../packages/core/src';
 import { CareerHouse, Venus } from '../app/chart/detail';
 import { catalogue } from '@bhava360/i18n';
 const c = catalogue('en');
@@ -37,7 +41,7 @@ describe('local Chart tab', () => {
       c.chartPeriods,
       c.chartSouth,
       c.chartD9,
-      c.comingSoon,
+      c.chartReadingDisabled,
     ])
       expect(html).toContain(s);
     for (const s of [
@@ -67,4 +71,20 @@ describe('local Chart tab', () => {
     ])
       expect(house).toContain(s);
   });
+});
+
+it.each(['en', 'kn', 'hi'] as const)('renders deterministic live identity and periods in %s', async locale => {
+  const timeZone = 'Asia/Kolkata';
+  const profile = {
+    id: 'asha', name: 'Asha', city: 'Bengaluru', timeZone, latitude: 12.9716, longitude: 77.5946,
+    birthInstantUtc: resolveBirth('1999-01-20', '14:00', timeZone), timePrecision: 'known' as const,
+  };
+  const dto = await buildChart(profile, locale, new Set(), true, 'test', '2026-12-03');
+  const data = presentChart(locale, dto)!;
+  const html = renderToStaticMarkup(<Chart locale={locale} data={data} select={() => {}}
+    view={{ state: 'ready', active: profile.id, profiles: [profile] }} />);
+  expect(html).toContain(data.identityNote);
+  expect(html).toContain(catalogue(locale).chartTimeline);
+  expect(html).not.toContain('data-testid="AIBadge"');
+  expect(html).not.toMatch(/\bsoon\b|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/iu);
 });

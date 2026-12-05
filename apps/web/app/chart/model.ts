@@ -39,11 +39,13 @@ const ordinals = [
 ] as const;
 export const ordinal = (c: Copy, n: number) => c[ordinals[n - 1]];
 export const houseLabel = (c: Copy, n: number | null) =>
-  n === null ? c.comingSoon : c.chartHouseN.replace('{n}', ordinal(c, n));
+  n === null ? c.chartAddBirthTime : c.chartHouseN.replace('{n}', ordinal(c, n));
 
 export type ChartData = {
   identity: { value: string; text: string }[];
   aiLine: string | null;
+  identityNote?: string;
+  missingBirthTime?: boolean;
   houses: Partial<Record<Sign, { n: number; label: string }>>;
   gridHelp: string;
   planets: {
@@ -70,21 +72,30 @@ export type ChartData = {
   details:
     | 'sample'
     | {
-        venus: {
-          heading: string;
-          intro: string;
-          sign: string;
-          house: string;
-          with: string;
-          text: string;
-        };
-        career: {
-          sign: string;
-          occupants: string;
-          star?: string;
-          ruler: string;
-          rulerPlacement?: string;
-          text: string;
-        };
+        planets?: Partial<Record<Planet, PlanetDetail>>;
+        houses?: Partial<Record<number, HouseDetail>>;
+        venus: PlanetDetail;
+        career: HouseDetail;
       };
+};
+
+export type PlanetDetail = {
+  heading: string;
+  intro: string;
+  sign: string;
+  house: string;
+  with: string;
+  text: string;
+  bring?: string[];
+  active?: string;
+};
+
+export type HouseDetail = {
+  sign: string;
+  occupants: string;
+  star?: string;
+  ruler: string;
+  rulerPlacement?: string;
+  text: string;
+  tone?: Grade;
 };
