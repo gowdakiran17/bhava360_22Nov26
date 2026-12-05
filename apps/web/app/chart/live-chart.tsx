@@ -1,6 +1,7 @@
 'use client';
 
 import { useDailyView } from '../../lib/use-daily-view';
+import { optionalDate } from '../../lib/optional-date';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
@@ -34,7 +35,8 @@ export function LiveChart({ locale }: { locale: Locale }) {
       .then(async response => {
         if (!response.ok) return;
         const row: { birth_instant: string; iana_zone: string; time_precision: string } = await response.json();
-        const date = new Date(row.birth_instant);
+        const date = optionalDate(row.birth_instant);
+        if (!date) return;
         const timeZone = row.iana_zone;
         const birthDate = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
           day: 'numeric', month: 'short', year: 'numeric', timeZone,

@@ -194,8 +194,8 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
         {view === 'input' && mode === 'born' && birth && <section>
           <h2>{c.namesDate}</h2>
           <div className="names-panel">
-            <Row field icon="calday" title={c.namesDate} detail={birth.day} />
-            <Row field icon="clock" title={c.namesTime} detail={birth.time} />
+            {birth.day && <Row field icon="calday" title={c.namesDate} detail={birth.day} />}
+            {birth.time && <Row field icon="clock" title={c.namesTime} detail={birth.time} />}
             <Row field icon="pin" title={c.namesPlace} detail={birth.place} />
           </div>
         </section>}

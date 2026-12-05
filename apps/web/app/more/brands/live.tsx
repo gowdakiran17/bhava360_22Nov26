@@ -19,8 +19,8 @@ type View = {
 };
 const initial: View = { state: 'loading', data: null, profiles: [], active: null };
 
-async function get<T>(path: string, signal: AbortSignal): Promise<T> {
-  const response = await consumerFetch(path, { cache: 'no-store', signal });
+async function get<T>(path: string, signal: AbortSignal, refreshDevice = false): Promise<T> {
+  const response = await consumerFetch(path, { cache: 'no-store', signal, refreshDevice });
   if (!response.ok) throw response.status;
   return response.json();
 }
@@ -64,7 +64,8 @@ export function LiveBrands({ locale, screen, explicitLocale, date }: {
           };
           setView({ ...base, data: null, state: base.active ? 'loading' : 'empty' });
           if (!base.active) return;
-          const data = await get<BrandsDTO>('brands?' + params, signal);
+          // The saved view can render immediately, but only the network response has the birth instant.
+          const data = await get<BrandsDTO>('brands?' + params, signal, true);
           if (signal.aborted) return;
           if (data.profileId !== base.active) continue;
           setView({ ...base, data, state: data.feed ? 'ready' : 'empty' });

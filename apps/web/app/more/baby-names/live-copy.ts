@@ -1,12 +1,13 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { LiveNames } from './live';
+import { optionalDate } from '../../../lib/optional-date';
 import { format } from './copy';
 
 export function liveBirth(profile: LiveNames, locale: Locale) {
   const c = catalogue(locale);
   const { timeZone, birthInstantUtc, timePrecision, city: place } = profile;
-  const date = new Date(birthInstantUtc);
-  const day = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+  const date = optionalDate(birthInstantUtc);
+  const day = date && new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
     timeZone,
     day: 'numeric',
     month: 'short',
@@ -15,7 +16,7 @@ export function liveBirth(profile: LiveNames, locale: Locale) {
   const time =
     timePrecision === 'unknown'
       ? c.namesLiveUnknownTime
-      : new Intl.DateTimeFormat(locale, {
+      : date && new Intl.DateTimeFormat(locale, {
           timeZone,
           hour: 'numeric',
           minute: '2-digit',
@@ -25,6 +26,6 @@ export function liveBirth(profile: LiveNames, locale: Locale) {
     day,
     time,
     place,
-    summary: format(c.namesBornSummary, { date: day, time, place }),
+    summary: day && time ? format(c.namesBornSummary, { date: day, time, place }) : place,
   };
 }

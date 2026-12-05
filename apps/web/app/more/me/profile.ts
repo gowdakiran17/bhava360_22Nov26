@@ -1,4 +1,5 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
+import { optionalDate } from '../../../lib/optional-date';
 import type { AccountProfile } from '../account';
 
 export type MeProfile = {
@@ -34,14 +35,16 @@ export function formatProfile(
   const relation = Object.hasOwn(relationKeys, row.relation)
     ? c[relationKeys[row.relation as keyof typeof relationKeys]]
     : c.peopleOther;
-  const date = row.local_date && new Intl.DateTimeFormat(dateLocale[locale], {
+  const birthDay = row.local_date && optionalDate(row.local_date + 'T00:00:00Z');
+  const birthClock = row.local_time && optionalDate('2000-01-01T' + row.local_time + 'Z');
+  const date = birthDay && new Intl.DateTimeFormat(dateLocale[locale], {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
-  }).format(new Date(row.local_date + 'T00:00:00Z'));
+  }).format(birthDay);
   const time = row.time_precision === 'unknown'
     ? c.peopleUnknown
-    : row.local_time && new Intl.DateTimeFormat(timeLocale[locale], {
+    : birthClock && new Intl.DateTimeFormat(timeLocale[locale], {
         hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC',
-      }).format(new Date('2000-01-01T' + row.local_time + 'Z'));
+      }).format(birthClock);
   const birthTime = row.time_precision === 'approximate'
     ? time && time + ' (' + c.peopleApproximate + ')'
     : time;
