@@ -16,6 +16,7 @@ type Transits = ReturnType<
   ReturnType<typeof createVedicTransitAreaEngine>['computeFacts']
 >;
 type Contact = Transits['natalLinks'][number];
+type HomeAudience = 'consumer' | 'inspector';
 const pace = (body: string) =>
   ['jupiter', 'saturn', 'rahu', 'ketu'].includes(body)
     ? 0
@@ -50,11 +51,58 @@ export function homeSentences(text: string, locale: Locale) {
     (s) => s.segment.trim(),
   ).filter(Boolean);
 }
+const bodies = [
+  'sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn',
+  'rahu', 'ketu', 'uranus', 'neptune', 'pluto',
+];
+
+const zodiacSigns = [
+  'aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo',
+  'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces',
+];
+
+function astrologyNamePattern(locale: Locale) {
+  const labels = bodies.flatMap((body) => [
+    body,
+    glossaryTerm(body, locale),
+    planet(body, locale),
+    label('modules/home/composer.yaml#planet-forms/' + body + '/genitive', locale),
+  ]);
+  for (const sign of zodiacSigns) labels.push(sign, glossaryTerm(sign, locale));
+  if (locale === 'kn') labels.push('ಚಂದ್ರನು', 'ಸೂರ್ಯನು', 'ಬೃಹಸ್ಪತಿ', 'ಕುಜ');
+  if (locale === 'hi') labels.push('चंद्रमा', 'चन्द्र', 'चन्द्रमा', 'बृहस्पति', 'कुज');
+  const escaped = [...new Set(labels)].flatMap((name) =>
+    name ? [name.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&')] : [],
+  );
+  return new RegExp(
+    '(?<![\\p{L}\\p{M}])(?:' + escaped.join('|') + ')(?![\\p{L}\\p{M}])',
+    'iu',
+  );
+}
+
+const astrologyNames = {
+  en: astrologyNamePattern('en'),
+  kn: astrologyNamePattern('kn'),
+  hi: astrologyNamePattern('hi'),
+};
+const technicalReasoning =
+  /\b(?:transits?|natal|grahas?|chapter (?:ruler|lord)|sign of your|birth placement|birth star|ruling this star|zodiac)\b|ಸಂಚಾರ|ಸಂಚರಿ|ಜನ್ಮಕಾಲ|ಜನ್ಮ ಜಾತಕ|ಜನ್ಮ ನಕ್ಷತ್ರ|ರಾಶಿ|ಅಧಿಪತಿ|गोचर|जन्म[ -]कुंडली|जन्म नक्षत्र|अवधि के स्वामी/iu;
+
+export function hasHomeTechnicalCopy(text: string, locale: Locale) {
+  const normalized = text.normalize('NFC');
+  return technicalReasoning.test(normalized) || astrologyNames[locale].test(normalized);
+}
+
+export function homePublicSentences(text: string, locale: Locale) {
+  return homeSentences(text, locale).filter((sentence) => !hasHomeTechnicalCopy(sentence, locale));
+}
+
 /** Reserve complete localized sentences in one visible period. */
-export function homeCopySelection(locale: Locale) {
+export function homeCopySelection(locale: Locale, audience: HomeAudience = 'inspector') {
+  const split = audience === 'consumer' ? homePublicSentences : homeSentences;
   const seen = new Set<string>();
   return (text?: string | null) => {
-    const fresh = homeSentences(text ?? '', locale).filter((sentence) => {
+    const fresh = split(text ?? '', locale).filter((sentence) => {
       const key = sentence
         .normalize('NFC')
         .replace(/\s+/gu, ' ')
@@ -84,9 +132,16 @@ export function homeContent(
   natal: NatalMatch[],
   approved: ReadonlySet<string>,
   locale: Locale,
+  audience: HomeAudience = 'inspector',
   moonHeadlineArea?: string,
-  take = homeCopySelection(locale),
+  take = homeCopySelection(locale, audience),
 ) {
+  const whyCopy = (area: string, movers: string[], row = false) => {
+    const slots = { area: noun(area, locale) };
+    return audience === 'consumer'
+      ? template(row ? 'home-area-row-why-plain' : 'home-area-why-plain', locale, slots)
+      : template('home-area-why', locale, { ...slots, movers: localizedList(movers, locale) });
+  };
   const text = (id: string) =>
     approved.has(id) ? reading('vedic', id, locale) : undefined;
 
@@ -145,10 +200,7 @@ export function homeContent(
       .slice(0, 2)
       .flatMap((g) => planet(g, locale) ?? []);
     const why = movers.length
-      ? template('home-area-why', locale, {
-          movers: localizedList(movers, locale),
-          area: noun(a.area, locale),
-        })
+      ? whyCopy(a.area, movers, true)
       : null;
     return {
       area: a.area,
@@ -184,7 +236,7 @@ export function homeContent(
     mover = contact && planet(contact.body, locale),
     target = contact && planet(contact.target, locale);
   const contactLine =
-    area && mover && target
+    audience === 'inspector' && area && mover && target
       ? template(
           'levels' in contact ? 'home-chapter-contact' : 'home-natal-contact',
           locale,
@@ -195,18 +247,14 @@ export function homeContent(
   const whyMover = mover ?? (moonHeadlineArea && planet('moon', locale));
   const why =
     whyArea && whyMover
-      ? take(
-          template('home-area-why', locale, {
-            movers: whyMover,
-            area: noun(whyArea, locale),
-          }),
-        )
+      ? take(whyCopy(whyArea, [whyMover]))
       : null;
   // Some catalogue lines change the opening clause but give exactly the same advice.
   const usedAdvice = new Set<string>();
+  const split = audience === 'consumer' ? homePublicSentences : homeSentences;
   function nextReading(ids: string[]) {
     for (const id of ids) {
-      const first = homeSentences(text(id) ?? '', locale)[0];
+      const first = split(text(id) ?? '', locale)[0];
       const clauses = first?.split(', ');
       const advice = clauses && clauses.length > 1 ? clauses.at(-1) : undefined;
       if (advice && usedAdvice.has(advice)) continue;
@@ -259,17 +307,21 @@ export function homeStar(
   direction: string | null,
   approved: ReadonlySet<string>,
   locale: Locale,
+  audience: HomeAudience = 'inspector',
 ) {
   const id = 'vedic.star-readings.lord-' + ruler;
-  const reflection = approved.has(id) && reading('vedic', id, locale),
-    name =
-      ruler === 'sun' || ruler === 'moon'
-        ? message(
-            'modules/home/copy.yaml#messages/home-star-ruler-' + ruler,
-            locale,
-          )
-        : planet(ruler, locale);
-  return reflection && name && direction
+  const reflection = approved.has(id) && reading('vedic', id, locale);
+  if (!reflection || !direction) return null;
+  if (audience === 'consumer')
+    return template('home-star-' + direction + '-plain', locale, { reflection });
+  const name =
+    ruler === 'sun' || ruler === 'moon'
+      ? message(
+          'modules/home/copy.yaml#messages/home-star-ruler-' + ruler,
+          locale,
+        )
+      : planet(ruler, locale);
+  return name
     ? template('home-star-' + direction, locale, { ruler: name, reflection })
     : null;
 }

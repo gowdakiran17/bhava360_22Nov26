@@ -99,19 +99,19 @@ export async function buildPanchang(
     return projectPeriod(composePeriod({
       period, localDate, timeZone, personId: profile.id, locale, history: [],
       signals: source.signals, tier: source.tier, tones: source.tones,
-      approvedReadingIds: approved, homeDayBudget: 3,
+      approvedReadingIds: approved, homeDayBudget: 3, plainHomeCopy: true,
     }));
   }
   const reading = compose('day', daily);
-  const take = homeCopySelection(locale);
+  const take = homeCopySelection(locale, 'consumer');
   const lines = daily.signals.some(signal => signal.readingId && approved.has(signal.readingId))
     ? reading.bySystem.vedic.flatMap(line => homeSentences(line.text, locale)).map(take)
     .filter((line): line is string => Boolean(line)).slice(0, 2) : [];
-  const suits = await homePhrasing(phrasingPort, profile.id, localDate, 'panchang', locale)(
+  const suits = await homePhrasing(phrasingPort, profile.id, localDate, 'panchang', locale, 'plain-home')(
     'suits', lines, { firstName: profile.name.trim().split(/\s+/)[0], areaLabels: [] },
   );
   const context = segment?.moonStar === p.nakshatra.number
-    ? take(homeStar(p.nakshatra.lord, segment.taraDirection, approved, locale))
+    ? take(homeStar(p.nakshatra.lord, segment.taraDirection, approved, locale, 'consumer'))
     : null;
   const toneNames = ['Supportive', 'Steady', 'Take care'] as const;
   const projectedWindows = projectVedicTodayWindows(today, locale, approved);

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { PhrasingPort } from '@bhava360/ai';
-import { phrase } from '@bhava360/interpretation';
+import { hasHomeTechnicalCopy, phrase } from '@bhava360/interpretation';
 import type { Locale } from '@bhava360/i18n';
 
 // A port is configured for exactly one provider/model. Rotating the port also
@@ -12,6 +12,7 @@ export function homePhrasing(
   localDate: string,
   period: string,
   locale: Locale,
+  copy: 'general' | 'plain-home' = 'general',
 ) {
   let calls = 0;
   return async (
@@ -29,6 +30,7 @@ export function homePhrasing(
       period,
       slot,
       locale,
+      copy,
       hash,
     ]);
     let cache = caches.get(port);
@@ -41,6 +43,8 @@ export function homePhrasing(
     if (calls >= 4) return { text: lines.join(' '), aiLine: null };
     calls++;
     const result = await phrase(lines, locale, port, context);
+    if (copy === 'plain-home' && hasHomeTechnicalCopy(result.text, locale))
+      return { text: lines.join(' '), aiLine: null };
     if (result.aiLine) {
       if (cache.size >= 1024) cache.delete(cache.keys().next().value!);
       cache.set(key, result.aiLine);
