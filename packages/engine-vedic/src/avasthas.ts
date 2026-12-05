@@ -1,5 +1,5 @@
 import type { ClassicalPlanet, EphemerisPort } from '@bhava360/core';
-import { readFileSync } from 'node:fs';
+import { kbJson } from '@bhava360/core/kb-json';
 import type { VedicInput } from './index';
 import { pointContext } from './point-context';
 import {
@@ -217,15 +217,7 @@ export function projectVedicAvasthas(
   if (!['en', 'kn', 'hi'].includes(locale)) return [];
   const id = 'vedic.states.baladi';
   if (!study && !approved.has(id)) return [];
-  function bundle(path: string) {
-    return JSON.parse(
-      readFileSync(
-        new URL('../../../kb/dist-json/' + path + '.json', import.meta.url),
-        'utf8',
-      ),
-    );
-  }
-  const admin = bundle('admin/vedic'),
+  const admin = kbJson('admin/vedic'),
     text = new Set<string>();
   const add = (value: unknown) => {
     if (typeof value === 'string') text.add(value);
@@ -244,8 +236,8 @@ export function projectVedicAvasthas(
     Object.values(result.grahas).some((row) => row.baladi.value !== null)
   ) {
     const key =
-      bundle('public/vedic').readings[admin.rules[id].public_key]?.user_text;
-    add(bundle('public/locales/' + locale).messages[key]);
+      kbJson('public/vedic').readings[admin.rules[id].public_key]?.user_text;
+    add(kbJson('public/locales/' + locale).messages[key]);
   }
   return [...text];
 }

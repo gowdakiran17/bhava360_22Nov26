@@ -1,5 +1,5 @@
 import { computeKp, projectKp } from './kp';
-import { readFileSync } from 'node:fs';
+import { kbJson } from '@bhava360/core/kb-json';
 import {
   birthEpoch,
   localDayBounds,
@@ -88,21 +88,6 @@ const locales = ['en', 'kn', 'hi'] as const;
 type Text = Record<Locale, string>;
 const own = <T>(map: Record<string, T>, key: string) =>
   Object.hasOwn(map, key) ? map[key] : undefined;
-// Bundles are versioned with the engine and immutable for this process.
-const bundles = new Map<string, ReturnType<typeof JSON.parse>>();
-function bundle(path: string) {
-  if (!bundles.has(path))
-    bundles.set(
-      path,
-      JSON.parse(
-        readFileSync(
-          new URL('../../../kb/dist-json/' + path + '.json', import.meta.url),
-          'utf8',
-        ),
-      ),
-    );
-  return bundles.get(path);
-}
 export function computePrashna(
   port: EphemerisPort,
   kb: Catalogue,
@@ -131,7 +116,7 @@ export function computePrashna(
     own<string>(q.public_referrals, input.category);
   if (boundary) {
     // Shared localized responses are copy only. All routing methods come from the Vedic export.
-    const shared = bundle('admin/catalog');
+    const shared = kbJson('admin/catalog');
     const message: Text =
       shared.resources['shared/boundaries/responses.yaml'].messages[boundary];
     return {
@@ -393,8 +378,8 @@ export function projectPrashna(
     !result.copy.required.every((id) => approved.has(id))
   )
     return null;
-  const key = bundle('public/vedic').readings[result.copy.labelKey]?.user_text;
-  const leaning = bundle('public/locales/' + locale).messages[key];
+  const key = kbJson('public/vedic').readings[result.copy.labelKey]?.user_text;
+  const leaning = kbJson('public/locales/' + locale).messages[key];
   if (typeof leaning !== 'string') return null;
   return {
     leaning,

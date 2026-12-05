@@ -1,30 +1,21 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { kbJson } from '@bhava360/core/kb-json';
 
 export type Locale = 'en' | 'kn' | 'hi';
 type Entry = { user_text?: string; term?: string; label?: string };
-function bundle<T>(name: string): T {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        '../../../kb/dist-json/public/' + name + '.json',
-        import.meta.url,
-      ),
-      'utf8',
-    ),
-  );
-}
-const entries = bundle<{ entries: Record<string, Entry> }>('catalog').entries;
+const entries = kbJson<{ entries: Record<string, Entry> }>('public/catalog')
+  .entries;
 const messages = Object.fromEntries(
   ['en', 'kn', 'hi'].map((l) => [
     l,
-    bundle<{ messages: Record<string, string> }>('locales/' + l).messages,
+    kbJson<{ messages: Record<string, string> }>('public/locales/' + l)
+      .messages,
   ]),
 ) as Record<Locale, Record<string, string>>;
 const readings = Object.fromEntries(
   ['vedic', 'western', 'numerology'].map((s) => [
     s,
-    bundle<{ readings: Record<string, Entry> }>(s).readings,
+    kbJson<{ readings: Record<string, Entry> }>('public/' + s).readings,
   ]),
 ) as Record<string, Record<string, Entry>>;
 function token(name: string) {

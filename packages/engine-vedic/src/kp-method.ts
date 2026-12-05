@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { kbJson } from '@bhava360/core/kb-json';
 import type { ClassicalPlanet } from '@bhava360/core';
 export type KpBody = ClassicalPlanet | 'rahu' | 'ketu';
 export const classical: ClassicalPlanet[] = [
@@ -47,12 +47,7 @@ interface EventGroup {
   entry: string;
 }
 function load() {
-  const data = JSON.parse(
-    readFileSync(
-      new URL('../../../kb/dist-json/admin/kp.json', import.meta.url),
-      'utf8',
-    ),
-  );
+  const data = kbJson('admin/kp');
   const resource = (key: string) => data.resources['kp/' + key + '.yaml'];
   const rows: Row[] = resource('number-horary/249-divisions').intervals;
   const divisions = resource('star-sub-lords/divisions'),

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { kbJson } from '@bhava360/core/kb-json';
 
 export type Alphabet = 'pythagorean' | 'chaldean';
 type Table = Record<string, string>;
@@ -22,12 +22,7 @@ interface Pythagorean extends Calculation {
   debt_detection: { compounds: number[]; eligible_stages: string[] };
 }
 function load() {
-  const data = JSON.parse(
-    readFileSync(
-      new URL('../../../kb/dist-json/admin/numerology.json', import.meta.url),
-      'utf8',
-    ),
-  );
+  const data = kbJson('admin/numerology');
   const resource = <T>(id: string): T => {
     const row = data.resources['numerology/' + id + '.yaml'];
     if (!row) throw new Error('Missing numerology resource ' + id);

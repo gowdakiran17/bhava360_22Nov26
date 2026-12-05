@@ -1,5 +1,5 @@
 import { prepareMethods } from './vargas';
-import { readFileSync } from 'node:fs';
+import { kbJson } from '@bhava360/core/kb-json';
 
 export interface Nakshatra {
   id: string;
@@ -59,11 +59,7 @@ interface PeriodTable {
 }
 export type Catalogue = ReturnType<typeof loadCatalogue>;
 export function loadCatalogue() {
-  const source = new URL(
-    '../../../kb/dist-json/admin/vedic.json',
-    import.meta.url,
-  );
-  const data = JSON.parse(readFileSync(source, 'utf8'));
+  const data = kbJson('admin/vedic');
   const entries: { id: string; number: number; vimshottari_lord: string }[] =
     data.resources['vedic/nakshatras/catalog.yaml'].nakshatras;
   if (entries.length !== 27) throw new Error('Expected 27 nakshatras');

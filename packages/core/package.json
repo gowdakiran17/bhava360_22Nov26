@@ -2,7 +2,10 @@
   "name": "@bhava360/core",
   "version": "0.0.0",
   "private": true,
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./kb-json": "./src/kb-json.ts"
+  },
   "type": "module",
   "dependencies": {
     "@js-temporal/polyfill": "^0.5.1"

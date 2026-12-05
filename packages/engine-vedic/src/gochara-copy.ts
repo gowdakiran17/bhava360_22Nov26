@@ -1,14 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { kbJson } from '@bhava360/core/kb-json';
 import type { computeGochara } from './gochara';
 
-function bundle(path: string) {
-  return JSON.parse(
-    readFileSync(
-      new URL('../../../kb/dist-json/' + path + '.json', import.meta.url),
-      'utf8',
-    ),
-  );
-}
 
 // Produce text only from approved default Moon-relative readings for this snapshot.
 export function projectGochara(
@@ -24,9 +16,9 @@ export function projectGochara(
     convention.bavProfile !== 'bphs-seven-graha-337'
   )
     return [];
-  const rules = bundle('admin/vedic').rules;
-  const readings = bundle('public/vedic').readings;
-  const messages = bundle('public/locales/' + locale).messages;
+  const rules = kbJson('admin/vedic').rules;
+  const readings = kbJson('public/vedic').readings;
+  const messages = kbJson('public/locales/' + locale).messages;
   const text = new Set<string>();
   for (const row of rows) {
     if (row.moonHouse === null || row.body === 'ketu') continue;

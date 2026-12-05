@@ -1,14 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { kbJson } from '@bhava360/core/kb-json';
 import { localScheduleTime } from '@bhava360/core';
 import type { computeMuhurta } from './muhurta';
-function bundle(path: string) {
-  return JSON.parse(
-    readFileSync(
-      new URL('../../../kb/dist-json/' + path + '.json', import.meta.url),
-      'utf8',
-    ),
-  );
-}
 export function projectMuhurta(
   result: ReturnType<typeof computeMuhurta>,
   approved: ReadonlySet<string>,
@@ -16,14 +8,14 @@ export function projectMuhurta(
 ) {
   if (!['en', 'kn', 'hi'].includes(locale) || !result.admin.ranked.length)
     return [];
-  const rules = bundle('admin/vedic').rules;
-  const readings = bundle('public/vedic').readings;
-  const english = bundle('public/locales/en').messages as Record<
+  const rules = kbJson('admin/vedic').rules;
+  const readings = kbJson('public/vedic').readings;
+  const english = kbJson('public/locales/en').messages as Record<
     string,
     string
   >;
   const messages =
-    locale === 'en' ? english : bundle('public/locales/' + locale).messages;
+    locale === 'en' ? english : kbJson('public/locales/' + locale).messages;
   const labels = new Map(
     Object.entries(english)
       .filter(([, v]) => ['Supportive', 'Steady', 'Take care'].includes(v))
