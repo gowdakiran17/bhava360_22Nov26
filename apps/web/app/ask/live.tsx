@@ -65,6 +65,10 @@ export function display({ question, data, dates }: Turn, locale: Locale): AskTur
   const c = catalogue(locale);
   const { feed, timeZone } = data;
   const time = (utc: string) => formatTime(locale, timeZone, utc);
+  const headlineDate = data.timingDate && data.timingDate !== data.localDate
+    ? new Intl.DateTimeFormat(locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
+      .format(new Date(data.timingDate + 'T12:00:00Z'))
+    : null;
   const range = ({ startUtc, endUtc }: Range) =>
     new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone })
       .formatRange(new Date(startUtc), new Date(endUtc));
@@ -87,8 +91,8 @@ export function display({ question, data, dates }: Turn, locale: Locale): AskTur
     message: question,
     time: time(data.instantUtc),
     answer: {
-      title: data.timingDate && data.timingDate !== data.localDate
-        ? (feed?.purchaseNote ? c.askVehicleTimingFor : c.askTimingFor).replace('{date}', formatDate(locale, data.timingDate))
+      title: headlineDate
+        ? (feed?.purchaseNote ? c.askVehicleTimingFor : c.askTimingFor).replace('{date}', headlineDate)
         : feed?.title ?? c.askForYou,
       intro: feed?.text ?? c.askNoWindow,
       ai: feed?.aiLine ? c.aiBadge : undefined,
