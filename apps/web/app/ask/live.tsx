@@ -245,9 +245,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     try {
       if (granted) {
         const latest = await latestConsents(signal);
-        const purposes = ['adult', 'terms', 'birthDetails', 'updates', 'analytics'] as const;
         if (!latest.get('ai')?.granted) await consumer('consents', signal, post({
-          ...Object.fromEntries(purposes.map(purpose => [purpose, latest.get(purpose)?.granted ?? false])),
           consent_version: latest.get('terms')?.version ?? 'ask-ai-v1',
           ai: true,
         }));

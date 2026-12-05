@@ -109,15 +109,23 @@ const liveDir = 'artifacts/screens/LIVE-10';
 test.beforeAll(async () => { await mkdir(liveDir, { recursive: true }); });
 
 async function liveFixture(page: Page, {
-  signedOut = false, ai = false, mismatch = false, waitForAnswer,
-}: { signedOut?: boolean; ai?: boolean; mismatch?: boolean; waitForAnswer?: Promise<void> } = {}) {
+  signedOut = false, ai = false, mismatch = false, hasTerms = false, waitForAnswer,
+}: {
+  signedOut?: boolean;
+  ai?: boolean;
+  mismatch?: boolean;
+  hasTerms?: boolean;
+  waitForAnswer?: Promise<void>;
+} = {}) {
   const profiles = ['Asha', 'Ravi'].map(display_name => ({
     id: display_name.toLowerCase(), display_name, iana_zone: 'Asia/Kolkata',
   }));
   let active = profiles[0].id;
-  const changes: unknown[] = [];
-  let sent = 0;
-  let consentReads = 0;
+  const writes: { path: string; body: unknown }[] = [];
+  const terms = hasTerms ? [
+    { purpose: 'terms', granted: true, version: 'fixture-v0', recorded_at: '2026-12-02T03:00:00Z' },
+    { purpose: 'terms', granted: true, version: 'fixture-v1', recorded_at: '2026-12-03T03:00:00Z' },
+  ] : [];
   const instantUtc = '2026-12-03T04:11:00.000Z';
   await page.route('**/consumer/**', async route => {
     const request = route.request();
@@ -135,18 +143,15 @@ async function liveFixture(page: Page, {
     } });
     if (path === '/consumer/consents') {
       if (request.method() === 'POST') {
-        changes.push(request.postDataJSON());
+        writes.push({ path, body: request.postDataJSON() });
         ai = true;
-      } else consentReads++;
-      return route.fulfill({ json: Object.entries({
-        adult: true, terms: true, birthDetails: true, ai, updates: consentReads > 1, analytics: false,
-      }).flatMap(([purpose, granted]) => [
-        { purpose, granted, version: 'fixture-v1', recorded_at: '2026-12-03T03:00:00Z' },
-        { purpose, granted: !granted, version: 'fixture-v0', recorded_at: '2026-12-02T03:00:00Z' },
-      ]) });
+      }
+      return route.fulfill({ json: ai ? [
+        ...terms, { purpose: 'ai', granted: true, version: 'fixture-v1', recorded_at: instantUtc },
+      ] : terms });
     }
     if (path === '/consumer/ask') {
-      sent++;
+      writes.push({ path, body: request.postDataJSON() });
       await waitForAnswer;
       if (mismatch) active = profiles[1].id;
       const text = 'You can compare collection times that leave room for the handover checks.';
@@ -168,13 +173,13 @@ async function liveFixture(page: Page, {
     }
     await route.fulfill({ status: 404, json: {} });
   });
-  return { changes, sent: () => sent };
+  return writes;
 }
 
 for (const theme of ['light', 'dark'] as const) {
   test('live Ask on a ' + theme + ' phone keeps the empty, consent and chat layouts', async ({ page }) => {
     const c = catalogue('en');
-    const fixture = await liveFixture(page);
+    const writes = await liveFixture(page);
     await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
     await page.goto('/ask?lang=en');
     await page.evaluate(() => document.fonts.ready);
@@ -185,7 +190,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByRole('button', { name: c.askCar, exact: true }).click();
     const consent = page.getByRole('dialog', { name: c.askConsentTitle });
     await expect(consent).toBeVisible();
-    expect(fixture.sent()).toBe(0);
+    expect(writes).toEqual([]);
     await page.screenshot({ path: liveDir + '/' + theme + '-consent-390x844.png' });
     await consent.getByRole('button', { name: c.askConsentNo }).click();
     await expect(page.locator('main')).toHaveAttribute('data-view', 'chat');
@@ -194,7 +199,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.screenshot({ path: liveDir + '/' + theme + '-chat-390x844.png' });
     await page.getByText(c.askWhy, { exact: true }).click();
     await expect(page.locator('.ask-why ol')).toHaveText(c.comingSoon);
-    expect(fixture.changes).toEqual([]);
+    expect(writes).toEqual([{ path: '/consumer/ask', body: { question: c.askCar } }]);
     await page.getByRole('button', { name: /Asha’s chart/ }).click();
     await page.getByRole('button', { name: 'Ravi', exact: true }).click();
     await expect(page.getByText('Hi Ravi,', { exact: false })).toBeVisible();
@@ -202,26 +207,29 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
-test('live Ask preserves latest consent values and marks only phrased text', async ({ page }) => {
-  const c = catalogue('en');
-  let release!: () => void;
-  const waitForAnswer = new Promise<void>(resolve => { release = resolve; });
-  const fixture = await liveFixture(page, { waitForAnswer });
-  await page.goto('/ask?lang=en');
-  await page.getByRole('button', { name: c.askCar, exact: true }).click();
-  await page.getByRole('button', { name: c.askConsentYes }).click();
-  try {
-    await expect(page.locator('main')).toHaveAttribute('data-view', 'stream');
-    await expect(page.locator('.ask-partial')).toHaveAttribute('aria-busy', 'true');
-    await expect(page.locator('.ask-answer .ask-sparkle')).toHaveCount(0);
-  } finally {
-    release();
-  }
-  await expect(page.locator('.ask-answer .ask-sparkle')).toHaveText(c.aiBadge);
-  expect(fixture.changes).toEqual([{
-    adult: true, terms: true, birthDetails: true, ai: true, updates: true, analytics: false, consent_version: 'fixture-v1',
-  }]);
-});
+for (const hasTerms of [false, true]) {
+  test('live Ask saves AI-only consent before asking ' + (hasTerms ? 'with terms' : 'without terms'), async ({ page }) => {
+    const c = catalogue('en');
+    let release!: () => void;
+    const waitForAnswer = new Promise<void>(resolve => { release = resolve; });
+    const writes = await liveFixture(page, { hasTerms, waitForAnswer });
+    await page.goto('/ask?lang=en');
+    await page.getByRole('button', { name: c.askCar, exact: true }).click();
+    await page.getByRole('button', { name: c.askConsentYes }).click();
+    try {
+      await expect(page.locator('main')).toHaveAttribute('data-view', 'stream');
+      await expect(page.locator('.ask-partial')).toHaveAttribute('aria-busy', 'true');
+      await expect(page.locator('.ask-answer .ask-sparkle')).toHaveCount(0);
+    } finally {
+      release();
+    }
+    await expect(page.locator('.ask-answer .ask-sparkle')).toHaveText(c.aiBadge);
+    expect(writes).toEqual([
+      { path: '/consumer/consents', body: { consent_version: hasTerms ? 'fixture-v1' : 'ask-ai-v1', ai: true } },
+      { path: '/consumer/ask', body: { question: c.askCar } },
+    ]);
+  });
+}
 
 test('live Ask shows sign-in after a 401 and ignores a response for another profile', async ({ page, context }) => {
   const signedOut = await context.newPage();
