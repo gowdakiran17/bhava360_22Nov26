@@ -246,13 +246,13 @@
 .ask-topics {
   display: flex;
   gap: 8px;
-  overflow-x: auto;
+  flex-wrap: wrap;
   padding: 3px var(--gutter);
-  scrollbar-width: none;
 }
 .ask-topics button,
 .ask-context,
 .ask-follow-ups button,
+.ask-other-dates .ask-date-option,
 .ask-calendar,
 .ask-stop {
   display: inline-flex;
@@ -718,6 +718,8 @@
 .ask-voice-help { margin: 4px 0 0; color: var(--ink2); font-size: 11px; }
 .ask-other-dates, .ask-history { list-style: none; margin: 6px 0; padding: 0; }
 .ask-date-option { color: var(--ink); padding: 8px 0; text-align: start; }
-.ask-other-dates li + li, .ask-history li + li { border-top: 1px solid var(--hair); }
+.ask-other-dates { display: flex; flex-wrap: wrap; gap: 8px; }
+.ask-other-dates .ask-date-option { padding-inline: 14px; }
+.ask-history li + li { border-top: 1px solid var(--hair); }
 .ask-history p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ask-action-status { color: var(--ink2); font-size: 12px; }

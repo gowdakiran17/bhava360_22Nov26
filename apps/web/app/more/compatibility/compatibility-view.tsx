@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { AIBadge, AppBar, BottomNav, Button, GlyphIcon, Hero, Sheet } from '@bhava360/ui';
 import { CompatibilityArt } from '../illustrations';
+import { askHref } from '../../ask/prefill';
 import { AskOrb, CompatibilitySky, MarsIcon, PairRings, PauseIcon, SendIcon } from './illustrations';
 import { BandDetail } from './gana';
 import { Band, BandIcon, Initial, LockedRow, type BandTone, type Copy } from './sections';
@@ -324,7 +325,7 @@ export function CompatibilityView({ locale, content, profile, profileId = null, 
           {content.life && <Numerology c={c} people={content.people} life={content.life} onAction={openDetail} />}
           {content.ideas.length > 0 && <Ideas c={c} ideas={content.ideas} sample={Boolean(gana)} />}
           <button type="button" className="compat-card compat-ask" onClick={() =>
-            gana ? openDetail(content.ask) : window.location.assign(hrefs.ask)}>
+            gana ? openDetail(content.ask) : window.location.assign(askHref(locale, c.askPairQuestion.replace('{pair}', () => content.title)))}>
             <AskOrb sample={Boolean(gana)} />
             <span className="compat-ask-copy">
               <strong>{content.ask}</strong>

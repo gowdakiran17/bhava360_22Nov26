@@ -1,5 +1,6 @@
 import type { Locale } from '@bhava360/i18n';
 import { usePlanningReminder } from './reminders';
+import { askHref } from '../ask/prefill';
 import { downloadCalendar } from '../ask/calendar';
 import {
   Card,
@@ -161,7 +162,7 @@ export function Reminders({
 export function Ask({ c, soon, sample, locale }: Actions & { sample: boolean; locale: Locale }) {
   function ask(question: string) {
     if (sample) soon(question);
-    else window.location.assign('/ask?' + new URLSearchParams({ question, lang: locale }));
+    else window.location.assign(askHref(locale, question));
   }
   return (
     <Card>

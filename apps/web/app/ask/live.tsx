@@ -7,12 +7,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { Button, EmptyState, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
 import type { AskDTO } from '../../../api/src/consumer/ask';
+import type { AskDailyUsage } from '../../../api/src/consumer/ask-route';
 import type { AskHistory, AskHistoryThread } from '../../../api/src/consumer/ask-extras';
 import type { OtherDate, Range } from '../../../api/src/consumer/ask-timing';
 import { addSaved } from '../saved/store';
 import { downloadCalendar } from './calendar';
 import type { PanchangDTO } from '../../../api/src/consumer/panchang';
 import { SignInCard } from '../signin/sign-in-card';
+import { askDayQuestion, askTopics } from './prefill';
 import { AskScreen } from './ask';
 import type { AskTurn } from './thread';
 
@@ -23,18 +25,26 @@ type State = {
   active: Profile | null;
   today: PanchangDTO | null;
 };
-type Response = AskDTO & { threadId: string | null; answerId: string | null; remaining: number | null };
+type Response = AskDTO & { threadId: string | null; answerId: string | null; remaining: number | null; daily?: AskDailyUsage };
 type Turn = { question: string; data: Response; dates?: OtherDate[] | 'loading' | 'error' };
-type History = { turns: Turn[]; thread?: string; remaining?: number };
+type History = { turns: Turn[]; thread?: string };
 type Purpose = 'adult' | 'terms' | 'birthDetails' | 'ai' | 'updates' | 'analytics';
 type Consent = { purpose: Purpose; version: string; granted: boolean; recorded_at: string };
 const initial: State = { status: 'loading', profiles: [], active: null, today: null };
 
 async function consumer<T>(path: string, signal: AbortSignal, options?: RequestInit): Promise<T> {
   const response = await consumerFetch(path, { ...options, cache: 'no-store', signal });
+  if (response.status === 429 && path.startsWith('ask?')) {
+    const payload = await response.json().catch(() => null);
+    if (payload?.daily) throw new AskRateLimit(payload.daily);
+  }
   if (!response.ok) throw response.status;
   return response.json();
 }
+class AskRateLimit extends Error {
+  constructor(readonly daily: AskDailyUsage) { super('Ask rate limit'); }
+}
+
 function post(body: object): RequestInit {
   return { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
 }
@@ -101,7 +111,7 @@ export function display({ question, data, dates }: Turn, locale: Locale): AskTur
       alternative: rows?.length === 0 ? c.askNoDates : '',
       dates: rows?.map(row => ({
         label: formatDate(locale, row.date) + ' · ' + row.tone + ' · ' + range(row.window),
-        question: interpolate(interpolate(c.askDateQuestion, 'date', row.date), 'question', (feed?.context ?? question).slice(0, 940)),
+        question: (feed?.context ?? question).slice(0, 880) + '\n' + askDayQuestion(locale, row.date),
       })),
       datesPending: dates === 'loading',
       datesFailed: dates === 'error',
@@ -109,18 +119,23 @@ export function display({ question, data, dates }: Turn, locale: Locale): AskTur
       reasons: [],
       basis: feed?.grounded ? c.askPlainBasis : '',
       windowTitle: feed?.purchaseNote ? c.askGoodTimes : c.askTiming,
-      timingEmpty: windows.length === 0 && feed?.text !== c.askNoWindow ? c.askNoWindow : undefined,
+      timingEmpty: Boolean(data.timingDate) && windows.length === 0 && feed?.text !== c.askNoWindow ? c.askNoWindow : undefined,
     },
   };
 }
 
-export function Ask({ locale, date, initialQuestion }: { locale: Locale; date?: string; initialQuestion?: string }) {
+export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   const c = catalogue(locale);
   const [view, setView] = useDailyView(initial, 'ask:' + (date ?? ''), locale);
   const [revision, refresh] = useState(0);
   const [conversation, setConversation] = useState<History>({ turns: [] });
   const conversationRef = useRef(conversation);
-  const { turns, thread, remaining } = conversation;
+  const { turns, thread } = conversation;
+  const [daily, setDaily] = useState<AskDailyUsage>();
+  const [limited, setLimited] = useState<AskDailyUsage>();
+  const [remaining, setRemaining] = useState<number>();
+  const [usageRevision, refreshUsage] = useState(0);
+  const usageVersion = useRef(0);
   const [pending, setPending] = useState<string>();
   const [profileSheet, setProfileSheet] = useState(false);
   const [consent, setConsent] = useState<string>();
@@ -178,6 +193,7 @@ export function Ask({ locale, date, initialQuestion }: { locale: Locale; date?: 
         clearChat();
         saveHistory(conversationRef.current, epoch);
         setHistory([]);
+        refreshUsage(v => v + 1);
       } else if ('messages' in result) {
         setHistoryThread(result.messages);
       } else {
@@ -236,12 +252,34 @@ export function Ask({ locale, date, initialQuestion }: { locale: Locale; date?: 
 
   const historyEndpoint = 'ask-history' + path;
   const profileId = view.active?.id;
+  useEffect(() => {
+    if (!profileId) return;
+    const controller = new AbortController();
+    const version = usageVersion.current;
+    void consumer<AskHistory>('ask/history?usage=1', controller.signal).then(usage => {
+      if (controller.signal.aborted || version !== usageVersion.current || usage.profileId !== profileId || !usage.daily) return;
+      setDaily(usage.daily);
+      setRemaining(Math.max(0, usage.daily.limit - usage.daily.used));
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [profileId, usageRevision]);
+
+  const resetAt = daily?.resetAt;
+  useEffect(() => {
+    if (!resetAt) return;
+    const timer = window.setTimeout(() => {
+      setLimited(undefined);
+      setRemaining(undefined);
+      refreshUsage(v => v + 1);
+    }, Math.max(0, Date.parse(resetAt) - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [resetAt]);
+
   useLayoutEffect(() => {
     const saved = profileId ? savedConsumer<History>(historyEndpoint, locale, true) : undefined;
     replaceHistory({
       turns: saved?.turns ?? [],
       thread: saved?.thread,
-      remaining: profileId ? savedConsumer<History>(historyEndpoint, locale)?.remaining : undefined,
     });
     return () => {
       // The switch handler already aborts the old Ask action before starting the switch.
@@ -265,7 +303,7 @@ export function Ask({ locale, date, initialQuestion }: { locale: Locale; date?: 
   function clearChat() {
     for (const controller of dateRequests.current.values()) controller.abort();
     dateRequests.current.clear();
-    replaceHistory({ turns: [], remaining: conversationRef.current.remaining });
+    replaceHistory({ turns: [] });
     setPending(undefined);
     setConsent(undefined);
     setConsentError(false);
@@ -347,8 +385,12 @@ export function Ask({ locale, date, initialQuestion }: { locale: Locale; date?: 
       const updated = {
         turns: [...current.turns, { question, data }].slice(-20),
         thread: data.threadId ?? current.thread,
-        remaining: data.remaining ?? current.remaining,
       };
+      if (data.daily) setDaily(data.daily);
+      if (data.remaining !== null) {
+        usageVersion.current++;
+        setRemaining(data.remaining);
+      }
       replaceHistory(updated);
       saveHistory(updated, epoch);
     } catch (e) {
@@ -360,8 +402,16 @@ export function Ask({ locale, date, initialQuestion }: { locale: Locale; date?: 
       } else if (e === 404) {
         clearChat();
         refresh(v => v + 1);
+      } else if (e instanceof AskRateLimit) {
+        usageVersion.current++;
+        const { daily } = e;
+        const remaining = Math.max(0, daily.limit - daily.used);
+        setDaily(daily);
+        setRemaining(remaining);
+        if (remaining === 0) setLimited(daily);
+        else setError(c.askBurstLimit);
       } else {
-        setError(e === 429 ? c.askLimit : c.askLiveError);
+        setError(e === 429 ? c.askBurstLimit : c.askLiveError);
         setRetryQuestion(e === 429 ? undefined : question);
       }
     } finally {
@@ -470,7 +520,7 @@ export function Ask({ locale, date, initialQuestion }: { locale: Locale; date?: 
     : view.status === 'empty' ? <EmptyState title={c.dsEmpty}><Button onClick={add}>{c.addProfile}</Button></EmptyState>
     : undefined;
 
-  return <AskScreen initialQuestion={initialQuestion}
+  return <AskScreen
     key={view.active?.id ?? 'ask'}
     locale={locale}
     empty={{
@@ -478,7 +528,7 @@ export function Ask({ locale, date, initialQuestion }: { locale: Locale; date?: 
       date: today ? interpolate(c.askTodayForDate, 'date', formatDate(locale, today.localDate).toLocaleUpperCase(locale)) : c.today,
       lead: today?.feed?.suits ?? c.askTiming,
       ai: today?.feed?.aiLine && today.feed.aiLine === today.feed.suits ? c.aiBadge : undefined,
-      topics: [c.askForYou, c.askCareer, c.askMoney, c.askLove, c.askHealth, c.askTiming],
+      topics: askTopics(locale),
       questions: [c.askCar, c.askJob, c.askSavings, c.askPartner].map(label => ({ label, send: label })),
     }}
     date={c.today + ' · ' + (shown[0]?.time ?? pendingTime ?? '')}
@@ -543,6 +593,13 @@ export function Ask({ locale, date, initialQuestion }: { locale: Locale; date?: 
           }}>{c.askHistoryDelete}</Button>
         </> : <p>{c.askHistoryEmpty}</p>}
       </>}
+    </Sheet>
+    <Sheet open={Boolean(limited)} title={limited
+      ? interpolate(c.askDailyLimitTitle, 'count', new Intl.NumberFormat(locale).format(limited.limit)) : ''}
+      closeLabel={c.closeSheet} onClose={() => setLimited(undefined)}>
+      {limited && <p>{interpolate(c.askDailyLimitReset, 'time', new Intl.DateTimeFormat(locale, {
+        month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+      }).format(new Date(limited.resetAt)))}</p>}
     </Sheet>
     <Sheet open={Boolean(error)} title={error} closeLabel={c.closeSheet} onClose={() => setError('')}>
       {retryQuestion && <Button onClick={() => {
