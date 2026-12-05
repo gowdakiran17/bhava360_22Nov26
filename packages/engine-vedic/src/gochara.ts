@@ -19,6 +19,8 @@ export interface GocharaInput extends BirthDashaInput {
   endUtc: string;
   /** Restrict returned mover rows; Saturn phases and reference chart are unchanged. */
   movers?: readonly Graha[];
+  /** Use only the requested range when callers need ingresses rather than complete episodes. */
+  scope?: 'window';
   /** Same-instant occupancy and kakshya snapshot; defaults to startUtc. */
   atUtc?: string;
   vedha?: 'forward' | 'vipareeta-vedha';
@@ -248,6 +250,9 @@ export function computeGochara(
         longitude,
       );
     }
+    const windows = input.scope === 'window'
+      ? transitWindows(port, body, start, end)
+      : snapshotWindows(port, body, start, end);
     return {
       body,
       longitude,
@@ -257,7 +262,7 @@ export function computeGochara(
       vedha: stable.has('moon')
         ? vedhaAt(kb, body, houses, vedha === 'vipareeta-vedha')
         : null,
-      windows: snapshotWindows(port, body, start, end).map((w) => {
+      windows: windows.map((w) => {
         const s = mod(w.cell, 12);
         return {
           ...dated(w),
@@ -272,7 +277,7 @@ export function computeGochara(
     admin: {
       atUtc: utcAtJulianDay(at),
       rows,
-      saturn: stable.has('moon')
+      saturn: input.scope !== 'window' && stable.has('moon')
         ? saturnPhases(port, kb, start, end, natal.moon, saturn)
         : null,
       convention: {
