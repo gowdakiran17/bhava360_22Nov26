@@ -1,3 +1,4 @@
+import { buildAreaReport, reportKind } from '../apps/api/src/consumer/reports-areas';
 import type { Locale } from '../packages/i18n/src';
 import { buildReportsHub, buildYearAhead } from '../apps/api/src/consumer/reports';
 
@@ -8,10 +9,14 @@ const profile = id === 'asha'
   : { id, name: 'Ravi', city: 'Mysuru', latitude: 12.2958, longitude: 76.6394, birthInstantUtc: '1985-08-03T08:40:00Z' };
 const options = {
   locale: language as Locale, approvedRules: new Set<string>(),
-  enabled: true, environment: 'test', pin: '2026-12-03',
+  enabled: true, numerologyEnabled: !report.endsWith('-off'), environment: 'test', pin: '2026-12-03',
 };
 const input = { ...profile, ...civil };
 const data = report === 'year'
   ? await buildYearAhead(input, 2027, options)
-  : await buildReportsHub(input, options);
+  : (report === 'hub' || report === 'hub-off') ? await buildReportsHub(input, options)
+    : report === 'areas' ? Object.fromEntries(await Promise.all(
+        ['career', 'love-marriage', 'money', 'health'].map(async key => [key, await buildAreaReport(input, reportKind(key), options)]),
+      ))
+    : await buildAreaReport(input, reportKind(report === 'numerology-off' ? 'numerology' : report), options);
 process.stdout.write(JSON.stringify(data));

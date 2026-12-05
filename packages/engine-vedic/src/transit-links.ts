@@ -88,6 +88,7 @@ export function transitLinks(
   natal: Record<string, number>,
   start: number,
   end: number,
+  signsByBody: Map<Graha, ReturnType<typeof transitWindows>>,
 ) {
   const natalLinks: Contact[] = [],
     kakshya: Kakshya[] = [],
@@ -118,15 +119,8 @@ export function transitLinks(
         w.start === start ? input.windowStartUtc : utcAtJulianDay(w.start),
       endUtc: w.end === end ? input.windowEndUtc : utcAtJulianDay(w.end),
     });
-    for (const body of bodies) {
-      for (const w of transitWindows(
-        port,
-        body,
-        start,
-        end,
-        0,
-        input.nodeType,
-      )) {
+    for (const [body, windows] of signsByBody) {
+      for (const w of windows) {
         for (const target of bodies) {
           if (signs[target] === mod(w.cell, 12))
             natalLinks.push({

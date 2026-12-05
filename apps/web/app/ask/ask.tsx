@@ -68,9 +68,11 @@ function EmptyAsk({ copy, content, send }: {
 }
 
 export function AskScreen({
+  initialQuestion,
   locale, empty, turns, pending, date, followUps, profile, footer, onSend,
   changeProfile, newChat, stop, menu, unavailable, initialWhy, gallery, children,
 }: {
+  initialQuestion?: string;
   locale: Locale;
   empty: EmptyContent;
   turns: readonly AskTurn[];
@@ -90,7 +92,7 @@ export function AskScreen({
   children?: ReactNode;
 }) {
   const copy = catalogue(locale);
-  const [question, setQuestion] = useState('');
+  const [question, setQuestion] = useState(initialQuestion ?? '');
   const [voiceAvailable, setVoiceAvailable] = useState<boolean>();
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState(false);

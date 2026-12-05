@@ -103,3 +103,29 @@ it('isolates profile and locale, scrubs birth details, and clears the device on 
   await consumerFetch('chart');
   expect(storage.has(consumerStorageKey)).toBe(false);
 });
+
+it('caches report details by kind, civil day and locale and clears them on account changes', async () => {
+  const career = 'report-area?area=career';
+  const western = 'report-area?area=western';
+  await bootstrap();
+  await consumerFetch(career, {}, 'en');
+  await consumerFetch(career, {}, 'en');
+  expect(requests.filter(path => path.includes('area=career'))).toHaveLength(1);
+  expect(savedConsumer(career, 'en')).toMatchObject({ profileId: 'asha', feed: { language: 'en' } });
+  expect(savedConsumer(western, 'en')).toBeUndefined();
+  expect(savedConsumer(career, 'kn')).toBeUndefined();
+  await consumerFetch(career, {}, 'kn');
+  expect(savedConsumer(career, 'kn')).toMatchObject({ feed: { language: 'kn' } });
+  vi.setSystemTime(new Date('2026-12-05T18:31:00Z'));
+  expect(savedConsumer(career, 'kn')).toBeUndefined();
+  await consumerFetch('profiles/ravi/switch', { method: 'POST' });
+  await bootstrap();
+  await consumerFetch(career, {}, 'kn');
+  expect(savedConsumer(career, 'kn')).toMatchObject({ profileId: 'ravi' });
+  await consumerFetch('session', { method: 'PATCH' });
+  expect(savedConsumer(career, 'kn', true)).toBeUndefined();
+  await bootstrap();
+  await consumerFetch(western);
+  await consumerFetch('logout', { method: 'POST' });
+  expect(savedConsumer(western, 'en', true)).toBeUndefined();
+});

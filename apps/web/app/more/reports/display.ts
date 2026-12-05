@@ -11,12 +11,14 @@ export type HubDisplay = {
   western: string;
   edge: string;
   ready: boolean;
+  numerologyEnabled?: boolean;
 };
 
 type Checklist = { lines: string[]; ai: boolean };
 type Period = { label: string; planet: string; title: string; dates: string; copy: string };
 export type YearDisplay = {
   year: string;
+  addBirthTime?: boolean;
   forName: string;
   chart: string;
   byline: string;
@@ -30,10 +32,10 @@ export type YearDisplay = {
 };
 
 const areas = {
-  career: { title: 'reportsCareer', teaser: 'reportsCareerTeaser', copy: 'reportsCareerCopy', art: 'work', minutes: 6 },
-  relationships: { title: 'reportsRelationships', teaser: 'reportsRelationshipsTeaser', copy: 'reportsRelationshipsCopy', art: 'love', minutes: 6 },
-  money: { title: 'reportsMoney', teaser: 'reportsMoneyTeaser', copy: 'reportsMoneyCopy', art: 'money', minutes: 5 },
-  health: { title: 'reportsHealth', teaser: 'reportsHealthTeaser', copy: 'reportsHealthCopy', art: 'health', minutes: 4 },
+  career: { slug: 'career', title: 'reportsCareer', teaser: 'reportsCareerTeaser', copy: 'reportsCareerCopy', art: 'work', minutes: 6 },
+  relationships: { slug: 'love-marriage', title: 'reportsRelationships', teaser: 'reportsRelationshipsTeaser', copy: 'reportsRelationshipsCopy', art: 'love', minutes: 6 },
+  money: { slug: 'money', title: 'reportsMoney', teaser: 'reportsMoneyTeaser', copy: 'reportsMoneyCopy', art: 'money', minutes: 5 },
+  health: { slug: 'health', title: 'reportsHealth', teaser: 'reportsHealthTeaser', copy: 'reportsHealthCopy', art: 'health', minutes: 4 },
 } as const;
 export const hubAreas = [areas.career, areas.relationships, areas.money, areas.health];
 export const yearAreas = [areas.career, areas.money, areas.relationships, areas.health];
@@ -46,7 +48,7 @@ export const windowSlots = [1, 2, 3, 4, 5, 6] as const;
 export type ReportProps = {
   c: Strings;
   sample: boolean;
-  comingSoon: (title: string) => void;
+  openNotice: (title: string) => void;
   localized: (path: string) => string;
 };
 
@@ -54,7 +56,7 @@ function fill(copy: string, values: Record<string, string>) {
   return copy.replace(/\{(\w+)\}/g, (_, key: string) => values[key]);
 }
 
-function formatters(locale: Locale, timeZone: string) {
+export function formatters(locale: Locale, timeZone: string) {
   const date = new Intl.DateTimeFormat(locale, { timeZone, day: 'numeric', month: 'short', year: 'numeric' });
   return {
     date: (instant: string) => date.format(new Date(instant)),
@@ -85,20 +87,21 @@ export function hubDisplay(c: Strings, locale: Locale, name: string, data: Repor
   ].filter(Boolean).join(' · ');
   return {
     name: name || c.appName,
-    date: data && name ? fill(c.reportsLiveDate, { date: date(data.instantUtc), name }) : c.comingSoon,
-    intro: chart || c.comingSoon,
+    date: data && name ? fill(c.reportsLiveDate, { date: date(data.instantUtc), name }) : '',
+    intro: chart,
     numberArt: [lifePath, birthday].filter(Boolean).join('·') || '–',
-    numbers: lifePath && birthday ? fill(c.reportsLiveNumbers, { lifePath, birthday }) : c.comingSoon,
-    western: western || c.comingSoon,
-    edge: first?.western.rising ? c.reportsLiveWestern : c.comingSoon,
+    numbers: lifePath && birthday ? fill(c.reportsLiveNumbers, { lifePath, birthday }) : '',
+    western: western,
+    edge: first?.western.rising ? c.reportsLiveWestern : '',
     ready: Boolean(first),
+    numerologyEnabled: first?.numerologyEnabled ?? false,
   };
 }
 
 export function yearDisplay(c: Strings, locale: Locale, name: string, data: YearAheadDTO | null): YearDisplay {
   const { date, month, monthStamp, number } = formatters(locale, data?.timeZone ?? 'UTC');
   const feed = data?.feed;
-  const soon = c.comingSoon;
+  const unavailable = c.reportLiveUnavailable;
   const chart = [...signs(c, feed?.rising, feed?.moon), data?.city].filter(Boolean).join(' · ');
   const periodDate = (stamp: string | { month: string } | null) =>
     typeof stamp === 'string' ? date(stamp) : stamp ? monthStamp(stamp.month) : null;
@@ -107,33 +110,31 @@ export function yearDisplay(c: Strings, locale: Locale, name: string, data: Year
     const from = periodDate(period?.start ?? null);
     const until = periodDate(period?.end ?? null);
     return {
-      label, planet: period?.lord ?? soon, title: period?.title ?? soon,
+      label, planet: period?.lord ?? label, title: period?.title ?? '',
       dates: from && until ? from + ' – ' + until
         : from ? fill(c.reportsLiveFrom, { date: from })
-        : until ? fill(c.reportsLiveUntil, { date: until }) : soon,
-      copy: period?.text ?? soon,
+        : until ? fill(c.reportsLiveUntil, { date: until }) : '',
+      copy: period?.text ?? unavailable,
     };
   });
-  const checklist = (value: Checklist | undefined) => value?.lines.length ? value : { lines: [soon], ai: false };
+  const checklist = (value: Checklist | undefined) => value?.lines.length ? value : { lines: [unavailable], ai: false };
   return {
     year: number(data?.year ?? 2027),
+    addBirthTime: data?.birthTimeKnown === false,
     forName: name ? fill(c.reportsLiveFor, { name }) : c.reportsYear,
-    chart: chart || soon,
-    byline: data ? fill(c.reportsLiveByline, { date: date(data.instantUtc), minutes: number(8) }) : soon,
+    chart,
+    byline: data ? fill(c.reportsLiveByline, { date: date(data.instantUtc), minutes: number(8) }) : '',
     summary: checklist(feed?.summary),
     periods,
-    note: feed?.periodNote ?? soon,
-    shifts: shiftArt.map((_, index) => {
-      const shift = feed?.shifts[index];
+    note: feed?.periodNote ?? unavailable,
+    shifts: (feed?.shifts ?? []).map(shift => {
       return {
-        title: shift?.planet ? fill(c.reportsLiveShift, { planet: shift.planet }) : soon,
-        date: shift ? fill(c.reportsLiveFrom, { date: date(shift.atUtc) }) : soon,
-        copy: shift?.text ?? soon,
+        title: shift?.planet ? fill(c.reportsLiveShift, { planet: shift.planet }) : unavailable,
+        date: fill(c.reportsLiveFrom, { date: date(shift.atUtc) }),
+        copy: shift?.text ?? unavailable,
       };
     }),
-    windows: windowSlots.map((_, index) => {
-      const window = feed?.windows[index];
-      if (!window) return { months: '–', title: soon, date: soon, copy: soon };
+    windows: (feed?.windows ?? []).map(window => {
       const end = new Date(Date.parse(window.endUtc) - 1).toISOString();
       const firstMonth = month(window.startUtc);
       const lastMonth = month(end);
@@ -141,11 +142,11 @@ export function yearDisplay(c: Strings, locale: Locale, name: string, data: Year
       return {
         months, title: window.title ?? months,
         date: date(window.startUtc) + ' – ' + date(end),
-        copy: window.text ?? soon,
+        copy: window.text ?? unavailable,
       };
     }),
     areas: yearAreas.map((_, index) => ({
-      text: feed?.areas[index]?.text ?? soon,
+      text: feed?.areas[index]?.text ?? unavailable,
       ai: feed?.areas[index]?.ai ?? false,
     })),
     tips: checklist(feed?.tips),
