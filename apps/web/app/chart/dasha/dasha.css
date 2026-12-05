@@ -361,3 +361,14 @@
 
 .dasha-dialog .sheet::backdrop { background: var(--dates-backdrop); }
 .dasha-section .dasha-row[data-active='true'] { scroll-margin-bottom: 76px; }
+
+.dasha-period-wording {
+  margin: 0;
+  padding: 0 14px 12px;
+  color: var(--dasha-muted);
+}
+.dasha-event .dasha-add {
+  width: auto;
+  margin: 0;
+  white-space: normal;
+}

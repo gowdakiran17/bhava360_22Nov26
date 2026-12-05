@@ -2,6 +2,7 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import type { ChartDTO } from '../../../api/src/consumer/chart';
 import { fill } from '../home/chrome';
 import { houseLabel, strengthTiles, type ChartData, type Copy } from './model';
+import { navamsaHelp } from './live-display';
 import type { Grade } from './grade';
 
 export function chartBirth(c: Copy, data: Pick<ChartDTO, 'birthDate' | 'birthTime'>) {
@@ -67,7 +68,21 @@ export function presentChart(locale: Locale, data: ChartDTO): ChartData | null {
     [[moon.sign.name, moon.nakshatra].filter(Boolean).join(' · '), chart.identity.moon],
     [sun.sign.name, chart.identity.sun],
   ];
+  const motion = (p: { key: string; retrograde: boolean }) => !p.retrograde ? null :
+    p.key === 'Rahu' || p.key === 'Ketu' ? c.chartReverse : c.chartLiveRetrograde;
+  const d9 = chart.navamsa;
   return {
+    navamsa: d9 ? {
+      houses: Object.fromEntries(d9.houses.map(({ sign, number }) => [
+        sign.key, { n: number, label: sign.name ?? unavailable },
+      ])),
+      planets: d9.placements.map(p => ({
+        key: p.key, name: p.name ?? unavailable, sign: p.sign.name ?? unavailable,
+        signKey: p.sign.key, house: p.house, motion: motion(p),
+      })),
+      gridHelp: navamsaHelp(locale, d9.rising?.name, c.chartLiveGridHelp),
+      text: d9.text,
+    } : undefined,
     missingBirthTime,
     identityNote: identityLines
       .flatMap(([value, line]) => line ? [[value, line].filter(Boolean).join(' · ')] : [])
@@ -99,11 +114,7 @@ export function presentChart(locale: Locale, data: ChartDTO): ChartData | null {
       name: p.name ?? unavailable,
       sign: p.sign.name ?? unavailable,
       house: p.house,
-      motion: p.retrograde
-        ? p.key === 'Rahu' || p.key === 'Ketu'
-          ? c.chartReverse
-          : c.chartLiveRetrograde
-        : null,
+      motion: motion(p),
       text: p.text ?? unavailable,
     })),
     strengths: strengthTiles.map((key, index) => {

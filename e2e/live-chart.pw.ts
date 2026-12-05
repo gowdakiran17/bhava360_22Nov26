@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { catalogue, dashaCatalogue, type Locale } from '../packages/i18n/src';
+import { catalogue, chartDivisionCatalogue, dashaCatalogue, type Locale } from '../packages/i18n/src';
 import type { ChartDTO } from '../apps/api/src/consumer/chart';
 import type { ChartAreasDTO } from '../apps/api/src/consumer/chart-areas';
 import type { DashaDTO } from '../apps/api/src/consumer/dasha';
@@ -32,11 +32,12 @@ async function mockSession(page: Page, locale: Locale) {
       return route.fulfill({ json: { active_profile_id: data[active].dasha.profileId } });
     if (url.pathname === '/consumer/profiles')
       return route.fulfill({ json: data.map(p => ({ id: p.dasha.profileId, display_name: p.dasha.name })) });
-    if (url.pathname === '/consumer/profiles/ravi/switch') {
+    const target = data.findIndex(p => url.pathname === '/consumer/profiles/' + p.chart.profileId + '/switch');
+    if (target >= 0) {
       expect(route.request().method()).toBe('POST');
       ++switched;
-      active = 1;
-      return route.fulfill({ json: { active_profile_id: 'ravi' } });
+      active = target;
+      return route.fulfill({ json: { active_profile_id: data[active].chart.profileId } });
     }
     if (url.pathname === '/consumer/chart') return route.fulfill({ json: data[active].chart });
     if (url.pathname === '/consumer/transits' && url.searchParams.get('view') === 'areas')
@@ -122,13 +123,16 @@ test('LIVE-06 persists dated personal notes and reminder preferences on device',
   await page.goto(path('dasha/events', 'en'));
   await expect(page.locator('.dasha-list .dasha-row').first()).toBeVisible();
   await expect(page.locator('.dasha-compare .dasha-row')).toHaveCount(2);
-  await page.getByRole('button', { name: d.add, exact: true }).click();
-  await page.getByLabel(c.chartEventNote).fill('Asha’s personal note');
-  await page.getByLabel(c.chartEventDate).fill('1999-01-20');
+  const divisions = chartDivisionCatalogue('en');
+  await page.goto(path('dasha', 'en'));
+  await page.getByRole('button', { name: divisions.chartAddOwnEvent, exact: true }).click();
+  await page.getByLabel(divisions.chartEventTitle).fill('Asha’s personal note');
+  await page.getByLabel(c.chartEventDate).fill('2026-12-03');
   await page.getByRole('button', { name: d.save, exact: true }).click();
-  await expect(page.getByRole('button', { name: /Asha’s personal note/ })).toBeVisible();
+  await expect(page.getByText('Asha’s personal note', { exact: true })).toBeVisible();
+  await expect(page.locator('.dasha-list .dasha-event')).toContainText('Asha’s personal note');
   await page.reload();
-  await expect(page.getByRole('button', { name: /Asha’s personal note/ })).toBeVisible();
+  await expect(page.getByText('Asha’s personal note', { exact: true })).toBeVisible();
   await page.goto(path('transits', 'en'));
   await page.getByRole('switch').click();
   await expect(page.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
@@ -136,11 +140,17 @@ test('LIVE-06 persists dated personal notes and reminder preferences on device',
   await expect(page.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
   expect(writes).toEqual([]);
   await page.goto(path('dasha/events', 'en'));
-  await expect(page.getByRole('button', { name: /Asha’s personal note/ })).toBeVisible();
+  await expect(page.getByText('Asha’s personal note', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Asha · ' + c.dsSwitch, exact: true }).click();
   await page.getByRole('button', { name: 'Ravi', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Ravi · ' + c.dsSwitch, exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Asha’s personal note/ })).toHaveCount(0);
+  await expect(page.getByText('Asha’s personal note', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ravi · ' + c.dsSwitch, exact: true }).click();
+  await page.getByRole('button', { name: 'Asha', exact: true }).click();
+  await page.getByRole('button', { name: divisions.chartDeleteEvent + ' · Asha’s personal note', exact: true }).click();
+  await expect(page.getByText('Asha’s personal note', { exact: true })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText('Asha’s personal note', { exact: true })).toHaveCount(0);
 });
 
 test('LIVE-06 handles sign-in, missing profiles and retryable errors', async ({ page }) => {
@@ -217,4 +227,85 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       expect(await page.getByRole('main').innerText()).not.toMatch(placeholders);
     }
   });
+}
+
+for (const locale of ['en', 'kn', 'hi'] as const) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`North and Navamsa on a 360px phone in ${locale} ${theme}`, async ({ page }) => {
+      const { data } = await mockSession(page, locale);
+      const c = catalogue(locale);
+      const divisions = chartDivisionCatalogue(locale);
+      const [asha, ravi, dev] = data;
+      const north = page.getByRole('radio', { name: c.chartNorth, exact: true });
+      const south = page.getByRole('radio', { name: c.chartSouth, exact: true });
+      const d9 = page.getByRole('radio', { name: c.chartD9, exact: true });
+      const grid = page.locator('.kundali-grid');
+      const rising = grid.locator('[data-rising=true]');
+      const prefix = `${dir}/division-${locale}-${theme}`;
+      const captureGrid = (name: string) => grid.screenshot({
+        path: prefix + '-' + name + '.png',
+        style: '.bottom-nav { visibility: hidden }',
+      });
+      await page.setViewportSize({ width: 360, height: 800 });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.goto(path('dasha', locale));
+      const rows = page.locator('.dasha-list .dasha-row');
+      await expect(rows).toHaveCount(asha.dasha.feed!.mainPeriods.length);
+      for (const [index, period] of asha.dasha.feed!.mainPeriods.entries()) {
+        await expect(rows.nth(index)).toContainText(period.lord!);
+        await expect(rows.nth(index).locator('small')).toContainText(' – ');
+      }
+      await expect(page.locator('.dasha-period-wording'))
+        .toHaveText(asha.dasha.feed!.mainPeriods.flatMap(p => p.text ?? []));
+      await page.screenshot({ path: prefix + '-asha-dasha.png' });
+      await page.goto('/chart?lang=' + locale);
+      await expect(rising).toContainText(c[`chartShort${asha.chart.chart!.lagna!.sign.key}`]);
+      await north.focus();
+      await north.press('Space');
+      await expect(grid).toHaveClass(/kundali-north/);
+      await expect(grid.locator('.kundali-cell')).toHaveCount(12);
+      await captureGrid('asha-north-d1');
+      await d9.check();
+      const navamsa = asha.chart.chart!.navamsa!;
+      expect(navamsa.rising).toBeUndefined();
+      await expect(page.getByText(divisions.chartChooseSouth, { exact: false })).toBeVisible();
+      await page.screenshot({ path: prefix + '-asha-north-d9.png' });
+      await south.check();
+      await expect(rising).toHaveCount(0);
+      for (const planet of navamsa.placements)
+        await expect(grid.getByRole('group', { name: new RegExp(planet.name!) })).toHaveCount(1);
+      await expect(page.getByText(navamsa.text!, { exact: true })).toBeVisible();
+      await expect(grid.locator('.kundali-center')).toContainText(c.chartLahiri.replace(/^D1/, 'D9'));
+      await captureGrid('asha-south-d9');
+      await page.getByRole('button', { name: /Asha/ }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Ravi', exact: true }).click();
+      await north.check();
+      const raviD9 = ravi.chart.chart!.navamsa!;
+      await expect(rising).toHaveAccessibleName(new RegExp(raviD9.rising!.name!));
+      await expect(grid.locator('.kundali-cell')).toHaveCount(12);
+      for (const planet of raviD9.placements)
+        await expect(grid.getByRole('group', { name: new RegExp(planet.name!) })).toHaveCount(1);
+      await captureGrid('ravi-north-d9');
+      await south.check();
+      await expect(rising).toHaveAccessibleName(new RegExp(raviD9.rising!.name!));
+      await page.getByRole('button', { name: /Ravi/ }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Dev', exact: true }).click();
+      await expect(page.getByRole('button', { name: /Dev/ })).toBeVisible();
+      await expect(grid.locator('.kundali-cell')).toHaveCount(12);
+      await expect(rising).toHaveCount(0);
+      await expect(page.getByText(divisions.chartNavamsaBirthTime, { exact: true })).toBeVisible();
+      for (const planet of dev.chart.chart!.navamsa!.placements)
+        await expect(grid.getByRole('group', { name: new RegExp(planet.name!) })).toHaveCount(1);
+      await captureGrid('dev-south-d9');
+      await north.check();
+      await expect(grid).toHaveCount(0);
+      await expect(page.getByText(divisions.chartChooseSouth, { exact: false })).toBeVisible();
+      await page.screenshot({ path: prefix + '-dev-north-d9.png' });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+      await page.goto(path('dasha', locale));
+      await expect(page.locator('.dasha-hero')).toContainText(c.chartAddBirthTime);
+      await expect(rows).toHaveCount(0);
+      await page.screenshot({ path: prefix + '-dev-dasha.png' });
+    });
+  }
 }

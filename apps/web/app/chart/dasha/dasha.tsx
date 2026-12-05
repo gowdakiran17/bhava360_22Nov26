@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react';
-import { catalogue, dashaCatalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, chartDivisionCatalogue, dashaCatalogue, type Locale } from '@bhava360/i18n';
 import { BottomNav, GlyphIcon, Sheet } from '@bhava360/ui';
-import { addSaved, listSaved, savedChangeEvent, type SavedItems } from '../../saved/store';
+import { addSaved, listSaved, removeSaved, savedChangeEvent, type SavedItems } from '../../saved/store';
 import type { DashaDTO } from '../../../../api/src/consumer/dasha';
 import { ChartFeedStatus, ChartProfile, useChartFeed } from '../live-feed';
 import { useChartReminder } from '../reminder';
@@ -86,6 +86,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
 }) {
   const c = dashaCatalogue(locale);
   const nav = catalogue(locale);
+  const division = chartDivisionCatalogue(locale);
   const live = useChartFeed<DashaDTO, DashaDisplay | null>(
     sample ? null : 'dasha' + (pin ? '?date=' + encodeURIComponent(pin) : ''),
     locale,
@@ -95,18 +96,18 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
   const [remind, toggleReminder] = useChartReminder(Boolean(sample));
   const [sheet, setSheet] = useState(false);
   const [detail, setDetail] = useState<{ title: string; note?: string }>();
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<string | null>(null);
   const [events, setEvents] = useState<Event[]>(sample?.events ?? []);
   const [saved, setSaved] = useState<{ profileId: string; events: SavedItems['event'][] }>();
   const [saveFailed, setSaveFailed] = useState(false);
   const profileId = live.status === 'ready' ? live.active : null;
   useEffect(() => {
-    if (!profileId || view !== 'events') return;
+    if (!profileId) return;
     const refresh = () => setSaved({ profileId, events: listSaved('event', profileId) });
     refresh();
     window.addEventListener(savedChangeEvent, refresh);
     return () => window.removeEventListener(savedChangeEvent, refresh);
-  }, [profileId, view]);
+  }, [profileId]);
   const title = view === 'timeline' ? c.title : view === 'period' ? display?.periodTitle ?? c.main : c.events;
   const href = (path: string) => chartHref(path, locale, preserveLocale, pin, Boolean(sample));
   const format = (value: string, options: Intl.DateTimeFormatOptions) =>
@@ -116,6 +117,8 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
   const empty = display?.empty ?? nav.chartNoDates;
   const context = display?.headline ?? empty;
   const main = display?.main ?? [];
+  const chartPeriods = main.filter(({ segment }) => !segment || (segment.start < 1 && segment.end > 0));
+  const currentWording = main.find(period => period.current)?.wording;
   const sub = display?.sub ?? [];
   const marker = (position: number | undefined, active = true) =>
     active && position !== undefined ? [{ at: position, current: true }] : [];
@@ -128,17 +131,33 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
       if (!profileId || !name || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
       const ok = addSaved('event', profileId, { id: window.crypto.randomUUID(), title: name, date });
       setSaveFailed(!ok);
-      if (ok) setAdding(false);
+      if (ok) setAdding(null);
       return;
     }
     const month = String(data.get('month') ?? '');
     if (!name || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return;
     setEvents(previous => [...previous, { name, month }].sort((a, b) => a.month.localeCompare(b.month)));
-    setAdding(false);
+    setAdding(null);
   }
 
   const upcoming = display?.changes?.map(({ name, date }) => ({ id: date + name, title: name, date })) ?? [];
   const personal = saved && saved.profileId === profileId ? saved.events : [];
+  const periodFor = (date: string) => main.find(p => p.dates && p.dates.start <= date && date < p.dates.end);
+  function personalRow(event: SavedItems['event'], period?: string) {
+    return <div className="dasha-row dasha-event" key={event.id}>
+      <time dateTime={event.date}><b>{format(event.date, { year: 'numeric' })}</b>
+        <small>{format(event.date, { day: 'numeric', month: 'short' })}</small></time>
+      <span><strong>{event.title}</strong>{period && <small>{c.inPeriod.replace('{period}', period)}</small>}</span>
+      <button type="button" className="dasha-add" aria-label={division.chartDeleteEvent + ' · ' + event.title}
+        onClick={() => profileId && setSaveFailed(!removeSaved('event', profileId, event.id))}>
+        {division.chartDeleteEvent}
+      </button>
+    </div>;
+  }
+  const addControl = (sample || profileId) && <button className="dasha-add" type="button" onClick={() => {
+    setSaveFailed(false);
+    setAdding(profileId ?? 'demo');
+  }}><GlyphIcon name="plus" size={17} />{sample ? c.add : division.chartAddOwnEvent}</button>;
   const lifeEvents = [...upcoming, ...personal].sort((a, b) => a.date.localeCompare(b.date));
 
   return <main className="phone-shell dasha-shell" lang={locale}>
@@ -157,7 +176,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
         <Section title={c.timeline} aside={c.age}>
           <p className="dasha-intro">{sample ? c.timelineIntro : c.liveTimelineIntro}</p>
           <div className="dasha-panel dasha-bars">
-            {main.map(({ id, lord, caption, current, segment }) =>
+            {chartPeriods.map(({ id, lord, caption, current, segment }) =>
               <div className="dasha-bar" key={id}>
                 <span><strong>{lord}</strong><small>{caption}</small></span>
                 <Track segments={segment ? [segment] : []} markers={marker(display.mainMarker, current)} />
@@ -167,12 +186,21 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
           </div>
         </Section>
         <Section title={c.mainPeriods}>
+          {!main.length && <p>{empty}</p>}
           <div className="dasha-panel dasha-list">
-            {main.map(({ id, title: label, note, current }) =>
-              <Row key={id} title={label} note={note} active={current}
-                href={current ? href(root + '/period') : undefined}
-                action={current ? undefined : () => setDetail({ title: label, note })} />)}
+            {main.map(({ id, title: label, lord, note, wording, current }) =>
+              <div key={id}>
+                <Row title={label} note={note} active={current}
+                  href={current ? href(root + '/period') : undefined}
+                  action={current ? undefined : () => setDetail({ title: label, note: [note, wording].filter(Boolean).join(' · ') })} />
+                {wording && <p className="dasha-period-wording">{wording}</p>}
+                {personal.filter(event => periodFor(event.date)?.id === id)
+                  .sort((a, b) => a.date.localeCompare(b.date)).map(event => personalRow(event, lord))}
+              </div>)}
           </div>
+          {!sample && personal.filter(event => !periodFor(event.date)).map(event => personalRow(event))}
+          {!sample && addControl}
+          {!sample && saveFailed && !adding && <p role="alert">{nav.chartEventSaveFailed}</p>}
         </Section>
         <Section title={c.next}>
           <div className="dasha-panel">
@@ -188,6 +216,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
       </>}
       {display && view === 'period' && <>
         <Headline label={display.periodLabel}>{display.periodHeadline}</Headline>
+        {currentWording && <Reading c={c} empty="" copy={{ text: currentWording, aiLine: null }} />}
         <Section title={display.placementsTitle}>
           <div className="dasha-panel dasha-list dasha-placements">
             {display.placements.map((text, index) => <Row key={index} title={text}
@@ -256,6 +285,8 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
             </button>;
           })}
           {!sample && (lifeEvents.length ? lifeEvents.map(({ id, title: name, date }) => {
+            const event = personal.find(item => item.id === id);
+            if (event) return personalRow(event, periodFor(date)?.lord);
             const formatted = format(date, { day: 'numeric', month: 'short', year: 'numeric' });
             return <button className="dasha-row dasha-event" key={id} type="button"
               onClick={() => setDetail({ title: name, note: formatted })}>
@@ -264,14 +295,10 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
               <span><strong>{name}</strong></span>
               <GlyphIcon name="chev" size={18} />
             </button>;
-          }) : <p>{empty}</p>)}
+          }) : <p>{division.chartNoOwnEvents}</p>)}
         </div>
-        {(sample || profileId) && <button className="dasha-add" type="button" onClick={() => {
-          setSaveFailed(false);
-          setAdding(true);
-        }}>
-          <GlyphIcon name="plus" size={17} />{c.add}
-        </button>}
+        {addControl}
+        {!sample && saveFailed && !adding && <p role="alert">{nav.chartEventSaveFailed}</p>}
         <Section title={display.periodTitle}>
           <div className="dasha-panel dasha-bars">
             <div className="dasha-bar">
@@ -290,10 +317,11 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
                 <Row key={label} title={label + ' · ' + title} note={text} />) : <p>{empty}</p>}
           </div>
         </Section>
-        {adding && <div className="dasha-dialog">
-          <Sheet open onClose={() => setAdding(false)} title={c.add} closeLabel={c.close}>
+      </>}
+      {display && adding && adding === (sample ? 'demo' : profileId) && <div className="dasha-dialog">
+          <Sheet open onClose={() => setAdding(null)} title={sample ? c.add : division.chartAddOwnEvent} closeLabel={c.close}>
             <form className="dasha-form" onSubmit={saveEvent}>
-              <label>{sample ? c.eventName : nav.chartEventNote}<input name="name" required maxLength={80} /></label>
+              <label>{sample ? c.eventName : division.chartEventTitle}<input name="name" required maxLength={80} /></label>
               {sample ? <label>{c.eventMonth}<input name="month" type="month" required
                 min={sample.addEventMin} max={display.today.slice(0, 7)} /></label>
                 : <label>{nav.chartEventDate}<input name="date" type="date" required /></label>}
@@ -302,7 +330,6 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample 
             </form>
           </Sheet>
         </div>}
-      </>}
       <footer>{sample ? c.footer : c.liveFooter}</footer>
     </div>
     <BottomNav floating active="chart" label={nav.navigation}

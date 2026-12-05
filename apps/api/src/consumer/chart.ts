@@ -117,10 +117,11 @@ export async function buildChart(
     periodInstantUtc: instantUtc,
   }).public;
   const matches = matcher.computeFacts(natal, []);
+  const navamsaMatches = matcher.computeNavamsa(facts);
   const approved = new Set(approvedRules);
   if (environment === 'test') {
     const { signals } = fromVedicNatalReadings(
-      matches,
+      [...matches, ...navamsaMatches],
       calendarWindow(localDate, 'day', timeZone),
       timePrecision,
     );
@@ -197,6 +198,20 @@ export async function buildChart(
         number: ((index + 1 - lagna.sign.number + 12) % 12) + 1,
       }))
     : [];
+  const d9 = facts.vargas.D9;
+  const d9Rising = timePrecision === 'unknown' ? null : d9.positions.lagna?.interpretationSign;
+  const navamsa = d9.read_access === 'MVP' ? {
+    ...(d9Rising ? { rising: sign(d9Rising) } : {}),
+    houses: signs.map((_, index) => ({
+      sign: sign(index + 1),
+      number: d9Rising ? ((index + 1 - d9Rising + 12) % 12) + 1 : null,
+    })),
+    placements: placements.map(p => {
+      const point = d9.positions[p.key.toLowerCase() as keyof VedicFacts['grahas']];
+      return { key: p.key, name: p.name, sign: sign(point.sign), house: point.house, retrograde: p.retrograde };
+    }),
+    text: [...new Set(navamsaMatches.flatMap(match => text(match) ?? []))].join(' ') || null,
+  } : null;
   const ruler = (house: number) =>
     placements.find(
       (p) => p.key.toLowerCase() === houseLord(house)?.evidence[0],
@@ -238,6 +253,7 @@ export async function buildChart(
     ...meta,
     chart: {
       lagna,
+      navamsa,
       houses: houses.map(house => {
         const lord = ruler(house.number);
         return {

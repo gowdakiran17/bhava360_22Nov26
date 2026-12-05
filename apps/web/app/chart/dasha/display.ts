@@ -1,10 +1,11 @@
 import type { DashaDTO } from '../../../../api/src/consumer/dasha';
 import { catalogue, dashaCatalogue, type Locale } from '@bhava360/i18n';
-import { chartDate, chartPosition } from '../live-display';
+import { chartCivilDate, chartDate, chartPosition } from '../live-display';
 
 export type Segment = { start: number; end: number; active?: boolean };
 type Period = {
   id: string; lord: string; caption: string; title: string; note: string;
+  wording?: string | null; dates?: { start: string; end: string };
   current: boolean; past?: boolean; segment?: Segment;
 };
 type Reading = { text: string | null; aiLine: string | null };
@@ -20,7 +21,7 @@ export type DashaDisplay = {
   finer: { title: string; dates: string; current: boolean }[];
   subReading: Reading; tries: [string, string]; traditionTitle: string; tradition: string;
   changes?: { name: string; date: string }[];
-  compare?: { label: string; title: string; text: string }[];
+  compare?: { label: string; title: string; text?: string }[];
   empty?: string;
   eventBar: { title: string; caption: string };
 };
@@ -58,19 +59,22 @@ export function liveDasha(data: DashaDTO, locale: Locale): DashaDisplay | null {
     return Math.max(0, Number(civil.slice(0, 4)) - birthYear - Number(civil.slice(4) < axisStart.slice(4)));
   };
   const contains = (a: string, b: string) => Date.parse(a) <= time && time < Date.parse(b);
-  const main: Period[] = feed.mainPeriods.filter(p => Date.parse(p.endUtc) > Date.parse(axisStart) && Date.parse(p.startUtc) < Date.parse(axisEnd))
+  const main: Period[] = feed.mainPeriods
     .map(({ lord, startUtc, endUtc, text }) => {
       const current = contains(startUtc, endUtc);
       return {
         id: startUtc, lord: lord ?? empty, title: (lord ?? empty) + ' · ' + year(startUtc) + '–' + year(endUtc),
-        note: text ?? range(startUtc, endUtc),
+        note: range(startUtc, endUtc), wording: text,
+        dates: { start: chartCivilDate(startUtc, timeZone), end: chartCivilDate(endUtc, timeZone) },
         caption: c.ageRange.replace('{range}', new Intl.NumberFormat(locale).format(age(startUtc)) + '–' +
           new Intl.NumberFormat(locale).format(age(endUtc))),
         current, segment: { start: chartPosition(axisStart, axisEnd, startUtc), end: chartPosition(axisStart, axisEnd, endUtc), active: current },
       };
     });
   if (!main.length && major) main.push({
-    id: 'main', lord: major, title: major, note: feed.overview.text ?? noReading, caption: empty, current: true,
+    id: 'main', lord: major, title: major, current: true,
+    note: range(feed.main?.start ?? null, feed.main?.end ?? null),
+    wording: feed.overview.text, caption: empty,
   });
   const a = stamp(feed.main?.start ?? null), b = stamp(feed.main?.end ?? null);
   const sub: Period[] = feed.subPeriods.map(({ lord, startUtc, endUtc }, index) => {
@@ -97,7 +101,7 @@ export function liveDasha(data: DashaDTO, locale: Locale): DashaDisplay | null {
   const compare = [active, feed.mainPeriods.find(p => p.startUtc === feed.nextMain?.startUtc)].flatMap((p, index) =>
     p?.lord ? [{
       label: index ? labels.chartNextChapter : labels.chartCurrentChapter,
-      title: p.lord + ' · ' + range(p.startUtc, p.endUtc), text: p.text ?? noReading,
+      title: p.lord + ' · ' + range(p.startUtc, p.endUtc), text: p.text ?? undefined,
     }] : []);
   return {
     empty, compare,

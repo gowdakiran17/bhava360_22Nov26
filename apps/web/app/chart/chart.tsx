@@ -192,8 +192,8 @@ export function Chart({
     [
       c.chartBirth,
       <Kundali
-        key={view.active}
         c={c}
+        locale={locale}
         data={data}
         selected={sheet}
         open={open}
@@ -274,7 +274,7 @@ export function Chart({
         selected={view.active ?? ''}
         profiles={view.profiles}
         open={sheet === c.dsSwitch}
-        onSelect={select}
+        onSelect={id => { open(''); select(id); }}
         onClose={() => open('')}
       />
       <div className={sheetTitle}>

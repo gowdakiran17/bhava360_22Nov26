@@ -705,3 +705,81 @@
 .house-detail .right-now {
   padding: 8px 10px;
 }
+
+.kundali-cell-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+}
+.kundali-cell-heading {
+  display: contents;
+}
+.kundali-cell sup {
+  font-size: .7em;
+}
+.kundali-north {
+  position: relative;
+  display: block;
+  background: var(--card2);
+}
+.kundali-north .kundali-cell {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+}
+.kundali-north .kundali-cell[aria-pressed='true'],
+.kundali-north .kundali-cell:focus-visible {
+  background: var(--plumfill);
+}
+.kundali-north .kundali-cell-content {
+  position: absolute;
+  width: min(25%, 75px);
+  transform: translate(-50%, -50%);
+  align-items: center;
+  gap: 1px;
+  text-align: center;
+  line-height: 1.12;
+}
+.kundali-north .kundali-cell[data-side='true'] .kundali-cell-content {
+  width: 16%;
+  font-size: 9px;
+}
+.kundali-north .kundali-cell-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  white-space: nowrap;
+}
+.kundali-north .kundali-cell small {
+  position: static;
+}
+.kundali-north .kundali-cell strong {
+  display: none;
+}
+.kundali-north .cell-planets {
+  justify-content: center;
+  width: 100%;
+}
+.kundali-north .cell-planets b {
+  padding: 0 2px;
+  font-size: 9px;
+}
+.kundali-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  fill: none;
+  stroke: var(--chipline);
+  stroke-width: .4;
+}
+.kundali-north .kundali-cell:focus-visible .kundali-cell-content {
+  outline: 2px solid var(--plum);
+  outline-offset: 1px;
+  border-radius: 4px;
+}

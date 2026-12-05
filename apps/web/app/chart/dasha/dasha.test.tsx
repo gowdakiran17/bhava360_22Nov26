@@ -1,6 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { dashaCatalogue } from '@bhava360/i18n';
+import { chartDivisionCatalogue, dashaCatalogue } from '@bhava360/i18n';
 import { describe, expect, it } from 'vitest';
+import { resolveBirth } from '../../../../../packages/core/src';
+import { buildDasha } from '../../../../api/src/consumer/dasha';
+import { liveDasha } from './display';
 import { Dasha } from './dasha';
 import { dashaSample, finerPeriods, subPeriods, today } from './sample';
 
@@ -46,4 +49,16 @@ describe('Dasha sample views', () => {
     expect(Object.keys(copy).sort()).toEqual(Object.keys(dashaCatalogue('en')).sort());
     expect(renderToStaticMarkup(<Dasha view="events" locale={locale} sample={dashaSample(locale)} />)).toContain(copy.eventsIntro);
   });
+});
+
+it.each(['en', 'kn', 'hi'] as const)('keeps dates for every major period when wording is absent in %s', async locale => {
+  const timeZone = 'Asia/Kolkata';
+  const dto = await buildDasha({
+    id: 'asha', name: 'Asha', city: 'Bengaluru', timeZone, latitude: 12.9716, longitude: 77.5946,
+    birthInstantUtc: resolveBirth('1999-01-20', '14:00', timeZone), timePrecision: 'known',
+  }, locale, new Set(), true, 'production', null, new Date('2026-12-03T04:10:00Z'));
+  const main = liveDasha(dto, locale)!.main;
+  expect(main).toHaveLength(dto.feed!.mainPeriods.length);
+  expect(main.every(p => p.note.includes(' – ') && p.wording === null)).toBe(true);
+  expect(Object.values(chartDivisionCatalogue(locale)).every(text => text.trim())).toBe(true);
 });

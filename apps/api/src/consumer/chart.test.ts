@@ -58,6 +58,14 @@ it('projects the engine positions, nakshatra, pada and qualitative strengths for
       chart?.houses.map(({ number }) => number).sort((a, b) => a - b),
     ).toEqual(Array.from({ length: 12 }, (_, i) => i + 1));
     expect(chart?.placements).toHaveLength(9);
+    const d9 = expected.vargas.D9.positions;
+    expect(chart?.navamsa?.rising?.number ?? null).toBe(d9.lagna?.interpretationSign ?? null);
+    expect(chart?.navamsa?.placements).toHaveLength(9);
+    for (const placement of chart!.navamsa!.placements) {
+      const p = d9[placement.key.toLowerCase() as keyof typeof expected.grahas];
+      expect(placement).toMatchObject({ sign: { number: p.sign }, house: p.house });
+      expect(Object.keys(placement).sort()).toEqual(['house', 'key', 'name', 'retrograde', 'sign']);
+    }
     expect(chart?.periods.filter(p => p.current)).toHaveLength(1);
     expect(chart?.placements.filter(p => p.activeMain)).toHaveLength(1);
     expect(chart?.placements.filter(p => p.activeSub)).toHaveLength(1);
@@ -102,6 +110,12 @@ it('withholds unapproved copy, date pins outside test and Lagna for unknown birt
   });
   expect(chart?.placements.every(({ text }) => text === null)).toBe(true);
   expect(chart?.career.text).toBeNull();
+  expect(chart?.navamsa?.text).toBeNull();
+  expect(chart?.navamsa).not.toHaveProperty('rising');
+  const approvedD9 = await buildChart(asha, 'en', new Set([
+    'vedic.vargas.d9-vargottama', 'vedic.vargas.d9-venus-dignity', 'vedic.vargas.d9-d1-seventh-lord-dignity',
+  ]), true, 'production', null, now);
+  expect(approvedD9.chart?.navamsa?.text).toMatch(/\bmay\b/);
   expect(chart?.strengths.every(({ text }) => text === null)).toBe(true);
   const venus = chart!.placements.find(({ key }) => key === 'Venus')!;
   const allow = new Set(['vedic.planets-in-houses.venus-house-' + venus.house]);
@@ -124,7 +138,10 @@ it('withholds unapproved copy, date pins outside test and Lagna for unknown birt
     buildChart(asha, 'en', approved, true, 'production', '2026-12-03', now),
   ).rejects.toMatchObject({ status: 400 });
   const unknown = await buildChart(
-    { ...asha, timePrecision: 'unknown' },
+    {
+      ...asha, id: 'dev', name: 'Dev', city: 'Chennai', latitude: 13.0827, longitude: 80.2707,
+      birthInstantUtc: resolveBirth('1995-01-05', '12:00', asha.timeZone), timePrecision: 'unknown',
+    },
     'en',
     approved,
     true,
@@ -134,6 +151,10 @@ it('withholds unapproved copy, date pins outside test and Lagna for unknown birt
   );
   expect(unknown.birthTime).toBeNull();
   expect(unknown.chart?.lagna).toBeNull();
+  expect(unknown.chart?.navamsa).not.toHaveProperty('rising');
+  expect(unknown.chart?.navamsa?.placements).toHaveLength(9);
+  expect(unknown.chart?.navamsa?.placements.every(p => p.house === null)).toBe(true);
+  expect(unknown.chart?.navamsa?.text).toBeNull();
   expect(unknown.chart?.houses).toEqual([]);
   expect(unknown.chart?.periods).toEqual([]);
   expect(unknown.chart?.placements.every((p) => p.house === null)).toBe(true);
@@ -155,6 +176,8 @@ it.each(['kn', 'hi'] as const)(
       locale === 'kn' ? /\p{Script=Kannada}/u : /\p{Script=Devanagari}/u;
     expect(result.birthDate).toMatch(script);
     expect(result.chart?.lagna?.sign.name).toMatch(script);
+    expect(result.chart?.navamsa?.placements[0].sign.name).toMatch(script);
+    expect(result.chart?.navamsa?.text).toMatch(script);
     for (const placement of result.chart!.placements) {
       expect(placement.name).toMatch(script);
       expect(placement.nakshatra).toMatch(script);

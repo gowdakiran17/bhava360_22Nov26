@@ -45,3 +45,4 @@ export function catalogue(language: string): typeof catalogues.en {
 }
 
 export { dashaCatalogue } from './dasha';
+export { chartDivisionCatalogue } from './chart-division';
