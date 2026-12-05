@@ -151,7 +151,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
 
       await page.getByRole('link', { name: new RegExp(c.datesLiveTogether) }).click();
       await expect(page.getByRole('main')).toContainText('Asha');
-      expect(joint).toBe(true);
+      await expect.poll(() => joint).toBe(true);
       await page.goto(datesPath + '/child' + query);
       await expect(page.locator('#first-food')).toContainText(c.comingSoon);
       await expect(page.getByRole('link').filter({ hasText: c.datesNaming })).toHaveAttribute('href', /activity=naming/);
