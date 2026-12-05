@@ -12,7 +12,12 @@ type LoadState = {
 };
 type Snapshot<T> = { endpoint: string | null; locale: Locale; view: T; epoch: string; save: boolean };
 
-export function useDailyView<T extends LoadState>(initial: T, id: string | null, locale: Locale) {
+export function useDailyView<T extends LoadState>(
+  initial: T,
+  id: string | null,
+  locale: Locale,
+  { showErrorsAfterEmpty = false } = {},
+) {
   const endpoint = id === null ? null : 'view:' + id;
   const [snapshot, update] = useState<Snapshot<T>>();
   useLayoutEffect(() => {
@@ -56,13 +61,15 @@ export function useDailyView<T extends LoadState>(initial: T, id: string | null,
       const status = next.status ?? next.state;
       const signedOut = next.signedOut || next.auth === 'signed-out' || status === 'signed-out';
       const settled = status === 'ready' || status === 'empty';
+      const currentStatus = current.status ?? current.state ?? '';
+      const showError = showErrorsAfterEmpty && currentStatus === 'empty' && status === 'error';
       if (matching && previous.epoch === epoch && !signedOut && !settled &&
-          ['ready', 'empty'].includes(current.status ?? current.state ?? '') && endpoint) {
+          !showError && ['ready', 'empty'].includes(currentStatus) && endpoint) {
         return previous;
       }
       return { endpoint, locale, view: next, epoch, save: settled && !signedOut };
     });
-  }, [endpoint, initial, locale]);
+  }, [endpoint, initial, locale, showErrorsAfterEmpty]);
 
   return [
     snapshot?.endpoint === endpoint && snapshot.locale === locale ? snapshot.view : initial,
