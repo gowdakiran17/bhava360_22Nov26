@@ -53,8 +53,6 @@ Western and numerology contribute no signals in this release.
 | areas | Career, money and love-marriage mapped to Work, Money and Relationships. Approved chapter, area-specific transit and natal sentences. Each row carries its own balance of supportive and cautionary chips, with a nullable tone and explanation |
 | strip, bestDays, bestDaysLine, goGentlyDay, highlights | Composer's week dates, daily tones, recommendations and dated month lines |
 | times | Selected best window with an available area of focus, merged avoidance windows and public timing lines. A supportive hora is labelled generically unless its ruler is known |
-| eclipses | The next two solar and two lunar eclipses with UTC contacts, local visibility and a traditional observance interval for visible eclipses. |
-| panchang-plus | `view=travel` for seven civil days of travel timing in two-day batches (follow the `next` cursor with `from`) or `view=yogas` for the next 30 days of Sarvartha Siddhi and Amrita Siddhi. |
 | panchang | Current tithi and end, nakshatra and yoga and their starts, sunrise and sunset. Optional context relates the current star ruler to the birth star. Instants are formatted in the profile's place zone |
 | life, addBirthTime | Active stable Maha and Antar, natural boundaries where precise, projected themes including eligible Antar house-lord readings, focus, and the composer's precision prompt |
 | ahead | Up to three future dated highlights on Today |
@@ -76,7 +74,17 @@ and stops once it has three eligible dates. Unavailable activities have an empty
 result. Use `date` to pin the civil day in the test environment.
 
 Festivals uses the same profile bootstrap, then `GET /consumer/festivals` with
-an optional `month=YYYY-MM`. Festival facts are reused for the same month and
+an optional `month=YYYY-MM` and `calendarProfile=amanta|purnimanta`. Festival facts are reused for the same month and
 observer. Planning and Home reuse deterministic chart facts for the same profile
 inputs and calendar period. Session checks, rule approval, feature flags and AI
 consent are evaluated for each request.
+
+Panchang accepts `date=YYYY-MM-DD` in every environment within five years of the
+profile’s current civil date. A selected date uses local noon. The separate
+`pin=YYYY-MM-DD` parameter retains test-only local-noon behavior. Hora and
+Choghadiya slots contain UTC bounds and are displayed in the profile’s zone.
+
+| Route | Response |
+| --- | --- |
+| GET /consumer/panchang-plus | `view=travel` provides seven civil days of travel and pause windows in two-day batches. Pass the `next` cursor as `from`. `view=yogas` provides dated Sarvartha Siddhi and Amrita Siddhi intervals over the next 30 civil days. |
+| GET /consumer/eclipses | The next two solar and two lunar eclipses with UTC contacts, maximum, local visibility and the traditional sutak interval for visible eclipses. |
