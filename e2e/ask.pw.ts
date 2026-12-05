@@ -520,23 +520,27 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
   });
 }
 
-for (const theme of ['light', 'dark'] as const) {
-  test('daily 429 updates the counter and shows a named reset sheet in ' + theme, async ({ page }) => {
-    const c = catalogue('en');
-    // IST midnight is 6:30 p.m. in this browser's UTC time zone.
-    await page.clock.setFixedTime(new Date('2026-12-06T12:00:00Z'));
-    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-    await page.setViewportSize({ width: 360, height: 844 });
-    await liveFixture(page, { ai: true, limit: true });
-    await page.goto('/ask?lang=en');
-    await page.getByRole('button', { name: c.askCareer }).click();
-    await expect(page.getByRole('textbox')).toHaveValue(c.askStarterCareer);
-    await page.screenshot({ path: liveDir + '/audit-' + theme + '-draft.png' });
-    await page.getByRole('button', { name: c.homeAskSend }).click();
-    const sheet = page.getByRole('dialog', { name: c.askDailyLimitTitle.replace('{count}', '5') });
-    await expect(sheet).toContainText(/December 6.*6:30.*PM UTC/);
-    await page.screenshot({ path: liveDir + '/audit-' + theme + '-limit.png' });
-    await sheet.getByRole('button', { name: c.closeSheet }).click();
-    await expect(page.locator('.ask-footer')).toHaveText(c.askDailyRemaining.replace('{count}', '0'));
-  });
-}
+test.describe('daily Ask quota', () => {
+  test.use({ timezoneId: 'UTC', locale: 'en-US' });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test('daily 429 updates the counter and shows a named reset sheet in ' + theme, async ({ page }) => {
+      const c = catalogue('en');
+      // IST midnight is 6:30 p.m. in this browser's UTC time zone.
+      await page.clock.setFixedTime(new Date('2026-12-06T12:00:00Z'));
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.setViewportSize({ width: 360, height: 844 });
+      await liveFixture(page, { ai: true, limit: true });
+      await page.goto('/ask?lang=en');
+      await page.getByRole('button', { name: c.askCareer }).click();
+      await expect(page.getByRole('textbox')).toHaveValue(c.askStarterCareer);
+      await page.screenshot({ path: liveDir + '/audit-' + theme + '-draft.png' });
+      await page.getByRole('button', { name: c.homeAskSend }).click();
+      const sheet = page.getByRole('dialog', { name: c.askDailyLimitTitle.replace('{count}', '5') });
+      await expect(sheet).toContainText(/December 6.*6:30.*PM UTC/);
+      await page.screenshot({ path: liveDir + '/audit-' + theme + '-limit.png' });
+      await sheet.getByRole('button', { name: c.closeSheet }).click();
+      await expect(page.locator('.ask-footer')).toHaveText(c.askDailyRemaining.replace('{count}', '0'));
+    });
+  }
+});
