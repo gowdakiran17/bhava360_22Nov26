@@ -31,7 +31,7 @@ import { askExtras } from './ask-extras';
 import { buildFestivals } from './festivals';
 import { buildDates } from './dates';
 import { buildBrands } from './brands';
-import { buildReportsHub, buildYearAhead } from './reports';
+import { prepareReport } from './reports-areas';
 import { consents, profiles } from './profiles';
 
 const cookie = '__Host-bhava-consumer';
@@ -157,10 +157,10 @@ export async function consumer(
       language = session.locale;
       if (['ask/history', 'ask/other-dates', 'feedback'].includes(route)) return askExtras(db, session, req, url, route, body, settings.environment);
       const ask = route === 'ask' && req.method === 'POST';
-      const reports = route === 'reports' || route === 'year-ahead';
+      const reports = route === 'reports' || route === 'year-ahead' || route === 'report-area';
       const prediction = req.method === 'GET' && [
         'home', 'panchang', 'chart', 'brands', 'new-clothes',
-        'compatibility', 'dasha', 'transits', 'baby-names', 'reports', 'year-ahead',
+        'compatibility', 'dasha', 'transits', 'baby-names', 'reports', 'year-ahead', 'report-area',
         'festivals', 'dates', 'planner', 'planner-dates',
       ].includes(route);
       if (ask || prediction) {
@@ -258,18 +258,16 @@ export async function consumer(
           return async () => json(await answer());
         }
         const now = new Date();
+        const report = reports ? await prepareReport(db, env, route, url, input, {
+          locale: lang, approvedRules, enabled, environment: settings.environment,
+          pin, now, phrasingPort: phrasing,
+        }) : undefined;
         const build = async () => {
           if (route === 'new-clothes') return json(await buildNewClothes(
             input, lang, approvedRules, enabled, settings.environment,
             url.searchParams.get('day'), pin, now,
           ));
-          if (reports) {
-            const options = { locale: lang, approvedRules, enabled, environment: settings.environment,
-              pin, now, phrasingPort: phrasing } as const;
-            return json(route === 'reports'
-              ? await buildReportsHub(input, options)
-              : await buildYearAhead(input, 2027, options));
-          }
+          if (report) return json(await report.answer());
           const args = [lang, approvedRules, enabled, settings.environment, pin, now, phrasing] as const;
           if (pair) {
             const partners = [toInput(pair[0]), toInput(pair[1])] as const;
@@ -311,7 +309,7 @@ export async function consumer(
         const key = createHash('sha256').update(JSON.stringify([
           session.user_id, input, partner && toInput(partner), pair?.map(toInput),
           pin ?? calendarDate({ instantUtc: now.toISOString(), timeZone: input.timeZone }),
-          lang, route, params.toString(), settings.environment, enabled,
+          lang, route, params.toString(), settings.environment, enabled, report?.numerologyEnabled,
           (chartAreas || pair) && [moduleEnabled('module.western'), moduleEnabled('module.numerology')],
           [...approvedRules].sort(), phrasing && portIds.get(phrasing),
         ])).digest('hex');

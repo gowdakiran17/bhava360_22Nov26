@@ -6,7 +6,7 @@ import {
 } from './horoscope-selection';
 import { namesForDisplay } from './synastry';
 import { method, transitReading } from './method';
-import type { createWesternEngine } from './index';
+import type { createWesternEngine, natalChart } from './index';
 type Locale = 'en' | 'kn' | 'hi';
 function load() {
   const readings = kbJson('public/western').readings as Record<
@@ -53,7 +53,7 @@ function chartLabels(
     .filter((s): s is string => !!s);
 }
 export function projectWestern(
-  result: ReturnType<ReturnType<typeof createWesternEngine>['computeFacts']>,
+  result: { admin: ReturnType<typeof natalChart> },
   locale: Locale,
   approved: ReadonlySet<string>,
   labelCopy: LabelCopy = publicLabel,

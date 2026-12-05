@@ -22,22 +22,23 @@ import {
   getVedicMonthEngine,
 } from './runtime';
 
-const areaKeys = ['career', 'money', 'love-marriage', 'health'] as const;
+export const areaKeys = ['career', 'money', 'love-marriage', 'health'] as const;
 const signs = [
   'aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo',
   'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces',
 ] as const;
-type Options = {
+export type Options = {
   locale: Locale;
   approvedRules: ReadonlySet<string>;
   enabled: boolean;
+  numerologyEnabled?: boolean;
   environment: string;
   pin: string | null;
   now?: Date;
   phrasingPort?: PhrasingPort;
 };
 
-function context(profile: HomeProfile, { now = new Date(), pin, environment }: Options) {
+export function context(profile: HomeProfile, { now = new Date(), pin, environment }: Options) {
   const { id, name, city, timeZone, latitude, longitude, birthInstantUtc, timePrecision } = profile;
   let instantUtc = now.toISOString();
   if (pin !== null) {
@@ -78,15 +79,17 @@ export async function buildReportsHub(profile: HomeProfile, options: Options) {
   ]);
   const { locale } = options;
   const birthDate = calendarDate({ instantUtc: profile.birthInstantUtc, timeZone: profile.timeZone });
-  const { metrics } = numerology.computeFacts({ birthDate, system: 'pythagorean' }).admin;
+  const metrics = options.numerologyEnabled
+    ? numerology.computeFacts({ birthDate, system: 'pythagorean' }).admin.metrics : null;
   const west = natalChart(port, info.natal);
   const term = (sign?: string | null) => sign ? glossaryTerm(sign, locale) ?? null : null;
   return {
     ...info.meta,
     feed: {
       ...chartSigns(natalEngine, info, locale),
-      lifePath: metrics['life-path'].value,
-      birthday: metrics.birthday.value,
+      numerologyEnabled: Boolean(metrics),
+      lifePath: metrics?.['life-path'].value ?? null,
+      birthday: metrics?.birthday.value ?? null,
       western: { sun: term(west.positions.sun.sign), moon: term(west.positions.moon.sign), rising: term(west.asc?.sign) },
     },
   };
@@ -108,15 +111,15 @@ const modal = {
   kn: /ಬಹುದು|ಬಹುದಾ|ಬಹುದೆ|ಬಹುದಿ/u,
   hi: /सक|संभव|शायद/u,
 };
-const technical = /\b(?:transits?|natal|kakshya|bindus?|ashtakavarga|dashas?|grahas?|sade sati|(?:house\s*\d+|\d+(?:st|nd|rd|th)?\s+house))\b|गोचर|जन्म ग्रह|कक्ष्या|ಸಂಚಾರ|ಜನ್ಮಗ್ರಹ|ಕಕ್ಷ್ಯ/iu;
+const technical = /\b(?:transits?|natal|kakshya|bindus?|ashtakavarga|dashas?|grahas?|sade sati|(?:house\s*\d+|\d+(?:st|nd|rd|th)?\s+house))\b|गोचर|जन्म ग्रह|कक्ष्या|अष्टकवर्ग|दशा|बिन्?दु|बिंदु|[0-9०-९]+\s*भाव|ಸಂಚಾರ|ಜನ್ಮಗ್ರಹ|ಕಕ್ಷ್ಯ|ಅಷ್ಟಕವರ್ಗ|ದಶ[ಾೆ]|ಬಿಂದು|[0-9೦-೯]+\s*ಭಾವ/iu;
 const restricted = /[%％₹$✦]|\b(?:best months|scores?|percent(?:age)?s?|fear|doom|curse|danger|gems?|paid remedies|will|must)\b|प्रतिशत|रत्न|खतरा|ಶೇಕಡಾ|ರತ್ನ|ಅಪಾಯ/iu;
 
-function plainLines(copies: readonly (string | null | undefined)[], locale: Locale) {
+export function plainLines(copies: readonly (string | null | undefined)[], locale: Locale) {
   return [...new Set(copies.flatMap(copy => homeSentences(copy ?? '', locale))
     .filter(line => modal[locale].test(line) && !technical.test(line) && !restricted.test(line)))];
 }
 
-function approveSignals(approved: Set<string>, signals: readonly Signal[]) {
+export function approveSignals(approved: Set<string>, signals: readonly Signal[]) {
   for (const { readingId } of signals) if (readingId) approved.add(readingId);
 }
 
@@ -128,7 +131,7 @@ function periodCopy(facts: Dasha, period: Period, locale: Locale, approved: Read
   return { lines: plainLines(projected.user_text, locale), title: projected.areas[0] ?? null };
 }
 
-function periodDisplay(facts: Dasha, period: Period, locale: Locale, approved: ReadonlySet<string>) {
+export function periodDisplay(facts: Dasha, period: Period, locale: Locale, approved: ReadonlySet<string>) {
   const chapter = planetName(period.maha, locale);
   const lord = planetName(period.lord, locale);
   const { title, lines } = periodCopy(facts, period, locale, approved);
@@ -141,11 +144,13 @@ function periodDisplay(facts: Dasha, period: Period, locale: Locale, approved: R
   };
 }
 
-function bigShifts(
+export function bigShifts(
   engine: VedicEngine, info: ReportContext, startUtc: string, endUtc: string,
   locale: Locale, approved: Set<string>, test: boolean,
 ): Shift[] {
-  const gochara = engine.computeGochara({ ...info.natal, startUtc, endUtc });
+  const gochara = engine.computeGochara({
+    ...info.natal, startUtc, endUtc, movers: ['saturn', 'jupiter'], scope: 'window',
+  });
   const rows = gochara.admin.rows.flatMap(row => {
     const { body } = row;
     if (body !== 'saturn' && body !== 'jupiter') return [];
@@ -168,8 +173,9 @@ function bigShifts(
   return rows.sort((a, b) => Date.parse(a.atUtc) - Date.parse(b.atUtc));
 }
 
-function keyMonths(
+export function keyMonths(
   dasha: Dasha, months: MonthFacts[], locale: Locale, approved: ReadonlySet<string>,
+  extraEdges: readonly string[] = [],
 ) {
   const { windowStartUtc, windowEndUtc } = dasha.window;
   // Keep the six report rows, using sub-period changes before finer changes.
@@ -180,6 +186,7 @@ function keyMonths(
   );
   const edges = [...new Set([
     ...edgesFor('antar'),
+    ...extraEdges,
     ...edgesFor('pratyantar'),
     ...months.filter((_, index) => index % 2 === 0).slice(1).map(m => m.month.startUtc),
   ])].slice(0, 5);
@@ -202,7 +209,7 @@ function keyMonths(
   });
 }
 
-function areaCopy(facts: AreaFacts, locale: Locale, approved: ReadonlySet<string>) {
+export function areaCopy(facts: AreaFacts, locale: Locale, approved: ReadonlySet<string>) {
   const projected = projectVedicTransitAreas(facts, locale, approved);
   const watches = projectVedicTransitAreas({
     ...facts, doubleTransit: [], natalLinks: [], dashaLinks: [], kakshya: [],
@@ -221,7 +228,7 @@ function areaCopy(facts: AreaFacts, locale: Locale, approved: ReadonlySet<string
 
 export async function buildYearAhead(profile: HomeProfile, year: 2027, options: Options) {
   const info = context(profile, options);
-  const meta = { ...info.meta, year };
+  const meta = { ...info.meta, year, birthTimeKnown: profile.timePrecision !== 'unknown' };
   if (!options.enabled) return { ...meta, feed: null };
   const { locale, environment, phrasingPort } = options;
   const [natalEngine, dashaEngine, areaEngine, monthEngine] = await Promise.all([

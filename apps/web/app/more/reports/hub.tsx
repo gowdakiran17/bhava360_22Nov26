@@ -1,20 +1,24 @@
-import { GlyphIcon, HomeSky } from '@bhava360/ui';
+import { GlyphIcon, HomeSky, Skeleton } from '@bhava360/ui';
 import { AiBadge, Badge } from './badges';
 import { ReportAreaArt } from './area-art';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { SavedReports } from './saved';
+import type { ReportArea } from '../../../../api/src/consumer/reports-areas';
 import { hubAreas, type HubDisplay, type ReportProps } from './display';
 
 export function ReportsHub({
   c,
-  comingSoon,
+  openNotice,
   localized,
   sample,
   display,
   status,
-  hideContent,
+  teasers,
+  profileId,
   onProfile,
   onAdd,
-}: ReportProps & { display: HubDisplay; status?: ReactNode; hideContent: boolean; onProfile: () => void; onAdd: () => void }) {
+}: ReportProps & { display: HubDisplay; status?: ReactNode; profileId?: string; teasers?: Partial<Record<ReportArea, { text: string; ready: boolean }>>; onProfile: () => void; onAdd: () => void }) {
+  const [system, setSystem] = useState(0);
   const filters = [
     c.reportsAll,
     c.reportsVedic,
@@ -27,14 +31,16 @@ export function ReportsHub({
     {
       title: c.reportsProfile,
       badge: c.reportsNumerology,
-      copy: display.numbers,
+      copy: sample || display.numerologyEnabled ? display.numbers || c.reportLiveUnavailable : c.reportLiveNumbersOff,
+      ready: sample || display.numerologyEnabled,
       tone: 'numerology',
       minutes: 4,
     },
     {
       title: c.reportsWesternTitle,
       badge: c.reportsWestern,
-      copy: display.western,
+      copy: display.western || c.reportLiveUnavailable,
+      ready: sample || Boolean(display.western),
       tone: 'western',
       minutes: 5,
     },
@@ -70,7 +76,7 @@ export function ReportsHub({
             type="button"
             className="reports-bell"
             aria-label={c.settingsNotifications}
-            onClick={() => comingSoon(c.settingsNotifications)}
+            onClick={() => openNotice(c.settingsNotifications)}
           >
             <GlyphIcon name="bell" size={20} />
           </button>
@@ -78,7 +84,7 @@ export function ReportsHub({
         <h1>
           {c.reportsYour} <em>{c.reportsTitle}</em>
         </h1>
-        {!hideContent && <p>{display.date}</p>}
+        <p>{display.date}</p>
       </header>
 
       <div className="reports-content">
@@ -87,21 +93,22 @@ export function ReportsHub({
           {c.navMore}
         </a>
         {status}
-        {!hideContent && <>
+        {!status && <>
         <p className="reports-intro">{display.intro}</p>
         <div className="reports-filters">
           {filters.map((filter, index) => (
             <button
               type="button"
               key={filter}
-              aria-pressed={index === 0}
-              onClick={index ? () => comingSoon(filter) : undefined}
+              aria-pressed={index === system}
+              onClick={() => setSystem(index)}
             >
               {filter}
             </button>
           ))}
         </div>
 
+        {system <= 1 && <>
         <section className="reports-panel reports-feature">
           <div className="reports-feature-top">
             <div>
@@ -141,7 +148,7 @@ export function ReportsHub({
             <Badge>{c.reportsVedic}</Badge>
             {sample && <AiBadge />}
             <strong>
-              {readTime(8)} · {display.ready ? c.reportsReady : c.comingSoon}
+              {readTime(8)} · {display.ready ? c.reportsReady : c.reportLiveUnavailable}
             </strong>
           </div>
           <a
@@ -156,40 +163,41 @@ export function ReportsHub({
         <section className="reports-section">
           <h2>{c.reportsVedicReports}</h2>
           <div className="reports-grid">
-            {hubAreas.map(({ title, teaser, art, minutes }) => (
-              <button
-                type="button"
+            {hubAreas.map(({ slug, title, teaser, art, minutes }) => (
+              <a
+                href={localized('/more/reports/' + slug)}
                 className="reports-panel reports-tile"
                 key={title}
-                onClick={() => comingSoon(c[title])}
               >
                 <span className="reports-art" data-tone={art}>
                   <ReportAreaArt kind={art} />
                 </span>
                 <Badge>{c.reportsVedic}</Badge>
                 <strong className="reports-tile-title">{c[title]}</strong>
-                <span>{sample ? c[teaser] : c.comingSoon}</span>
+                {sample || teasers?.[slug] ? <span>{sample ? c[teaser] : teasers?.[slug]?.text}</span>
+                  : <Skeleton label={c[title]} />}
                 <span className="reports-tile-meta">
                   <strong>{readTime(minutes)}</strong>
                   <strong>
-                    {sample ? c.reportsReady : c.comingSoon}
+                    {(sample || teasers?.[slug]?.ready) && c.reportsReady}
                     <GlyphIcon name="chev" size={12} />
                   </strong>
                 </span>
-              </button>
+              </a>
             ))}
           </div>
         </section>
 
-        <section className="reports-section">
+        </>}
+        {system !== 1 && <section className="reports-section">
           <h2>{c.reportsOther}</h2>
           <div className="reports-stack">
-            {other.map(({ title, badge, copy, tone, minutes }) => (
-              <button
-                type="button"
+            {other.filter(({ tone }) => !system || (system === 2 ? tone === 'numerology' : tone === 'western'))
+              .map(({ title, badge, copy, tone, minutes, ready }) => (
+              <a
+                href={localized('/more/reports/' + tone)}
                 className="reports-panel reports-row"
                 key={tone}
-                onClick={() => comingSoon(title)}
               >
                 <span
                   className="reports-art"
@@ -206,45 +214,43 @@ export function ReportsHub({
                   <Badge tone={tone}>{badge}</Badge>
                   <strong className="reports-tile-title">{title}</strong>
                   <span>{copy}</span>
-                  {tone === 'western' && (
+                  {tone === 'western' && display.edge && (
                     <span className="reports-edge">
                       <GlyphIcon name="clock" size={15} />
                       {display.edge}
                     </span>
                   )}
                   <strong>
-                    {readTime(minutes)} · {sample ? c.reportsReady : c.comingSoon}
+                    {ready && <>{readTime(minutes)} · {c.reportsReady}</>}
                   </strong>
                 </span>
                 <GlyphIcon name="chev" size={14} />
-              </button>
+              </a>
             ))}
           </div>
-        </section>
+        </section>}
 
-        <div className="reports-stack reports-section">
+        {profileId && <SavedReports c={c} localized={localized} profileId={profileId} key={profileId} />}
+        {sample && <div className="reports-stack reports-section">
           <button
             className="reports-panel reports-row"
             type="button"
-            onClick={() => comingSoon(c.reportsSaved)}
+            onClick={() => openNotice(c.reportsSaved)}
           >
             <span className="reports-art reports-art-small">
               <GlyphIcon name="bookmark" size={16} />
             </span>
             <span>
               <strong>{c.reportsSaved}</strong>
-              <span>{sample ? c.reportsSavedCopy : c.comingSoon}</span>
+              <span>{c.reportsSavedCopy}</span>
             </span>
             <GlyphIcon name="chev" size={14} />
           </button>
-          <div className="reports-panel reports-method">
-            {sample && <AiBadge />}
-            <p>
-              {sample ? <><strong>{c.reportsMethod}</strong> {c.reportsMethodCopy}</> : c.comingSoon}
-            </p>
-          </div>
+        </div>}
+        <div className="reports-panel reports-method reports-section">
+          <p><strong>{c.reportLiveMethod}</strong> {c.reportLiveMethodCopy}</p>
         </div>
-              </>}
+        </>}
       </div>
     </>
   );
