@@ -1,26 +1,24 @@
 import type { PhrasingPort } from '@bhava360/ai';
-import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
+import { calendarDate, resolveBirth } from '@bhava360/core';
 import {
-  projectMuhurta,
   projectVedicTodayWindows,
 } from '@bhava360/engine-vedic';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import {
-  fromVedicDashaWindow, fromVedicMonth, fromVedicToday, glossaryTerm,
-  homeCopySelection, homeSentences, label, message, phrase, reading, type Signal,
+  fromVedicDashaWindow, fromVedicToday,
+  hasHomeTechnicalCopy, homeCopySelection, homeSentences, label, message, phrase, reading, type Signal,
 } from '@bhava360/interpretation';
-import { askDate, askIntent } from './ask-question';
+import { askContext, askDate, askIntent } from './ask-question';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import {
   getVedicTodayEngine,
   getVedicDashaWindowEngine,
   getVedicEngine,
-  getVedicMonthEngine,
 } from './runtime';
 
-type Range = { startUtc: string; endUtc: string };
-type AskWindow = Range & { label: string };
+import { activityWindows, goodDaylight, localBand, timingInput, askPanchang, matchesArea, type OtherDate, type Range, type RatedRange } from './ask-timing';
+type AskWindow = RatedRange & { label: string; general?: boolean };
 type Answer = {
   title: string;
   text: string | null;
@@ -31,6 +29,8 @@ type Answer = {
   sunsetUtc: string | null;
   purchaseNote: boolean;
   grounded: boolean;
+  otherDates: OtherDate[] | null;
+  context: string;
 };
 
 export function askInstant(pin: string | null, environment: string, timeZone: string, now: Date) {
@@ -46,7 +46,7 @@ export function askInstant(pin: string | null, environment: string, timeZone: st
 const modal = { en: /\b(?:may|can)\b/i, kn: /ಬಹುದು|ಬಹುದೆ|ಬಹುದಿ/, hi: /सक|संभव/ };
 const restricted = /[%％$₹✦<>]|\b(?:scores?|percent\w*|points?|will|must|doom\w*|death|fatal|danger\w*|fear\w*|guarantee\w*|gems?|crystals?|remed(?:y|ies)|lucky|confidence|best months|house\s+\d+|rule\s*id|api[ _-]*key|secret|password|bearer|sk[-_][\w-]+)\b|\b[A-Z_]{3,}_(?:KEY|TOKEN|SECRET)\b|\b\w+\.\w+\.[\w-]+\b|प्रतिशत|अंक|गारंटी|रत्न|भय|खतरा|ಶೇಕಡಾ|ಅಂಕ|ಭಯ|ಅಪಾಯ|ರತ್ನ/iu;
 const safeProse = (line: string, locale: Locale) =>
-  modal[locale].test(line) && !restricted.test(line) && !/[{}]/.test(line);
+  modal[locale].test(line) && !hasHomeTechnicalCopy(line, locale) && !restricted.test(line) && !/[{}]/.test(line);
 
 export async function buildAsk(
   profile: HomeProfile,
@@ -59,15 +59,16 @@ export async function buildAsk(
   now = new Date(),
   phrasingPort?: PhrasingPort,
   earlierQuestions: readonly string[] = [],
+  inspectRules?: (ruleIds: readonly string[]) => void,
 ) {
-  const { timeZone, latitude, longitude } = profile;
+  const { timeZone } = profile;
   const instantUtc = askInstant(pin, environment, timeZone, now);
   const localDate = calendarDate({ instantUtc, timeZone });
   const intent = askIntent(question, locale);
   const meta = { profileId: profile.id, timeZone, instantUtc, localDate, timingDate: null as string | null };
   const reply: Answer = {
     title: catalogue(locale).askForYou, text: null, aiLine: null, windows: [],
-    quiet: null, sunriseUtc: null, sunsetUtc: null, purchaseNote: false, grounded: false,
+    quiet: null, sunriseUtc: null, sunsetUtc: null, purchaseNote: false, grounded: false, otherDates: null, context: question,
   };
   if (!enabled) return { ...meta, feed: null };
   if (intent.boundary) {
@@ -77,33 +78,41 @@ export async function buildAsk(
     };
   }
   const copy = catalogue(locale);
-  const focusedArea = intent.area && label('life-areas/catalog.yaml#' + intent.area, locale);
-  reply.title = intent.timing ? copy.askTiming : focusedArea || copy.askForYou;
   const requestedDate = askDate(question, locale, localDate, timeZone);
-  if (requestedDate === null) return { ...meta, feed: reply };
-  const earlier = intent.timing
-    ? earlierQuestions.find(previous => !askIntent(previous, locale).boundary && askDate(previous, locale, localDate, timeZone))
+  if (requestedDate === null) return { ...meta, feed: { ...reply, text: copy.askNoWindow } };
+  const earlier = intent.timing && !intent.area
+    ? earlierQuestions.find(previous => {
+      const context = askIntent(previous, locale);
+      return !context.boundary && (intent.activity ? context.activity === intent.activity : context.area || context.activity);
+    })
     : undefined;
+  const previousIntent = earlier ? askIntent(earlier, locale) : {};
+  const area = intent.area ?? previousIntent.area;
+  const activity = intent.activity ?? (intent.area ? undefined : previousIntent.activity);
+  const focusedArea = area && label('life-areas/catalog.yaml#' + area, locale);
+  reply.title = focusedArea || (activity && {
+    'vehicle-purchase': copy.askActivityVehicle,
+    'joining-job': copy.plannerWork,
+    signing: copy.askActivitySigning,
+    purchase: copy.askActivityPurchase,
+    'important-talk': copy.askActivityTalk,
+    travel: copy.plannerTravel,
+  }[activity]) || (intent.timing ? copy.askTiming : copy.askForYou);
+  reply.context = askContext(intent.area || intent.activity ? question : earlier ?? question, locale);
+  if (profile.timePrecision === 'unknown') {
+    return { ...meta, feed: { ...reply, text: copy.askBirthTimeHelp } };
+  }
   const timingDate = requestedDate ?? (earlier && askDate(earlier, locale, localDate, timeZone)) ?? localDate;
-  const activity = intent.activity ?? (earlier && askIntent(earlier, locale).activity);
-  const timing = Boolean(intent.timing || requestedDate);
-  const day = calendarWindow(timingDate, 'day', timeZone);
   const reference = timingDate === localDate ? instantUtc : resolveBirth(timingDate, '12:00', timeZone);
-  const timingCity = { latitude, longitude, timeZone };
-  const natal = { ...timingCity, birthInstantUtc: profile.birthInstantUtc, timePrecision: profile.timePrecision };
-  const input = { ...natal, timingCity, localDate: timingDate };
-  const [todayEngine, dashaEngine] = await Promise.all([
-    getVedicTodayEngine(),
-    getVedicDashaWindowEngine(),
+  const input = timingInput(profile, timingDate);
+  const [todayEngine, dashaEngine, calendar] = await Promise.all([
+    getVedicTodayEngine(), getVedicDashaWindowEngine(), getVedicEngine(),
   ]);
   const today = todayEngine.computeFacts(input);
   const daily = fromVedicToday(today);
-  const month = intent.month || intent.area && !timing
-    ? fromVedicMonth((await getVedicMonthEngine()).computeFacts(input))
-    : undefined;
   const stable = new Set<string>();
   const life = dashaEngine.computeFacts({
-    ...natal,
+    ...input,
     viewerTimeZone: timeZone,
     windowStartUtc: reference,
     windowEndUtc: new Date(Date.parse(reference) + 1).toISOString(),
@@ -114,12 +123,13 @@ export async function buildAsk(
   });
   const approved = new Set(approvedRules);
   if (environment === 'test') {
-    for (const signal of [...daily.signals, ...(month?.signals ?? []), ...chapter.signals])
+    for (const signal of [...daily.signals, ...chapter.signals])
       if (signal.readingId) approved.add(signal.readingId);
   }
 
-  const take = homeCopySelection(locale);
+  const take = homeCopySelection(locale, 'consumer');
   const sentences: string[] = [];
+  const readingRules = new Set<string>();
   function add(text?: string | null) {
     for (const line of homeSentences(text ?? '', locale)) {
       if (sentences.length < 3 && safeProse(line, locale) && take(line)) sentences.push(line);
@@ -127,7 +137,7 @@ export async function buildAsk(
   }
   const nowMs = Date.parse(reference);
   const relevant = (signal: Signal) =>
-    (!intent.area || signal.lifeAreas.includes(intent.area)) &&
+    (!area || signal.lifeAreas.includes(area)) &&
     (signal.factor === 'maha' || signal.factor === 'antar' ||
       (Date.parse(signal.window.startUtc) <= nowMs && nowMs < Date.parse(signal.window.endUtc)));
   const from = (signals: Signal[]) => {
@@ -135,66 +145,59 @@ export async function buildAsk(
       s.readingId && approved.has(s.readingId) && relevant(s) &&
       homeSentences(reading('vedic', s.readingId, locale) ?? '', locale).some(line => safeProse(line, locale)),
     );
-    if (signal?.readingId) add(reading('vedic', signal.readingId, locale));
+    if (signal?.readingId) {
+      add(reading('vedic', signal.readingId, locale));
+      readingRules.add(signal.readingId);
+    }
   };
 
-  if (timing && !intent.month) {
-    const calendar = await getVedicEngine();
-    const windows = projectVedicTodayWindows(today, locale, approved);
-    const cutoff = timingDate === localDate ? Date.parse(instantUtc) : Date.parse(day.startUtc);
-    if (activity) {
-      const election = calendar.computeMuhurta({
-        ...timingCity, city: profile.city, activity, startUtc: day.startUtc, endUtc: day.endUtc,
-        participants: [{ ...natal, chartId: profile.id }],
-      });
-      const ranked = election.admin.ranked.filter(w => Date.parse(w.endUtc) > cutoff);
-      if (environment === 'test' && ranked.length) {
-        approved.add(ranked[0].convention.activityProfile);
-        for (const window of ranked)
-          approved.add('vedic.muhurta.window-' + window.tone!.toLowerCase().replace(' ', '-'));
-      }
-      const selected = projectMuhurta({ admin: { windows: [], ranked } }, approved, locale)
-        .filter(window => safeProse(window.user_text, locale)).slice(0, 3);
-      if (selected.length && ranked.length) {
-        add(reading('vedic', ranked[0].convention.activityProfile, locale));
-        add(selected[0].user_text);
-        reply.windows = selected.map(window => ({
-          label: window.localized_tone,
-          startUtc: new Date(window.startLocal).toISOString(),
-          endUtc: new Date(window.endLocal).toISOString(),
-        }));
-        reply.purchaseNote = activity === 'vehicle-purchase';
-      }
-    } else {
-      const best = windows.bestTime;
-      if (best && Date.parse(best.endUtc) > cutoff) {
-        const term = glossaryTerm('muhurta', locale);
-        reply.windows = [{ ...best, label: term ?? copy.askTiming }];
-      }
-      add(windows.noWindow);
-      from(daily.signals);
-    }
-    if (!activity || reply.windows.length) {
-      reply.quiet = windows.avoidWindows.find(w => Date.parse(w.endUtc) > cutoff) ?? null;
-      const panchang = calendar.computePanchang({ ...timingCity, instantUtc: reference });
-      reply.sunriseUtc = panchang.sunriseUtc;
-      reply.sunsetUtc = panchang.sunsetUtc;
-    }
-  } else {
-    if (month) from(month.signals);
-    from(daily.signals);
-    from(chapter.signals);
+  from(daily.signals);
+  from(chapter.signals);
+  const windows = projectVedicTodayWindows(today, locale, approved);
+  const panchang = askPanchang(calendar, profile, timingDate);
+  reply.sunriseUtc = panchang.sunriseUtc;
+  reply.sunsetUtc = panchang.sunsetUtc;
+  reply.quiet = windows.avoidWindows[0] ?? null;
+  reply.purchaseNote = activity === 'vehicle-purchase';
+  const primary = activity
+    ? activityWindows(calendar, profile, timingDate, activity, approved, locale, environment)
+    : windows.bestTime ? [{ ...windows.bestTime, tone: 'Supportive' as const }] : [];
+  const fits = (w: Range) => today.segments.some(s => matchesArea(s, area) &&
+    Date.parse(s.startUtc) < Date.parse(w.endUtc) && Date.parse(w.startUtc) < Date.parse(s.endUtc));
+  const extra = goodDaylight(panchang, windows.avoidWindows)
+    .sort((a, b) => Number(fits(b)) - Number(fits(a)))
+    .map(w => ({ ...w, general: Boolean(activity), tone: 'Supportive' as const }));
+  const candidates = [...primary.slice(0, 1), ...primary.slice(1).filter(w => w.tone === 'Supportive'),
+    ...extra, ...primary.slice(1).filter(w => w.tone === 'Steady')];
+  const bands = new Map<number, AskWindow>();
+  for (const window of candidates) {
+    if (!reply.sunriseUtc || !reply.sunsetUtc || Date.parse(window.startUtc) < Date.parse(reply.sunriseUtc) ||
+        Date.parse(window.endUtc) > Date.parse(reply.sunsetUtc)) continue;
+    const band = localBand(window.startUtc, timeZone);
+    if (!bands.has(band)) bands.set(band, {
+      ...window, label: 'general' in window && window.general ? copy.askGeneralWindow
+        : window.tone === 'Supportive' ? copy.askPlainSupportive : copy.askPlainSteady,
+    });
   }
-
-  reply.grounded = Boolean(sentences.length || reply.windows.length);
-  const fallback = sentences.join(' ');
+  reply.windows = [...bands.values()];
+  reply.grounded = Boolean(sentences.length || reply.sunriseUtc);
+  if (inspectRules) {
+    const at = Date.parse(reply.windows[0]?.startUtc ?? reference);
+    const segment = today.segments.find(s => Date.parse(s.startUtc) <= at && at < Date.parse(s.endUtc));
+    inspectRules([...new Set([...(segment?.ruleIds ?? []), ...readingRules])]);
+  }
+  const first = reply.windows[0];
+  const range = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone });
+  const fallback = sentences.join(' ') || (first
+    ? (first.general ? copy.askGeneralWindowIntro : copy.askWindowIntro).replace('{time}', range.formatRange(new Date(first.startUtc), new Date(first.endUtc)))
+    : copy.askNoWindow);
   const phrased = await phrase(sentences, locale, phrasingPort, {
     areaLabels: focusedArea ? [focusedArea] : [],
   });
   const ai = phrased.aiLine && homeSentences(phrased.aiLine, locale).every(line => safeProse(line, locale));
   return {
     ...meta,
-    timingDate: timing && !intent.month ? timingDate : null,
+    timingDate,
     feed: { ...reply, text: (ai ? phrased.text : fallback) || null, aiLine: ai ? phrased.aiLine : null },
   };
 }

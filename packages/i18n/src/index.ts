@@ -9,13 +9,17 @@ import transitsEn from './transits/en.json';
 import transitsKn from './transits/kn.json';
 import transitsHi from './transits/hi.json';
 
+import askEn from './ask/en.json';
+import askKn from './ask/kn.json';
+import askHi from './ask/hi.json';
+
 // All Life areas Kannada and Hindi copy is draft pending native review.
 export const areasNativeReview = { kn: 'draft', hi: 'draft' } as const;
 
 export const catalogues = {
-  en: { ...en, ...areasEn, ...transitsEn },
-  kn: { ...kn, ...areasKn, ...transitsKn } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn), string>,
-  hi: { ...hi, ...areasHi, ...transitsHi } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn), string>,
+  en: { ...en, ...areasEn, ...transitsEn, ...askEn },
+  kn: { ...kn, ...areasKn, ...transitsKn, ...askKn } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn & typeof askEn), string>,
+  hi: { ...hi, ...areasHi, ...transitsHi, ...askHi } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn & typeof askEn), string>,
 };
 export type Locale = keyof typeof catalogues;
 // Kannada and Hindi Transits strings are drafts pending native review.

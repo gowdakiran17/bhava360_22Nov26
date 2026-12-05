@@ -43,10 +43,10 @@ export function askIntent(question: string, locale: Locale): AskIntent {
     : /\b(?:travel|journey)\b|यात्रा|ಪ್ರಯಾಣ/u.test(q) ? 'travel'
     : love && /\b(?:talk|speak)\b|बात|ಮಾತು/u.test(q) ? 'important-talk'
     : undefined;
-  const timing = exact(c.askTiming, c.askCar, c.askCarMessage, c.askDeliveryMessage, c.askFollowAvoid, c.askFollowDates, c.askFollowDelivery, c.askFollowQuiet) ||
+  const timing = exact(c.askTiming, c.askCar, c.askCarMessage, c.askDeliveryMessage, c.askFollowAvoid, c.askFollowDates, c.askFollowOtherDates, c.askFollowDelivery, c.askFollowQuiet) ||
     /\b(?:time|timing|today|tomorrow|dates?|day|morning|afternoon|evening|avoid|pause)\b|समय|तारीख|आज|कल|दिन|ಸಮಯ|ದಿನಾಂಕ|ಇಂದು|ನಾಳೆ|ದಿನ/u.test(q) ||
     Boolean(activity && /\bwhen\b|कब|ಯಾವಾಗ/u.test(q));
-  const month = !activity && (exact(c.askJob, c.askFollowDates) ||
+  const month = !activity && (exact(c.askJob) ||
     /\b(?:months?|other dates|best dates|good dates)\b|महीन|दिसंबर|ತಿಂಗಳ|ಡಿಸೆಂಬರ್/u.test(q) ||
     career && /\bwhen\b|कब|ಯಾವಾಗ/u.test(q));
   return { area, activity, timing, month };
@@ -91,4 +91,13 @@ export function askDate(question: string, locale: Locale, today: string, timeZon
   } catch {
     return null;
   }
+}
+
+// Date follow-ups append an ISO civil date to the original question.
+export function askContext(question: string, locale: Locale) {
+  const suffix = catalogue(locale).askDateQuestion.split('{question}')[1].split('{date}')[0];
+  const index = question.lastIndexOf(suffix);
+  return index >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(question.slice(index + suffix.length))
+    ? question.slice(0, index)
+    : question;
 }

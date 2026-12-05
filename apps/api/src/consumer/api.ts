@@ -23,6 +23,7 @@ import { buildPanchang } from './panchang';
 import { buildDasha } from './dasha';
 import { buildTransits } from './transits';
 import { prepareAsk } from './ask-route';
+import { askExtras } from './ask-extras';
 import { buildFestivals } from './festivals';
 import { buildDates } from './dates';
 import { buildBrands } from './brands';
@@ -146,6 +147,7 @@ export async function consumer(
       ).rows[0];
       if (!session) throw new ApiError(401, 'signIn');
       language = session.locale;
+      if (['ask/history', 'ask/other-dates', 'feedback'].includes(route)) return askExtras(db, session, req, url, route, body, settings.environment);
       const ask = route === 'ask' && req.method === 'POST';
       const reports = route === 'reports' || route === 'year-ahead';
       if (
@@ -172,7 +174,7 @@ export async function consumer(
         if (requestedProfile !== null && uuid(requestedProfile).toLowerCase() !== session.active_profile_id)
           throw new ApiError(404, 'missing');
         const lang = locale(
-          ((reports || route === 'brands' || route === 'compatibility') && url.searchParams.get('lang')) || session.locale,
+          ((ask || reports || route === 'brands' || route === 'compatibility') && url.searchParams.get('lang')) || session.locale,
         );
         const ownedProfile = async (id: string | null) => (
           await db.query(

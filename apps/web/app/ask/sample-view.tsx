@@ -46,6 +46,8 @@ export function SampleAsk({ locale, initialView = 'empty', initialWhy = false }:
     }}
     profile={copy.askChart}
     footer={sample.footer[view]}
+    newChat={() => setView('empty')}
+    stop={() => setView('chat')}
     initialWhy={initialWhy}
     gallery
   />;

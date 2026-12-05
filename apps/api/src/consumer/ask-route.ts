@@ -34,7 +34,7 @@ export async function prepareAsk(
   askInstant(pin, environment, profile.timeZone, now);
   if (!enabled) return async () => ({
     ...await buildAsk(profile, question, locale, approved, false, environment, pin, now),
-    threadId: null, remaining: null,
+    threadId: null, answerId: null, remaining: null,
   });
 
   if (threadId && !(await db.query(
@@ -89,11 +89,12 @@ export async function prepareAsk(
   return async () => {
     try {
       const reply = await buildAsk(profile, question, locale, approved, enabled, environment, pin, now, phrasingPort, context);
-      if (reply.feed?.text) await pool.query(
-        "INSERT INTO ask_messages(thread_id,speaker,body) VALUES ($1,'assistant',$2)",
+      const answer = reply.feed?.text ? await pool.query<{ id: string }>(
+        `INSERT INTO ask_messages(thread_id,speaker,body)
+         SELECT id,'assistant',$2 FROM ask_threads WHERE id=$1 FOR KEY SHARE RETURNING id`,
         [thread, reply.feed.text],
-      );
-      return { ...reply, threadId: thread, remaining: dailyLimit - used - 1 };
+      ) : null;
+      return { ...reply, threadId: thread, answerId: answer?.rows[0]?.id ?? null, remaining: dailyLimit - used - 1 };
     } catch (error) {
       await transaction(pool, async client => {
         await client.query('DELETE FROM ask_messages WHERE id=$1', [reservation]);

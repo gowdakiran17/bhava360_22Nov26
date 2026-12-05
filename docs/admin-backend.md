@@ -24,6 +24,8 @@ Only an owner can publish or grant/revoke the owner role. An owner go-ahead is d
 
 The masked directory supports lookup by opaque user or profile ID. Unmask reveals one authorized retained field. Phone and email identities are digests, so the endpoint explicitly reports plaintext unavailable. Fixture profiles use canonical seed IDs. Sensitive inspection of a non-fixture profile records both the reason and inspector access. Inspector evidence explicitly marks the unbuilt engine. A missing generated reading has a null user_saw; a time-unknown profile withholds Lagna evidence. AI review exposes retained model/template metadata. Raw prompts, outputs and historical guardrail counts are unavailable in the issue 02 metadata-only schema.
 
+Staff can pass `askQuestion`, `date` (a civil date in the fixture’s zone), and optional `locale` to the existing inspector action. Owners and admins can inspect synthetic fixtures, and testers can inspect their assigned fixture. This returns a fresh Ask preview and the applicable daily and reading rule IDs, without writing an Ask message or sending a phrasing request.
+
 Only test/development fixture challenges can be generated. For a fixture code to be usable across processes, inject the same development SESSION_SECRET into the consumer and staff API runtimes. Staff authentication still uses ADMIN_SESSION_SECRET exclusively. Payment tests never capture money, live adapter requests report unavailable, and test notification sends record a local receipt. A legal upload hook accepts only a digest of a human-supplied file. Support tickets and analytics are R2.
 
 ## Content and public projections

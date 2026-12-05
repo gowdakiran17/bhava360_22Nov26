@@ -1,10 +1,11 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
+import { Skeleton } from '@bhava360/ui';
 import { GlyphIcon } from '@bhava360/ui';
 import { AnswerActionIcon, AskOrb } from './art';
 import type { AskCopy } from './sample';
 
 type WindowIcon = 'sunrise' | 'sun' | 'sunset';
-export type AskTurn = { message: string; time: string; answer: {
+export type AskTurn = { id?: string; message: string; time: string; answer: {
   title: string;
   intro: string;
   ai?: string;
@@ -19,6 +20,17 @@ export type AskTurn = { message: string; time: string; answer: {
   reasons: readonly string[];
   basis: string;
   windowTitle?: string;
+  segments?: { left: number; width: number; quiet?: boolean }[];
+  timingEmpty?: string;
+  dates?: { label: string; question: string }[];
+  loadDates?: () => void;
+  datesPending?: boolean;
+  datesFailed?: boolean;
+  actions?: {
+    calendar?: () => void; regenerate: () => void;
+    vote?: (category: 'ask-useful' | 'ask-not-useful') => Promise<void>;
+    save: () => boolean;
+  };
 } };
 export type PendingTurn = {
   message: string;
@@ -27,10 +39,6 @@ export type PendingTurn = {
   title: string;
   partial?: { lead: string; time: string; body: string; tail: string };
 };
-
-export function Sparkle() {
-  return <span className="ask-sparkle" aria-hidden="true">✦</span>;
-}
 
 function UserMessage({ message, time }: { message: string; time: string }) {
   return (
@@ -41,10 +49,10 @@ function UserMessage({ message, time }: { message: string; time: string }) {
   );
 }
 
-function Sender({ copy, time, thinking }: { copy: AskCopy; time?: string; thinking?: string }) {
+function Sender({ copy, time, thinking, loading }: { copy: AskCopy; time?: string; thinking?: string; loading?: boolean }) {
   return (
     <div className="ask-sender">
-      <AskOrb thinking={Boolean(thinking)} />
+      <AskOrb thinking={Boolean(thinking || loading)} />
       <strong>{copy.askBrand}</strong>
       {thinking ? (
         <>
@@ -57,10 +65,15 @@ function Sender({ copy, time, thinking }: { copy: AskCopy; time?: string; thinki
 }
 
 function GoodTimes({ copy, answer }: { copy: AskCopy; answer: AskTurn['answer'] }) {
+  if (!answer.sunrise || !answer.sunset) return null;
   return (
     <>
       <h3 className="ask-eyebrow"><GlyphIcon name="sun" size={14} />{answer.windowTitle ?? copy.askGoodTimes}</h3>
-      <div className="ask-daybar" aria-hidden="true"><i /><i /><i /><i /></div>
+      <div className="ask-daybar" aria-hidden="true" data-live={answer.segments !== undefined}>
+        {answer.segments ? answer.segments.map(({ left, width, quiet }, index) =>
+          <i key={index} className={quiet ? 'ask-quiet-segment' : undefined} style={{ left: left + '%', width: width + '%' }} />
+        ) : <><i /><i /><i /><i /></>}
+      </div>
       <div className="ask-daylight"><span>{answer.sunrise}</span><span>{answer.sunset}</span></div>
       <ul className="ask-windows">
         {answer.windows.map(({ icon, time, label }) => (
@@ -69,82 +82,132 @@ function GoodTimes({ copy, answer }: { copy: AskCopy; answer: AskTurn['answer'] 
             <strong>{time}</strong><span className="ask-window-label">{label}</span>
           </li>
         ))}
-        <li className="ask-avoid">
+        {answer.avoidTime && <li className="ask-avoid">
           <span className="ask-window-icon"><GlyphIcon name="pause" size={18} /></span>
           <span>{answer.avoidLabel} <strong>{answer.avoidTime}</strong></span>
-        </li>
+        </li>}
       </ul>
+      {answer.timingEmpty && <p>{answer.timingEmpty}</p>}
     </>
   );
 }
 
-function AnswerActions({ copy, comingSoon }: { copy: AskCopy; comingSoon: () => void }) {
+function AnswerActions({ copy, answer }: { copy: AskCopy; answer: AskTurn['answer'] }) {
+  const [status, setStatus] = useState('');
+  const [voted, setVoted] = useState<string>();
+  const [voting, setVoting] = useState(false);
+  const actions = answer.actions;
+  const preview = answer.segments === undefined && !actions;
+  async function copyAnswer() {
+    try {
+      await navigator.clipboard.writeText([
+        answer.title, answer.intro, ...answer.windows.map(w => w.time + ' · ' + w.label),
+        answer.avoidTime && answer.avoidLabel + ' ' + answer.avoidTime,
+        ...(answer.dates ?? []).map(date => date.label), answer.basis,
+      ].filter(Boolean).join('\n'));
+      setStatus(copy.askCopied);
+    } catch {
+      setStatus(copy.askLiveError);
+    }
+  }
+  async function vote(category: 'ask-useful' | 'ask-not-useful') {
+    if (!actions?.vote || voted || voting) return;
+    setVoting(true);
+    try {
+      await actions.vote(category);
+      setVoted(category);
+      setStatus(copy.askFeedbackThanks);
+    } catch {
+      setStatus(copy.askLiveError);
+    } finally {
+      setVoting(false);
+    }
+  }
   return (
-    <div className="ask-answer-actions">
-      <button type="button" aria-label={copy.askCopy} onClick={comingSoon}><GlyphIcon name="copy" size={19} /></button>
-      <button type="button" aria-label={copy.askUseful} onClick={comingSoon}><AnswerActionIcon name="useful" /></button>
-      <button type="button" aria-label={copy.askNotUseful} onClick={comingSoon}><AnswerActionIcon name="not-useful" /></button>
-      <button type="button" aria-label={copy.askRegenerate} onClick={comingSoon}><GlyphIcon name="regen" size={19} /></button>
-      <button type="button" className="ask-calendar" onClick={comingSoon}>
-        <AnswerActionIcon name="calendar" />{copy.askAddCalendar}
-      </button>
-    </div>
+    <>
+      <div className="ask-answer-actions">
+        <button type="button" aria-label={copy.askCopy} onClick={() => void copyAnswer()}><GlyphIcon name="copy" size={19} /></button>
+        {(preview || actions?.vote) && <>
+          <button type="button" aria-label={copy.askUseful} aria-pressed={voted === 'ask-useful'} disabled={voting || Boolean(voted)}
+            onClick={() => void vote('ask-useful')}><AnswerActionIcon name="useful" /></button>
+          <button type="button" aria-label={copy.askNotUseful} aria-pressed={voted === 'ask-not-useful'} disabled={voting || Boolean(voted)}
+            onClick={() => void vote('ask-not-useful')}><AnswerActionIcon name="not-useful" /></button>
+        </>}
+        {(preview || actions) && <button type="button" aria-label={copy.askRegenerate} onClick={actions?.regenerate}><GlyphIcon name="regen" size={19} /></button>}
+        {actions && <button type="button" aria-label={copy.askSaveAnswer}
+          onClick={() => setStatus(actions.save() ? copy.askSaved : copy.askLiveError)}><GlyphIcon name="bookmark" size={19} /></button>}
+        {(preview || actions?.calendar) && <button type="button" className="ask-calendar" onClick={actions?.calendar}>
+          <AnswerActionIcon name="calendar" />{copy.askAddCalendar}
+        </button>}
+      </div>
+      {status && <p className="ask-action-status" role="status">{status}</p>}
+    </>
   );
 }
 
-export function AskThread({ copy, turns, pending, initialWhy, date, followUps, comingSoon, send }: {
+export function AskThread({ copy, turns, pending, initialWhy, date, followUps, send }: {
   copy: AskCopy;
   turns: readonly AskTurn[];
   pending?: PendingTurn;
   initialWhy?: boolean;
   date: string;
-  followUps: readonly { label: string; question?: string }[];
-  comingSoon: () => void;
+  followUps: readonly { label: string; question?: string; action?: () => void }[];
   send: (question: string) => void;
 }) {
   return (
     <div className="ask-thread">
       <p className="ask-date">{date}</p>
-      {turns.map(({ message, time, answer }, index) => (
-        <Fragment key={index}>
+      {turns.map(({ id, message, time, answer }, index) => (
+        <Fragment key={id ?? index}>
           <UserMessage message={message} time={time} />
           <Sender copy={copy} time={time} />
           <article className="ask-answer">
             <h2>{answer.title}</h2>
             <p>{answer.intro}{answer.ai && <> <span className="ask-sparkle">{answer.ai}</span></>}</p>
             <GoodTimes copy={copy} answer={answer} />
-            <h3 className="ask-eyebrow"><GlyphIcon name="spark" size={14} />{answer.alternativeTitle}</h3>
-            <p>{answer.alternative}</p>
-            <aside className="ask-price"><GlyphIcon name="info" size={15} /><p>{answer.price}</p></aside>
-            <details className="ask-why" key={pending ? 'stream' : 'chat'} open={initialWhy && !pending || undefined}>
+            {answer.alternativeTitle && <section aria-live="polite">
+              <h3 className="ask-eyebrow">{answer.alternativeTitle}</h3>
+              {answer.alternative && <p>{answer.alternative}</p>}
+              {answer.datesPending && <Skeleton label={copy.askFollowOtherDates} />}
+              {answer.datesFailed && <p role="alert">{copy.askLiveError}</p>}
+              {answer.loadDates && <button type="button" className="ask-date-option" onClick={answer.loadDates}>
+                {answer.datesFailed ? copy.homeLiveRetry : copy.askShowOtherDates}
+              </button>}
+              {Boolean(answer.dates?.length) && <ul className="ask-other-dates">
+                {answer.dates?.map(row => <li key={row.label}><button type="button" className="ask-date-option"
+                  onClick={() => send(row.question)}>{row.label}</button></li>)}
+              </ul>}
+            </section>}
+            {answer.price && <aside className="ask-price"><GlyphIcon name="info" size={15} /><p>{answer.price}</p></aside>}
+            {Boolean(answer.reasons.length) && <details className="ask-why" key={pending ? 'stream' : 'chat'} open={initialWhy && !pending || undefined}>
               <summary>
-                <span><GlyphIcon name="spark" size={17} /></span>
+                <span><GlyphIcon name="info" size={17} /></span>
                 <strong>{copy.askWhy}</strong>
                 <span><GlyphIcon name="chev" size={17} /></span>
               </summary>
               <ol>
                 {answer.reasons.map((reason) => <li key={reason}>{reason}</li>)}
               </ol>
-            </details>
-            <AnswerActions copy={copy} comingSoon={comingSoon} />
+            </details>}
+            <AnswerActions copy={copy} answer={answer} />
           </article>
-          <p className="ask-basis"><GlyphIcon name="spark" size={13} />{answer.basis}</p>
+          {answer.basis && <p className="ask-basis">{answer.basis}</p>}
         </Fragment>
       ))}
       {pending ? (
         <>
           <UserMessage message={pending.message} time={pending.time} />
-          <Sender copy={copy} thinking={pending.thinking} />
+          <Sender copy={copy} thinking={pending.partial ? pending.thinking : undefined} loading />
           <article className="ask-answer ask-partial" aria-busy={pending.partial ? undefined : true}>
-            <h2>{pending.title}</h2>
-            <p>{pending.partial && <>{pending.partial.lead} <strong>{pending.partial.time}</strong> {pending.partial.body} <span className="ask-highlight">{pending.partial.tail}</span></>}<span className="ask-cursor" aria-hidden="true" /></p>
-            <div className="ask-static-lines" aria-hidden="true"><i /><i /></div>
+            {pending.partial && <h2>{pending.title}</h2>}
+            {pending.partial ? <><p>{<>{pending.partial.lead} <strong>{pending.partial.time}</strong> {pending.partial.body} <span className="ask-highlight">{pending.partial.tail}</span></>}<span className="ask-cursor" aria-hidden="true" /></p>
+            <div className="ask-static-lines" aria-hidden="true"><i /><i /></div></> : <Skeleton label={copy.askThinking} />}
           </article>
         </>
       ) : (
         <div className="ask-follow-ups">
-          {followUps.map(({ label, question }) => (
-            <button type="button" key={label} onClick={question ? () => send(question) : comingSoon}>
+          {followUps.map(({ label, question, action }) => (
+            <button type="button" key={label} onClick={action ?? (question ? () => send(question) : undefined)}>
               <GlyphIcon name="arrow" size={16} />{label}
             </button>
           ))}
