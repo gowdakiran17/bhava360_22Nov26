@@ -142,13 +142,17 @@ export async function consents(
   body: Body,
 ) {
   const required = ['adult', 'terms', 'birthDetails'];
-  const purposes = [...required, 'ai', 'updates', 'analytics'];
+  const optional = ['ai', 'updates', 'analytics'];
   if (method === 'POST') {
     const version = text(body.consent_version);
-    if (required.some((k) => body[k] !== true))
+    const fullUpdate = required.some((purpose) => Object.hasOwn(body, purpose));
+    if (fullUpdate && required.some((purpose) => body[purpose] !== true))
       throw new ApiError(400, 'requiredConsent');
+    const purposes = fullUpdate
+      ? [...required, ...optional]
+      : optional.filter((purpose) => Object.hasOwn(body, purpose));
     for (const purpose of purposes) {
-      const granted = body[purpose] ?? false;
+      const granted = fullUpdate ? (body[purpose] ?? false) : body[purpose];
       if (typeof granted !== 'boolean') return invalid();
       await db.query(
         'INSERT INTO consents(user_id,purpose,version,required,granted) VALUES ($1,$2,$3,$4,$5)',

@@ -692,6 +692,42 @@ it('serves live Baby names for the session-owned active child and keeps AI opt-i
   }
 }, 30000);
 
+it('records optional consent without creating required rows and validates both update forms', async () => {
+  const { rows: [user] } = await pool.query('INSERT INTO users DEFAULT VALUES RETURNING id');
+  const token = randomBytes(32).toString('base64url');
+  const auth = '__Host-bhava-consumer=' + token;
+  const version = 'ask-ai-v1';
+  const save = (values: object) =>
+    call('consents', 'POST', { consent_version: version, ...values }, auth);
+
+  try {
+    await pool.query(
+      "INSERT INTO sessions(user_id,token_hash,expires_at) VALUES ($1,$2,now()+interval '1 day')",
+      [user.id, tokenHash(settings, token)],
+    );
+    expect(await (await call('consents', 'GET', undefined, auth)).json()).toEqual([]);
+
+    const response = await save({ ai: true });
+    expect(response.status).toBe(200);
+    const recorded = await response.json();
+    expect(recorded).toEqual([{
+      purpose: 'ai', granted: true, required: false, version, recorded_at: expect.any(String),
+    }]);
+
+    const required = await save({ adult: false, terms: true });
+    expect(required.status).toBe(400);
+    expect(await required.json()).toMatchObject({ error: 'requiredConsent' });
+    for (const ai of [null, 'true']) {
+      const invalid = await save({ ai });
+      expect(invalid.status).toBe(400);
+      expect(await invalid.json()).toMatchObject({ error: 'invalid' });
+    }
+    expect(await (await call('consents', 'GET', undefined, auth)).json()).toEqual(recorded);
+  } finally {
+    await pool.query('DELETE FROM users WHERE id=$1', [user.id]);
+  }
+});
+
 it('grounds Ask in the selected profile, gates phrasing by consent, and caps accepted questions across sessions', async () => {
   const { rows: [owner] } = await pool.query('INSERT INTO users DEFAULT VALUES RETURNING id');
   const fixture = async (name: string, date: string, time: string, city: string, user = owner.id) => {
