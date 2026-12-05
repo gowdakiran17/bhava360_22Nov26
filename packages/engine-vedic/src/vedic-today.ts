@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { kbJson } from '@bhava360/core/kb-json';
 import {
   localizedList,
   areaList,
@@ -45,17 +45,8 @@ export interface VedicTodayInput extends Omit<VedicInput, 'timePrecision'> {
 }
 type Tone = 'Supportive' | 'Steady' | 'Take care';
 type Direction = 'support' | 'neutral' | 'caution';
-function bundle(name: string) {
-  return JSON.parse(
-    readFileSync(
-      new URL('../../../kb/dist-json/' + name + '.json', import.meta.url),
-      'utf8',
-    ),
-  );
-}
-let commonCatalogue: ReturnType<typeof bundle>;
 export function commonData() {
-  return (commonCatalogue ??= bundle('admin/catalog'));
+  return kbJson('admin/catalog');
 }
 const sign = (lon: number) => Math.floor(lon / 30);
 // Bhava360 synthesis: the leading lunar factor breaks disagreement. Secondary
@@ -583,19 +574,22 @@ export function createVedicTodayEngine(port: EphemerisPort) {
 type Today = ReturnType<
   ReturnType<typeof createVedicTodayEngine>['computeFacts']
 >;
-function loadTodayCopy() {
+function buildTodayCopy() {
   return {
-    entries: bundle('public/catalog').entries,
-    readings: bundle('public/vedic').readings,
-    rules: loadCatalogue().rules,
+    entries: kbJson('public/catalog').entries,
+    readings: kbJson('public/vedic').readings,
+    rules: kbJson('admin/vedic').rules,
     messages: {
-      en: bundle('public/locales/en').messages,
-      kn: bundle('public/locales/kn').messages,
-      hi: bundle('public/locales/hi').messages,
+      en: kbJson('public/locales/en').messages,
+      kn: kbJson('public/locales/kn').messages,
+      hi: kbJson('public/locales/hi').messages,
     },
   };
 }
-let todayCopy: ReturnType<typeof loadTodayCopy> | undefined;
+let todayCopy: ReturnType<typeof buildTodayCopy> | undefined;
+function loadTodayCopy() {
+  return (todayCopy ??= buildTodayCopy());
+}
 export function projectVedicToday(
   result: Today,
   locale: 'en' | 'kn' | 'hi',
@@ -632,7 +626,7 @@ export function projectVedicToday(
         }
         if (approved.has('vedic.transits.over-natal-graha')) {
           const keys = commonData().public_keys;
-          const { entries } = todayCopy!;
+          const { entries } = loadTodayCopy();
           const grahas = (s.moonOverNatal ?? []).filter((g) => g !== 'moon');
           const names = grahas.map((g) => {
             const key =
@@ -683,7 +677,7 @@ export function dailyCopy(locale: 'en' | 'kn' | 'hi', variant: number) {
     rules,
     readings,
     messages: locales,
-  } = (todayCopy ??= loadTodayCopy());
+  } = loadTodayCopy();
   const messages = locales[locale];
   const copy = (key: string): string =>
     messages[

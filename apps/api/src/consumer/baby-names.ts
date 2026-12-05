@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse } from 'yaml';
 import { calendarDate, resolveBirth } from '@bhava360/core';
+import { kbJson } from '@bhava360/core/kb-json';
 import { numerology } from '@bhava360/engine-numerology';
 import { createVedicEngine } from '@bhava360/engine-vedic';
 import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
@@ -41,15 +42,18 @@ type VedicExport = {
     'vedic/padas/namakshar.yaml': { syllables: Record<string, string[]> };
   };
 };
-function readKb(path: string) {
+function loadLexicon(): Lexicon {
   const root = [resolve('kb'), resolve('../../kb')].find((dir) =>
     existsSync(resolve(dir, 'SCHEMA.yaml')),
   );
   if (!root) throw new Error('KB unavailable');
-  return readFileSync(resolve(root, path), 'utf8');
+  const yaml = readFileSync(
+    resolve(root, 'checkers/personal-baby-name/name-lexicon.yaml'),
+    'utf8',
+  );
+  return (parse(yaml) as { entries: Lexicon }).entries;
 }
 
-let syllables: Record<string, string[]> | undefined;
 let lexicon: Lexicon | undefined;
 let runtime: Promise<ReturnType<typeof createVedicEngine>> | undefined;
 
@@ -115,9 +119,8 @@ export async function buildBabyNames(
   }
 
   const soundTable = approved.has(readingIds.sounds)
-    ? (syllables ??= (
-        JSON.parse(readKb('dist-json/admin/vedic.json')) as VedicExport
-      ).resources['vedic/padas/namakshar.yaml'].syllables)
+    ? kbJson<VedicExport>('admin/vedic')
+        .resources['vedic/padas/namakshar.yaml'].syllables
     : undefined;
   // An unknown birth time uses the engine's noon chart. It cannot confirm a naming sound.
   const sounds =
@@ -130,13 +133,7 @@ export async function buildBabyNames(
     : null;
   const names =
     sounds && approved.has(readingIds.meanings)
-      ? Object.entries(
-          (lexicon ??= (
-            parse(readKb('checkers/personal-baby-name/name-lexicon.yaml')) as {
-              entries: Lexicon;
-            }
-          ).entries),
-        )
+      ? Object.entries((lexicon ??= loadLexicon()))
           .flatMap(([spelling, { en, kn, hi }]) => {
             const padaIndex = sounds.findIndex((sound) =>
               spelling.toLowerCase().startsWith(sound.toLowerCase()),

@@ -1,14 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { kbJson } from '@bhava360/core/kb-json';
 import { calendarDate } from '@bhava360/core';
 import type { DashaWindowResult } from './dasha-window';
-function bundle(path: string) {
-  return JSON.parse(
-    readFileSync(
-      new URL('../../../kb/dist-json/' + path + '.json', import.meta.url),
-      'utf8',
-    ),
-  );
-}
 
 export function projectVedicDashaWindow(
   result: DashaWindowResult,
@@ -23,11 +15,11 @@ export function projectVedicDashaWindow(
     !result.periods.length
   )
     return { areas: [], user_text };
-  const rules = bundle('admin/vedic').rules,
-    readings = bundle('public/vedic').readings;
-  const messages = bundle('public/locales/' + locale).messages;
+  const rules = kbJson('admin/vedic').rules,
+    readings = kbJson('public/vedic').readings;
+  const messages = kbJson('public/locales/' + locale).messages;
   const labels =
-    bundle('admin/catalog').resources['life-areas/catalog.yaml'].areas;
+    kbJson('admin/catalog').resources['life-areas/catalog.yaml'].areas;
   for (const p of result.periods) {
     const slug =
       p.level === 'maha'

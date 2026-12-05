@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { kbJson } from '@bhava360/core/kb-json';
 import { birthEpoch, localDayBounds, type EphemerisPort } from '@bhava360/core';
 import {
   byBody,
@@ -258,17 +258,7 @@ export function projectKp(
       : outcome);
   const entry = kpMethod().rules[id];
   if (!entry || !approved.has(id)) return null;
-  const bundle = (file: string) =>
-    JSON.parse(
-      readFileSync(
-        new URL(
-          '../../../kb/dist-json/public/' + file + '.json',
-          import.meta.url,
-        ),
-        'utf8',
-      ),
-    );
-  const key = bundle('kp').readings[entry.public_key]?.user_text,
-    text = bundle('locales/' + locale).messages[key];
+  const key = kbJson('public/kp').readings[entry.public_key]?.user_text,
+    text = kbJson('public/locales/' + locale).messages[key];
   return typeof text === 'string' ? { user_text: text } : null;
 }

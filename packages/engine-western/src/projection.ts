@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { kbJson } from '@bhava360/core/kb-json';
 import {
   headlineTone,
   rankLines,
@@ -9,24 +9,14 @@ import { method, transitReading } from './method';
 import type { createWesternEngine } from './index';
 type Locale = 'en' | 'kn' | 'hi';
 function load() {
-  const bundle = (file: string) =>
-    JSON.parse(
-      readFileSync(
-        new URL(
-          '../../../kb/dist-json/public/' + file + '.json',
-          import.meta.url,
-        ),
-        'utf8',
-      ),
-    );
-  const readings = bundle('western').readings as Record<
+  const readings = kbJson('public/western').readings as Record<
     string,
     { user_text: string }
   >;
   const messages: Record<Locale, Record<string, string>> = {
-    en: bundle('locales/en').messages,
-    kn: bundle('locales/kn').messages,
-    hi: bundle('locales/hi').messages,
+    en: kbJson('public/locales/en').messages,
+    kn: kbJson('public/locales/kn').messages,
+    hi: kbJson('public/locales/hi').messages,
   };
   const labels = new Map(
     Object.entries(messages.en)

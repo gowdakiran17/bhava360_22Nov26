@@ -1,5 +1,5 @@
 import type { EphemerisPort } from '@bhava360/core';
-import { readFileSync } from 'node:fs';
+import { kbJson } from '@bhava360/core/kb-json';
 import { loadCatalogue } from './catalogue';
 import { birthWindow } from './dasha-common';
 import {
@@ -147,17 +147,9 @@ export function projectVedicDoshas(
     .map((slug) => 'vedic.doshas.' + slug)
     .filter((id) => approved.has(id));
   if (!ids.length) return null;
-  function bundle(path: string) {
-    return JSON.parse(
-      readFileSync(
-        new URL('../../../kb/dist-json/' + path + '.json', import.meta.url),
-        'utf8',
-      ),
-    );
-  }
-  const admin = bundle('admin/vedic'),
-    readings = bundle('public/vedic').readings,
-    messages = bundle('public/locales/' + locale).messages;
+  const admin = kbJson('admin/vedic'),
+    readings = kbJson('public/vedic').readings,
+    messages = kbJson('public/locales/' + locale).messages;
   const user_text = ids.flatMap((id) => {
     const text = messages[readings[admin.rules[id]?.public_key]?.user_text];
     return typeof text === 'string' ? [text] : [];

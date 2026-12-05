@@ -1,28 +1,17 @@
-import { readFileSync } from 'node:fs';
+import { kbJson } from '@bhava360/core/kb-json';
 import { catalogue } from './catalogue';
 import type { numerology } from './index';
 
 type Locale = 'en' | 'kn' | 'hi';
-function copyBundle(file: string) {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        '../../../kb/dist-json/public/' + file + '.json',
-        import.meta.url,
-      ),
-      'utf8',
-    ),
-  );
-}
 function loadCopy() {
-  const readings = copyBundle('numerology').readings as Record<
+  const readings = kbJson('public/numerology').readings as Record<
     string,
     { user_text: string }
   >;
   const messages: Record<Locale, Record<string, string>> = {
-    en: copyBundle('locales/en').messages,
-    kn: copyBundle('locales/kn').messages,
-    hi: copyBundle('locales/hi').messages,
+    en: kbJson('public/locales/en').messages,
+    kn: kbJson('public/locales/kn').messages,
+    hi: kbJson('public/locales/hi').messages,
   };
   const toneKey = Object.keys(messages.en).find(
     (key) => messages.en[key] === 'Steady',

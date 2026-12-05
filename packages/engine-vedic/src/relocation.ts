@@ -1,5 +1,5 @@
 import type { EphemerisPort } from '@bhava360/core';
-import { readFileSync } from 'node:fs';
+import { kbJson } from '@bhava360/core/kb-json';
 import { createVedicEngine, type VedicFacts, type VedicInput } from './index';
 
 type Destination = Pick<VedicInput, 'latitude' | 'longitude' | 'timeZone'> & {
@@ -142,17 +142,9 @@ export function projectVedicRelocation(
   }
   const allowed = [...ids].filter((id) => approved.has(id));
   if (!allowed.length) return [];
-  function bundle(path: string) {
-    return JSON.parse(
-      readFileSync(
-        new URL('../../../kb/dist-json/' + path + '.json', import.meta.url),
-        'utf8',
-      ),
-    );
-  }
-  const rules = bundle('admin/vedic').rules;
-  const readings = bundle('public/vedic').readings;
-  const messages = bundle('public/locales/' + locale).messages;
+  const rules = kbJson('admin/vedic').rules;
+  const readings = kbJson('public/vedic').readings;
+  const messages = kbJson('public/locales/' + locale).messages;
   return allowed.flatMap((id) => {
     const text = messages[readings[rules[id]?.public_key]?.user_text];
     return typeof text === 'string' ? [{ text }] : [];

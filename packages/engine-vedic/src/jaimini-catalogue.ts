@@ -1,13 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { kbJson } from '@bhava360/core/kb-json';
 export type Scheme = 'seven' | 'eight';
 export function loadJaimini() {
-  const bundle = JSON.parse(
-    readFileSync(
-      new URL('../../../kb/dist-json/admin/jaimini.json', import.meta.url),
-      'utf8',
-    ),
-  );
-  const tables = bundle.resources;
+  const tables = kbJson('admin/jaimini').resources;
   const karakas = tables['jaimini/chara-karakas/methods.yaml'] as {
     classical_candidates: string[];
     eight_addition: string;
@@ -58,16 +52,8 @@ export function projectJaiminiReference(
     !['en', 'kn', 'hi'].includes(locale)
   )
     return null;
-  function bundle(path: string) {
-    return JSON.parse(
-      readFileSync(
-        new URL('../../../kb/dist-json/' + path + '.json', import.meta.url),
-        'utf8',
-      ),
-    );
-  }
-  const publicKey = bundle('admin/jaimini').rules[id].public_key;
-  const key = bundle('public/jaimini').readings[publicKey]?.user_text;
-  const text = bundle('public/locales/' + locale).messages[key];
+  const publicKey = kbJson('admin/jaimini').rules[id].public_key;
+  const key = kbJson('public/jaimini').readings[publicKey]?.user_text;
+  const text = kbJson('public/locales/' + locale).messages[key];
   return typeof text === 'string' ? { text } : null;
 }

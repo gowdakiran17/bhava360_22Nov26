@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
 import type { ClassicalPlanet, TropicalHouseCode } from '@bhava360/core';
+import { kbJson } from '@bhava360/core/kb-json';
 export type Planet = ClassicalPlanet | 'uranus' | 'neptune' | 'pluto';
 export const personalPlanets = [
   'sun',
@@ -40,12 +40,7 @@ function transitOrb(
   return { source: 'default' as const, degrees: Math.min(1, ...available) };
 }
 function load() {
-  const data = JSON.parse(
-    readFileSync(
-      new URL('../../../kb/dist-json/admin/western.json', import.meta.url),
-      'utf8',
-    ),
-  );
+  const data = kbJson('admin/western');
   const profile = data.resources['western/profile.yaml'];
   const [file, key] = profile.natal_orbs.split('#'),
     orbs = data.resources['western/' + file];
