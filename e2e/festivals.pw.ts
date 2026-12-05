@@ -91,7 +91,7 @@ for (const locale of ['en', 'kn'] as const) {
 
       await page.getByRole('button', { name: new RegExp(`^${4} · ${c.festivalsUtpanna}`) }).click();
       await expect(page.getByRole('dialog', { name: c.festivalsUtpanna })).toContainText(
-        c.panNoData,
+        c.panNoSchedule,
       );
       await page.keyboard.press('Escape');
       await page.getByRole('link', { name: new RegExp(c.festivalsReminders) }).click();
@@ -109,7 +109,7 @@ for (const locale of ['en', 'kn'] as const) {
       );
       await page.getByRole('button', { name: c.festivalsPurnimanta }).click();
       await expect(page.getByRole('dialog', { name: c.festivalsPurnimanta })).toContainText(
-        c.panNoData,
+        c.panNoSchedule,
       );
       await page.keyboard.press('Escape');
       await page.getByRole('link', { name: c.dsBack }).click();

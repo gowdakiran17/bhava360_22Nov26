@@ -100,6 +100,9 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const vrat = page.getByRole('dialog', { name: c.festivalsVratDetails });
       await expect(vrat).toContainText(c.festivalsLiveStarts);
       await expect(vrat).not.toContainText(c.festivalsParanaMethod);
+      const download = page.waitForEvent('download');
+      await vrat.getByRole('button', { name: c.festivalsAdd }).click();
+      expect((await download).suggestedFilename()).toBe('bhava360.ics');
       await page.keyboard.press('Escape');
       await page.getByRole('button', { name: c.dsSwitch }).click();
       await page.getByRole('button', { name: 'Ravi', exact: true }).click();
@@ -116,6 +119,10 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const reminder = page.getByRole('switch', { name: c.festivalsEkadashi });
       await reminder.click();
       await expect(reminder).toHaveAttribute('aria-checked', 'true');
+      const calendarRequest = page.waitForRequest(request => new URL(request.url()).searchParams.get('calendarProfile') === 'purnimanta');
+      await page.getByRole('button', { name: c.festivalsPurnimanta }).click();
+      await calendarRequest;
+      await expect(page.getByRole('button', { name: c.festivalsPurnimanta })).toHaveAttribute('aria-pressed', 'true');
       await page.reload();
       await expect(reminder).toHaveAttribute('aria-checked', 'true');
       await expect(page.getByRole('main')).not.toContainText(/Coming soon|\bSoon\b|More coming|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/i);

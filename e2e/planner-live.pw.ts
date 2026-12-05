@@ -91,12 +91,12 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       });
       await page.goto('/planning?lang=' + locale);
       await page.evaluate(() => document.fonts.ready);
-      await expect(page.locator('.planner')).not.toContainText(/Coming soon|\bSoon\b|More coming|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/i);
       await expect(
         page.getByRole('link', { name: c.navPlanning }),
       ).toHaveAttribute('aria-current', 'page');
       await expect(page.locator('.plan-date')).toHaveCount(31);
       await expect(page.locator('.plan-pick').first()).toBeVisible();
+      await expect(page.locator('.planner')).not.toContainText(/Coming soon|\bSoon\b|More coming|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/i);
       if (theme === 'light') {
         await expect.poll(() => requests.length).toBe(1 + Object.keys(data.batches).length);
         coldRequests = requests.length;
@@ -121,6 +121,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const dialog = page.getByRole('dialog');
       await expect(dialog.getByText(c.plannerForYou)).toBeVisible();
       await expect(dialog.locator('.plan-facts')).toBeVisible();
+      await expect(dialog).not.toContainText(/Coming soon|\bSoon\b|More coming|ಶೀಘ್ರದಲ್ಲೇ|जल्द आ रहा है/i);
       await expect(
         dialog.getByText(c.aiBadge, { exact: true }),
       ).toHaveCount(0);
