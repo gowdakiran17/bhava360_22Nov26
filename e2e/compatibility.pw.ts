@@ -1,11 +1,13 @@
 import { consumerStorageKey } from '../apps/web/lib/consumer-device';
 import { mkdir } from 'node:fs/promises';
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
+import { promisify } from 'node:util';
 import { createInterface } from 'node:readline';
 import { once } from 'node:events';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { catalogue } from '../packages/i18n/src';
+import type { CompatibilityDTO } from '../apps/api/src/consumer/compatibility';
 import { compatibilityPeople } from '../tests/compatibility/fixtures';
 
 const dir = 'artifacts/screens/S10';
@@ -29,7 +31,7 @@ function monitorRequests(page: Page) {
   return requests;
 }
 
-for (const locale of ['en', 'kn'] as const) {
+for (const locale of ['en', 'kn', 'hi'] as const) {
   for (const theme of ['light', 'dark'] as const) {
     test(`Compatibility ${locale} ${theme} page and Gana sheet`, async ({ page }) => {
       const c = catalogue(locale);
@@ -53,7 +55,7 @@ for (const locale of ['en', 'kn'] as const) {
       });
       await checkAccessibility(page);
 
-      const trigger = page.getByRole('button', { name: c.compatTemperament, exact: false });
+      const trigger = page.getByRole('region', { name: c.compatVedic }).getByRole('button', { name: c.compatTemperament });
       await trigger.click();
       const sheet = page.getByRole('dialog', { name: c.compatDifferentPace });
       await expect(sheet).toBeVisible();
@@ -85,17 +87,16 @@ for (const locale of ['en', 'kn'] as const) {
 test('live Compatibility changes with the pair through the consumer proxy', async ({ page, context }) => {
   test.setTimeout(180000);
   const c = catalogue('en');
-  const child = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts'], {
+  const child = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts', '--request-in-app'], {
     env: { ...process.env, APP_ENV: 'test' },
     stdio: ['pipe', 'pipe', 'inherit'],
   });
   try {
     const lines = createInterface({ input: child.stdout });
-    const line = await Promise.race([
-      once(lines, 'line').then(([value]) => String(value)),
+    await Promise.race([
+      once(lines, 'line'),
       once(child, 'exit').then(() => { throw new Error('Local fixture exited before login'); }),
     ]);
-    const { code } = JSON.parse(line);
     await page.goto('/more?lang=en');
     const entry = page.getByRole('link', { name: c.compatOpen });
     await expect(entry).toHaveAttribute('href', '/more/compatibility?lang=en');
@@ -104,9 +105,11 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
 
     const req = context.request;
     const headers = { origin: 'http://127.0.0.1:3215' };
-    const auth = await req.post('/consumer/otp/verify', {
-      headers, data: { channel: 'email', identifier: 'asha@example.test', code, locale: 'en' },
-    });
+    const login = { channel: 'email', identifier: 'asha@example.test', locale: 'en' };
+    const requested = await req.post('/consumer/otp/request', { headers, data: login });
+    expect(requested.status()).toBe(202);
+    const { test_code: code } = await requested.json();
+    const auth = await req.post('/consumer/otp/verify', { headers, data: { ...login, code } });
     expect(auth.status()).toBe(200);
 
     const [seeded] = await (await req.get('/consumer/profiles')).json();
@@ -126,7 +129,7 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     expect((await req.get('/consumer/compatibility?a=' + asha + '&b=' + asha)).status()).toBe(409);
     expect((await req.post('/consumer/profiles/' + asha + '/switch', { headers })).status()).toBe(200);
     await page.reload();
-    await expect(page.getByText(c.dsEmpty)).toBeVisible();
+    await expect(page.getByText(c.compatPairEmpty)).toBeVisible();
     const ravi = await saveProfile(compatibilityPeople[1]);
     // Fixture writes use the API directly, outside the browser's mutation handler.
     await page.evaluate(key => localStorage.removeItem(key), consumerStorageKey);
@@ -138,7 +141,8 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     expect(response.headers()['cache-control']).toBe('no-store');
     const data = await response.json();
     expect(data.partners.map((person: { id: string }) => person.id)).toEqual([asha, ravi]);
-    const raviIdea = data.feed.idea;
+    const raviIdea = data.feed.ideas[0].sentence;
+    const raviBands = data.feed.checks.map((item: { band: string }) => item.band);
     for (const theme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
       const previous = requests.length;
@@ -167,15 +171,14 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
       });
     }
     await expect(page.locator('.compat-back')).toHaveAttribute('href', '/more?lang=en');
-    for (const title of [c.compatTemperament, c.compatMoon, c.compatLifePair, 'Ask about Asha & Ravi']) {
-      const trigger = title === c.compatLifePair
-        ? page.getByRole('region', { name: title }).getByRole('button')
-        : page.getByRole('button', { name: title, exact: false });
-      await trigger.click();
-      const sheet = page.getByRole('dialog', { name: title, exact: true });
-      await expect(sheet.getByText(c.comingSoon, { exact: true })).toBeVisible();
-      await sheet.getByRole('button', { name: c.closeSheet }).click();
-    }
+    const temperament = page.getByRole('button', { name: c.compatTemperament, exact: false });
+    await temperament.click();
+    const detail = page.getByRole('dialog', { name: c.compatTemperament, exact: true });
+    await expect(detail.locator('.compat-band')).toHaveText(data.feed.checks[7].band);
+    await expect(detail.getByText(data.feed.checks[7].sentence)).toBeVisible();
+    await detail.getByRole('button', { name: c.closeSheet }).click();
+    await expect(temperament).toBeFocused();
+    await expect(page.locator('main')).not.toContainText(c.comingSoon);
 
     const meera = await saveProfile(compatibilityPeople[2]);
     await page.evaluate(key => localStorage.removeItem(key), consumerStorageKey);
@@ -187,6 +190,18 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
       await expect(page.locator('.compat-ideas')).toContainText(raviIdea);
     }
     await page.getByRole('button', { name: c.compatChangeProfiles }).click();
+    const first = page.getByRole('region', { name: c.compatFirstProfile });
+    const changedFirst = await req.get('/consumer/compatibility?a=' + meera + '&b=' + ravi);
+    expect(changedFirst.status()).toBe(200);
+    const firstBands = (await changedFirst.json()).feed.checks.map((item: { band: string }) => item.band);
+    expect(firstBands).not.toEqual(raviBands);
+    await first.getByRole('button', { name: /Meera/ }).click();
+    await expect(page.locator('.compat-check .compat-band')).toHaveText(firstBands);
+    await page.getByRole('button', { name: c.compatChangeProfiles }).click();
+    await first.getByRole('button', { name: /Asha/ }).click();
+    await expect(page.locator('.compat-check .compat-band')).toHaveText(raviBands);
+
+    await page.getByRole('button', { name: c.compatChangeProfiles }).click();
     const second = page.getByRole('region', { name: c.compatSecondProfile });
     await expect(second.getByRole('button', { name: /Asha/ })).toHaveCount(0);
     // The preselected pair may already have loaded Meera before Ravi was chosen.
@@ -194,9 +209,12 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     expect(changedResponse.status()).toBe(200);
     const changedData = await changedResponse.json();
     await second.getByRole('button', { name: /Meera/ }).click();
-    expect(changedData.feed.idea).not.toBe(raviIdea);
+    expect(changedData.feed.checks.map((item: { band: string }) => item.band)).not.toEqual(raviBands);
     await expect(page.getByRole('heading', { name: changedData.feed.band })).toBeVisible();
-    await expect(page.locator('.compat-ideas')).toContainText(changedData.feed.idea);
+    await expect(page.locator('.compat-check .compat-band')).toHaveText(
+      changedData.feed.checks.map((item: { band: string }) => item.band),
+    );
+    await expect(page.locator('.compat-ideas')).toContainText(changedData.feed.ideas[0].sentence);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Match for Asha & Meera');
 
     await page.getByRole('button', { name: c.compatSwap }).click();
@@ -229,3 +247,68 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     if (child.exitCode === null) await once(child, 'exit');
   }
 });
+
+for (const locale of ['en', 'kn', 'hi'] as const) {
+  test(`signed-in Compatibility cards in ${locale} with both themes`, async ({ page }) => {
+    const c = catalogue(locale);
+    // Use the consumer builder with synthetic inputs and no database. The TSX
+    // process resolves the workspace package exports used by the engines.
+    const { stdout } = await promisify(execFile)(process.execPath, ['--import', 'tsx', '-e', `
+      const { resolveBirth } = require('./packages/core/src');
+      const { buildCompatibility } = require('./apps/api/src/consumer/compatibility');
+      const [asha, ravi] = JSON.parse(process.argv[1]).map(({ date, time, ...person }) => {
+        const timeZone = 'Asia/Kolkata';
+        return { ...person, id: person.name, timeZone, timePrecision: 'known',
+          birthInstantUtc: resolveBirth(date, time, timeZone) };
+      });
+      const modules = { western: true, numerology: true };
+      const read = (second) => buildCompatibility(asha, [asha, second], process.argv[2], new Set(),
+        true, 'test', null, undefined, undefined, modules);
+      Promise.all([read(ravi), read({ ...ravi, timePrecision: 'unknown' })])
+        .then(results => process.stdout.write(JSON.stringify(results)));
+    `, JSON.stringify(compatibilityPeople.slice(0, 2)), locale]);
+    const readings: [CompatibilityDTO, CompatibilityDTO] = JSON.parse(stdout);
+    let reading = readings[0];
+    await page.route('**/consumer/session', route => route.fulfill({ json: { active_profile_id: reading.profileId } }));
+    await page.route('**/consumer/profiles', route => route.fulfill({
+      json: reading.partners.map(({ id, name }) => ({ id, display_name: name })),
+    }));
+    await page.route('**/consumer/compatibility?*', route => route.fulfill({
+      headers: { 'cache-control': 'no-store' }, json: reading,
+    }));
+
+    for (const theme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.goto('/more/compatibility?lang=' + locale);
+      await expect(page.locator('.compat-check .compat-band')).toHaveCount(8);
+      await expect(page.locator('.compat-western .compat-band')).toHaveCount(3);
+      await expect(page.locator('.compat-numerology .compat-band')).toHaveCount(1);
+      await expect(page.locator('.compat-mars .compat-band')).toHaveCount(1);
+      await expect(page.locator('main')).not.toContainText(c.comingSoon);
+      await page.evaluate(() => document.fonts.ready);
+      await checkAccessibility(page);
+      await page.screenshot({ path: `${dir}/compat-live-cards-${locale}-${theme}.png`, fullPage: true });
+      for (const title of [c.compatTemperament, c.compatMoon, c.compatAdditionalCheck, c.compatLifePair]) {
+        const trigger = title === c.compatLifePair
+          ? page.getByRole('region', { name: title }).getByRole('button')
+          : page.getByRole('button', { name: title, exact: false });
+        await trigger.click();
+        const detail = page.getByRole('dialog', { name: title, exact: true });
+        await expect(detail.locator('.compat-band')).toBeVisible();
+        await detail.getByRole('button', { name: c.closeSheet }).click();
+      }
+    }
+
+    reading = readings[1];
+    await page.evaluate(key => localStorage.removeItem(key), consumerStorageKey);
+    await page.reload();
+    const birthTimeNote = c.compatBirthTimeNeeded.replace('{pair}', 'Ravi');
+    await expect(page.locator('.compat-section').filter({ has: page.getByRole('heading', { name: c.compatVedic }) }))
+      .toContainText(birthTimeNote);
+    await expect(page.locator('.compat-section').filter({ has: page.getByRole('heading', { name: c.compatMars }) }))
+      .toContainText(birthTimeNote);
+    await expect(page.getByRole('button', { name: c.compatMoon, exact: false })).toContainText(birthTimeNote);
+    await expect(page.locator('.compat-western .compat-band')).toHaveCount(2);
+    await expect(page.locator('.compat-numerology .compat-band')).toHaveCount(1);
+  });
+}
