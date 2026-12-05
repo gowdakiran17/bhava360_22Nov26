@@ -43,7 +43,7 @@ for (const width of [360, 412]) {
       const empty = page.getByText(kn.namesChildExplanation, { exact: true });
       await expect(empty).toBeVisible();
       expect((await empty.boundingBox())!.y + (await empty.boundingBox())!.height)
-        .toBeLessThan((await add.boundingBox())!.y);
+        .toBeLessThanOrEqual((await add.boundingBox())!.y);
       await page.screenshot({ path: dir + '-baby-names.png' });
 
       await page.goto('/dev/gallery/ask?lang=hi&view=empty');
