@@ -46,11 +46,12 @@ export function Reports(props: Props) {
   return (
     <main className="phone-shell reports-shell" lang={locale}>
       {props.kind ? <ReportDetail {...screen} locale={locale} kind={props.kind} data={props.detail} />
-        : year ? <YearAhead {...screen} display={year} /> : (
+        : year ? <YearAhead {...screen} display={year} profileId={profiles?.active ?? undefined} /> : (
         <ReportsHub
           {...screen}
           display={hub!}
           teasers={teasers}
+          profileId={profiles?.active ?? undefined}
           onProfile={() => profiles ? setSwitcher(true) : setSheet(c.reportsProfileSwitch)}
           onAdd={profiles?.onAdd ?? (() => setSheet(c.addProfile))}
         />

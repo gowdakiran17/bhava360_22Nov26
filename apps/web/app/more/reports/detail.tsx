@@ -106,7 +106,7 @@ export function ReportDetail({ c, localized, locale, kind, data, status }: Repor
             </>
           )}
         </article>
-        {data?.feed && <ReportActions c={c} actions={actions} />}
+        {data?.feed && <ReportActions c={c} actions={actions} reportId={kind} profileId={data.profileId} />}
       </>}
     </div>
   );

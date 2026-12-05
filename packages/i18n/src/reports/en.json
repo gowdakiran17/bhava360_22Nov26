@@ -31,5 +31,12 @@
   "reportLiveHealthWatch": "You may want to notice when your routine leaves too little time for rest.",
   "reportLiveMethod": "About these reports",
   "reportLiveMethodCopy": "Vedic and Western reports use your birth details. Numerology uses your birth date. You can use the readings as prompts for reflection.",
-  "reportLiveWesternZodiacs": "Western astrology uses the tropical zodiac. Vedic astrology uses the sidereal zodiac."
+  "reportLiveWesternZodiacs": "Western astrology uses the tropical zodiac. Vedic astrology uses the sidereal zodiac.",
+  "reportLiveSave": "Save report",
+  "reportLiveSavedHere": "Saved on this device",
+  "reportLiveOpen": "Open report",
+  "reportLiveRemove": "Remove report",
+  "reportLiveSavedTitle": "Your saved reports",
+  "reportLiveSavedEmpty": "Reports you save appear here on this device.",
+  "reportLiveSavedError": "This device could not update your saved reports. You can try again."
 }

@@ -246,3 +246,23 @@ test('year actions copy locally, print locally and link to a prefilled Ask quest
   await expect(page.locator('body')).toHaveAttribute('data-printed', 'yes');
   expect(calls.length).toBe(before);
 });
+
+test('saves, reopens and removes reports on this device for the active profile', async ({ page }) => {
+  const c = catalogue('en');
+  await mockConsumer(page);
+  await page.goto(hub + '/career?lang=en');
+  await page.getByRole('button', { name: c.reportLiveSave }).click();
+  await expect(page.getByRole('button', { name: c.reportLiveSavedHere })).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.getByRole('button', { name: c.reportLiveSavedHere })).toBeVisible();
+  await page.getByRole('link', { name: c.reportsReports }).click();
+  await page.getByText(c.reportsSaved, { exact: true }).click();
+  const saved = page.locator('.reports-saved');
+  await expect(saved.getByRole('heading', { name: c.reportsCareer })).toBeVisible();
+  await saved.getByRole('link', { name: c.reportLiveOpen }).click();
+  await expect(page).toHaveURL(hub + '/career?lang=en');
+  await page.getByRole('link', { name: c.reportsReports }).click();
+  await page.getByText(c.reportsSaved, { exact: true }).click();
+  await saved.getByRole('button', { name: c.reportLiveRemove }).click();
+  await expect(saved.getByText(c.reportLiveSavedEmpty)).toBeVisible();
+});

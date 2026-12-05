@@ -2,6 +2,7 @@ import { GlyphIcon, HomeSky, Skeleton } from '@bhava360/ui';
 import { AiBadge, Badge } from './badges';
 import { ReportAreaArt } from './area-art';
 import { useState, type ReactNode } from 'react';
+import { SavedReports } from './saved';
 import type { ReportArea } from '../../../../api/src/consumer/reports-areas';
 import { hubAreas, type HubDisplay, type ReportProps } from './display';
 
@@ -13,9 +14,10 @@ export function ReportsHub({
   display,
   status,
   teasers,
+  profileId,
   onProfile,
   onAdd,
-}: ReportProps & { display: HubDisplay; status?: ReactNode; teasers?: Partial<Record<ReportArea, { text: string; ready: boolean }>>; onProfile: () => void; onAdd: () => void }) {
+}: ReportProps & { display: HubDisplay; status?: ReactNode; profileId?: string; teasers?: Partial<Record<ReportArea, { text: string; ready: boolean }>>; onProfile: () => void; onAdd: () => void }) {
   const [system, setSystem] = useState(0);
   const filters = [
     c.reportsAll,
@@ -228,6 +230,7 @@ export function ReportsHub({
           </div>
         </section>}
 
+        {profileId && <SavedReports c={c} localized={localized} profileId={profileId} key={profileId} />}
         {sample && <div className="reports-stack reports-section">
           <button
             className="reports-panel reports-row"

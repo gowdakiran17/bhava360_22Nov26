@@ -2,6 +2,7 @@
 
 import { useState, type RefObject } from 'react';
 import { Sheet } from '@bhava360/ui';
+import { SaveReport } from './saved';
 import { ReportActionIcon } from './action-icon';
 import type { ReportProps } from './display';
 
@@ -33,7 +34,9 @@ export function useReportActions(c: ReportProps['c'], content: RefObject<HTMLEle
   return { open, show: () => setOpen(true), close, copy, print, result };
 }
 
-export function ReportActions({ c, actions }: Pick<ReportProps, 'c'> & {
+export function ReportActions({ c, actions, reportId, profileId }: Pick<ReportProps, 'c'> & {
+  reportId: string;
+  profileId?: string;
   actions: ReturnType<typeof useReportActions>;
 }) {
   return (
@@ -47,6 +50,7 @@ export function ReportActions({ c, actions }: Pick<ReportProps, 'c'> & {
           <ReportActionIcon kind="pdf" size={16} />
           {c.reportsPDF}
         </button>
+        <SaveReport c={c} id={reportId} profileId={profileId} />
       </div>
       <p>{c.reportLiveLocalShare}</p>
       <Sheet open={actions.open} title={c.reportsShare} onClose={actions.close} closeLabel={c.closeSheet}>

@@ -54,7 +54,8 @@ export function YearAhead({
   display,
   sample,
   status,
-}: ReportProps & { display: YearDisplay; status?: ReactNode }) {
+  profileId,
+}: ReportProps & { display: YearDisplay; status?: ReactNode; profileId?: string }) {
   const content = useRef<HTMLElement>(null);
   const actions = useReportActions(c, content);
   const ask = new URL(localized('/ask'), 'https://local.invalid');
@@ -191,7 +192,7 @@ export function YearAhead({
           </section>
 
         </article>
-        <ReportActions c={c} actions={actions} />
+        <ReportActions c={c} actions={actions} reportId="year-2027" profileId={profileId} />
         <a className="reports-panel reports-row reports-ask" href={ask.pathname + ask.search}>
           <AskMedallion />
           <span>
