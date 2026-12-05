@@ -21,6 +21,7 @@ export async function warmPremium(locale: string) {
   for (const person of Object.keys(people)) {
     await report(person, locale, 'hub');
     await report(person, locale, 'year');
+    await report(person, locale, 'areas');
   }
 }
 
@@ -42,6 +43,10 @@ export async function mockLane(page: Page, person: Person, access = 'enabled') {
         '--import', 'tsx', 'e2e/decisions-premium-fixtures.mts', active, request.postData() ?? '{}', searchParams.get('lang') ?? 'en',
       ]);
       return route.fulfill({ contentType: 'application/json', body: stdout });
+    }
+    if (pathname === '/consumer/report-area') {
+      const data = await report(active, searchParams.get('lang') ?? 'en', 'areas') as Record<string, unknown>;
+      return route.fulfill({ json: data[searchParams.get('area') ?? ''] });
     }
     if (pathname === '/consumer/reports' || pathname === '/consumer/year-ahead') {
       return route.fulfill({ json: await report(active, searchParams.get('lang') ?? 'en',

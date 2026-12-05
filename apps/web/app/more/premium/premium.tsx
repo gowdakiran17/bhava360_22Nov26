@@ -7,7 +7,7 @@ import { premiumCatalogue, type PremiumKey } from '../../../../../packages/i18n/
 import { PlanningFeedState, PlanningProfileSwitch, usePlanningProfile } from '../../planning/live-profile';
 import { addSaved, listSaved, savedChangeEvent, type SavedItems } from '../../saved/store';
 import { CalendarArt, HealthArt, HubArt, JourneyArt, WesternArt } from './art';
-import { premiumDisplay, premiumEndpoint, type PremiumFeed, type YearPreview } from './feed';
+import { premiumDisplay, premiumEndpoint, usePremiumAreas, type PremiumFeed, type YearPreview } from './feed';
 import { samplePrices } from './sample';
 import './tokens.css';
 import './premium.css';
@@ -17,12 +17,21 @@ type Icon = Parameters<typeof GlyphIcon>[0]['name'];
 type Screen = 'hub' | 'preview' | 'success' | 'year-2027';
 
 const root = '/more/premium';
-const reportId = 'year-ahead-2027';
+const reportId = 'year-2027';
 const areas = {
   career: ['premiumCareer', 'work', 'steady'],
   money: ['premiumMoney', 'money', 'warm'],
   'love-marriage': ['premiumRelationships', 'love', 'affection'],
   health: ['premiumHealth', 'health', 'positive'],
+} as const;
+
+const reportTitles = {
+  career: 'premiumCareer',
+  'love-marriage': 'premiumRelationships',
+  money: 'premiumMoney',
+  health: 'premiumHealth',
+  numerology: 'premiumProfile',
+  western: 'premiumSun',
 } as const;
 
 function IconBox({ icon, tone }: { icon: Icon; tone: string }) {
@@ -103,6 +112,7 @@ export function Premium({ screen, locale, explicitLocale = false }: { screen: Sc
   const active = live.active;
   const profile = live.profiles.find(person => person.id === active);
   const data = premiumDisplay(live.data, locale);
+  const areaPreviews = usePremiumAreas(screen === 'hub' && data?.kind === 'hub' ? active : null, locale);
   const href = (path: string) => path + (explicitLocale || locale !== 'en' ? '?lang=' + locale : '');
   const preview = screen === 'preview';
   const full = screen === 'year-2027';
@@ -135,11 +145,16 @@ export function Premium({ screen, locale, explicitLocale = false }: { screen: Sc
   const shelf = active && <section className="premium-shelf">
     <h2>{copy.dpKeptReports}</h2>
     <div className="premium-shelf-grid">
-      {kept.length ? kept.map(item => <article className="premium-card" key={item.id}>
+      {kept.length ? kept.map(item => {
+        const year = item.id === reportId;
+        const key = Object.hasOwn(reportTitles, item.id) ? reportTitles[item.id as keyof typeof reportTitles] : undefined;
+        const reportPath = year ? root + '/year-2027' : key ? '/more/reports/' + item.id : null;
+        return <article className="premium-card" key={item.id}>
         <IconBox icon="bookmark" tone="plain" />
-        <h3>{item.id === reportId ? t('premiumYearTitle') : item.title}</h3>
-        {item.id === reportId && <a className="premium-button" href={href(root + '/year-2027')}>{t('premiumRead')}</a>}
-      </article>) : <article className="premium-card premium-kept">
+        <h3>{year ? t('premiumYearTitle') : key ? t(key) : item.title}</h3>
+        {reportPath && <a className="premium-button" href={href(reportPath)}>{t('premiumRead')}</a>}
+      </article>;
+      }) : <article className="premium-card premium-kept">
         <IconBox icon="bookmark" tone="plain" /><p>{copy.dpNoKept}</p>
       </article>}
     </div>
@@ -167,14 +182,33 @@ export function Premium({ screen, locale, explicitLocale = false }: { screen: Sc
               <Price t={t} amount={samplePrices.year} />
             </div>
           </section>
-          {Object.values(data.western).some(Boolean) && <section><h2>{t('premiumOther')}</h2>
-            <article className="premium-card premium-other">
+          {!!areaPreviews.length && <section><h2>{t('premiumVedicReports')}</h2>
+            <div className="premium-vedic">{areaPreviews.map(({ area, text }) => {
+              const [title, icon, tone] = areas[area];
+              return <article className="premium-card" key={area}>
+                <IconBox icon={icon} tone={tone} /><h3>{t(title)}</h3><p>{text}</p>
+                <div className="premium-card-action">
+                  {(area === 'career' || area === 'love-marriage') && <Price t={t} amount={samplePrices.other} />}
+                  <a className="premium-button" href={href('/more/reports/' + area)}>{t('premiumRead')}</a>
+                </div>
+              </article>;
+            })}</div>
+          </section>}
+          {(data.numerologyEnabled || Object.values(data.western).some(Boolean)) && <section>
+            <h2>{t(data.numerologyEnabled ? 'premiumOther' : 'premiumWestern')}</h2>
+            <div className="premium-stack">
+            {data.numerologyEnabled && <a className="premium-card premium-other" href={href('/more/reports/numerology')}>
+              <IconBox icon="num" tone="warm" /><div><strong>{t('premiumProfile')}</strong><Price t={t} amount={samplePrices.other} /></div>
+              <GlyphIcon name="chev" size={16} />
+            </a>}
+            {Object.values(data.western).some(Boolean) && <a className="premium-card premium-other" href={href('/more/reports/western')}>
               <IconBox icon="moon" tone="steady" /><div><Tag tone="steady">{t('premiumWestern')}</Tag><h3>{t('premiumSun')}</h3>
                 <p>{([
                   ['sun', c.reportsLiveSun], ['moon', c.reportsLiveMoon], ['rising', c.reportsLiveRising],
                 ] as const).flatMap(([key, template]) => data.western[key] ? [template.replace('{sign}', data.western[key])] : []).join(' · ')}</p>
-              </div>
-            </article>
+              </div><GlyphIcon name="chev" size={16} />
+            </a>}
+            </div>
           </section>}
           <a className="premium-button" href={href('/more/reports')}>{t('premiumReports')} <GlyphIcon name="chev" size={14} /></a>
         </>}

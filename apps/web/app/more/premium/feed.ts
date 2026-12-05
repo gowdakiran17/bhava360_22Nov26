@@ -1,4 +1,8 @@
+import { useEffect, useState } from 'react';
 import type { Locale } from '@bhava360/i18n';
+import type { AreaReportDTO, ReportArea } from '../../../../api/src/consumer/reports-areas';
+import { consumerFetch } from '../../../lib/consumer-fetch';
+import { hubAreas } from '../reports/display';
 import type { ReportsHubDTO, YearAheadDTO } from '../../../../api/src/consumer/reports';
 
 type Screen = 'hub' | 'preview' | 'success' | 'year-2027';
@@ -12,7 +16,9 @@ export function premiumEndpoint(screen: Screen, locale: Locale) {
 
 export function premiumDisplay(data: PremiumFeed | null, locale: Locale) {
   if (!data?.feed) return null;
-  if (!('year' in data)) return { kind: 'hub' as const, city: data.city, western: data.feed.western };
+  if (!('year' in data)) return {
+    kind: 'hub' as const, city: data.city, western: data.feed.western, numerologyEnabled: data.feed.numerologyEnabled,
+  };
   const { feed } = data;
   const date = new Intl.DateTimeFormat(locale, {
     month: 'short', day: 'numeric', year: 'numeric', timeZone: data.timeZone,
@@ -44,3 +50,27 @@ export function premiumDisplay(data: PremiumFeed | null, locale: Locale) {
 }
 
 export type YearPreview = Extract<NonNullable<ReturnType<typeof premiumDisplay>>, { kind: 'year' }>;
+
+
+type AreaPreview = { area: ReportArea; text: string };
+
+export function usePremiumAreas(profileId: string | null, locale: Locale) {
+  const [view, setView] = useState<{ profileId: string; locale: Locale; areas: AreaPreview[] }>();
+  useEffect(() => {
+    if (!profileId) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    void Promise.allSettled(hubAreas.map(async ({ slug: area }) => {
+      const query = new URLSearchParams({ area, lang: locale });
+      const response = await consumerFetch('report-area?' + query, { signal });
+      if (!response.ok) return [];
+      const report: AreaReportDTO = await response.json();
+      if (report.profileId !== profileId || report.kind !== area || !report.feed || Array.isArray(report.feed)) return [];
+      return report.feed.overview ? [{ area, text: report.feed.overview }] : [];
+    })).then(results => {
+      if (!signal.aborted) setView({ profileId, locale, areas: results.flatMap(result => result.status === 'fulfilled' ? result.value : []) });
+    });
+    return () => controller.abort();
+  }, [profileId, locale]);
+  return view?.profileId === profileId && view.locale === locale ? view.areas : [];
+}
