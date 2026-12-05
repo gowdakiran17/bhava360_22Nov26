@@ -160,7 +160,7 @@ test('live Chart uses the engine through the proxy and rejects an older profile 
       expect(
         (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
       ).toEqual([]);
-      await page.getByRole('button', { name: /Venus/ }).click();
+      await page.locator('.chart-chips').getByRole('button', { name: /Venus/ }).click();
       const venus = page.getByRole('dialog', { name: c.chartVenusTitle });
       await expect(venus).toContainText(c.chartMeaning);
       await expect(venus).not.toContainText(c.comingSoon);

@@ -87,7 +87,7 @@ for (const locale of ['en', 'kn'] as const)
       await page
         .getByRole('radio', { name: c.chartNorth, exact: true })
         .check();
-      await expect(page.locator('.kundali-grid')).toHaveCount(0);
+      await expect(page.locator('.kundali-grid.kundali-north')).toHaveCount(1);
       await page
         .getByRole('radio', { name: c.chartSouth, exact: true })
         .check();

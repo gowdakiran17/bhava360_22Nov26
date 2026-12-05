@@ -1,4 +1,4 @@
-import type { Locale } from '@bhava360/i18n';
+import { chartDivisionCatalogue, type Locale } from '@bhava360/i18n';
 
 const locales = { en: 'en-US', kn: 'kn-IN', hi: 'hi-IN' };
 
@@ -28,4 +28,14 @@ export function chartHref(path: string, locale: Locale, preserveLocale: boolean,
   if (date && pathname.startsWith('/chart/')) query.set('date', date);
   if (sample && pathname.startsWith('/chart/')) query.set('sample', '1');
   return pathname + (query.size ? '?' + query : '') + (hash ? '#' + hash : '');
+}
+
+export function navamsaHelp(locale: Locale, rising: string | null | undefined, normal: string) {
+  return rising ? normal.replace('{sign}', rising) : chartDivisionCatalogue(locale).chartNavamsaBirthTime;
+}
+
+export function chartCivilDate(instant: string, timeZone: string) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date(instant));
 }

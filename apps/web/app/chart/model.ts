@@ -41,21 +41,27 @@ export const ordinal = (c: Copy, n: number) => c[ordinals[n - 1]];
 export const houseLabel = (c: Copy, n: number | null) =>
   n === null ? c.chartAddBirthTime : c.chartHouseN.replace('{n}', ordinal(c, n));
 
-export type ChartData = {
-  identity: { value: string; text: string }[];
-  aiLine: string | null;
-  identityNote?: string;
-  missingBirthTime?: boolean;
-  houses: Partial<Record<Sign, { n: number; label: string }>>;
+export type KundaliData = {
+  houses: Partial<Record<Sign, { n: number | null; label: string }>>;
   gridHelp: string;
   planets: {
     key: Planet;
     name: string;
     sign: string;
+    signKey?: Sign;
     house: number | null;
     motion: string | null;
-    text: string;
   }[];
+};
+
+export type ChartData = Omit<KundaliData, 'planets' | 'houses'> & {
+  identity: { value: string; text: string }[];
+  aiLine: string | null;
+  identityNote?: string;
+  missingBirthTime?: boolean;
+  houses: Partial<Record<Sign, { n: number; label: string }>>;
+  navamsa?: KundaliData & { text: string | null };
+  planets: (KundaliData['planets'][number] & { text: string })[];
   strengths: {
     key: (typeof strengthTiles)[number];
     grade: Grade | null;

@@ -23,7 +23,8 @@ export function LiveChart({ locale }: { locale: Locale }) {
   const [view, setView] = useDailyView<State>(initial, 'chart', locale);
   const [revision, refresh] = useState(0);
   const [birthCaption, setBirthCaption] = useState<{ profile: string; locale: Locale; label: string }>();
-  const profile = view.data?.profileId;
+  const activeData = view.data?.profileId === view.active ? view.data : null;
+  const profile = activeData?.profileId;
   const needsBirthCaption = Boolean(profile && view.data?.chart && !view.data.birthDate);
 
   useEffect(() => {
@@ -156,7 +157,7 @@ export function LiveChart({ locale }: { locale: Locale }) {
     <Chart
       locale={locale}
       view={view}
-      data={view.data && presentChart(locale, view.data)}
+      data={activeData && presentChart(locale, activeData)}
       birth={view.data?.birthDate ? chartBirth(c, view.data)
         : birthCaption?.profile === profile && birthCaption?.locale === locale ? birthCaption.label : undefined}
       convention={

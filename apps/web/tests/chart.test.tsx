@@ -81,6 +81,9 @@ it.each(['en', 'kn', 'hi'] as const)('renders deterministic live identity and pe
   };
   const dto = await buildChart(profile, locale, new Set(), true, 'test', '2026-12-03');
   const data = presentChart(locale, dto)!;
+  expect(data.navamsa?.planets).toHaveLength(9);
+  expect(Object.values(data.navamsa!.houses).every(h => h.n === null)).toBe(true);
+  expect(data.navamsa?.text).toBeTruthy();
   const html = renderToStaticMarkup(<Chart locale={locale} data={data} select={() => {}}
     view={{ state: 'ready', active: profile.id, profiles: [profile] }} />);
   expect(html).toContain(data.identityNote);

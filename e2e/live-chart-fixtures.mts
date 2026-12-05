@@ -14,9 +14,10 @@ const fixtures = [];
 for (const [id, name, city, latitude, longitude, day, time] of [
   ['asha', 'Asha', 'Bengaluru', 12.9716, 77.5946, '1999-01-20', '14:00'],
   ['ravi', 'Ravi', 'Mysuru', 12.2958, 76.6394, '1985-08-03', '14:10'],
+  ['dev', 'Dev', 'Chennai', 13.0827, 80.2707, '1995-01-05', '12:00'],
 ] as const) {
   const profile = { id, name, city, latitude, longitude, timeZone,
-    birthInstantUtc: resolveBirth(day, time, timeZone), timePrecision: 'known' as const };
+    birthInstantUtc: resolveBirth(day, time, timeZone), timePrecision: id === 'dev' ? 'unknown' as const : 'known' as const };
   const chart = await buildChart(profile, ...args);
   const areas = await buildChartAreas(profile, ...args);
   const dasha = await buildDasha(profile, ...args);
