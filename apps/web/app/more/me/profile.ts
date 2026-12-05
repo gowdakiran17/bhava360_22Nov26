@@ -34,16 +34,16 @@ export function formatProfile(
   const relation = Object.hasOwn(relationKeys, row.relation)
     ? c[relationKeys[row.relation as keyof typeof relationKeys]]
     : c.peopleOther;
-  const date = new Intl.DateTimeFormat(dateLocale[locale], {
+  const date = row.local_date && new Intl.DateTimeFormat(dateLocale[locale], {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
   }).format(new Date(row.local_date + 'T00:00:00Z'));
   const time = row.time_precision === 'unknown'
     ? c.peopleUnknown
-    : new Intl.DateTimeFormat(timeLocale[locale], {
+    : row.local_time && new Intl.DateTimeFormat(timeLocale[locale], {
         hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC',
       }).format(new Date('2000-01-01T' + row.local_time + 'Z'));
   const birthTime = row.time_precision === 'approximate'
-    ? time + ' (' + c.peopleApproximate + ')'
+    ? time && time + ' (' + c.peopleApproximate + ')'
     : time;
 
   return {
@@ -52,7 +52,7 @@ export function formatProfile(
     // Keep the existing avatar treatments without tying them to a person's name.
     avatar: ['asha', 'ravi', 'meera'][index % profileLimit],
     relation,
-    birth: c.meLiveBorn.replace('{details}', [date, birthTime, city].filter(Boolean).join(' · ')),
-    detail: [relation, date + ', ' + birthTime, city].filter(Boolean).join(' · '),
+    birth: date ? c.meLiveBorn.replace('{details}', [date, birthTime, city].filter(Boolean).join(' · ')) : city ?? '',
+    detail: [relation, [date, birthTime].filter(Boolean).join(', '), city].filter(Boolean).join(' · '),
   };
 }

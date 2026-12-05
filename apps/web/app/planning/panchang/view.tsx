@@ -83,6 +83,7 @@ export function PanchangView({
   const [panel, setPanel] = useState<Panel | null>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const ready = display !== null;
+  const unavailable = signedOut || state === 'loading' || state === 'error';
   const tithiOpen = panel?.kind === 'tithi';
   const switchProfile = () => setPanel({ kind: 'profiles' });
   const close = () => setPanel(null);
@@ -115,7 +116,7 @@ export function PanchangView({
             {c.panHero} <em>{c.panTitle}</em>
           </>
         }
-        detail={ready ? c.panHeroDetail : c.comingSoon}
+        detail={ready ? c.panHeroDetail : unavailable ? '' : c.comingSoon}
         art={<HomeSky />}
       />
       <div className="pan-content">
@@ -125,13 +126,14 @@ export function PanchangView({
           panchangHref={href('/planning/panchang')}
           locale={locale}
         />
-        <WeekStrip c={c} ready={ready} display={display} open={open} />
+        {!unavailable && <WeekStrip c={c} ready={ready} display={display} open={open} />}
         {signedOut && <SignInCard locale={locale} />}
         {state === 'loading' && <Skeleton label={c.panTitle} />}
         {!signedOut && (state === 'empty' || state === 'error') && (
-          <EmptyState title={state === 'error' ? c.homeLiveError : c.dsEmpty} />
+          <EmptyState heading="h2" title={state === 'error' ? c.homeLiveError : c.dsEmpty} />
         )}
         {state === 'error' && <button type="button" className="pan-ask" onClick={retry}>{c.homeLiveRetry}</button>}
+        {!unavailable && <>
         <Section title={c.panDay} className="pan-day">
           {fallback(data => <DayCard c={c} display={data} />)}
         </Section>
@@ -186,8 +188,9 @@ export function PanchangView({
           {fallback(data => <Festivals c={c} display={data} />)}
         </Section>
         <Ask c={c} open={open} ready={ready && sample} />
-        {(ready || !sample) && <PanchangPlusBlock locale={locale} keepLocale={keepLocale} />}
-        <Locked c={c} detail showHint={sample} />
+        </>}
+        {state !== 'loading' && (ready || !sample) && <PanchangPlusBlock locale={locale} keepLocale={keepLocale} />}
+        {!unavailable && <Locked c={c} detail showHint={sample} />}
         <footer>
           {c.footer}
           {ready && <p>{c.panConvention}</p>}
@@ -235,7 +238,7 @@ export function PanchangView({
         >
           {tithiOpen && display ? (
             <TithiDetails c={c} open={open} display={display} />
-          ) : panel?.kind === 'soon' ? (
+          ) : panel?.kind === 'soon' && !unavailable ? (
             <p>{c.comingSoon}</p>
           ) : null}
         </Sheet>

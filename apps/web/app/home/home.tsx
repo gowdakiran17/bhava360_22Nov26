@@ -1,4 +1,6 @@
 'use client';
+import { useDailyView } from '../../lib/use-daily-view';
+import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import {
@@ -49,17 +51,18 @@ type Props = { locale: Locale; planningHref: string; askHref: string };
 export function Home(props: Props) {
   const [period, setPeriod] = useState<Period>('Today'),
     [revision, refresh] = useState(0),
-    [view, setView] = useState<View>(initial);
+    [view, setView] = useDailyView<View>(initial, 'home?period=' + period.toLowerCase(), props.locale);
   const current = useRef(0),
     pending = useRef(false);
   useEffect(() => {
     if (pending.current) return;
     const id = ++current.current,
       abort = new AbortController();
+    const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(15_000)]);
     async function get(path: string) {
-      const res = await fetch('/consumer/' + path, {
+      const res = await consumerFetch(path, {
         cache: 'no-store',
-        signal: abort.signal,
+        signal,
       });
       if (!res.ok) throw res.status;
       return res.json();
@@ -67,9 +70,10 @@ export function Home(props: Props) {
     async function load() {
       setView((v) => ({ ...v, state: 'loading', data: null }));
       try {
-        const session = await get('session');
-        const rows: { id: string; display_name: string }[] =
-          await get('profiles');
+        const [session, rows]: [
+          { active_profile_id: string | null },
+          { id: string; display_name: string }[],
+        ] = await Promise.all([get('session'), get('profiles')]);
         const base = {
           auth: 'signed-in' as const,
           profiles: rows.map((r) => ({ id: r.id, name: r.display_name })),
@@ -85,8 +89,7 @@ export function Home(props: Props) {
         const data: HomeDTO = await get('home?period=' + period.toLowerCase());
         if (id === current.current) {
           if (data.profileId !== base.active) {
-            refresh((v) => v + 1);
-            return;
+            throw 503;
           }
           setView({ ...base, data, state: data.feed ? 'ready' : 'empty' });
         }
@@ -111,8 +114,8 @@ export function Home(props: Props) {
     pending.current = true;
     setView((v) => ({ ...v, active: null, data: null, state: 'loading' }));
     try {
-      const response = await fetch(
-        '/consumer/profiles/' + encodeURIComponent(id) + '/switch',
+      const response = await consumerFetch(
+        'profiles/' + encodeURIComponent(id) + '/switch',
         { method: 'POST', cache: 'no-store' },
       );
       if (!response.ok) throw response.status;

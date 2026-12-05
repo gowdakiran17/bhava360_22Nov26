@@ -1,6 +1,6 @@
 import { resolveBirth } from '../packages/core/src';
 import type { Locale } from '../packages/i18n/src';
-import { buildPlanner } from '../apps/api/src/consumer/planner';
+import { buildPlanner, buildPlannerDates, type PlannerDatesDTO } from '../apps/api/src/consumer/planner';
 
 const zone = 'Asia/Kolkata';
 const asha = {
@@ -30,9 +30,19 @@ const approved = new Set([
 ]);
 const locale = process.argv[2] as Locale;
 const profiles = process.argv.includes('--both') ? [asha, ravi] : [asha];
-const data = await Promise.all(
-  profiles.map((profile) =>
-    buildPlanner(profile, locale, approved, true, 'test', '2026-12-03'),
-  ),
-);
+const date = '2026-12-03';
+const data = await Promise.all(profiles.map(async profile => {
+  const args = [locale, approved, true, 'test', date] as const;
+  const planner = await buildPlanner(profile, ...args);
+  const batches: Record<string, PlannerDatesDTO> = {};
+  let from: string | null = planner.localDate;
+  let count = 0;
+  while (from && count < 3) {
+    const batch = await buildPlannerDates(profile, 'plannerVehicle', from, ...args);
+    batches[from] = batch;
+    count += batch.picks.length;
+    from = batch.next;
+  }
+  return { planner, batches };
+}));
 process.stdout.write(JSON.stringify(data));

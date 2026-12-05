@@ -4,17 +4,18 @@ import { mkdir } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { catalogue, type Locale } from '../packages/i18n/src';
-import type { PlannerDTO } from '../apps/api/src/consumer/planner';
+import type { PlannerDTO, PlannerDatesDTO } from '../apps/api/src/consumer/planner';
 
 const rows = [
-  { id: 'asha', display_name: 'Asha' },
-  { id: 'ravi', display_name: 'Ravi' },
+  { id: 'asha', display_name: 'Asha', iana_zone: 'Asia/Kolkata' },
+  { id: 'ravi', display_name: 'Ravi', iana_zone: 'Asia/Kolkata' },
 ];
 const run = promisify(execFile);
+type Fixture = { planner: PlannerDTO; batches: Record<string, PlannerDatesDTO> };
 async function fixtures(
   locale: Locale,
   both = false,
-): Promise<PlannerDTO[]> {
+): Promise<Fixture[]> {
   const { stdout } = await run(process.execPath, [
     '--import',
     'tsx',
@@ -27,25 +28,39 @@ async function fixtures(
 
 async function session(
   page: Page,
-  initial: PlannerDTO,
-  switched?: PlannerDTO,
+  initial: Fixture,
+  switched?: Fixture,
 ) {
-  let active = initial.profileId;
+  const pinned = new Date(initial.planner.localDate + 'T06:30:00Z');
+  await page.clock.setFixedTime(pinned);
+  await page.context().addCookies([{
+    name: '__Host-bhava-consumer', value: 'x'.repeat(43), domain: '127.0.0.1',
+    path: '/', httpOnly: true, secure: true,
+  }]);
+  let active = initial.planner.profileId;
   let stale = false;
-  await page.route('**/consumer/session', (route) =>
-    route.fulfill({ json: { active_profile_id: active } }),
+  const requests: string[] = [];
+  const current = () => switched && active === switched.planner.profileId ? switched : initial;
+  await page.route(url => url.pathname === '/consumer/session', (route) =>
+    route.fulfill({ json: { active_profile_id: active, expires: new Date(+pinned + 86400000).toISOString() } }),
   );
   await page.route('**/consumer/profiles', (route) =>
     route.fulfill({ json: rows }),
   );
-  await page.route('**/consumer/planner', async (route) => {
-    const data = stale
-      ? { ...initial, city: 'Stale profile' }
-      : active === switched?.profileId
-        ? switched
-        : initial;
+  await page.route(url => url.pathname === '/consumer/planner', async (route) => {
+    requests.push('planner');
+    const data = stale ? { ...initial.planner, city: 'Stale profile' } : current().planner;
     stale = false;
     await route.fulfill({ json: data });
+  });
+  await page.route(url => url.pathname === '/consumer/planner-dates', async route => {
+    requests.push('planner-dates');
+    const query = new URL(route.request().url()).searchParams;
+    const fixture = current();
+    const batch = query.get('activity') === 'plannerVehicle' && fixture.batches[query.get('from') ?? ''];
+    await route.fulfill({ json: batch || {
+      profileId: fixture.planner.profileId, localDate: fixture.planner.localDate, picks: [], next: null,
+    } });
   });
   await page.route('**/consumer/profiles/ravi/switch', async (route) => {
     expect(route.request().method()).toBe('POST');
@@ -53,6 +68,7 @@ async function session(
     stale = true;
     await route.fulfill({ json: { active_profile_id: active } });
   });
+  return requests;
 }
 
 const captures = 'artifacts/screens/LIVE-02';
@@ -66,7 +82,8 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
   }) => {
     const [data] = await fixtures(locale);
     const c = catalogue(locale);
-    await session(page, data);
+    const requests = await session(page, data);
+    let coldRequests = 0;
     for (const theme of ['light', 'dark'] as const) {
       await page.emulateMedia({
         colorScheme: theme,
@@ -79,6 +96,12 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       ).toHaveAttribute('aria-current', 'page');
       await expect(page.locator('.plan-date')).toHaveCount(31);
       await expect(page.locator('.plan-pick').first()).toBeVisible();
+      if (theme === 'light') {
+        await expect.poll(() => requests.length).toBe(1 + Object.keys(data.batches).length);
+        coldRequests = requests.length;
+      } else {
+        expect(requests).toHaveLength(coldRequests);
+      }
       await expect(page.locator('.plan-horizon')).not.toBeEmpty();
       await expect(page.getByText(c.plannerD14Title)).toHaveCount(0);
       await expect(page.getByText(c.plannerTech)).toHaveCount(0);
@@ -112,8 +135,8 @@ test('switching to Ravi discards a stale response and replaces Asha’s timings'
   page,
 }) => {
   const [a, r] = await fixtures('en', true);
-  expect(a.feed?.times).not.toEqual(r.feed?.times);
-  expect(a.feed?.days).not.toEqual(r.feed?.days);
+  expect(a.planner.feed?.times).not.toEqual(r.planner.feed?.times);
+  expect(a.planner.feed?.days).not.toEqual(r.planner.feed?.days);
   await session(page, a, r);
   await page.goto('/planning?lang=en');
   const horizon = page.locator('.plan-horizon');

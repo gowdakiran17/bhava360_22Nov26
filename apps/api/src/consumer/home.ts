@@ -26,15 +26,20 @@ import {
 import type { PhrasingPort } from '@bhava360/ai';
 import { homePhrasing } from './home-phrasing';
 import { invalid } from './common';
+import { factsCache } from './facts-cache';
 import {
   getVedicEngine,
   getVedicNatalReadingEngine,
-  getVedicTodayEngine,
+  getConsumerTodayFacts,
   getVedicTransitAreaEngine,
   getVedicDashaWindowEngine,
   getVedicWeekEngine,
   getVedicMonthEngine,
 } from './runtime';
+
+const weekFacts = factsCache<ReturnType<typeof combinedWeekSignals>>(64);
+const monthFacts = factsCache<ReturnType<typeof fromVedicMonth>>(64);
+const transitFacts = factsCache<ReturnType<Awaited<ReturnType<typeof getVedicTransitAreaEngine>>['computeFacts']>>(128);
 
 export interface HomeProfile {
   id: string;
@@ -83,11 +88,10 @@ export async function buildHome(
     end: bounds.localEnd,
   };
   if (!enabled) return { ...meta, feed: null };
-  const [calendarEngine, matcher, todayEngine, areaEngine, dashaEngine] =
+  const [calendarEngine, matcher, areaEngine, dashaEngine] =
     await Promise.all([
       getVedicEngine(),
       getVedicNatalReadingEngine(),
-      getVedicTodayEngine(),
       getVedicTransitAreaEngine(),
       getVedicDashaWindowEngine(),
     ]);
@@ -98,27 +102,33 @@ export async function buildHome(
     timePrecision: profile.timePrecision,
   };
   const input = { ...natal, localDate, timingCity };
-  let bestKind = 'best';
-  const today = todayEngine.computeFacts(input, (kind) => {
-    bestKind = kind;
-  });
+  const profileKey = [profile.id, natal];
+  const { today, bestKind } = await getConsumerTodayFacts(profile.id, input);
   const daily = fromVedicToday(today);
+  const periodKey = [...profileKey, bounds.localStart];
   const slice =
     kind === 'day'
       ? daily
       : kind === 'week'
-        ? combinedWeekSignals(
+        ? await weekFacts(periodKey, async () => combinedWeekSignals(
             (await getVedicWeekEngine()).computeFacts(input),
             timeZone,
             () => [],
-          )
-        : fromVedicMonth((await getVedicMonthEngine()).computeFacts(input));
-  const areaFacts = areaEngine.computeFacts({
-    ...natal,
-    windowStartUtc: bounds.startUtc,
-    windowEndUtc: bounds.endUtc,
-    areas: ['career', 'money', 'love-marriage'],
-  });
+          ))
+        : await monthFacts(periodKey, async () =>
+            fromVedicMonth((await getVedicMonthEngine()).computeFacts(input)),
+          );
+  function areasFor(window: typeof bounds) {
+    return transitFacts([...profileKey, window.startUtc, window.endUtc], () =>
+      areaEngine.computeFacts({
+        ...natal,
+        windowStartUtc: window.startUtc,
+        windowEndUtc: window.endUtc,
+        areas: ['career', 'money', 'love-marriage'],
+      }),
+    );
+  }
+  const areaFacts = await areasFor(bounds);
   const areaSignals = fromVedicTransitAreas(areaFacts).signals;
   // A one-instant query identifies the active chapter. Retain natural boundaries at the engine's permitted precision.
   const stable = new Set<string>();
@@ -153,15 +163,7 @@ export async function buildHome(
   );
   const starId = 'vedic.star-readings.lord-' + p.nakshatra.lord;
   const dayBounds = calendarWindow(localDate, 'day', timeZone);
-  const dayAreas =
-    kind === 'day'
-      ? areaFacts
-      : areaEngine.computeFacts({
-          ...natal,
-          windowStartUtc: dayBounds.startUtc,
-          windowEndUtc: dayBounds.endUtc,
-          areas: ['career', 'money', 'love-marriage'],
-        });
+  const dayAreas = kind === 'day' ? areaFacts : await areasFor(dayBounds);
   const approved = new Set(approvedRules);
   if (environment === 'test') {
     if (segment?.tara && segment.moonStar === p.nakshatra.number)

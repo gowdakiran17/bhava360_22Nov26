@@ -63,7 +63,7 @@ export function limbInterval(
   };
 }
 
-export function computePanchang(
+function panchangContext(
   port: EphemerisPort,
   kb: Catalogue,
   input: PanchangInput,
@@ -94,14 +94,6 @@ export function computePanchang(
   }
   const moon = (t: number) => position(t, 'moon');
   const elongation = (t: number) => normalize(moon(t) - position(t, 'sun'));
-  const t = limbInterval(at, elongation, kb.widths.tithi);
-  const k = limbInterval(at, elongation, kb.widths.karana);
-  const n = limbInterval(at, moon, kb.widths.nakshatra);
-  const y = limbInterval(
-    at,
-    (t) => normalize(moon(t) + position(t, 'sun')),
-    kb.widths.yoga,
-  );
   function onDay(
     day: ReturnType<typeof localDayBounds>,
     event: 'rise' | 'set',
@@ -119,6 +111,104 @@ export function computePanchang(
     );
   }
   const today = localDayBounds(instantUtc, timeZone);
+  const calendarProfile = input.calendarProfile ?? 'amanta';
+  if (calendarProfile !== 'amanta' && calendarProfile !== 'purnimanta')
+    throw new RangeError('Unknown calendar profile');
+  return {
+    at, moon, sun: (t: number) => position(t, 'sun'), elongation, today, onDay,
+    convention: {
+      calendarProfile,
+      ayanamsaId: 'lahiri',
+      siderealMode: 1,
+      ephemerisFlag: flag,
+      nodeType,
+      sunriseMethod,
+      latitude,
+      longitude,
+      timeZone,
+      elevationM,
+      pressureHpa: kb.observer.pressure_hpa,
+      temperatureC: kb.observer.temperature_c,
+    },
+  };
+}
+
+/** Daily tone needs only the anchor tithi, sunset and calculation conventions. */
+export function panchangToneContext(port: EphemerisPort, kb: Catalogue, input: PanchangInput) {
+  const { at, elongation, today, onDay, convention } = panchangContext(port, kb, input);
+  const sunset = onDay(today, 'set');
+  return {
+    tithi: Math.floor((elongation(at) * 3600) / kb.widths.tithi) + 1,
+    sunsetUtc: sunset === null ? null : utcAtJulianDay(sunset),
+    convention,
+  };
+}
+
+function festivalCalendar(kb: Catalogue, context: ReturnType<typeof panchangContext>) {
+  const { sun, elongation, convention: { calendarProfile } } = context;
+  const calendar = lunarCalendar(
+    elongation,
+    sun,
+    kb.resources['vedic/panchang/calendar-profiles.yaml'].amanta_months_by_entered_sign,
+    calendarProfile,
+  );
+  const labels = (id: string): number[] =>
+    kb.rules['vedic.panchang.' + id].rule.conditions.all[0].value;
+  return {
+    calendar,
+    onDays: (day: SolarDay, previous: SolarDay, next: SolarDay) => festivals(
+      day, previous, next, sun, calendar,
+      { ekadashi: labels('ekadashi'), purnima: labels('purnima'), amavasya: labels('amavasya') },
+      instant => {
+        const limb = limbInterval(instant, elongation, kb.widths.tithi);
+        return { ...limb, number: limb.index + 1 };
+      },
+    ),
+  };
+}
+
+/** Use the same observances as daily Panchang, sharing sunrise and lunation work. */
+export function computeFestivalDays(
+  port: EphemerisPort,
+  kb: Catalogue,
+  place: Omit<PanchangInput, 'instantUtc'>,
+  instants: readonly string[],
+) {
+  if (!instants.length) return [];
+  const context = panchangContext(port, kb, { ...place, instantUtc: instants[0] });
+  const { onDays } = festivalCalendar(kb, context);
+  const solarDays = new Map<number, SolarDay>();
+  function solarDay(instant: string, offset: number) {
+    const bounds = localDayBounds(instant, place.timeZone, offset);
+    const hit = solarDays.get(bounds.start);
+    if (hit) return hit;
+    const day = {
+      date: bounds.date,
+      weekday: bounds.weekday,
+      sunrise: context.onDay(bounds, 'rise'),
+      sunset: context.onDay(bounds, 'set'),
+    };
+    solarDays.set(bounds.start, day);
+    return day;
+  }
+  return instants.flatMap(instant => onDays(
+    solarDay(instant, 0), solarDay(instant, -1), solarDay(instant, 1),
+  ));
+}
+
+export function computePanchang(port: EphemerisPort, kb: Catalogue, input: PanchangInput) {
+  const { instantUtc, timeZone } = input;
+  const context = panchangContext(port, kb, input);
+  const { at, moon, sun, elongation, today, onDay, convention } = context;
+  const { calendar, onDays } = festivalCalendar(kb, context);
+  const t = limbInterval(at, elongation, kb.widths.tithi);
+  const k = limbInterval(at, elongation, kb.widths.karana);
+  const n = limbInterval(at, moon, kb.widths.nakshatra);
+  const y = limbInterval(
+    at,
+    (t) => normalize(moon(t) + sun(t)),
+    kb.widths.yoga,
+  );
   function solarDay(offset: number): SolarDay {
     const bounds =
       offset === 0 ? today : localDayBounds(instantUtc, timeZone, offset);
@@ -134,20 +224,8 @@ export function computePanchang(
     next = solarDay(1);
   const { sunrise: rise, sunset: set } = day;
   const vara = sunriseWeekday(at, day, previous);
-  const calendarProfile = input.calendarProfile ?? 'amanta';
-  if (calendarProfile !== 'amanta' && calendarProfile !== 'purnimanta')
-    throw new RangeError('Unknown calendar profile');
   const resource = (file: string) =>
     kb.resources['vedic/panchang/' + file + '.yaml'];
-  const sun = (t: number) => position(t, 'sun');
-  const calendar = lunarCalendar(
-    elongation,
-    sun,
-    resource('calendar-profiles').amanta_months_by_entered_sign,
-    calendarProfile,
-  );
-  const labels = (id: string): number[] =>
-    kb.rules['vedic.panchang.' + id].rule.conditions.all[0].value;
   function moonEvent(event: 'rise' | 'set') {
     const value = onDay(today, event, 'moon');
     return value === null ? null : utcAtJulianDay(value);
@@ -165,22 +243,7 @@ export function computePanchang(
       resource('limbs').day_eighths_sunday_first,
       resource('limb-tables').vara,
     ),
-    festivals: festivals(
-      day,
-      previous,
-      next,
-      sun,
-      calendar,
-      {
-        ekadashi: labels('ekadashi'),
-        purnima: labels('purnima'),
-        amavasya: labels('amavasya'),
-      },
-      (instant) => {
-        const limb = limbInterval(instant, elongation, kb.widths.tithi);
-        return { ...limb, number: limb.index + 1 };
-      },
-    ),
+    festivals: onDays(day, previous, next),
     sunriseUtc: rise === null ? null : utcAtJulianDay(rise),
     sunsetUtc: set === null ? null : utcAtJulianDay(set),
     vara,
@@ -204,20 +267,7 @@ export function computePanchang(
         kb.tables.karana.fixed[k.index] ??
         kb.tables.karana.movable[(k.index - 1) % 7],
     },
-    convention: {
-      calendarProfile,
-      ayanamsaId: 'lahiri',
-      siderealMode: 1,
-      ephemerisFlag: flag,
-      nodeType,
-      sunriseMethod,
-      latitude,
-      longitude,
-      timeZone,
-      elevationM,
-      pressureHpa: kb.observer.pressure_hpa,
-      temperatureC: kb.observer.temperature_c,
-    },
+    convention,
   };
 }
 

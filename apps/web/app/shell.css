@@ -72,3 +72,8 @@
 .phone-shell .hero-copy p {
   min-height: 1.65em;
 }
+
+/* Saved screens replace the server shell during hydration. */
+html[data-consumer-cached] .skeleton {
+  visibility: hidden;
+}

@@ -1,6 +1,6 @@
 import { resolveBirth } from '@bhava360/core';
 import { expect, it } from 'vitest';
-import { buildPlanner } from './planner';
+import { buildPlanner, buildPlannerDates } from './planner';
 
 const timeZone = 'Asia/Kolkata';
 const asha = {
@@ -39,11 +39,17 @@ it('projects approved localized activity windows and keeps unapproved activities
     'test',
     date,
   );
-  expect(response.feed?.dates.plannerVehicle?.length).toBeGreaterThan(0);
   expect(response.feed?.limbs[2].name).toMatch(/\p{Script=Devanagari}/u);
-  expect(response.feed?.dates.plannerTravel).toEqual([]);
-  expect(response.feed?.dates).not.toHaveProperty('plannerHealth');
-  expect(
-    response.feed?.dates.plannerVehicle?.[0]?.windows[0]?.start,
-  ).toMatch(/\+05:30$/);
+  expect(response.feed).not.toHaveProperty('dates');
+
+  const args = ['hi', approved, true, 'test', date] as const;
+  const picks = await buildPlannerDates(asha, 'plannerVehicle', null, ...args);
+  expect(picks.next).toBe('2026-12-06');
+  expect(picks.picks.length).toBeGreaterThan(0);
+  expect(picks.picks.every(pick => pick.date >= date && pick.date < picks.next!)).toBe(true);
+  expect(picks.picks[0]?.windows[0]?.start).toMatch(/\+05:30$/);
+  await expect(buildPlannerDates(asha, 'plannerTravel', null, ...args))
+    .resolves.toMatchObject({ picks: [], next: null });
+  await expect(buildPlannerDates(asha, 'plannerHealth', null, ...args))
+    .rejects.toMatchObject({ status: 400 });
 }, 30000);

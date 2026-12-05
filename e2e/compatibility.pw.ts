@@ -1,3 +1,4 @@
+import { consumerStorageKey } from '../apps/web/lib/consumer-device';
 import { mkdir } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
@@ -127,20 +128,24 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     await page.reload();
     await expect(page.getByText(c.dsEmpty)).toBeVisible();
     const ravi = await saveProfile(compatibilityPeople[1]);
+    // Fixture writes use the API directly, outside the browser's mutation handler.
+    await page.evaluate(key => localStorage.removeItem(key), consumerStorageKey);
     expect((await req.get('/consumer/compatibility?a=' + asha + '&b=00000000-0000-4000-a000-000000000000')).status()).toBe(404);
 
     const requests = monitorRequests(page);
-    let raviIdea = '';
+    const response = await req.get('/consumer/compatibility?a=' + asha + '&b=' + ravi);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['cache-control']).toBe('no-store');
+    const data = await response.json();
+    expect(data.partners.map((person: { id: string }) => person.id)).toEqual([asha, ravi]);
+    const raviIdea = data.feed.idea;
     for (const theme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      const matching = page.waitForResponse((response) => response.url().includes('/consumer/compatibility?'));
+      const previous = requests.length;
       await page.reload();
-      const response = await matching;
-      expect(response.status()).toBe(200);
-      expect(response.headers()['cache-control']).toBe('no-store');
-      const data = await response.json();
-      expect(data.partners.map((person: { id: string }) => person.id)).toEqual([asha, ravi]);
-      raviIdea = data.feed.idea;
+      await expect(page.locator('.compat-ideas')).toContainText(raviIdea);
+      expect(requests.slice(previous).filter(item => item === 'GET /consumer/compatibility'))
+        .toHaveLength(theme === 'light' ? 1 : 0);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Match for Asha & Ravi');
       await expect(page.getByRole('heading', { name: data.feed.band })).toBeVisible();
       await expect(page.locator('.compat-ideas')).toContainText(raviIdea);
@@ -173,7 +178,7 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     }
 
     const meera = await saveProfile(compatibilityPeople[2]);
-    // Refresh to retrieve the expanded profile list, then select the other partner.
+    await page.evaluate(key => localStorage.removeItem(key), consumerStorageKey);
     await page.reload();
     await expect(page.locator('.compat-pair')).toBeVisible();
     if (await page.locator('.compat-pair').getByText('Ravi', { exact: true }).count() === 0) {
@@ -184,9 +189,11 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     await page.getByRole('button', { name: c.compatChangeProfiles }).click();
     const second = page.getByRole('region', { name: c.compatSecondProfile });
     await expect(second.getByRole('button', { name: /Asha/ })).toHaveCount(0);
-    const changed = page.waitForResponse((response) => new URL(response.url()).searchParams.get('b') === meera);
+    // The preselected pair may already have loaded Meera before Ravi was chosen.
+    const changedResponse = await req.get('/consumer/compatibility?a=' + asha + '&b=' + meera);
+    expect(changedResponse.status()).toBe(200);
+    const changedData = await changedResponse.json();
     await second.getByRole('button', { name: /Meera/ }).click();
-    const changedData = await (await changed).json();
     expect(changedData.feed.idea).not.toBe(raviIdea);
     await expect(page.getByRole('heading', { name: changedData.feed.band })).toBeVisible();
     await expect(page.locator('.compat-ideas')).toContainText(changedData.feed.idea);

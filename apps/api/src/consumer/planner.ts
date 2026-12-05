@@ -1,7 +1,8 @@
-import { calendarDate, calendarWindow, gregorianDay } from '@bhava360/core';
+import { calendarDate, calendarWindow, gregorianDay, startOfCivilDay } from '@bhava360/core';
 import {
   projectMuhurta,
   projectVedicTodayWindows,
+  solarIngressDates,
 } from '@bhava360/engine-vedic';
 import type { Locale } from '@bhava360/i18n';
 import { glossaryTerm, label } from '@bhava360/interpretation';
@@ -9,7 +10,9 @@ import type { PhrasingPort } from '@bhava360/ai';
 import type { HomeProfile } from './home';
 import { buildPanchang } from './panchang';
 import { invalid } from './common';
-import { getVedicEngine, getVedicTodayEngine, getVedicMonthEngine } from './runtime';
+import { factsCache } from './facts-cache';
+import { planningMeta } from './planning-calendar';
+import { getConsumerTodayFacts, getSwissEphemeris, getVedicEngine, getVedicTodayEngine } from './runtime';
 
 const activities = {
   plannerVehicle: 'vehicle-purchase',
@@ -18,6 +21,12 @@ const activities = {
   plannerProperty: 'property-registration',
   plannerCeremony: 'puja',
 } as const;
+
+const plannerMonths = factsCache<{
+  days: { date: string; tone: 'Supportive' | 'Steady' | 'Take care' }[];
+  moonDays: { date: string; phase: 'new' | 'full' }[];
+  sunChanges: string[];
+}>(64);
 
 export async function buildPlanner(
   profile: HomeProfile,
@@ -46,15 +55,16 @@ export async function buildPlanner(
     pin,
     now,
     phrasingPort,
+    false,
   );
   const { instantUtc, localDate, feed: daily } = panchang;
   const meta = { profileId, city, timeZone, localDate, locale };
   if (!daily) return { ...meta, feed: null };
 
-  const [calendarEngine, todayEngine, monthEngine] = await Promise.all([
+  const [calendarEngine, todayEngine, ephemeris] = await Promise.all([
     getVedicEngine(),
     getVedicTodayEngine(),
-    getVedicMonthEngine(),
+    getSwissEphemeris(),
   ]);
   const timingCity = { timeZone, latitude, longitude };
   const natal = {
@@ -63,44 +73,36 @@ export async function buildPlanner(
     timePrecision: profile.timePrecision,
   };
   const input = { ...natal, timingCity, localDate };
-  const month = monthEngine.computeFacts(input);
   const bounds = calendarWindow(localDate, 'month', timeZone);
-  let bestKind = '';
-  const today = todayEngine.computeFacts(input, (kind) => {
-    bestKind = kind;
-  });
+  const { today, bestKind } = await getConsumerTodayFacts(profileId, input);
   const calendar = calendarEngine.computePanchang({ ...timingCity, instantUtc });
   const projected = projectVedicTodayWindows(today, locale, approvedRules);
   const term = (name: string) =>
     glossaryTerm(name.toLowerCase().replaceAll(' ', '-'), locale) ?? null;
-  const moonDays = new Map<string, 'new' | 'full'>();
-  const days = Array.from(
-    { length: Number(bounds.localEnd.slice(-2)) },
-    (_, i) => {
-      const date =
-        bounds.localStart.slice(0, -2) + String(i + 1).padStart(2, '0');
-      const facts =
-        date === localDate
-          ? today
-          : todayEngine.toneFacts({ ...input, localDate: date }).facts;
+  const month = await plannerMonths([profileId, natal, bounds.localStart], () => {
+    const moonDays = new Map<string, 'new' | 'full'>();
+    const days = Array.from({ length: Number(bounds.localEnd.slice(-2)) }, (_, i) => {
+      const date = bounds.localStart.slice(0, -2) + String(i + 1).padStart(2, '0');
+      const facts = date === localDate
+        ? today
+        : todayEngine.toneFacts({ ...input, localDate: date }).facts;
       if (facts.tithi === 15 || facts.tithi === 30) {
         const phase = calendarEngine.computePanchang({
           ...timingCity,
           instantUtc: facts.convention.anchorUtc,
         }).tithi;
-        const moonDate = calendarDate({
-          instantUtc: phase.endUtc,
-          timeZone,
-        });
-        if (
-          phase.number === facts.tithi &&
-          moonDate.startsWith(date.slice(0, 7))
-        )
+        const moonDate = calendarDate({ instantUtc: phase.endUtc, timeZone });
+        if (phase.number === facts.tithi && moonDate.startsWith(date.slice(0, 7)))
           moonDays.set(moonDate, facts.tithi === 15 ? 'full' : 'new');
       }
-      return { date, tone: date < localDate ? null : facts.dayTone };
-    },
-  );
+      return { date, tone: facts.dayTone };
+    });
+    return {
+      days,
+      moonDays: [...moonDays].map(([date, phase]) => ({ date, phase })),
+      sunChanges: solarIngressDates(ephemeris, bounds.startUtc, bounds.endUtc, timeZone),
+    };
+  });
   const timed = daily.windows;
   const exactAvoid = timed && [
     { ...timed.rahu, kind: 'rahu' as const },
@@ -121,57 +123,11 @@ export async function buildPlanner(
             Date.parse(window.startUtc) < Date.parse(endUtc),
         ),
     );
-  const dates = Object.fromEntries(
-    Object.entries(activities).map(([key, activity]) => {
-      if (!approvedRules.has('vedic.muhurta.' + activity)) return [key, []];
-      const election = calendarEngine.computeMuhurta({
-        ...timingCity,
-        city,
-        activity,
-        startUtc: instantUtc,
-        endUtc: bounds.endUtc,
-        participants: [{ ...natal, chartId: profileId }],
-      });
-      const care = label('tone/Take care', locale);
-      const grouped = new Map<string, PlannerPick>();
-      for (const window of projectMuhurta(
-        election,
-        approvedRules,
-        locale,
-      )) {
-        if (window.localized_tone === care) continue;
-        const date = window.startLocal.slice(0, 10);
-        const range = { start: window.startLocal, end: window.endLocal };
-        const pick = grouped.get(date);
-        if (pick) {
-          if (
-            pick.title === window.localized_tone &&
-            pick.windows.length < 3
-          )
-            pick.windows.push(range);
-        } else if (grouped.size < 3) {
-          grouped.set(date, {
-            date,
-            title: window.localized_tone,
-            text: window.user_text,
-            windows: [range],
-          });
-        }
-      }
-      return [
-        key,
-        [...grouped.values()].sort((a, b) => a.date.localeCompare(b.date)),
-      ];
-    }),
-  ) as Partial<Record<keyof typeof activities, PlannerPick[]>>;
-
   return {
     ...meta,
     feed: {
-      days,
-      moonDays: [...moonDays].map(([date, phase]) => ({ date, phase })),
-      sunChanges: month.sankranti.map(({ date }) => date),
-      dates,
+      ...month,
+      days: month.days.map(({ date, tone }) => ({ date, tone: date < localDate ? null : tone })),
       reading: daily.suits,
       aiLine: daily.aiLine,
       times: {
@@ -209,7 +165,7 @@ export async function buildPlanner(
   };
 }
 
-interface PlannerPick {
+export interface PlannerPick {
   date: string;
   title: string;
   text: string;
@@ -217,3 +173,76 @@ interface PlannerPick {
 }
 
 export type PlannerDTO = Awaited<ReturnType<typeof buildPlanner>>;
+
+
+type Election = ReturnType<Awaited<ReturnType<typeof getVedicEngine>>['computeMuhurta']>;
+const electionBatches = factsCache<Election>(32);
+
+export async function buildPlannerDates(
+  profile: HomeProfile,
+  activity: string | null,
+  from: string | null,
+  locale: Locale,
+  approvedRules: ReadonlySet<string>,
+  enabled: boolean,
+  environment: string,
+  pin: string | null,
+  now = new Date(),
+) {
+  if (!activity || !Object.hasOwn(activities, activity)) return invalid();
+  const electionActivity = activities[activity as keyof typeof activities];
+  const { profileId, localDate, timeZone, city } = planningMeta(profile, environment, pin, now);
+  const bounds = calendarWindow(localDate, 'month', timeZone);
+  const date = from ?? localDate;
+  try {
+    gregorianDay(date);
+  } catch {
+    return invalid();
+  }
+  if (date < localDate || date > bounds.localEnd) return invalid();
+
+  const empty = { profileId, localDate, picks: [] as PlannerPick[], next: null as string | null };
+  if (!enabled || !approvedRules.has('vedic.muhurta.' + electionActivity) ||
+    !['supportive', 'steady'].some(tone => approvedRules.has('vedic.muhurta.window-' + tone)))
+    return empty;
+
+  // Bound each request to three local days, with a cursor for later dates.
+  const after = new Date(date + 'T00:00:00Z');
+  after.setUTCDate(after.getUTCDate() + 3);
+  const next = after.toISOString().slice(0, 10);
+  const startUtc = startOfCivilDay(date, timeZone);
+  const endUtc = next > bounds.localEnd ? bounds.endUtc : startOfCivilDay(next, timeZone);
+  const { latitude, longitude, birthInstantUtc, timePrecision } = profile;
+  const place = { city, timeZone, latitude, longitude };
+  const natal = { timeZone, latitude, longitude, birthInstantUtc, timePrecision, chartId: profileId };
+  const election = await electionBatches([natal, startUtc, endUtc, electionActivity], async () =>
+    (await getVedicEngine()).computeMuhurta({
+      ...place, activity: electionActivity, startUtc, endUtc, participants: [natal],
+    }),
+  );
+  if (election.admin.ranked.length === 0 && election.admin.windows.length === 1 &&
+    election.admin.windows[0].status === 'limited' && election.admin.windows[0].startUtc === startUtc &&
+    election.admin.windows[0].endUtc === endUtc) return empty;
+
+  const care = label('tone/Take care', locale);
+  const cutoff = pin ? Date.parse(startOfCivilDay(localDate, timeZone)) : now.getTime();
+  const grouped = new Map<string, PlannerPick>();
+  for (const window of projectMuhurta(election, approvedRules, locale)) {
+    if (window.localized_tone === care || Date.parse(window.startLocal) < cutoff) continue;
+    const date = window.startLocal.slice(0, 10);
+    const range = { start: window.startLocal, end: window.endLocal };
+    const pick = grouped.get(date);
+    if (!pick) grouped.set(date, {
+      date, title: window.localized_tone, text: window.user_text, windows: [range],
+    });
+    else if (pick.title === window.localized_tone && pick.windows.length < 3) pick.windows.push(range);
+  }
+  return {
+    profileId,
+    localDate,
+    picks: [...grouped.values()].sort((a, b) => a.date.localeCompare(b.date)),
+    next: next <= bounds.localEnd ? next : null,
+  };
+}
+
+export type PlannerDatesDTO = Awaited<ReturnType<typeof buildPlannerDates>>;

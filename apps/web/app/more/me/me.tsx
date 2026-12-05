@@ -221,6 +221,7 @@ export function Me({
   const about = Boolean(sample && profile?.id === sample.aboutProfile);
   const placesLeft = Math.max(0, profileLimit - profiles.length);
   const switching = sheet === 'dsSwitch';
+  const unavailable = status === 'loading' || status === 'error' || status === 'signed-out';
 
   const hrefs = { ...routes };
   if (hasLanguageQuery) {
@@ -251,6 +252,12 @@ export function Me({
         <a href={hrefs.ask} aria-label={c.meAsk}><MeOrb /></a>
       </header>
       <div className="me-content">
+        {unavailable ? (
+          <section className="me-card me-hero">
+            <MeMandala />
+            <AccountStatus status={status} locale={locale} retry={retry} />
+          </section>
+        ) : <>
         <section className="me-card me-hero" aria-labelledby="me-profile-name">
           <MeMandala />
           {profile && <ProfileAvatar profile={profile} size="xl" />}
@@ -301,7 +308,7 @@ export function Me({
             <div className="me-profile-list">
               {profiles.map((person) => (
                 <button type="button" key={person.id} aria-pressed={person.id === active}
-                  disabled={status === 'loading'} onClick={() => selectProfile(person.id)}>
+                  onClick={() => selectProfile(person.id)}>
                   <ProfileAvatar profile={person} size="md" />
                   <strong lang={sample ? 'en' : undefined}>{person.name}</strong>
                   <small>{person.relation}</small>
@@ -313,7 +320,7 @@ export function Me({
                 <small>{c.meFamily}</small>
               </button>
             </div>
-            <Button className="me-outline" onClick={switchProfile} disabled={!profiles.length || status === 'loading'}>
+            <Button className="me-outline" onClick={switchProfile} disabled={!profiles.length}>
               <GlyphIcon name="swap" size={16} />{c.dsSwitch}
             </Button>
           </div>
@@ -391,8 +398,7 @@ export function Me({
         </div>
 
         <footer className="me-footer">
-          <Button className="me-outline" onClick={signOut ?? (() => setSheet('meSignOut'))}
-            disabled={status === 'signed-out' || status === 'loading'}>
+          <Button className="me-outline" onClick={signOut ?? (() => setSheet('meSignOut'))}>
             <GlyphIcon name="out" size={17} />{c.meSignOut}
           </Button>
           <p>{sample ? c.meSignedIn.replace('{email}', sample.email) : (
@@ -403,18 +409,19 @@ export function Me({
           )}</p>
           <p>{c.footer}</p>
         </footer>
+        </>}
       </div>
       <BottomNav floating active="more" hrefs={hrefs} label={c.navigation}
         labels={{ home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore }} />
       <div className={switching ? 'me-switcher' : undefined}>
-        <Sheet open={!!sheet} title={sheet ? c[sheet] : ''} closeLabel={c.closeSheet}
+        <Sheet open={!!sheet && !unavailable} title={sheet ? c[sheet] : ''} closeLabel={c.closeSheet}
           onClose={() => setSheet(undefined)}>
           {switching ? (
             <ProfileOptions c={c} profiles={profiles} selected={active} onSelect={selectProfile}
               onAdd={addProfile} namesLang={sample ? 'en' : undefined} addDetail={sample ? c.meAddDetail
                 : placesLeft === 1 ? c.meLiveOnePlace
                 : c.meLivePlaces.replace('{n}', String(placesLeft))} />
-          ) : <p>{sheet === 'meAddProfile' && !sample && !placesLeft ? c.profileCap : c.comingSoon}</p>}
+          ) : sheet && !unavailable && <p>{sheet === 'meAddProfile' && !sample && !placesLeft ? c.profileCap : c.comingSoon}</p>}
         </Sheet>
       </div>
     </main>

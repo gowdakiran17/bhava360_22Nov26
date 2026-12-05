@@ -611,9 +611,9 @@ export function Festivals({
             <Details detail={detail} t={t} soon={setDetailAction} />
           ) : event && live?.data ? (
             <LiveDetails event={event} locale={locale} data={live.data} t={t} soon={setDetailAction} />
-          ) : (
+          ) : sheet ? (
             <p>{c.comingSoon}</p>
-          )}
+          ) : null}
         </Sheet>
       </div>
       <div className="festivals-placeholder">
@@ -623,7 +623,7 @@ export function Festivals({
           closeLabel={c.closeSheet}
           title={detailAction}
         >
-          <p>{c.comingSoon}</p>
+          {detailAction && <p>{c.comingSoon}</p>}
         </Sheet>
       </div>
       {live && <PlanningProfileSwitch locale={locale} live={live} open={profilesOpen} close={() => setProfilesOpen(false)} />}

@@ -87,6 +87,7 @@ export function transitChanges(
   start: number,
   end: number,
   zone: string,
+  bodies: readonly Graha[] = planets,
 ) {
   const localDate = (instantUtc: string) =>
     calendarDate({ instantUtc, timeZone: zone });
@@ -99,7 +100,7 @@ export function transitChanges(
   const cuts = new Set<number>();
   // Include the opening midnight and exclude the closing midnight, even at a sign crossing.
   const lead = start - 1 / 86400;
-  for (const body of planets) {
+  for (const body of bodies) {
     const mover = movers.find((g) => g === body);
     const event = (t: number, kind: (typeof events)[number]['kind']) => {
       const atUtc = utcAtJulianDay(t);

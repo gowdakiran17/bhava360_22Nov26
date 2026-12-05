@@ -1,5 +1,7 @@
 'use client';
 
+import { useDailyView } from '../../lib/use-daily-view';
+import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { ChartDTO } from '../../../api/src/consumer/chart';
@@ -18,8 +20,34 @@ const signedOut: State = { ...initial, state: 'empty', auth: 'signed-out' };
 
 export function LiveChart({ locale }: { locale: Locale }) {
   const c = catalogue(locale);
-  const [view, setView] = useState<State>(initial);
+  const [view, setView] = useDailyView<State>(initial, 'chart', locale);
   const [revision, refresh] = useState(0);
+  const [birthCaption, setBirthCaption] = useState<{ profile: string; locale: Locale; label: string }>();
+  const profile = view.data?.profileId;
+  const needsBirthCaption = Boolean(profile && view.data?.chart && !view.data.birthDate);
+
+  useEffect(() => {
+    if (!profile || !needsBirthCaption) return;
+    const signal = new AbortController();
+    void consumerFetch('profiles/' + encodeURIComponent(profile), { signal: signal.signal })
+      .then(async response => {
+        if (!response.ok) return;
+        const row: { birth_instant: string; iana_zone: string; time_precision: string } = await response.json();
+        const date = new Date(row.birth_instant);
+        const timeZone = row.iana_zone;
+        const birthDate = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+          day: 'numeric', month: 'short', year: 'numeric', timeZone,
+        }).format(date);
+        const birthTime = row.time_precision === 'unknown' ? null
+          : new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, {
+            hour: 'numeric', minute: '2-digit', hour12: true, timeZone,
+          }).format(date);
+        // A restored chart omits raw birth details. Keep the caption in this view only.
+        if (!signal.signal.aborted) setBirthCaption({ profile, locale, label: chartBirth(c, { birthDate, birthTime }) });
+      }).catch(() => {});
+    return () => signal.abort();
+  }, [c, locale, needsBirthCaption, profile]);
+
   const generation = useRef(0);
   const switching = useRef(false);
   const retry = () => refresh((n) => n + 1);
@@ -30,7 +58,7 @@ export function LiveChart({ locale }: { locale: Locale }) {
     const abort = new AbortController();
     const latest = () => id === generation.current;
     async function get<T>(path: string): Promise<T> {
-      const response = await fetch('/consumer/' + path, {
+      const response = await consumerFetch(path, {
         cache: 'no-store',
         signal: abort.signal,
       });
@@ -103,8 +131,8 @@ export function LiveChart({ locale }: { locale: Locale }) {
       state: 'loading',
     }));
     try {
-      const response = await fetch(
-        '/consumer/profiles/' + encodeURIComponent(id) + '/switch',
+      const response = await consumerFetch(
+        'profiles/' + encodeURIComponent(id) + '/switch',
         {
           method: 'POST',
           cache: 'no-store',
@@ -129,7 +157,8 @@ export function LiveChart({ locale }: { locale: Locale }) {
       locale={locale}
       view={view}
       data={view.data && presentChart(locale, view.data)}
-      birth={view.data ? chartBirth(c, view.data) : undefined}
+      birth={view.data?.birthDate ? chartBirth(c, view.data)
+        : birthCaption?.profile === profile && birthCaption?.locale === locale ? birthCaption.label : undefined}
       convention={
         view.data?.chart
           ? fill(c.chartLiveConvention, { city: view.data.city })

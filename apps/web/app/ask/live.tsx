@@ -1,6 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { deviceEpoch, deviceKey, saveConsumer, savedConsumer } from '../../lib/consumer-device';
+import { useDailyView } from '../../lib/use-daily-view';
+import { consumerFetch } from '../../lib/consumer-fetch';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { Button, EmptyState, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
 import type { AskDTO } from '../../../api/src/consumer/ask';
@@ -22,12 +25,13 @@ type State = {
 };
 type Response = AskDTO & { threadId: string | null; answerId: string | null; remaining: number | null };
 type Turn = { question: string; data: Response; dates?: OtherDate[] | 'loading' | 'error' };
+type History = { turns: Turn[]; thread?: string; remaining?: number };
 type Purpose = 'adult' | 'terms' | 'birthDetails' | 'ai' | 'updates' | 'analytics';
 type Consent = { purpose: Purpose; version: string; granted: boolean; recorded_at: string };
 const initial: State = { status: 'loading', profiles: [], active: null, today: null };
 
 async function consumer<T>(path: string, signal: AbortSignal, options?: RequestInit): Promise<T> {
-  const response = await fetch('/consumer/' + path, { ...options, cache: 'no-store', signal });
+  const response = await consumerFetch(path, { ...options, cache: 'no-store', signal });
   if (!response.ok) throw response.status;
   return response.json();
 }
@@ -111,12 +115,12 @@ export function display({ question, data, dates }: Turn, locale: Locale): AskTur
 
 export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   const c = catalogue(locale);
-  const [view, setView] = useState(initial);
+  const [view, setView] = useDailyView(initial, 'ask:' + (date ?? ''), locale);
   const [revision, refresh] = useState(0);
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const [conversation, setConversation] = useState<History>({ turns: [] });
+  const conversationRef = useRef(conversation);
+  const { turns, thread, remaining } = conversation;
   const [pending, setPending] = useState<string>();
-  const [thread, setThread] = useState<string>();
-  const [remaining, setRemaining] = useState<number>();
   const [profileSheet, setProfileSheet] = useState(false);
   const [consent, setConsent] = useState<string>();
   const [consentError, setConsentError] = useState(false);
@@ -160,16 +164,18 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     setHistoryOpen(true);
     setHistoryError(false);
     setHistoryPending(true);
+    const epoch = deviceEpoch();
     try {
       const result = await consumer<AskHistory | AskHistoryThread>(
         'ask/history' + (remove ? '?profile=' + encodeURIComponent(view.active.id)
           : threadId ? '?thread=' + encodeURIComponent(threadId) : ''),
         controller.signal, remove ? { method: 'DELETE' } : undefined,
       );
-      if (controller.signal.aborted || result.profileId !== view.active.id) return;
+      if (controller.signal.aborted || epoch !== deviceEpoch() || result.profileId !== view.active.id) return;
       if (remove) {
         stop();
         clearChat();
+        saveHistory(conversationRef.current, epoch);
         setHistory([]);
       } else if ('messages' in result) {
         setHistoryThread(result.messages);
@@ -188,7 +194,14 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     if (dateRequests.current.has(data) || !data.timingDate || Array.isArray(turn.dates)) return;
     const controller = new AbortController();
     dateRequests.current.set(data, controller);
-    const update = (dates: Turn['dates']) => setTurns(list => list.map(t => t.data === data ? { ...t, dates } : t));
+    const epoch = deviceEpoch();
+    function update(dates: Turn['dates']) {
+      const current = conversationRef.current;
+      if (epoch !== deviceEpoch() || !current.turns.some(t => t.data === data)) return;
+      const next = { ...current, turns: current.turns.map(t => t.data === data ? { ...t, dates } : t) };
+      replaceHistory(next);
+      if (Array.isArray(dates)) saveHistory(next, epoch);
+    }
     update('loading');
     try {
       const otherDates: OtherDate[] = [];
@@ -215,11 +228,43 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   }
 
 
+  function replaceHistory(history: History) {
+    conversationRef.current = history;
+    setConversation(history);
+  }
+
+  const historyEndpoint = 'ask-history' + path;
+  const profileId = view.active?.id;
+  useLayoutEffect(() => {
+    const saved = profileId ? savedConsumer<History>(historyEndpoint, locale, true) : undefined;
+    replaceHistory({
+      turns: saved?.turns ?? [],
+      thread: saved?.thread,
+      remaining: profileId ? savedConsumer<History>(historyEndpoint, locale)?.remaining : undefined,
+    });
+    return () => {
+      // The switch handler already aborts the old Ask action before starting the switch.
+      if (!switching.current) action.current?.abort();
+      historyRequest.current?.abort();
+      for (const controller of dateRequests.current.values()) controller.abort();
+    };
+  }, [historyEndpoint, locale, profileId]);
+
+  function saveHistory(history: History, epoch: string) {
+    const key = deviceKey(historyEndpoint, locale);
+    if (!key || key.profile !== profileId || epoch !== deviceEpoch()) return;
+    saveConsumer(key, {
+      ...history,
+      turns: history.turns.map(({ dates, ...turn }) => ({
+        ...turn, dates: Array.isArray(dates) ? dates : undefined,
+      })),
+    });
+  }
+
   function clearChat() {
     for (const controller of dateRequests.current.values()) controller.abort();
     dateRequests.current.clear();
-    setTurns([]);
-    setThread(undefined);
+    replaceHistory({ turns: [], remaining: conversationRef.current.remaining });
     setPending(undefined);
     setConsent(undefined);
     setConsentError(false);
@@ -245,7 +290,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
             return;
           }
           setView({ status: 'loading', profiles, active, today: null });
-          const today = await consumer<PanchangDTO>('panchang' + path, signal);
+          const today = await consumer<PanchangDTO>('panchang' + askPath, signal);
           if (signal.aborted) return;
           if (today.profileId !== active.id) continue;
           setView({ status: 'ready', profiles, active, today });
@@ -261,15 +306,6 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     void load();
     return () => controller.abort();
   }, [revision, locale, path]);
-
-  useEffect(() => {
-    const requests = dateRequests.current;
-    return () => {
-      action.current?.abort();
-      historyRequest.current?.abort();
-      for (const controller of requests.values()) controller.abort();
-    };
-  }, []);
 
   async function select(id: string) {
     if (switching.current || id === view.active?.id) return;
@@ -295,19 +331,25 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   }
 
   async function answer(question: string, signal: AbortSignal) {
+    const epoch = deviceEpoch();
     try {
       const data = await consumer<Response>(
         'ask' + askPath, signal, post({ question, threadId: thread }),
       );
-      if (signal.aborted) return;
+      if (signal.aborted || epoch !== deviceEpoch()) return;
       if (data.profileId !== view.active?.id) {
         clearChat();
         refresh(v => v + 1);
         return;
       }
-      if (data.threadId) setThread(data.threadId);
-      if (data.remaining !== null) setRemaining(data.remaining);
-      setTurns(v => [...v, { question, data }]);
+      const current = conversationRef.current;
+      const updated = {
+        turns: [...current.turns, { question, data }].slice(-20),
+        thread: data.threadId ?? current.thread,
+        remaining: data.remaining ?? current.remaining,
+      };
+      replaceHistory(updated);
+      saveHistory(updated, epoch);
     } catch (e) {
       if (signal.aborted) return;
       if (e === 401 || e === 409) {
@@ -457,7 +499,12 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     onSend={submit}
     unavailable={unavailable}
     changeProfile={view.profiles.length || view.status === 'empty' ? () => setProfileSheet(true) : undefined}
-    newChat={() => { stop(); clearChat(); closeHistory(); }}
+    newChat={() => {
+      stop();
+      clearChat();
+      closeHistory();
+      saveHistory(conversationRef.current, deviceEpoch());
+    }}
     stop={stop}
     menu={view.active ? () => void loadHistory() : undefined}
   >

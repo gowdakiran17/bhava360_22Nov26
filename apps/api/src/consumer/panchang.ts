@@ -6,7 +6,7 @@ import type { PhrasingPort } from '@bhava360/ai';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
 import { invalid } from './common';
-import { getVedicEngine, getVedicTodayEngine, getVedicWeekEngine } from './runtime';
+import { getConsumerTodayFacts, getVedicEngine, getVedicTodayEngine, getVedicWeekEngine } from './runtime';
 
 export async function panchangEngines() {
   const [calendar, today] = await Promise.all([
@@ -63,6 +63,7 @@ export async function buildPanchang(
   pin: string | null,
   now = new Date(),
   phrasingPort?: PhrasingPort,
+  includeWeek = true,
 ) {
   const { timeZone, latitude, longitude } = profile;
   const instantUtc = panchangInstant(timeZone, environment, pin, now);
@@ -70,10 +71,7 @@ export async function buildPanchang(
   const meta = { profileId: profile.id, name: profile.name, city: profile.city, timeZone, instantUtc, localDate };
   if (!enabled) return { ...meta, feed: null };
 
-  const [{ calendar, today: todayEngine }, weekEngine] = await Promise.all([
-    panchangEngines(),
-    getVedicWeekEngine(),
-  ]);
+  const calendar = await getVedicEngine();
   const timingCity = { latitude, longitude, timeZone };
   const input = {
     ...timingCity,
@@ -83,19 +81,21 @@ export async function buildPanchang(
     timePrecision: profile.timePrecision,
   };
   const p = calendar.computePanchang({ ...timingCity, instantUtc });
-  const today = todayEngine.computeFacts(input);
+  const { today } = await getConsumerTodayFacts(profile.id, input);
   const daily = fromVedicToday(today);
-  const week = combinedWeekSignals(weekEngine.computeFacts(input), timeZone, () => []);
+  const week = includeWeek
+    ? combinedWeekSignals((await getVedicWeekEngine()).computeFacts(input), timeZone, () => [])
+    : null;
   const at = Date.parse(instantUtc);
   const segment = today.segments.find(s => Date.parse(s.startUtc) <= at && at < Date.parse(s.endUtc));
   const approved = new Set(approvedRules);
   if (environment === 'test') {
-    for (const signal of [...daily.signals, ...week.signals])
+    for (const signal of [...daily.signals, ...(week?.signals ?? [])])
       if (signal.readingId) approved.add(signal.readingId);
     if (segment?.tara && segment.moonStar === p.nakshatra.number)
       approved.add('vedic.star-readings.lord-' + p.nakshatra.lord);
   }
-  function compose(period: 'day' | 'week', source: typeof daily | typeof week) {
+  function compose(period: 'day' | 'week', source: typeof daily | NonNullable<typeof week>) {
     return projectPeriod(composePeriod({
       period, localDate, timeZone, personId: profile.id, locale, history: [],
       signals: source.signals, tier: source.tier, tones: source.tones,
@@ -136,9 +136,9 @@ export async function buildPanchang(
       festivals: p.festivals.map(({ id, date, startUtc, endUtc }) => ({ id, name: panchangPart(id, locale), date, startUtc, endUtc })),
       suits: suits.text || null, aiLine: suits.aiLine,
       moonNote: context ?? null,
-      week: compose('week', week).strip.map(({ date, tone }) => ({
+      week: week ? compose('week', week).strip.map(({ date, tone }) => ({
         date, tone: toneNames.find(key => label('tone/' + key, locale) === tone) ?? null,
-      })),
+      })) : [],
     },
   };
 }

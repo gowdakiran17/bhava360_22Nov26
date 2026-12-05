@@ -1,5 +1,8 @@
 'use client';
 
+import { isBackNavigation, savedConsumer } from '../../lib/consumer-device';
+import { useDailyView } from '../../lib/use-daily-view';
+import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { EmptyState, ProfileSwitcher, Skeleton } from '@bhava360/ui';
@@ -14,16 +17,20 @@ type State<T> = {
   active: string | null;
   signedOut?: boolean;
 };
-const initial = { status: 'loading', data: null, profiles: [], active: null } as const;
+const initial: State<never> = { status: 'loading', data: null, profiles: [], active: null };
 
 async function get<T>(path: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch('/consumer/' + path, { cache: 'no-store', signal });
+  const response = await consumerFetch(path, { cache: 'no-store', signal });
   if (!response.ok) throw response.status;
   return response.json();
 }
 
-export function useChartFeed<T extends Feed>(path: string | null, locale: Locale) {
-  const [view, setView] = useState<State<T>>({ ...initial, profiles: [] });
+export function useChartFeed<T extends Feed, Display = T>(
+  path: string | null,
+  locale: Locale,
+  project?: (data: T, locale: Locale) => Display,
+) {
+  const [view, setView] = useDailyView<State<Display>>(initial, path, locale);
   const [revision, refresh] = useState(0);
   const request = useRef<AbortController>(null);
   const switching = useRef<AbortController>(null);
@@ -37,7 +44,7 @@ export function useChartFeed<T extends Feed>(path: string | null, locale: Locale
   }
 
   useEffect(() => {
-    if (!path || switching.current) return;
+    if (!path || switching.current || savedConsumer('view:' + path, locale, isBackNavigation())) return;
     const controller = new AbortController();
     request.current = controller;
     const { signal } = controller;
@@ -56,7 +63,10 @@ export function useChartFeed<T extends Feed>(path: string | null, locale: Locale
           const data = await get<T>(endpoint, signal);
           if (signal.aborted) return;
           if (data.profileId !== active) continue;
-          setView({ active, profiles, data, status: data.feed ? 'ready' : 'empty' });
+          setView({
+            active, profiles, data: project ? project(data, locale) : data as unknown as Display,
+            status: data.feed ? 'ready' : 'empty',
+          });
           return;
         }
         failure(409);
@@ -66,7 +76,7 @@ export function useChartFeed<T extends Feed>(path: string | null, locale: Locale
     }
     void load(path);
     return () => controller.abort();
-  }, [path, locale, revision]);
+  }, [path, locale, revision, project]);
 
   useEffect(() => () => switching.current?.abort(), []);
 
@@ -77,7 +87,7 @@ export function useChartFeed<T extends Feed>(path: string | null, locale: Locale
     switching.current = controller;
     setView(previous => ({ ...previous, active: null, data: null, status: 'loading' }));
     try {
-      const response = await fetch('/consumer/profiles/' + encodeURIComponent(id) + '/switch', {
+      const response = await consumerFetch('profiles/' + encodeURIComponent(id) + '/switch', {
         method: 'POST', cache: 'no-store', signal: controller.signal,
       });
       if (!response.ok) throw response.status;

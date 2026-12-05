@@ -7,7 +7,9 @@ import {
   createVedicTodayEngine,
   createVedicTransitAreaEngine,
   createVedicWeekEngine,
+  type VedicTodayInput,
 } from '@bhava360/engine-vedic';
+import { factsCache } from './facts-cache';
 
 function memoize<T>(create: () => T | Promise<T>): () => Promise<T> {
   let promise: Promise<T> | undefined;
@@ -40,6 +42,25 @@ export const getVedicTodayEngine = memoize(async () =>
     await getVedicDashaWindowEngine(),
   ),
 );
+
+const todayFacts = factsCache<{
+  today: ReturnType<Awaited<ReturnType<typeof getVedicTodayEngine>>['computeFacts']>;
+  bestKind: string;
+}>(128);
+
+export function getConsumerTodayFacts(profileId: string, input: VedicTodayInput) {
+  const key = [
+    profileId, input.birthInstantUtc, input.timePrecision, input.timeZone,
+    input.latitude, input.longitude, input.nodeType, input.localDate,
+    input.timingCity.timeZone, input.timingCity.latitude, input.timingCity.longitude,
+  ];
+  return todayFacts(key, async () => {
+    const engine = await getVedicTodayEngine();
+    let bestKind = 'best';
+    const today = engine.computeFacts(input, kind => { bestKind = kind; });
+    return { today, bestKind };
+  });
+}
 
 export const getVedicWeekEngine = memoize(async () =>
   createVedicWeekEngine(

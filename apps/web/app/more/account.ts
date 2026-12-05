@@ -1,6 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { consumerFetch } from '../../lib/consumer-fetch';
+import { useDailyView } from '../../lib/use-daily-view';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { Locale } from '@bhava360/i18n';
 import { ConsumerError, consumer } from '../signin/consumer';
 import { rememberLocale } from './locale';
@@ -9,8 +11,8 @@ export type AccountProfile = {
   id: string;
   display_name: string;
   relation: string;
-  local_date: string;
-  local_time: string;
+  local_date?: string;
+  local_time?: string;
   time_precision: 'known' | 'approximate' | 'unknown';
 };
 type Session = { locale: Locale; active_profile_id: string | null };
@@ -29,16 +31,18 @@ function initial(locale: Locale, status: AccountStatus = 'loading'): AccountView
 }
 
 export function useAccount(locale: Locale, withBirthCity = false) {
-  const [view, setView] = useState(() => initial(locale));
+  const initialView = useMemo(() => initial(locale), [locale]);
+  const [view, setView] = useDailyView(initialView, withBirthCity ? 'me' : null, locale);
   const request = useRef<AbortController | null>(null);
   const mutation = useRef(false);
 
   const load = useCallback(async (signal: AbortSignal, fallback: Locale) => {
+    const timed = AbortSignal.any([signal, AbortSignal.timeout(30_000)]);
     try {
       // A parallel switch can change the session between the account and Home reads.
       for (let attempt = 0; attempt < 2; attempt++) {
-        const session = await consumer<Session>(fallback, 'session', { signal });
-        const profiles = await consumer<AccountProfile[]>(session.locale, 'profiles', { signal });
+        const session = await consumer<Session>(fallback, 'session', { signal: timed });
+        const profiles = await consumer<AccountProfile[]>(session.locale, 'profiles', { signal: timed });
         if (signal.aborted) return;
         const active = profiles.find(({ id }) => id === session.active_profile_id)?.id ?? null;
         const account = { locale: session.locale, profiles, active };
@@ -50,7 +54,7 @@ export function useAccount(locale: Locale, withBirthCity = false) {
           // Home's city is the localized birthplace. Its reading is for a different
           // screen, so only use the profile identity and city from this response.
           const data = await consumer<{ profileId: string; city: string }>(
-            session.locale, 'home?period=today', { signal },
+            session.locale, 'home?period=today', { signal: timed },
           );
           if (signal.aborted) return;
           if (data.profileId === active) {
@@ -75,7 +79,7 @@ export function useAccount(locale: Locale, withBirthCity = false) {
         setView(initial(fallback, status === 401 ? 'signed-out' : status === 409 ? 'empty' : 'error'));
       }
     }
-  }, [withBirthCity]);
+  }, [withBirthCity, setView]);
 
   const refresh = useCallback(() => {
     if (mutation.current) return;
@@ -84,18 +88,11 @@ export function useAccount(locale: Locale, withBirthCity = false) {
     request.current = controller;
     setView((previous) => ({ ...previous, status: 'loading', active: null, city: undefined }));
     void load(controller.signal, locale);
-  }, [load, locale]);
+  }, [load, locale, setView]);
 
   useEffect(() => {
-    function onPageShow(event: PageTransitionEvent) {
-      if (event.persisted) refresh();
-    }
     refresh();
-    window.addEventListener('pageshow', onPageShow);
-    return () => {
-      window.removeEventListener('pageshow', onPageShow);
-      request.current?.abort();
-    };
+    return () => request.current?.abort();
   }, [refresh]);
 
   useEffect(() => {
@@ -134,7 +131,7 @@ export function useAccount(locale: Locale, withBirthCity = false) {
 
   function changeLocale(value: Locale) {
     return mutate(async (signal) => {
-      const response = await fetch('/consumer/session', {
+      const response = await consumerFetch('session', {
         method: 'PATCH',
         cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },

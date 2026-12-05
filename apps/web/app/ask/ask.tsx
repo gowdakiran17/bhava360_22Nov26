@@ -210,7 +210,7 @@ export function AskScreen({
         ))}
       </div>
 
-      <div className="ask-dock">
+      {!unavailable && <div className="ask-dock">
         {stream && (
           <button type="button" className="ask-stop" onClick={stop}>
             <span className="ask-stop-square" aria-hidden="true" />{copy.askStop}
@@ -240,8 +240,7 @@ export function AskScreen({
         {!gallery && voiceAvailable === false && <p className="ask-voice-help">{copy.askVoiceUnavailable}</p>}
         {voiceError && <p className="ask-voice-help" role="alert">{copy.askLiveError}</p>}
         <footer className="ask-footer">{footer}</footer>
-      </div>
-
+      </div>}
       {children}
     </main>
   );

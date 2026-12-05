@@ -51,10 +51,10 @@ export function liveDasha(data: DashaDTO, locale: Locale): DashaDisplay | null {
   };
   const contains = (a: string, b: string) => Date.parse(a) <= time && time < Date.parse(b);
   const main: Period[] = feed.mainPeriods.filter(p => p.endUtc > axisStart && p.startUtc < axisEnd)
-    .map(({ lord, startUtc, endUtc, text }) => {
+    .map(({ lord, startUtc, endUtc, text }, index) => {
       const current = contains(startUtc, endUtc);
       return {
-        id: startUtc, lord: lord ?? c.soon, title: (lord ?? c.soon) + ' · ' + year(startUtc) + '–' + year(endUtc),
+        id: 'main-' + index, lord: lord ?? c.soon, title: (lord ?? c.soon) + ' · ' + year(startUtc) + '–' + year(endUtc),
         note: text ?? c.soon,
         caption: c.ageRange.replace('{range}', new Intl.NumberFormat(locale).format(age(startUtc)) + '–' +
           new Intl.NumberFormat(locale).format(age(endUtc))),

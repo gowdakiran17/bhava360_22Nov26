@@ -121,7 +121,9 @@ async function liveFixture(page: Page, {
     const request = route.request();
     const path = new URL(request.url()).pathname;
     if (signedOut) return route.fulfill({ status: 401, json: {} });
-    if (path === '/consumer/session') return route.fulfill({ json: { active_profile_id: active } });
+    if (path === '/consumer/session') return route.fulfill({ json: {
+      active_profile_id: active, locale: 'en', expires: '2026-12-04T00:00:00Z',
+    } });
     if (path === '/consumer/profiles') return route.fulfill({ json: profiles });
     if (path.endsWith('/switch')) {
       active = path.split('/')[3];
@@ -304,6 +306,29 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     await expect(page.getByText(copy.askHistoryEmpty)).toBeVisible();
   });
 }
+
+test('live Ask restores a cached conversation and other dates until New chat', async ({ page }) => {
+  const c = catalogue('en');
+  const writes = await liveFixture(page, { ai: true });
+  await page.clock.setFixedTime(new Date('2026-12-03T06:30:00Z'));
+  await page.context().addCookies([{
+    name: '__Host-bhava-consumer', value: 'x'.repeat(43), domain: '127.0.0.1',
+    path: '/', httpOnly: true, secure: true,
+  }]);
+  await page.goto('/ask?lang=en');
+  await page.getByRole('button', { name: c.askCar, exact: true }).click();
+  const answer = page.locator('.ask-answer');
+  await answer.getByRole('button', { name: c.askShowOtherDates }).click();
+  await expect(answer.locator('.ask-other-dates button')).toHaveCount(1);
+
+  await page.reload();
+  await expect(answer.locator('.ask-other-dates button')).toHaveCount(1);
+  expect(writes.filter(({ path }) => path === '/consumer/ask')).toHaveLength(1);
+  await page.getByRole('button', { name: c.askNewChat }).click();
+  await page.reload();
+  await expect(page.locator('.ask-hero')).toBeVisible();
+  await expect(page.locator('.ask-answer')).toHaveCount(0);
+});
 
 test('live Ask can dictate a draft and stop a pending reply', async ({ page }) => {
   const copy = catalogue('en');

@@ -1,5 +1,7 @@
 'use client';
 
+import { useDailyView } from '../../../lib/use-daily-view';
+import { consumerFetch } from '../../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { EmptyState, Skeleton } from '@bhava360/ui';
@@ -18,13 +20,13 @@ type View = {
 const initial: View = { state: 'loading', data: null, profiles: [], active: null };
 
 async function get<T>(path: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch('/consumer/' + path, { cache: 'no-store', signal });
+  const response = await consumerFetch(path, { cache: 'no-store', signal });
   if (!response.ok) throw response.status;
   return response.json();
 }
 
 export function LiveReports({ locale, year = false, date }: { locale: Locale; year?: boolean; date?: string }) {
-  const [view, setView] = useState<View>(initial);
+  const [view, setView] = useDailyView<View>(initial, 'reports:' + year + ':' + (date ?? ''), locale);
   const [revision, refresh] = useState(0);
   const request = useRef<AbortController | null>(null);
   const switching = useRef<AbortController | null>(null);
@@ -82,7 +84,7 @@ export function LiveReports({ locale, year = false, date }: { locale: Locale; ye
     switching.current = controller;
     setView(previous => ({ ...previous, active: null, data: null, state: 'loading' }));
     try {
-      const result = await fetch('/consumer/profiles/' + encodeURIComponent(id) + '/switch', {
+      const result = await consumerFetch('profiles/' + encodeURIComponent(id) + '/switch', {
         method: 'POST', cache: 'no-store', signal: controller.signal,
       });
       if (!result.ok) throw result.status;
@@ -116,7 +118,7 @@ export function LiveReports({ locale, year = false, date }: { locale: Locale; ye
     list: view.profiles, active: view.active, onSelect: select,
     onAdd: () => window.location.assign(addPath),
   };
-  const props = { locale, status, city: data?.city, profiles };
+  const props = { locale, status, hideContent: !view.signedOut && Boolean(status), city: data?.city, profiles };
   return year
     ? <Reports {...props} year={yearDisplay(c, locale, name, data && 'year' in data ? data : null)} />
     : <Reports {...props} hub={hubDisplay(c, locale, name, data && !('year' in data) ? data : null)} />;

@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
 import '@fontsource/fraunces/latin-600.css';
 import '@fontsource/noto-sans/latin-400.css';
@@ -18,8 +20,10 @@ import '@bhava360/ui/tokens.css';
 import '@bhava360/ui/components.css';
 import { ThemeProvider } from '@bhava360/ui';
 import { themeBootstrap } from '@bhava360/ui/bootstrap';
+import { consumerDeviceBootstrap } from '../lib/consumer-device';
 import { requestLocale } from '../lib/request-locale';
 import { light, dark } from '../lib/palette';
+import { ConsumerNavigation } from './consumer-navigation';
 import { RegisterWorker } from './register-worker';
 import './shell.css';
 export const metadata = {
@@ -33,14 +37,20 @@ export const viewport = {
   ],
 };
 export default async function Layout({ children }: { children: ReactNode }) {
+  const token = (await cookies()).get('__Host-bhava-consumer')?.value;
+  const scope = token && /^[\w-]{43}$/.test(token)
+    ? createHash('sha256').update(token).digest('hex')
+    : undefined;
   return (
-    <html lang={await requestLocale()} suppressHydrationWarning>
+    <html lang={await requestLocale()} data-consumer-scope={scope} suppressHydrationWarning>
       <head>
         <meta name="theme-color" />
+        {scope && <script dangerouslySetInnerHTML={{ __html: consumerDeviceBootstrap }} />}
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
       </head>
       <body>
         <RegisterWorker />
+        <ConsumerNavigation />
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

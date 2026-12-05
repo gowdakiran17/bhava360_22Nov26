@@ -37,6 +37,10 @@ export function PlannerView({
   retry,
   add,
   sample = false,
+  activity: liveActivity,
+  changeActivity,
+  datesState,
+  retryDates,
 }: {
   locale: Locale;
   profile?: string;
@@ -49,12 +53,18 @@ export function PlannerView({
   retry?: () => void;
   add?: () => void;
   sample?: boolean;
+  activity?: Activity;
+  changeActivity?: (activity: Activity) => void;
+  datesState?: 'loading' | 'ready' | 'error';
+  retryDates?: () => void;
 }) {
   const c = catalogue(locale);
-  const [activity, setActivity] = useState<Activity>('plannerVehicle'),
+  const [sampleActivity, setSampleActivity] = useState<Activity>('plannerVehicle'),
     [overlay, setOverlay] = useState<Overlay | null>(null);
   const calendar = useRef<HTMLDivElement>(null),
     returnY = useRef<number | null>(null);
+  const activity = liveActivity ?? sampleActivity;
+  const setActivity = changeActivity ?? setSampleActivity;
   const purchase = activity === 'plannerVehicle';
   const picks = data?.picks[activity] ?? [];
   const selectedDay = overlay?.kind === 'day' ? overlay.number : null;
@@ -161,7 +171,7 @@ export function PlannerView({
             />
           </div>
           {state === 'error' && retry && (
-            <button className="plan-link" onClick={retry}>
+            <button type="button" className="plan-link" onClick={retry}>
               {c.homeLiveRetry}
             </button>
           )}
@@ -182,17 +192,20 @@ export function PlannerView({
         )}
         {section(
           purchase ? c.plannerBestVehicle : c.plannerBestDates,
-          data && picks.length ? (
-            <BestDates
-              c={c}
-              picks={picks}
-              datePart={data.datePart}
-              soon={soon}
-              day={day}
-            />
-          ) : (
-            <Card>{empty}</Card>
-          ),
+          data && <>
+            {picks.length > 0 && (
+              <BestDates c={c} picks={picks} datePart={data.datePart} soon={soon} day={day} />
+            )}
+            {datesState === 'error' ? (
+              <Card>
+                <EmptyState title={c.homeLiveError}>
+                  <button type="button" className="plan-link" onClick={retryDates}>{c.homeLiveRetry}</button>
+                </EmptyState>
+              </Card>
+            ) : datesState === 'loading' && !picks.length ? (
+              <Card><Skeleton label={c.plannerBestDates} /></Card>
+            ) : !picks.length && <Card>{empty}</Card>}
+          </>,
         )}
         {section(
           c.homeDaysToTakeCare,
@@ -225,7 +238,7 @@ export function PlannerView({
         ) : (
           section(c.plannerAsk, empty)
         )}
-        <Locked c={c} detail={sample ? c.plannerTech : c.comingSoon} />
+        {state !== 'loading' && <Locked c={c} detail={sample ? c.plannerTech : c.comingSoon} />}
         <footer>
           {c.footer}
           {data && <p>{data.footer}</p>}
