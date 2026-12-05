@@ -6,6 +6,8 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import { BottomNav, GlyphIcon, ProfileSwitcher, Sheet } from '@bhava360/ui';
 import { Badge } from './badges';
 import { ReportsHub } from './hub';
+import { ReportDetail } from './detail';
+import type { AreaReportDTO, ReportArea, ReportKind } from '../../../../api/src/consumer/reports-areas';
 import { YearAhead } from './year-ahead';
 import type { HubDisplay, YearDisplay } from './display';
 import './reports.css';
@@ -20,13 +22,16 @@ type Profiles = {
 type Props = {
   locale: Locale;
   status?: ReactNode;
-  hideContent?: boolean;
   city?: string;
   profiles?: Profiles;
   sample?: boolean;
-} & ({ hub: HubDisplay; year?: never } | { hub?: never; year: YearDisplay });
+  teasers?: Partial<Record<ReportArea, { text: string; ready: boolean }>>;
+} & ({ hub: HubDisplay; year?: never; kind?: never }
+  | { hub?: never; year: YearDisplay; kind?: never }
+  | { hub?: never; year?: never; kind: ReportKind; detail: AreaReportDTO | null });
 
-export function Reports({ locale, hub, year, status, hideContent = Boolean(status), city, profiles, sample = false }: Props) {
+export function Reports(props: Props) {
+  const { locale, hub, year, status, city, profiles, teasers, sample = false } = props;
   const c = catalogue(locale);
   const query = useSearchParams();
   const [sheet, setSheet] = useState('');
@@ -37,25 +42,28 @@ export function Reports({ locale, hub, year, status, hideContent = Boolean(statu
     return target + (query.has('lang') ? '?lang=' + locale : '');
   }
 
-  const screen = { c, comingSoon: setSheet, localized, sample, status, hideContent };
+  const screen = { c, openNotice: setSheet, localized, sample, status };
   return (
     <main className="phone-shell reports-shell" lang={locale}>
-      {year ? <YearAhead {...screen} display={year} /> : (
+      {props.kind ? <ReportDetail {...screen} locale={locale} kind={props.kind} data={props.detail} />
+        : year ? <YearAhead {...screen} display={year} profileId={profiles?.active ?? undefined} /> : (
         <ReportsHub
           {...screen}
-          display={hub}
+          display={hub!}
+          teasers={teasers}
+          profileId={profiles?.active ?? undefined}
           onProfile={() => profiles ? setSwitcher(true) : setSheet(c.reportsProfileSwitch)}
           onAdd={profiles?.onAdd ?? (() => setSheet(c.addProfile))}
         />
       )}
       <div className="reports-content reports-end">
-        {!hideContent && <div className="reports-panel reports-row reports-lock">
+        {sample && <div className="reports-panel reports-row reports-lock">
           <span className="reports-lock-icon">
             <GlyphIcon name="lockx" size={16} />
           </span>
           <div>
             <strong>{c.reportsTech}</strong>
-            <p>{sample ? c.reportsTechCopy : c.comingSoon}</p>
+            <p>{c.reportsTechCopy}</p>
           </div>
           <Badge tone="outlined">{c.reportsAdmin}</Badge>
         </div>}
@@ -96,12 +104,12 @@ export function Reports({ locale, hub, year, status, hideContent = Boolean(statu
         />
       )}
       <Sheet
-        open={Boolean(sheet) && !hideContent}
+        open={Boolean(sheet)}
         title={sheet}
         onClose={() => setSheet('')}
         closeLabel={c.closeSheet}
       >
-        {sheet && !hideContent && <p>{c.comingSoon}</p>}
+        {sheet && <p>{sheet === c.settingsNotifications ? c.reportLiveNoNotifications : c.reportsSavedCopy}</p>}
       </Sheet>
     </main>
   );

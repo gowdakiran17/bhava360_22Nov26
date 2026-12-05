@@ -7,7 +7,7 @@ import {
 import { loadCatalogue, type Catalogue } from './catalogue';
 import { createVedicDashaWindowEngine } from './dasha-window';
 import { transitLinks } from './transit-links';
-import { computeGochara, vedhaAt } from './gochara';
+import { vedhaAt } from './gochara';
 import { transitWindows, type Graha } from './transit-windows';
 import { stableNatalSigns } from './vedic-month';
 import { commonData, dailyCopy, type VedicTodayInput } from './vedic-today';
@@ -157,33 +157,16 @@ function reliefSources(
 
 // Sign ingresses of any graha can change a contact or a vedha blocker.
 function* signIntervals(
-  port: EphemerisPort,
-  kb: Catalogue,
   input: VedicTransitAreaInput,
   start: number,
   end: number,
+  signsByBody: Map<Graha, ReturnType<typeof transitWindows>>,
 ) {
   const { windowStartUtc, windowEndUtc } = input;
-  const gochara = computeGochara(port, kb, {
-    ...input,
-    startUtc: windowStartUtc,
-    endUtc: windowEndUtc,
-  });
   const cuts = new Set([start, end]);
-  const windows = gochara.admin.rows.map((row) => {
-    const trueNode =
-      input.nodeType === 'true' && (row.body === 'rahu' || row.body === 'ketu');
-    const spans = trueNode
-      ? transitWindows(port, row.body, start, end, 0, 'true').map((w) => ({
-          at: w.start,
-          sign: mod(w.cell, 12),
-        }))
-      : row.windows.map((w) => ({
-          at: birthEpoch(w.startUtc, 'UTC', 'known').jdUt,
-          sign: w.sign - 1,
-        }));
-    for (const w of spans) if (w.at > start && w.at < end) cuts.add(w.at);
-    return { body: row.body, spans, cursor: 0 };
+  const windows = [...signsByBody].map(([body, spans]) => {
+    for (const span of spans) if (span.start > start && span.start < end) cuts.add(span.start);
+    return { body, spans, cursor: 0 };
   });
   const edges = [...cuts].sort((a, b) => a - b);
   for (let i = 0; i < edges.length - 1; i++) {
@@ -193,9 +176,9 @@ function* signIntervals(
       endUtc = i === edges.length - 2 ? windowEndUtc : utcAtJulianDay(b);
     const signs = Object.fromEntries(
       windows.map((w) => {
-        while (w.cursor + 1 < w.spans.length && w.spans[w.cursor + 1].at <= a)
+        while (w.cursor + 1 < w.spans.length && w.spans[w.cursor + 1].start <= a)
           w.cursor++;
-        return [w.body, w.spans[w.cursor].sign];
+        return [w.body, mod(w.spans[w.cursor].cell, 12)];
       }),
     ) as Record<Graha, number>;
     yield { startUtc, endUtc, signs };
@@ -288,13 +271,12 @@ export function createVedicTransitAreaEngine(
         }),
       })),
     );
-    for (const { startUtc, endUtc, signs } of signIntervals(
-      port,
-      kb,
-      input,
-      start,
-      end,
-    )) {
+    // Area contacts only use signs within the requested interval. Reuse those
+    // crossings for natal and chapter contacts without the re-entry lookback.
+    const signsByBody = new Map(bodies.map(body => [
+      body, transitWindows(port, body, start, end, 0, input.nodeType),
+    ]));
+    for (const { startUtc, endUtc, signs } of signIntervals(input, start, end, signsByBody)) {
       const houses =
         natal.moon === undefined
           ? null
@@ -443,7 +425,7 @@ export function createVedicTransitAreaEngine(
         challenge: a.challenge.rows,
         watches: a.watches.rows,
       })),
-      ...transitLinks(port, kb, dasha, input, tier, natal, start, end),
+      ...transitLinks(port, kb, dasha, input, tier, natal, start, end, signsByBody),
       doubleTransit: doubles.rows,
       saturn: saturn.rows,
     };
