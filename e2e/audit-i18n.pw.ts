@@ -40,7 +40,7 @@ for (const width of [360, 412]) {
       await page.goto('/more/baby-names?lang=kn');
       const add = page.getByRole('button', { name: kn.namesLiveAddChild });
       await fitsHorizontally(add, width);
-      const empty = page.getByText(kn.dsEmpty, { exact: true }).first();
+      const empty = page.getByText(kn.namesChildExplanation, { exact: true });
       await expect(empty).toBeVisible();
       expect((await empty.boundingBox())!.y + (await empty.boundingBox())!.height)
         .toBeLessThan((await add.boundingBox())!.y);
