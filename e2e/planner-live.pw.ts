@@ -56,6 +56,7 @@ async function session(
   await page.route(url => url.pathname === '/consumer/planner-dates', async route => {
     requests.push('planner-dates');
     const query = new URL(route.request().url()).searchParams;
+    expect(query.get('activity')).not.toBe('plannerHealth');
     const fixture = current();
     const batch = query.get('activity') === 'plannerVehicle' && fixture.batches[query.get('from') ?? ''];
     await route.fulfill({ json: batch || {
@@ -137,7 +138,7 @@ test('switching to Ravi discards a stale response and replaces Asha’s timings'
   const [a, r] = await fixtures('en', true);
   expect(a.planner.feed?.times).not.toEqual(r.planner.feed?.times);
   expect(a.planner.feed?.days).not.toEqual(r.planner.feed?.days);
-  const requests = await session(page, a, r);
+  await session(page, a, r);
   await page.goto('/planning?lang=en');
   const horizon = page.locator('.plan-horizon');
   await expect(horizon).toBeVisible();
@@ -148,7 +149,6 @@ test('switching to Ravi discards a stale response and replaces Asha’s timings'
   await expect(horizon).not.toHaveText(before);
   await expect(page.getByText('Stale profile')).toHaveCount(0);
   const c = catalogue('en');
-  const beforeHealth = requests.filter(path => path === 'planner-dates').length;
   await page.getByRole('button', { name: c.plannerHealth }).click();
   await expect(page.locator('.plan-date[data-best="true"]')).toHaveCount(0);
   await expect(
@@ -157,7 +157,6 @@ test('switching to Ravi discards a stale response and replaces Asha’s timings'
       .locator('..')
       .locator('..'),
   ).toContainText(c.comingSoon);
-  expect(requests.filter(path => path === 'planner-dates')).toHaveLength(beforeHealth);
 });
 
 test('Planner handles sign-in, an empty profile and a retryable error', async ({

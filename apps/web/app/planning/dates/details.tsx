@@ -105,7 +105,10 @@ export function LiveDateDetails({ locale, day, data, title }: {
       <div className="dates-panel">
         {day.windows.map(window => <div className="dates-window" key={window.startLocal}>
           <b>{windowTime(window, locale, data.timeZone)}</b>
-          <span><strong>{window.localized_tone}</strong><small>{window.user_text}</small></span>
+          <span>
+            <strong>{window.localized_tone}</strong>
+            {!window.why && !window.keepFree && <small>{window.user_text}</small>}
+          </span>
         </div>)}
       </div>
     </section>
