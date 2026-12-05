@@ -23,3 +23,5 @@ next-env.d.ts
 __pycache__/
 /artifacts/
 /test-results/
+
+/apps/web/offline-assets.generated.json
