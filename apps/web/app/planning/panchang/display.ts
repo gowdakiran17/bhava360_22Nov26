@@ -1,4 +1,5 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
+import { timeRangeFormatter } from '../../../lib/time-range';
 import type { CSSProperties } from 'react';
 import type { PanchangDTO } from '../../../../api/src/consumer/panchang';
 
@@ -25,6 +26,7 @@ export type Display = {
   ai?: boolean;
   timeline?: Record<string, CSSProperties>;
   partDay: string;
+  varaMeaning?: string;
   tithiGlyph: string;
   tithiProgress?: string;
   waxing?: boolean;
@@ -51,6 +53,7 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
     return ['year', 'month', 'day'].map(key => parts.find(part => part.type === key)?.value).join('-');
   };
   const shortTimeRange = (w: { startUtc: string; endUtc: string }) => time(w.startUtc) + '–' + time(w.endUtc);
+  const range = timeRangeFormatter(locale, timeZone);
   const phase = p.paksha === 'krishna' ? c.panWaningMoon : c.panWaxingMoon;
   c.panDayDate = civil(localDate, { weekday: 'long', day: 'numeric', month: 'long' });
   c.panHeroDetail = civil(localDate, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + data.city;
@@ -73,7 +76,14 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
   c.panVaraTitle = p.vara ?? absent;
   for (const [part, limb] of [['Tithi', p.tithi], ['Nakshatra', p.nakshatra], ['Yoga', p.yoga], ['Karana', p.karana]] as const)
     c[`pan${part}Text`] = c.panUntilTime.replace('{time}', time(limb.endUtc));
-  c.panVaraText = p.varaInterval ? shortTimeRange(p.varaInterval) : absent;
+  const varaInterval = p.varaInterval && Date.parse(p.varaInterval.startUtc) < Date.parse(p.varaInterval.endUtc)
+    ? p.varaInterval : null;
+  const beforeSunrise = p.sunriseUtc && Date.parse(data.instantUtc) < Date.parse(p.sunriseUtc);
+  const varaMeaning = beforeSunrise && p.sunriseUtc && p.vara
+    ? c.panBeforeVara.replace('{day}', civil(localDate, { weekday: 'long' }))
+      .replace('{time}', time(p.sunriseUtc)).replace('{vara}', p.vara)
+    : c.panSunriseDay;
+  c.panVaraText = varaInterval ? range(varaInterval, true) : absent;
   c.panSuitsText = p.suits ?? c.panNoData;
   c.panSuitsNote = '';
   c.panMoonTitle = p.nakshatra.name;
@@ -116,9 +126,9 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
     name: limb.name, times: [limb.startUtc, limb.endUtc]
       .map(instant => dateLabel(instantDate(instant)) + ', ' + time(instant)).join(' – '), meaning,
   });
-  function row(label: string, window: { startUtc: string; endUtc: string; text?: string | null } | null | undefined, tone: string) {
+  function row(label: string, window: { startUtc: string; endUtc: string; text?: string | null } | null | undefined, tone: string, meaning?: string) {
     return {
-      label, time: window ? shortTimeRange(window) : absent, text: window?.text ?? (tone === 'quiet' && window ? c.panQuietNote : ''), tone,
+      label, time: window ? range(window) : absent, text: meaning ?? window?.text ?? (tone === 'quiet' && window ? c.panQuietNote : ''), tone,
       earlier: tone === 'earlier' && !!window && Date.parse(window.endUtc) <= Date.parse(data.instantUtc),
     };
   }
@@ -144,20 +154,19 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
       [c.panNakshatra]: details(p.nakshatra, p.meanings?.nakshatra),
       [c.panYoga]: details(p.yoga, p.meanings?.yoga),
       [c.panKarana]: details(p.karana, p.meanings?.karana),
-      [c.panVara]: p.varaInterval ? details({ name: p.vara ?? absent, ...p.varaInterval }, p.meanings?.vara)
-        : { name: p.vara ?? absent, times: null, meaning: p.meanings?.vara },
+      [c.panVara]: { name: p.vara ?? absent, times: varaInterval ? range(varaInterval, true) : null, meaning: varaMeaning },
       [c.panNextStar]: p.nextNakshatra ? details(p.nextNakshatra, p.meanings?.nakshatra) : { name: absent, times: null },
     },
-    copy: c, date: localDate, times: [time(p.sunriseUtc), time(p.sunsetUtc), time(p.moonsetUtc), time(p.moonriseUtc)],
-    week, partDay: week.find(day => day.date === localDate)?.short ?? absent, tithiGlyph: new Intl.NumberFormat(locale).format(p.tithi.day), timeline,
+    copy: c, date: localDate, varaMeaning, times: [time(p.sunriseUtc), time(p.sunsetUtc), time(p.moonsetUtc), time(p.moonriseUtc)],
+    week, partDay: varaInterval ? civil(instantDate(varaInterval.startUtc), { weekday: 'short' }) : absent, tithiGlyph: new Intl.NumberFormat(locale).format(p.tithi.day), timeline,
     ai: Boolean(p.aiLine), waxing: p.paksha === 'shukla',
     tithiProgress: (100 * (Date.parse(data.instantUtc) - Date.parse(p.tithi.startUtc))
       / (Date.parse(p.tithi.endUtc) - Date.parse(p.tithi.startUtc))) + '%',
     tithiTimes: [time(p.tithi.startUtc), time(p.tithi.endUtc)],
     tithiDates: [dateLabel(instantDate(p.tithi.startUtc)), dateLabel(instantDate(p.tithi.endUtc))],
-    good: [row(c.panBrahma, windows?.brahma, 'earlier'), row(c.panAbhijit, windows?.abhijit, 'good'), row(c.panAmrit, windows?.amritKalam, 'early')],
-    quiet: [row(c.panRahu, windows?.rahu, 'quiet'), row(c.panYama, windows?.yamaganda, 'quiet'),
-      row(c.panGulika, windows?.gulika, 'quiet'), ...(windows?.durmuhurta ?? []).map(window => row(c.panDurmuhurta, window, 'quiet'))],
+    good: [row(c.panBrahma, windows?.brahma, 'earlier'), row(c.panAbhijit, windows?.abhijit, 'good', c.panAbhijitMeaning), row(c.panAmrit, windows?.amritKalam, 'early')],
+    quiet: [row(c.panRahu, windows?.rahu, 'quiet', c.panRahuMeaning), row(c.panYama, windows?.yamaganda, 'quiet', c.panYamaMeaning),
+      row(c.panGulika, windows?.gulika, 'quiet', c.panGulikaMeaning), ...(windows?.durmuhurta ?? []).map(window => row(c.panDurmuhurta, window, 'quiet'))],
     festivals: p.festivals.map(festival => ({
       id: festival.id, day: civil(festival.date, { weekday: 'short' }),
       date: civil(festival.date, { day: 'numeric' }), title: festival.name, text: time(festival.startUtc),

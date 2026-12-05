@@ -76,6 +76,14 @@ test('live Home through the consumer proxy with a secure fixture session', async
       url.searchParams.set('date', '2027-01-08');
       return route.continue({ url: url.href });
     });
+    // Keep the device cache's test lease on the same clock as the pinned forecast.
+    await page.route(url => url.pathname === '/consumer/session' && url.searchParams.get('device') === '1', async route => {
+      const response = await route.fetch();
+      if (!response.ok()) return route.fulfill({ response });
+      const session = await response.json();
+      return route.fulfill({ response, json: { ...session, expires: '2027-01-09T06:30:00Z' } });
+    });
+    await page.clock.setFixedTime(new Date('2027-01-08T06:30:00Z'));
     for (const lang of ['en', 'kn']) {
       await req.patch('/consumer/session', {
         headers: { origin },
@@ -179,6 +187,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
           .then(({ stdout }) => JSON.parse(stdout)));
       }
       const [today, week] = await readings.get(locale)!;
+      await page.clock.setFixedTime(new Date(today.instantUtc));
       const profile = { id: today.profileId, display_name: today.name };
       let failToday = true;
       let weekCalls = 0;

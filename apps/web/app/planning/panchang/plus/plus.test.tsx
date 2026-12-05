@@ -6,7 +6,7 @@ import { createVedicEngine } from '../../../../../../packages/engine-vedic/src/i
 import { createSwissEphemeris } from '../../../../../../packages/ephemeris-swiss/src/index';
 import type { PanchangDTO } from '../../../../../api/src/consumer/panchang';
 import { PanchangPlusBlock } from './block';
-import { PanchangPlus, ScheduleTabs } from './screen';
+import { PanchangPlus, ScheduleTabs, TravelWeek } from './screen';
 import { views } from './views';
 
 it('links all four summaries and preserves the selected language', () => {
@@ -32,4 +32,17 @@ it('renders the current computed slot and rhythm in Asha’s profile zone', asyn
   expect(html.match(/<li/g)).toHaveLength(8);
   expect(html.match(/aria-current="time"/g)).toHaveLength(1);
   expect(html).toMatch(/Supportive|Steady|Take care/);
+});
+
+it.each(['en', 'kn', 'hi'] as const)('renders a full civil-day heading and stacked travel ranges in %s', locale => {
+  const c = catalogue(locale);
+  const html = renderToStaticMarkup(<TravelWeek locale={locale} timeZone="Asia/Kolkata" days={[{
+    date: '2026-12-05', direction: 'west',
+    windows: [{ tone: 'pause', startUtc: '2026-12-05T17:05:00Z', endUtc: '2026-12-05T18:40:00Z' }],
+  }]} />);
+  expect(html).toContain('plus-card plus-travel-day');
+  expect(html).toContain(c.panDishaMeaning);
+  expect(html).toContain(c.panPauseMeaning);
+  expect(html).toContain(c.timeRangeNextDay.replace('{range}', '').trim());
+  expect(html).toContain(c.plusDirectionW);
 });

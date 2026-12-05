@@ -171,6 +171,29 @@ export function HomeView({
   const notices = useNotifications(locale, view.active);
   const { data, state } = view,
     live = data?.feed ? { ...data, feed: data.feed } : null;
+  const [nowUtc, setNowUtc] = useState<string>();
+  const needsClock = Boolean(live) && period === 'Today';
+  const refreshedExpiry = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!needsClock) return;
+    const tick = () => setNowUtc(new Date().toISOString());
+    const visible = () => { if (!document.hidden) tick(); };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', visible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', visible);
+    };
+  }, [needsClock]);
+  const expiry = live?.feed.panchang.nextTithi?.until;
+  useEffect(() => {
+    if (!needsClock || !expiry || !nowUtc || Date.parse(nowUtc) < Date.parse(expiry) ||
+      refreshedExpiry.current === expiry) return;
+    refreshedExpiry.current = expiry;
+    retry();
+  }, [needsClock, expiry, nowUtc, retry]);
+  const currentUtc = needsClock ? nowUtc : undefined;
   const addFirst =
     state === 'empty' && view.auth === 'signed-in' && !view.profiles.length;
   const addHref = onboardingLinks(locale).add;
@@ -210,7 +233,10 @@ export function HomeView({
         )}
         <h2>{title}</h2>
         {action && (
-          <button className="section-link" onClick={() => setSheet(action)}>
+          <button className="section-link" onClick={() => {
+            if (key === 'panchang' || key === 'times') setNowUtc(new Date().toISOString());
+            setSheet(action);
+          }}>
             {action} &gt;
           </button>
         )}
@@ -340,7 +366,7 @@ export function HomeView({
         {section(
           'times',
           c.homeGoodTimes,
-          live && <LiveTimes data={live} locale={locale} />,
+          live && <LiveTimes data={live} locale={locale} nowUtc={currentUtc} />,
           false,
           c.homeFullDay,
         )}
@@ -376,7 +402,7 @@ export function HomeView({
         {section(
           'panchang',
           c.homePanchang,
-          live && <LivePanchang data={live} locale={locale} />,
+          live && <LivePanchang data={live} locale={locale} nowUtc={currentUtc} />,
           false,
           c.homeMore,
         )}
@@ -404,12 +430,15 @@ export function HomeView({
       <div className={sheet === c.homeDetailTitle ? 'today-detail' : ''}>
         <Sheet
           open={!!sheet && sheet !== c.dsSwitch}
-          title={sheet}
+          title={sheet === c.homeMore ? c.homeTodayPanchang : sheet}
           closeLabel={c.closeSheet}
           onClose={() => setSheet('')}
         >
-          {live && sheet === c.homeFullDay ? <LiveTimes data={live} locale={locale} full />
-            : live && sheet === c.homeMore ? <LivePanchang data={live} locale={locale} />
+          {live && sheet === c.homeFullDay ? <LiveTimes data={live} locale={locale} full nowUtc={currentUtc} />
+            : live && sheet === c.homeMore ? <>
+              <LivePanchang data={live} locale={locale} nowUtc={currentUtc} />
+              <a className="section-link" href={'/panchang?lang=' + locale}>{c.panTitle}</a>
+            </>
             : live && sheet === c.homeFullTimeline ? <a href={'/chart/dasha?lang=' + locale}>{c.navChart}</a>
             : live && [c.homeDetailTitle, c.homeReadMoreWeek, c.homeReadMoreMonth].includes(sheet) ? (
               <>

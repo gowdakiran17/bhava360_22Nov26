@@ -1,5 +1,6 @@
 'use client';
 
+import { timeRangeFormatter } from '../../../lib/time-range';
 import { downloadCalendar } from '../../ask/calendar';
 import { usePlanningPreference, usePlanningReminder } from '../reminders';
 import { EclipseDetails } from '../eclipse-details';
@@ -22,6 +23,13 @@ type Entry = {
   note: string;
   live?: LiveEvent;
 };
+export function festivalList(events: LiveEvent[]) {
+  return events.filter(event => {
+    const specific = event.id === 'ekadashi' ? ['utpanna', 'mokshada']
+      : event.id === 'sankranti' ? ['dhanu'] : [];
+    return !events.some(other => other.date === event.date && specific.includes(other.id));
+  });
+}
 function eventKind(id: LiveEvent['id']) {
   if (id === 'christmas') return 'Holiday';
   return ['ugadi', 'deepavali', 'sankranti', 'vivah', 'subramanya', 'dhanu', 'hanuman', 'datta'].includes(id)
@@ -30,7 +38,7 @@ function eventKind(id: LiveEvent['id']) {
 function festivalTime(event: LiveEvent, locale: Locale, timeZone: string) {
   const format = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone });
   const start = format.format(new Date(event.startUtc));
-  return event.endUtc ? start + ' – ' + format.format(new Date(event.endUtc)) : start;
+  return event.endUtc ? timeRangeFormatter(locale, timeZone)({ startUtc: event.startUtc, endUtc: event.endUtc }, true) : start;
 }
 import './festivals.css';
 
@@ -101,7 +109,7 @@ function Month({
   const entries: Entry[] = sample ? sample.events.map(([day, kind, title, note]) => ({
     key: String(day), day, kind, title, note: t(note),
   })) : [
-    ...(data?.feed?.festivals ?? []).map(event => ({
+    ...festivalList(data?.feed?.festivals ?? []).map(event => ({
       key: event.id + event.startUtc, day: Number(event.date.slice(-2)), kind: eventKind(event.id),
       title: festivalNameKeys[event.id],
       note: event.id === 'christmas' ? t('PublicHoliday') : festivalTime(event, locale, data!.timeZone), live: event,
@@ -507,7 +515,7 @@ function LiveDetails({ event, locale, data, t }: {
 }
 
 function TithiDates({ data, locale, t }: { data: FestivalsDTO; locale: Locale; t: Text }) {
-  const events = data.feed?.festivals.filter(event => ['ekadashi', 'pradosh', 'purnima', 'amavasya'].includes(event.id));
+  const events = festivalList(data.feed?.festivals ?? []).filter(event => ['ekadashi', 'utpanna', 'mokshada', 'pradosh', 'purnima', 'amavasya'].includes(event.id));
   if (!events?.length) return <p>{catalogue(locale).festivalTithiEmpty}</p>;
   return <ul>{events.map(event => <li key={event.id + event.startUtc}>
     <strong>{t(festivalNameKeys[event.id])}</strong>{' '}

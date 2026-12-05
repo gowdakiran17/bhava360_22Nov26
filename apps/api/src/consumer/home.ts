@@ -1,3 +1,4 @@
+import { traditionalDayWindows } from './panchang';
 import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
 import type { Locale } from '@bhava360/i18n';
 import {
@@ -359,6 +360,7 @@ export async function buildHome(
       ahead: upcoming.map(({ date, tone }) => ({ date, tone, text: highlights.find(item => item.date === date)?.text ?? '' })),
       month: month ? { days: month.days, events } : null,
       times: {
+        traditional: traditionalDayWindows(p.windows),
         good: (p.windows?.hora.slice(0, 12) ?? [])
           .filter(({ lord, startUtc, endUtc }) =>
             ['jupiter', 'venus', 'mercury', 'moon'].includes(lord) &&
@@ -402,6 +404,7 @@ export async function buildHome(
               )
             : null,
         tithi: { name: publicTerm(p.tithi.name), until: p.tithi.endUtc },
+        nextTithi: { name: publicTerm(p.nextTithi.name), until: p.nextTithi.endUtc },
         nakshatra: {
           name: publicTerm(p.nakshatra.name),
           from: p.nakshatra.startUtc,

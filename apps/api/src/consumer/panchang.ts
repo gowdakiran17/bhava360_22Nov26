@@ -28,6 +28,16 @@ export function panchangInstant(timeZone: string, environment: string, pin: stri
 
 type CalendarDay = ReturnType<Awaited<ReturnType<typeof getVedicEngine>>['computePanchang']>;
 
+export function traditionalDayWindows(windows: CalendarDay['windows']) {
+  return windows && {
+    abhijit: windows.abhijit,
+    rahuKaal: windows.rahuKaal,
+    yamaganda: windows.yamaganda,
+    gulika: windows.gulika,
+  };
+}
+
+
 function panchangPart(name: string, locale: Locale) {
   return glossaryTerm(name.toLowerCase().replaceAll(' ', '-'), locale) ?? name;
 }
@@ -152,17 +162,18 @@ export async function buildPanchangWithCalendar(
     text: projectedWindows.avoidWindows.some(w => w.startUtc === window.startUtc)
       ? quietText.find(w => w.startUtc === window.startUtc)?.text ?? null : null,
   });
-  const windows = p.windows && {
+  const traditional = traditionalDayWindows(p.windows);
+  const windows = p.windows && traditional && {
     durmuhurta: p.durmuhurta,
     amritKalam: p.amritKalam,
     hora: p.windows.hora,
     previousNight: p.windows.previousNight,
     choghadiya: p.windows.choghadiya,
     brahma: p.windows.brahma,
-    abhijit: p.windows.abhijit,
-    rahu: quiet(p.windows.rahuKaal),
-    yamaganda: quiet(p.windows.yamaganda),
-    gulika: quiet(p.windows.gulika),
+    abhijit: traditional.abhijit,
+    rahu: quiet(traditional.rahuKaal),
+    yamaganda: quiet(traditional.yamaganda),
+    gulika: quiet(traditional.gulika),
   };
   const response = {
     ...meta,

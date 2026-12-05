@@ -1,5 +1,6 @@
 import type { catalogue, Locale } from '@bhava360/i18n';
 import type { PlannerDTO, PlannerPick } from '../../../api/src/consumer/planner';
+import { timeRangeFormatter } from '../../lib/time-range';
 import { fill } from '../home/chrome';
 
 export type Copy = ReturnType<typeof catalogue>;
@@ -109,8 +110,8 @@ export function livePlanner(
       )
       .join('');
   };
-  const range = (start: string, end: string) =>
-    time(start) + '–' + time(end);
+  const localizedRange = timeRangeFormatter(locale, data.timeZone);
+  const range = (startUtc: string, endUtc: string) => localizedRange({ startUtc, endUtc });
   const dayNumber = (date: string) => Number(date.slice(-2));
   const avoid = feed.times.avoid.map(
     ({ kind, startUtc, endUtc, text }) => ({
@@ -123,20 +124,22 @@ export function livePlanner(
               ? c.plannerGulika
               : c.plannerAvoidTitle,
       time: range(startUtc, endUtc),
-      note: text ?? { rahu: c.planRahuNote, yama: c.planYamaNote, gulika: c.planGulikaNote, combined: c.planCombinedNote }[kind],
+      note: text ?? { rahu: c.panRahuMeaning, yama: c.panYamaMeaning, gulika: c.panGulikaMeaning, combined: c.planCombinedNote }[kind],
       kind: 'care',
     }),
   );
   const { best, venus, abhijit } = feed.times;
+  const exactAbhijit = best?.abhijit && abhijit &&
+    best.startUtc === abhijit.startUtc && best.endUtc === abhijit.endUtc;
   const times = [
     {
-      title: best?.abhijit ? c.homeBestAbhijit : c.homeGoodTimes,
+      title: exactAbhijit ? c.panAbhijit : c.homeGoodTimes,
       time: best ? range(best.startUtc, best.endUtc) : c.panNoTime,
-      note: best ? best.abhijit ? c.planAbhijitNote : c.planBestNote : c.panNoSchedule,
+      note: best ? exactAbhijit ? c.panAbhijitMeaning : c.planBestNote : c.panNoSchedule,
       kind: 'good',
     },
-    ...(abhijit && !best?.abhijit ? [{
-      title: c.homeBestAbhijit, time: range(abhijit.startUtc, abhijit.endUtc), note: c.planAbhijitNote, kind: 'good',
+    ...(abhijit && !exactAbhijit ? [{
+      title: c.panAbhijit, time: range(abhijit.startUtc, abhijit.endUtc), note: c.panAbhijitMeaning, kind: 'good',
     }] : []),
     {
       title: c.homeGoodVenusHora,

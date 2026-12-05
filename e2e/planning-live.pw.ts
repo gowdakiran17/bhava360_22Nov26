@@ -4,6 +4,7 @@ import { promisify } from 'node:util';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { catalogue, type Locale } from '../packages/i18n/src';
+import { timeRangeFormatter } from '../apps/web/lib/time-range';
 import type { DatesDTO } from '../apps/api/src/consumer/dates';
 import type { FestivalsDTO } from '../apps/api/src/consumer/festivals';
 
@@ -96,8 +97,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await expect(page.locator('.festivals-context')).toHaveText('Bengaluru');
       const pradoshTime = data.map(({ festival }) => {
         const event = festival.feed!.festivals.find(event => event.id === 'pradosh')!;
-        const format = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: festival.timeZone });
-        return format.format(new Date(event.startUtc)) + ' – ' + format.format(new Date(event.endUtc!));
+        return timeRangeFormatter(locale, festival.timeZone)({ startUtc: event.startUtc, endUtc: event.endUtc! });
       });
       const pradosh = page.locator('.festivals-list').getByRole('button', { name: new RegExp(c.festivalsPradosh) }).first();
       await expect(pradosh).toContainText(pradoshTime[0]);

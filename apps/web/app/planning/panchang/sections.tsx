@@ -253,6 +253,7 @@ export function Parts({
             <small className="pan-eyebrow">{c[`pan${part}`]}</small>
             <strong>{c[`pan${part}Title`]}</strong>
             <span>{c[`pan${part}Text`]}</span>
+            {part === 'Vara' && display.varaMeaning && <span>{display.varaMeaning}</span>}
           </span>
           <GlyphIcon name="chev" size={16} />
         </button>
