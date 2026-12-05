@@ -10,6 +10,7 @@ For local development, supply DATABASE_URL for local Postgres, API_ORIGIN for th
 | POST /otp/verify | Send channel, identifier, six-digit code and optional locale. Success returns authenticated and sets the cookie. |
 | GET or PATCH /session | Read locale and active_profile_id. PATCH accepts locale (en, kn or hi). |
 | POST /logout or /logout-all | Revoke the current session or all of the user's sessions and clear the current cookie. |
+| GET /report-area?area=career, love-marriage, money, health, numerology or western | Read a localized report for the active profile. Optional lang is en, kn or hi. The response includes public readings only, with an availability reason when the feed is absent. Test sessions can pin the civil date with date=YYYY-MM-DD. |
 | GET /places?q=prefix | Search localized city names and aliases. Returns canonical ID, display names, city coordinates and IANA zone. |
 | GET or POST /consents | Read recorded decisions or submit consent_version and booleans for adult, terms, birthDetails, ai, updates and analytics. The first three must be true. Omitted optional choices are recorded as false. |
 | GET or POST /profiles | List owned active profiles or create one with display_name, local_date, local_time, time_precision, place_id, relation and optional gender. For another adult, set adult_permission. |

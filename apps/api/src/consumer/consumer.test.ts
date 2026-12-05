@@ -1220,8 +1220,18 @@ it('serves private report data for the selected profile and respects AI consent'
       }
       const hub: ReportsHubDTO = await hubResponse.json();
       const year: YearAheadDTO = await yearResponse.json();
+      for (const area of ['career', 'love-marriage', 'money', 'health', 'western', 'numerology']) {
+        const response = await get('report-area?area=' + area + '&date=2026-12-03');
+        expect(response.status).toBe(200);
+        expect(response.headers.get('cache-control')).toBe('no-store');
+        const report = await response.json();
+        expect(report).toMatchObject({ profileId: id, kind: area });
+        if (area === 'numerology') expect(report).toMatchObject({ reason: 'flag', feed: null });
+        else expect(report.feed).toBeTruthy();
+      }
+      expect((await get('report-area?area=unknown')).status).toBe(400);
       expect(hub).toMatchObject({ profileId: id, name, city, timeZone: place.iana_zone,
-        feed: { lifePath: expect.any(Number), rising: expect.any(String), moon: expect.any(String), western: { sun: expect.any(String) } } });
+        feed: { lifePath: null, numerologyEnabled: false, rising: expect.any(String), moon: expect.any(String), western: { sun: expect.any(String) } } });
       expect(year).toMatchObject({ profileId: id, year: 2027, localDate: '2026-12-03',
         feed: { summary: { ai: false, lines: expect.any(Array) }, tips: { ai: false, lines: expect.any(Array) } } });
       expect(year.instantUtc).toBe(resolveBirth('2026-12-03', '12:00', place.iana_zone));
