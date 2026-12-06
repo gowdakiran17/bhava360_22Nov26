@@ -127,6 +127,8 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     await capture(page, 'signin-empty-light');
     await narrow(page);
     await phone.fill('9000000009');
+    await page.getByRole('checkbox').nth(0).check();
+    await page.getByRole('checkbox').nth(1).check();
     await page.getByRole('button', { name: c.loginSend }).click();
     await expect(page.locator('.signin-error')).toHaveText(c.loginFixturesOnly);
     await page.getByRole('button', { name: 'Asha', exact: true }).click();
@@ -349,6 +351,8 @@ test('a non-test server page ignores an unexpected test_code response', async ({
     await expect(page.getByText(c.loginTestNote)).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Asha' })).toHaveCount(0);
     await phone.fill('9000000001');
+    await page.getByRole('checkbox').nth(0).check();
+    await page.getByRole('checkbox').nth(1).check();
     await page.getByRole('button', { name: c.loginSend }).click();
     await expect(
       page.getByRole('button', { name: c.loginVerify }),

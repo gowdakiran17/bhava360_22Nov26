@@ -60,10 +60,20 @@ describe('Me', () => {
           }} />
       </ThemeProvider>);
       expect(html).toContain(c.meLaneClear);
+      for (const name of ['privacy', 'terms']) {
+        expect(html).toContain(`href="/${name}?lang=${locale}&amp;from=settings"`);
+      }
       expect(html).toContain(c.meLaneReminders);
       expect(html).toContain(c.meLaneQuestions.replace('{used}', '2').replace('{limit}', '5'));
       expect(html).not.toContain(c.comingSoon);
       expect(html).not.toContain(c.meAboutReading);
+    }
+  });
+
+  it.each(['en', 'kn', 'hi'] as const)('links to the legal pages in the %s sample', locale => {
+    const html = renderMe(locale);
+    for (const name of ['privacy', 'terms']) {
+      expect(html).toContain(`href="/${name}?lang=${locale}&amp;from=settings"`);
     }
   });
 

@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
+import { GlyphIcon } from '@bhava360/ui';
 import { ConsumerError, consumer } from './consumer';
 
+import { LegalLinks, legalHref } from '../legal/links';
 import { SignInMoon } from './moon';
 import { afterSignIn, onboardingLinks } from '../welcome/navigation';
 
@@ -19,6 +21,10 @@ export function SignIn({
   testMode: boolean;
 }) {
   const c = catalogue(locale);
+  const consentId = useId();
+  const [adultConsent, setAdultConsent] = useState(false);
+  const [birthConsent, setBirthConsent] = useState(false);
+  const consentReady = adultConsent && birthConsent;
   const [phone, setPhone] = useState(testMode ? fixturePhone(0) : '');
   const [codeStep, setCodeStep] = useState(false);
   const [digits, setDigits] = useState(emptyCode);
@@ -54,7 +60,7 @@ export function SignIn({
   }
 
   async function requestCode() {
-    if (!validPhone || busy) return;
+    if (!validPhone || !consentReady || busy) return;
     setPending('send');
     setError('');
     try {
@@ -152,7 +158,7 @@ export function SignIn({
     <main className="signin" lang={locale}>
       <header className="signin-brand">
         <a href={'/?lang=' + locale} aria-label={c.dsBack}>
-          ←
+          <GlyphIcon name="chev" size={20} />
         </a>
         <span>
           Bhava<em>360</em>
@@ -247,6 +253,36 @@ export function SignIn({
             <p className="signin-valid" aria-live="polite">
               {validPhone && '✓ ' + c.loginLooksRight}
             </p>
+            <div className="signin-consents">
+              <div className="signin-consent">
+                <input
+                  id={consentId}
+                  type="checkbox"
+                  aria-labelledby={consentId + '-label'}
+                  checked={adultConsent}
+                  disabled={busy}
+                  onChange={(event) => setAdultConsent(event.target.checked)}
+                  required
+                />
+                <span id={consentId + '-label'}>
+                  {c['legal.adultConsent'].split(/(\{terms\}|\{privacy\})/).map((part, index) =>
+                    part === '{terms}' || part === '{privacy}' ? (
+                      <a key={part} href={legalHref(part === '{terms}' ? 'terms' : 'privacy', locale, 'signin')}>
+                        {part === '{terms}' ? c['legal.terms'] : c['legal.privacy']}
+                      </a>
+                    ) : <label key={index} htmlFor={consentId}>{part}</label>,
+                  )}
+                </span>
+              </div>
+              <label className="signin-consent">
+                <input type="checkbox" checked={birthConsent} disabled={busy}
+                  onChange={(event) => setBirthConsent(event.target.checked)} required />
+                <span>{c['legal.birthConsent']}</span>
+              </label>
+              <p className="signin-consent-hint" role="status">
+                {!consentReady && c['legal.consentHint']}
+              </p>
+            </div>
           </>
         )}
         {error && (
@@ -255,7 +291,7 @@ export function SignIn({
           </p>
         )}
         <SignInSubmit locale={locale} codeStep={codeStep} pending={pending}
-          valid={codeStep ? digits.join('').length === 6 : validPhone} />
+          valid={codeStep ? digits.join('').length === 6 : validPhone && consentReady} />
         {codeStep && (
           <div className="signin-actions">
             <button
@@ -306,6 +342,7 @@ export function SignIn({
           </ul>
         </>
       )}
+      <footer><LegalLinks locale={locale} from="signin" /></footer>
     </main>
   );
 }
@@ -322,7 +359,7 @@ export function SignInSubmit({ locale, codeStep, pending, valid }: {
   return (
     <button type="submit" className="signin-primary" aria-busy={busy || undefined}
       disabled={pending !== null || !valid}>
-      {label}{' '}<span aria-hidden="true">→</span>
+      {label}{' '}<GlyphIcon name="chev" size={16} />
     </button>
   );
 }

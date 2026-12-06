@@ -22,6 +22,7 @@ import type { AccountStatus as Status } from '../account';
 import { MeMandala, MeOrb, MonitorIcon } from './illustrations';
 import { removeSaved } from '../../saved/store';
 import { savedHref, savedKinds, useMeDevice } from './data';
+import { legalHref } from '../../legal/links';
 import { BirthForm } from './birth-form';
 import type { MeLiveDetails } from './live';
 import { profileLimit, type MeProfile } from './profile';
@@ -92,21 +93,24 @@ function RowContent({ icon, tint, title, detail }: RowArt & { title: string; det
 }
 
 function ActionRow({
-  onClick, badge, chevron = true, ...content
+  badge, chevron = true, ...props
 }: RowArt & {
-  onClick: () => void;
   title: string;
   detail: string;
   badge?: ReactNode;
   chevron?: boolean;
-}) {
-  return (
-    <button type="button" className="me-row" onClick={onClick}>
+} & ({ onClick: () => void; href?: never } | { href: string; onClick?: never })) {
+  const { href, onClick, ...content } = props;
+  const children = (
+    <>
       <RowContent {...content} />
       {badge != null && <span className="me-count">{badge}</span>}
       {chevron && <GlyphIcon name="chev" size={17} />}
-    </button>
+    </>
   );
+  return href
+    ? <a className="me-row me-row-link" href={href}>{children}</a>
+    : <button type="button" className="me-row" onClick={onClick}>{children}</button>;
 }
 
 function SwitchRow({
@@ -414,6 +418,10 @@ export function Me({
 
         <Section title={c.mePrivacy}>
           <div className="me-card me-rows">
+            <ActionRow title={c['legal.privacy']} detail="" icon="shield" tint="info"
+              href={legalHref('privacy', locale, 'settings')} />
+            <ActionRow title={c['legal.terms']} detail="" icon="doc" tint="lilac"
+              href={legalHref('terms', locale, 'settings')} />
             {(sample || live) && <ActionRow title={c.meDownload} detail={sample ? c.meDownloadDetail : ''} icon="download" tint="info"
               onClick={() => open('meDownload')} />}
             {(sample || live?.toggleConsent) && <SwitchRow title={sample ? c.meImprove : c.meLaneImprove}

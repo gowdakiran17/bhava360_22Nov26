@@ -38,14 +38,16 @@ import planningPlannerHi from './planning-planner/hi.json';
 import planningFestivalsEn from './planning-festivals/en.json';
 import planningFestivalsKn from './planning-festivals/kn.json';
 import planningFestivalsHi from './planning-festivals/hi.json';
+import { legalCopy } from './legal';
+export { legalNativeReview, legalNotice } from './legal';
 
 // Kannada and Hindi Life areas and Planning copy is draft pending native review.
 export const areasNativeReview = { kn: 'draft', hi: 'draft' } as const;
 
 const baseCatalogues = {
-  en: { ...en, ...areasEn, ...transitsEn, ...chartTransitsEn, ...chartPeriodsEn, ...chartReadingEn, ...askEn, ...reportsEn, ...planningPanchangEn, ...planningPlannerEn, ...planningFestivalsEn, ...planningDates.en, ...meHomeMoreEn },
-  kn: { ...kn, ...areasKn, ...transitsKn, ...chartTransitsKn, ...chartPeriodsKn, ...chartReadingKn, ...askKn, ...reportsKn, ...planningPanchangKn, ...planningPlannerKn, ...planningFestivalsKn, ...planningDates.kn, ...meHomeMoreKn } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn), string>,
-  hi: { ...hi, ...areasHi, ...transitsHi, ...chartTransitsHi, ...chartPeriodsHi, ...chartReadingHi, ...askHi, ...reportsHi, ...planningPanchangHi, ...planningPlannerHi, ...planningFestivalsHi, ...planningDates.hi, ...meHomeMoreHi } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn), string>,
+  en: { ...en, ...areasEn, ...transitsEn, ...chartTransitsEn, ...chartPeriodsEn, ...chartReadingEn, ...askEn, ...reportsEn, ...planningPanchangEn, ...planningPlannerEn, ...planningFestivalsEn, ...planningDates.en, ...meHomeMoreEn, ...legalCopy.en },
+  kn: { ...kn, ...areasKn, ...transitsKn, ...chartTransitsKn, ...chartPeriodsKn, ...chartReadingKn, ...askKn, ...reportsKn, ...planningPanchangKn, ...planningPlannerKn, ...planningFestivalsKn, ...planningDates.kn, ...meHomeMoreKn, ...legalCopy.kn } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn & typeof legalCopy.en), string>,
+  hi: { ...hi, ...areasHi, ...transitsHi, ...chartTransitsHi, ...chartPeriodsHi, ...chartReadingHi, ...askHi, ...reportsHi, ...planningPanchangHi, ...planningPlannerHi, ...planningFestivalsHi, ...planningDates.hi, ...meHomeMoreHi, ...legalCopy.hi } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn & typeof legalCopy.en), string>,
 };
 export const catalogues = withCompatibility(baseCatalogues);
 export type Locale = keyof typeof catalogues;

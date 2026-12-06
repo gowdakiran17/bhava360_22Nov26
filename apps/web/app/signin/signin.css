@@ -22,6 +22,14 @@
   background: var(--card2);
   text-decoration: none;
 }
+.signin-brand a > svg {
+  transform: rotate(180deg);
+}
+
+.signin-primary > svg {
+  vertical-align: middle;
+}
+
 .signin-brand em,
 .signin h1 em {
   color: var(--goldtext);
@@ -214,4 +222,45 @@
 .signin :focus-visible {
   outline: 2px solid var(--goldtext);
   outline-offset: 2px;
+}
+
+.signin-consents {
+  display: grid;
+  gap: 8px;
+  margin-block: 12px;
+}
+
+.signin-consent {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: .875rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.signin .signin-consent input {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 2px 0 0;
+  accent-color: var(--plum);
+}
+
+.signin-consent a {
+  color: var(--plum);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.signin .signin-consent-hint {
+  margin: 0;
+  font-size: .8rem;
+}
+
+.signin .signin-consent-hint:empty {
+  display: none;
 }
