@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { GlyphIcon, Skeleton } from '@bhava360/ui';
 import { useLocaleSwitch } from '../locale-switch';
+import { LegalLinks } from '../legal/links';
 import { SignInMoon } from '../signin/moon';
 import { onboardingLinks, welcomeRedirect } from './navigation';
 
@@ -121,9 +122,12 @@ export function Welcome({ locale }: { locale: Locale }) {
               {c.welcomeLater}
             </a>
           </div>
-          <footer>{c.footer}</footer>
         </>
       )}
+      <footer>
+        {c.footer}
+        <LegalLinks locale={locale} from="welcome" />
+      </footer>
     </main>
   );
 }

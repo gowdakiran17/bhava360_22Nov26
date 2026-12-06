@@ -44,6 +44,8 @@ async function signIn(page: Page, locale: Locale, theme?: 'light' | 'dark') {
   const send = await hold(page, '**/consumer/otp/request');
   const verify = await hold(page, '**/consumer/otp/verify');
   await page.goto('/signin?lang=' + locale);
+  await page.getByRole('checkbox').nth(0).check();
+  await page.getByRole('checkbox').nth(1).check();
   await page.getByRole('button', { name: c.loginSend }).click();
   await expect(page.getByRole('button', { name: c.loginSending })).toBeDisabled();
   if (theme) await capture(page, 'sending-' + locale + '-' + theme);

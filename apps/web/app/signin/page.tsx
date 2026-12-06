@@ -2,6 +2,7 @@ import { cookies, headers } from 'next/headers';
 import { resolveLocale } from '../../lib/locale';
 import { SignIn } from './signin';
 import './signin.css';
+import '../legal/legal.css';
 
 export default async function SignInPage({
   searchParams,

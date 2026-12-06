@@ -2,6 +2,7 @@ import { cookies, headers } from 'next/headers';
 import { resolveLocale } from '../../lib/locale';
 import { Welcome } from './welcome';
 import './welcome.css';
+import '../legal/legal.css';
 
 export default async function WelcomePage({
   searchParams,

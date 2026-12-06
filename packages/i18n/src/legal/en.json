@@ -1,0 +1,7 @@
+{
+  "legal.privacy": "Privacy notice",
+  "legal.terms": "Terms",
+  "legal.adultConsent": "I am 18 or older and I agree to the {terms} and the {privacy}.",
+  "legal.birthConsent": "I allow Bhava360 to store the birth details I enter so it can make my readings.",
+  "legal.consentHint": "You can check both boxes to send a code."
+}

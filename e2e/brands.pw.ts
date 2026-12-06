@@ -217,6 +217,8 @@ test('Brands restores Asha’s cached categories before refreshing the birth lin
   });
   await page.goto('/signin?lang=en');
   await page.getByRole('textbox', { name: c.loginNumberAccent }).fill(number);
+  await page.getByRole('checkbox').nth(0).check();
+  await page.getByRole('checkbox').nth(1).check();
   await page.getByRole('button', { name: c.loginSend }).click();
   await page.getByRole('button', { name: c.loginFill }).click();
   await page.getByRole('button', { name: c.loginVerify }).click();
