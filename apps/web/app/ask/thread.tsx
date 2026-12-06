@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Skeleton } from '@bhava360/ui';
 import { GlyphIcon } from '@bhava360/ui';
 import { AnswerActionIcon, AskOrb } from './art';
@@ -37,7 +37,7 @@ export type PendingTurn = {
   time: string;
   thinking: string;
   title: string;
-  partial?: { lead: string; time: string; body: string; tail: string };
+  partial?: ReactNode;
 };
 
 function UserMessage({ message, time }: { message: string; time: string }) {
@@ -200,7 +200,7 @@ export function AskThread({ copy, turns, pending, initialWhy, date, followUps, s
           <Sender copy={copy} thinking={pending.partial ? pending.thinking : undefined} loading />
           <article className="ask-answer ask-partial" aria-busy={pending.partial ? undefined : true}>
             {pending.partial && <h2>{pending.title}</h2>}
-            {pending.partial ? <><p>{<>{pending.partial.lead} <strong>{pending.partial.time}</strong> {pending.partial.body} <span className="ask-highlight">{pending.partial.tail}</span></>}<span className="ask-cursor" aria-hidden="true" /></p>
+            {pending.partial ? <><p>{pending.partial}<span className="ask-cursor" aria-hidden="true" /></p>
             <div className="ask-static-lines" aria-hidden="true"><i /><i /></div></> : <Skeleton label={copy.askThinking} />}
           </article>
         </>
