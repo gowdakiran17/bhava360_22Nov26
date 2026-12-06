@@ -1,0 +1,16 @@
+{
+  "interpretationTitle": "Birth Chart Interpretation",
+  "interpretation": "Interpretation",
+  "detailsTitle": "House and Planet Details",
+  "details": "Houses and planets",
+  "entry": "Explore chart details",
+  "houses": "Houses",
+  "planets": "Planets",
+  "occupants": "Occupants",
+  "aspects": "Aspects received",
+  "rulerStar": "Star of the ruler",
+  "planetStar": "Nakshatra",
+  "direct": "Direct at birth",
+  "none": "None",
+  "tableScroll": "Scroll across to see all house details."
+}

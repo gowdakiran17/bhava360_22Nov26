@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogues, catalogue, chartDivisionCatalogue, decisionsPremiumCatalogue, notificationsCatalogue } from '../packages/i18n/src';
+import { catalogues, catalogue, chartDetailsCatalogue, chartDivisionCatalogue, decisionsPremiumCatalogue, notificationsCatalogue } from '../packages/i18n/src';
 
 const keys = Object.keys(catalogues.en);
 function missing(strings: Record<string, string>) {
@@ -35,5 +35,11 @@ it.each(['en', 'kn', 'hi'] as const)('covers chart division copy in %s', locale 
 it.each(['en', 'kn', 'hi'] as const)('covers Notifications in %s', locale => {
   const strings = notificationsCatalogue(locale);
   expect(Object.keys(strings).sort()).toEqual(Object.keys(notificationsCatalogue('en')).sort());
+  expect(Object.values(strings).every(value => value.trim().length > 0)).toBe(true);
+});
+
+it.each(['en', 'kn', 'hi'] as const)('covers chart details copy in %s', locale => {
+  const strings = chartDetailsCatalogue(locale);
+  expect(Object.keys(strings).sort()).toEqual(Object.keys(chartDetailsCatalogue('en')).sort());
   expect(Object.values(strings).every(value => value.trim().length > 0)).toBe(true);
 });

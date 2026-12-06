@@ -1,14 +1,22 @@
 import { AIBadge, GlyphIcon } from '@bhava360/ui';
 import type { ChartAreasDTO } from '../../../api/src/consumer/chart-areas';
-import { chartDate } from './live-display';
+import { chartDate, chartHref } from './live-display';
 import { ChartFeedStatus, useChartFeed } from './live-feed';
 import { houseAreas } from './area-reading';
-import type { Locale } from '@bhava360/i18n';
+import { catalogue, chartDetailsCatalogue, type Locale } from '@bhava360/i18n';
 import { Fragment } from 'react';
 import { GradePill } from './grade';
 import { SendIcon } from '../home/illustrations';
 import type { ChartData, Copy } from './model';
 type LiveDetails = Exclude<ChartData['details'], 'sample'>;
+
+function ChartDetailsLink({ c, locale }: { c: Copy; locale?: Locale }) {
+  // The planet sheet receives the shared catalogue from Chart.
+  const language = locale ?? (['en', 'kn', 'hi'] as const).find(key => catalogue(key) === c) ?? 'en';
+  return <a className="chart-link" href={chartHref('/chart/details', language, true)}>
+    {chartDetailsCatalogue(language).entry}<GlyphIcon name="chev" size={18} />
+  </a>;
+}
 
 function Tiles({ items }: { items: [string, string, string?][] }) {
   return (
@@ -68,6 +76,7 @@ export function Venus({ c, live, symbol }: { c: Copy; live?: LiveDetails['venus'
         <h3>{c.chartActive}</h3>
         <p>{live ? live.active ?? c.chartNoActivePlanet : c.chartActiveText}</p>
       </section>
+      {live && <ChartDetailsLink c={c} />}
     </div>
   );
 }
@@ -246,6 +255,7 @@ export function CareerHouse({
           <SendIcon />
         </span>
       </button>}
+      {live && <ChartDetailsLink c={c} locale={language} />}
     </div>
   );
 }
