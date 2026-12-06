@@ -10,8 +10,8 @@ import type { Copy, DateRow } from './sample';
 import type { DatesDTO } from '../../../../api/src/consumer/dates';
 import { civilDate, PlanningFeedState, PlanningProfileSwitch, type LiveProfile } from '../live-profile';
 import { eventFor, events, type Activity } from './events';
-import { defaultRange, threeMonthsAfter } from './range-values';
-import { groupDates, windowTime, type ResultDay } from './live-results';
+import { defaultRange, localizedDateInput, threeMonthsAfter } from './range-values';
+import { dateTone, groupDates, rankDates, preferredDateWindow, windowDuration, windowTime, type ResultDay } from './live-results';
 
 export type DateSample = typeof import('./sample');
 type Search = { activity?: Activity; from?: string; to?: string; partner?: string; date?: string };
@@ -74,29 +74,30 @@ function DateRows({ c, rows, monthISO, openDetails }: { c: Copy; rows: DateRow[]
   );
 }
 
-function LiveRows({ days, locale, data, title, selected, open }: {
+function LiveRows({ days, locale, data, title, selected, open, top }: {
+  top?: Map<string, ResultDay['windows'][number]>;
   days: Iterable<ResultDay>; locale: Locale; data: DatesDTO; title: string; selected?: string; open: (day: ResultDay) => void;
 }) {
   const c = catalogue(locale);
   const number = new Intl.NumberFormat(locale);
   return <ul className="dates-panel dates-day-list">
     {Array.from(days, day => {
-      const duration = (window: (typeof day.windows)[number]) => Date.parse(window.endLocal) - Date.parse(window.startLocal);
-      const first = [...day.windows].sort((a, b) =>
-        Number(b.localized_tone === c.supportive) - Number(a.localized_tone === c.supportive) ||
-        Number(Boolean(b.why)) - Number(Boolean(a.why)) || duration(b) - duration(a),
-      )[0];
-      const quality = first.localized_tone === c.steady ? steadyWindowLabel(c, duration(first)) : first.localized_tone;
+      const best = top?.get(day.date);
+      const first = best ?? preferredDateWindow(day, c.supportive);
+      const quality = dateTone(data, day.date, c) ?? first.localized_tone;
+      const windowLabel = first.localized_tone === c.steady ? steadyWindowLabel(c, windowDuration(first)) : null;
       return <li key={day.date}>
-        <button type="button" className={'dates-day-row' + (day.date === selected ? ' dates-highlight' : '')} onClick={() => open(day)}>
+        <button type="button" className={'dates-day-row' + (best || day.date === selected ? ' dates-highlight' : '')} onClick={() => open(day)}>
           <time className="dates-day" dateTime={day.date}>
             <b>{number.format(Number(day.date.slice(-2)))}</b>
             <small>{civilDate(locale, day.date, { weekday: 'short' })}</small>
           </time>
           <span><strong>{title}</strong><small>{windowTime(first, locale, data.timeZone)} · {
             day.windows.length === 1 ? c.datesOneWindow : c.datesWindows.replace('{count}', number.format(day.windows.length))
-          }</small></span>
-          <span className="dates-badge">{quality}</span>
+          }</small>{windowLabel && <small>{windowLabel}</small>}{best && <small>{
+            best.localized_tone === c.supportive ? c.datesTopSupportive : c.datesTopFlexible
+          }</small>}</span>
+          <span className="dates-badge" data-day-tone={quality === c.takeCare ? 'care' : quality === c.steady ? 'steady' : 'supportive'}>{quality}</span>
         </button>
       </li>;
     })}
@@ -121,6 +122,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
 }) {
   const c = catalogue(locale);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [rangeError, setRangeError] = useState(false);
   const [pending, setPending] = useState('');
   const [withRavi, setWithRavi] = useState(false);
   const [onlyTogether, setOnlyTogether] = useState(together);
@@ -174,6 +176,11 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
     month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
   }).formatRange(new Date(from + 'T12:00:00Z'), new Date(to + 'T12:00:00Z'));
   const groups = groupDates(data?.feed?.windows ?? []);
+  const ranked = data ? rankDates(
+    [...groups.values()].flatMap(days => [...days.values()]),
+    c.supportive, c.takeCare, date => dateTone(data, date, c),
+  ).slice(0, 3) : [];
+  const top = new Map(ranked.map(({ day, window }) => [day.date, window]));
   const resultCount = [...groups.values()].reduce((total, days) => total + days.size, 0);
   const resultQuery = data && { activity: data.activity, from: data.from, to: data.to };
   const compareWith = actualPartner ?? suggestedPartner;
@@ -185,6 +192,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
       ...query, id: JSON.stringify(query), title: eventTitle,
     }) ? c.dsSaved : c.datesDeviceError);
   }
+  const dateInput = localizedDateInput(locale, { day: c.datesInputDay, month: c.datesInputMonth, year: c.datesInputYear });
   const showContent = !live || live.status === 'ready' || (live.status === 'empty' && Boolean(live.active));
   function choice(label: string, selected = false, action?: () => void) {
     return <Control className="dates-pill" pressed={selected} action={action ?? (selected ? undefined : () => setPending(label))}>{label}</Control>;
@@ -232,7 +240,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
           <Section title={c.datesWhen}>
             <div className="dates-segment">{choice(c.datesThirty, !sample && preset === 'month', sample ? undefined : () => setPreset('month'))}
               {choice(c.datesThreeMonths, !sample && preset === 'quarter', sample ? undefined : () => setPreset('quarter'))}
-              {choice(c.datesPick, !!sample || preset === 'custom', sample ? undefined : () => setPickRange(true))}</div>
+              {choice(c.datesPick, !!sample || preset === 'custom', sample ? undefined : () => { setRangeError(false); setPickRange(true); })}</div>
             <div className="dates-pair">
               <div><small>{c.datesFrom}</small><strong>{sample ? c.datesStart : chosenRange ? date(chosenRange.from) : ''}</strong></div>
               <div><small>{c.datesTo}</small><strong>{sample ? c.datesEnd : chosenRange ? date(chosenRange.to) : ''}</strong></div>
@@ -283,10 +291,16 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
             const visible = onlyTogether ? rows.filter(row => row.withRavi) : rows;
             return visible.length > 0 && <Section key={month} title={c[month]}><DateRows c={c} rows={visible} monthISO={monthISO} openDetails={() => setDetailsOpen(true)} /></Section>;
           })}
-          {data && [...groups].map(([month, days]) => <Section key={month}
-            title={civilDate(locale, month + '-01', { month: 'long', year: 'numeric' })}>
-            <LiveRows days={days.values()} locale={locale} data={data} title={eventTitle} selected={activeDay?.date} open={setActiveDay} />
-          </Section>)}
+          {data && ranked.length > 0 && <Section title={c.datesTopPicks}>
+            <LiveRows days={ranked.map(result => result.day)} locale={locale} data={data} title={eventTitle} selected={activeDay?.date} open={setActiveDay} top={top} />
+          </Section>}
+          {data && [...groups].map(([month, days]) => {
+            const remaining = [...days.values()].filter(day => !top.has(day.date));
+            return remaining.length > 0 && <Section key={month}
+              title={civilDate(locale, month + '-01', { month: 'long', year: 'numeric' })}>
+              <LiveRows days={remaining} locale={locale} data={data} title={eventTitle} selected={activeDay?.date} open={setActiveDay} />
+            </Section>;
+          })}
           {!sample && !resultCount && <Section title={c.datesTitle}>
             <UnavailableDates label={c.datesNoWindows} />
           </Section>}
@@ -348,20 +362,22 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
         <form onSubmit={event => {
           event.preventDefault();
           const values = new FormData(event.currentTarget);
-          const from = String(values.get('from'));
-          const to = String(values.get('to'));
-          if (to < from) {
-            setPending(c.invalid);
+          const from = dateInput.parse(String(values.get('from')));
+          const to = dateInput.parse(String(values.get('to')));
+          if (!from || !to || to < from) {
+            setRangeError(true);
             return;
           }
           setCustom({ from, to });
           setPreset('custom');
           setPickRange(false);
         }}>
-          <div className="dates-pair">
-            <label><small>{c.datesFrom}</small><input type="date" name="from" defaultValue={chosenRange.from} required /></label>
-            <label><small>{c.datesTo}</small><input type="date" name="to" defaultValue={chosenRange.to} required /></label>
+          <p id="dates-input-format">{c.datesInputFormat.replace('{format}', dateInput.format)}</p>
+          <div className="dates-pair dates-custom-range">
+            <label><small>{c.datesFrom}</small><input inputMode="text" name="from" defaultValue={dateInput.display(chosenRange.from)} aria-describedby="dates-input-format" required /></label>
+            <label><small>{c.datesTo}</small><input inputMode="text" name="to" defaultValue={dateInput.display(chosenRange.to)} aria-describedby="dates-input-format" required /></label>
           </div>
+          {rangeError && <p role="alert">{c.invalid}</p>}
           <button className="dates-pill dates-primary" type="submit">{c.datesPick}</button>
         </form>
       </Sheet>}

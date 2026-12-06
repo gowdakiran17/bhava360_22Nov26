@@ -2,7 +2,8 @@ import type { Locale } from '@bhava360/i18n';
 import type { DatesDTO } from '../../../../api/src/consumer/dates';
 
 type Window = NonNullable<DatesDTO['feed']>['windows'][number];
-type TimedWindow = Pick<Window, 'startLocal' | 'endLocal' | 'localized_tone' | 'user_text'>;
+type TimedWindow = Pick<Window, 'startLocal' | 'endLocal' | 'localized_tone' | 'user_text'>
+  & Partial<Pick<Window, 'keepFree'>>;
 export type ResultDay<T extends TimedWindow = Window> = { date: string; windows: T[] };
 
 export function groupDates<T extends TimedWindow>(windows: T[]) {
@@ -33,4 +34,38 @@ export function windowTime(window: TimedWindow, locale: Locale, timeZone: string
   const format = minutes.format(start) === minutes.format(end)
     ? new Intl.DateTimeFormat(locale, { ...options, second: '2-digit' }) : minutes;
   return format.formatRange(start, end);
+}
+
+export const windowDuration = (window: TimedWindow) => Date.parse(window.endLocal) - Date.parse(window.startLocal);
+
+export function preferredDateWindow(day: ResultDay, supportive: string) {
+  return [...day.windows].sort((a, b) =>
+    Number(b.localized_tone === supportive) - Number(a.localized_tone === supportive) ||
+    Number(Boolean(b.why)) - Number(Boolean(a.why)) ||
+    windowDuration(b) - windowDuration(a),
+  )[0];
+}
+
+export function rankDates<T extends TimedWindow>(
+  days: Iterable<ResultDay<T>>,
+  supportive: string,
+  takeCare: string,
+  dayTone: (date: string) => string | undefined = () => undefined,
+) {
+  const compare = (a: T, b: T) =>
+    Number(b.localized_tone === supportive) - Number(a.localized_tone === supportive) ||
+    windowDuration(b) - windowDuration(a);
+  return Array.from(days).flatMap(day => {
+    const tone = dayTone(day.date);
+    if (tone === takeCare) return [];
+    const window = day.windows.filter(window => !window.keepFree && window.localized_tone !== takeCare).sort(compare)[0];
+    return window ? [{ day, window, tone }] : [];
+  }).sort((a, b) => Number(b.tone === supportive) - Number(a.tone === supportive) ||
+    compare(a.window, b.window) || a.day.date.localeCompare(b.day.date));
+
+}
+
+export function dateTone(data: DatesDTO, date: string, copy: { supportive: string; steady: string; takeCare: string }) {
+  const tone = data.feed && 'dayTones' in data.feed ? data.feed.dayTones?.[date] : undefined;
+  return tone === 'Supportive' ? copy.supportive : tone === 'Steady' ? copy.steady : tone === 'Take care' ? copy.takeCare : undefined;
 }

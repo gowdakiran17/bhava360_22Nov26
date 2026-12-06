@@ -13,9 +13,9 @@ export function LiveDates(props: Pick<ComponentProps<typeof Dates>, 'locale' | '
   const endpoint = useCallback((profile: { id: string; timeZone: string }) => {
     if (view !== 'results') return null;
     const range = defaultRange(profile.timeZone, date);
-    // Use a new cache key for responses that include the window copy.
+    // Use a new cache key for responses that include the calendar day tones.
     const query = new URLSearchParams({
-      v: '2',
+      v: '3',
       activity: (activity ?? 'griha-pravesha') satisfies Activity,
       lang: locale,
       from: from ?? range.from,

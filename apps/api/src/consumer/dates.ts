@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises';
 import type { PhrasingPort } from '@bhava360/ai';
 import { calendarWindow, gregorianDay } from '@bhava360/core';
 import { projectMuhurta } from '@bhava360/engine-vedic';
@@ -7,7 +8,7 @@ import { practicalDateWindows } from './date-windows';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
-import { planningEngine, planningMeta } from './planning-calendar';
+import { planningDayAnchor, planningEngine, planningMeta } from './planning-calendar';
 
 const activities = new Set([
   'marriage', 'griha-pravesha', 'business-start', 'signing', 'purchase',
@@ -97,8 +98,13 @@ export async function buildDates(
   const { aiLine } = await homePhrasing(phrasingPort, profile.id, meta.localDate, 'dates', locale)(
     activity, lines, { firstName: profile.name.trim().split(/\s+/)[0], areaLabels: [] },
   );
+  const dayTones: Record<string, Awaited<ReturnType<typeof planningDayAnchor>>['dayTone']> = {};
+  for (const date of new Set(windows.map(window => window.startLocal.slice(0, 10)))) {
+    await setImmediate();
+    dayTones[date] = (await planningDayAnchor(profile, date)).dayTone;
+  }
   const care = label('tone/Take care', locale);
-  return { ...response, feed: { aiLine, windows: windows.map(window => ({
+  return { ...response, feed: { aiLine, dayTones, windows: windows.map(window => ({
     ...window,
     why: window.localized_tone === care ? null : window.user_text,
     keepFree: window.localized_tone === care ? window.user_text : null,

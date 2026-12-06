@@ -71,3 +71,12 @@ it('renders the approved 14 December purchase windows and local day panchang', (
     expect(html).toContain(s);
   expect(html).not.toContain(c.plannerHealth);
 });
+
+it('labels calendar tones through the date controls and the visible legend', () => {
+  const html = renderToStaticMarkup(<Planner locale="en" />);
+  const legend = html.split('class="plan-legend"')[1].split('class="plan-key"')[0];
+  for (const key of ['supportive', 'steady', 'takeCare'] as const) {
+    expect(legend).toContain(`data-mark="${key}" aria-hidden="true"></i>${c[key]}`);
+    expect(html).toMatch(new RegExp('aria-label="[^"]+,' + ' ' + c[key]));
+  }
+});

@@ -235,6 +235,14 @@
   font-weight: 800;
   letter-spacing: .025em;
 }
+.dates-badge[data-day-tone="steady"] {
+  color: var(--calm);
+  background: var(--calmbg);
+}
+.dates-badge[data-day-tone="care"] {
+  color: var(--care);
+  background: var(--carebg);
+}
 .dates-together, .dates-milestones { margin-top: 22px; }
 .dates-see-all { margin-top: 10px; }
 .dates-shell .dates-info {
@@ -333,3 +341,23 @@
 .dates-shell .bottom-nav [aria-current='page'] { border-radius: 16px; }
 .dates-shell .bottom-nav [aria-current='page']::before { width: 28px; }
 .dates-detail-hero h3:lang(en) { font: 600 26px/1.2 Fraunces, serif; }
+
+.dates-custom-range label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.dates-custom-range input {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  background: var(--card2);
+  color: var(--ink);
+  font: inherit;
+}
+
+.dates-custom-range + .dates-primary {
+  margin-top: 12px;
+}

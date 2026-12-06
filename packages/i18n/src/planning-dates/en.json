@@ -11,5 +11,12 @@
   "clothesNoProfile": "You can choose a profile to see purchase times.",
   "datesCopied": "Date details copied",
   "datesChildNamingOnly": "Naming ceremony",
-  "clothesPurchaseWindow": "Purchase window"
+  "clothesPurchaseWindow": "Purchase window",
+  "datesInputFormat": "Date format: {format}",
+  "datesInputDay": "DD",
+  "datesInputMonth": "MM",
+  "datesInputYear": "YYYY",
+  "datesTopPicks": "Top picks",
+  "datesTopSupportive": "A longer supportive window may give you more flexibility.",
+  "datesTopFlexible": "A longer window may give you more flexibility."
 }

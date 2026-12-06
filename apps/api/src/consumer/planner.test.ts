@@ -82,3 +82,34 @@ it.each(['plannerVehicle', 'plannerWork', 'plannerTravel', 'plannerProperty', 'p
   },
   30000,
 );
+
+it('loads other months and date details independently with the same day quality as Home and Dates', async () => {
+  const auditDate = '2026-12-06';
+  const next = '2026-12-07';
+  const args = ['en', new Set<string>(), true, 'test', auditDate] as const;
+  const { buildHome } = await import('./home');
+  const { buildDates } = await import('./dates');
+  const { buildPanchang } = await import('./panchang');
+  const [planner, month, future, past, home, dates, panchang] = await Promise.all([
+    buildPlanner(asha, ...args),
+    buildPlanner(asha, ...args, undefined, undefined, { month: '2027-01' }),
+    buildPlanner(asha, ...args, undefined, undefined, { day: '2026-12-31' }),
+    buildPlanner(asha, ...args, undefined, undefined, { day: '2026-12-01' }),
+    buildHome(asha, 'today', ...args),
+    buildDates(asha, { activity: 'griha-pravesha', from: next, to: next }, ...args),
+    buildPanchang(asha, ...args, undefined, undefined, false, '2026-12-31'),
+  ]);
+  expect(month.feed?.days.map(day => day.date)).toHaveLength(31);
+  expect(month.feed?.days[0]?.date).toBe('2027-01-01');
+  expect(future).toMatchObject({ localDate: '2026-12-31', todayDate: auditDate });
+  expect(future.feed?.times.avoid.length).toBeGreaterThan(0);
+  expect(future.feed?.times.abhijit).toBeTruthy();
+  expect(future.feed?.limbs).toHaveLength(3);
+  expect(future.feed?.limbs[0]?.end).toBe(panchang.feed?.tithi.endUtc);
+  expect(past).toMatchObject({ localDate: '2026-12-01', todayDate: auditDate });
+  expect(past.feed?.limbs).toHaveLength(3);
+  const tone = planner.feed?.days.find(day => day.date === next)?.tone;
+  expect(tone).toBe('Supportive');
+  expect(home.feed?.ahead.find(day => day.date === next)?.tone).toBe(tone);
+  expect(dates.feed).toMatchObject({ dayTones: { [next]: tone } });
+}, 30000);

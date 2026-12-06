@@ -11,5 +11,12 @@
   "clothesNoProfile": "खरीदारी के समय देखने के लिए आप प्रोफ़ाइल चुन सकते हैं।",
   "datesCopied": "तारीख की जानकारी कॉपी हो गई",
   "datesChildNamingOnly": "नामकरण संस्कार",
-  "clothesPurchaseWindow": "खरीदारी का समय"
+  "clothesPurchaseWindow": "खरीदारी का समय",
+  "datesInputFormat": "तारीख का प्रारूप: {format}",
+  "datesInputDay": "दिन",
+  "datesInputMonth": "माह",
+  "datesInputYear": "वर्ष",
+  "datesTopPicks": "चुनी हुई तारीखें",
+  "datesTopSupportive": "लंबी सहयोगी अवधि से आपको अधिक लचीलापन मिल सकता है।",
+  "datesTopFlexible": "लंबी अवधि से आपको अधिक लचीलापन मिल सकता है।"
 }

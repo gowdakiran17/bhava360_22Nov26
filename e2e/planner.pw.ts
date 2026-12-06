@@ -72,8 +72,8 @@ for (const locale of ['en', 'kn'] as const)
         .click();
       await expect(dialog).toContainText(c.planNoDates);
       await page.keyboard.press('Escape');
+      await expect(page.getByRole('button', { name: c.plannerNext })).toBeDisabled();
       for (const control of [
-        page.getByRole('button', { name: c.plannerNext }),
         cells.nth(22),
         page.getByRole('button', { name: c.homeFullDay }),
         page.getByRole('switch', { name: c.plannerEvening }),

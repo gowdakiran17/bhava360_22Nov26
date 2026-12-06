@@ -289,7 +289,7 @@ export async function consumer(
             return json(await buildPlannerDates(input, url.searchParams.get('activity'),
               url.searchParams.get('from'), lang, approvedRules, enabled, settings.environment, pin, now));
           if (route === 'planner')
-            return json(await buildPlanner(input, ...args));
+            return json(await buildPlanner(input, ...args, { month: url.searchParams.get('month'), day: url.searchParams.get('day') }));
           if (period && route === 'home')
             return json(await buildHome(input, period, ...args));
           if (route === 'chart') return json(await buildChart(input, ...args));

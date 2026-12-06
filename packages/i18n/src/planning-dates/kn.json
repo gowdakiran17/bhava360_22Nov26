@@ -11,5 +11,12 @@
   "clothesNoProfile": "ಖರೀದಿಯ ಸಮಯಗಳನ್ನು ನೋಡಲು ಪ್ರೊಫೈಲ್ ಆಯ್ಕೆ ಮಾಡಬಹುದು.",
   "datesCopied": "ದಿನಾಂಕದ ವಿವರಗಳನ್ನು ನಕಲಿಸಲಾಗಿದೆ",
   "datesChildNamingOnly": "ನಾಮಕರಣ",
-  "clothesPurchaseWindow": "ಖರೀದಿಯ ಸಮಯ"
+  "clothesPurchaseWindow": "ಖರೀದಿಯ ಸಮಯ",
+  "datesInputFormat": "ದಿನಾಂಕದ ನಮೂನೆ: {format}",
+  "datesInputDay": "ದಿನ",
+  "datesInputMonth": "ತಿಂ",
+  "datesInputYear": "ವರ್ಷ",
+  "datesTopPicks": "ಆಯ್ದ ದಿನಾಂಕಗಳು",
+  "datesTopSupportive": "ದೀರ್ಘ ಬೆಂಬಲದ ಸಮಯವು ನಿಮಗೆ ಹೆಚ್ಚಿನ ಅನುಕೂಲ ನೀಡಬಹುದು.",
+  "datesTopFlexible": "ದೀರ್ಘ ಸಮಯವು ನಿಮಗೆ ಹೆಚ್ಚಿನ ಅನುಕೂಲ ನೀಡಬಹುದು."
 }

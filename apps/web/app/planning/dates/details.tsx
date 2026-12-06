@@ -5,7 +5,7 @@ import { GlyphIcon } from '@bhava360/ui';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { DatesDTO } from '../../../../api/src/consumer/dates';
 import { civilDate } from '../live-profile';
-import { windowTime, type ResultDay } from './live-results';
+import { dateTone, windowTime, type ResultDay } from './live-results';
 import type { Copy } from './sample';
 
 export function Orb({ sample = true, initial }: { sample?: boolean; initial?: string }) {
@@ -98,7 +98,7 @@ export function LiveDateDetails({ locale, day, data, title }: {
     <section className="dates-detail-hero">
       <span className="dates-kicker">{title}</span>
       <h3>{date}</h3>
-      <span className="dates-badge">{(day.windows.find(window => window.localized_tone === c.supportive) ?? day.windows.find(window => window.why) ?? day.windows[0]).localized_tone}</span>
+      <span className="dates-badge">{dateTone(data, day.date, c) ?? (day.windows.find(window => window.localized_tone === c.supportive) ?? day.windows.find(window => window.why) ?? day.windows[0]).localized_tone}</span>
     </section>
     <section className="dates-detail-panel">
       <h3 className="dates-kicker">{c.datesTimeWindows}</h3>

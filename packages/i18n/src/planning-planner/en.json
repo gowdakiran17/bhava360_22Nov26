@@ -12,5 +12,7 @@
   "planNoDates": "There are no dates to show here. You can choose another activity or open Panchang for daily timings.",
   "planNoKeyDates": "No full moon, new moon or Sun sign change is listed here.",
   "planNoBirthTime": "You can add a birth time to see more personal timing.",
-  "planGulikaRangeNote": "You can use {time} for ordinary chores or follow-up tasks."
+  "planGulikaRangeNote": "You can use {time} for ordinary chores or follow-up tasks.",
+  "plannerDayPassed": "This day has passed.",
+  "plannerHealthEmpty": "Health and procedure timing is a personal decision. You can check the Panchang for the day’s general timings."
 }

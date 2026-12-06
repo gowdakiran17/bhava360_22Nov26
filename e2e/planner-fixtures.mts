@@ -1,4 +1,6 @@
 import { resolveBirth } from '../packages/core/src';
+import { buildHome } from '../apps/api/src/consumer/home';
+import { buildDates } from '../apps/api/src/consumer/dates';
 import type { Locale } from '../packages/i18n/src';
 import { buildPlanner, buildPlannerDates, type PlannerDatesDTO } from '../apps/api/src/consumer/planner';
 
@@ -26,7 +28,8 @@ const ravi = {
 const approved = new Set<string>();
 const locale = process.argv[2] as Locale;
 const profiles = process.argv.includes('--both') ? [asha, ravi] : [asha];
-const date = '2026-12-03';
+const audit = process.argv.includes('--audit');
+const date = audit ? '2026-12-06' : '2026-12-03';
 const data = await Promise.all(profiles.map(async profile => {
   const args = [locale, approved, true, 'test', date] as const;
   const planner = await buildPlanner(profile, ...args);
@@ -39,6 +42,17 @@ const data = await Promise.all(profiles.map(async profile => {
     count += batch.picks.length;
     from = batch.next;
   }
-  return { planner, batches };
+  if (from && !audit) batches[from] = { profileId: profile.id, localDate: date, picks: [], care: [], next: null };
+  const details = audit ? Object.fromEntries(await Promise.all(['2026-12-01', '2026-12-09', '2026-12-31'].map(async day =>
+    [day, await buildPlanner(profile, ...args, undefined, undefined, { day })] as const))) : {};
+  const months = audit ? Object.fromEntries(await Promise.all(['2026-11', '2027-01'].map(async month =>
+    [month, await buildPlanner(profile, ...args, undefined, undefined, { month })] as const))) : {};
+  const travel = audit ? await buildPlannerDates(profile, 'plannerTravel', null, ...args) : undefined;
+  const home = audit ? await buildHome(profile, 'today', ...args) : undefined;
+  const results = audit ? await buildDates(profile, {
+    from: '2026-12-07', to: '2026-12-08', activity: 'griha-pravesha',
+  }, ...args) : undefined;
+  return { planner, batches, details, months, travel, home, results };
+
 }));
 process.stdout.write(JSON.stringify(data));
