@@ -287,7 +287,12 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await cells.nth(8).click();
       if (theme === 'light') await expect(dialog.getByRole('status', { name: c.planningLiveLoading })).toBeVisible();
       await expect(dialog.locator('.plan-facts')).toBeVisible();
-      await expect(dialog.locator('.plan-windows')).toBeVisible();
+      const windows = dialog.locator('.plan-windows');
+      await expect(windows).toBeVisible();
+      if (locale !== 'en') {
+        await expect(windows).toContainText(/\b\d{1,2}:\d{2}\b/);
+        await expect(windows).not.toContainText(/\b(?:AM|PM)\b/i);
+      }
       await expect(dialog.getByRole('heading', { name: c.homeGoodTimes })).toBeVisible();
       await expect(dialog).not.toContainText(c.panNoData);
       await expect(dialog.getByText(c.plannerAvoidTitle, { exact: true }).first()).toBeVisible();

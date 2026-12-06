@@ -24,6 +24,7 @@ for (const width of [360, 412]) {
       await page.route('**/consumer/profiles?details=1', route => route.fulfill({ json: profiles }));
 
       await page.goto('/planning?lang=hi');
+      await expect(page.locator('#plan-dates').getByText(hi.dsEmpty, { exact: true })).toBeVisible();
       const title = page.locator('.planner .hero h1');
       const sky = page.locator('.planner .hero-art');
       await fitsHorizontally(title, width);
