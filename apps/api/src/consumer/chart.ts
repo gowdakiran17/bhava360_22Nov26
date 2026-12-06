@@ -47,6 +47,31 @@ const strengthWords = {
   'Take care': 'modest',
 } as const;
 
+const dignityTones = {
+  'own-sign': 'Supportive',
+  'exaltation-peak': 'Supportive',
+  'exaltation-sign': 'Supportive',
+  moolatrikona: 'Supportive',
+  'adhi-mitra': 'Supportive',
+  mitra: 'Supportive',
+  sama: 'Steady',
+  shatru: 'Take care',
+  'adhi-shatru': 'Take care',
+  'debilitation-sign': 'Take care',
+} as const;
+const dignityKeys = {
+  Supportive: 'chartPlanetToneSupportive',
+  Steady: 'chartPlanetToneSteady',
+  'Take care': 'chartPlanetToneTakeCare',
+} as const;
+
+export function publicDignity(label: string | null | undefined) {
+  const tone = label && Object.hasOwn(dignityTones, label)
+    ? dignityTones[label as keyof typeof dignityTones]
+    : null;
+  return { tone, key: tone ? dignityKeys[tone] : null };
+}
+
 export async function buildChart(
   profile: HomeProfile,
   locale: Locale,
@@ -112,10 +137,10 @@ export async function buildChart(
     timePrecision,
   };
   const facts = chartEngine.computeFacts(natal);
-  const strengths = chartEngine.computeStrength({
+  const { public: strengths, admin: { dignity } } = chartEngine.computeStrength({
     ...natal,
     periodInstantUtc: instantUtc,
-  }).public;
+  });
   const matches = matcher.computeFacts(natal, []);
   const navamsaMatches = matcher.computeNavamsa(facts);
   const approved = new Set(approvedRules);
@@ -179,10 +204,14 @@ export async function buildChart(
   const placements = planets.map((key) => {
     const id = key.toLowerCase() as keyof VedicFacts['grahas'];
     const p = facts.grahas[id];
+    const withinSign = p.longitude % 30;
+    const deg = Math.floor(withinSign);
     return {
       ...position(p),
       key,
       name: name(id),
+      degree: { deg, min: Math.floor((withinSign - deg) * 60) },
+      dignity: publicDignity(dignity[id]),
       retrograde: p.retrograde,
       activeMain: major?.lord === id,
       activeSub: minor?.lord === id,

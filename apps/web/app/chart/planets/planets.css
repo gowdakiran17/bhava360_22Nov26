@@ -1,0 +1,76 @@
+.planets-shell {
+  padding-bottom: 88px;
+}
+
+.planets-header {
+  min-height: 63px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 8px 16px;
+}
+
+.planets-header a {
+  flex: 0 0 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+
+.planets-header h1 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.planets-shell .planets-profile {
+  padding: 5px 16px;
+  text-align: center;
+  background: var(--card);
+  border-block: 1px solid var(--hair);
+}
+
+.planets-profile button {
+  min-height: 44px;
+  color: inherit;
+  cursor: pointer;
+}
+
+.planets-row-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+}
+
+.planets-row-heading h2 {
+  font-size: 16px;
+}
+
+.planets-list dl {
+  margin: 6px 0 0;
+}
+
+.planets-list dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 8px;
+  margin: 2px 0;
+}
+
+.planets-list dt {
+  color: var(--muted);
+}
+
+.planets-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.planets-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

@@ -9,7 +9,7 @@ import { ProfileSwitcher, Skeleton } from '@bhava360/ui';
 import { SignInCard } from '../signin/sign-in-card';
 
 type Profile = { id: string; name: string };
-type Feed = { profileId: string; feed: unknown };
+type Feed = { profileId: string } & ({ feed: unknown } | { chart: unknown });
 type State<T> = {
   status: 'loading' | 'empty' | 'error' | 'ready';
   data: T | null;
@@ -65,7 +65,7 @@ export function useChartFeed<T extends Feed, Display = T>(
           if (data.profileId !== active) continue;
           setView({
             active, profiles, data: project ? project(data, locale) : data as unknown as Display,
-            status: data.feed ? 'ready' : 'empty',
+            status: ('feed' in data ? data.feed : data.chart) ? 'ready' : 'empty',
           });
           return;
         }
@@ -119,8 +119,8 @@ export function ChartProfile({ className, locale, active, profiles, select, capt
   </>;
 }
 
-export function ChartFeedStatus({ locale, title, status, signedOut, retry }: {
-  locale: Locale; title: string; status: State<Feed>['status']; signedOut?: boolean; retry: () => void;
+export function ChartFeedStatus({ locale, title, status, signedOut, retry, emptyLabel }: {
+  locale: Locale; title: string; status: State<Feed>['status']; signedOut?: boolean; retry: () => void; emptyLabel?: string;
 }) {
   const c = catalogue(locale);
   if (signedOut) return <SignInCard locale={locale} />;
@@ -129,5 +129,5 @@ export function ChartFeedStatus({ locale, title, status, signedOut, retry }: {
     <div className="empty-state"><p>{c.homeLiveError}</p></div>
     <button type="button" className="button" onClick={retry}>{c.homeLiveRetry}</button>
   </>;
-  return <div className="empty-state"><p>{c.dsEmpty}</p></div>;
+  return <div className="empty-state"><p>{emptyLabel ?? c.dsEmpty}</p></div>;
 }

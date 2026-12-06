@@ -46,5 +46,22 @@
   "chartNoAreaReading": "ಈ ಜೀವನ ಕ್ಷೇತ್ರಕ್ಕೆ ಸದ್ಯ ವಿವರಣೆ ಲಭ್ಯವಿಲ್ಲ.",
   "chartWestern": "ಪಾಶ್ಚಾತ್ಯ ಜ್ಯೋತಿಷ್ಯ",
   "chartNumerology": "ಸಂಖ್ಯಾಶಾಸ್ತ್ರ",
-  "chartAreasOutlook": "ಜೀವನ ಕ್ಷೇತ್ರಗಳ ಪ್ರಕಾರ ನಿಮ್ಮ ನೋಟ"
+  "chartAreasOutlook": "ಜೀವನ ಕ್ಷೇತ್ರಗಳ ಪ್ರಕಾರ ನಿಮ್ಮ ನೋಟ",
+  "chartPlanetTableLink": "ಗ್ರಹಗಳ ಪಟ್ಟಿ",
+  "chartPlanetTableTitle": "ಗ್ರಹಗಳ ಪಟ್ಟಿ",
+  "chartPlanetName": "ಗ್ರಹ",
+  "chartPlanetSign": "ರಾಶಿ",
+  "chartPlanetHouse": "ಭಾವ",
+  "chartPlanetNakshatra": "ನಕ್ಷತ್ರ",
+  "chartPlanetPada": "ಪಾದ",
+  "chartPlanetDegree": "ರಾಶಿಯಲ್ಲಿನ ಅಂಶ",
+  "chartPlanetRetrograde": "ವಕ್ರಗತಿ",
+  "chartPlanetToneSupportive": "ಬೆಂಬಲಕಾರಿ",
+  "chartPlanetToneSteady": "ಸ್ಥಿರ",
+  "chartPlanetToneTakeCare": "ಕಾಳಜಿ ವಹಿಸಿ",
+  "chartPlanetSupportiveNote": "ಈ ಸ್ಥಾನವು ಬೆಂಬಲ ನೀಡಬಹುದು.",
+  "chartPlanetSteadyNote": "ಈ ಸ್ಥಾನವು ಸ್ಥಿರತೆಯ ಅನುಭವ ನೀಡಬಹುದು.",
+  "chartPlanetTakeCareNote": "ಈ ಸ್ಥಾನವು ತಾಳ್ಮೆಯನ್ನು ಕೇಳಬಹುದು.",
+  "chartPlanetEmpty": "ಈ ಪ್ರೊಫೈಲ್‌ಗೆ ಗ್ರಹಗಳ ಸ್ಥಾನಗಳು ಲಭ್ಯವಿಲ್ಲ.",
+  "chartPlanetReading": "ರಾಶಿಗಳಲ್ಲಿನ ಗ್ರಹಗಳು"
 }
