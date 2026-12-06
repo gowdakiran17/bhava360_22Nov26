@@ -1,0 +1,42 @@
+.people-matches small {
+  display: block;
+  color: var(--muted);
+}
+.people-matches {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  border: 1px solid var(--chipline);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.people-matches li + li {
+  border-top: 1px solid var(--hair);
+}
+.people-matches button {
+  border: 0;
+  width: 100%;
+  text-align: start;
+  background: var(--card2);
+  color: var(--ink);
+  padding: 8px 10px;
+}
+.people-matches button:focus-visible {
+  outline-offset: -3px;
+}
+
+.people-place-picker,
+.people-place-fallback,
+.people-place-fallback label {
+  display: grid;
+  gap: .5rem;
+  min-width: 0;
+}
+.people-place-picker a {
+  color: inherit;
+  text-decoration: underline;
+}
+.people-place-map {
+  height: 250px;
+  isolation: isolate;
+}

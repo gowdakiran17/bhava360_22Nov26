@@ -1,3 +1,4 @@
+import { resolvePlace } from './places';
 import type { PoolClient } from 'pg';
 import { resolveBirth } from '@bhava360/core';
 import { ApiError, invalid, text, uuid, type Body } from './common';
@@ -86,11 +87,7 @@ export async function profiles(
   const choice = body.disambiguation;
   if (choice !== undefined && choice !== 'earlier' && choice !== 'later')
     return invalid();
-  const place = uuid(input.place_id);
-  const zone = (
-    await db.query('SELECT iana_zone FROM places WHERE id=$1', [place])
-  ).rows[0]?.iana_zone;
-  if (!zone) return invalid();
+  const { id: place, zone } = await resolvePlace(db, previous?.place_id, body);
   let instant = previous?.birth_instant;
   if (
     !previous ||

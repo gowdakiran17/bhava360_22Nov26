@@ -11,9 +11,9 @@ For local development, supply DATABASE_URL for local Postgres, API_ORIGIN for th
 | GET or PATCH /session | Read locale and active_profile_id. PATCH accepts locale (en, kn or hi). |
 | POST /logout or /logout-all | Revoke the current session or all of the user's sessions and clear the current cookie. |
 | GET /report-area?area=career, love-marriage, money, health, numerology or western | Read a localized report for the active profile. Optional lang is en, kn or hi. The response includes public readings only, with an availability reason when the feed is absent. Test sessions can pin the civil date with date=YYYY-MM-DD. |
-| GET /places?q=prefix | Search localized city names and aliases. Returns canonical ID, display names, city coordinates and IANA zone. |
+| GET /places?q=prefix | Search villages, towns and cities with two or more characters. Returns up to 20 matches with a qualified label, localized name, coordinates, IANA zone and a selection payload. |
 | GET or POST /consents | Read recorded decisions or submit consent_version and booleans for adult, terms, birthDetails, ai, updates and analytics. The first three must be true. Omitted optional choices are recorded as false. |
-| GET or POST /profiles | List owned active profiles or create one with display_name, local_date, local_time, time_precision, place_id, relation and optional gender. For another adult, set adult_permission. |
+| GET or POST /profiles | List owned active profiles or create one with display_name, local_date, local_time, time_precision, a place selection, relation and optional gender. For another adult, set adult_permission. |
 | GET, PATCH or DELETE /profiles/{id} | Read, update or soft-delete an owned profile. Deletion also clears active selection in other sessions. |
 | POST /profiles/{id}/switch | Persist active selection for the current session. |
 | POST /ask | Send question and optional threadId. Returns localized answer, profile-local timing, threadId, answerId and remaining question allowance. Accepts lang and a test-only date pin. |
@@ -24,6 +24,14 @@ For local development, supply DATABASE_URL for local Postgres, API_ORIGIN for th
 | GET /transits?view=areas | Returns approved area readings for the active profile for today, this week and this month, plus upcoming chapter boundaries where birth time is available. Uses the same session, module flag and test date rules as Chart. |
 
 Known and approximate times use the gazetteer's IANA zone. Unknown time uses local noon with its own precision flag. Skipped local times return 400. Repeated local times return 409 with chooseTime; resubmit with disambiguation set to earlier or later. The historical test uses New York's November 2020 fold. Non-birth edits retain the stored UTC instant. Three live profiles are allowed on the free plan; an active Plus entitlement lifts that cap pending the owner decision.
+
+## Birthplace search
+
+`GET /consumer/places` ranks exact names and aliases first, then normalized prefixes, then one-edit spelling matches. Within each tier it prefers India, administrative seats and population. Kannada and Hindi names appear when available. The qualified label includes taluk or district, state and country when those fields apply.
+
+For profile creation or a change of birthplace, send the result's `selection` fields alongside the birth details. A selection contains either `place_id` for an existing row or `place: { geoname_id }` for a GeoNames result. The API reads the indexed coordinates and IANA zone and records the selected location in Postgres. To save a pin or typed coordinates, send `place: { latitude, longitude }` with decimal degrees. The API rounds to five decimals and resolves a time zone offline. The picker also accepts a nearby named town.
+
+`pnpm --filter @bhava360/api build` builds `apps/api/.next/geonames.sqlite`. The builder uses populated places from `IN.zip`, non-India places from `cities500.zip`, administration from `IN.txt`, `admin1CodesASCII.txt` and `admin2Codes.txt`, and metadata from `countryInfo.txt`, `timeZones.txt` and `alternatenames/IN.zip`. It requires `curl` and `unzip` and reuses files in `scripts/geonames/cache` or the directory specified by `GEONAMES_CACHE`. Preserve that directory to repeat a build from the same dump snapshots. `GEONAMES_FIXTURE=1` builds the checked-in text fixture for offline local verification. [GeoNames downloads](https://download.geonames.org/export/dump/) · [GeoNames](https://www.geonames.org/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [OpenStreetMap attribution](https://www.openstreetmap.org/copyright)
 
 ## Fixture delivery
 

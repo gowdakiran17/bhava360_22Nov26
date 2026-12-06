@@ -207,6 +207,23 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     const placeInput = raviForm.getByRole('searchbox', {
       name: c.peopleBirthPlace,
     });
+    for (const [query, label] of [
+      ['Hoskote', /Hoskote, Hosakote, Bangalore Rural, Karnataka/],
+      ['Nandagudi', /Nandagudi, Hosakote, Bangalore Rural, Karnataka/],
+      ['Mulbagal', /Mulbagal, Kolar, Karnataka/],
+    ] as const) {
+      await placeInput.fill(query);
+      await raviForm.getByRole('button', { name: label }).click();
+      await expect(placeInput).toHaveValue(label);
+    }
+    await placeInput.fill('Mawlynnong');
+    await expect(raviForm.getByText(c.peopleNoPlace)).toBeVisible();
+    await raviForm.getByRole('button', { name: c.peopleManualPlace }).click();
+    await expect(raviForm.getByRole('button', { name: c.peoplePinMap })).toBeVisible();
+    await raviForm.getByLabel(c.peopleLatitude).fill('25.2');
+    await raviForm.getByLabel(c.peopleLongitude).fill('91.9');
+    await raviForm.getByRole('button', { name: c.peopleUseCoordinates }).click();
+    await expect(placeInput).toHaveValue('25.2, 91.9');
     await placeInput.fill('M');
     await placeInput.fill('Mys');
     await expect(

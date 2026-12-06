@@ -138,8 +138,7 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     await birthDate.fill('31/02/1985');
     await birthTime.fill('24:00');
     await preview.getByLabel(c.peopleBirthPlace).fill(partner.city);
-    await preview.getByRole('button', { name: c.meLaneFindPlace }).click();
-    await preview.getByRole('button', { name: partner.city }).click();
+    await preview.getByRole('button', { name: new RegExp('^' + partner.city) }).click();
     await preview.getByLabel(c.birthPreviewPermission).check();
     const submitPreview = preview.getByRole('button', { name: c.birthPreviewSubmit });
     await submitPreview.click();
@@ -168,8 +167,7 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     const childFixture = compatibilityPeople[2];
     await preview.getByLabel(c.peopleBirthDate).fill(childFixture.date.split('-').reverse().join('/'));
     await preview.getByLabel(c.peopleBirthPlace).fill(childFixture.city);
-    await preview.getByRole('button', { name: c.meLaneFindPlace }).click();
-    await preview.getByRole('button', { name: childFixture.city }).click();
+    await preview.getByRole('button', { name: new RegExp('^' + childFixture.city) }).click();
     await preview.getByLabel(c.birthPreviewPermission).check();
     const namesRequest = page.waitForResponse(response => response.request().method() === 'POST' &&
       new URL(response.url()).pathname === '/consumer/baby-names');

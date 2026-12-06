@@ -1,3 +1,5 @@
+import type { PlaceSelection } from '../place-picker';
+
 export const relations = [
   'partner',
   'parent',
@@ -31,11 +33,11 @@ export function birthDate({ year, month, day }: typeof initialFields) {
     return date;
 }
 
-export function birthPayload(fields: typeof initialFields, placeId?: string) {
+export function birthPayload(fields: typeof initialFields, place?: string | PlaceSelection) {
   const { hour, minute, meridiem, precision, consent, relation } = fields;
   const name = fields.name.trim();
   const date = birthDate(fields);
-  if (!name || !relation || !placeId || !consent || !precision || !date) return;
+  if (!name || !relation || !place || !consent || !precision || !date) return;
   if (precision !== 'unknown' && (!hour || !minute || !meridiem)) return;
   const hours = String(
     (Number(hour) % 12) + (meridiem === 'PM' ? 12 : 0),
@@ -48,6 +50,6 @@ export function birthPayload(fields: typeof initialFields, placeId?: string) {
     local_time:
       precision === 'unknown' ? '12:00' : hours + ':' + minute.padStart(2, '0'),
     time_precision: precision,
-    place_id: placeId,
+    ...(typeof place === 'string' ? { place_id: place } : place),
   };
 }

@@ -25,3 +25,5 @@ __pycache__/
 /test-results/
 
 /apps/web/offline-assets.generated.json
+
+/scripts/geonames/cache/

@@ -4,11 +4,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { Button } from '@bhava360/ui';
 import { consumerFetch } from '../../../lib/consumer-fetch';
-import { consumer } from '../../signin/consumer';
+import { PlacePicker, type PlaceSelection } from './place-picker';
 import type { EditableBirth } from './profile';
 import './me.css';
-
-type Place = { id: string; city: string; name_kn?: string; name_hi?: string };
 
 type Preview = { endpoint: 'baby-names' | 'compatibility'; onResult: (result: unknown) => void };
 
@@ -23,27 +21,14 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
   const [time, setTime] = useState(profile?.local_time?.slice(0, 5) ?? '');
   const [precision, setPrecision] = useState(profile?.time_precision ?? (preview?.endpoint === 'baby-names' ? 'unknown' : 'known'));
   const [city, setCity] = useState(savedCity ?? '');
-  const [place, setPlace] = useState<Place>();
+  const [place, setPlace] = useState<PlaceSelection>();
   const needsPlace = Boolean(city.trim() && city !== savedCity && !place);
-  const [places, setPlaces] = useState<Place[]>();
   const [choice, setChoice] = useState('');
   const [chooseTime, setChooseTime] = useState(false);
   const [permission, setPermission] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const blocked = pending || needsPlace || Boolean(preview && (!place || !permission)) || (chooseTime && !choice);
-  const placeName = (row: Place) => (locale === 'hi' ? row.name_hi : locale === 'kn' ? row.name_kn : row.city) || row.city;
-  async function search() {
-    setPending(true);
-    setError('');
-    try {
-      setPlaces(await consumer<Place[]>(locale, 'places?q=' + encodeURIComponent(city.trim())));
-    } catch {
-      setError(c.meLaneRetry);
-    } finally {
-      setPending(false);
-    }
-  }
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (blocked) return;
@@ -69,7 +54,7 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
         body: JSON.stringify({
           local_date: iso, ...(preview ? { permission } : { time_precision: precision }),
           ...(precision !== 'unknown' && { local_time: time.trim() }),
-          ...(place && { place_id: place.id }),
+          ...place,
           ...(choice && { disambiguation: choice }),
         }),
       });
@@ -110,14 +95,8 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
           <small id="me-birth-time-hint">{c.meBirthClockHint}</small>
         </>}
       </fieldset>
-      <label>{c.peopleBirthPlace}
-        <input value={city} onChange={event => { setCity(event.target.value); setPlace(undefined); setPlaces(undefined); }} />
-      </label>
-      {needsPlace && city.trim().length >= 2 && <Button type="button" disabled={pending} onClick={search}>{c.meLaneFindPlace}</Button>}
-      {places && !places.length && <p>{c.peopleNoPlace}</p>}
-      {places?.map(row => <Button type="button" key={row.id} onClick={() => {
-        setPlace(row); setCity(placeName(row)); setPlaces(undefined);
-      }}>{placeName(row)}</Button>)}
+      <PlacePicker locale={locale} value={city} selection={place} savedCity={savedCity}
+        onChange={(value, selection) => { setCity(value); setPlace(selection); }} />
       {chooseTime && <label>{c.peopleTimeChoice}
         <select value={choice} onChange={event => { event.stopPropagation(); setChoice(event.target.value); }} required>
           <option value="">{c.peopleTimeChoice}</option>
