@@ -1,21 +1,123 @@
+import { randomBytes } from 'node:crypto';
+import { createServer, type Server } from 'node:http';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
+const adminOrigin = 'http://127.0.0.1:3001';
+const adminHost = new URL(adminOrigin).host;
+const staffCookie = '__Host-bhava-staff';
+const challenge = '__Host-bhava-staff-login';
+const device = '__Host-bhava-staff-device';
+const password = randomBytes(24).toString('hex');
+const code = String(randomBytes(4).readUInt32BE() % 1000000).padStart(6, '0');
+const csrf = randomBytes(32).toString('hex');
+let upstream: Server;
+
+test.beforeAll(async () => {
+  upstream = createServer(async (request, response) => {
+    const reply = (status: number, body: unknown) => {
+      response.writeHead(status, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify(body));
+    };
+    if (request.headers.host !== adminHost || request.headers.origin !== adminOrigin)
+      return reply(403, { error: 'Origin refused' });
+    const cookies = new Map((request.headers.cookie ?? '').split('; ').map(pair => {
+      const [name, value] = pair.split('=');
+      return [name, value] as const;
+    }));
+    const role = cookies.get(staffCookie);
+    const path = request.url;
+    if (path === '/staff/dashboard') {
+      if (!role || !['owner', 'admin', 'tester'].includes(role)) return reply(401, { error: 'Login required' });
+      response.setHeader('X-Staff-Role', role);
+      response.setHeader('X-Staff-CSRF', csrf);
+      return reply(200, {});
+    }
+
+    let raw = '';
+    for await (const chunk of request) raw += chunk;
+    const body = raw ? JSON.parse(raw) : {};
+    const attrs = '; Path=/; Secure; HttpOnly; SameSite=Strict';
+    if (path === '/staff/login') {
+      if (body.email !== 'owner@example.test' || body.password !== password)
+        return reply(401, { error: 'Sign-in failed' });
+      response.setHeader('Set-Cookie', [challenge + '=fixture' + attrs, device + '=fixture' + attrs]);
+      return reply(200, { next: 'totp' });
+    }
+    if (path === '/staff/verify') {
+      if (cookies.get(challenge) !== 'fixture' || cookies.get(device) !== 'fixture')
+        return reply(401, { error: 'Login required' });
+      if (body.code !== code) return reply(401, { error: 'Verification failed' });
+      response.setHeader('Set-Cookie', [staffCookie + '=owner' + attrs, challenge + '=' + attrs + '; Max-Age=0']);
+      return reply(200, { csrf });
+    }
+    if (path === '/staff/logout' && request.headers['x-staff-csrf'] === csrf) {
+      response.setHeader('Set-Cookie', staffCookie + '=' + attrs + '; Max-Age=0');
+      return reply(200, { signed_out: true });
+    }
+    if (path === '/staff/kb/bulk-approve' && body.mode === 'preview') {
+      if (role !== 'owner' || request.headers['x-staff-csrf'] !== csrf)
+        return reply(403, { error: 'Permission denied' });
+      return reply(200, { to_approve: 1, unknown: ['fixture.unknown-rule'], already_approved: ['vedic.yogas.harsha'], preview: 'fixture-preview' });
+    }
+    return reply(404, {});
+  });
+  await new Promise<void>((resolve, reject) => {
+    upstream.once('error', reject);
+    upstream.listen(3217, '127.0.0.1', resolve);
+  });
+});
+
+test.afterAll(async () => {
+  upstream?.closeAllConnections();
+  if (upstream) await new Promise<void>(resolve => upstream.close(() => resolve()));
+});
+
+async function staffSession(page: Page, role: 'owner' | 'admin' | 'tester' | 'stale') {
+  // Playwright derives Secure from the URL when adding a host-only cookie.
+  await page.context().addCookies([{ name: staffCookie, value: role, url: adminOrigin.replace('http:', 'https:'),
+    httpOnly: true, sameSite: 'Strict' }]);
+}
+
+async function submitCredentials(page: Page, value = password) {
+  await page.getByLabel('Email', { exact: true }).fill('owner@example.test');
+  await page.getByLabel('Password', { exact: true }).fill(value);
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+}
+
 const screens = [
-  ['signin', '/'], ['signin-otp', '/signin/otp'], ['dashboard', '/dashboard'],
+  ['signin', '/'], ['signin-totp', '/'], ['dashboard', '/dashboard'],
   ['users', '/users'], ['users-drawer', '/users', 'Asha'],
   ['inspector', '/inspector', '', 'full'], ['kb', '/kb'], ['kb-entry', '/kb/KB-214'],
   ['brands', '/brands', '', 'full'], ['brands-edit', '/brands', 'OnePlus'],
   ['ask', '/ask', '', 'full'], ['flags', '/flags', '', 'full'], ['audit', '/audit', '', 'full'],
+  ['kb-bulk-preview', '/kb'],
 ] as const;
 
 for (const theme of ['light', 'dark'] as const) {
   for (const [screen, route, opener, full] of screens) {
     test(`Admin ${screen} EN ${theme}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: theme });
-      if (screen === 'flags') await mockFlags(page, 'admin');
+      if (route !== '/') await staffSession(page, 'owner');
+      if (screen === 'flags') await mockFlags(page, 'owner');
       await page.goto(route);
+      if (screen === 'signin-totp') {
+        await submitCredentials(page);
+        await expect(page.getByLabel('Six-digit authenticator code')).toBeVisible();
+      }
       if (screen === 'flags') await expect(page.getByRole('switch', { name: 'module.western' })).toBeVisible();
+      if (screen === 'kb-bulk-preview') {
+        await page.getByRole('button', { name: 'Approve rules from list' }).click();
+        await page.getByLabel('Upload a .txt file of rule IDs').setInputFiles({
+          name: 'fixture-rules.txt',
+          mimeType: 'text/plain',
+          buffer: Buffer.from('vedic.yogas.harsha\nnumerology.pythagorean.soul-urge\nfixture.unknown-rule'),
+        });
+        await page.getByRole('button', { name: 'Preview', exact: true }).click();
+        await expect(page.getByText('Rules to approve 1')).toBeVisible();
+        await expect(page.getByText('Unknown IDs fixture.unknown-rule')).toBeVisible();
+        await expect(page.getByText('Already approved vedic.yogas.harsha')).toBeVisible();
+      }
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       if (opener) {
         await page.getByRole('button', { name: opener }).click();
@@ -33,6 +135,47 @@ for (const theme of ['light', 'dark'] as const) {
   }
 }
 
+test('guards operational routes on the server and rejects a stale cookie', async ({ page }) => {
+  for (const route of ['/dashboard', '/users', '/inspector', '/ask', '/kb', '/kb/KB-214', '/flags', '/brands', '/audit']) {
+    await page.goto(route);
+    await expect(page).toHaveURL(adminOrigin + '/');
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  }
+  await staffSession(page, 'stale');
+  await page.goto('/dashboard');
+  await expect(page).toHaveURL(adminOrigin + '/');
+});
+
+test('signs in through the staff proxy, handles generic failures and signs out', async ({ page }) => {
+  await page.goto('/');
+  const wrongPassword = randomBytes(24).toString('hex');
+  await submitCredentials(page, wrongPassword);
+  await expect(page.getByRole('main').getByRole('alert')).toHaveText('Sign-in failed');
+  await expect(page.getByLabel('Email', { exact: true })).toHaveValue('');
+  const foreign = await page.request.post('/staff/login', { headers: { Origin: 'https://web.example.test' }, data: {} });
+  expect(foreign.status()).toBe(403);
+  await submitCredentials(page);
+  const field = page.getByLabel('Six-digit authenticator code');
+  await field.fill(code.replace(/^./, digit => String((Number(digit) + 1) % 10)));
+  await page.getByRole('button', { name: 'Verify and continue' }).click();
+  await expect(page.getByRole('main').getByRole('alert')).toHaveText('Verification failed');
+  await expect(field).toHaveValue('');
+  await field.fill(code);
+  await page.getByRole('button', { name: 'Verify and continue' }).click();
+  await expect(page).toHaveURL(adminOrigin + '/dashboard');
+  await expect(page.getByText('owner', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(adminOrigin + '/');
+  await page.goto('/dashboard');
+  await expect(page).toHaveURL(adminOrigin + '/');
+});
+
+test('a non-owner has no bulk action', async ({ page }) => {
+  await staffSession(page, 'admin');
+  await page.goto('/kb');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Approve rules from list' })).toHaveCount(0);
+});
 async function mockFlags(page: Page, role: 'owner' | 'admin' | 'tester', environment = 'development') {
   const flags = [
     { key: 'module.numerology', value: true },
@@ -68,6 +211,7 @@ async function mockFlags(page: Page, role: 'owner' | 'admin' | 'tester', environ
 
 for (const role of ['owner', 'admin', 'tester'] as const) {
   test(`Feature flag access for ${role}`, async ({ page }) => {
+    await staffSession(page, role);
     const writes = await mockFlags(page, role);
     await page.goto('/flags');
     await expect(page.getByRole('switch', { name: 'module.numerology' })).toBeChecked();
@@ -92,11 +236,19 @@ for (const role of ['owner', 'admin', 'tester'] as const) {
     await western.click();
     await dialog.getByRole('button', { name: 'Confirm change' }).click();
     await expect(western).toBeChecked();
-    expect(writes).toEqual([{ environment: 'development', key: 'module.western', value: true }]);
+    const numerology = page.getByRole('switch', { name: 'module.numerology' });
+    await numerology.click();
+    await dialog.getByRole('button', { name: 'Confirm change' }).click();
+    await expect(numerology).not.toBeChecked();
+    expect(writes).toEqual([
+      { environment: 'development', key: 'module.western', value: true },
+      { environment: 'development', key: 'module.numerology', value: false },
+    ]);
   });
 }
 
 test('Production confirmation requires an owner approval ID', async ({ page }) => {
+  await staffSession(page, 'admin');
   const writes = await mockFlags(page, 'admin', 'production');
   await page.goto('/flags');
   await page.getByRole('switch', { name: 'module.western' }).click();

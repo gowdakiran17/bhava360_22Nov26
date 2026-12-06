@@ -4,6 +4,11 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { catalogue } from '../../../packages/i18n/src';
 import { Icon } from '../../../packages/ui/src/icons';
 import * as data from './fixtures';
+import { BulkApproval } from './bulk-approval';
+import { SignIn } from './sign-in';
+import { staffCopy } from './staff-copy';
+
+type StaffSession = { role: string; csrf: string };
 
 const copy = catalogue('en');
 const NoticeContext = createContext(0);
@@ -73,25 +78,6 @@ function Drawer({ title, subtitle, children, close }: { title: string; subtitle:
   const notice = useContext(NoticeContext);
   useEffect(() => { dialog.current?.showModal(); }, []);
   return <dialog ref={dialog} aria-labelledby="drawer-title" onCancel={event => { event.preventDefault(); close(); }}><header className="drawer-head person"><div><h2 id="drawer-title">{title}</h2><small>{subtitle}</small></div><button className="button" onClick={close} aria-label="Close details">×</button></header><div className="drawer-body">{children}{notice > 0 && <div className="notice" role="status">{copy['admin.comingSoon']}</div>}</div></dialog>;
-}
-
-function SignIn({ otp }: { otp: boolean }) {
-  return <main className="auth"><section className="card"><Brand /><h1>{otp ? copy['admin.checkPhone'] : copy['admin.signIn']}</h1>
-    {otp ? <>
-      <p className="muted">Enter the code to open the admin portal. After sign-in, your role appears as a badge in the top bar.</p>
-      <p className="muted">A 6-digit code was sent to <code>+91 90xxx xx001</code>. It expires in 10 minutes.</p>
-      <div className="digits" aria-label="Sample code display">{['4', '1', '8', '·', '', ''].map((digit, index) => <span className="field" key={index}>{digit}</span>)}</div>
-      <a className="button primary wide" href="/dashboard">Verify and continue</a>
-      <p className="center muted">Resend code · 0:28</p>
-    </> : <>
-      <p className="muted">This portal is for admins and testers only. Sign in with a phone number on the allow-list. No password is stored here.</p>
-      <label htmlFor="phone-sample">Phone number</label><input id="phone-sample" value="+91  98xxx xx000" readOnly />
-      <div className="actions"><a className="button primary wide" href="/signin/otp">♧　Send a sign-in code</a></div>
-    </>}
-    <div className="pills"><Pill tone="plum">● Admin</Pill><Pill tone="blue">● Tester</Pill></div>
-    <p className="muted">Your role is assigned from the allow-list, not chosen here. Admins can approve KB, edit brands, change flags and reset weekly questions. Testers can open the inspector and reviews, but cannot change data or approve copy.</p>
-    <p className="footnote">Staging · {data.engine} · {data.ephemeris} · Lahiri · mean node. API keys and secrets are set on the host, not in this portal.</p>
-  </section></main>;
 }
 
 function Dashboard() {
@@ -218,10 +204,13 @@ function Audit() {
   </>;
 }
 
-function Knowledge() {
+function Knowledge({ session }: { session: StaffSession }) {
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [filter, setFilter] = useState('All 6');
   return <>
-    <Heading title={copy['admin.kb']}>Jyoti reviews English, Kannada and Hindi before an entry can go live.</Heading>
+    <Heading title={copy['admin.kb']} aside={session.role === 'owner' && !bulkOpen &&
+      <Button onClick={() => setBulkOpen(true)}>{staffCopy['admin.bulkTitle']}</Button>}>Jyoti reviews English, Kannada and Hindi before an entry can go live.</Heading>
+    {session.role === 'owner' && bulkOpen && <BulkApproval csrf={session.csrf} close={() => setBulkOpen(false)} />}
     <Filters options={['All 6', 'Draft 2', 'In review 1', 'Approved 3', 'Vedic', 'Numerology', 'Western']} selected={filter} select={setFilter} tones={{ 'Draft 2': 'plum', 'In review 1': 'blue', 'Approved 3': 'green' }} />
     <Table headers={['ID', 'Entry', 'System', 'Status', 'Reviewer', 'Updated']} rows={data.kb.filter(([, , system, status]) => filter === 'All 6' || filter === system || filter.startsWith(status + ' ')).map(([id, title, system, status, reviewer, updated]) =>
       [<code>{id}</code>, id === 'KB-214' ? <a href="/kb/KB-214">{title}</a> : <b>{title}</b>, system, <Pill tone={status === 'Approved' ? 'green' : status === 'In review' ? 'blue' : 'plum'}>{status}</Pill>, reviewer, updated]
@@ -263,6 +252,7 @@ type FlagSession = {
 
 export async function readFlags(signal?: AbortSignal): Promise<FlagSession> {
   const reply = await fetch('/staff/flags', { credentials: 'same-origin', cache: 'no-store', signal });
+  if (reply.status === 401 && typeof window !== 'undefined') window.location.replace('/');
   if (!reply.ok) throw new Error('Feature flags unavailable');
   const environment = reply.headers.get('X-Staff-Flags-Environment');
   if (!environment || !['development', 'staging', 'production'].includes(environment))
@@ -279,6 +269,7 @@ export async function changeFlag({ environment, csrf }: FlagSession, key: string
     headers: { 'Content-Type': 'application/json', 'X-Staff-CSRF': csrf },
     body: JSON.stringify({ environment, key, value, ...(environment === 'production' ? { approval } : {}) }),
   });
+  if (reply.status === 401 && typeof window !== 'undefined') window.location.replace('/');
   if (!reply.ok) throw new Error('Feature flag change failed');
   return await reply.json();
 }
@@ -412,7 +403,9 @@ function Inspector({ soon }: { soon: () => void }) {
   </>;
 }
 
-export function Portal({ screen }: { screen: string }) {
+export function Portal({ screen, session }: { screen: string; session?: StaffSession }) {
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
   const [notice, setNotice] = useState(0);
   const soon = () => setNotice(value => value + 1);
   useEffect(() => {
@@ -431,20 +424,48 @@ export function Portal({ screen }: { screen: string }) {
     return () => window.clearTimeout(timeout);
   }, [notice]);
 
-  if (screen === '' || screen === 'signin/otp') return <SignIn otp={screen === 'signin/otp'} />;
+  if (!session) return <SignIn brand={<Brand />} />;
+
+  async function signOut(csrf: string) {
+    if (signingOut) return;
+    setSigningOut(true);
+    setSignOutError('');
+    try {
+      const reply = await fetch('/staff/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-Staff-CSRF': csrf },
+        body: '{}',
+      });
+      if (reply.ok || reply.status === 401) {
+        window.location.replace('/');
+        return;
+      }
+      const data = await reply.json().catch(() => ({}));
+      setSignOutError(data.error === staffCopy['admin.staffCsrfFailed']
+        ? staffCopy['admin.staffCsrfFailed'] : staffCopy['admin.staffSignOutFailed']);
+    } catch {
+      setSignOutError(staffCopy['admin.staffSignOutFailed']);
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
   const pages: Record<string, ReactNode> = {
     dashboard: <Dashboard />, users: <Users soon={soon} />, inspector: <Inspector soon={soon} />,
-    ask: <Ask soon={soon} />, kb: <Knowledge />, 'kb/KB-214': <KnowledgeEntry soon={soon} />,
+    ask: <Ask soon={soon} />, kb: <Knowledge session={session} />, 'kb/KB-214': <KnowledgeEntry soon={soon} />,
     brands: <Brands soon={soon} />, flags: <Flags />, audit: <Audit />,
   };
   return <NoticeContext.Provider value={notice}><div className="shell"><aside className="sidebar"><Brand /><nav aria-label="Admin portal">
     {groups.map(([label, ...links]) => <div className="nav-group" key={label}><p className="eyebrow">{label}</p>{links.map(([route, title, symbol]) =>
       <a key={route} href={'/' + route} aria-current={screen.split('/')[0] === route ? 'page' : undefined}><NavIcon name={symbol} />{title}{route === 'kb' && <Pill tone="plum">3</Pill>}</a>
     )}</div>)}
-  </nav><div className="account"><Person name="Jyoti" detail="Signed in · phone allow-list" /></div></aside>
+  </nav><div className="account"><button type="button" className="button" disabled={signingOut}
+    onClick={() => void signOut(session.csrf)}>{staffCopy['admin.staffSignOut']}</button>
+    {signOutError && <p role="alert">{signOutError}</p>}</div></aside>
     <div><header className="topbar">
       <button className="button search" onClick={soon}>⌕　Find users, KB, flags <kbd>⌘K</kbd></button>
-      <Pill tone="gold">Staging</Pill><Pill tone="plum">● Admin</Pill>
+      <Pill tone="gold">Staging</Pill><Pill tone="plum">{session.role}</Pill>
       <button className="button" aria-label="Notifications" onClick={soon}><Icon name="bell" size={15} /></button>
     </header><main className="content">{pages[screen]}</main></div>
     {notice > 0 && <div className="notice" role="status">{copy['admin.comingSoon']}</div>}

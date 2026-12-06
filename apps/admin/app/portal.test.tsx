@@ -2,25 +2,34 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { changeFlag, Portal, readFlags } from './portal';
 
-describe('admin sample portal', () => {
-  it('previews sign-in using a read-only masked phone on the admin origin', () => {
+const session = { role: 'owner', csrf: 'fixture-csrf' };
+
+describe('admin portal', () => {
+  it('provides labeled staff email and password fields', () => {
     const html = renderToStaticMarkup(<Portal screen="" />);
-    expect(html).toContain('+91  98xxx xx000');
-    expect(html).toContain('readOnly');
-    expect(html).toContain('href="/signin/otp"');
-    expect(html).not.toContain('type="password"');
+    expect(html).toContain('for="staff-email"');
+    expect(html).toContain('for="staff-password"');
+    expect(html).toContain('type="password"');
+  });
+
+  it('only offers the bulk action to the owner', () => {
+    expect(renderToStaticMarkup(<Portal screen="kb" session={session} />)).toContain('Approve rules from list');
+    expect(renderToStaticMarkup(<Portal screen="kb" session={{ ...session, role: 'admin' }} />))
+      .not.toContain('Approve rules from list');
   });
 
   it('renders the signed-in desktop chrome and synthetic dashboard', () => {
-    const html = renderToStaticMarkup(<Portal screen="dashboard" />);
+    const html = renderToStaticMarkup(<Portal screen="dashboard" session={session} />);
     expect(html).toContain('aria-label="Admin portal"');
     expect(html).toContain('aria-current="page"');
+    expect(html).toContain('>owner</span>');
+    expect(html).toContain('Sign out');
     expect(html).toContain('jyotish-engine 0.4.2');
     expect(html).not.toContain('Design review');
   });
 
   it('shows the complete frozen inspector explanation', () => {
-    const html = renderToStaticMarkup(<Portal screen="inspector" />);
+    const html = renderToStaticMarkup(<Portal screen="inspector" session={session} />);
     expect(html.match(/<li class="list-row">/g)).toHaveLength(8);
     expect(html).toContain('Naidhana');
     expect(html).toContain('Sat 5 Dec is the best day.');
@@ -37,10 +46,10 @@ describe('feature flags', () => {
     }));
     vi.stubGlobal('fetch', request);
 
-    expect(renderToStaticMarkup(<Portal screen="flags" />)).toContain('Loading feature flags');
-    const session = await readFlags();
-    expect(session).toEqual({ flags, environment: 'development', csrf: null });
-    await expect(changeFlag(session, 'module.numerology', true, '')).rejects.toThrow('permission');
+    expect(renderToStaticMarkup(<Portal screen="flags" session={session} />)).toContain('Loading feature flags');
+    const flagSession = await readFlags();
+    expect(flagSession).toEqual({ flags, environment: 'development', csrf: null });
+    await expect(changeFlag(flagSession, 'module.numerology', true, '')).rejects.toThrow('permission');
     expect(request).toHaveBeenCalledExactlyOnceWith('/staff/flags', expect.objectContaining({
       credentials: 'same-origin', cache: 'no-store',
     }));

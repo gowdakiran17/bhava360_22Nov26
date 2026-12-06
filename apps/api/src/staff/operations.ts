@@ -1,3 +1,4 @@
+import { bulkApproval } from './bulk-approval';
 import { inspectAsk } from './ask-inspector';
 import { issueFixtureCode, FixtureMailbox } from '../consumer/otp';
 import type { PoolClient } from 'pg';
@@ -203,6 +204,8 @@ export async function operate(
         [tester],
       );
     }
+    case 'kb/bulk-approve':
+      return bulkApproval(db, b);
     case 'kb':
     case 'kb/edit':
     case 'kb/transition':
@@ -221,7 +224,7 @@ export async function operate(
       return { status: 'human_file_hook', file_sha256: b.file_sha256 };
     case 'flags': {
       const env = string(b.environment ?? c.environment);
-      if (tester) demand(env !== 'production' && dev, 403);
+      if (tester) demand(env === c.environment || (dev && env !== 'production'), 403);
       return rows(
         'SELECT key,value FROM feature_flags WHERE environment=$1 ORDER BY key',
         [env === 'test' ? 'development' : env],

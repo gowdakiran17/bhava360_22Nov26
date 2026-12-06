@@ -36,7 +36,8 @@ export default defineConfig({
     timeout: 240000,
   }, {
     command: 'pnpm --filter @bhava360/admin build && pnpm --filter @bhava360/admin start',
-    url: 'http://127.0.0.1:3001',
+    env: { API_ORIGIN: 'http://127.0.0.1:3217', ADMIN_ORIGIN: 'http://127.0.0.1:3001' },
+    url: 'http://127.0.0.1:3001/health',
     timeout: 240000,
   }],
 });

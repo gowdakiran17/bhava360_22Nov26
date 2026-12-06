@@ -24,6 +24,7 @@ export const policy = {
   kb: [...review, native, tester],
   'kb/edit': review,
   'kb/transition': review,
+  'kb/bulk-approve': [owner],
   'native/queue': language,
   'native/review': language,
   copy: language,

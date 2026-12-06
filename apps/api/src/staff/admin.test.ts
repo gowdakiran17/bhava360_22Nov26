@@ -15,7 +15,7 @@ import { FixtureMailbox } from '../consumer/otp';
 import { admin } from './api';
 import { hashPassword, type Context } from './security';
 import { allowed, policy, reads, roles, type Action } from './policy';
-import { validateRemedy } from './kb';
+import { knowledge, validateRemedy } from './kb';
 import spec from '../../../../openapi/admin.json';
 
 const ctx: Context = {
@@ -61,7 +61,23 @@ async function signIn(email: string) {
   const { enrollment_secret } = await first.json();
   expect(enrollment_secret).toBeTypeOf('string');
   expect((await call(jar, 'dashboard')).status).toBe(401);
-  const code = new TOTP({ secret: enrollment_secret }).generate();
+  const authenticator = new TOTP({ secret: enrollment_secret });
+  if (email === 'owner@example.test') {
+    const timestamp = Date.now();
+    const nearby = new Set([-2, -1, 0, 1, 2].map(offset =>
+      authenticator.generate({ timestamp: timestamp + offset * 30000 })));
+    let wrongCode: string;
+    do {
+      wrongCode = String(randomBytes(4).readUInt32BE() % 1000000).padStart(6, '0');
+    } while (nearby.has(wrongCode));
+    const rejection = await call(jar, 'verify', { code: wrongCode });
+    expect(rejection.status).toBe(401);
+    expect(await rejection.json()).toEqual({ error: 'Verification failed' });
+    const log = JSON.stringify((await pool.query('SELECT * FROM audit_log')).rows);
+    expect(log.includes(JSON.stringify(wrongCode))).toBe(false);
+    expect(log.includes(email)).toBe(false);
+  }
+  const code = authenticator.generate();
   const verified = await call(jar, 'verify', { code });
   expect(verified.status).toBe(200);
   const reply = await verified.json();
@@ -195,7 +211,8 @@ it('keeps consumer OTP, consumer sessions and staff credentials separate', async
 it('enforces role restrictions on every protected route before processing input', async () => {
   for (const role of roles) {
     for (const op of Object.keys(policy) as Action[]) {
-      expect(Object.hasOwn(spec.paths, '/staff/' + op)).toBe(true);
+      // The internal bulk route is covered below without changing the checked-in API spec.
+      if (op !== 'kb/bulk-approve') expect(Object.hasOwn(spec.paths, '/staff/' + op)).toBe(true);
       if (!allowed(op, role))
         expect(
           (await call(jars[role], op, reads.has(op) ? undefined : {})).status,
@@ -311,6 +328,18 @@ it('provides flag write authorization only to verified owners and admins', async
     }
   }
 });
+it('toggles both module flags without approval outside production', async () => {
+  const owner = jars.owner;
+  for (const key of ['module.numerology', 'module.western']) {
+    const before = (await (await call(owner, 'flags')).json()).find((row: { key: string }) => row.key === key);
+    const payload = { key, value: !before.value, environment: 'development' };
+    expect((await call(jars.tester, 'flags/change', payload)).status).toBe(403);
+    expect(await (await call(owner, 'flags/change', payload)).json()).toEqual(payload);
+    expect((await (await call(owner, 'flags')).json())).toContainEqual({ key, value: payload.value });
+    expect((await call(owner, 'flags/change', { ...payload, value: before.value })).status).toBe(200);
+  }
+});
+
 it('validates overlays, publishes only as owner and requires a scoped revert approval', async () => {
   const entry = 'vedic.yogas.harsha',
     params = { entry, state: 'validated' };
@@ -674,4 +703,101 @@ it('exposes the allowlisted settings shape without injected values', async () =>
       name: expect.any(String),
       present: expect.any(Boolean),
     });
+});
+
+it('returns generic first- and second-factor failures and authenticates with a recovery code', async () => {
+  const email = 'owner@example.test';
+  const jar = empty();
+  const wrongPassword = randomBytes(24).toString('hex');
+  const rejected = await call(jar, 'login', { email, password: wrongPassword });
+  expect(rejected.status).toBe(401);
+  expect(await rejected.json()).toEqual({ error: 'Sign-in failed' });
+  expect(rejected.headers.getSetCookie()).toEqual([]);
+
+  const first = await call(jar, 'login', { email: email.toUpperCase(), password });
+  expect(await first.json()).toEqual({ next: 'totp' });
+  expect(first.headers.getSetCookie()).toHaveLength(2);
+  const badFactor = await call(jar, 'verify', { recovery_code: wrongPassword });
+  expect(badFactor.status).toBe(401);
+  expect(await badFactor.json()).toEqual({ error: 'Verification failed' });
+
+  const { recovery_codes } = await (await call(jars.owner, 'recovery/rotate', {})).json();
+  const verified = await call(jar, 'verify', { recovery_code: recovery_codes[0] });
+  expect(verified.status).toBe(200);
+  const verifiedBody = await verified.json();
+  expect(Object.keys(verifiedBody)).toEqual(['csrf']);
+  jar.csrf = verifiedBody.csrf;
+  const dashboard = await call(jar, 'dashboard');
+  expect(dashboard.headers.get('X-Staff-Role')).toBe('owner');
+  expect(dashboard.headers.get('X-Staff-CSRF') === jar.csrf).toBe(true);
+  expect((await call(jar, 'logout', {})).status).toBe(200);
+  expect((await call(jar, 'dashboard')).status).toBe(401);
+
+  const audit = JSON.stringify((await pool.query('SELECT * FROM audit_log')).rows);
+  for (const value of [email, wrongPassword, recovery_codes[0]]) {
+    expect(audit.includes(value)).toBe(false);
+  }
+});
+
+it('previews, atomically approves, and undoes only the selected KB rules', async () => {
+  const draft = 'numerology.pythagorean.soul-urge',
+    reviewed = 'western.transits.natal-contact-trine',
+    approved = 'western.transits.natal-contact-square',
+    unrelated = 'western.transits.natal-contact-sextile',
+    unknown = 'fixture.unknown-rule';
+  const owner = jars.owner;
+  const choices = [[reviewed, 'in_review'], [approved, 'approved'], [unrelated, 'draft']];
+  for (const [key, state] of choices)
+    await pool.query('INSERT INTO rule_catalogue(rule_key,source_path,state) VALUES($1,$2,$3)',
+      [key, knowledge().get(key)?.path, state]);
+  const ids = [draft, reviewed, approved, unknown, draft].join(',\n');
+  const payload = { mode: 'preview', ids };
+  expect((await call(jars.admin, 'kb/bulk-approve', payload)).status).toBe(403);
+  const preview = await (await call(owner, 'kb/bulk-approve', payload)).json();
+  expect(preview).toEqual({
+    to_approve: 2, unknown: [unknown], already_approved: [approved], preview: expect.any(String),
+  });
+  const states = async () => Object.fromEntries((await pool.query(
+    'SELECT rule_key,state FROM rule_catalogue WHERE rule_key=ANY($1)',
+    [[draft, reviewed, approved, unrelated, unknown]],
+  )).rows.map(row => [row.rule_key, row.state]));
+  expect(await states()).toEqual(Object.fromEntries(choices));
+  const approval = { mode: 'approve', ids, preview: preview.preview };
+
+  // Force the audit append to fail and verify that the overlay insert and state change roll back together.
+  await pool.query("ALTER TABLE audit_log ADD CONSTRAINT fixture_block_bulk CHECK (action <> 'kb/bulk-approve')");
+  try {
+    expect((await call(owner, 'kb/bulk-approve', approval)).status).toBe(503);
+    expect(await states()).toEqual(Object.fromEntries(choices));
+  } finally {
+    await pool.query('ALTER TABLE audit_log DROP CONSTRAINT fixture_block_bulk');
+  }
+
+  expect(await (await call(owner, 'kb/bulk-approve', approval)).json()).toEqual({ approved: 2 });
+  expect(await states()).toEqual({ [draft]: 'approved', [reviewed]: 'approved', [approved]: 'approved', [unrelated]: 'draft' });
+  expect((await call(owner, 'kb/bulk-approve', approval)).status).toBe(409);
+  const undo = { mode: 'undo', ids: [unknown, approved, reviewed, draft].join('\n') };
+  expect((await call(owner, 'kb/bulk-approve', { ...undo, ids: draft })).status).toBe(409);
+  expect(await (await call(owner, 'kb/bulk-approve', undo)).json()).toEqual({ restored: 2 });
+  expect(await states()).toEqual({ ...Object.fromEntries(choices), [draft]: 'draft' });
+  expect((await call(owner, 'kb/bulk-approve', undo)).status).toBe(409);
+  const audit = (await pool.query(
+    "SELECT action,new_value FROM audit_log WHERE action IN ('kb/bulk-approve','kb/bulk-approve.undo') ORDER BY created_at",
+  )).rows;
+  expect(audit.map(row => row.action)).toEqual(['kb/bulk-approve', 'kb/bulk-approve.undo']);
+  expect(audit[0].new_value.before).toEqual(expect.arrayContaining([
+    expect.objectContaining({ key: draft, state: 'draft' }),
+    expect.objectContaining({ key: reviewed, state: 'in_review' }),
+  ]));
+});
+
+it('accepts a 900-ID preview while preserving the ordinary byte limit', async () => {
+  const ids = Array.from({ length: 900 }, (_, i) => 'fixture.catalogue-rule-' + i).join(',');
+  expect(Buffer.byteLength(ids)).toBeGreaterThan(20000);
+  const preview = await call(jars.owner, 'kb/bulk-approve', { mode: 'preview', ids });
+  expect(preview.status).toBe(200);
+  expect((await preview.json()).unknown).toHaveLength(900);
+  expect((await call(jars.owner, 'logout', { extra: 'é'.repeat(10000) })).status).toBe(413);
+  expect((await call(jars.owner, 'kb/bulk-approve', { mode: 'preview', ids: ids.repeat(10) })).status).toBe(413);
+  expect((await call(jars.owner, 'dashboard')).status).toBe(200);
 });
