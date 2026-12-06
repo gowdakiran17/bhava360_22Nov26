@@ -1,0 +1,88 @@
+id: vedic.varga-links.d16-lagna-benefic-link
+system: vedic
+topic: varga-links
+title: D16 Lagna with benefic influence
+doctrine_profile: vedic-editorial-v1
+approval: draft
+rule: In the D16 chart the Lagna sign is occupied or fully aspected by Jupiter or Venus, and no natural malefic
+  is joined on that sign. Mercury and the Moon are not part of this test. The reading is used only with a verified,
+  minute-level birth time.
+conditions:
+  all:
+  - fact: varga.d16.lagna_benefic_link
+    op: eq
+    value: true
+  - fact: varga.d16.verified_placement
+    op: eq
+    value: true
+  - fact: confidence.tier
+    op: eq
+    value: A
+meaning: Ease with vehicles and daily travel may be supported, so choosing what suits the routine can help.
+life_areas:
+- property-vehicles
+strength_notes: []
+exceptions:
+- when:
+    fact: varga.reading.house_unstable
+    op: eq
+    value: true
+  effect: cancel
+  reason: Omit this reading if the D16 Lagna or the referenced house changes within the birth-time range, including
+    the varga minimum radius.
+traditions_differ:
+- profile: vedic-editorial-v1
+  note: 'A wider modern profile also counts unafflicted Mercury and a waxing Moon, and also tests the sign’s ruler.
+    The default for D16 is narrower: Jupiter and Venus on the sign only, with no natural malefic joined on that
+    sign. If a Moon variant is added later, the default is any Shukla paksha (D1 elongation 0 to 180), not the strong-Moon
+    school (about 84 to 264).'
+sources:
+- book: Bhava360 chart reflection synthesis
+  work_id: bhava360-chart-reflection-synthesis
+  edition: bhava360-chart-reflection-synthesis-v1
+  chapter: null
+  verse: null
+  other_locator: vedic.varga-links.d16-lagna-benefic-link
+  supports: The benefic-link test (Jupiter or Venus on the D16 Lagna sign, no malefic joined) is an editorial application.
+  verification: editorial-no-classical-claim
+- book: Brihat Parashara Hora Shastra
+  work_id: bphs
+  edition: bphs-varga-web
+  chapter: '6'
+  verse: null
+  other_locator: Sixteen divisions (Shodashamsha). Construction only.
+  supports: Shodashamsha construction only. The benefic-link test is not this locator.
+  verification: chapter-only
+  tag: CLASSICAL
+- book: Brihat Parashara Hora Shastra
+  work_id: bphs
+  edition: bphs-varga-web
+  chapter: '7'
+  verse: null
+  other_locator: Divisional chart readings (Shodashamsha). Domain only.
+  supports: Divisional chart readings; Shodashamsha is the division for vehicles and comfort. Construction and domain
+    only, not this benefic-link test.
+  verification: chapter-only
+  tag: CLASSICAL
+confidence: medium
+review_notes: 'provenance: kiran-album-2026-12 (admin-only; never show to users). editorial-no-classical-claim for
+  the benefic-link test; BPHS ch.6 and ch.7 are kept for D16 construction and domain only. Gated on confidence.tier
+  A (verified, minute-level birth time) and varga.d16.verified_placement, and cancelled when varga.reading.house_unstable.
+  evidence.reference is lagna so KB-48 withholds it when the Lagna is hidden. The output matrix would otherwise
+  show D16 at tier B (approximate), which is not safe for a part that changes about every 7.5 minutes. Dev (tier
+  C) must never see it. Dormant until the link fact has a producer. Kannada and Hindi are drafts for native review.'
+user_text:
+  en: Comfort with getting around may feel supported, so choosing what suits your routine can help.
+  kn: ವಾಹನ ಮತ್ತು ದಿನನಿತ್ಯದ ಪ್ರಯಾಣದ ಸೌಕರ್ಯಕ್ಕೆ ಬೆಂಬಲ ಸಿಗಬಹುದು; ನಿಮ್ಮ ದಿನಚರಿಗೆ ಹೊಂದುವುದನ್ನು ಆರಿಸುವುದು ಸಹಾಯಮಾಡಬಹುದು.
+  hi: वाहन और रोज़ की यात्रा में आराम को सहारा मिल सकता है, इसलिए अपनी दिनचर्या के अनुसार चुनना मदद कर सकता है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: support
+  weight_class: modifier
+  time_scope: natal
+  reference: lagna
+  area_strength:
+    property-vehicles: related

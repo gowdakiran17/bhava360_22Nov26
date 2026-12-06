@@ -393,6 +393,7 @@ used_by:
 - vedic.house-lords.lord-9-in-house-7
 - vedic.house-lords.lord-9-in-house-8
 - vedic.house-lords.lord-9-in-house-9
+- vedic.houses.benefic-lens-on-dusthana
 - vedic.houses.house-1
 - vedic.houses.house-10
 - vedic.houses.house-11
@@ -429,6 +430,8 @@ used_by:
 - vedic.houses.ketu-house-7
 - vedic.houses.ketu-house-8
 - vedic.houses.ketu-house-9
+- vedic.houses.lagna-lord-dispositor-strained
+- vedic.houses.lagna-lord-dispositor-supported
 - vedic.houses.mars-house-1
 - vedic.houses.mars-house-10
 - vedic.houses.mars-house-11
@@ -489,6 +492,10 @@ used_by:
 - vedic.houses.saturn-house-7
 - vedic.houses.saturn-house-8
 - vedic.houses.saturn-house-9
+- vedic.houses.sav-eleventh-and-lagna-lead
+- vedic.houses.sav-eleventh-exceeds-tenth-and-twelfth
+- vedic.houses.sav-lagna-and-ninth-above-average
+- vedic.houses.sav-tenth-above-average
 - vedic.houses.sun-house-1
 - vedic.houses.sun-house-10
 - vedic.houses.sun-house-11
@@ -936,6 +943,8 @@ used_by:
 - vedic.transits.saturn-moon-house-7
 - vedic.transits.saturn-moon-house-8
 - vedic.transits.saturn-moon-house-9
+- vedic.transits.saturn-phase-kakshya-contributes
+- vedic.transits.saturn-phase-kakshya-no-contribution
 - vedic.transits.sun-lagna-house-1
 - vedic.transits.sun-lagna-house-10
 - vedic.transits.sun-lagna-house-11
@@ -985,6 +994,8 @@ used_by:
 - vedic.transits.venus-moon-house-7
 - vedic.transits.venus-moon-house-8
 - vedic.transits.venus-moon-house-9
+- vedic.varga-links.d16-fourth-house-benefic-link
+- vedic.varga-links.d16-lagna-benefic-link
 - vedic.vargas.d1-placement
 - vedic.vargas.d10-lagna-lord-placement
 - vedic.vargas.d10-placement
@@ -1003,6 +1014,7 @@ used_by:
 - vedic.vargas.d7-placement
 - vedic.vargas.d9-lagna-lord-placement
 - vedic.vargas.d9-placement
+- vedic.yoga-candidates.brahma
 - vedic.yogas.activation
 - vedic.yogas.adhi
 - vedic.yogas.amala

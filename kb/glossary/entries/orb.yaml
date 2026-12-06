@@ -56,6 +56,8 @@ used_by:
 - vedic.conjunctions.venus-ketu
 - vedic.conjunctions.venus-rahu
 - vedic.conjunctions.venus-saturn
+- vedic.houses.benefic-lens-on-dusthana
+- vedic.houses.lagna-lord-dispositor-supported
 - vedic.muhurta.marriage
 - vedic.nakshatras-krs-methods.yogatara-proximity
 - vedic.prashna.leans-against
@@ -68,6 +70,7 @@ used_by:
 - vedic.states.yuti
 - vedic.transits.over-dasha-lord
 - vedic.transits.over-natal-graha
+- vedic.yoga-candidates.brahma
 - vedic.yogas.activation
 - vedic.yogas.bhadra
 - vedic.yogas.budhaditya

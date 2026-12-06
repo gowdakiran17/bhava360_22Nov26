@@ -17,4 +17,6 @@ aliases:
 reference_rules:
 - vedic.vargas.d16-placement
 used_by:
+- vedic.varga-links.d16-fourth-house-benefic-link
+- vedic.varga-links.d16-lagna-benefic-link
 - vedic.vargas.d16-placement

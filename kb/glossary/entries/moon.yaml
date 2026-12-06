@@ -712,6 +712,8 @@ used_by:
 - vedic.transits.saturn-moon-house-7
 - vedic.transits.saturn-moon-house-8
 - vedic.transits.saturn-moon-house-9
+- vedic.transits.saturn-phase-kakshya-contributes
+- vedic.transits.saturn-phase-kakshya-no-contribution
 - vedic.transits.sun-lagna-house-1
 - vedic.transits.sun-lagna-house-10
 - vedic.transits.sun-lagna-house-11
@@ -762,6 +764,8 @@ used_by:
 - vedic.transits.venus-moon-house-8
 - vedic.transits.venus-moon-house-9
 - vedic.transits.vipareeta-vedha
+- vedic.varga-links.d16-fourth-house-benefic-link
+- vedic.varga-links.d16-lagna-benefic-link
 - vedic.vargas.d12-moon-dignity
 - vedic.vargas.d2-lunar-hora-majority
 - vedic.vargas.d4-moon-dignity

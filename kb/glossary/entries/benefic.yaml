@@ -21,6 +21,7 @@ used_by:
 - nadi.nakshatra-nadi.benefic-and-malefic-natures
 - vedic.doshas.mars-partnership
 - vedic.doshas.nodal-axis
+- vedic.houses.benefic-lens-on-dusthana
 - vedic.muhurta.business-start
 - vedic.muhurta.education-start
 - vedic.muhurta.family-visit
@@ -43,7 +44,10 @@ used_by:
 - vedic.planets.venus
 - vedic.strength-shadbala.drik
 - vedic.strength-shadbala.paksha
+- vedic.varga-links.d16-fourth-house-benefic-link
+- vedic.varga-links.d16-lagna-benefic-link
 - vedic.vargas.d9-seventh-occupants
+- vedic.yoga-candidates.brahma
 - vedic.yogas.adhi
 - vedic.yogas.amala
 - vedic.yogas.anapha

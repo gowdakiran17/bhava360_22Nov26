@@ -52,6 +52,9 @@ traditions_differ:
 - profile: parashari-lahiri-whole-sign-draft-v1
   note: Read both houses from the natal Lagna using classical sign rulers. A Moon-based count requires a separate
     reading.
+- profile: vedic-editorial-v1
+  note: Some modern readers also note that gains or longer-term aims may connect with shared or partnered
+    resources when this lord sits in the 8th. This is a popular reading, not a classical verse.
 sources:
 - book: Brihat Parashara Hora Shastra
   work_id: bphs

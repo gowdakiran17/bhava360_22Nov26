@@ -1,0 +1,73 @@
+id: vedic.houses.sav-eleventh-exceeds-tenth-and-twelfth
+system: vedic
+topic: houses
+title: Eleventh house leads the tenth and twelfth in Ashtakavarga
+doctrine_profile: vedic-editorial-v1
+approval: draft
+rule: The Sarvashtakavarga total of the sign holding natal house 11 is strictly greater than that of house 10 and
+  strictly greater than that of house 12. Ties give false.
+conditions:
+  all:
+  - fact: strength.ashtakavarga.house_11_exceeds_10_and_12
+    op: eq
+    value: true
+meaning: A Sarvashtakavarga comparison between houses may point to where effort flows more easily; it describes
+  tendencies, not outcomes. Totals stay in admin evidence.
+life_areas:
+- money
+- friends-gains
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: vedic-editorial-v1
+  note: 'Some traditional presentations list a longer chain (11th over 10th, 10th over 9th, and so on). The default
+    is the shortest form: 11th strictly above both 10th and 12th.'
+sources:
+- book: Brihat Parashara Hora Shastra
+  work_id: bphs
+  edition: bphs-av-web
+  chapter: '72'
+  verse: null
+  other_locator: null
+  supports: House-to-house SAV comparison, with the 11th the strongest of the gain houses, is attributed to Parashara
+    via Raman and Santhanam. The verse itself is unverified. Construction and aggregation are in the same chapter.
+  verification: chapter-only
+  tag: CLASSICAL
+  locator_note: Chapter numbering follows the named source and may differ by edition. Exact verse is unverified
+    pending a printed-edition check.
+- book: Ashtakavarga System of Prediction
+  work_id: raman-ashtakavarga
+  edition: null
+  chapter: SAV phala
+  verse: null
+  other_locator: null
+  supports: Cross-check of the house-to-house comparison. Page and verse unverified.
+  verification: chapter-only
+  tag: CLASSICAL
+  locator_note: Chapter numbering follows the named source and may differ by edition. Exact verse is unverified
+    pending a printed-edition check.
+confidence: medium
+review_notes: House-to-house comparison is the most traditional SAV form (classical-attributed; verse unverified).
+  Strict greater-than, ties false. Keep support/secondary, not primary (fires for about half of charts). Steady
+  saving is mild may-framed advice, not an amount or a product. A longer traditional chain (11th over 10th, 10th
+  over 9th, and so on) is a variant; the default is this shortest form. Totals stay admin-only. Kannada and Hindi
+  are drafts for native review.
+user_text:
+  en: Gains and your network may carry more weight than outgoings in your chart, and saving a little regularly can
+    build on that.
+  kn: ನಿಮ್ಮ ಜಾತಕದಲ್ಲಿ ಲಾಭ ಮತ್ತು ಸ್ನೇಹ ವಲಯಕ್ಕೆ ಖರ್ಚಿಗಿಂತ ಹೆಚ್ಚಿನ ಬಲ ಇರಬಹುದು; ಸ್ವಲ್ಪ ಸ್ವಲ್ಪ ನಿಯಮಿತವಾಗಿ ಉಳಿಸುವುದು ಅದನ್ನು
+    ಬೆಳೆಸಲು ಸಹಾಯಮಾಡಬಹುದು.
+  hi: आपकी कुंडली में लाभ और आपके संपर्कों का पलड़ा खर्च से भारी हो सकता है, और थोड़ी-थोड़ी नियमित बचत उसे आगे बढ़ा
+    सकती है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: support
+  weight_class: secondary
+  time_scope: natal
+  reference: lagna
+  area_strength:
+    money: related
+    friends-gains: core

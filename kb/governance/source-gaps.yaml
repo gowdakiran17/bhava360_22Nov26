@@ -9,11 +9,11 @@ locator_map_baseline:
   nested_remedies: 9
   mapped_authored_total: 1238
 counts_by_verification:
-  chapter-only: 305
+  chapter-only: 314
   editorial: 664
-  editorial-no-classical-claim: 988
-  locator_medium: 560
+  editorial-no-classical-claim: 997
+  locator_medium: 561
   pending: 110
   supplied-in-brief: 9
-  verified: 2889
+  verified: 2895
   verified_locator: 469

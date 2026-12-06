@@ -255,6 +255,7 @@ used_by:
 - vedic.house-lords.lord-9-in-house-7
 - vedic.house-lords.lord-9-in-house-8
 - vedic.house-lords.lord-9-in-house-9
+- vedic.houses.benefic-lens-on-dusthana
 - vedic.houses.house-1
 - vedic.houses.house-10
 - vedic.houses.house-11
@@ -351,6 +352,8 @@ used_by:
 - vedic.houses.saturn-house-7
 - vedic.houses.saturn-house-8
 - vedic.houses.saturn-house-9
+- vedic.houses.sav-eleventh-and-lagna-lead
+- vedic.houses.sav-tenth-above-average
 - vedic.houses.sun-house-1
 - vedic.houses.sun-house-10
 - vedic.houses.sun-house-11

@@ -29,6 +29,8 @@ used_by:
 - vedic.dashas-vimshottari.venus-saturn-antar
 - vedic.dashas-vimshottari.venus-sun-antar
 - vedic.dashas-vimshottari.venus-venus-antar
+- vedic.houses.lagna-lord-dispositor-strained
+- vedic.houses.lagna-lord-dispositor-supported
 - vedic.planets-in-houses.ketu-house-1
 - vedic.planets-in-houses.ketu-house-10
 - vedic.planets-in-houses.ketu-house-11

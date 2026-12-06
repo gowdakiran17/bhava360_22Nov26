@@ -25,5 +25,7 @@ used_by:
 - vedic.festivals.vivah
 - vedic.panchang.ugadi
 - vedic.panchang.yoga
+- vedic.varga-links.d16-fourth-house-benefic-link
+- vedic.varga-links.d16-lagna-benefic-link
 systems:
 - vedic

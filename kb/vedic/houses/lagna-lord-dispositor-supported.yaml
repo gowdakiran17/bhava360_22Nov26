@@ -1,0 +1,70 @@
+id: vedic.houses.lagna-lord-dispositor-supported
+system: vedic
+topic: houses
+title: Lagna lord dispositor well supported
+doctrine_profile: vedic-editorial-v1
+approval: draft
+rule: The planet ruling the sign occupied by the Lagna lord (a distinct dispositor) is in its own sign, its exaltation
+  sign, or an angle or trine from Lagna, is not combust, and is not debilitated unless neecha-bhanga applies. If
+  the Lagna lord is in its own sign, this rule does not apply.
+conditions:
+  all:
+  - fact: d1.lord_1.dispositor_supported
+    op: eq
+    value: true
+meaning: The ground under the Lagna lord may be firm, so intentions may find a smoother path. The exact test is
+  an editorial application of a general classical principle.
+life_areas: []
+strength_notes:
+- when:
+    fact: d1.lords.reciprocal_exchange
+    op: eq
+    value: true
+  effect: stronger
+  reason: A mutual exchange between the Lagna lord and its dispositor is a classically strong case.
+exceptions: []
+traditions_differ:
+- profile: vedic-editorial-v1
+  note: The general principle is classical; the exact boolean test is a modern application. A mutual exchange (parivartana)
+    between the Lagna lord and its dispositor is a classically strong case recorded as a variant note, not a required
+    condition.
+sources:
+- book: Bhava360 chart reflection synthesis
+  work_id: bhava360-chart-reflection-synthesis
+  edition: bhava360-chart-reflection-synthesis-v1
+  chapter: null
+  verse: null
+  other_locator: vedic.houses.lagna-lord-dispositor-supported
+  supports: The exact support test (own or exalted, or angle or trine, not combust, not debilitated unless cancelled)
+    is an editorial application.
+  verification: editorial-no-classical-claim
+- book: Brihat Parashara Hora Shastra
+  work_id: bphs
+  edition: bphs-divyachadhava-24
+  chapter: '24'
+  verse: null
+  other_locator: Effects of the bhava lords (placement of the Lagna lord). General principle, not this exact test.
+  supports: 'General principle only: the result of a lord placed in a sign depends on the strength of the lord of
+    that sign. Not a verse for this exact test.'
+  verification: verified
+  tag: CLASSICAL
+confidence: medium
+review_notes: 'provenance: kiran-album-2026-12 (admin-only; never show to users). editorial-no-classical-claim for
+  the exact test. If the Lagna lord is in its own sign, both this and the strained counterpart must stay unknown,
+  not true. A debilitated dispositor with neecha-bhanga is neither supported nor strained. Mutual exchange (parivartana)
+  is a classically strong case and may be noted later; it is not required to fire this rule. Use KB combustion orbs.
+  Dormant until the fact has a producer. Kannada and Hindi are drafts for native review.'
+user_text:
+  en: The support behind your main life planet may be steady, so your plans can find a smoother path.
+  kn: ನಿಮ್ಮ ಜೀವನದ ಮುಖ್ಯ ಗ್ರಹದ ಹಿಂದಿನ ಬೆಂಬಲ ಸ್ಥಿರವಾಗಿರಬಹುದು; ಆದ್ದರಿಂದ ನಿಮ್ಮ ಯೋಜನೆಗಳಿಗೆ ಸುಗಮ ದಾರಿ ಸಿಗಬಹುದು.
+  hi: आपके जीवन के मुख्य ग्रह के पीछे का सहारा स्थिर हो सकता है, इसलिए आपकी योजनाओं को सहज रास्ता मिल सकता है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: support
+  weight_class: secondary
+  time_scope: natal
+  reference: lagna
+  area_strength: {}

@@ -76,6 +76,7 @@ used_by:
 - vedic.houses.moon-house-9
 - vedic.houses.rahu-house-9
 - vedic.houses.saturn-house-9
+- vedic.houses.sav-lagna-and-ninth-above-average
 - vedic.houses.sun-house-9
 - vedic.houses.venus-house-9
 - vedic.panchang.ugadi
@@ -107,6 +108,7 @@ used_by:
 - vedic.transits.sun-moon-house-9
 - vedic.transits.venus-lagna-house-9
 - vedic.transits.venus-moon-house-9
+- vedic.yoga-candidates.brahma
 - vedic.yogas.activation
 - vedic.yogas.dharma-karmadhipati
 - western.labels.house-9

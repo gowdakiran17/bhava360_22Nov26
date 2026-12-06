@@ -1,0 +1,61 @@
+id: vedic.houses.sav-lagna-and-ninth-above-average
+system: vedic
+topic: houses
+title: Lagna and ninth house Ashtakavarga strong (30 or more)
+doctrine_profile: vedic-editorial-v1
+approval: draft
+rule: The Sarvashtakavarga totals of the signs holding natal house 1 and natal house 9 are both 30 or more. The
+  arithmetic mean 337/12 is not the default threshold.
+conditions:
+  all:
+  - fact: strength.ashtakavarga.houses_1_and_9_at_least_30
+    op: eq
+    value: true
+meaning: A Sarvashtakavarga total in the strong band on both the Lagna and the ninth may describe a steadier base
+  for self and direction. Totals stay in admin evidence.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: vedic-editorial-v1
+  note: A variant uses the twelve-sign mean (about 28) on both houses. The default is 30 or more on both, which
+    is rarer.
+sources:
+- book: Bhava360 chart reflection synthesis
+  work_id: bhava360-chart-reflection-synthesis
+  edition: bhava360-chart-reflection-synthesis-v1
+  chapter: null
+  verse: null
+  other_locator: vedic.houses.sav-lagna-and-ninth-above-average
+  supports: The 30-or-more strong band applied to houses 1 and 9 together is an editorial convention. It is not
+    a classical dividing line.
+  verification: editorial-no-classical-claim
+- book: Brihat Parashara Hora Shastra
+  work_id: bphs
+  edition: bphs-av-web
+  chapter: '72'
+  verse: 1–3
+  other_locator: null
+  supports: SAV construction and aggregation only (Santhanam numbering). The threshold is not this locator.
+  verification: verified
+  tag: CLASSICAL
+confidence: medium
+review_notes: 'provenance: kiran-album-2026-12 (admin-only; never show to users). editorial-no-classical-claim for
+  the 30+ threshold. Same convention as vedic.houses.sav-tenth-above-average. Never author a user-facing weak or
+  25-or-less caution from SAV. Dormant until the fact has a producer. Kannada and Hindi are drafts for native review.'
+user_text:
+  en: Your sense of self and your sense of direction may rest on a steady base, so it can help to trust your own
+    pace.
+  kn: ನಿಮ್ಮ ಆತ್ಮವಿಶ್ವಾಸ ಮತ್ತು ದಿಕ್ಕಿನ ಅರಿವಿಗೆ ಸ್ಥಿರ ಆಧಾರ ಇರಬಹುದು; ನಿಮ್ಮದೇ ವೇಗವನ್ನು ನಂಬುವುದು ಸಹಾಯಮಾಡಬಹುದು.
+  hi: आपके आत्मविश्वास और आपकी दिशा की समझ को एक स्थिर आधार मिल सकता है, इसलिए अपनी गति पर भरोसा रखना मदद कर सकता
+    है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: natal
+  reference: lagna
+  area_strength: {}

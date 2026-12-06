@@ -1,0 +1,64 @@
+id: vedic.houses.benefic-lens-on-dusthana
+system: vedic
+topic: houses
+title: Benefic lens on the 6th, 8th and 12th houses
+doctrine_profile: vedic-editorial-v1
+approval: draft
+rule: Jupiter casts a full graha aspect onto natal whole-sign house 6, 8 or 12 counted from a stable Lagna. Occupation
+  of those houses is read separately in the planets-in-houses entries. Venus (7th aspect only) is a recorded variant,
+  not the default.
+conditions:
+  all:
+  - any:
+    - fact: d1.aspect.jupiter.house_6
+      op: eq
+      value: true
+    - fact: d1.aspect.jupiter.house_8
+      op: eq
+      value: true
+    - fact: d1.aspect.jupiter.house_12
+      op: eq
+      value: true
+meaning: A gentle Jupiter influence on a house of effort, change or release may help that theme be approached with
+  patience and perspective. This is a widely repeated maxim, not a cited verse.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: vedic-editorial-v1
+  note: The default uses Jupiter’s full aspects only. A variant also counts Venus’s 7th aspect onto houses 6, 8
+    or 12. Some schools use degree-based drishti with an orb; the KB default is whole-sign.
+sources:
+- book: Brihat Jataka
+  work_id: brihat-jataka
+  edition: brihat-jataka-iyer-brihatjataka00varaiala
+  chapter: ch.2 (Planetary aspects)
+  verse: null
+  other_locator: null
+  supports: Aspect geometry only (Jupiter’s full aspects at the 5th, 7th and 9th). The protective or easing reading
+    is a modern maxim, not this locator.
+  verification: locator_medium
+  tag: CLASSICAL
+  locator_note: The same locator is already used on vedic.aspects.jupiter-aspects-house-6/8/12. Verse left null;
+    the KB locator II.13 needs confirming.
+confidence: medium
+review_notes: 'provenance: kiran-album-2026-12 (admin-only; never show to users). Album plus maxim. Default is Jupiter
+  only (about half of charts). Venus as a 7th-aspect protector of houses 6, 8 and 12 has no clear classical statement;
+  keep it as a variant. Dedupe against vedic.aspects.jupiter-aspects-house-6, jupiter-aspects-house-8 and jupiter-aspects-house-12
+  (and the Venus house-aspect entries if that variant is ever switched on) so this combined reading and the per-house
+  aspect readings are not both shown. Never frame as protection from harm; do not use protects, removes, longevity
+  or death wording. Whole-sign aspects are the KB default. Kannada and Hindi are drafts for native review.'
+user_text:
+  en: A kindly influence on a house of effort or change may help you approach that part of life with patience.
+  kn: ಪ್ರಯತ್ನ ಅಥವಾ ಬದಲಾವಣೆಯ ಮನೆಯ ಮೇಲೆ ಸೌಮ್ಯ ಪ್ರಭಾವ ಇದ್ದರೆ, ಜೀವನದ ಆ ಭಾಗವನ್ನು ತಾಳ್ಮೆಯಿಂದ ಎದುರಿಸಲು ಸಹಾಯವಾಗಬಹುದು.
+  hi: प्रयास या बदलाव वाले भाव पर सौम्य प्रभाव हो तो जीवन के उस हिस्से को धैर्य से संभालने में मदद मिल सकती है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: context
+  time_scope: natal
+  reference: lagna
+  area_strength: {}

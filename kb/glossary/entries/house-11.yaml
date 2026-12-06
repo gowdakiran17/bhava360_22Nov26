@@ -73,6 +73,8 @@ used_by:
 - vedic.houses.moon-house-11
 - vedic.houses.rahu-house-11
 - vedic.houses.saturn-house-11
+- vedic.houses.sav-eleventh-and-lagna-lead
+- vedic.houses.sav-eleventh-exceeds-tenth-and-twelfth
 - vedic.houses.sun-house-11
 - vedic.houses.venus-house-11
 - vedic.planets-in-houses.jupiter-house-11
@@ -102,6 +104,7 @@ used_by:
 - vedic.transits.sun-moon-house-11
 - vedic.transits.venus-lagna-house-11
 - vedic.transits.venus-moon-house-11
+- vedic.yoga-candidates.brahma
 - western.labels.house-11
 - western.natal.jupiter-house-11
 - western.natal.mars-house-11

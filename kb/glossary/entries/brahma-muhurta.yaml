@@ -12,8 +12,9 @@ meaning:
   kn: ಸೂರ್ಯೋದಯದ ಮೊದಲು ಶಾಂತ ಚಟುವಟಿಕೆಗೆ ಬಳಸುವ ಸಾಂಪ್ರದಾಯಿಕ ಅವಧಿ.
   hi: सूर्योदय के पहले शांत गतिविधियों के लिए चुना जाने वाला पारंपरिक समय।
 admin_note: 'Application in vedic.panchang.brahma-muhurta: Before the specified sunrise select slot 14 of 15 of the night
-  beginning at the previous sunset; endpoints are two and one seasonal night muhurtas before sunrise.'
+  beginning at the previous sunset; endpoints are two and one seasonal night muhurtas before sunrise. Distinct from vedic.yoga-candidates.brahma (Brahma yoga, benefic-lords pattern), a natal yoga of Jupiter, Venus and Mercury.'
 aliases: []
 reference_rules: []
 used_by:
 - vedic.panchang.brahma-muhurta
+- vedic.yoga-candidates.brahma

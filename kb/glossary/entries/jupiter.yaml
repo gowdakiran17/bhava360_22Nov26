@@ -145,6 +145,7 @@ used_by:
 - vedic.dashas-vimshottari.venus-jupiter-antar
 - vedic.doshas.guru-chandal
 - vedic.doshas.mars-partnership
+- vedic.houses.benefic-lens-on-dusthana
 - vedic.houses.house-10
 - vedic.houses.house-11
 - vedic.houses.house-2
@@ -275,9 +276,12 @@ used_by:
 - vedic.transits.jupiter-moon-house-9
 - vedic.transits.retrograde
 - vedic.transits.station
+- vedic.varga-links.d16-fourth-house-benefic-link
+- vedic.varga-links.d16-lagna-benefic-link
 - vedic.vargas.d2-solar-hora-majority
 - vedic.vargas.d7-jupiter-dignity
 - vedic.vargas.d9-jupiter-dignity
+- vedic.yoga-candidates.brahma
 - vedic.yogas.activation
 - vedic.yogas.adhi
 - vedic.yogas.anapha

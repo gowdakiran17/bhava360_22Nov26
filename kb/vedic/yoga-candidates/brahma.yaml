@@ -1,0 +1,637 @@
+id: vedic.yoga-candidates.brahma
+system: vedic
+topic: yoga-candidates
+title: Brahma yoga (benefic-lords pattern)
+doctrine_profile: vedic-editorial-v1
+approval: draft
+rule: Jupiter is in an angle (1, 4, 7 or 10 signs inclusive) from the ruler of house 9, Venus is in an angle from
+  the ruler of house 11, and Mercury is in an angle from the ruler of the Lagna or of house 10. All three conditions
+  must hold, and each planet must be a different graha from the lord it is measured from (strict variant). The yoga
+  therefore does not form for Aries, Cancer, Virgo or Sagittarius Lagna.
+conditions:
+  all:
+  - not:
+      fact: d1.lagna.sign
+      op: in
+      value:
+      - aries
+      - cancer
+      - virgo
+      - sagittarius
+  - any:
+    - all:
+      - fact: d1.lord_9.distance_from_lagna
+        op: eq
+        value: 1
+      - fact: d1.jupiter.distance_from_lagna
+        op: in
+        value:
+        - 1
+        - 4
+        - 7
+        - 10
+    - all:
+      - fact: d1.lord_9.distance_from_lagna
+        op: eq
+        value: 2
+      - fact: d1.jupiter.distance_from_lagna
+        op: in
+        value:
+        - 2
+        - 5
+        - 8
+        - 11
+    - all:
+      - fact: d1.lord_9.distance_from_lagna
+        op: eq
+        value: 3
+      - fact: d1.jupiter.distance_from_lagna
+        op: in
+        value:
+        - 3
+        - 6
+        - 9
+        - 12
+    - all:
+      - fact: d1.lord_9.distance_from_lagna
+        op: eq
+        value: 4
+      - fact: d1.jupiter.distance_from_lagna
+        op: in
+        value:
+        - 4
+        - 7
+        - 10
+        - 1
+    - all:
+      - fact: d1.lord_9.distance_from_lagna
+        op: eq
+        value: 5
+      - fact: d1.jupiter.distance_from_lagna
+        op: in
+        value:
+        - 5
+        - 8
+        - 11
+        - 2
+    - all:
+      - fact: d1.lord_9.distance_from_lagna
+        op: eq
+        value: 6
+      - fact: d1.jupiter.distance_from_lagna
+        op: in
+        value:
+        - 6
+        - 9
+        - 12
+        - 3
+    - all:
+      - fact: d1.lord_9.distance_from_lagna
+        op: eq
+        value: 7
+      - fact: d1.jupiter.distance_from_lagna
+        op: in
+        value:
+        - 7
+        - 10
+        - 1
+        - 4
+    - all:
+      - fact: d1.lord_9.distance_from_lagna
+        op: eq
+        value: 8
+      - fact: d1.jupiter.distance_from_lagna
+        op: in
+        value:
+        - 8
+        - 11
+        - 2
+        - 5
+    - all:
+      - fact: d1.lord_9.distance_from_lagna
+        op: eq
+        value: 9
+      - fact: d1.jupiter.distance_from_lagna
+        op: in
+        value:
+        - 9
+        - 12
+        - 3
+        - 6
+    - all:
+      - fact: d1.lord_9.distance_from_lagna
+        op: eq
+        value: 10
+      - fact: d1.jupiter.distance_from_lagna
+        op: in
+        value:
+        - 10
+        - 1
+        - 4
+        - 7
+    - all:
+      - fact: d1.lord_9.distance_from_lagna
+        op: eq
+        value: 11
+      - fact: d1.jupiter.distance_from_lagna
+        op: in
+        value:
+        - 11
+        - 2
+        - 5
+        - 8
+    - all:
+      - fact: d1.lord_9.distance_from_lagna
+        op: eq
+        value: 12
+      - fact: d1.jupiter.distance_from_lagna
+        op: in
+        value:
+        - 12
+        - 3
+        - 6
+        - 9
+  - any:
+    - all:
+      - fact: d1.lord_11.distance_from_lagna
+        op: eq
+        value: 1
+      - fact: d1.venus.distance_from_lagna
+        op: in
+        value:
+        - 1
+        - 4
+        - 7
+        - 10
+    - all:
+      - fact: d1.lord_11.distance_from_lagna
+        op: eq
+        value: 2
+      - fact: d1.venus.distance_from_lagna
+        op: in
+        value:
+        - 2
+        - 5
+        - 8
+        - 11
+    - all:
+      - fact: d1.lord_11.distance_from_lagna
+        op: eq
+        value: 3
+      - fact: d1.venus.distance_from_lagna
+        op: in
+        value:
+        - 3
+        - 6
+        - 9
+        - 12
+    - all:
+      - fact: d1.lord_11.distance_from_lagna
+        op: eq
+        value: 4
+      - fact: d1.venus.distance_from_lagna
+        op: in
+        value:
+        - 4
+        - 7
+        - 10
+        - 1
+    - all:
+      - fact: d1.lord_11.distance_from_lagna
+        op: eq
+        value: 5
+      - fact: d1.venus.distance_from_lagna
+        op: in
+        value:
+        - 5
+        - 8
+        - 11
+        - 2
+    - all:
+      - fact: d1.lord_11.distance_from_lagna
+        op: eq
+        value: 6
+      - fact: d1.venus.distance_from_lagna
+        op: in
+        value:
+        - 6
+        - 9
+        - 12
+        - 3
+    - all:
+      - fact: d1.lord_11.distance_from_lagna
+        op: eq
+        value: 7
+      - fact: d1.venus.distance_from_lagna
+        op: in
+        value:
+        - 7
+        - 10
+        - 1
+        - 4
+    - all:
+      - fact: d1.lord_11.distance_from_lagna
+        op: eq
+        value: 8
+      - fact: d1.venus.distance_from_lagna
+        op: in
+        value:
+        - 8
+        - 11
+        - 2
+        - 5
+    - all:
+      - fact: d1.lord_11.distance_from_lagna
+        op: eq
+        value: 9
+      - fact: d1.venus.distance_from_lagna
+        op: in
+        value:
+        - 9
+        - 12
+        - 3
+        - 6
+    - all:
+      - fact: d1.lord_11.distance_from_lagna
+        op: eq
+        value: 10
+      - fact: d1.venus.distance_from_lagna
+        op: in
+        value:
+        - 10
+        - 1
+        - 4
+        - 7
+    - all:
+      - fact: d1.lord_11.distance_from_lagna
+        op: eq
+        value: 11
+      - fact: d1.venus.distance_from_lagna
+        op: in
+        value:
+        - 11
+        - 2
+        - 5
+        - 8
+    - all:
+      - fact: d1.lord_11.distance_from_lagna
+        op: eq
+        value: 12
+      - fact: d1.venus.distance_from_lagna
+        op: in
+        value:
+        - 12
+        - 3
+        - 6
+        - 9
+  - any:
+    - any:
+      - all:
+        - fact: d1.lord_1.distance_from_lagna
+          op: eq
+          value: 1
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 1
+          - 4
+          - 7
+          - 10
+      - all:
+        - fact: d1.lord_1.distance_from_lagna
+          op: eq
+          value: 2
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 2
+          - 5
+          - 8
+          - 11
+      - all:
+        - fact: d1.lord_1.distance_from_lagna
+          op: eq
+          value: 3
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 3
+          - 6
+          - 9
+          - 12
+      - all:
+        - fact: d1.lord_1.distance_from_lagna
+          op: eq
+          value: 4
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 4
+          - 7
+          - 10
+          - 1
+      - all:
+        - fact: d1.lord_1.distance_from_lagna
+          op: eq
+          value: 5
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 5
+          - 8
+          - 11
+          - 2
+      - all:
+        - fact: d1.lord_1.distance_from_lagna
+          op: eq
+          value: 6
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 6
+          - 9
+          - 12
+          - 3
+      - all:
+        - fact: d1.lord_1.distance_from_lagna
+          op: eq
+          value: 7
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 7
+          - 10
+          - 1
+          - 4
+      - all:
+        - fact: d1.lord_1.distance_from_lagna
+          op: eq
+          value: 8
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 8
+          - 11
+          - 2
+          - 5
+      - all:
+        - fact: d1.lord_1.distance_from_lagna
+          op: eq
+          value: 9
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 9
+          - 12
+          - 3
+          - 6
+      - all:
+        - fact: d1.lord_1.distance_from_lagna
+          op: eq
+          value: 10
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 10
+          - 1
+          - 4
+          - 7
+      - all:
+        - fact: d1.lord_1.distance_from_lagna
+          op: eq
+          value: 11
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 11
+          - 2
+          - 5
+          - 8
+      - all:
+        - fact: d1.lord_1.distance_from_lagna
+          op: eq
+          value: 12
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 12
+          - 3
+          - 6
+          - 9
+    - any:
+      - all:
+        - fact: d1.lord_10.distance_from_lagna
+          op: eq
+          value: 1
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 1
+          - 4
+          - 7
+          - 10
+      - all:
+        - fact: d1.lord_10.distance_from_lagna
+          op: eq
+          value: 2
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 2
+          - 5
+          - 8
+          - 11
+      - all:
+        - fact: d1.lord_10.distance_from_lagna
+          op: eq
+          value: 3
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 3
+          - 6
+          - 9
+          - 12
+      - all:
+        - fact: d1.lord_10.distance_from_lagna
+          op: eq
+          value: 4
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 4
+          - 7
+          - 10
+          - 1
+      - all:
+        - fact: d1.lord_10.distance_from_lagna
+          op: eq
+          value: 5
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 5
+          - 8
+          - 11
+          - 2
+      - all:
+        - fact: d1.lord_10.distance_from_lagna
+          op: eq
+          value: 6
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 6
+          - 9
+          - 12
+          - 3
+      - all:
+        - fact: d1.lord_10.distance_from_lagna
+          op: eq
+          value: 7
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 7
+          - 10
+          - 1
+          - 4
+      - all:
+        - fact: d1.lord_10.distance_from_lagna
+          op: eq
+          value: 8
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 8
+          - 11
+          - 2
+          - 5
+      - all:
+        - fact: d1.lord_10.distance_from_lagna
+          op: eq
+          value: 9
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 9
+          - 12
+          - 3
+          - 6
+      - all:
+        - fact: d1.lord_10.distance_from_lagna
+          op: eq
+          value: 10
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 10
+          - 1
+          - 4
+          - 7
+      - all:
+        - fact: d1.lord_10.distance_from_lagna
+          op: eq
+          value: 11
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 11
+          - 2
+          - 5
+          - 8
+      - all:
+        - fact: d1.lord_10.distance_from_lagna
+          op: eq
+          value: 12
+        - fact: d1.mercury.distance_from_lagna
+          op: in
+          value:
+          - 12
+          - 3
+          - 6
+          - 9
+meaning: Learning, generosity and good company may reinforce one another and become a steady strength. Do not read
+  this as a promise of long life or high standing.
+life_areas:
+- learning
+- friends-gains
+strength_notes:
+- when:
+    any:
+    - fact: d1.jupiter.debilitated
+      op: eq
+      value: true
+    - fact: d1.venus.debilitated
+      op: eq
+      value: true
+    - fact: d1.mercury.debilitated
+      op: eq
+      value: true
+    - fact: d1.jupiter.combust
+      op: eq
+      value: true
+    - fact: d1.venus.combust
+      op: eq
+      value: true
+    - fact: d1.mercury.combust
+      op: eq
+      value: true
+  effect: weaker
+  reason: The yoga is weaker if Jupiter, Venus or Mercury is combust or debilitated, using KB states and combustion
+    orbs.
+exceptions: []
+traditions_differ:
+- profile: vedic-editorial-v1
+  note: The inclusive variant (V-A) counts a planet as in a kendra from itself and therefore fires for Aries, Cancer,
+    Virgo and Sagittarius Lagna; the default is the strict variant (V-B). Some texts count the kendra from the Lagna
+    instead of from the named lord. Some editions require Mercury to be in a kendra from the Lagna lord only, or
+    from the 10th lord only, instead of either.
+sources:
+- book: Phaladeepika
+  work_id: phaladeepika
+  edition: phaladeepika-sastri-1950
+  chapter: '6'
+  verse: null
+  other_locator: null
+  supports: Named yoga of the three natural benefics relative to the 9th, 11th, Lagna and 10th lords. Verse unverified.
+  verification: chapter-only
+  tag: CLASSICAL
+  locator_note: Chapter numbering follows the named source and may differ by edition. Exact verse is unverified
+    pending a printed-edition check.
+- book: Brihat Parashara Hora Shastra
+  work_id: bphs
+  edition: null
+  chapter: named yogas chapters (Santhanam ~ch.36; numbering varies)
+  verse: null
+  other_locator: null
+  supports: Secondary classical attribution for the same named yoga. Chapter and verse unverified; do not cite a
+    verse until a printed edition is checked.
+  verification: chapter-only
+  tag: CLASSICAL
+  locator_note: Chapter numbering follows the named source and may differ by edition. Exact verse is unverified
+    pending a printed-edition check.
+confidence: low
+review_notes: 'Named yoga, verse unverified. Default is the strict variant (V-B): a planet cannot be in a kendra
+  from itself, which for this formation is equivalent to excluding Aries, Cancer, Virgo and Sagittarius Lagna (confirmed
+  by enumerating the twelve Lagnas). evidence.reference is lagna so KB-48 withholds it when the Lagna is hidden
+  (Dev, unknown time); d1.lagna.sign is also unknown when time is unknown. Weight is secondary, not primary. Distinct
+  from the 25th calendar yoga (brahma-calendar-yoga) and from Brahma muhurta. Do not use the classical longevity
+  or fame result list. The inclusive variant (V-A) is recorded only as a tradition note. Kannada and Hindi are drafts
+  for native review.'
+user_text:
+  en: Learning, generosity and good company may reinforce one another, and sharing what you know can help.
+  kn: ಕಲಿಕೆ, ಉದಾರತೆ ಮತ್ತು ಒಳ್ಳೆಯ ಸಹವಾಸ ಪರಸ್ಪರ ಬಲಪಡಿಸಬಹುದು; ನಿಮಗೆ ತಿಳಿದದ್ದನ್ನು ಹಂಚಿಕೊಳ್ಳುವುದು ಸಹಾಯಮಾಡಬಹುದು.
+  hi: सीखना, उदारता और अच्छी संगत एक-दूसरे को बल दे सकते हैं, और जो आप जानते हैं उसे साझा करना मदद कर सकता है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: support
+  weight_class: secondary
+  time_scope: natal
+  reference: lagna
+  area_strength:
+    learning: related
+    friends-gains: related

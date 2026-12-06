@@ -96,6 +96,7 @@ used_by:
 - vedic.dashas-vimshottari.venus-sun-antar
 - vedic.dashas-vimshottari.venus-venus-antar
 - vedic.doshas.mars-partnership
+- vedic.houses.benefic-lens-on-dusthana
 - vedic.houses.house-7
 - vedic.houses.venus-house-1
 - vedic.houses.venus-house-10
@@ -225,8 +226,11 @@ used_by:
 - vedic.transits.venus-moon-house-7
 - vedic.transits.venus-moon-house-8
 - vedic.transits.venus-moon-house-9
+- vedic.varga-links.d16-fourth-house-benefic-link
+- vedic.varga-links.d16-lagna-benefic-link
 - vedic.vargas.d2-lunar-hora-majority
 - vedic.vargas.d9-venus-dignity
+- vedic.yoga-candidates.brahma
 - vedic.yogas.adhi
 - vedic.yogas.anapha
 - vedic.yogas.bheri
