@@ -843,13 +843,17 @@ export function fromVedicNatalReadings(
         ? 'dasha-lord'
         : match.factor === 'birth-star'
           ? 'janma-star'
-          : 'lagna-lord',
+          : match.factor === 'yoga'
+            ? 'natal-graha'
+            : 'lagna-lord',
       window,
       {
         ids: [match.ruleId],
         areas: match.lifeAreas,
         evidence: match.evidence,
-        rows: match.factor === 'birth-star' ? [] : ['lagna-transits'],
+        rows: match.factor === 'birth-star' ? [] : [
+          match.factor === 'yoga' ? 'houses-from-lagna' : 'lagna-transits',
+        ],
         tag: 'CLASSICAL',
       },
     );
