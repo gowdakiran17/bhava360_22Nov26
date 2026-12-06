@@ -1,10 +1,15 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, it } from 'vitest';
 import fixture from './gazetteer-fixture.json';
+
+const zip = spawnSync('zip', ['-v']);
+const unzip = spawnSync('unzip', ['-v']);
+const hasZip = !zip.error && zip.status === 0;
+const hasUnzip = !unzip.error && unzip.status === 0;
 
 it('builds a portable SQLite index from the text fixture without a GeoNames download', () => {
   const dir = mkdtempSync(join(tmpdir(), 'bhava-geonames-'));
@@ -29,7 +34,7 @@ it('builds a portable SQLite index from the text fixture without a GeoNames down
   }
 });
 
-it('joins GeoNames dump records from a cached sample and excludes duplicate and historical places', () => {
+it.skipIf(!hasZip || !hasUnzip)('joins GeoNames dump records from a cached sample and excludes duplicate and historical places (requires zip and unzip)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'bhava-geonames-cache-'));
   try {
     const row = (id: number, name: string, code: string, country: string, zone: string, feature = 'P') =>
@@ -91,6 +96,33 @@ it('warns and writes a usable fixture index when the download fails', () => {
     } finally {
       db.close();
     }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+it('restricts the GeoNames download and redirects to HTTPS', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'bhava-geonames-curl-'));
+  try {
+    const argsFile = join(dir, 'curl-args');
+    writeFileSync(join(dir, 'curl'), '#!/bin/sh\nprintf "%s\\n" "$@" > "$CURL_ARGS_FILE"\nexit 22\n', { mode: 0o755 });
+    execFileSync(process.execPath, ['scripts/geonames/build.mjs', join(dir, 'geonames.sqlite')], {
+      env: {
+        ...process.env,
+        CURL_ARGS_FILE: argsFile,
+        GEONAMES_CACHE: dir,
+        GEONAMES_SKIP_DOWNLOAD: '',
+        PATH: dir + ':' + process.env.PATH,
+      },
+      stdio: 'pipe',
+    });
+    const args = readFileSync(argsFile, 'utf8').trimEnd().split('\n');
+    for (const flag of ['--proto', '--proto-redir']) {
+      const index = args.indexOf(flag);
+      expect(index).toBeGreaterThanOrEqual(0);
+      expect(args[index + 1]).toBe('=https');
+    }
+    expect(args.at(-1)).toMatch(/^https:\/\//);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

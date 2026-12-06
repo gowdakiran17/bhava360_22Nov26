@@ -7,12 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { buildFixture, indexWriter, legacyCities, normalize } from '../../apps/api/src/consumer/gazetteer-index.mjs';
 
-const renderWeb = process.argv[2] === '--render-web';
-if (renderWeb && process.env.RENDER !== 'true') process.exit(0);
-
 const cache = resolve(process.env.GEONAMES_CACHE || fileURLToPath(new URL('./cache/', import.meta.url)));
-const output = resolve(renderWeb ? '.next/geonames.sqlite' :
-  process.argv[2] || fileURLToPath(new URL('../../apps/api/.next/geonames.sqlite', import.meta.url)));
+const output = resolve(process.argv[2] || fileURLToPath(new URL('../../apps/api/.next/geonames.sqlite', import.meta.url)));
 const fixture = fileURLToPath(new URL('../../apps/api/src/consumer/gazetteer-fixture.json', import.meta.url));
 const sources = ['IN.zip', 'cities500.zip', 'admin1CodesASCII.txt', 'admin2Codes.txt',
   'countryInfo.txt', 'timeZones.txt', 'alternatenames/IN.zip'];
@@ -53,6 +49,7 @@ async function populate(db) {
     const partial = target + '.' + process.pid + '.partial';
     try {
       execFileSync('curl', ['--fail', '--silent', '--show-error', '--location',
+        '--proto', '=https', '--proto-redir', '=https',
         '--retry', '2', '--retry-max-time', '120', '--connect-timeout', '15',
         '--max-time', '120', '--output', partial, 'https://download.geonames.org/export/dump/' + source],
       { stdio: 'inherit' });
