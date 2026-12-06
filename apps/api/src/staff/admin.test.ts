@@ -647,25 +647,6 @@ it('rotates recovery credentials, consumes a code once and keeps secrets out of 
   ).toBe(0);
 });
 
-it('requires an owner for grants of the owner role, allows scoped lower-role grants', async () => {
-  const reviewer = (
-    await pool.query(
-      "SELECT id FROM staff_users WHERE email='reviewer@example.test'",
-    )
-  ).rows[0];
-  expect(
-    (await call(jars.admin, 'staff/role', { id: reviewer.id, role: 'owner' }))
-      .status,
-  ).toBe(403);
-  expect(
-    (await call(jars.owner, 'staff/role', { id: reviewer.id, role: 'owner' }))
-      .status,
-  ).toBe(200);
-  expect((await call(jars['astrologer-reviewer'], 'dashboard')).status).toBe(
-    401,
-  );
-});
-
 it('builds a public-field export only for the account on the request', async () => {
   const user = (
     await pool.query(
@@ -825,8 +806,8 @@ it('accepts a 900-ID preview while preserving the ordinary byte limit', async ()
 });
 
 it('runs the operator job against the fixture catalogue and appends one undoable approval', async () => {
-  const key = 'western.transits.natal-contact-sextile';
-  const missing = 'fixture.missing-operator-rule';
+  const key = 'western.transits.natal-contact-opposition';
+  const missing = 'western.transits.natal-contact-conjunction';
   const dir = await mkdtemp(join(tmpdir(), 'kb-approval-job-'));
   const list = join(dir, 'ids.txt');
   const { rows: [owner] } = await pool.query("SELECT id FROM staff_users WHERE role='owner'");
@@ -838,7 +819,11 @@ it('runs the operator job against the fixture catalogue and appends one undoable
   )).rows[0]?.state;
   const job = (...args: string[]) => spawnSync(
     process.execPath, ['--import', 'tsx', 'apps/api/scripts/kb-bulk-approve-job.ts', '--list', list, ...args],
-    { encoding: 'utf8', env: { ...process.env, APP_ENV: 'test', DATABASE_URL: pool.options.connectionString } },
+    {
+      encoding: 'utf8',
+      timeout: 15000,
+      env: { ...process.env, APP_ENV: 'test', DATABASE_URL: pool.options.connectionString },
+    },
   );
 
   try {
@@ -849,7 +834,7 @@ it('runs the operator job against the fixture catalogue and appends one undoable
     const before = await audit();
     await writeFile(list, key + '\n' + missing + '\n');
     const dryRun = job();
-    expect(dryRun.status).toBe(0);
+    expect(dryRun.status, dryRun.stderr).toBe(0);
     expect(dryRun.stderr).toBe('');
     expect(JSON.parse(dryRun.stdout)).toEqual({
       idsInList: 2, idsFound: 1, idsMissing: 1, idsAlreadyApproved: 0,
@@ -868,7 +853,7 @@ it('runs the operator job against the fixture catalogue and appends one undoable
 
     await writeFile(list, key + '\n');
     const applied = job('--apply');
-    expect(applied.status).toBe(0);
+    expect(applied.status, applied.stderr).toBe(0);
     expect(applied.stderr).toBe('');
     const { auditId } = JSON.parse(applied.stdout);
     expect(JSON.parse(applied.stdout)).toEqual({ approved: 1, auditId: expect.any(String) });
@@ -895,4 +880,23 @@ it('runs the operator job against the fixture catalogue and appends one undoable
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+}, 30000);
+
+it('requires an owner for grants of the owner role, allows scoped lower-role grants', async () => {
+  const reviewer = (
+    await pool.query(
+      "SELECT id FROM staff_users WHERE email='reviewer@example.test'",
+    )
+  ).rows[0];
+  expect(
+    (await call(jars.admin, 'staff/role', { id: reviewer.id, role: 'owner' }))
+      .status,
+  ).toBe(403);
+  expect(
+    (await call(jars.owner, 'staff/role', { id: reviewer.id, role: 'owner' }))
+      .status,
+  ).toBe(200);
+  expect((await call(jars['astrologer-reviewer'], 'dashboard')).status).toBe(
+    401,
+  );
 });

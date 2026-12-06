@@ -27,7 +27,8 @@ type BulkResult = {
 async function bulkApproval(db: PoolClient, input: Input, requireDraftRows: boolean): Promise<BulkResult> {
   const { ids, mode } = input;
   demand(typeof ids === 'string' && (mode === 'preview' || mode === 'approve' || mode === 'undo'));
-  const keys = [...new Set(ids.split(/[\s,]+/).filter(Boolean))].sort();
+  const inputKeys = [...new Set(ids.split(/[\s,]+/).filter(Boolean))];
+  const keys = [...inputKeys].sort();
   demand(keys.length && keys.length <= 5000 &&
     keys.every(key => /^[A-Za-z0-9][A-Za-z0-9_.-]{0,199}$/.test(key) && /[A-Za-z]/.test(key)));
   const rules = knowledge();
@@ -73,7 +74,7 @@ async function bulkApproval(db: PoolClient, input: Input, requireDraftRows: bool
   const eligible = known.filter(key => indexed.get(key)?.state !== 'approved');
   const preview = hash([listDigest, rows]);
   if (mode === 'preview') {
-    const missing = keys.filter(key => !indexed.has(key));
+    const missing = requireDraftRows ? inputKeys.filter(key => !indexed.has(key)) : [];
     return {
       result: {
         to_approve: eligible.length,
