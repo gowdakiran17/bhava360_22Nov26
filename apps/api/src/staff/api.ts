@@ -24,10 +24,12 @@ export async function admin(req: Request, pool: Pool, c: Context) {
   try {
     const url = new URL(req.url),
       origin = req.headers.get('origin'),
-      expected = new URL(c.origin);
+      expected = new URL(c.origin),
+      host = req.headers.get('host') ?? url.host,
+      apiOrigin = process.env.API_ORIGIN || process.env.RENDER_EXTERNAL_URL;
     demand(
       expected.origin !== new URL(c.publicOrigin).origin &&
-        (req.headers.get('host') ?? url.host) === expected.host &&
+        (host === expected.host || (apiOrigin && host === new URL(apiOrigin).host)) &&
         url.pathname.startsWith('/staff/'),
       403,
       'Staff origin required',
