@@ -36,9 +36,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: While Jupiter moves through this part of your chart, seeking guidance may help you choose your next step in matters of daily duties.
-  kn: ಗುರುವಿನ ಈ ಸಂಚಾರದ ಅವಧಿಯಲ್ಲಿ ದಿನನಿತ್ಯದ ಹೊಣೆಗಳ ವಿಷಯದಲ್ಲಿ ಮಾರ್ಗದರ್ಶನ ಪಡೆಯುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
-  hi: गुरु के इस गोचर के दौरान रोज़ की ज़िम्मेदारियों के मामले में मार्गदर्शन लेना अगला कदम चुनने में मदद कर सकता है।
+  en: For now, seeking guidance may help you choose your next step in matters of daily duties.
+  kn: ಈ ಅವಧಿಯಲ್ಲಿ ದಿನನಿತ್ಯದ ಹೊಣೆಗಳ ವಿಷಯದಲ್ಲಿ ಮಾರ್ಗದರ್ಶನ ಪಡೆಯುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
+  hi: इस दौरान रोज़ की ज़िम्मेदारियों के मामले में मार्गदर्शन लेना अगला कदम चुनने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

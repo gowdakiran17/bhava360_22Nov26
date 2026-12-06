@@ -36,9 +36,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: While the Sun moves through this part of your chart, taking responsibility may help you choose your next step in matters of everyday communication.
-  kn: ಸೂರ್ಯನ ಈ ಸಂಚಾರದ ಅವಧಿಯಲ್ಲಿ ದಿನನಿತ್ಯದ ಮಾತುಕತೆಯ ವಿಷಯದಲ್ಲಿ ಹೊಣೆಗಾರಿಕೆ ವಹಿಸುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
-  hi: सूर्य के इस गोचर के दौरान रोज़मर्रा की बातचीत के मामले में ज़िम्मेदारी लेना अगला कदम चुनने में मदद कर सकता है।
+  en: For now, taking responsibility may help you choose your next step in matters of everyday communication.
+  kn: ಈ ಅವಧಿಯಲ್ಲಿ ದಿನನಿತ್ಯದ ಮಾತುಕತೆಯ ವಿಷಯದಲ್ಲಿ ಹೊಣೆಗಾರಿಕೆ ವಹಿಸುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
+  hi: इस दौरान रोज़मर्रा की बातचीत के मामले में ज़िम्मेदारी लेना अगला कदम चुनने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending
