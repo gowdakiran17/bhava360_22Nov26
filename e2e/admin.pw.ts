@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const adminOrigin = 'http://127.0.0.1:3001';
-const adminHost = new URL(adminOrigin).host;
+const upstreamHost = '127.0.0.1:3217';
 const staffCookie = '__Host-bhava-staff';
 const challenge = '__Host-bhava-staff-login';
 const device = '__Host-bhava-staff-device';
@@ -19,7 +19,7 @@ test.beforeAll(async () => {
       response.writeHead(status, { 'Content-Type': 'application/json' });
       response.end(JSON.stringify(body));
     };
-    if (request.headers.host !== adminHost || request.headers.origin !== adminOrigin)
+    if (request.headers.host !== upstreamHost || request.headers.origin !== adminOrigin)
       return reply(403, { error: 'Origin refused' });
     const cookies = new Map((request.headers.cookie ?? '').split('; ').map(pair => {
       const [name, value] = pair.split('=');
@@ -146,7 +146,7 @@ test('guards operational routes on the server and rejects a stale cookie', async
   await expect(page).toHaveURL(adminOrigin + '/');
 });
 
-test('signs in through the staff proxy, handles generic failures and signs out', async ({ page }) => {
+test('signs in through the staff proxy on a separate upstream host, handles generic failures and signs out', async ({ page }) => {
   await page.goto('/');
   const wrongPassword = randomBytes(24).toString('hex');
   await submitCredentials(page, wrongPassword);

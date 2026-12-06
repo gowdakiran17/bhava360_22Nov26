@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { Pool } from 'pg';
 import { TOTP } from 'otpauth';
 import EmbeddedPostgres from 'embedded-postgres';
-import { it, expect, beforeAll, afterAll } from 'vitest';
+import { it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { run } from '../../../../packages/db/src/local';
 import { consumer } from '../consumer/api';
 import { FixtureMailbox } from '../consumer/otp';
@@ -207,6 +207,28 @@ it('keeps consumer OTP, consumer sessions and staff credentials separate', async
       })
     ).status,
   ).toBe(403);
+});
+it('accepts the admin host and the configured API host while enforcing the admin origin', async () => {
+  const apiOrigin = 'https://api.example.test';
+  const renderUrl = 'https://api-render.example.test';
+  const dashboard = (host: string, origin = ctx.origin) =>
+    call(jars.owner, 'dashboard', undefined, ctx, { host, origin });
+
+  vi.stubEnv('API_ORIGIN', apiOrigin);
+  vi.stubEnv('RENDER_EXTERNAL_URL', renderUrl);
+  try {
+    expect((await dashboard(new URL(ctx.origin).host)).status).toBe(200);
+    expect((await dashboard(new URL(apiOrigin).host)).status).toBe(200);
+    expect((await dashboard(new URL(apiOrigin).host, ctx.publicOrigin)).status).toBe(403);
+    expect((await dashboard('foreign.example.test')).status).toBe(403);
+    expect((await dashboard(new URL(renderUrl).host)).status).toBe(403);
+
+    vi.stubEnv('API_ORIGIN', undefined);
+    expect((await dashboard(new URL(renderUrl).host)).status).toBe(200);
+    expect((await dashboard(new URL(apiOrigin).host)).status).toBe(403);
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });
 it('enforces role restrictions on every protected route before processing input', async () => {
   for (const role of roles) {

@@ -15,7 +15,7 @@ export async function staffProxy(path: string, method: 'GET' | 'POST', incoming:
     if ((origin !== null && origin !== admin.origin) || (method === 'POST' && origin !== admin.origin))
       return Response.json({ error: 'Origin refused' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
 
-    const headers: Record<string, string> = { host: admin.host, origin: admin.origin };
+    const headers: Record<string, string> = { origin: admin.origin };
     for (const key of ['cookie', 'content-type', 'user-agent', 'x-staff-csrf']) {
       const value = incoming.get(key);
       if (value !== null) headers[key] = value;
