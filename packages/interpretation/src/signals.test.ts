@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import type { NatalMatch } from '@bhava360/engine-vedic';
 import {
   fromVedicToday,
+  fromVedicNatalReadings,
   fromVedicWeek,
   fromVedicMonth,
   fromVedicDashaWindow,
@@ -342,4 +344,26 @@ it('preserves a slow series as separate passes and emits a trigger only at its e
     ['trigger', { ...window, exactUtc: pass.peakUtc[0] }],
     ['chapter', { startUtc: second.startUtc, endUtc: second.endUtc }],
   ]);
+});
+
+it('keeps yoga rule IDs, grahas and life areas on the birth-time-dependent signal', () => {
+  const ruleId = 'vedic.yoga-candidates.brahma';
+  const match: NatalMatch = {
+    ruleId,
+    lifeAreas: ['friends-gains', 'learning'],
+    factor: 'yoga',
+    layer: 'base',
+    evidence: ['jupiter', 'venus', 'mercury'],
+  };
+  expect(fromVedicNatalReadings([match], window, 'A').signals).toMatchObject([{
+    readingId: ruleId,
+    lifeAreas: match.lifeAreas,
+    factor: 'yoga',
+    layer: 'base',
+    personalAnchor: 'natal-graha',
+    needs: { birthTime: true },
+    evidence: ['vedic-natal-readings', 'yoga', ruleId, ...match.evidence],
+    tag: 'CLASSICAL',
+  }]);
+  expect(fromVedicNatalReadings([match], window, 'C').signals).toEqual([]);
 });

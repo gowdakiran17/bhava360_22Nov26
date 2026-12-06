@@ -12,7 +12,7 @@ import type { DashaWindowResult } from './dasha-window';
 export type NatalMatch = {
   ruleId: string;
   lifeAreas: string[];
-  factor: 'placement' | 'house-lord' | 'birth-star' | 'chapter-lord' | 'navamsa';
+  factor: 'placement' | 'house-lord' | 'birth-star' | 'chapter-lord' | 'navamsa' | 'yoga';
   layer: 'base' | 'chapter';
   evidence: string[];
 };
@@ -20,7 +20,12 @@ type Predicate = Parameters<typeof evaluate>[0];
 type Modifier = { when?: Predicate; effect?: string };
 export function createVedicNatalReadingEngine(port: EphemerisPort) {
   const kb = loadCatalogue();
-  const lords = resource(kb, 'signs/catalog').signs as { lord: keyof VedicFacts['grahas'] }[];
+  const signCatalog = resource(kb, 'signs/catalog').signs as {
+    id: string;
+    lord: keyof VedicFacts['grahas'];
+  }[];
+  const jupiterAspects: number[] =
+    resource(kb, 'aspects/full-graha').inclusive_distances.jupiter;
   const chapterIds = Object.keys(kb.rules).filter((id) =>
     /^vedic\.dashas-vimshottari\..+-house-lord$/.test(id),
   );
@@ -89,7 +94,7 @@ export function createVedicNatalReadingEngine(port: EphemerisPort) {
     }
     const owners = new Map<string, Facts>();
     for (let n = 1; n <= 12; n++) {
-      const lord = lords[(lagna + n - 1) % 12].lord;
+      const lord = signCatalog[(lagna + n - 1) % 12].lord;
       const facts = owners.get(lord) ?? {};
       facts['dasha.active_lord.owns_house_' + n] = true;
       owners.set(lord, facts);
@@ -102,6 +107,30 @@ export function createVedicNatalReadingEngine(port: EphemerisPort) {
         body: lord,
       });
     }
+    natalFacts['d1.lagna.sign'] = signCatalog[lagna].id;
+    const brahmaGrahas = ['jupiter', 'venus', 'mercury'];
+    for (const body of brahmaGrahas) {
+      if (signs[body] === undefined) continue;
+      natalFacts[`d1.${body}.distance_from_lagna`] =
+        natalFacts[`d1.${body}.house_from_lagna`];
+    }
+    if (signs.jupiter !== undefined) {
+      for (const house of [6, 8, 12]) {
+        natalFacts[`d1.aspect.jupiter.house_${house}`] =
+          jupiterAspects.includes(distance(lagna + house - 1, signs.jupiter));
+      }
+    }
+    // The combined lens is the only reading emitted here for Jupiter's aspects to houses 6, 8 and 12.
+    match('vedic.houses.benefic-lens-on-dusthana', 'yoga', natalFacts, ['jupiter']);
+
+    // In the strict variant Mercury cannot supply its own angular reference.
+    const brahmaFacts = { ...natalFacts };
+    for (const house of [1, 10]) {
+      if (signCatalog[(lagna + house - 1) % 12].lord === 'mercury')
+        delete brahmaFacts[`d1.lord_${house}.distance_from_lagna`];
+    }
+    match('vedic.yoga-candidates.brahma', 'yoga', brahmaFacts, brahmaGrahas);
+
     for (const { id, factor, body } of candidates)
       match(id, factor, natalFacts, [body]);
     for (const { level, lord } of active) {
@@ -127,7 +156,7 @@ export function createVedicNatalReadingEngine(port: EphemerisPort) {
       ].includes(label);
     }
     const rising = d1.lagna?.interpretationSign;
-    const seventh = rising ? lords[(rising + 5) % 12].lord : undefined;
+    const seventh = rising ? signCatalog[(rising + 5) % 12].lord : undefined;
     const facts = {
       'varga.d9.vargottama': bodies.some(body => d1[body].interpretationSign !== null &&
         d1[body].interpretationSign === positions[body].interpretationSign),
