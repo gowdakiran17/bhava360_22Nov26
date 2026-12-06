@@ -150,10 +150,10 @@ export async function consents(
     if (fullUpdate && required.some((purpose) => body[purpose] !== true))
       throw new ApiError(400, 'requiredConsent');
     const purposes = fullUpdate
-      ? [...required, ...optional]
+      ? [...required, ...optional.filter((purpose) => typeof body[purpose] === 'boolean')]
       : optional.filter((purpose) => Object.hasOwn(body, purpose));
     for (const purpose of purposes) {
-      const granted = fullUpdate ? (body[purpose] ?? false) : body[purpose];
+      const granted = body[purpose];
       if (typeof granted !== 'boolean') return invalid();
       await db.query(
         'INSERT INTO consents(user_id,purpose,version,required,granted) VALUES ($1,$2,$3,$4,$5)',

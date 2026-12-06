@@ -261,7 +261,7 @@ it('persists scoped sessions, profiles and consent decisions', async () => {
     (await call('consents', 'POST', { ...consent, terms: false })).status,
   ).toBe(400);
   const records = await (await call('consents', 'POST', consent)).json();
-  expect(records).toHaveLength(6);
+  expect(records).toHaveLength(4);
   expect(records[0]).toMatchObject({
     version: 'fixture-v1',
     recorded_at: expect.any(String),
@@ -741,7 +741,7 @@ it('records optional consent without creating required rows and validates both u
       purpose: 'ai', granted: true, required: false, version, recorded_at: expect.any(String),
     }]);
 
-    const required = await save({ adult: false, terms: true });
+    const required = await save({ adult: true, terms: true });
     expect(required.status).toBe(400);
     expect(await required.json()).toMatchObject({ error: 'requiredConsent' });
     for (const ai of [null, 'true']) {
@@ -750,6 +750,17 @@ it('records optional consent without creating required rows and validates both u
       expect(await invalid.json()).toMatchObject({ error: 'invalid' });
     }
     expect(await (await call('consents', 'GET', undefined, auth)).json()).toEqual(recorded);
+
+    const full = await save({ adult: true, terms: true, birthDetails: true });
+    expect(full.status).toBe(200);
+    const expected = [
+      ...recorded,
+      ...['adult', 'birthDetails', 'terms'].map((purpose) => ({
+        purpose, version, granted: true, required: true, recorded_at: expect.any(String),
+      })),
+    ];
+    expect(await full.json()).toEqual(expected);
+    expect(await (await call('consents', 'GET', undefined, auth)).json()).toEqual(expected);
   } finally {
     await pool.query('DELETE FROM users WHERE id=$1', [user.id]);
   }
