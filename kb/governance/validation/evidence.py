@@ -47,8 +47,12 @@ def validate(rules, read, require, root):
         if transit or key=='vedic.transits.saturn-moon':
             g,h=(transit[1],int(transit[2])) if transit else ('saturn',1)
             supportive=h in (raw[g] if g in raw else [3,6,11])
+            weight = 'primary' if g in slow else 'secondary'
+            if g in ('rahu', 'ketu'):
+                weight = 'modifier'
+                require(row.get('visibility') == 'admin-only' and contribution(block, policy) is None, key)
             require((d,block['reference'],block['time_scope'],block['weight_class'])==
-                    ('support' if supportive else 'caution','moon','transit','primary' if g in slow else 'secondary'),key)
+                    ('support' if supportive else 'caution','moon','transit',weight),key)
             require(('supportive' if supportive else 'adjustments') in row['rule'],key+' classification text')
             gochara+=1
         if row['topic']=='house-lords' and row['house_pair']['source_house'] in (6,8,12) and row['house_pair']['occupied_house'] in (6,8,12):
