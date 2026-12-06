@@ -11,7 +11,7 @@ conditions:
   - fact: varga.d7.fifth_lord_dignity
     op: eq
     value: true
-meaning: You may explore how you offer guidance and share the work of caring for others.
+meaning: The planet linked to children may support finding a steady rhythm for the time you spend together.
 life_areas:
 - children
 strength_notes: []
@@ -35,9 +35,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You may explore how you offer guidance and share the work of caring for others.
-  kn: ನೀವು ಹೇಗೆ ಮಾರ್ಗದರ್ಶನ ನೀಡುತ್ತೀರಿ ಮತ್ತು ಆರೈಕೆಯ ಕೆಲಸವನ್ನು ಹಂಚಿಕೊಳ್ಳುತ್ತೀರಿ ಎಂದು ಯೋಚಿಸಬಹುದು.
-  hi: आप देख सकते हैं कि आप मार्गदर्शन कैसे देते हैं और देखभाल की ज़िम्मेदारी कैसे बाँटते हैं।
+  en: The planet linked to children may support finding a steady rhythm for the time you spend together.
+  kn: ಮಕ್ಕಳಿಗೆ ಸಂಬಂಧಿಸಿದ ಗ್ರಹವು ಒಟ್ಟಿಗೆ ಕಳೆಯುವ ಸಮಯಕ್ಕೆ ಸ್ಥಿರ ಲಯ ಕಂಡುಕೊಳ್ಳಲು ನೆರವಾಗಬಹುದು.
+  hi: बच्चों से जुड़ा ग्रह साथ बिताए जाने वाले समय की एक नियमित लय बनाने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

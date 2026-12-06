@@ -4,10 +4,11 @@ topic: yoga-candidates
 title: Brahma yoga (benefic-lords pattern)
 doctrine_profile: vedic-editorial-v1
 approval: draft
-rule: Jupiter is in an angle (1, 4, 7 or 10 signs inclusive) from the ruler of house 9, Venus is in an angle from
-  the ruler of house 11, and Mercury is in an angle from the ruler of the Lagna or of house 10. All three conditions
-  must hold, and each planet must be a different graha from the lord it is measured from (strict variant). The yoga
-  therefore does not form for Aries, Cancer, Virgo or Sagittarius Lagna.
+rule: Jupiter is in an angle (1, 4, 7 or 10 signs inclusive) from the ruler of house 9, Venus is in an angle from the ruler
+    of house 11, and Mercury is in an angle from the ruler of the Lagna or of house 10. All three conditions must hold,
+    and each planet must be a different graha from the lord it is measured from (strict variant). The yoga therefore does
+    not form for Aries, Cancer, Virgo or Sagittarius Lagna. For Gemini Lagna, Mercury is the Lagna lord, so only the 10th-lord
+    branch is eligible and that lord must be a different graha.
 conditions:
   all:
   - not:
@@ -285,139 +286,144 @@ conditions:
         - 6
         - 9
   - any:
-    - any:
-      - all:
-        - fact: d1.lord_1.distance_from_lagna
+    - all:
+      - not:
+          fact: d1.lagna.sign
           op: eq
-          value: 1
-        - fact: d1.mercury.distance_from_lagna
-          op: in
-          value:
-          - 1
-          - 4
-          - 7
-          - 10
-      - all:
-        - fact: d1.lord_1.distance_from_lagna
-          op: eq
-          value: 2
-        - fact: d1.mercury.distance_from_lagna
-          op: in
-          value:
-          - 2
-          - 5
-          - 8
-          - 11
-      - all:
-        - fact: d1.lord_1.distance_from_lagna
-          op: eq
-          value: 3
-        - fact: d1.mercury.distance_from_lagna
-          op: in
-          value:
-          - 3
-          - 6
-          - 9
-          - 12
-      - all:
-        - fact: d1.lord_1.distance_from_lagna
-          op: eq
-          value: 4
-        - fact: d1.mercury.distance_from_lagna
-          op: in
-          value:
-          - 4
-          - 7
-          - 10
-          - 1
-      - all:
-        - fact: d1.lord_1.distance_from_lagna
-          op: eq
-          value: 5
-        - fact: d1.mercury.distance_from_lagna
-          op: in
-          value:
-          - 5
-          - 8
-          - 11
-          - 2
-      - all:
-        - fact: d1.lord_1.distance_from_lagna
-          op: eq
-          value: 6
-        - fact: d1.mercury.distance_from_lagna
-          op: in
-          value:
-          - 6
-          - 9
-          - 12
-          - 3
-      - all:
-        - fact: d1.lord_1.distance_from_lagna
-          op: eq
-          value: 7
-        - fact: d1.mercury.distance_from_lagna
-          op: in
-          value:
-          - 7
-          - 10
-          - 1
-          - 4
-      - all:
-        - fact: d1.lord_1.distance_from_lagna
-          op: eq
-          value: 8
-        - fact: d1.mercury.distance_from_lagna
-          op: in
-          value:
-          - 8
-          - 11
-          - 2
-          - 5
-      - all:
-        - fact: d1.lord_1.distance_from_lagna
-          op: eq
-          value: 9
-        - fact: d1.mercury.distance_from_lagna
-          op: in
-          value:
-          - 9
-          - 12
-          - 3
-          - 6
-      - all:
-        - fact: d1.lord_1.distance_from_lagna
-          op: eq
-          value: 10
-        - fact: d1.mercury.distance_from_lagna
-          op: in
-          value:
-          - 10
-          - 1
-          - 4
-          - 7
-      - all:
-        - fact: d1.lord_1.distance_from_lagna
-          op: eq
-          value: 11
-        - fact: d1.mercury.distance_from_lagna
-          op: in
-          value:
-          - 11
-          - 2
-          - 5
-          - 8
-      - all:
-        - fact: d1.lord_1.distance_from_lagna
-          op: eq
-          value: 12
-        - fact: d1.mercury.distance_from_lagna
-          op: in
-          value:
-          - 12
-          - 3
-          - 6
-          - 9
+          value: gemini
+      - any:
+        - all:
+          - fact: d1.lord_1.distance_from_lagna
+            op: eq
+            value: 1
+          - fact: d1.mercury.distance_from_lagna
+            op: in
+            value:
+            - 1
+            - 4
+            - 7
+            - 10
+        - all:
+          - fact: d1.lord_1.distance_from_lagna
+            op: eq
+            value: 2
+          - fact: d1.mercury.distance_from_lagna
+            op: in
+            value:
+            - 2
+            - 5
+            - 8
+            - 11
+        - all:
+          - fact: d1.lord_1.distance_from_lagna
+            op: eq
+            value: 3
+          - fact: d1.mercury.distance_from_lagna
+            op: in
+            value:
+            - 3
+            - 6
+            - 9
+            - 12
+        - all:
+          - fact: d1.lord_1.distance_from_lagna
+            op: eq
+            value: 4
+          - fact: d1.mercury.distance_from_lagna
+            op: in
+            value:
+            - 4
+            - 7
+            - 10
+            - 1
+        - all:
+          - fact: d1.lord_1.distance_from_lagna
+            op: eq
+            value: 5
+          - fact: d1.mercury.distance_from_lagna
+            op: in
+            value:
+            - 5
+            - 8
+            - 11
+            - 2
+        - all:
+          - fact: d1.lord_1.distance_from_lagna
+            op: eq
+            value: 6
+          - fact: d1.mercury.distance_from_lagna
+            op: in
+            value:
+            - 6
+            - 9
+            - 12
+            - 3
+        - all:
+          - fact: d1.lord_1.distance_from_lagna
+            op: eq
+            value: 7
+          - fact: d1.mercury.distance_from_lagna
+            op: in
+            value:
+            - 7
+            - 10
+            - 1
+            - 4
+        - all:
+          - fact: d1.lord_1.distance_from_lagna
+            op: eq
+            value: 8
+          - fact: d1.mercury.distance_from_lagna
+            op: in
+            value:
+            - 8
+            - 11
+            - 2
+            - 5
+        - all:
+          - fact: d1.lord_1.distance_from_lagna
+            op: eq
+            value: 9
+          - fact: d1.mercury.distance_from_lagna
+            op: in
+            value:
+            - 9
+            - 12
+            - 3
+            - 6
+        - all:
+          - fact: d1.lord_1.distance_from_lagna
+            op: eq
+            value: 10
+          - fact: d1.mercury.distance_from_lagna
+            op: in
+            value:
+            - 10
+            - 1
+            - 4
+            - 7
+        - all:
+          - fact: d1.lord_1.distance_from_lagna
+            op: eq
+            value: 11
+          - fact: d1.mercury.distance_from_lagna
+            op: in
+            value:
+            - 11
+            - 2
+            - 5
+            - 8
+        - all:
+          - fact: d1.lord_1.distance_from_lagna
+            op: eq
+            value: 12
+          - fact: d1.mercury.distance_from_lagna
+            op: in
+            value:
+            - 12
+            - 3
+            - 6
+            - 9
     - any:
       - all:
         - fact: d1.lord_10.distance_from_lagna
@@ -583,6 +589,10 @@ strength_notes:
 exceptions: []
 traditions_differ:
 - profile: vedic-editorial-v1
+  note: The inclusive variant (V-A) counts a graha as in a kendra from itself. In the strict default (V-B), Aries,
+    Cancer, Virgo and Sagittarius are excluded, and Gemini can qualify only through Mercury's kendra from its distinct
+    10th lord. Some editions count from the Lagna itself or require only one of the named lord branches.
+- profile: vedic-editorial-v1
   note: The inclusive variant (V-A) counts a planet as in a kendra from itself and therefore fires for Aries, Cancer,
     Virgo and Sagittarius Lagna; the default is the strict variant (V-B). Some texts count the kendra from the Lagna
     instead of from the named lord. Some editions require Mercury to be in a kendra from the Lagna lord only, or
@@ -612,13 +622,12 @@ sources:
   locator_note: Chapter numbering follows the named source and may differ by edition. Exact verse is unverified
     pending a printed-edition check.
 confidence: low
-review_notes: 'Named yoga, verse unverified. Default is the strict variant (V-B): a planet cannot be in a kendra
-  from itself, which for this formation is equivalent to excluding Aries, Cancer, Virgo and Sagittarius Lagna (confirmed
-  by enumerating the twelve Lagnas). evidence.reference is lagna so KB-48 withholds it when the Lagna is hidden
-  (Dev, unknown time); d1.lagna.sign is also unknown when time is unknown. Weight is secondary, not primary. Distinct
-  from the 25th calendar yoga (brahma-calendar-yoga) and from Brahma muhurta. Do not use the classical longevity
-  or fame result list. The inclusive variant (V-A) is recorded only as a tradition note. Kannada and Hindi are drafts
-  for native review.'
+review_notes: 'Named yoga, verse unverified. Default is the strict variant (V-B): a planet cannot be in a kendra from itself, so
+    Aries, Cancer, Virgo and Sagittarius Lagna are excluded. Gemini Lagna permits only the distinct 10th-lord branch because
+    Mercury owns Gemini. evidence.reference is lagna so KB-48 withholds it when the Lagna is hidden (Dev, unknown time);
+    d1.lagna.sign is also unknown when time is unknown. Weight is secondary, not primary. Distinct from the 25th calendar
+    yoga (brahma-calendar-yoga) and from Brahma muhurta. Do not use the classical longevity or fame result list. The inclusive
+    variant (V-A) is recorded only as a tradition note. Kannada and Hindi are drafts for native review.'
 user_text:
   en: Learning, generosity and good company may reinforce one another, and sharing what you know can help.
   kn: ಕಲಿಕೆ, ಉದಾರತೆ ಮತ್ತು ಒಳ್ಳೆಯ ಸಹವಾಸ ಪರಸ್ಪರ ಬಲಪಡಿಸಬಹುದು; ನಿಮಗೆ ತಿಳಿದದ್ದನ್ನು ಹಂಚಿಕೊಳ್ಳುವುದು ಸಹಾಯಮಾಡಬಹುದು.

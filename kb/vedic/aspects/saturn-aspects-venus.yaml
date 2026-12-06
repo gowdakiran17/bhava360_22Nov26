@@ -11,7 +11,7 @@ conditions:
   - fact: d1.aspect.saturn.venus
     op: eq
     value: true
-meaning: You can ask a partner what each of you understood before deciding together.
+meaning: Affection may feel easier to share through small gestures you can keep up over time.
 life_areas:
 - love-marriage
 - business
@@ -43,9 +43,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You can ask a partner what each of you understood before deciding together.
-  kn: ಜೊತೆಯಾಗಿ ತೀರ್ಮಾನಿಸುವ ಮೊದಲು ಒಪ್ಪಂದವನ್ನು ಇಬ್ಬರೂ ಹೇಗೆ ಅರ್ಥಮಾಡಿಕೊಂಡಿದ್ದೀರಿ ಎಂದು ಚರ್ಚಿಸಬಹುದು.
-  hi: साथ मिलकर फैसला लेने से पहले आप बात कर सकते हैं कि समझौते को दोनों ने कैसे समझा।
+  en: Affection may feel easier to share through small gestures you can keep up over time.
+  kn: ದೀರ್ಘಕಾಲ ಮುಂದುವರಿಸಬಹುದಾದ ಸಣ್ಣ ಕಾಳಜಿಯ ನಡೆಗಳಿಂದ ಪ್ರೀತಿಯನ್ನು ಹಂಚಿಕೊಳ್ಳುವುದು ಸುಲಭವಾಗಬಹುದು.
+  hi: समय के साथ निभाए जा सकने वाले छोटे-छोटे इशारों से स्नेह जताना आसान लग सकता है।
 native_review:
   kn: pending
   hi: pending

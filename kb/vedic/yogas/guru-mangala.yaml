@@ -44,6 +44,15 @@ traditions_differ:
 - profile: vedic-editorial-v1
   note: Use the stated candidate formation; extra branches in other schools need separate review.
 sources:
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Editorial formation compared with the PyJHora guru_mangala_yoga implementation.
+  verification: editorial
+  tag: EDITORIAL
 - book: PyJHora yoga implementation
   work_id: pyjhora-yoga
   edition: pyjhora-yoga-506
@@ -54,7 +63,7 @@ sources:
     copy follow the declared KB policy.
   verification: verified
 confidence: medium
-review_notes: Draft interpretation; classical locator and native-language review pending.
+review_notes: Modern/popular yoga. PyJHora is an implementation reference. Native-language review pending.
 user_text:
   en: You can turn useful advice into a practical trial.
   kn: ಉಪಯುಕ್ತ ಸಲಹೆಯನ್ನು ಚಿಕ್ಕ ಪ್ರಯೋಗದ ಮೂಲಕ ಪರೀಕ್ಷಿಸಿ ನೋಡಬಹುದು.
@@ -71,7 +80,7 @@ participants:
 - matched-formation-grahas
 evidence:
   direction: support
-  weight_class: primary
+  weight_class: secondary
   time_scope: natal
   reference: none
   area_strength: {}

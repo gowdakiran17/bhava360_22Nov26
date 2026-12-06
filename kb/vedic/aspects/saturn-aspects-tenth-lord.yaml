@@ -11,7 +11,7 @@ conditions:
   - fact: d1.aspect.saturn.tenth_lord
     op: eq
     value: true
-meaning: You can clarify who needs the result of your next task.
+meaning: A steady pace may help you meet work responsibilities that take time and repeated effort.
 life_areas:
 - career
 - business
@@ -43,9 +43,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You can clarify who needs the result of your next task.
-  kn: ನಿಮ್ಮ ಮುಂದಿನ ಕೆಲಸದ ಫಲ ಯಾರಿಗೆ ಬೇಕು ಎಂಬುದನ್ನು ಸ್ಪಷ್ಟಪಡಿಸಿಕೊಳ್ಳಬಹುದು.
-  hi: आप पता कर सकते हैं कि आपके अगले काम के नतीजे की ज़रूरत किसे है।
+  en: A steady pace may help you meet work responsibilities that take time and repeated effort.
+  kn: ಸಮಯ ಮತ್ತು ನಿರಂತರ ಪ್ರಯತ್ನ ಬೇಕಾದ ಕೆಲಸದ ಹೊಣೆಗಳನ್ನು ನಿಭಾಯಿಸಲು ಸ್ಥಿರ ಗತಿ ನೆರವಾಗಬಹುದು.
+  hi: जिन काम की ज़िम्मेदारियों में समय और लगातार मेहनत लगती है, उन्हें निभाने में स्थिर गति मदद कर सकती है।
 native_review:
   kn: pending
   hi: pending

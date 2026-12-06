@@ -11,7 +11,7 @@ conditions:
   - fact: transit.saturn.distance_from_lagna
     op: eq
     value: 5
-meaning: In matters of creative learning, practising patience may help you decide what to do next.
+meaning: While Saturn moves through this part of your chart, practising patience may help you choose your next step in matters of creative learning.
 life_areas:
 - children
 - learning
@@ -36,9 +36,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: In matters of creative learning, practising patience may help you decide what to do next.
-  kn: ಸೃಜನಶೀಲ ಕಲಿಕೆ ವಿಷಯದಲ್ಲಿ ತಾಳ್ಮೆಯಿಂದಿರುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
-  hi: रचनात्मक सीख के मामलों में धैर्य रखना अगला कदम चुनने में मदद कर सकता है।
+  en: For now, practising patience may help you choose your next step in matters of creative learning.
+  kn: ಈ ಅವಧಿಯಲ್ಲಿ ಸೃಜನಶೀಲ ಕಲಿಕೆಯ ವಿಷಯದಲ್ಲಿ ತಾಳ್ಮೆ ವಹಿಸುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
+  hi: इस दौरान रचनात्मक ढंग से सीखने के मामले में धैर्य रखना अगला कदम चुनने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

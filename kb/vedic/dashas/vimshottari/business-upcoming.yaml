@@ -30,9 +30,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: You can discuss a new initiative with a business partner.
-  kn: ಪಾಲುದಾರರೊಂದಿಗೆ ಹೊಸ ಪ್ರಯತ್ನದ ಬಗ್ಗೆ ಮಾತನಾಡಬಹುದು.
-  hi: साझेदार के साथ नई पहल पर बात कर सकते हैं।
+  en: You may wish to review a partnership or launch plan during this period.
+  kn: ಈ ಅವಧಿಯಲ್ಲಿ ಪಾಲುದಾರಿಕೆ ಅಥವಾ ಹೊಸ ಆರಂಭದ ಯೋಜನೆಯನ್ನು ಪರಾಮರ್ಶಿಸಬಹುದು.
+  hi: इस अवधि में आप किसी साझेदारी या नई शुरुआत की योजना पर फिर से विचार कर सकते हैं।
 native_review:
   kn: pending
   hi: pending

@@ -11,7 +11,7 @@ conditions:
   - fact: transit.jupiter.distance_from_lagna
     op: eq
     value: 2
-meaning: In matters of family resources, seeking guidance may help you decide what to do next.
+meaning: While Jupiter moves through this part of your chart, seeking guidance may help you choose your next step in matters of family resources.
 life_areas:
 - money
 - family-home
@@ -36,9 +36,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: In matters of family resources, seeking guidance may help you decide what to do next.
-  kn: ಕುಟುಂಬದ ಸಂಪನ್ಮೂಲಗಳು ವಿಷಯದಲ್ಲಿ ಮಾರ್ಗದರ್ಶನ ಪಡೆಯುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
-  hi: पारिवारिक संसाधन के मामलों में मार्गदर्शन लेना अगला कदम चुनने में मदद कर सकता है।
+  en: For now, seeking guidance may help you choose your next step in matters of family resources.
+  kn: ಈ ಅವಧಿಯಲ್ಲಿ ಕುಟುಂಬದ ಸಂಪನ್ಮೂಲಗಳ ವಿಷಯದಲ್ಲಿ ಮಾರ್ಗದರ್ಶನ ಪಡೆಯುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
+  hi: इस दौरान पारिवारिक संसाधनों के मामले में मार्गदर्शन लेना अगला कदम चुनने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

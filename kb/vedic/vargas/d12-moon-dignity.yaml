@@ -11,7 +11,7 @@ conditions:
   - fact: varga.d12.moon_dignity
     op: eq
     value: true
-meaning: You may recognize an influence from your upbringing in a habit you still value.
+meaning: A well-supported Moon may help you draw comfort from familiar ways your family shows care.
 life_areas:
 - family-home
 strength_notes: []
@@ -35,9 +35,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You may recognize an influence from your upbringing in a habit you still value.
-  kn: ನೀವು ಈಗಲೂ ಮೆಚ್ಚುವ ಅಭ್ಯಾಸದಲ್ಲಿ ನಿಮ್ಮ ಬಾಲ್ಯದ ಪ್ರಭಾವವನ್ನು ಗುರುತಿಸಬಹುದು.
-  hi: आज भी आपको प्रिय किसी आदत में परवरिश की छाप दिख सकती है।
+  en: A well-supported Moon may help you draw comfort from familiar ways your family shows care.
+  kn: ಬೆಂಬಲವಿರುವ ಚಂದ್ರನು ನಿಮ್ಮ ಕುಟುಂಬ ಕಾಳಜಿ ತೋರುವ ಪರಿಚಿತ ವಿಧಾನಗಳಲ್ಲಿ ನೆಮ್ಮದಿ ಕಾಣಲು ನೆರವಾಗಬಹುದು.
+  hi: अनुकूल स्थिति में चंद्रमा परिवार के जाने-पहचाने देखभाल के तरीकों से सुकून पाने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

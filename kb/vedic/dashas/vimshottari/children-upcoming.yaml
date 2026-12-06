@@ -30,9 +30,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: You may enjoy making space to listen to a child you care for.
-  kn: ಮಗುವಿನ ಮಾತು ಕೇಳಲು ಸಮಯ ಕೊಡುವುದು ಸಂತಸ ನೀಡಬಹುದು.
-  hi: बच्चे की बात सुनने के लिए समय निकालना अच्छा लग सकता है।
+  en: This period may prompt a conversation about care and learning.
+  kn: ಈ ಅವಧಿಯಲ್ಲಿ ಆರೈಕೆ ಮತ್ತು ಕಲಿಕೆಯ ಬಗ್ಗೆ ಮಾತುಕತೆ ನಡೆಯಬಹುದು.
+  hi: इस अवधि में देखभाल और सीखने पर बातचीत हो सकती है।
 native_review:
   kn: pending
   hi: pending

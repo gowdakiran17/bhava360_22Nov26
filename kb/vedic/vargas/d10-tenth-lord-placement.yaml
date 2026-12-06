@@ -11,8 +11,7 @@ conditions:
   - fact: varga.d10.tenth_lord_placement
     op: eq
     value: true
-meaning: You may notice which responsibilities suit you by comparing your daily work with the role others rely on
-  you to fill.
+meaning: The responsibilities at the heart of your work may give you a clear place to put your skills into practice.
 life_areas:
 - career
 strength_notes: []
@@ -36,12 +35,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You may notice which responsibilities suit you by comparing your daily work with the role others rely on you
-    to fill.
-  kn: ದಿನನಿತ್ಯದ ಕೆಲಸ ಮತ್ತು ಇತರರು ನಿಮ್ಮಿಂದ ನಿರೀಕ್ಷಿಸುವ ಪಾತ್ರವನ್ನು ಹೋಲಿಸಿದಾಗ ಯಾವ ಜವಾಬ್ದಾರಿಗಳು ನಿಮಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತವೆ
-    ಎಂದು ತಿಳಿಯಬಹುದು.
-  hi: रोज़ के काम और दूसरों की आपसे अपेक्षाओं को साथ देखकर आप समझ सकते हैं कि कौन सी ज़िम्मेदारियाँ आपको अनुकूल लगती
-    हैं।
+  en: The responsibilities at the heart of your work may give you a clear place to put your skills into practice.
+  kn: ಕೆಲಸದ ಮುಖ್ಯ ಹೊಣೆಗಾರಿಕೆಗಳು ನಿಮ್ಮ ಕೌಶಲಗಳನ್ನು ಬಳಸಲು ಸ್ಪಷ್ಟ ಅವಕಾಶ ನೀಡಬಹುದು.
+  hi: काम की मुख्य ज़िम्मेदारियाँ आपके कौशल को व्यवहार में लाने का स्पष्ट अवसर दे सकती हैं।
 native_review:
   kn: pending
   hi: pending

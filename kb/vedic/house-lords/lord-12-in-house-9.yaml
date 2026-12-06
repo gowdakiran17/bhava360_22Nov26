@@ -42,6 +42,13 @@ strength_notes:
   reason: The source lord’s sign dignity can support its ability to carry the house topic.
 exceptions:
 - when:
+    fact: d1.bound_house_lord.also_owns_angle_or_trine
+    op: eq
+    value: true
+  effect: soften
+  reason: Combine both lordships of this graha into one context reading when the other house is an angle or trine.
+    The caution and support must not render as separate lines for the same graha and placement.
+- when:
     fact: d1.bound_house_lord.debilitated
     op: eq
     value: true
@@ -86,7 +93,9 @@ sources:
   verification: verified
 confidence: medium
 review_notes: 'Yoga links require their own predicates on the same lord pair. Native review pending. BPHS ch.24 and Phaladeepika
-  ch.15: difficult-house ownership qualifies the placement.'
+    ch.15: difficult-house ownership qualifies the placement. Check the BPHS ch.34 eighth-lord exemptions before synthesis.
+    For a non-exempt dual lord, combine both lordships in one context reading for the same graha and placement. The engine
+    must emit the bound facts and implement the merge. Missing facts are unknown.'
 user_text:
   en: When setting aside time or money, you can consider which piece of advice fits the situation.
   kn: ಸಮಯ ಅಥವಾ ಹಣ ಮೀಸಲಿಡುವಾಗ ಯಾವ ಸಲಹೆ ಈ ಸಂದರ್ಭಕ್ಕೆ ಹೊಂದುತ್ತದೆ ಎಂದು ಯೋಚಿಸಬಹುದು.

@@ -11,7 +11,7 @@ conditions:
   - fact: varga.d12.sun_dignity
     op: eq
     value: true
-meaning: You may recognize an influence from your upbringing in a habit you still value.
+meaning: A well-supported Sun may help you decide which examples set by your elders you want to carry forward.
 life_areas:
 - family-home
 strength_notes: []
@@ -35,9 +35,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You may recognize an influence from your upbringing in a habit you still value.
-  kn: ನೀವು ಈಗಲೂ ಮೆಚ್ಚುವ ಅಭ್ಯಾಸದಲ್ಲಿ ನಿಮ್ಮ ಬಾಲ್ಯದ ಪ್ರಭಾವವನ್ನು ಗುರುತಿಸಬಹುದು.
-  hi: आज भी आपको प्रिय किसी आदत में परवरिश की छाप दिख सकती है।
+  en: A well-supported Sun may help you decide which examples set by your elders you want to carry forward.
+  kn: ಬೆಂಬಲವಿರುವ ಸೂರ್ಯನು ಹಿರಿಯರು ಹಾಕಿಕೊಟ್ಟ ಯಾವ ಮಾದರಿಯನ್ನು ಮುಂದುವರಿಸಬೇಕು ಎಂದು ನಿರ್ಧರಿಸಲು ನೆರವಾಗಬಹುದು.
+  hi: अनुकूल स्थिति में सूर्य यह तय करने में मदद कर सकता है कि बड़ों के कौन-से उदाहरण आप आगे अपनाना चाहते हैं।
 native_review:
   kn: pending
   hi: pending

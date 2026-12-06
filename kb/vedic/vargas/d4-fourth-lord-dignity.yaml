@@ -11,7 +11,7 @@ conditions:
   - fact: varga.d4.fourth_lord_dignity
     op: eq
     value: true
-meaning: You may reflect on which kinds of support help a place feel like home.
+meaning: The planet that guides home matters may lend steadiness to practical decisions about where you live.
 life_areas:
 - property-vehicles
 strength_notes: []
@@ -35,9 +35,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You may reflect on which kinds of support help a place feel like home.
-  kn: ಯಾವ ಬೆಂಬಲದಿಂದ ಒಂದು ಸ್ಥಳ ನಿಮ್ಮ ಮನೆಯಂತೆ ಅನಿಸುತ್ತದೆ ಎಂದು ಯೋಚಿಸಬಹುದು.
-  hi: आप सोच सकते हैं कि किस तरह के सहारे से कोई जगह घर जैसी लगती है।
+  en: The planet that guides home matters may lend steadiness to practical decisions about where you live.
+  kn: ಮನೆಯ ವಿಷಯಗಳಿಗೆ ದಿಕ್ಕು ನೀಡುವ ಗ್ರಹವು ನೀವು ವಾಸಿಸುವ ಸ್ಥಳದ ಬಗ್ಗೆ ಪ್ರಾಯೋಗಿಕ ನಿರ್ಧಾರಗಳಿಗೆ ಸ್ಥಿರತೆ ನೀಡಬಹುದು.
+  hi: घर के मामलों का मार्गदर्शन करने वाला ग्रह रहने की जगह से जुड़े व्यावहारिक फ़ैसलों में स्थिरता दे सकता है।
 native_review:
   kn: pending
   hi: pending

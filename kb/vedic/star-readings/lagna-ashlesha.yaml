@@ -4,13 +4,13 @@ topic: star-readings
 title: Lagna ashlesha
 doctrine_profile: vedic-editorial-v1
 approval: draft
-rule: Bind the stable ascendant star; read its symbol as an approach to a new situation.
+rule: Bind the stable ascendant star. Ashlesha belongs to the tikshna class in Brihat Samhita ch.98 v.7.
 conditions:
   all:
   - fact: d1.lagna.nakshatra
     op: eq
     value: ashlesha
-meaning: You can begin a new relationship by asking what feels comfortable for each of you.
+meaning: You may find it useful to focus carefully on a task that calls for precision.
 life_areas: []
 strength_notes: []
 exceptions: []
@@ -26,11 +26,12 @@ sources:
     the later verses indicated.
   verification: verified
 confidence: medium
-review_notes: Draft editorial reflection. Kannada and Hindi native review pending.
+review_notes: The source classifies Ashlesha as tikshna. The precision prompt is a mild editorial reflection on that classification.
+    Native review pending.
 user_text:
-  en: You can begin a new relationship by asking what feels comfortable for each of you.
-  kn: ಹೊಸ ಸಂಬಂಧದಲ್ಲಿ ಯಾವ ಮಿತಿ ಇಬ್ಬರಿಗೂ ಹಿತವೆಂದು ಕೇಳಬಹುದು.
-  hi: नए रिश्ते में पूछ सकते हैं कि कौन सी सीमा दोनों के लिए सहज होगी।
+  en: You may find it useful to focus carefully on a task that calls for precision.
+  kn: ನಿಖರತೆ ಬೇಕಾದ ಕೆಲಸದ ಮೇಲೆ ಎಚ್ಚರಿಕೆಯಿಂದ ಗಮನ ಕೇಂದ್ರೀಕರಿಸುವುದು ನೆರವಾಗಬಹುದು.
+  hi: जिस काम में सटीकता चाहिए, उस पर ध्यान से काम करना मददगार हो सकता है।
 native_review:
   kn: pending
   hi: pending

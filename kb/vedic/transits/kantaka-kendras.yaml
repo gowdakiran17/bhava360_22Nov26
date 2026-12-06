@@ -29,10 +29,7 @@ sources:
   tag: EDITORIAL
 confidence: medium
 review_notes: Administrative reference for the existing optional method.
-user_text:
-  en: This method may provide context.
-  kn: ಈ ವಿಧಾನವು ಸಂದರ್ಭವನ್ನು ತಿಳಿಯಲು ಸಹಾಯ ಮಾಡಬಹುದು.
-  hi: इस विधि से संदर्भ समझने में मदद मिल सकती है।
+user_text: null
 native_review:
   kn: pending
   hi: pending

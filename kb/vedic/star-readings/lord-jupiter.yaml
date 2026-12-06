@@ -4,13 +4,13 @@ topic: star-readings
 title: Lord jupiter
 doctrine_profile: vedic-editorial-v1
 approval: draft
-rule: Context for the selected star ruler; deduplicate within one reading.
+rule: Bind the selected nakshatra and its Vimshottari lord. Deduplicate the star-lord context within one reading.
 conditions:
   all:
   - fact: d1.bound_star.lord
     op: eq
     value: jupiter
-meaning: You may find a way to leave room for imagination.
+meaning: With Jupiter as the ruler of this star, guidance from a trusted teacher may help you make sense of what you are learning.
 life_areas: []
 strength_notes: []
 exceptions: []
@@ -28,11 +28,12 @@ sources:
   translator_edition: R. Santhanam tr., Ranjan Publications (2 vols)
   locator_note: Chapter or section numbering follows the named source and may differ by edition.
 confidence: medium
-review_notes: Draft editorial reflection. Kannada and Hindi native review pending.
+review_notes: The cited Vimshottari chapter establishes the star-lord assignment. The practical reflection is editorial. Native review
+    pending.
 user_text:
-  en: You may find a way to leave room for imagination.
-  kn: ಕಲ್ಪನೆಗೆ ಅವಕಾಶ ಕೊಡಲು ಅವಕಾಶ ಸಿಗಬಹುದು.
-  hi: कल्पना के लिए जगह रखने का अवसर मिल सकता है।
+  en: You may learn more by trying a trusted teacher’s advice and reflecting on what it teaches you.
+  kn: ನಂಬಿಕೆಯ ಶಿಕ್ಷಕರ ಸಲಹೆಯನ್ನು ಅನುಸರಿಸಿ, ಅದರಿಂದ ಏನು ಕಲಿಯಬಹುದು ಎಂದು ಯೋಚಿಸಿದರೆ ಇನ್ನಷ್ಟು ತಿಳಿಯಬಹುದು.
+  hi: किसी भरोसेमंद शिक्षक की सलाह आज़माकर और उससे मिली सीख पर विचार करके आप और जान सकते हैं।
 native_review:
   kn: pending
   hi: pending

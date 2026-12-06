@@ -11,7 +11,7 @@ conditions:
   - fact: d1.aspect.mars.tenth_lord
     op: eq
     value: true
-meaning: You can clarify who needs the result of your next task.
+meaning: When you feel ready to act at work, you can check with the people affected before changing course.
 life_areas:
 - career
 - business
@@ -43,9 +43,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You can clarify who needs the result of your next task.
-  kn: ನಿಮ್ಮ ಮುಂದಿನ ಕೆಲಸದ ಫಲ ಯಾರಿಗೆ ಬೇಕು ಎಂಬುದನ್ನು ಸ್ಪಷ್ಟಪಡಿಸಿಕೊಳ್ಳಬಹುದು.
-  hi: आप पता कर सकते हैं कि आपके अगले काम के नतीजे की ज़रूरत किसे है।
+  en: When you feel ready to act at work, you can check with the people affected before changing course.
+  kn: ಕೆಲಸದಲ್ಲಿ ಮುಂದುವರಿಯಲು ಸಿದ್ಧವೆನಿಸಿದಾಗ ದಿಕ್ಕು ಬದಲಿಸುವ ಮೊದಲು ಅದರಿಂದ ಪ್ರಭಾವಿತರಾಗುವವರ ಜೊತೆ ಮಾತಾಡಬಹುದು.
+  hi: काम में आगे बढ़ने को तैयार हों तो दिशा बदलने से पहले आप उससे जुड़े लोगों से बात कर सकते हैं।
 native_review:
   kn: pending
   hi: pending

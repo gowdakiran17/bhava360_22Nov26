@@ -11,7 +11,7 @@ conditions:
   - fact: transit.ketu.distance_from_lagna
     op: eq
     value: 3
-meaning: In matters of everyday communication, making space to reflect may help you decide what to do next.
+meaning: While Ketu moves through this part of your chart, making space to reflect may help you choose your next step in matters of everyday communication.
 life_areas:
 - family-home
 - learning
@@ -36,9 +36,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: In matters of everyday communication, making space to reflect may help you decide what to do next.
-  kn: ದೈನಂದಿನ ಸಂವಹನ ವಿಷಯದಲ್ಲಿ ಚಿಂತನೆಗೆ ಸಮಯ ಕೊಡುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
-  hi: रोज़मर्रा का संवाद के मामलों में मनन के लिए समय निकालना अगला कदम चुनने में मदद कर सकता है।
+  en: For now, making space to reflect may help you choose your next step in matters of everyday communication.
+  kn: ಈ ಅವಧಿಯಲ್ಲಿ ದಿನನಿತ್ಯದ ಮಾತುಕತೆಯ ವಿಷಯದಲ್ಲಿ ಯೋಚಿಸಲು ಸ್ವಲ್ಪ ಸಮಯ ಬಿಡುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
+  hi: इस दौरान रोज़मर्रा की बातचीत के मामले में सोचने के लिए कुछ समय निकालना अगला कदम चुनने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

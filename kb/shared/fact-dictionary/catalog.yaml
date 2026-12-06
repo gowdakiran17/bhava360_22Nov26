@@ -8717,6 +8717,20 @@ facts:
     - 12
     origin: Whole-sign house occupied by the classical sign ruler of natal house 11, counted from Lagna as one.
     unknown_if: Lagna, house ruler or its placement is unavailable or unstable.
+  d1.bound_house_lord.exempt_from_eighth_lord_blemish:
+    type: boolean
+    producer: vedic.d1
+    origin: For the bound eighth-house ruler, true when it is also the Lagna lord or is the Sun or Moon. Apply
+      the BPHS ch.34 exemption before combining lordships.
+    dependencies: [stable D1 Lagna, classical whole-sign rulership, bound source-house ruler]
+    unknown_if: The source house, Lagna or classical ruler is unavailable or unstable.
+  d1.bound_house_lord.also_owns_angle_or_trine:
+    type: boolean
+    producer: vedic.d1
+    origin: The bound source-house ruler also rules a different natal house in the union of angles (1, 4, 7, 10)
+      and trines (1, 5, 9), using classical whole-sign rulers from the same Lagna.
+    dependencies: [stable D1 Lagna, classical whole-sign rulership, bound source-house ruler]
+    unknown_if: The source house, Lagna or classical ruler is unavailable or unstable.
   d1.bound_house_lord.own_or_exalted:
     type: boolean
     producer: vedic.d1

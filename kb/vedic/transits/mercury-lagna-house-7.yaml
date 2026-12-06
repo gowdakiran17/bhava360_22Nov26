@@ -11,7 +11,7 @@ conditions:
   - fact: transit.mercury.distance_from_lagna
     op: eq
     value: 7
-meaning: In matters of partnerships, asking clear questions may help you decide what to do next.
+meaning: While Mercury moves through this part of your chart, asking clear questions may help you choose your next step in matters of partnerships.
 life_areas:
 - love-marriage
 - business
@@ -36,9 +36,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: In matters of partnerships, asking clear questions may help you decide what to do next.
-  kn: ಪಾಲುದಾರಿಕೆ ವಿಷಯದಲ್ಲಿ ಸ್ಪಷ್ಟ ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
-  hi: साझेदारी के मामलों में स्पष्ट सवाल पूछना अगला कदम चुनने में मदद कर सकता है।
+  en: For now, asking clear questions may help you choose your next step in matters of partnerships.
+  kn: ಈ ಅವಧಿಯಲ್ಲಿ ಪಾಲುದಾರಿಕೆಯ ವಿಷಯದಲ್ಲಿ ಸ್ಪಷ್ಟ ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
+  hi: इस दौरान साझेदारियों के मामले में स्पष्ट सवाल पूछना अगला कदम चुनने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

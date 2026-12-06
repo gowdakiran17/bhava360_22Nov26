@@ -11,7 +11,7 @@ conditions:
   - fact: varga.d9.lagna_lord_placement
     op: eq
     value: true
-meaning: You may find it easier to discuss a commitment when you can name the values you share.
+meaning: Your own values may give you a steady starting point for deciding what you can commit to.
 life_areas:
 - love-marriage
 strength_notes: []
@@ -35,9 +35,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You may find it easier to discuss a commitment when you can name the values you share.
-  kn: ನಿಮ್ಮಿಬ್ಬರಿಗೂ ಮುಖ್ಯವಾದ ಮೌಲ್ಯಗಳನ್ನು ಗುರುತಿಸಿದಾಗ ಬದ್ಧತೆಯ ಬಗ್ಗೆ ಮಾತನಾಡುವುದು ಸುಲಭವಾಗಬಹುದು.
-  hi: आप दोनों के साझा मूल्यों को पहचानने से प्रतिबद्धता पर बात करना आसान हो सकता है।
+  en: Your own values may give you a steady starting point for deciding what you can commit to.
+  kn: ಯಾವ ಬದ್ಧತೆಯನ್ನು ನಿಭಾಯಿಸಬಹುದು ಎಂದು ನಿರ್ಧರಿಸಲು ನಿಮ್ಮದೇ ಮೌಲ್ಯಗಳು ಸ್ಥಿರ ನೆಲೆ ನೀಡಬಹುದು.
+  hi: अपने मूल्य यह तय करने के लिए ठोस आधार दे सकते हैं कि आप कौन-सी प्रतिबद्धता निभा सकते हैं।
 native_review:
   kn: pending
   hi: pending

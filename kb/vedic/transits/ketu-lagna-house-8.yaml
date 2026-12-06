@@ -11,7 +11,7 @@ conditions:
   - fact: transit.ketu.distance_from_lagna
     op: eq
     value: 8
-meaning: In matters of shared commitments, making space to reflect may help you decide what to do next.
+meaning: While Ketu moves through this part of your chart, making space to reflect may help you choose your next step in matters of shared commitments.
 life_areas:
 - money
 - love-marriage
@@ -38,9 +38,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: In matters of shared commitments, making space to reflect may help you decide what to do next.
-  kn: ಹಂಚಿಕೊಂಡ ಬದ್ಧತೆಗಳು ವಿಷಯದಲ್ಲಿ ಚಿಂತನೆಗೆ ಸಮಯ ಕೊಡುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
-  hi: साझी प्रतिबद्धताएँ के मामलों में मनन के लिए समय निकालना अगला कदम चुनने में मदद कर सकता है।
+  en: For now, making space to reflect may help you choose your next step in matters of shared commitments.
+  kn: ಈ ಅವಧಿಯಲ್ಲಿ ಹಂಚಿಕೊಂಡ ಬದ್ಧತೆಗಳ ವಿಷಯದಲ್ಲಿ ಯೋಚಿಸಲು ಸ್ವಲ್ಪ ಸಮಯ ಬಿಡುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
+  hi: इस दौरान साझा प्रतिबद्धताओं के मामले में सोचने के लिए कुछ समय निकालना अगला कदम चुनने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

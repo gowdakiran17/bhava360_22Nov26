@@ -11,7 +11,7 @@ conditions:
   - fact: varga.d2.solar_hora_fit
     op: eq
     value: true
-meaning: The two horas may help you reflect on how you gather and use resources.
+meaning: The Sun’s influence on resources may support taking the lead in deciding how to use what you have.
 life_areas:
 - money
 strength_notes: []
@@ -35,9 +35,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: The two horas may help you reflect on how you gather and use resources.
-  kn: ಸಂಪನ್ಮೂಲಗಳನ್ನು ಹೇಗೆ ಒಗ್ಗೂಡಿಸಿ ಬಳಸುತ್ತೀರಿ ಎಂದು ಯೋಚಿಸಬಹುದು.
-  hi: आप विचार कर सकते हैं कि आप संसाधन कैसे जुटाते और इस्तेमाल करते हैं।
+  en: The Sun’s influence on resources may support taking the lead in deciding how to use what you have.
+  kn: ಸಂಪನ್ಮೂಲಗಳ ಮೇಲೆ ಸೂರ್ಯನ ಪ್ರಭಾವವು ಇರುವುದನ್ನು ಹೇಗೆ ಬಳಸಬೇಕು ಎಂಬ ನಿರ್ಧಾರದಲ್ಲಿ ಮುಂದಾಳತ್ವ ವಹಿಸಲು ನೆರವಾಗಬಹುದು.
+  hi: संसाधनों पर सूर्य का प्रभाव आपके पास जो है, उसके इस्तेमाल का फ़ैसला लेने में पहल करने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

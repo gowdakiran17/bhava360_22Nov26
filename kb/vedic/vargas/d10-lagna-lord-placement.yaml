@@ -11,8 +11,7 @@ conditions:
   - fact: varga.d10.lagna_lord_placement
     op: eq
     value: true
-meaning: You may notice which responsibilities suit you by comparing your daily work with the role others rely on
-  you to fill.
+meaning: Your usual way of taking initiative may help you find your footing in a work role.
 life_areas:
 - career
 strength_notes: []
@@ -36,12 +35,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You may notice which responsibilities suit you by comparing your daily work with the role others rely on you
-    to fill.
-  kn: ದಿನನಿತ್ಯದ ಕೆಲಸ ಮತ್ತು ಇತರರು ನಿಮ್ಮಿಂದ ನಿರೀಕ್ಷಿಸುವ ಪಾತ್ರವನ್ನು ಹೋಲಿಸಿದಾಗ ಯಾವ ಜವಾಬ್ದಾರಿಗಳು ನಿಮಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತವೆ
-    ಎಂದು ತಿಳಿಯಬಹುದು.
-  hi: रोज़ के काम और दूसरों की आपसे अपेक्षाओं को साथ देखकर आप समझ सकते हैं कि कौन सी ज़िम्मेदारियाँ आपको अनुकूल लगती
-    हैं।
+  en: Your usual way of taking initiative may help you find your footing in a work role.
+  kn: ನೀವು ಸಾಮಾನ್ಯವಾಗಿ ಮುಂದಾಳತ್ವ ವಹಿಸುವ ರೀತಿ ಕೆಲಸದ ಪಾತ್ರದಲ್ಲಿ ನೆಲೆ ಕಂಡುಕೊಳ್ಳಲು ನೆರವಾಗಬಹುದು.
+  hi: पहल करने का आपका अपना ढंग काम की भूमिका में सहज होने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

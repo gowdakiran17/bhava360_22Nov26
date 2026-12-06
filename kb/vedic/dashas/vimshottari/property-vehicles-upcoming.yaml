@@ -30,9 +30,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: You can compare practical needs around land, a home or a vehicle.
-  kn: ಜಮೀನು, ಮನೆ ಅಥವಾ ವಾಹನದ ಅಗತ್ಯಗಳನ್ನು ಹೋಲಿಸಬಹುದು.
-  hi: ज़मीन, घर या वाहन से जुड़ी ज़रूरतों की तुलना कर सकते हैं।
+  en: Practical questions about a dwelling or vehicle may come into focus.
+  kn: ಮನೆ ಅಥವಾ ವಾಹನದ ಬಗ್ಗೆ ಪ್ರಾಯೋಗಿಕ ಪ್ರಶ್ನೆಗಳು ಗಮನಕ್ಕೆ ಬರಬಹುದು.
+  hi: घर या वाहन से जुड़े व्यावहारिक सवाल ध्यान में आ सकते हैं।
 native_review:
   kn: pending
   hi: pending

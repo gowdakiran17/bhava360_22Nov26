@@ -26,6 +26,31 @@ class EngineExport(unittest.TestCase):
         cls.aliases = aliases['evidence_aliases']
         cls.copies = aliases['copy_aliases']
 
+    def test_tier1_transit_modifiers_and_gates_remain_private(self):
+        activation = 'vedic/yogas/activation.yaml'
+        resource = self.docs['admin/vedic.json']['resources'][activation]
+        self.assertEqual(resource['visibility'], 'admin-only')
+        self.assertNotIn('user_text', resource)
+        transit_gates = ('kantaka-kendras', 'saturn-degree-phase', 'vipareeta-vedha')
+        node_modifiers = [f'{node}-moon-house-{house}' for node in ('rahu', 'ketu') for house in range(1, 13)]
+        public = self.docs['public/vedic.json']['readings']
+        for slug in (*transit_gates, *node_modifiers):
+            rid = f'vedic.transits.{slug}'
+            with self.subTest(rid=rid):
+                row = self.rows[rid]
+                self.assertIsNone(row['public_key'])
+                self.assertNotIn(token('p', rid), public)
+                for route, ids in self.routes.items():
+                    if route != 'screen/admin-tester':
+                        self.assertNotIn(rid, ids, route)
+                if slug in transit_gates:
+                    self.assertIsNone(self.rules[rid]['user_text'])
+                else:
+                    self.assertEqual(row['rule']['evidence']['weight_class'], 'modifier')
+        axis = 'vedic.transits.nodal-axis'
+        self.assertIn(self.rows[axis]['public_key'], public)
+        self.assertEqual(self.rules[axis]['evidence']['direction'], 'context')
+
     def test_pythagorean_cycle_area_map_and_localized_readings(self):
         path = 'numerology/areas.yaml'
         resource = self.docs['admin/numerology.json']['resources'][path]

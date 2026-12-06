@@ -11,7 +11,7 @@ conditions:
   - fact: transit.moon.distance_from_lagna
     op: eq
     value: 8
-meaning: In matters of shared commitments, attending to feelings may help you decide what to do next.
+meaning: While the Moon moves through this part of your chart, attending to feelings may help you choose your next step in matters of shared commitments.
 life_areas:
 - money
 - love-marriage
@@ -38,9 +38,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: In matters of shared commitments, attending to feelings may help you decide what to do next.
-  kn: ಹಂಚಿಕೊಂಡ ಬದ್ಧತೆಗಳು ವಿಷಯದಲ್ಲಿ ಭಾವನೆಗಳನ್ನು ಗಮನಿಸುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
-  hi: साझी प्रतिबद्धताएँ के मामलों में भावनाओं पर ध्यान देना अगला कदम चुनने में मदद कर सकता है।
+  en: For now, attending to feelings may help you choose your next step in matters of shared commitments.
+  kn: ಈ ಅವಧಿಯಲ್ಲಿ ಹಂಚಿಕೊಂಡ ಬದ್ಧತೆಗಳ ವಿಷಯದಲ್ಲಿ ಭಾವನೆಗಳನ್ನು ಗಮನಿಸುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
+  hi: इस दौरान साझा प्रतिबद्धताओं के मामले में भावनाओं पर ध्यान देना अगला कदम चुनने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending
