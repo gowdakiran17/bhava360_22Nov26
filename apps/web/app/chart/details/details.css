@@ -1,0 +1,95 @@
+.phone-shell.details-shell {
+  position: relative;
+  min-height: 100dvh;
+  padding-bottom: 124px;
+  background: radial-gradient(100% 260px at top, var(--me-page-top), transparent), var(--dates-page);
+}
+
+.details-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 8px 16px;
+}
+
+.details-header a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  color: var(--ink);
+}
+
+.details-header h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.chart-feed .details-profile {
+  padding: 0 16px;
+  text-align: center;
+  background: var(--card);
+  border-block: 1px solid var(--hair);
+}
+
+.details-profile button {
+  min-height: 44px;
+  color: var(--plum);
+  cursor: pointer;
+}
+
+.details-shell .segments { margin: 0; }
+.details-shell .chart-content > section { min-width: 0; }
+
+.details-planets {
+  display: grid;
+  gap: 10px;
+}
+
+.details-planet-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.details-planet-heading .grade { margin-inline-start: auto; }
+
+.details-interpretation,
+.details-facts {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.details-interpretation > div {
+  padding-top: 8px;
+  border-top: 1px solid var(--hair);
+}
+
+.details-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.details-interpretation dt, .details-facts dt { font-weight: 700; }
+.details-interpretation dd, .details-facts dd { margin: 0; color: var(--ink2); }
+.details-shell .details-motion { margin-top: 10px; color: var(--ink2); }
+
+.details-table {
+  overflow-x: auto;
+  margin-top: 8px;
+}
+
+.details-table:focus-visible { outline: 2px solid var(--plum); }
+.details-table table { width: 100%; min-width: 580px; border-collapse: collapse; }
+.details-table :is(th, td) {
+  padding: 10px;
+  border-top: 1px solid var(--hair);
+  vertical-align: top;
+  text-align: start;
+  font-size: 13px;
+}
+
+.details-house-tone, .details-table details { margin-top: 5px; }
+.details-table summary { color: var(--plum); cursor: pointer; }
+.details-table td p { margin-top: 4px; }

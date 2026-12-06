@@ -21,6 +21,7 @@ import { buildBabyNames } from './baby-names';
 import { buildHome, type HomeProfile } from './home';
 import { buildChartAreas } from './chart-areas';
 import { buildChart } from './chart';
+import { buildChartDetails } from './chart-details';
 import { buildCompatibility } from './compatibility';
 import { buildPlanner, buildPlannerDates } from './planner';
 import { buildNewClothes } from './new-clothes';
@@ -323,6 +324,8 @@ export async function consumer(
             return json(await buildPlanner(input, ...args, { month: url.searchParams.get('month'), day: url.searchParams.get('day') }));
           if (period && route === 'home')
             return json(await buildHome(input, period, ...args));
+          if (route === 'chart' && requestedView === 'details')
+            return json(await buildChartDetails(input, lang, approvedRules, enabled, settings.environment, pin, now));
           if (route === 'chart') return json(await buildChart(input, ...args));
           if (route === 'dasha') return json(await buildDasha(input, ...args));
           if (chartAreas) return json(await buildChartAreas(input, lang, approvedRules, enabled, settings.environment, pin, now, {
