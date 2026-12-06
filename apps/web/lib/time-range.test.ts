@@ -26,7 +26,7 @@ describe('local time ranges', () => {
 
 it.each([
   ['en', '10:35 PM to 12:10 AM, next day'],
-  ['kn', '22:35 ರಿಂದ 0:10, ಮರುದಿನ'],
+  ['kn', '22:35ರಿಂದ 0:10, ಮರುದಿನ'],
   ['hi', '22:35 से 0:10, अगले दिन'],
 ] as const)('uses a consistent clock in %s', (locale, expected) => {
   expect(timeRangeFormatter(locale, 'Asia/Kolkata')({

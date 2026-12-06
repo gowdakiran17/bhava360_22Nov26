@@ -41,8 +41,12 @@ describe('the Ask sample', () => {
     const html = renderToStaticMarkup(<Ask locale="en" initialView="stream" initialWhy />);
     for (const text of [
       copy.askThinking, copy.askThinkingThrough, copy.askDeliveryMessage, copy.askStreamTime,
-      copy.askStreamTitle, copy.askStreamTail, copy.askStop, copy.askBasis, copy.askFree3,
+      copy.askStreamTitle, copy.askStreamTraditionalLink, copy.askStop, copy.askBasis, copy.askFree3,
     ]) expect(html).toContain(text);
+    const sentence = copy.askStreamSentence
+      .replace('{hour}', '<strong>' + copy.askMorningTime + '</strong>')
+      .replace('{traditionalLink}', '<span class="ask-highlight">' + copy.askStreamTraditionalLink + '</span>');
+    expect(html).toContain('<p>' + sentence);
     expect(html).toContain('<details class="ask-why">');
   });
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { AskScreen } from './ask';
 import { approvedReply, sampleThread, type AskView } from './sample';
@@ -35,7 +35,13 @@ export function SampleAsk({ locale, initialView = 'empty', initialWhy = false }:
     pending={view === 'stream' ? {
       message: copy.askDeliveryMessage, time: copy.askStreamTime, thinking: copy.askThinkingThrough,
       title: copy.askStreamTitle,
-      partial: { lead: copy.askStreamLead, time: copy.askMorningTime, body: copy.askStreamBody, tail: copy.askStreamTail },
+      partial: copy.askStreamSentence.split(/(\{hour\}|\{traditionalLink\})/).map((part, index) => (
+        <Fragment key={index}>
+          {part === '{hour}' ? <strong>{copy.askMorningTime}</strong>
+            : part === '{traditionalLink}' ? <span className="ask-highlight">{copy.askStreamTraditionalLink}</span>
+            : part}
+        </Fragment>
+      )),
     } : undefined}
     followUps={sample.followUps.map((label, index) => ({ label, question: index === 2 ? label : undefined }))}
     onSend={question => {
