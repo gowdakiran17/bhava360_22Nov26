@@ -11,7 +11,7 @@ conditions:
   - fact: transit.moon.distance_from_lagna
     op: eq
     value: 7
-meaning: In matters of partnerships, attending to feelings may help you decide what to do next.
+meaning: While the Moon moves through this part of your chart, attending to feelings may help you choose your next step in matters of partnerships.
 life_areas:
 - love-marriage
 - business
@@ -36,9 +36,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: In matters of partnerships, attending to feelings may help you decide what to do next.
-  kn: ಪಾಲುದಾರಿಕೆ ವಿಷಯದಲ್ಲಿ ಭಾವನೆಗಳನ್ನು ಗಮನಿಸುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
-  hi: साझेदारी के मामलों में भावनाओं पर ध्यान देना अगला कदम चुनने में मदद कर सकता है।
+  en: While the Moon moves through this part of your chart, attending to feelings may help you choose your next step in matters of partnerships.
+  kn: ಚಂದ್ರನ ಈ ಸಂಚಾರದ ಅವಧಿಯಲ್ಲಿ ಪಾಲುದಾರಿಕೆಯ ವಿಷಯದಲ್ಲಿ ಭಾವನೆಗಳನ್ನು ಗಮನಿಸುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
+  hi: चंद्रमा के इस गोचर के दौरान साझेदारियों के मामले में भावनाओं पर ध्यान देना अगला कदम चुनने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

@@ -11,7 +11,7 @@ conditions:
   - fact: transit.sun.distance_from_lagna
     op: eq
     value: 4
-meaning: In matters of home life, taking responsibility may help you decide what to do next.
+meaning: While the Sun moves through this part of your chart, taking responsibility may help you choose your next step in matters of home life.
 life_areas:
 - family-home
 - property-vehicles
@@ -36,9 +36,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: In matters of home life, taking responsibility may help you decide what to do next.
-  kn: ಮನೆಯ ಜೀವನ ವಿಷಯದಲ್ಲಿ ಹೊಣೆಗಾರಿಕೆ ವಹಿಸುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
-  hi: घरेलू जीवन के मामलों में ज़िम्मेदारी लेना अगला कदम चुनने में मदद कर सकता है।
+  en: While the Sun moves through this part of your chart, taking responsibility may help you choose your next step in matters of home life.
+  kn: ಸೂರ್ಯನ ಈ ಸಂಚಾರದ ಅವಧಿಯಲ್ಲಿ ಮನೆಯ ಬದುಕಿನ ವಿಷಯದಲ್ಲಿ ಹೊಣೆಗಾರಿಕೆ ವಹಿಸುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
+  hi: सूर्य के इस गोचर के दौरान घरेलू जीवन के मामले में ज़िम्मेदारी लेना अगला कदम चुनने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

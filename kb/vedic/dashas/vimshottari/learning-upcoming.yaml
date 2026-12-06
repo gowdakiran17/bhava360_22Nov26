@@ -30,9 +30,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: You can explore a subject more deeply with a teacher.
-  kn: ಶಿಕ್ಷಕರೊಂದಿಗೆ ಒಂದು ವಿಷಯವನ್ನು ಆಳವಾಗಿ ಕಲಿಯಬಹುದು.
-  hi: शिक्षक के साथ किसी विषय को गहराई से समझ सकते हैं।
+  en: You may return to a learning goal in this period.
+  kn: ಈ ಅವಧಿಯಲ್ಲಿ ಕಲಿಕೆಯ ಗುರಿಯೊಂದನ್ನು ಮತ್ತೆ ಮುಂದುವರಿಸಬಹುದು.
+  hi: इस अवधि में आप सीखने के किसी लक्ष्य पर फिर से काम कर सकते हैं।
 native_review:
   kn: pending
   hi: pending

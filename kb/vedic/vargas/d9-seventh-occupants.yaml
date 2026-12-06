@@ -11,7 +11,7 @@ conditions:
   - fact: varga.d9.seventh_occupants
     op: eq
     value: true
-meaning: You may find it easier to discuss a commitment when you can name the values you share.
+meaning: Supportive influences around partnership may make it easier to share responsibilities.
 life_areas:
 - love-marriage
 strength_notes: []
@@ -35,9 +35,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You may find it easier to discuss a commitment when you can name the values you share.
-  kn: ನಿಮ್ಮಿಬ್ಬರಿಗೂ ಮುಖ್ಯವಾದ ಮೌಲ್ಯಗಳನ್ನು ಗುರುತಿಸಿದಾಗ ಬದ್ಧತೆಯ ಬಗ್ಗೆ ಮಾತನಾಡುವುದು ಸುಲಭವಾಗಬಹುದು.
-  hi: आप दोनों के साझा मूल्यों को पहचानने से प्रतिबद्धता पर बात करना आसान हो सकता है।
+  en: Supportive influences around partnership may make it easier to share responsibilities.
+  kn: ಪಾಲುದಾರಿಕೆಗೆ ಇರುವ ಪೂರಕ ಪ್ರಭಾವಗಳಿಂದ ಹೊಣೆಗಾರಿಕೆಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳುವುದು ಸುಲಭವಾಗಬಹುದು.
+  hi: साझेदारी के अनुकूल प्रभाव ज़िम्मेदारियाँ बाँटना आसान बना सकते हैं।
 native_review:
   kn: pending
   hi: pending

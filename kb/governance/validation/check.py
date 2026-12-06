@@ -321,6 +321,13 @@ def validate_outer_profiles(rules):
                 rid + ' personal aspects')
 
 
+PRIVATE_TRANSIT_GATES = {
+    'vedic.transits.kantaka-kendras',
+    'vedic.transits.saturn-degree-phase',
+    'vedic.transits.vipareeta-vedha',
+}
+
+
 # Check display copy at any depth, including examples, remedies and non-rule catalogues.
 BANNED_USER_TERMS = re.compile(
     r'\b(?:deaths?|accidents?|fears?|feared|fearing|fearful)\b'
@@ -342,8 +349,9 @@ def validate_user_text(node, location, required, supported):
             if key != 'user_text':
                 validate_user_text(value, field, required, supported)
                 continue
-            if value is None and node.get('feature_gate') == 'krs-nadi' and node.get('visibility') == 'admin-only':
-                continue  # krs_nadi validates the exact mechanism-only IDs.
+            if value is None and node.get('visibility') == 'admin-only':
+                if node.get('feature_gate') == 'krs-nadi' or node.get('id') in PRIVATE_TRANSIT_GATES:
+                    continue  # krs_nadi validates the exact mechanism-only IDs.
             require(isinstance(value, dict), f'{field}: expected locale map')
             require(required <= value.keys() <= supported, f'{field}: invalid locale keys {list(value)}')
             for locale, translation in value.items():
@@ -481,7 +489,9 @@ def main():
         require(data['doctrine_profile'] in profiles and set(data['life_areas'])<=areas['areas'].keys(),rid)
         if data['remedy'] is not None:
             require(isinstance(data['remedy'], dict) and 'user_text' in data['remedy'], rid + ' remedy.user_text')
-        if not is_krs or data.get('user_text') is not None:
+        if rid in PRIVATE_TRANSIT_GATES:
+            require(data.get('visibility') == 'admin-only' and data['user_text'] is None, rid + ' private gate')
+        elif not is_krs or data.get('user_text') is not None:
             require(re.search('[ಀ-೿]',data['user_text']['kn']) and re.search('[ऀ-ॿ]',data['user_text']['hi']),rid)
         require(data['approval'] in ('draft','validated','approved') and data['confidence'] in confidence_values,rid)
         if data['approval']=='approved':

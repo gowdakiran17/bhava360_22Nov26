@@ -11,7 +11,7 @@ conditions:
   - fact: transit.saturn.distance_from_lagna
     op: eq
     value: 3
-meaning: In matters of everyday communication, practising patience may help you decide what to do next.
+meaning: While Saturn moves through this part of your chart, practising patience may help you choose your next step in matters of everyday communication.
 life_areas:
 - family-home
 - learning
@@ -36,9 +36,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: In matters of everyday communication, practising patience may help you decide what to do next.
-  kn: ದೈನಂದಿನ ಸಂವಹನ ವಿಷಯದಲ್ಲಿ ತಾಳ್ಮೆಯಿಂದಿರುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
-  hi: रोज़मर्रा का संवाद के मामलों में धैर्य रखना अगला कदम चुनने में मदद कर सकता है।
+  en: While Saturn moves through this part of your chart, practising patience may help you choose your next step in matters of everyday communication.
+  kn: ಶನಿಯ ಈ ಸಂಚಾರದ ಅವಧಿಯಲ್ಲಿ ದಿನನಿತ್ಯದ ಮಾತುಕತೆಯ ವಿಷಯದಲ್ಲಿ ತಾಳ್ಮೆ ವಹಿಸುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
+  hi: शनि के इस गोचर के दौरान रोज़मर्रा की बातचीत के मामले में धैर्य रखना अगला कदम चुनने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

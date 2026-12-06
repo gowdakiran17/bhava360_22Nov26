@@ -11,7 +11,7 @@ conditions:
   - fact: varga.d9.venus_dignity
     op: eq
     value: true
-meaning: You may find it easier to discuss a commitment when you can name the values you share.
+meaning: A well-supported Venus may help you show affection in ways that feel natural to both of you.
 life_areas:
 - love-marriage
 strength_notes: []
@@ -35,9 +35,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You may find it easier to discuss a commitment when you can name the values you share.
-  kn: ನಿಮ್ಮಿಬ್ಬರಿಗೂ ಮುಖ್ಯವಾದ ಮೌಲ್ಯಗಳನ್ನು ಗುರುತಿಸಿದಾಗ ಬದ್ಧತೆಯ ಬಗ್ಗೆ ಮಾತನಾಡುವುದು ಸುಲಭವಾಗಬಹುದು.
-  hi: आप दोनों के साझा मूल्यों को पहचानने से प्रतिबद्धता पर बात करना आसान हो सकता है।
+  en: A well-supported Venus may help you show affection in ways that feel natural to both of you.
+  kn: ಬೆಂಬಲವಿರುವ ಶುಕ್ರವು ಇಬ್ಬರಿಗೂ ಸಹಜವೆನಿಸುವ ರೀತಿಯಲ್ಲಿ ಪ್ರೀತಿ ತೋರಿಸಲು ನೆರವಾಗಬಹುದು.
+  hi: अनुकूल स्थिति में शुक्र ऐसे ढंग से स्नेह जताने में मदद कर सकता है जो आप दोनों को सहज लगे।
 native_review:
   kn: pending
   hi: pending

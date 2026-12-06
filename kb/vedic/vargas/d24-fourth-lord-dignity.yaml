@@ -11,7 +11,7 @@ conditions:
   - fact: varga.d24.fourth_lord_dignity
     op: eq
     value: true
-meaning: You can compare the ways you learn a new idea and remember it later.
+meaning: A supportive study setting may make it easier to settle into learning and keep practising.
 life_areas:
 - learning
 strength_notes: []
@@ -35,9 +35,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You can compare the ways you learn a new idea and remember it later.
-  kn: ಹೊಸ ವಿಷಯವನ್ನು ಕಲಿಯುವ ಮತ್ತು ನಂತರ ನೆನಪಿಸಿಕೊಳ್ಳುವ ವಿಧಾನಗಳನ್ನು ಹೋಲಿಸಬಹುದು.
-  hi: आप तुलना कर सकते हैं कि कोई नई बात कैसे सीखते हैं और बाद में उसे कैसे याद करते हैं।
+  en: A supportive study setting may make it easier to settle into learning and keep practising.
+  kn: ಕಲಿಕೆಗೆ ಪೂರಕವಾದ ವಾತಾವರಣವು ಓದಿನಲ್ಲಿ ತೊಡಗಲು ಮತ್ತು ಅಭ್ಯಾಸ ಮುಂದುವರಿಸಲು ನೆರವಾಗಬಹುದು.
+  hi: पढ़ाई का अनुकूल माहौल सीखने में मन लगाने और अभ्यास जारी रखने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

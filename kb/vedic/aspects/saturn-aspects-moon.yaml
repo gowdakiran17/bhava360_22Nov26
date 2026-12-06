@@ -11,7 +11,7 @@ conditions:
   - fact: d1.aspect.saturn.moon
     op: eq
     value: true
-meaning: You can notice one feature of home that helps you settle.
+meaning: When feelings take time to settle, a familiar routine may give you room to understand them.
 life_areas:
 - family-home
 - property-vehicles
@@ -43,9 +43,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You can notice one feature of home that helps you settle.
-  kn: ಮನೆಯಲ್ಲಿ ಯಾವುದು ನಿಮಗೆ ನೆಮ್ಮದಿ ನೀಡುತ್ತದೆ ಎಂದು ಗಮನಿಸಬಹುದು.
-  hi: आप गौर कर सकते हैं कि घर की कौन सी बात आपको सुकून देती है।
+  en: When feelings take time to settle, a familiar routine may give you room to understand them.
+  kn: ಭಾವನೆಗಳು ನೆಲೆಗೊಳ್ಳಲು ಸಮಯ ಹಿಡಿದಾಗ ಪರಿಚಿತ ದಿನಚರಿ ಅವನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು ಅವಕಾಶ ನೀಡಬಹುದು.
+  hi: भावनाओं को थमने में समय लगे तो जानी-पहचानी दिनचर्या उन्हें समझने की गुंजाइश दे सकती है।
 native_review:
   kn: pending
   hi: pending

@@ -11,7 +11,7 @@ conditions:
   - fact: varga.d2.lunar_hora_fit
     op: eq
     value: true
-meaning: The two horas may help you reflect on how you gather and use resources.
+meaning: The Moon’s influence on resources may support setting something aside for everyday needs.
 life_areas:
 - money
 strength_notes: []
@@ -35,9 +35,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: The two horas may help you reflect on how you gather and use resources.
-  kn: ಸಂಪನ್ಮೂಲಗಳನ್ನು ಹೇಗೆ ಒಗ್ಗೂಡಿಸಿ ಬಳಸುತ್ತೀರಿ ಎಂದು ಯೋಚಿಸಬಹುದು.
-  hi: आप विचार कर सकते हैं कि आप संसाधन कैसे जुटाते और इस्तेमाल करते हैं।
+  en: The Moon’s influence on resources may support setting something aside for everyday needs.
+  kn: ಸಂಪನ್ಮೂಲಗಳ ಮೇಲೆ ಚಂದ್ರನ ಪ್ರಭಾವವು ದಿನನಿತ್ಯದ ಅಗತ್ಯಗಳಿಗೆ ಸ್ವಲ್ಪ ಮೀಸಲಿಡಲು ನೆರವಾಗಬಹುದು.
+  hi: संसाधनों पर चंद्रमा का प्रभाव रोज़मर्रा की ज़रूरतों के लिए कुछ अलग रखने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

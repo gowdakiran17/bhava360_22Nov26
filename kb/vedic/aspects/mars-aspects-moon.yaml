@@ -11,7 +11,7 @@ conditions:
   - fact: d1.aspect.mars.moon
     op: eq
     value: true
-meaning: You can notice one feature of home that helps you settle.
+meaning: When feelings come up quickly, you can give yourself a moment before responding.
 life_areas:
 - family-home
 - property-vehicles
@@ -43,9 +43,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You can notice one feature of home that helps you settle.
-  kn: ಮನೆಯಲ್ಲಿ ಯಾವುದು ನಿಮಗೆ ನೆಮ್ಮದಿ ನೀಡುತ್ತದೆ ಎಂದು ಗಮನಿಸಬಹುದು.
-  hi: आप गौर कर सकते हैं कि घर की कौन सी बात आपको सुकून देती है।
+  en: When feelings come up quickly, you can give yourself a moment before responding.
+  kn: ಭಾವನೆಗಳು ಬೇಗ ಮೂಡಿದಾಗ ಪ್ರತಿಕ್ರಿಯಿಸುವ ಮೊದಲು ನಿಮಗಾಗಿ ಸ್ವಲ್ಪ ಸಮಯ ತೆಗೆದುಕೊಳ್ಳಬಹುದು.
+  hi: भावनाएँ तेज़ी से उभरें तो आप जवाब देने से पहले थोड़ा समय ले सकते हैं।
 native_review:
   kn: pending
   hi: pending

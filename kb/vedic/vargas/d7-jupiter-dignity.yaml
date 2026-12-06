@@ -11,7 +11,7 @@ conditions:
   - fact: varga.d7.jupiter_dignity
     op: eq
     value: true
-meaning: You may explore how you offer guidance and share the work of caring for others.
+meaning: A well-supported Jupiter may help you guide a child with encouragement and room to ask questions.
 life_areas:
 - children
 strength_notes: []
@@ -35,9 +35,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You may explore how you offer guidance and share the work of caring for others.
-  kn: ನೀವು ಹೇಗೆ ಮಾರ್ಗದರ್ಶನ ನೀಡುತ್ತೀರಿ ಮತ್ತು ಆರೈಕೆಯ ಕೆಲಸವನ್ನು ಹಂಚಿಕೊಳ್ಳುತ್ತೀರಿ ಎಂದು ಯೋಚಿಸಬಹುದು.
-  hi: आप देख सकते हैं कि आप मार्गदर्शन कैसे देते हैं और देखभाल की ज़िम्मेदारी कैसे बाँटते हैं।
+  en: A well-supported Jupiter may help you guide a child with encouragement and room to ask questions.
+  kn: ಬೆಂಬಲವಿರುವ ಗುರುವು ಮಗುವಿಗೆ ಪ್ರೋತ್ಸಾಹ ನೀಡಿ, ಪ್ರಶ್ನಿಸಲು ಅವಕಾಶ ಕೊಡುತ್ತಾ ಮಾರ್ಗದರ್ಶನ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
+  hi: अनुकूल स्थिति में गुरु बच्चे को प्रोत्साहन देकर और सवाल पूछने की जगह देकर उसका मार्गदर्शन करने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

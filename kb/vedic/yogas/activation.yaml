@@ -1,5 +1,6 @@
 id: vedic.yogas.activation
 approval: draft
+visibility: admin-only
 profile: vedic-editorial-v1
 order:
 - formation

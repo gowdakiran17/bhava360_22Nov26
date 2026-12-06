@@ -11,7 +11,7 @@ conditions:
   - fact: transit.ketu.distance_from_lagna
     op: eq
     value: 4
-meaning: In matters of home life, making space to reflect may help you decide what to do next.
+meaning: While Ketu moves through this part of your chart, making space to reflect may help you choose your next step in matters of home life.
 life_areas:
 - family-home
 - property-vehicles
@@ -36,9 +36,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: In matters of home life, making space to reflect may help you decide what to do next.
-  kn: ಮನೆಯ ಜೀವನ ವಿಷಯದಲ್ಲಿ ಚಿಂತನೆಗೆ ಸಮಯ ಕೊಡುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
-  hi: घरेलू जीवन के मामलों में मनन के लिए समय निकालना अगला कदम चुनने में मदद कर सकता है।
+  en: While Ketu moves through this part of your chart, making space to reflect may help you choose your next step in matters of home life.
+  kn: ಕೇತುವಿನ ಈ ಸಂಚಾರದ ಅವಧಿಯಲ್ಲಿ ಮನೆಯ ಬದುಕಿನ ವಿಷಯದಲ್ಲಿ ಯೋಚಿಸಲು ಸ್ವಲ್ಪ ಸಮಯ ಬಿಡುವುದು ಮುಂದಿನ ಹೆಜ್ಜೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನೆರವಾಗಬಹುದು.
+  hi: केतु के इस गोचर के दौरान घरेलू जीवन के मामले में सोचने के लिए कुछ समय निकालना अगला कदम चुनने में मदद कर सकता है।
 native_review:
   kn: pending
   hi: pending

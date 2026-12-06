@@ -11,7 +11,7 @@ conditions:
   - fact: d1.aspect.saturn.seventh_lord
     op: eq
     value: true
-meaning: You can ask a partner what each of you understood before deciding together.
+meaning: You may find it easier to share a commitment when you agree on what each person can sustain.
 life_areas:
 - love-marriage
 - business
@@ -43,9 +43,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You can ask a partner what each of you understood before deciding together.
-  kn: ಜೊತೆಯಾಗಿ ತೀರ್ಮಾನಿಸುವ ಮೊದಲು ಒಪ್ಪಂದವನ್ನು ಇಬ್ಬರೂ ಹೇಗೆ ಅರ್ಥಮಾಡಿಕೊಂಡಿದ್ದೀರಿ ಎಂದು ಚರ್ಚಿಸಬಹುದು.
-  hi: साथ मिलकर फैसला लेने से पहले आप बात कर सकते हैं कि समझौते को दोनों ने कैसे समझा।
+  en: You may find it easier to share a commitment when you agree on what each person can sustain.
+  kn: ಇಬ್ಬರೂ ಏನನ್ನು ನಿರಂತರವಾಗಿ ನಿಭಾಯಿಸಬಹುದು ಎಂದು ಒಪ್ಪಿಕೊಂಡಾಗ ಬದ್ಧತೆಯನ್ನು ಹಂಚಿಕೊಳ್ಳುವುದು ಸುಲಭವೆನಿಸಬಹುದು.
+  hi: जब दोनों सहमत हों कि कौन क्या निभा सकता है, तो साझा प्रतिबद्धता आसान लग सकती है।
 native_review:
   kn: pending
   hi: pending

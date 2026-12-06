@@ -209,6 +209,11 @@ def validate_gochara(rules, read, evaluate, require):
     require((lord,bit,band)==(snap['expected_kakshya'],snap['expected_kakshya_bit'],snap['expected_bav_band']),
             'dated KB-13 cross-check')
     check('raw-bav-kakshya','av.contributor_mark',bool(bit),True)
+    raw_exceptions = rules[PREFIX + 'raw-bav-kakshya']['exceptions']
+    for contributes in (True, False, None):
+        facts = {'transit.saturn.kakshya_contributes': contributes}
+        cancelled = any(e['effect'] == 'cancel' and evaluate(e['when'], facts) is True for e in raw_exceptions)
+        require(cancelled == (contributes is True), 'raw kakshya yields to Saturn-phase contribution')
     for i,(date,speed,expected) in enumerate(fixture['station']['samples']):
         samples = fixture['station']['samples']
         if i:

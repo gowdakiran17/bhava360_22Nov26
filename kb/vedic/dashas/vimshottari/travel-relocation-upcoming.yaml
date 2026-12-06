@@ -30,9 +30,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: You can consider how short trips, longer journeys or time abroad fit your plans.
-  kn: ಸಣ್ಣ ಪ್ರವಾಸ, ದೂರದ ಪ್ರಯಾಣ ಅಥವಾ ವಿದೇಶ ವಾಸದ ಯೋಜನೆಗಳನ್ನು ಪರಿಶೀಲಿಸಬಹುದು.
-  hi: छोटी यात्राओं, लंबी यात्राओं या विदेश प्रवास की योजना पर विचार कर सकते हैं।
+  en: You may want to compare places during this period.
+  kn: ಈ ಅವಧಿಯಲ್ಲಿ ಬೇರೆ ಬೇರೆ ಸ್ಥಳಗಳನ್ನು ಹೋಲಿಸಿ ನೋಡಬಹುದು.
+  hi: इस अवधि में आप अलग-अलग जगहों की तुलना कर सकते हैं।
 native_review:
   kn: pending
   hi: pending

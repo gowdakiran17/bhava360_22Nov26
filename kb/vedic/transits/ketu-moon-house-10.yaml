@@ -33,7 +33,8 @@ sources:
   supports: Moon-relative classification. Practical reflection and house-topic framing are editorial.
   verification: verified
 confidence: disputed
-review_notes: Interpretive copy is editorial. Kannada and Hindi await native review.
+review_notes: Interpretive copy is editorial. Kannada and Hindi await native review. Internal weight modifier only. Use vedic.transits.nodal-axis
+    for the combined Moon-relative consumer reading.
 user_text:
   en: Simplifying one commitment around work responsibilities may help you focus.
   kn: ವೃತ್ತಿ ಜೀವನದಲ್ಲಿ ಅಗತ್ಯವಿರುವುದಕ್ಕೆ ಹೆಚ್ಚು ಗಮನ ಕೊಡಬಹುದು.
@@ -44,9 +45,10 @@ native_review:
 remedy: null
 evidence:
   direction: caution
-  weight_class: primary
+  weight_class: modifier
   time_scope: transit
   reference: moon
   area_strength:
     career: related
     business: related
+visibility: admin-only

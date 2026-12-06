@@ -4,13 +4,13 @@ topic: star-readings
 title: Lord ketu
 doctrine_profile: vedic-editorial-v1
 approval: draft
-rule: Context for the selected star ruler; deduplicate within one reading.
+rule: Bind the selected nakshatra and its Vimshottari lord. Deduplicate the star-lord context within one reading.
 conditions:
   all:
   - fact: d1.bound_star.lord
     op: eq
     value: ketu
-meaning: You may find a way to learn from a wider perspective.
+meaning: With Ketu as the ruler of this star, quiet reflection may help you decide which details deserve your attention.
 life_areas: []
 strength_notes: []
 exceptions: []
@@ -28,11 +28,12 @@ sources:
   translator_edition: R. Santhanam tr., Ranjan Publications (2 vols)
   locator_note: Chapter or section numbering follows the named source and may differ by edition.
 confidence: medium
-review_notes: Draft editorial reflection. Kannada and Hindi native review pending.
+review_notes: The cited Vimshottari chapter establishes the star-lord assignment. The practical reflection is editorial. Native review
+    pending.
 user_text:
-  en: You may find a way to learn from a wider perspective.
-  kn: ವಿಶಾಲ ದೃಷ್ಟಿಯಿಂದ ಕಲಿಯಲು ಅವಕಾಶ ಸಿಗಬಹುದು.
-  hi: व्यापक दृष्टि से सीखने का अवसर मिल सकता है।
+  en: With Ketu as the ruler of this star, quiet reflection may help you decide which details deserve your attention.
+  kn: ಈ ನಕ್ಷತ್ರದ ಅಧಿಪತಿ ಕೇತುವಾಗಿದ್ದರೆ, ಶಾಂತವಾಗಿ ಯೋಚಿಸುವುದರಿಂದ ಯಾವ ವಿವರಗಳಿಗೆ ಗಮನ ಕೊಡಬೇಕು ಎಂದು ನಿರ್ಧರಿಸಲು ನೆರವಾಗಬಹುದು.
+  hi: इस नक्षत्र के स्वामी केतु हों तो शांत मन से विचार करना यह तय करने में मदद कर सकता है कि किन बातों पर ध्यान दें।
 native_review:
   kn: pending
   hi: pending

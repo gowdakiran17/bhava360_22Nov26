@@ -30,9 +30,9 @@ sources:
 confidence: medium
 review_notes: Review exact locator, convention and native copy before release.
 user_text:
-  en: A teacher may help you reflect on dharma and the opportunities that come your way.
-  kn: ಧರ್ಮ ಮತ್ತು ದೊರೆಯುವ ಅವಕಾಶಗಳ ಬಗ್ಗೆ ಯೋಚಿಸಲು ಗುರುಗಳು ನೆರವಾಗಬಹುದು.
-  hi: धर्म और सौभाग्य से मिले अवसरों पर विचार करने में शिक्षक सहायक हो सकते हैं।
+  en: You may wish to revisit a practice or a teacher’s advice.
+  kn: ನೀವು ಅನುಸರಿಸುವ ಅಭ್ಯಾಸವನ್ನೋ ಗುರುಗಳ ಸಲಹೆಯನ್ನೋ ಮತ್ತೆ ಪರಿಗಣಿಸಬಹುದು.
+  hi: आप किसी अभ्यास या शिक्षक की सलाह पर फिर से विचार कर सकते हैं।
 native_review:
   kn: pending
   hi: pending

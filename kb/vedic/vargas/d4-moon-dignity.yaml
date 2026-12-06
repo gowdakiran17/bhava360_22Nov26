@@ -11,7 +11,7 @@ conditions:
   - fact: varga.d4.moon_dignity
     op: eq
     value: true
-meaning: You may reflect on which kinds of support help a place feel like home.
+meaning: A well-supported Moon may help you recognise what makes a living space feel restful.
 life_areas:
 - property-vehicles
 strength_notes: []
@@ -35,9 +35,9 @@ sources:
 confidence: medium
 review_notes: Editorial application. Native Kannada and Hindi review pending.
 user_text:
-  en: You may reflect on which kinds of support help a place feel like home.
-  kn: ಯಾವ ಬೆಂಬಲದಿಂದ ಒಂದು ಸ್ಥಳ ನಿಮ್ಮ ಮನೆಯಂತೆ ಅನಿಸುತ್ತದೆ ಎಂದು ಯೋಚಿಸಬಹುದು.
-  hi: आप सोच सकते हैं कि किस तरह के सहारे से कोई जगह घर जैसी लगती है।
+  en: A well-supported Moon may help you recognise what makes a living space feel restful.
+  kn: ಬೆಂಬಲವಿರುವ ಚಂದ್ರನು ವಾಸದ ಜಾಗದಲ್ಲಿ ಯಾವುದು ನೆಮ್ಮದಿ ನೀಡುತ್ತದೆ ಎಂದು ಗುರುತಿಸಲು ನೆರವಾಗಬಹುದು.
+  hi: अनुकूल स्थिति में चंद्रमा यह पहचानने में मदद कर सकता है कि रहने की जगह में किस बात से सुकून मिलता है।
 native_review:
   kn: pending
   hi: pending
