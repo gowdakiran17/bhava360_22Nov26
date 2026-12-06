@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { knowledge } from './kb';
-import { demand, type Input } from './security';
+import { audit, demand, type Context, type Input, type Staff } from './security';
 
 const hash = (value: unknown) =>
   createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -9,14 +9,22 @@ const hash = (value: unknown) =>
 type Row = { rule_key: string; state: string; version: string };
 type Previous = { key: string; state: string; version: string };
 
-export type BulkResult = {
+type BulkResult = {
   result: { to_approve: number; unknown: string[]; already_approved: string[]; preview: string }
     | { approved: number } | { restored: number };
   action?: 'kb/bulk-approve' | 'kb/bulk-approve.undo';
   audit?: Input;
+  counts?: {
+    idsInList: number;
+    idsFound: number;
+    idsMissing: number;
+    idsAlreadyApproved: number;
+    idsWouldChange: number;
+    firstMissingIds?: string[];
+  };
 };
 
-export async function bulkApproval(db: PoolClient, input: Input): Promise<BulkResult> {
+async function bulkApproval(db: PoolClient, input: Input, requireDraftRows: boolean): Promise<BulkResult> {
   const { ids, mode } = input;
   demand(typeof ids === 'string' && (mode === 'preview' || mode === 'approve' || mode === 'undo'));
   const keys = [...new Set(ids.split(/[\s,]+/).filter(Boolean))].sort();
@@ -31,7 +39,7 @@ export async function bulkApproval(db: PoolClient, input: Input): Promise<BulkRe
   const { rows } = await db.query<Row>(
     'SELECT rule_key,state,xmin::text AS version FROM rule_catalogue WHERE rule_key=ANY($1) ORDER BY rule_key' +
       (mode === 'preview' ? '' : ' FOR UPDATE'),
-    [known],
+    [requireDraftRows ? keys : known],
   );
   const indexed = new Map(rows.map(row => [row.rule_key, row]));
 
@@ -64,16 +72,30 @@ export async function bulkApproval(db: PoolClient, input: Input): Promise<BulkRe
 
   const eligible = known.filter(key => indexed.get(key)?.state !== 'approved');
   const preview = hash([listDigest, rows]);
-  if (mode === 'preview') return {
-    result: {
-      to_approve: eligible.length,
-      unknown: keys.filter(key => !rules.has(key)),
-      already_approved: known.filter(key => indexed.get(key)?.state === 'approved'),
-      preview,
-    },
-  };
+  if (mode === 'preview') {
+    const missing = keys.filter(key => !indexed.has(key));
+    return {
+      result: {
+        to_approve: eligible.length,
+        unknown: keys.filter(key => !rules.has(key)),
+        already_approved: known.filter(key => indexed.get(key)?.state === 'approved'),
+        preview,
+      },
+      counts: requireDraftRows ? {
+        idsInList: keys.length,
+        idsFound: rows.length,
+        idsMissing: missing.length,
+        idsAlreadyApproved: rows.filter(row => row.state === 'approved').length,
+        idsWouldChange: known.filter(key => indexed.get(key)?.state === 'draft').length,
+        ...(missing.length ? { firstMissingIds: missing.slice(0, 10) } : {}),
+      } : undefined,
+    };
+  }
 
   demand(input.preview === preview, 409, 'Preview is stale');
+  if (requireDraftRows)
+    demand(known.length === keys.length && rows.length === keys.length &&
+      rows.every(row => row.state === 'draft'), 409, 'Every listed rule must exist in draft state');
   demand(eligible.length, 409, 'No rules to approve');
   const missing = eligible.filter(key => !indexed.has(key));
   if (missing.length) {
@@ -100,4 +122,17 @@ export async function bulkApproval(db: PoolClient, input: Input): Promise<BulkRe
       })),
     },
   };
+}
+
+export async function auditedBulkApproval(
+  db: PoolClient,
+  context: Context,
+  request: Request,
+  actor: Pick<Staff, 'id' | 'role'>,
+  input: Input,
+  requireDraftRows = false,
+) {
+  const { result, counts, action, audit: details } = await bulkApproval(db, input, requireDraftRows);
+  const auditId = action && await audit(db, context, request, actor, action, actor.id, 'Staff operation', details);
+  return { result, counts, auditId };
 }

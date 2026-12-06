@@ -1,5 +1,6 @@
-import type { Pool, PoolClient } from 'pg';
 import type { catalogue } from '@bhava360/i18n';
+
+export { transaction } from '../database';
 
 export type Body = Record<string, unknown>;
 export class ApiError extends Error {
@@ -27,21 +28,4 @@ export function uuid(value: unknown) {
 export function locale(value: unknown) {
   if (value !== 'en' && value !== 'kn' && value !== 'hi') return invalid();
   return value;
-}
-export async function transaction<T>(
-  pool: Pool,
-  work: (db: PoolClient) => Promise<T>,
-) {
-  const db = await pool.connect();
-  try {
-    await db.query('BEGIN');
-    const result = await work(db);
-    await db.query('COMMIT');
-    return result;
-  } catch (error) {
-    await db.query('ROLLBACK');
-    throw error;
-  } finally {
-    db.release();
-  }
 }

@@ -1,7 +1,7 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createServer, type AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -822,4 +822,77 @@ it('accepts a 900-ID preview while preserving the ordinary byte limit', async ()
   expect((await call(jars.owner, 'logout', { extra: 'é'.repeat(10000) })).status).toBe(413);
   expect((await call(jars.owner, 'kb/bulk-approve', { mode: 'preview', ids: ids.repeat(10) })).status).toBe(413);
   expect((await call(jars.owner, 'dashboard')).status).toBe(200);
+});
+
+it('runs the operator job against the fixture catalogue and appends one undoable approval', async () => {
+  const key = 'western.transits.natal-contact-sextile';
+  const missing = 'fixture.missing-operator-rule';
+  const dir = await mkdtemp(join(tmpdir(), 'kb-approval-job-'));
+  const list = join(dir, 'ids.txt');
+  const { rows: [owner] } = await pool.query("SELECT id FROM staff_users WHERE role='owner'");
+  const audit = async () => (await pool.query(
+    "SELECT id, actor_id, role, new_value FROM audit_log WHERE action='kb/bulk-approve' ORDER BY id",
+  )).rows;
+  const state = async () => (await pool.query(
+    'SELECT state FROM rule_catalogue WHERE rule_key=$1', [key],
+  )).rows[0]?.state;
+  const job = (...args: string[]) => spawnSync(
+    process.execPath, ['--import', 'tsx', 'apps/api/scripts/kb-bulk-approve-job.ts', '--list', list, ...args],
+    { encoding: 'utf8', env: { ...process.env, APP_ENV: 'test', DATABASE_URL: pool.options.connectionString } },
+  );
+
+  try {
+    await pool.query(
+      "INSERT INTO rule_catalogue(rule_key,source_path,state) VALUES($1,$2,'draft') ON CONFLICT(rule_key) DO UPDATE SET state='draft'",
+      [key, knowledge().get(key)?.path],
+    );
+    const before = await audit();
+    await writeFile(list, key + '\n' + missing + '\n');
+    const dryRun = job();
+    expect(dryRun.status).toBe(0);
+    expect(dryRun.stderr).toBe('');
+    expect(JSON.parse(dryRun.stdout)).toEqual({
+      idsInList: 2, idsFound: 1, idsMissing: 1, idsAlreadyApproved: 0,
+      idsWouldChange: 1, firstMissingIds: [missing],
+    });
+    expect(await state()).toBe('draft');
+    expect(await audit()).toEqual(before);
+
+    const rejected = job('--apply');
+    expect(rejected.status).toBe(3);
+    expect(rejected.stderr).toBe('Approval refused (409).\n');
+    expect(rejected.stdout).toBe('');
+    expect(await state()).toBe('draft');
+    expect(await audit()).toEqual(before);
+    expect((await pool.query('SELECT 1 FROM rule_catalogue WHERE rule_key=$1', [missing])).rowCount).toBe(0);
+
+    await writeFile(list, key + '\n');
+    const applied = job('--apply');
+    expect(applied.status).toBe(0);
+    expect(applied.stderr).toBe('');
+    const { auditId } = JSON.parse(applied.stdout);
+    expect(JSON.parse(applied.stdout)).toEqual({ approved: 1, auditId: expect.any(String) });
+    expect(await state()).toBe('approved');
+    const after = await audit();
+    expect(after).toHaveLength(before.length + 1);
+    expect(after.find(event => event.id === auditId)).toEqual({
+      id: auditId, actor_id: owner.id, role: 'owner',
+      new_value: {
+        list_digest: expect.any(String),
+        before: [{ key, state: 'draft', version: expect.any(String) }],
+      },
+    });
+
+    const repeated = job('--apply');
+    expect(repeated.status).toBe(3);
+    expect(repeated.stderr).toBe('Approval refused (409).\n');
+    expect(repeated.stdout).toBe('');
+    expect(await state()).toBe('approved');
+    expect(await audit()).toEqual(after);
+
+    expect((await call(jars.owner, 'kb/bulk-approve', { ids: key, mode: 'undo' })).status).toBe(200);
+    expect(await state()).toBe('draft');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

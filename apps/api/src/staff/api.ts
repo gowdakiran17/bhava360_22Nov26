@@ -1,7 +1,7 @@
 import type { Pool } from 'pg';
 import { transaction } from '../consumer/common';
 import { login, verify, authenticate, response, recoveryCodes } from './auth';
-import type { BulkResult } from './bulk-approval';
+import { auditedBulkApproval } from './bulk-approval';
 import { operate } from './operations';
 import { allowed, policy, reads, type Action } from './policy';
 import {
@@ -102,6 +102,8 @@ export async function admin(req: Request, pool: Pool, c: Context) {
           value = { signed_out: true };
         } else if (op === 'recovery/rotate')
           value = { recovery_codes: await recoveryCodes(db, c, s) };
+        else if (op === 'kb/bulk-approve')
+          value = (await auditedBulkApproval(db, c, req, s, b)).result;
         else value = await operate(db, s, c, op, b);
         const target =
           typeof b.id === 'string' &&
@@ -133,22 +135,20 @@ export async function admin(req: Request, pool: Pool, c: Context) {
           ].includes(op)
         )
           details.approval_id = id(b.approval);
-        const bulk = op === 'kb/bulk-approve' ? (value as BulkResult) : undefined;
-        if (bulk?.audit) Object.assign(details, bulk.audit);
-        if (!bulk || bulk.audit) {
+        if (op !== 'kb/bulk-approve') {
           await audit(
             db,
             c,
             req,
             s,
-            bulk?.action ?? op,
-            bulk ? s.id : target,
-            !bulk && b.reason ? reason(b.reason) : 'Staff operation',
+            op,
+            target,
+            b.reason ? reason(b.reason) : 'Staff operation',
             details,
           );
         }
         const reply = response(
-          bulk ? bulk.result : value,
+          value,
           200,
           op === 'logout'
             ? [headerCookie(session, '', 0), headerCookie(pending, '', 0)]
