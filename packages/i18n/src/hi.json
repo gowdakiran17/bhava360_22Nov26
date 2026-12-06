@@ -1,4 +1,9 @@
 {
+  "loadingContent": "लोड हो रहा है…",
+  "loginSending": "भेज रहे हैं…",
+  "loginVerifying": "सत्यापित कर रहे हैं…",
+  "stillLoading": "अभी लोड हो रहा है…",
+  "changingLanguage": "भाषा बदल रही है…",
   "admin.signIn": "साइन इन",
   "admin.checkPhone": "अपना फ़ोन देखें",
   "admin.dashboard": "डैशबोर्ड",

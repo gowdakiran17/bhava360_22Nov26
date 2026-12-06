@@ -1,27 +1,40 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { catalogue, type Locale } from '@bhava360/i18n';
+import { Button } from '@bhava360/ui';
 import { consumerScope, invalidateDevice, setBackNavigation } from '../lib/consumer-device';
 
 const screens = /^(?:\/|\/(?:ask|chart|planning|more(?:\/(?:brands|reports|compatibility|me))?)(?:\/[^/]+)*)$/;
 
-export function ConsumerNavigation() {
+export function ConsumerNavigation({ locale }: { locale: Locale }) {
   const router = useRouter();
+  const path = usePathname();
+  const search = useSearchParams()?.toString();
+  const [loading, setLoading] = useState<{ href: string; phase: number }>();
+  const tapped = useRef<HTMLAnchorElement>(null);
+  const c = catalogue(locale);
+
   useEffect(() => {
     if (!consumerScope()) invalidateDevice();
     function open(event: MouseEvent) {
       if (!consumerScope() || event.defaultPrevented || event.button !== 0 ||
         event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
-      if (!(anchor instanceof HTMLAnchorElement) || anchor.target || anchor.download ||
-        anchor.hasAttribute('download') || anchor.relList.contains('external')) return;
+      if (!(anchor instanceof HTMLAnchorElement) || anchor.target || anchor.hasAttribute('download') ||
+        anchor.relList.contains('external')) return;
       const destination = new URL(anchor.href);
       if (destination.origin !== location.origin || destination.hash || !screens.test(destination.pathname) ||
-        destination.href === location.href) return;
+        destination.pathname + destination.search === location.pathname + location.search) return;
       event.preventDefault();
+      tapped.current?.removeAttribute('data-navigating');
+      tapped.current = anchor;
+      anchor.setAttribute('data-navigating', '');
       setBackNavigation(false);
-      router.push(destination.pathname + destination.search);
+      const href = destination.pathname + destination.search + destination.hash;
+      setLoading({ href, phase: 0 });
+      router.push(href);
     }
     const back = () => setBackNavigation(true);
     document.addEventListener('click', open);
@@ -31,5 +44,33 @@ export function ConsumerNavigation() {
       window.removeEventListener('popstate', back);
     };
   }, [router]);
-  return null;
+
+  useEffect(() => {
+    tapped.current?.removeAttribute('data-navigating');
+    tapped.current = null;
+    setLoading(undefined);
+  }, [path, search]);
+
+  const href = loading?.href;
+  useEffect(() => {
+    if (!href) return;
+    const advance = (phase: number) => setLoading(current =>
+      current?.href === href ? { href, phase } : current);
+    const slow = window.setTimeout(() => advance(1), 5_000);
+    const timedOut = window.setTimeout(() => advance(2), 20_000);
+    return () => {
+      window.clearTimeout(slow);
+      window.clearTimeout(timedOut);
+    };
+  }, [href]);
+
+  if (!loading) return null;
+  return (
+    <div className="route-loading">
+      <div className="route-loading-bar" role="progressbar" aria-label={c.loadingContent} />
+      {loading.phase > 0 && <p role="status">{c.stillLoading}</p>}
+      {loading.phase === 2 &&
+        <Button variant="secondary" onClick={() => location.assign(loading.href)}>{c.homeLiveRetry}</Button>}
+    </div>
+  );
 }

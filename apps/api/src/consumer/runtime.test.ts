@@ -116,3 +116,17 @@ it('retries the shared port and engine after a failed initialization', async () 
   expect(await getVedicEngine()).toBe(recovered);
   expect(createSwissEphemeris).toHaveBeenCalledTimes(2);
 });
+
+it('shares horizon calculations for the same day, place and convention', async () => {
+  const { reuseHorizonEvents } = await import('./runtime');
+  const ephemeris = await createSwissEphemeris();
+  const riseSet = vi.spyOn(ephemeris, 'riseSet');
+  const port = reuseHorizonEvents(ephemeris);
+  const { jdUt } = birthEpoch('2026-12-05T18:30:00Z', timeZone, 'known');
+  const args = [jdUt, 'sun', 'rise', asha.latitude, asha.longitude] as const;
+  expect(port.riseSet(...args)).toBe(port.riseSet(...args));
+  expect(riseSet).toHaveBeenCalledTimes(1);
+  port.riseSet(...args, 0, 'traditional-disc-centre');
+  port.riseSet(jdUt + 1, 'sun', 'rise', asha.latitude, asha.longitude);
+  expect(riseSet).toHaveBeenCalledTimes(3);
+});

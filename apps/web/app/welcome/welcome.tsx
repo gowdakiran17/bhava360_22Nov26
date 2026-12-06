@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { GlyphIcon, Skeleton } from '@bhava360/ui';
-import { changeLocale } from '../locale-switch';
+import { useLocaleSwitch } from '../locale-switch';
 import { SignInMoon } from '../signin/moon';
 import { onboardingLinks, welcomeRedirect } from './navigation';
 
@@ -17,8 +17,7 @@ const languages = {
 export function Welcome({ locale }: { locale: Locale }) {
   const c = catalogue(locale);
   const router = useRouter();
-  const path = usePathname();
-  const query = useSearchParams();
+  const { changeLocale, pendingLocale, changing } = useLocaleSwitch(locale);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
 
@@ -46,8 +45,32 @@ export function Welcome({ locale }: { locale: Locale }) {
 
   return (
     <main className="welcome" lang={locale}>
+      <header className="welcome-top">
+        <span className="welcome-wordmark">
+          {c.appName.slice(0, -3)}
+          <span>{c.appName.slice(-3)}</span>
+        </span>
+        <div
+          className="welcome-languages"
+          role="group"
+          aria-label={c.settingsLanguage}
+        >
+          {(Object.keys(languages) as Locale[]).map((code) => (
+            <button
+              key={code}
+              type="button"
+              lang={code}
+              aria-pressed={code === (pendingLocale ?? locale)}
+              onClick={() => changeLocale(code)}
+            >
+              {languages[code]}
+            </button>
+          ))}
+        </div>
+      </header>
+      {changing && <p role="status">{c.changingLanguage}</p>}
       {status === 'loading' ? (
-        <Skeleton label={c.welcomeGreeting} />
+        <Skeleton locale={locale} label={c.welcomeGreeting} retry={() => setAttempt(value => value + 1)} />
       ) : status === 'error' ? (
         <div className="welcome-error">
           <p role="alert">{c.unavailable}</p>
@@ -64,30 +87,6 @@ export function Welcome({ locale }: { locale: Locale }) {
         </div>
       ) : (
         <>
-          <header className="welcome-top">
-            <span className="welcome-wordmark">
-              {c.appName.slice(0, -3)}
-              <span>{c.appName.slice(-3)}</span>
-            </span>
-            <div
-              className="welcome-languages"
-              role="group"
-              aria-label={c.settingsLanguage}
-            >
-              {(Object.keys(languages) as Locale[]).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  lang={code}
-                  aria-pressed={code === locale}
-                  onClick={() => changeLocale(code, path, query, router)}
-                >
-                  {languages[code]}
-                </button>
-              ))}
-            </div>
-          </header>
-
           <section className="welcome-hero">
             <SignInMoon className="welcome-moon" />
             <p className="welcome-greeting">{c.welcomeGreeting}</p>

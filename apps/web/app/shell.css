@@ -77,3 +77,38 @@
 html[data-consumer-cached] .skeleton {
   visibility: hidden;
 }
+
+.route-loading {
+  position: fixed;
+  z-index: 100;
+  inset: 0 0 auto;
+  width: min(100%, 390px);
+  margin-inline: auto;
+  text-align: center;
+  color: var(--ink);
+  pointer-events: none;
+}
+.route-loading-bar {
+  height: 4px;
+  background: var(--hair);
+  overflow: hidden;
+}
+.route-loading-bar::after {
+  content: '';
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: var(--ink);
+  animation: route-loading 1.2s ease-in-out infinite alternate;
+}
+.route-loading p {
+  margin: 0;
+  padding: 8px;
+  background: var(--card);
+}
+.route-loading button { pointer-events: auto; }
+a[data-navigating] { opacity: .72; }
+@keyframes route-loading { to { transform: translateX(185%); } }
+@media (prefers-reduced-motion: reduce) {
+  .route-loading-bar::after { animation: none; }
+}

@@ -202,7 +202,7 @@ type Sample = {
 };
 
 export function Me({
-  locale, profiles, active, status, retry, select, changeLocale, signOut, sample, live,
+  locale, profiles, active, status, retry, select, changeLocale, signOut, sample, live, pendingLocale,
 }: {
   locale: Locale;
   profiles: readonly MeProfile[];
@@ -211,6 +211,7 @@ export function Me({
   retry: () => void;
   select: (id: string) => void;
   changeLocale: (value: Locale) => void;
+  pendingLocale?: Locale;
   signOut?: () => void;
   sample?: Sample;
   live?: MeLiveDetails;
@@ -382,12 +383,13 @@ export function Me({
         </Section>
 
         <Section title={c.settingsLanguage}>
-          <Segments label={c.settingsLanguage} value={locale} onChange={changeLocale}
+          <Segments label={c.settingsLanguage} value={pendingLocale ?? locale} onChange={changeLocale}
             options={[
               { key: 'en', lang: 'en', label: catalogue('en').english },
               { key: 'kn', lang: 'kn', label: catalogue('kn').kannada },
               { key: 'hi', lang: 'hi', label: c.meHindi },
             ]} />
+          {pendingLocale && <p role="status">{c.changingLanguage}</p>}
         </Section>
 
         <Section title={c.meTheme}>

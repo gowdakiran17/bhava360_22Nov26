@@ -6,7 +6,7 @@ import {
 } from '@bhava360/core';
 import type { Catalogue } from './catalogue';
 import { lunarCalendar } from './lunar-calendar';
-import { computePanchang, limbInterval } from './panchang';
+import { panchangSolarWindows, limbInterval } from './panchang';
 import { bodies, mod, resource } from './strength-chart';
 import {
   angleCuts,
@@ -79,9 +79,10 @@ export function partition(
     const day = localDayBounds(firstInstant, place.timeZone, offset);
     if (day.start >= end) break;
     const instantUtc = utcAtJulianDay((day.start + day.end) / 2);
-    const p = computePanchang(port, kb, { ...place, instantUtc });
-    const rise = p.sunriseUtc && julian(p.sunriseUtc),
-      set = p.sunsetUtc && julian(p.sunsetUtc);
+    const { day: solar, windows } = panchangSolarWindows(port, kb, { ...place, instantUtc });
+    // Keep the same UTC round-trip and half-open window boundaries as Panchang.
+    const rise = solar.sunrise === null ? null : julian(utcAtJulianDay(solar.sunrise));
+    const set = solar.sunset === null ? null : julian(utcAtJulianDay(solar.sunset));
     const weekday = weekdays[day.weekday];
     if (typeof rise === 'number') add(rise);
     if (typeof set === 'number') add(set);
@@ -93,14 +94,14 @@ export function partition(
           rise + ((set - rise) * j) / 15,
         );
     }
-    if (p.windows) {
-      const rahu = p.windows.rahuKaal;
+    if (windows) {
+      const rahu = windows.rahuKaal;
       span('rahu-kalam', julian(rahu.startUtc), julian(rahu.endUtc));
       if (overlay)
         span(
           'abhijit-day',
-          julian(p.windows.abhijit.startUtc),
-          julian(p.windows.abhijit.endUtc),
+          julian(windows.abhijit.startUtc),
+          julian(windows.abhijit.endUtc),
         );
     }
     days.push({
@@ -108,7 +109,7 @@ export function partition(
       weekdayName: weekday,
       rise,
       set,
-      complete: p.windows !== null,
+      complete: windows !== null,
       sunriseMonth: typeof rise === 'number' ? cal.lunation(rise).name : null,
       sunriseTithi:
         typeof rise === 'number' ? Math.floor(phase(rise) / 12) + 1 : null,

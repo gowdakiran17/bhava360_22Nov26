@@ -1,4 +1,4 @@
-import { calendarWindow, resolveBirth, startOfCivilDay } from '@bhava360/core';
+import { resolveBirth, startOfCivilDay } from '@bhava360/core';
 import { kbJson } from '@bhava360/core/kb-json';
 import { projectMuhurta } from '@bhava360/engine-vedic';
 import { label } from '@bhava360/interpretation';
@@ -9,7 +9,7 @@ import type { HomeProfile } from './home';
 import { planningEngine, planningMeta } from './planning-calendar';
 
 type Engine = Awaited<ReturnType<typeof planningEngine>>;
-const yogaMonths = factsCache<ReturnType<Engine['computeElectionYogas']>>(72);
+const yogaDays = factsCache<ReturnType<Engine['computeElectionYogas']>>(256);
 const travelDays = factsCache<ReturnType<Engine['computeMuhurta']>>(84);
 
 function addDays(date: string, days: number) {
@@ -31,22 +31,16 @@ export async function buildPanchangPlus(
   const engine = await planningEngine();
   if (view === 'yogas') {
     const until = addDays(localDate, 30);
-    const months = [...new Set(Array.from({ length: 30 }, (_, i) => addDays(localDate, i).slice(0, 7)))];
-    const lists = await Promise.all(months.map(month =>
-      yogaMonths([profileId, place, month], () => {
-        const first = month + '-01';
-        const { localEnd } = calendarWindow(first, 'month', 'UTC');
-        const result: ReturnType<Engine['computeElectionYogas']> = [];
-        for (let day = first; day <= localEnd; day = addDays(day, 1)) {
-          let instantUtc: string;
-          try {
-            instantUtc = resolveBirth(day, '12:00', timeZone, 'earlier');
-          } catch {
-            continue;
-          }
-          result.push(...engine.computeElectionYogas({ ...place, instantUtc }));
+    const dates = Array.from({ length: 30 }, (_, i) => addDays(localDate, i));
+    const lists = await Promise.all(dates.map(day =>
+      yogaDays([place, day], () => {
+        let instantUtc: string;
+        try {
+          instantUtc = resolveBirth(day, '12:00', timeZone, 'earlier');
+        } catch {
+          return [];
         }
-        return result;
+        return engine.computeElectionYogas({ ...place, instantUtc });
       }),
     ));
     return { ...meta, feed: { view: 'yogas' as const, yogas: lists.flat().filter(row => localDate <= row.date && row.date < until &&
@@ -60,9 +54,8 @@ export async function buildPanchangPlus(
   const natal = { ...place, birthInstantUtc, timePrecision, chartId: profileId };
   const supportive = label('tone/Supportive', locale);
   const care = label('tone/Take care', locale);
-  const days = [];
   const weekday = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'UTC' });
-  for (const date of timePrecision === 'unknown' ? [] : dates) {
+  const days = await Promise.all((timePrecision === 'unknown' ? [] : dates).map(async date => {
     const startUtc = startOfCivilDay(date, timeZone);
     const endUtc = startOfCivilDay(addDays(date, 1), timeZone);
     const result = await travelDays([natal, date], () => engine.computeMuhurta({
@@ -85,8 +78,8 @@ export async function buildPanchangPlus(
       if (previous?.tone === window.tone && previous.endUtc === window.startUtc) previous.endUtc = window.endUtc;
       else joined.push(window);
     }
-    days.push({ date, windows: joined, direction: directions[weekday.format(new Date(date + 'T12:00:00Z')).toLowerCase()] });
-  }
+    return { date, windows: joined, direction: directions[weekday.format(new Date(date + 'T12:00:00Z')).toLowerCase()] };
+  }));
   return { ...meta, feed: {
     view: 'travel' as const, days, hasBirthTime: timePrecision !== 'unknown',
     next: timePrecision === 'unknown' ? null : week[offset + 2] ?? null,

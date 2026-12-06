@@ -152,7 +152,7 @@ export function LiveReports({ locale, year = false, date, kind }: { locale: Loca
   const data = view.data;
   const addPath = (view.signedOut ? '/signin' : '/more/me/family') + '?lang=' + locale;
   const status = view.signedOut ? <SignInCard locale={locale} /> : view.state === 'loading'
-    ? <Skeleton label={year ? c.reportsYear : c.reportsReports} />
+    ? <Skeleton locale={locale} label={year ? c.reportsYear : c.reportsReports} retry={() => refresh(value => value + 1)} />
     : view.state === 'error'
       ? <EmptyState title={c.homeLiveError}>
           <button type="button" className="reports-control" onClick={() => refresh(value => value + 1)}>

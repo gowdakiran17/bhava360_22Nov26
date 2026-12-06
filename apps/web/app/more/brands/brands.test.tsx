@@ -57,3 +57,10 @@ it.each(['kn', 'hi'] as const)('renders the draft %s catalogue and propagates lo
   expect(html).toContain('href="/more/brands/cars?lang=' + locale + '"');
   expect(html).not.toContain('Brands for you');
 });
+
+it.each(['en', 'kn', 'hi'] as const)('explains the birth star and profile switch in %s', locale => {
+  const { text } = brandsCatalogue(locale);
+  const html = render('mobiles', locale);
+  expect(html).toContain(text('brandsBirthStarHelp'));
+  expect(html).toContain(text('brandsSwitchHelp'));
+});

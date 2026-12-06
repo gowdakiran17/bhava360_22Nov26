@@ -9,6 +9,6 @@ export function LiveMore({ locale }: { locale: Locale }) {
   const name = account.profiles.find(({ id }) => id === account.active)?.display_name;
   return (
     <MoreHub locale={account.locale} name={name} status={account.status}
-      retry={account.refresh} changeLocale={account.changeLocale} />
+      pendingLocale={account.pendingLocale} retry={account.refresh} changeLocale={account.changeLocale} />
   );
 }

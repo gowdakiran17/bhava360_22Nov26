@@ -5,6 +5,7 @@ import { projectMuhurta } from '@bhava360/engine-vedic';
 import type { Locale } from '@bhava360/i18n';
 import { homeCopySelection, label } from '@bhava360/interpretation';
 import { practicalDateWindows } from './date-windows';
+import { factsCache } from './facts-cache';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
@@ -23,6 +24,9 @@ export function muhurtaApprovals(approvedRules: ReadonlySet<string>, environment
   }
   return approved;
 }
+
+type DateEngine = Awaited<ReturnType<typeof planningEngine>>;
+const dateFacts = factsCache<ReturnType<DateEngine['computeMuhurta']>>(12);
 
 type Window = ReturnType<typeof projectMuhurta>[number];
 
@@ -72,22 +76,29 @@ export async function buildDates(
     return { ...response, feed: { windows: [], aiLine: null } };
 
   const engine = await planningEngine();
+  const selection = { activity, city, latitude, longitude, timeZone, startUtc, endUtc };
   const participant = ({ id, birthInstantUtc, timeZone, timePrecision }: HomeProfile) =>
     ({ chartId: id, birthInstantUtc, timeZone, timePrecision });
-  const compute = (participants: HomeProfile[]) => projectMuhurta(engine.computeMuhurta({
-    activity, city, latitude, longitude, timeZone, startUtc, endUtc,
-    participants: participants.map(participant),
-  }), approved, locale);
+  async function compute(people: HomeProfile[]) {
+    const participants = people.map(participant);
+    const input = { ...selection, participants };
+    const facts = await dateFacts(
+      [activity, latitude, longitude, timeZone, startUtc, endUtc, participants],
+      () => engine.computeMuhurta(input),
+    );
+    return projectMuhurta(facts, approved, locale);
+  }
 
   // Marriage takes two charts. The other profiles accept one chart per evaluation.
   // Their partitions share the event place, so joint results use the common windows.
   let windows: Window[];
   if (partner && activity !== 'marriage') {
     const key = (window: Window) => window.startLocal + '/' + window.endLocal;
-    const other = new Set(compute([partner]).map(key));
-    windows = compute([profile]).filter(window => other.has(key(window)));
+    const [own, partnerWindows] = await Promise.all([compute([profile]), compute([partner])]);
+    const other = new Set(partnerWindows.map(key));
+    windows = own.filter(window => other.has(key(window)));
   } else {
-    windows = compute(partner ? [profile, partner] : [profile]);
+    windows = await compute(partner ? [profile, partner] : [profile]);
   }
 
   windows = practicalDateWindows(windows);
@@ -95,14 +106,18 @@ export async function buildDates(
   const lines = [...new Set(windows.map(window => take(window.user_text)))].filter(
     (line): line is string => Boolean(line),
   );
-  const { aiLine } = await homePhrasing(phrasingPort, profile.id, meta.localDate, 'dates', locale)(
+  const phrasing = homePhrasing(phrasingPort, profile.id, meta.localDate, 'dates', locale)(
     activity, lines, { firstName: profile.name.trim().split(/\s+/)[0], areaLabels: [] },
   );
-  const dayTones: Record<string, Awaited<ReturnType<typeof planningDayAnchor>>['dayTone']> = {};
-  for (const date of new Set(windows.map(window => window.startLocal.slice(0, 10)))) {
-    await setImmediate();
-    dayTones[date] = (await planningDayAnchor(profile, date)).dayTone;
+  async function tonesByDay() {
+    const dayTones: Record<string, Awaited<ReturnType<typeof planningDayAnchor>>['dayTone']> = {};
+    for (const date of new Set(windows.map(window => window.startLocal.slice(0, 10)))) {
+      await setImmediate();
+      dayTones[date] = (await planningDayAnchor(profile, date)).dayTone;
+    }
+    return dayTones;
   }
+  const [{ aiLine }, dayTones] = await Promise.all([phrasing, tonesByDay()]);
   const care = label('tone/Take care', locale);
   return { ...response, feed: { aiLine, dayTones, windows: windows.map(window => ({
     ...window,

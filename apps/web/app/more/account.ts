@@ -2,7 +2,7 @@
 
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { useDailyView } from '../../lib/use-daily-view';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Locale } from '@bhava360/i18n';
 import { ConsumerError, consumer } from '../signin/consumer';
 import { rememberLocale } from './locale';
@@ -13,6 +13,7 @@ export type AccountProfile = {
   relation: string;
   local_date?: string;
   local_time?: string;
+  birth_city?: Partial<Record<Locale, string>>;
   time_precision: 'known' | 'approximate' | 'unknown';
 };
 type Session = { active_profile_id: string | null };
@@ -35,19 +36,28 @@ export function useAccount(locale: Locale, withBirthCity = false) {
   const [view, setView] = useDailyView(initialView, withBirthCity ? 'me-v2' : null, locale);
   const request = useRef<AbortController | null>(null);
   const mutation = useRef(false);
+  const queuedLocale = useRef<Locale | null>(null);
+  const [pendingLocale, setPendingLocale] = useState<Locale>();
 
   const load = useCallback(async (signal: AbortSignal, fallback: Locale) => {
     const timed = AbortSignal.any([signal, AbortSignal.timeout(30_000)]);
     try {
       // A parallel switch can change the session between the account and Home reads.
       for (let attempt = 0; attempt < 2; attempt++) {
-        const session = await consumer<Session>(fallback, 'session', { signal: timed });
-        const profiles = await consumer<AccountProfile[]>(fallback, 'profiles', { signal: timed });
+        const [session, profiles] = await Promise.all([
+          consumer<Session>(fallback, 'session', { signal: timed }),
+          consumer<AccountProfile[]>(fallback, withBirthCity ? 'profiles?places=1' : 'profiles', { signal: timed }),
+        ]);
         if (signal.aborted) return;
         const active = profiles.find(({ id }) => id === session.active_profile_id)?.id ?? null;
         const account = { locale: fallback, profiles, active };
         if (!active || !withBirthCity) {
           setView({ ...account, status: active ? 'ready' : 'empty' });
+          return;
+        }
+        const cities = profiles.find(({ id }) => id === active)?.birth_city;
+        if (cities) {
+          setView({ ...account, status: 'ready', city: cities[fallback] || cities.en });
           return;
         }
         try {
@@ -118,6 +128,7 @@ export function useAccount(locale: Locale, withBirthCity = false) {
       }
     } finally {
       mutation.current = false;
+      if (queuedLocale.current && !controller.signal.aborted) void applyLanguage();
     }
   }
 
@@ -129,22 +140,31 @@ export function useAccount(locale: Locale, withBirthCity = false) {
     });
   }
 
-  function changeLocale(value: Locale) {
-    return mutate(async (signal) => {
+  async function applyLanguage() {
+    const value = queuedLocale.current;
+    if (!value || mutation.current) return;
+    queuedLocale.current = null;
+    await mutate(async (signal) => {
       const response = await consumerFetch('session', {
         method: 'PATCH',
-        cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ locale: value }),
         signal,
       });
-      if (signal.aborted) return;
+      if (signal.aborted || queuedLocale.current) return;
       if (!response.ok && response.status !== 401) throw new ConsumerError(response.status);
-      // Keep the existing device preference for visitors without a session.
       rememberLocale(value);
       if (response.status === 401) setView(initial(value, 'signed-out'));
       else await load(signal, value);
     }, value);
+    setPendingLocale(previous => previous === value ? undefined : previous);
+  }
+
+  function changeLocale(value: Locale) {
+    if (value === pendingLocale || (!pendingLocale && value === view.locale)) return;
+    queuedLocale.current = value;
+    setPendingLocale(value);
+    void applyLanguage();
   }
 
   function signOut() {
@@ -154,5 +174,5 @@ export function useAccount(locale: Locale, withBirthCity = false) {
     });
   }
 
-  return { ...view, refresh, select, changeLocale, signOut };
+  return { ...view, pendingLocale, refresh, select, changeLocale, signOut };
 }

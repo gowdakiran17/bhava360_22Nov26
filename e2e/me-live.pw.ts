@@ -208,7 +208,7 @@ test('Me keeps loading, empty and error states in the existing shell and can ret
     }
     return route.fulfill({ json: { locale: 'en', active_profile_id: null } });
   });
-  await page.route('**/consumer/profiles', (route) => route.fulfill({ json: [] }));
+  await page.route('**/consumer/profiles?places=1', (route) => route.fulfill({ json: [] }));
   await page.goto('/more/me');
   await expect(page.locator('.me-hero [aria-label="' + c.peopleLoading + '"]')).toBeAttached();
   releaseSession();

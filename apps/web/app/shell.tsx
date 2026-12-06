@@ -15,7 +15,7 @@ import {
   type NavItem,
 } from '@bhava360/ui';
 import { Home } from './home/home';
-import { changeLocale } from './locale-switch';
+import { useLocaleSwitch } from './locale-switch';
 const routes = {
   home: '/',
   chart: '/chart',
@@ -46,6 +46,7 @@ export function Shell({
     path = usePathname(),
     router = useRouter(),
     query = useSearchParams();
+  const { changeLocale, pendingLocale, changing } = useLocaleSwitch(locale);
   const active = (Object.keys(routes) as NavItem[]).find(
     (tab) => routes[tab] === (galleryHome ? '/' : chart ? routes.chart : path),
   );
@@ -104,13 +105,14 @@ export function Shell({
                     <Chip
                       key={code}
                       lang={code}
-                      selected={code === locale}
-                      onClick={() => changeLocale(code, path, query, router)}
+                      selected={code === (pendingLocale ?? locale)}
+                      onClick={() => changeLocale(code)}
                     >
                       {languages[code]}
                     </Chip>
                   ))}
                 </div>
+                {changing && <p role="status">{c.changingLanguage}</p>}
               </Card>
               <Card title={c.settingsAppearance}>
                 <SegmentedControl

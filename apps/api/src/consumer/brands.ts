@@ -8,7 +8,10 @@ import { namingSounds } from './baby-names';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
+import { factsCache } from './facts-cache';
 import { getVedicEngine } from './runtime';
+
+const natalFacts = factsCache<ReturnType<Awaited<ReturnType<typeof getVedicEngine>>['computeFacts']>>(128);
 
 export const brandsReadingId = 'vedic.muhurta.check-big-decision-muhurta-tara-support';
 const groups = { support: 'good', neutral: 'neutral', caution: 'skip' } as const;
@@ -60,7 +63,9 @@ export async function buildBrands(
   if (!enabled) return { ...meta, feed: null };
 
   const vedic = await getVedicEngine();
-  const { grahas, lagna } = vedic.computeFacts(profile);
+  const { latitude, longitude, birthInstantUtc, timePrecision } = profile;
+  const natal = { latitude, longitude, birthInstantUtc, timePrecision, timeZone };
+  const { grahas, lagna } = await natalFacts([profile.id, natal], () => vedic.computeFacts(natal));
   const birthStar = grahas.moon.nakshatra;
   const approved = new Set(approvedRules);
   if (environment === 'test') approved.add(brandsReadingId);

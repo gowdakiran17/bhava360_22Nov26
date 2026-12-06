@@ -531,6 +531,12 @@ button.chip,
   gap: 6px;
   padding-block: 8px;
 }
+.skeleton [role="status"] {
+  display: grid;
+  gap: 6px;
+  color: var(--ink2);
+  font-size: 13px;
+}
 .skeleton i {
   height: 9px;
   background: var(--hair);

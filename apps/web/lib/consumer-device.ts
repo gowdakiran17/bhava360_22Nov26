@@ -43,7 +43,7 @@ export function cacheEntry<T>(entries: Entry[], key: Omit<Entry, 'value'>, stale
 }
 
 // The editor still uses its live response. Saved reads contain no birth fields.
-const birthField = /^(local_date|local_time|birth_date|birth_time|birth_instant|birthZone|birthPlace|birth_place|birthInstant|birthInstantUtc|birthDate|birthTime|place_id|latitude|longitude)$/;
+const birthField = /^(local_date|local_time|birth_date|birth_time|birth_city|birth_instant|birthZone|birthPlace|birth_place|birthInstant|birthInstantUtc|birthDate|birthTime|place_id|latitude|longitude)$/;
 function deviceJSON(value: unknown) {
   return JSON.stringify(value, (key, field: unknown) => birthField.test(key) ? undefined : field);
 }

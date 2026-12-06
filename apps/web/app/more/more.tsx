@@ -120,13 +120,14 @@ function FeedbackForm({ locale }: { locale: Locale }) {
   );
 }
 
-export function MoreHub({ locale, name, avatarName = name, status, retry, changeLocale }: {
+export function MoreHub({ locale, name, avatarName = name, status, retry, changeLocale, pendingLocale }: {
   locale: Locale;
   name?: string;
   avatarName?: string;
   status: StatusValue;
   retry: () => void;
   changeLocale: (value: Locale) => void;
+  pendingLocale?: Locale;
 }) {
   const c = catalogue(locale);
   const query = useSearchParams();
@@ -305,13 +306,14 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
               <Chip
                 key={code}
                 lang={code}
-                selected={code === locale}
+                selected={code === (pendingLocale ?? locale)}
                 onClick={() => changeLocale(code)}
               >
                 {languages[code]}
               </Chip>
             ))}
           </div>
+          {pendingLocale && <p role="status">{c.changingLanguage}</p>}
         </section>
 
         <section className="more-preferences" aria-labelledby="more-appearance">
