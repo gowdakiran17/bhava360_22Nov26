@@ -17,6 +17,10 @@ aliases:
 - SAV
 reference_rules: []
 used_by:
+- vedic.houses.sav-eleventh-and-lagna-lead
+- vedic.houses.sav-eleventh-exceeds-tenth-and-twelfth
+- vedic.houses.sav-lagna-and-ninth-above-average
+- vedic.houses.sav-tenth-above-average
 - vedic.strength-ashtakavarga.bindu-steady
 - vedic.strength-ashtakavarga.bindu-support
 - vedic.strength-ashtakavarga.bindu-take-care

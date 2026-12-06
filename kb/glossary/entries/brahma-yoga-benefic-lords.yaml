@@ -1,0 +1,30 @@
+id: glossary.terms.brahma-yoga-benefic-lords
+term:
+  en: Brahma yoga (benefic-lords pattern)
+  kn: ಬ್ರಹ್ಮಯೋಗ (ಶುಭಗ್ರಹ-ಅಧಿಪತಿ ಮಾದರಿ)
+  hi: ब्रह्मयोग (शुभग्रह-अधिपति प्रारूप)
+sanskrit:
+  devanagari: ब्रह्मयोग
+  kannada: ಬ್ರಹ್ಮಯೋಗ
+  usage: traditional term
+meaning:
+  en: A natal pattern of Jupiter, Venus and Mercury relative to the ninth, eleventh, first and tenth lords.
+  kn: ಒಂಬತ್ತನೇ, ಹನ್ನೊಂದನೇ, ಲಗ್ನ ಮತ್ತು ಹತ್ತನೇ ಅಧಿಪತಿಗಳಿಗೆ ಸಂಬಂಧಿಸಿದಂತೆ ಗುರು, ಶುಕ್ರ ಮತ್ತು ಬುಧರ ನಾಟಲ್ ವಿನ್ಯಾಸ.
+  hi: नवम, एकादश, लग्न और दशम अधिपतियों के सापेक्ष बृहस्पति, शुक्र और बुध का जन्म-पैटर्न।
+admin_note: 'Distinct from the 25th calendar yoga (glossary.terms.brahma-calendar-yoga) and from Brahma muhurta. Default
+  formation is the strict variant (V-B) in vedic.yoga-candidates.brahma: a planet cannot count as being in a kendra
+  from itself, so the yoga does not form for Aries, Cancer, Virgo or Sagittarius Lagna. Do not use longevity or fame
+  wording in user-facing copy.'
+aliases:
+- Brahma yoga (benefic-lords pattern)
+- benefic-lords pattern
+reference_rules:
+- vedic.yoga-candidates.brahma
+used_by:
+- vedic.yoga-candidates.brahma
+systems:
+- vedic
+approval: draft
+native_review:
+  kn: pending
+  hi: pending

@@ -1,0 +1,55 @@
+id: vedic.houses.sav-eleventh-and-lagna-lead
+system: vedic
+topic: houses
+title: Eleventh house and Lagna lead the Ashtakavarga totals
+doctrine_profile: vedic-editorial-v1
+approval: draft
+rule: Among the twelve whole-sign houses, the two highest Sarvashtakavarga totals belong to natal house 11 and natal
+  house 1, with no tie at second place.
+conditions:
+  all:
+  - fact: strength.ashtakavarga.houses_11_and_1_highest
+    op: eq
+    value: true
+meaning: A ranking of Sarvashtakavarga totals is recorded for admin review. There is no classical statement that
+  the two highest totals belong to houses 11 and 1. Totals stay in admin evidence.
+life_areas:
+- friends-gains
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: vedic-editorial-v1
+  note: This ranking is album-only. No classical source for “the two highest totals are houses 11 and 1” has been
+    found. A tie at second place leaves the fact unknown.
+sources:
+- book: Bhava360 chart reflection synthesis
+  work_id: bhava360-chart-reflection-synthesis
+  edition: bhava360-chart-reflection-synthesis-v1
+  chapter: null
+  verse: null
+  other_locator: vedic.houses.sav-eleventh-and-lagna-lead
+  supports: Album-only ranking. No classical statement was found that the two highest SAV totals are houses 11 and
+    1.
+  verification: editorial-no-classical-claim
+confidence: low
+review_notes: 'provenance: kiran-album-2026-12 (admin-only; never show to users). provenance also: album-only. editorial-no-classical-claim.
+  visibility is admin-only; do not show this reading to users until a source is found. Require a strict top-two
+  with no tie at second place. When this is true, vedic.houses.sav-eleventh-exceeds-tenth-and-twelfth is almost
+  always true as well, so a public reading would be a near-duplicate. Dormant until the fact has a producer. Kannada
+  and Hindi are drafts for native review.'
+user_text:
+  en: Your own initiative and your circle of contacts may support each other, so staying connected can help.
+  kn: ನಿಮ್ಮ ಸ್ವಂತ ಉಪಕ್ರಮ ಮತ್ತು ಪರಿಚಯದ ವಲಯ ಪರಸ್ಪರ ಬೆಂಬಲಿಸಬಹುದು; ಆದ್ದರಿಂದ ಸಂಪರ್ಕದಲ್ಲಿ ಇರುವುದು ಸಹಾಯಕವಾಗಬಹುದು.
+  hi: आपकी अपनी पहल और आपके संपर्कों का दायरा एक-दूसरे को सहारा दे सकते हैं, इसलिए जुड़े रहना मददगार हो सकता है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: support
+  weight_class: secondary
+  time_scope: natal
+  reference: lagna
+  area_strength:
+    friends-gains: related
+visibility: admin-only

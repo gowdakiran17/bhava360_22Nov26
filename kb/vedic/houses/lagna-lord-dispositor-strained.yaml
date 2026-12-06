@@ -1,0 +1,65 @@
+id: vedic.houses.lagna-lord-dispositor-strained
+system: vedic
+topic: houses
+title: Lagna lord dispositor needs care
+doctrine_profile: vedic-editorial-v1
+approval: draft
+rule: The planet ruling the sign occupied by the Lagna lord (a distinct dispositor) is combust, or is debilitated
+  without neecha-bhanga, or occupies house 6, 8 or 12 from Lagna while being neither in its own sign nor exalted.
+  Own sign or exaltation in 6, 8 or 12 does not count. If the Lagna lord is in its own sign, this rule does not
+  apply.
+conditions:
+  all:
+  - fact: d1.lord_1.dispositor_strained
+    op: eq
+    value: true
+meaning: The ground under the Lagna lord may need care, so patient routines may help intentions along. The exact
+  test is an editorial application of a general classical principle.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: vedic-editorial-v1
+  note: The general principle is classical; the exact boolean test is a modern application. A dispositor in its
+    own sign or exaltation in house 6, 8 or 12 is exempt from the strained reading.
+sources:
+- book: Bhava360 chart reflection synthesis
+  work_id: bhava360-chart-reflection-synthesis
+  edition: bhava360-chart-reflection-synthesis-v1
+  chapter: null
+  verse: null
+  other_locator: vedic.houses.lagna-lord-dispositor-strained
+  supports: The exact strained test is an editorial application, including the own-sign, exaltation and neecha-bhanga
+    exemptions.
+  verification: editorial-no-classical-claim
+- book: Brihat Parashara Hora Shastra
+  work_id: bphs
+  edition: bphs-divyachadhava-24
+  chapter: '24'
+  verse: null
+  other_locator: Effects of the bhava lords (placement of the Lagna lord). General principle, not this exact test.
+  supports: 'General principle only: the result of a lord placed in a sign depends on the strength of the lord of
+    that sign. Not a verse for this exact test.'
+  verification: verified
+  tag: CLASSICAL
+confidence: medium
+review_notes: 'provenance: kiran-album-2026-12 (admin-only; never show to users). editorial-no-classical-claim for
+  the exact test. Direction is context (not caution) and weight is modifier, because the state is common. Own sign
+  or exaltation in 6, 8 or 12 is exempt. Neecha-bhanga means neither strained nor supported. If the Lagna lord is
+  in its own sign, return unknown, not strained. Dormant until the fact has a producer. Kannada and Hindi are drafts
+  for native review.'
+user_text:
+  en: The support behind your main life planet may need some care, so patient routines may help your plans along.
+  kn: ನಿಮ್ಮ ಜೀವನದ ಮುಖ್ಯ ಗ್ರಹದ ಹಿಂದಿನ ಬೆಂಬಲಕ್ಕೆ ಸ್ವಲ್ಪ ಕಾಳಜಿ ಬೇಕಾಗಬಹುದು; ತಾಳ್ಮೆಯ ದಿನಚರಿ ಯೋಜನೆಗಳಿಗೆ ಸಹಾಯಮಾಡಬಹುದು.
+  hi: आपके जीवन के मुख्य ग्रह के पीछे के सहारे को थोड़ी देखभाल की ज़रूरत पड़ सकती है, इसलिए धैर्य भरी दिनचर्या आपकी
+    योजनाओं में मदद कर सकती है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: modifier
+  time_scope: natal
+  reference: lagna
+  area_strength: {}

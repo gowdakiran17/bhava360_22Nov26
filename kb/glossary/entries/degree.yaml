@@ -164,6 +164,7 @@ used_by:
 - vedic.doshas.pitru
 - vedic.doshas.sade-sati
 - vedic.doshas.shrapit
+- vedic.houses.benefic-lens-on-dusthana
 - vedic.matching.vashya
 - vedic.nakshatras.anuradha
 - vedic.nakshatras.ardra
@@ -343,6 +344,8 @@ used_by:
 - vedic.transits.sade-sati-middle
 - vedic.transits.sade-sati-rising
 - vedic.transits.saturn-degree-phase
+- vedic.transits.saturn-phase-kakshya-contributes
+- vedic.transits.saturn-phase-kakshya-no-contribution
 - vedic.vargas.d30-placement
 - vedic.vargas.d60-placement
 - vedic.yogas.activation

@@ -75,6 +75,8 @@ used_by:
 - vedic.strength-ashtakavarga.bindu-support
 - vedic.strength-ashtakavarga.shodhya-pinda
 - vedic.transits.over-natal-graha
+- vedic.transits.saturn-phase-kakshya-contributes
+- vedic.transits.saturn-phase-kakshya-no-contribution
 - vedic.vargas.d1-placement
 - western.houses.polar-fallback
 - western.labels.point-unavailable-fortune

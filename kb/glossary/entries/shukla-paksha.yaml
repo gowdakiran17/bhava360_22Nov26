@@ -19,3 +19,5 @@ reference_rules: []
 used_by:
 - vedic.dashas-ashtottari.conditional-cycle
 - vedic.dashas-ashtottari.learning-topic
+- vedic.varga-links.d16-fourth-house-benefic-link
+- vedic.varga-links.d16-lagna-benefic-link

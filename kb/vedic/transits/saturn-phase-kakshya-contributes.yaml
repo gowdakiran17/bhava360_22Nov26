@@ -1,0 +1,70 @@
+id: vedic.transits.saturn-phase-kakshya-contributes
+system: vedic
+topic: transits
+title: Saturn Moon-sign phase, kakshya lord contributed
+doctrine_profile: vedic-editorial-v1
+approval: draft
+rule: While Saturn is in the 12th, 1st or 2nd sign from the natal Moon, the kakshya lord of its current 3 degrees
+  45 minute part has given a bindu in Saturn’s own Bhinnashtakavarga for that sign.
+conditions:
+  all:
+  - fact: transit.saturn.distance_from_natal_moon
+    op: in
+    value:
+    - 12
+    - 1
+    - 2
+  - fact: transit.saturn.kakshya_contributes
+    op: eq
+    value: true
+meaning: This part of Saturn’s path around the Moon sign may feel more workable than other parts.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: vedic-editorial-v1
+  note: Applying the kakshya contributor test specifically to Saturn in the 12th, 1st or 2nd from the natal Moon
+    is a modern combination of a classical technique. The primary classical test for a Saturn transit remains Saturn’s
+    own BAV count in that sign (admin fact strength.ashtakavarga.saturn_bav_in_sign).
+sources:
+- book: 'Vedic Astrology: An Integrated Approach'
+  work_id: rao-integrated
+  edition: rao-integrated-online
+  chapter: '25'
+  verse: null
+  other_locator: Section 25.5.2, Table 60
+  supports: Kakshya boundaries, lord sequence and the contributor-specific mark.
+  verification: verified
+  tag: CLASSICAL
+- book: Bhava360 transit conventions
+  work_id: bhava360-transit-conventions
+  edition: bhava360-transit-conventions-v1
+  chapter: null
+  verse: null
+  other_locator: vedic.transits.saturn-phase-kakshya-contributes
+  supports: Applying the kakshya test to Saturn in the 12th, 1st or 2nd from the natal Moon is an editorial combination.
+  verification: editorial-no-classical-claim
+  tag: MODERN/POPULAR
+confidence: medium
+review_notes: 'provenance: kiran-album-2026-12 (admin-only; never show to users). editorial-no-classical-claim for
+  applying kakshya to Saturn’s 12th, 1st and 2nd from the natal Moon. The kakshya technique itself is classical;
+  lead source is Rao ch.25 §25.5.2 Table 60 (already verified in vedic.strength-ashtakavarga.kakshya). unknown_if
+  is narrow: only when the kakshya lord is the Ascendant, or the natal Moon sign is unstable. Copy must say “this
+  part of its path” and must never use the phrase Sade Sati. Dormant until transit.saturn.kakshya_contributes has
+  a producer. Kannada and Hindi are drafts for native review.'
+user_text:
+  en: Saturn's current stretch around your Moon sign may feel more workable in this part of its path, so steady
+    habits can build on it.
+  kn: ನಿಮ್ಮ ಚಂದ್ರ ರಾಶಿಯ ಸುತ್ತ ಶನಿಯ ಈಗಿನ ಹಂತದ ಈ ಭಾಗ ಹೆಚ್ಚು ನಿಭಾಯಿಸಬಹುದಾದಂತೆ ಅನಿಸಬಹುದು; ಸ್ಥಿರ ಅಭ್ಯಾಸಗಳು ಅದರ ಮೇಲೆ ಬೆಳೆಯಬಹುದು.
+  hi: आपकी चंद्र राशि के आसपास शनि के वर्तमान दौर का यह हिस्सा अपेक्षाकृत सँभालने योग्य लग सकता है, इसलिए स्थिर
+    आदतें उस पर आगे बढ़ सकती हैं।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: support
+  weight_class: modifier
+  time_scope: transit
+  reference: moon
+  area_strength: {}

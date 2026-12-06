@@ -70,6 +70,8 @@ used_by:
 - vedic.houses.moon-house-10
 - vedic.houses.rahu-house-10
 - vedic.houses.saturn-house-10
+- vedic.houses.sav-eleventh-exceeds-tenth-and-twelfth
+- vedic.houses.sav-tenth-above-average
 - vedic.houses.sun-house-10
 - vedic.houses.venus-house-10
 - vedic.planets-in-houses.jupiter-house-10
@@ -124,6 +126,7 @@ used_by:
 - vedic.transits.sun-moon-house-10
 - vedic.transits.venus-lagna-house-10
 - vedic.transits.venus-moon-house-10
+- vedic.yoga-candidates.brahma
 - western.labels.house-10
 - western.natal.jupiter-house-10
 - western.natal.mars-house-10

@@ -20,6 +20,7 @@ aliases:
 - बिंदु
 reference_rules: []
 used_by:
+- vedic.houses.sav-tenth-above-average
 - vedic.prashna.kp-horary
 - vedic.strength-ashtakavarga.bindu-steady
 - vedic.strength-ashtakavarga.bindu-support
@@ -32,6 +33,8 @@ used_by:
 - vedic.strength-ashtakavarga.sun-bav
 - vedic.strength-ashtakavarga.venus-bav
 - vedic.transits.raw-bav-kakshya
+- vedic.transits.saturn-phase-kakshya-contributes
+- vedic.transits.saturn-phase-kakshya-no-contribution
 - western.labels.natal-point-asc
 - western.labels.natal-point-asc-display
 - western.labels.natal-point-mc

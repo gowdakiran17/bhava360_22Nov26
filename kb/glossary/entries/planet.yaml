@@ -287,6 +287,9 @@ used_by:
 - vedic.conjunctions.venus-saturn
 - vedic.dashas-narayana.partnership-topic
 - vedic.dashas-narayana.progression
+- vedic.houses.benefic-lens-on-dusthana
+- vedic.houses.lagna-lord-dispositor-strained
+- vedic.houses.lagna-lord-dispositor-supported
 - vedic.matching.chart-cross-check
 - vedic.matching.papasamya
 - vedic.nakshatras-krs-methods.dasha-star-activation
@@ -540,6 +543,7 @@ used_by:
 - vedic.strength-shadbala.uchcha
 - vedic.vargas.d2-lunar-hora-majority
 - vedic.vargas.d2-solar-hora-majority
+- vedic.yoga-candidates.brahma
 - vedic.yogas.activation
 - vedic.yogas.bhadra
 - vedic.yogas.hamsa

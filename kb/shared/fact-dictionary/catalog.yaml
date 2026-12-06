@@ -9400,3 +9400,172 @@ facts:
     - exact instant
     - viewer zone
     unknown_if: A required input for this display selection is undetermined.
+  strength.ashtakavarga.house_10_at_least_30:
+    type: boolean
+    producer: vedic.strength/ashtakavarga
+    origin: The sign of natal house 10 has a Sarvashtakavarga total of 30 or more. Default Raman-style strong band.
+      Ties at 30 count as true. Admin and tester evidence only. Never surface a user-facing weak band.
+    dependencies:
+    - stable Lagna
+    - Sarvashtakavarga row from vedic/strength/ashtakavarga/sarvashtakavarga.yaml
+    - whole-sign houses
+    unknown_if: Lagna, Sarvashtakavarga or the birth profile is unavailable or unstable under KB-48.
+  strength.ashtakavarga.house_10_total:
+    type: integer
+    producer: vedic.strength/ashtakavarga
+    origin: Raw Sarvashtakavarga total of the sign holding natal house 10. Admin and tester review only; never show
+      the number in user text.
+    dependencies:
+    - stable Lagna
+    - Sarvashtakavarga row from vedic/strength/ashtakavarga/sarvashtakavarga.yaml
+    - whole-sign houses
+    unknown_if: Lagna, Sarvashtakavarga or the birth profile is unavailable or unstable under KB-48.
+  strength.ashtakavarga.house_11_exceeds_10_and_12:
+    type: boolean
+    producer: vedic.strength/ashtakavarga
+    origin: SAV(house 11) > SAV(house 10) and SAV(house 11) > SAV(house 12). Strict comparison; ties give false. Admin
+      and tester evidence only.
+    dependencies:
+    - stable Lagna
+    - Sarvashtakavarga row from vedic/strength/ashtakavarga/sarvashtakavarga.yaml
+    - whole-sign houses
+    unknown_if: Lagna, Sarvashtakavarga or the birth profile is unavailable or unstable under KB-48.
+  strength.ashtakavarga.houses_1_and_9_at_least_30:
+    type: boolean
+    producer: vedic.strength/ashtakavarga
+    origin: SAV(house 1) >= 30 and SAV(house 9) >= 30. Default Raman-style strong band on both. Needs a stable Lagna.
+      Admin and tester evidence only. Never surface a user-facing weak band.
+    dependencies:
+    - stable Lagna
+    - Sarvashtakavarga row from vedic/strength/ashtakavarga/sarvashtakavarga.yaml
+    - whole-sign houses
+    unknown_if: Lagna, Sarvashtakavarga or the birth profile is unavailable or unstable under KB-48.
+  strength.ashtakavarga.houses_11_and_1_highest:
+    type: boolean
+    producer: vedic.strength/ashtakavarga
+    origin: The two largest SAV totals among houses 1-12 are those of houses 11 and 1, with no tie at the second-highest
+      boundary (a tie gives unknown). Folk or album-only ranking. Admin and tester evidence only.
+    dependencies:
+    - stable Lagna
+    - Sarvashtakavarga row from vedic/strength/ashtakavarga/sarvashtakavarga.yaml
+    - whole-sign houses
+    unknown_if: Lagna or Sarvashtakavarga is unavailable or unstable under KB-48, or there is a tie at the second-highest
+      total.
+  d1.lord_1.dispositor_supported:
+    type: boolean
+    producer: vedic.d1
+    origin: 'Find the sign occupied by the Lagna lord and its classical ruler (the dispositor). If the Lagna lord
+      is in its own sign, there is no separate dispositor: return unknown (not-applicable), never true. True when
+      the (distinct) dispositor is in its own or exaltation sign, or in an angle or trine from Lagna, is not combust
+      under vedic.states.combustion, and is not debilitated unless d1.dignity.neecha_bhanga_matched is true for that
+      dispositor. A debilitated dispositor with neecha-bhanga is neither supported nor strained. False when those
+      support tests fail and the strained test is not the applicable path. Admin and tester evidence only until a
+      producer exists.'
+    dependencies:
+    - stable D1 signs and Lagna
+    - vedic/dignity/sign-dignities.yaml
+    - vedic/states/combustion.yaml
+    - vedic/yogas/neecha-bhanga.yaml
+    unknown_if: Lagna is unavailable or changes sign across the time uncertainty interval, or the Lagna lord is in
+      its own sign (no separate dispositor).
+  d1.lord_1.dispositor_strained:
+    type: boolean
+    producer: vedic.d1
+    origin: Find the sign occupied by the Lagna lord and its classical ruler (the dispositor). If the Lagna lord is
+      in its own sign, return unknown (not-applicable), never true. True when the (distinct) dispositor is combust
+      under vedic.states.combustion, or is debilitated without neecha-bhanga, or occupies house 6, 8 or 12 from Lagna
+      while being neither in its own sign nor exalted. Own sign or exaltation in 6, 8 or 12 does not count as strained.
+      A debilitated dispositor with neecha-bhanga is neither strained nor supported. Admin and tester evidence only
+      until a producer exists.
+    dependencies:
+    - stable D1 signs and Lagna
+    - vedic/dignity/sign-dignities.yaml
+    - vedic/states/combustion.yaml
+    - vedic/yogas/neecha-bhanga.yaml
+    unknown_if: Lagna is unavailable or changes sign across the time uncertainty interval, or the Lagna lord is in
+      its own sign (no separate dispositor).
+  d1.jupiter.combust:
+    type: boolean
+    producer: vedic.d1
+    origin: True when jupiter is combust under vedic.states.combustion (motion-specific orbs).
+    dependencies:
+    - stable D1 longitudes
+    - vedic/states/combustion.yaml
+    unknown_if: Required longitudes are missing or the result changes across the supported birth interval.
+  d1.venus.combust:
+    type: boolean
+    producer: vedic.d1
+    origin: True when venus is combust under vedic.states.combustion (motion-specific orbs).
+    dependencies:
+    - stable D1 longitudes
+    - vedic/states/combustion.yaml
+    unknown_if: Required longitudes are missing or the result changes across the supported birth interval.
+  d1.mercury.combust:
+    type: boolean
+    producer: vedic.d1
+    origin: True when mercury is combust under vedic.states.combustion (motion-specific orbs).
+    dependencies:
+    - stable D1 longitudes
+    - vedic/states/combustion.yaml
+    unknown_if: Required longitudes are missing or the result changes across the supported birth interval.
+  transit.saturn.kakshya_contributes:
+    type: boolean
+    producer: vedic.gochara
+    origin: While evaluating Saturn, take the kakshya lord of its current 3 degrees 45 minutes part (order Saturn,
+      Jupiter, Mars, Sun, Venus, Mercury, Moon, Ascendant; width 225 arcminutes, lower-inclusive upper-exclusive)
+      and test whether that contributor has given a bindu in Saturn’s own Bhinnashtakavarga for the transit sign.
+      Re-evaluate on boundary crossings in either direction, including retrograde re-crossings.
+    dependencies:
+    - transit Saturn longitude
+    - vedic/strength/ashtakavarga/kakshya.yaml
+    - Saturn Bhinnashtakavarga prastara
+    - stable natal Moon sign for the 12th/1st/2nd mapping
+    unknown_if: The kakshya lord is the Ascendant (eighth in the order Saturn, Jupiter, Mars, Sun, Venus, Mercury,
+      Moon, Ascendant), because that bindu depends on birth time. The natal Moon sign is unstable near a sign edge
+      (KB-48), because that changes the 12th, 1st and 2nd mapping. For an unknown birth time (Dev), suppress only
+      when the Moon-sign mapping is unstable; do not withhold solely because birth time is unknown.
+  strength.ashtakavarga.saturn_bav_in_sign:
+    type: integer
+    producer: vedic.strength/ashtakavarga
+    origin: Saturn’s own Bhinnashtakavarga bindu count in the sign Saturn currently transits. Admin-only context;
+      the kakshya entries only refine this primary classical test. Never show the number in user text.
+    dependencies:
+    - transit Saturn sign
+    - Saturn Bhinnashtakavarga row
+    unknown_if: The transit sign or the Bhinnashtakavarga row is unavailable.
+  varga.d16.lagna_benefic_link:
+    type: boolean
+    producer: vedic.vargas
+    origin: 'D16 Lagna sign: True when Jupiter or Venus occupies or fully aspects (whole-sign graha drishti: Jupiter
+      5th, 7th and 9th; Venus 7th) the named D16 sign itself (not its ruler), and no natural malefic (Sun, Mars, Saturn,
+      and the nodes per the KB natural-malefic profile) occupies that same sign. Mercury and the Moon are not part
+      of this test; they stay admin-only context. If a later Moon variant is added, default is any Shukla paksha judged
+      from D1 elongation 0 to 180, not the strong-Moon school, and not from D16.'
+    dependencies:
+    - bound D16 placement
+    - full-graha table
+    - availability matrix
+    - confidence.tier
+    - varga.d16.verified_placement
+    unknown_if: Birth time is not tier A (exact, verified, minute-level), the D16 Lagna or the referenced sign is
+      missing or changes across the uncertainty interval (including the varga minimum radius of 300 seconds), or KB-48
+      withholds the D16 Lagna. Dev (unknown time, tier C) must never receive this fact as true. An approximate time
+      (tier B) also stays unknown or false, because a D16 Lagna changes about every 7.5 minutes.
+  varga.d16.fourth_house_benefic_link:
+    type: boolean
+    producer: vedic.vargas
+    origin: '4th sign from the D16 Lagna: True when Jupiter or Venus occupies or fully aspects (whole-sign graha drishti:
+      Jupiter 5th, 7th and 9th; Venus 7th) the named D16 sign itself (not its ruler), and no natural malefic (Sun,
+      Mars, Saturn, and the nodes per the KB natural-malefic profile) occupies that same sign. Mercury and the Moon
+      are not part of this test; they stay admin-only context. If a later Moon variant is added, default is any Shukla
+      paksha judged from D1 elongation 0 to 180, not the strong-Moon school, and not from D16.'
+    dependencies:
+    - bound D16 placement
+    - full-graha table
+    - availability matrix
+    - confidence.tier
+    - varga.d16.verified_placement
+    unknown_if: Birth time is not tier A (exact, verified, minute-level), the D16 Lagna or the referenced sign is
+      missing or changes across the uncertainty interval (including the varga minimum radius of 300 seconds), or KB-48
+      withholds the D16 Lagna. Dev (unknown time, tier C) must never receive this fact as true. An approximate time
+      (tier B) also stays unknown or false, because a D16 Lagna changes about every 7.5 minutes.

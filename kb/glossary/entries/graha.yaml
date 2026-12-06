@@ -436,6 +436,7 @@ used_by:
 - vedic.house-lords.lord-9-in-house-7
 - vedic.house-lords.lord-9-in-house-8
 - vedic.house-lords.lord-9-in-house-9
+- vedic.houses.benefic-lens-on-dusthana
 - vedic.houses.house-1
 - vedic.houses.house-10
 - vedic.houses.house-11
@@ -472,6 +473,8 @@ used_by:
 - vedic.houses.ketu-house-7
 - vedic.houses.ketu-house-8
 - vedic.houses.ketu-house-9
+- vedic.houses.lagna-lord-dispositor-strained
+- vedic.houses.lagna-lord-dispositor-supported
 - vedic.houses.mars-house-1
 - vedic.houses.mars-house-10
 - vedic.houses.mars-house-11
@@ -869,6 +872,7 @@ used_by:
 - vedic.transits.vedha-obstruction
 - vedic.transits.vipareeta-vedha
 - vedic.vargas.d9-vargottama
+- vedic.yoga-candidates.brahma
 - vedic.yogas.activation
 - vedic.yogas.adhi
 - vedic.yogas.amala

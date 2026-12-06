@@ -22,4 +22,6 @@ used_by:
 - vedic.transits.sade-sati-rising
 - vedic.transits.sade-sati-saturn-demanding
 - vedic.transits.sade-sati-saturn-supportive
+- vedic.transits.saturn-phase-kakshya-contributes
+- vedic.transits.saturn-phase-kakshya-no-contribution
 visibility: admin-only

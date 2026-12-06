@@ -30,3 +30,5 @@ used_by:
 - vedic.strength-ashtakavarga.sun-bav
 - vedic.strength-ashtakavarga.venus-bav
 - vedic.transits.raw-bav-kakshya
+- vedic.transits.saturn-phase-kakshya-contributes
+- vedic.transits.saturn-phase-kakshya-no-contribution

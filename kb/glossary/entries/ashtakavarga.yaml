@@ -17,6 +17,10 @@ aliases:
 - Aṣṭakavarga
 reference_rules: []
 used_by:
+- vedic.houses.sav-eleventh-and-lagna-lead
+- vedic.houses.sav-eleventh-exceeds-tenth-and-twelfth
+- vedic.houses.sav-lagna-and-ninth-above-average
+- vedic.houses.sav-tenth-above-average
 - vedic.strength-ashtakavarga.bindu-steady
 - vedic.strength-ashtakavarga.bindu-support
 - vedic.strength-ashtakavarga.bindu-take-care
@@ -31,3 +35,5 @@ used_by:
 - vedic.strength-ashtakavarga.shodhya-pinda
 - vedic.strength-ashtakavarga.sun-bav
 - vedic.strength-ashtakavarga.venus-bav
+- vedic.transits.saturn-phase-kakshya-contributes
+- vedic.transits.saturn-phase-kakshya-no-contribution

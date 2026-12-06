@@ -62,3 +62,17 @@ krs_nadi_batch_1:
 - nadi.krs-nadi.r7-exchange-jupiter-mercury-yoga
 - nadi.krs-nadi.r7-exchange-jupiter-mercury-studious
 - nadi.krs-nadi.r8-career-pulls
+
+classical_rules_batch_2:
+- vedic.houses.benefic-lens-on-dusthana
+- vedic.houses.lagna-lord-dispositor-strained
+- vedic.houses.lagna-lord-dispositor-supported
+- vedic.houses.sav-eleventh-and-lagna-lead
+- vedic.houses.sav-eleventh-exceeds-tenth-and-twelfth
+- vedic.houses.sav-lagna-and-ninth-above-average
+- vedic.houses.sav-tenth-above-average
+- vedic.transits.saturn-phase-kakshya-contributes
+- vedic.transits.saturn-phase-kakshya-no-contribution
+- vedic.varga-links.d16-fourth-house-benefic-link
+- vedic.varga-links.d16-lagna-benefic-link
+- vedic.yoga-candidates.brahma
