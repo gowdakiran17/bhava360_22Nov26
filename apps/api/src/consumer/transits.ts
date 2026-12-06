@@ -1,6 +1,6 @@
 import type { PhrasingPort } from '@bhava360/ai';
 import { projectGochara, projectVedicTransitAreas } from '@bhava360/engine-vedic';
-import type { Locale } from '@bhava360/i18n';
+import { catalogue, type Locale } from '@bhava360/i18n';
 import { glossaryTerm, label, reading, fromVedicTransitAreas, homeContent, homeCopySelection, validPhrasing } from '@bhava360/interpretation';
 import { chartContext } from './chart-context';
 import type { HomeProfile } from './home';
@@ -91,10 +91,18 @@ export async function buildTransits(
       const next = current && row.windows.find(w => w.startUtc === current.endUtc);
       return { row, current, next };
     });
+    const c = catalogue(locale);
+    const planetCopy = { sun: c.chartPlanetThemeSun, moon: c.chartPlanetThemeMoon, mars: c.chartPlanetThemeMars,
+      mercury: c.chartPlanetThemeMercury, jupiter: c.chartPlanetThemeJupiter, venus: c.chartPlanetThemeVenus,
+      saturn: c.chartPlanetThemeSaturn, rahu: c.chartPlanetThemeRahu, ketu: c.chartPlanetThemeKetu };
     const movers = windows.map(({ row, current, next }) => ({
       body: row.body, name: planet(row.body), sign: current ? sign(current.sign) : null,
       next: next ? { sign: sign(next.sign), startUtc: next.startUtc } : null,
-      text: forRow(row),
+      text: forRow(row) ?? [
+        planetCopy[row.body],
+        current && planet(row.body) && sign(current.sign) && c.chartPlacementReflection
+          .replace('{planet}', planet(row.body)!).replace('{sign}', sign(current.sign)!),
+      ].filter(Boolean).join(' '),
     }));
     const areas = await areaLines();
     const rahu = windows.find(({ row }) => row.body === 'rahu');

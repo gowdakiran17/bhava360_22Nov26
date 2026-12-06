@@ -41,6 +41,16 @@ export const ordinal = (c: Copy, n: number) => c[ordinals[n - 1]];
 export const houseLabel = (c: Copy, n: number | null) =>
   n === null ? c.chartAddBirthTime : c.chartHouseN.replace('{n}', ordinal(c, n));
 
+type HouseNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+
+export function houseReflection(c: Copy, n: number) {
+  return c[`chartHouseReflection${n as HouseNumber}`];
+}
+
+export function houseTitle(c: Copy, n: number | null) {
+  return n === null ? houseLabel(c, n) : n === 10 ? c.chartHouseTitle : houseLabel(c, n) + ' · ' + c[`chartHouseTheme${n as HouseNumber}`];
+}
+
 export type KundaliData = {
   houses: Partial<Record<Sign, { n: number | null; label: string }>>;
   gridHelp: string;

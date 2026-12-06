@@ -3,13 +3,14 @@
 import { consumerFetch } from '../../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { EmptyState, ProfileSwitcher, Skeleton } from '@bhava360/ui';
+import { EmptyState, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
 import type { BabyNamesDTO } from '../../../../api/src/consumer/baby-names';
 import { SignInCard } from '../../signin/sign-in-card';
 import type { View } from './baby-names';
 import { LiveNamesView } from './live-view';
 import './names.css';
 import { Action } from './chrome';
+import { BirthForm } from '../me/birth-form';
 
 export type LiveNames = BabyNamesDTO;
 export type LiveEntry = NonNullable<
@@ -41,6 +42,7 @@ export function LiveBabyNames({
   const c = catalogue(locale);
   const [load, setLoad] = useState(initial);
   const [revision, refresh] = useState(0);
+  const [preview, setPreview] = useState<{ feed?: BabyNamesDTO['feed'] }>();
   const [switcher, setSwitcher] = useState(false);
   const current = useRef(0);
   const pending = useRef(false);
@@ -151,6 +153,7 @@ export function LiveBabyNames({
         <Action onClick={load.profiles.length ? openProfiles : add}>
           {load.profiles.length ? c.namesLiveChooseChild : c.namesLiveAddChild}
         </Action>
+        <Action secondary onClick={() => setPreview({})}>{c.birthPreview}</Action>
       </section>
     );
 
@@ -163,7 +166,21 @@ export function LiveBabyNames({
         data={load.data}
         unavailable={load.data ? null : unavailable}
         openProfiles={openProfiles}
+        openPreview={() => setPreview({})}
       />
+      <Sheet open={Boolean(preview)} title={c.birthPreview} closeLabel={c.closeSheet}
+        onClose={() => setPreview(undefined)}>
+        {preview && <>
+          <p>{c.birthPreviewCopy}</p>
+          {preview.feed === undefined ? <BirthForm locale={locale} preview={{
+            endpoint: 'baby-names', onResult: result => setPreview(current =>
+              current && { feed: (result as Pick<BabyNamesDTO, 'feed'>).feed }),
+          }} /> : preview.feed?.names?.length ? <>
+            <ul>{preview.feed.names.filter(name => name.opening).slice(0, 12).map(name =>
+              <li key={name.spelling}><strong>{name.spelling}</strong> · {name.meanings[locale]}</li>)}</ul>
+          </> : <EmptyState title={c.dsEmpty} />}
+        </>}
+      </Sheet>
       <ProfileSwitcher
         locale={locale}
         open={switcher}

@@ -165,8 +165,15 @@ test('live Chart uses the engine through the proxy and rejects an older profile 
       await expect(venus).toContainText(c.chartMeaning);
       await expect(venus).not.toContainText(c.comingSoon);
       await expect(venus).toContainText(c.chartActive);
+      await expect(venus).not.toContainText(c.chartAddBirthTime);
       await expect(venus.getByTestId('AIBadge')).toHaveCount(0);
       await page.keyboard.press('Escape');
+      await page.locator('.chart-chips').getByRole('button', { name: /Jupiter/ }).click();
+      await expect(page.getByRole('dialog')).toContainText(c.chartActiveMain);
+      await page.keyboard.press('Escape');
+      const cached = await page.evaluate(key => localStorage.getItem(key), consumerStorageKey);
+      expect(cached).toBeTruthy();
+      expect(cached).not.toMatch(/"birth(?:Date|Time|InstantUtc)":/);
     }
     const ashaPlacements = await page
       .locator('.planet-list article strong')

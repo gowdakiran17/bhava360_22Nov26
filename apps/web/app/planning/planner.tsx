@@ -15,7 +15,6 @@ import {
   Skeleton,
   ToneTag,
 } from '@bhava360/ui';
-import { Locked } from '../chart/detail';
 import { activities, type Activity, type DayData, type PlannerData } from './data';
 import { SignInCard } from '../signin/sign-in-card';
 import { Month } from './month';
@@ -307,7 +306,6 @@ export function PlannerView({
         ) : (
           section(c.plannerAsk, empty)
         )}
-        {state !== 'loading' && state !== 'error' && <Locked c={c} detail={sample ? c.plannerTech : ''} />}
         </>}
         <footer>
           {c.footer}

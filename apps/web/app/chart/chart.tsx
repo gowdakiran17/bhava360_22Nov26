@@ -17,8 +17,8 @@ import {
 import { SignInCard } from '../signin/sign-in-card';
 import { GradePill } from './grade';
 import { Kundali } from './kundali';
-import { Locked, Venus, CareerHouse } from './detail';
-import { houseLabel, type ChartData, type Copy } from './model';
+import { Venus, CareerHouse } from './detail';
+import { houseLabel, houseTitle, type ChartData, type Copy } from './model';
 import './chart.css';
 
 function Identity({ c, data }: { c: Copy; data: ChartData }) {
@@ -215,7 +215,7 @@ export function Chart({
   ] as const;
   const details = data?.details;
   const planet = data?.planets.find(p => sheet === (p.key === 'Venus' ? c.chartVenusTitle : p.name));
-  const house = Object.values(data?.houses ?? {}).find(({ n }) => sheet === (n === 10 ? c.chartHouseTitle : houseLabel(c, n)));
+  const house = Object.values(data?.houses ?? {}).find(({ n }) => sheet === houseTitle(c, n));
   const livePlanet = details && details !== 'sample' && planet
     ? details.planets?.[planet.key] ?? (planet.key === 'Venus' ? details.venus : undefined) : undefined;
   const liveHouse = details && details !== 'sample' && house
@@ -272,7 +272,6 @@ export function Chart({
           <a className="chart-link" href={'/chart/areas?lang=' + locale}>{c.areasTitle}</a>
           <a className="chart-link" href={'/chart/transits?lang=' + locale}>{c.transitsTitle}</a>
         </Card>}
-        {view.auth !== 'signed-out' && <Locked c={c} detail={c.chartTechHint} />}
         <footer>
           {c.footer}
           {convention && <p>{convention}</p>}
@@ -291,7 +290,10 @@ export function Chart({
       <div className={sheetTitle}>
         <Sheet
           open={!!sheet && sheet !== c.dsSwitch}
-          title={sheet}
+          title={sheetTitle === 'house-detail' ? <>
+            <span aria-hidden="true" className="house-number">{new Intl.NumberFormat(locale).format(house?.n ?? 10)}</span>
+            {sheet}
+          </> : sheet}
           closeLabel={c.closeSheet}
           onClose={() => open('')}
         >

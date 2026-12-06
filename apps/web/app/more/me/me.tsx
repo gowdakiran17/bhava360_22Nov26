@@ -228,6 +228,7 @@ export function Me({
   const [actionError, setActionError] = useState(false);
   const savedKind = savedKinds[savedRows.findIndex(row => row.label === sheet)];
   const saved = savedKind && device.saved?.[savedKind];
+  const savedHelp = { answer: c.meSavedAnswersHelp, date: c.meSavedDatesHelp, report: c.meSavedReportsHelp };
   const number = (value: number) => new Intl.NumberFormat(locale).format(value);
   function open(key?: SheetKey) {
     setOpened(undefined);
@@ -411,7 +412,7 @@ export function Me({
 
         <Section title={c.mePrivacy}>
           <div className="me-card me-rows">
-            {(sample || live?.download) && <ActionRow title={c.meDownload} detail={sample ? c.meDownloadDetail : c.meLaneDownloadDetail} icon="download" tint="info"
+            {(sample || live) && <ActionRow title={c.meDownload} detail={sample ? c.meDownloadDetail : ''} icon="download" tint="info"
               onClick={() => open('meDownload')} />}
             {(sample || live?.toggleConsent) && <SwitchRow title={sample ? c.meImprove : c.meLaneImprove}
               detail={(sample ? consent : live?.consent) ? c.meImproveOn : c.meImproveOff}
@@ -423,13 +424,6 @@ export function Me({
             <ConsentNote>{c.mePrivacyConsent}</ConsentNote>
           </div>
         </Section>
-
-        <div className="me-card">
-          <button type="button" className="me-row me-locked" aria-disabled="true">
-            <RowContent title={c.meTechnical} detail={c.meTechnicalDetail} icon="lockx" tint="neutral" />
-            <span className="me-admin">{c.meAdminOnly}</span>
-          </button>
-        </div>
 
         <footer className="me-footer">
           <Button className="me-outline" onClick={signOut ?? (() => setSheet('meSignOut'))}>
@@ -454,7 +448,8 @@ export function Me({
               onAdd={addProfile} namesLang={sample ? 'en' : undefined} addDetail={sample ? c.meAddDetail
                 : placesLeft === 1 ? c.meLiveOnePlace
                 : c.meLivePlaces.replace('{n}', String(placesLeft))} />
-          ) : sample ? <p>{c.meLaneSavedEmpty}</p>
+          ) : sheet === 'meDownload' ? <p role="status">{c.meDownloadPendingAvailability}</p>
+          : sample && !savedKind ? <p>{c.meLaneSavedEmpty}</p>
           : sheet === 'meAddProfile' ? <p>{c.profileCap}</p>
           : sheet === 'meEditBirth' && live?.raw ? <BirthForm key={live.raw.id} profile={live.raw} locale={locale} savedCity={live.city}
               onSave={() => { open(); retry(); }} />
@@ -465,7 +460,7 @@ export function Me({
                 dateStyle: 'medium', timeStyle: 'short',
               })(new Date(live.session.expires)))}</p> : <p>{c.meLaneRetry}</p>}
             </>
-          ) : sheet === 'meDownload' ? <Button onClick={() => { live?.download?.(); open(); }}>{c.meDownload}</Button>
+          )
           : sheet === 'meLaneClear' ? (
             <><p>{c.meLaneClearDetail}</p><Button disabled={pending} onClick={() => void act(live?.clear)}>{c.meLaneClear}</Button></>
           ) : savedKind && (
@@ -488,7 +483,12 @@ export function Me({
                   <Button onClick={() => { if (active && !removeSaved(savedKind, active, item.id)) setActionError(true); }}>{c.meLaneRemove}</Button>
                 </>}
               </li>
-            ))}</ul> : <p>{c.meLaneSavedEmpty}</p>
+            ))}</ul> : <>
+              <p>{savedHelp[savedKind]}</p>
+              <a href={savedHref(savedKind, '', locale)}>
+                {{ answer: c.navAsk, date: c.datesTitle, report: c.meReports }[savedKind]}
+              </a>
+            </>
           )}
           {actionError && sheet && <p role="alert">{c.meLaneRetry}</p>}
         </Sheet>

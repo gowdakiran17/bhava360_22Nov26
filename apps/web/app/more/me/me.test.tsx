@@ -27,7 +27,7 @@ describe('Me', () => {
       'About you', '✦ AI', 'Jupiter–Mars', 'until 4 Sep 2027',
       'Profiles', '3 of 5', 'Ravi', 'Meera', 'Switch profile', 'Saved',
       'Reminders', 'Language', 'Theme', '4 of 5 free questions left',
-      'Privacy and data', 'Technical details', 'Admin only', 'Sign out',
+      'Privacy and data', 'Sign out',
       'Signed in as asha.sample@example.com', 'Guidance for reflection, not a guarantee.',
     ]) expect(html).toContain(text);
     expect(html).not.toContain('SAMPLE');
@@ -35,7 +35,7 @@ describe('Me', () => {
     expect(html).not.toContain('type="date"');
   });
 
-  it('renders the approved switch defaults and a locked technical row', () => {
+  it('renders the approved switch defaults and hides the technical row', () => {
     const html = renderMe();
     for (const name of ['Today for you', 'Good-time reminders', 'Weekly outlook']) {
       expect(html).toContain(`role="switch" aria-checked="true" aria-label="${name}"`);
@@ -43,7 +43,7 @@ describe('Me', () => {
     for (const name of ['Festival reminders', 'Improve answers with my questions']) {
       expect(html).toContain(`role="switch" aria-checked="false" aria-label="${name}"`);
     }
-    expect(html).toContain('class="me-row me-locked" aria-disabled="true"');
+    expect(html).not.toContain(catalogue('en').meTechnical);
   });
 
   it.each(['en', 'kn', 'hi'] as const)('uses the active profile data in %s', locale => {

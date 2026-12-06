@@ -1,7 +1,7 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { ChartDTO } from '../../../api/src/consumer/chart';
 import { fill } from '../home/chrome';
-import { houseLabel, strengthTiles, type ChartData, type Copy } from './model';
+import { houseLabel, houseReflection, strengthTiles, type ChartData, type Copy } from './model';
 import { navamsaHelp } from './live-display';
 import type { Grade } from './grade';
 
@@ -17,7 +17,9 @@ export function presentChart(locale: Locale, data: ChartDTO): ChartData | null {
   if (!chart) return null;
   const c = catalogue(locale);
   const unavailable = c.chartReadingUnavailable;
-  const missingBirthTime = !data.birthTime;
+  // A restored chart has no raw birth fields, but retains its calculated houses and periods.
+  const missingBirthTime = data.birthTime === null ||
+    (data.birthTime === undefined && !chart.lagna && !chart.periods.length);
   const houseUnavailable = missingBirthTime ? c.chartAddBirthTime : unavailable;
   const moon = chart.placements.find((p) => p.key === 'Moon')!;
   const sun = chart.placements.find((p) => p.key === 'Sun')!;
@@ -40,14 +42,17 @@ export function presentChart(locale: Locale, data: ChartDTO): ChartData | null {
     Steady: 'steady',
     'Take care': 'chartGrowing',
   };
+  const placement = (p: (typeof chart.placements)[number]) => p.text ?? [
+    c[`chartPlanetTheme${p.key}`],
+    p.name && p.sign.name && fill(c.chartPlacementReflection, { planet: p.name, sign: p.sign.name }),
+  ].filter(Boolean).join(' ');
   const planets = Object.fromEntries(chart.placements.map(p => [p.key, {
     heading: p.key === 'Venus' && chart.venusRulesChart ? c.chartRulerTitle : p.name ?? unavailable,
     intro: [p.name, p.sign.name].filter(Boolean).join(' · '),
     sign: p.sign.name ?? unavailable,
     house: houseLabel(c, p.house),
     with: names(chart.placements.filter(other => other.key !== p.key && other.sign.number === p.sign.number), c.chartNoCompanions),
-    text: p.text ?? (missingBirthTime ? c.chartAddBirthTime : unavailable),
-    bring: p.text ? [p.text] : [],
+    text: placement(p),
     active: missingBirthTime ? c.chartAddBirthTime :
       [p.activeMain && c.chartActiveMain, p.activeSub && c.chartActiveSub].filter(Boolean).join(' ') || c.chartNoActivePlanet,
   }]));
@@ -59,7 +64,7 @@ export function presentChart(locale: Locale, data: ChartDTO): ChartData | null {
       star: occupants.length === 1 ? occupants[0].nakshatra ?? undefined : undefined,
       ruler: h.ruler?.name ?? unavailable,
       rulerPlacement: h.ruler ? houseLabel(c, h.ruler.house) + ' · ' + (h.ruler.sign.name ?? unavailable) : undefined,
-      text: h.text ?? occupants.find(p => p.text)?.text ?? unavailable,
+      text: h.text ?? occupants.find(p => p.text)?.text ?? houseReflection(c, h.number),
       tone: h.tone ? grades[h.tone] : undefined,
     }];
   }));
@@ -80,7 +85,8 @@ export function presentChart(locale: Locale, data: ChartDTO): ChartData | null {
         key: p.key, name: p.name ?? unavailable, sign: p.sign.name ?? unavailable,
         signKey: p.sign.key, house: p.house, motion: motion(p),
       })),
-      gridHelp: navamsaHelp(locale, d9.rising?.name, c.chartLiveGridHelp),
+      gridHelp: !d9.rising && !missingBirthTime ? c.chartNavamsaNearBoundary
+        : navamsaHelp(locale, d9.rising?.name, c.chartLiveGridHelp),
       text: d9.text,
     } : undefined,
     missingBirthTime,
@@ -115,7 +121,7 @@ export function presentChart(locale: Locale, data: ChartDTO): ChartData | null {
       sign: p.sign.name ?? unavailable,
       house: p.house,
       motion: motion(p),
-      text: p.text ?? unavailable,
+      text: placement(p),
     })),
     strengths: strengthTiles.map((key, index) => {
       const strength = chart.strengths[index];
@@ -123,7 +129,7 @@ export function presentChart(locale: Locale, data: ChartDTO): ChartData | null {
         key,
         grade: strength.tone ? grades[strength.tone] : null,
         label: strength.label ?? undefined,
-        text: strength.text ?? unavailable,
+        text: strength.text ?? (missingBirthTime ? houseUnavailable : houseReflection(c, strength.house)),
         caption: chart.lagna ? houseLabel(c, strength.house) : houseUnavailable,
       };
     }),

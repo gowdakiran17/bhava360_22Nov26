@@ -135,6 +135,7 @@ export function homeContent(
   audience: HomeAudience = 'inspector',
   moonHeadlineArea?: string,
   take = homeCopySelection(locale, audience),
+  dailyReasons = false,
 ) {
   const whyCopy = (area: string, movers: string[], row = false) => {
     const slots = { area: noun(area, locale) };
@@ -246,7 +247,7 @@ export function homeContent(
   const whyArea = area ?? moonHeadlineArea;
   const whyMover = mover ?? (moonHeadlineArea && planet('moon', locale));
   const why =
-    whyArea && whyMover
+    !dailyReasons && whyArea && whyMover
       ? take(whyCopy(whyArea, [whyMover]))
       : null;
   // Some catalogue lines change the opening clause but give exactly the same advice.
@@ -270,7 +271,7 @@ export function homeContent(
     area: r.area,
     tone: r.tone,
     text: r.groups.map(nextReading).filter(Boolean).join(' ') || null,
-    why: take(r.why),
+    why: dailyReasons ? null : take(r.why),
   }));
   // A multi-area rule may describe its other topic in the actual sentence.
   // Keep the extra example only when its catalogue scope is unambiguous.
@@ -282,13 +283,20 @@ export function homeContent(
         .map((c) => c.rule),
     ),
   );
+  if (dailyReasons) {
+    for (const [index, row] of ranked.entries())
+      areas[index].why = nextReading(row.chips.map(chip => chip.rule));
+  }
+  const dailyWhy = dailyReasons
+    ? nextReading(spareRows.flatMap(row => row.chips.map(chip => chip.rule)))
+    : why;
   const strongest = ranked
     .filter((a) => a.supportCount && a.chips.length)
     .sort((a, b) => b.net - a.net || b.supportCount - a.supportCount)[0];
   return {
     areas,
     contactLine: take(contactLine),
-    why,
+    why: dailyWhy,
     spare,
     bestFocus: strongest
       ? template('home-best-focus', locale, {

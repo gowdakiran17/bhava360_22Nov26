@@ -197,6 +197,12 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
       .click();
     await expect(page).toHaveURL(/\/more\/me\/family/);
     await expect(page.getByText('1 of 3 profiles')).toBeVisible();
+    await page.getByRole('button', { name: c.peopleInvite }).click();
+    const invite = page.getByRole('dialog', { name: c.peopleInvite });
+    await expect(invite).toContainText(c.meLaneFamilyInvite);
+    await invite.getByRole('link', { name: c.addProfile }).click();
+    await expect(invite).toBeHidden();
+    await expect(page.getByRole('form', { name: c.meAddProfile })).toBeInViewport();
     const raviForm = await fillPerson(page);
     const placeInput = raviForm.getByRole('searchbox', {
       name: c.peopleBirthPlace,

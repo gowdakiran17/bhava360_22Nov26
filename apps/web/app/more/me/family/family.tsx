@@ -384,6 +384,7 @@ export function Family({ locale }: { locale: Locale }) {
               </div>
             )}
             <form
+              id="family-profile-form"
               className="people-card people-form"
               onSubmit={save}
               aria-labelledby="people-add-title"
@@ -629,9 +630,12 @@ export function Family({ locale }: { locale: Locale }) {
         closeLabel={c.closeSheet}
         onClose={() => setSheet(undefined)}
       >
-        {sheet === 'meEditBirth' && editing ? <BirthForm key={editing.id} profile={editing} locale={locale}
+        {sheet === 'meEditBirth' && editing ? <BirthForm key={editing.id} profile={editing} locale={locale} savedCity={editing.city}
           onSave={() => { setSheet(undefined); refresh(value => value + 1); }} />
-          : <p>{sheet === 'peopleInvite' ? c.meLaneFamilyInvite : c.meLaneFamilyRemove}</p>}
+          : sheet === 'peopleInvite' ? <>
+            <p>{c.meLaneFamilyInvite}</p>
+            <a href="#family-profile-form" onClick={() => setSheet(undefined)}>{c.addProfile}</a>
+          </> : <p>{c.meLaneFamilyRemove}</p>}
       </Sheet>
     </main>
   );

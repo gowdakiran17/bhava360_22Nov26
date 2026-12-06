@@ -18,11 +18,11 @@ describe('Dasha sample views', () => {
     expect(html).toContain('role="switch" aria-checked="true"');
   });
 
-  it('renders nine sub-periods, with method details gated and no form', () => {
+  it('renders nine sub-periods, without technical details and no form', () => {
     const html = renderToStaticMarkup(<Dasha view="period" locale="en" sample={dashaSample('en')} />);
     expect(html.match(/class="dasha-bar"/g)).toHaveLength(9);
     expect(html).toContain('Jupiter–Mars');
-    expect(html).toContain('Admin only');
+    expect(html).not.toContain('Admin only');
     expect(html).not.toMatch(/Vimshottari|<form/);
   });
 
@@ -57,7 +57,10 @@ it.each(['en', 'kn', 'hi'] as const)('keeps dates for every major period when wo
     id: 'asha', name: 'Asha', city: 'Bengaluru', timeZone, latitude: 12.9716, longitude: 77.5946,
     birthInstantUtc: resolveBirth('1999-01-20', '14:00', timeZone), timePrecision: 'known',
   }, locale, new Set(), true, 'production', null, new Date('2026-12-03T04:10:00Z'));
-  const main = liveDasha(dto, locale)!.main;
+  const display = liveDasha(dto, locale)!;
+  const main = display.main;
+  expect(display.sub.find(period => period.id === display.nextId)?.lord).toBe(dto.feed?.nextSub?.lord);
+  expect(display.nextId).toBe('sub-' + Date.parse(dto.feed!.nextSub!.startUtc));
   expect(main).toHaveLength(dto.feed!.mainPeriods.length);
   expect(main.every(p => p.note.includes(' – ') && p.wording === null)).toBe(true);
   expect(Object.values(chartDivisionCatalogue(locale)).every(text => text.trim())).toBe(true);

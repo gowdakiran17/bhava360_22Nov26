@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { Button } from '@bhava360/ui';
 import { consumerFetch } from '../../../lib/consumer-fetch';
@@ -10,24 +10,28 @@ import './me.css';
 
 type Place = { id: string; city: string; name_kn?: string; name_hi?: string };
 
-export function BirthForm({ profile, locale, savedCity, onSave }: {
-  profile: EditableBirth;
-  locale: Locale;
-  savedCity?: string;
-  onSave: () => void;
-}) {
+type Preview = { endpoint: 'baby-names' | 'compatibility'; onResult: (result: unknown) => void };
+
+export function BirthForm({ profile, locale, savedCity, onSave, preview }: { locale: Locale } & (
+  | { profile: EditableBirth; savedCity?: string; onSave: () => void; preview?: never }
+  | { profile?: never; savedCity?: never; onSave?: never; preview: Preview }
+)) {
   const c = catalogue(locale);
-  const [date, setDate] = useState(profile.local_date?.split('-').reverse().join('/') ?? '');
-  const [time, setTime] = useState(profile.local_time?.slice(0, 5) ?? '');
-  const [precision, setPrecision] = useState(profile.time_precision);
+  const inFlight = useRef<AbortController | null>(null);
+  useEffect(() => () => inFlight.current?.abort(), []);
+  const [date, setDate] = useState(profile?.local_date?.split('-').reverse().join('/') ?? '');
+  const [time, setTime] = useState(profile?.local_time?.slice(0, 5) ?? '');
+  const [precision, setPrecision] = useState(profile?.time_precision ?? (preview?.endpoint === 'baby-names' ? 'unknown' : 'known'));
   const [city, setCity] = useState(savedCity ?? '');
   const [place, setPlace] = useState<Place>();
   const needsPlace = Boolean(city.trim() && city !== savedCity && !place);
   const [places, setPlaces] = useState<Place[]>();
   const [choice, setChoice] = useState('');
   const [chooseTime, setChooseTime] = useState(false);
+  const [permission, setPermission] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
+  const blocked = pending || needsPlace || Boolean(preview && (!place || !permission)) || (chooseTime && !choice);
   const placeName = (row: Place) => (locale === 'hi' ? row.name_hi : locale === 'kn' ? row.name_kn : row.city) || row.city;
   async function search() {
     setPending(true);
@@ -42,7 +46,7 @@ export function BirthForm({ profile, locale, savedCity, onSave }: {
   }
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || needsPlace || (chooseTime && !choice)) return;
+    if (blocked) return;
     const iso = date.trim().split('/').reverse().join('-');
     const parsed = new Date(iso + 'T00:00:00Z');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || !Number.isFinite(+parsed) || parsed.toISOString().slice(0, 10) !== iso) {
@@ -55,12 +59,15 @@ export function BirthForm({ profile, locale, savedCity, onSave }: {
     }
     setPending(true);
     setError('');
+    const request = new AbortController();
+    inFlight.current = request;
     try {
-      const response = await consumerFetch('profiles/' + encodeURIComponent(profile.id), {
-        method: 'PATCH',
+      const response = await consumerFetch(preview ? preview.endpoint + '?lang=' + locale : 'profiles/' + encodeURIComponent(profile.id), {
+        method: preview ? 'POST' : 'PATCH',
+        signal: request.signal,
         headers: { 'content-type': 'application/json', 'accept-language': locale },
         body: JSON.stringify({
-          local_date: iso, time_precision: precision,
+          local_date: iso, ...(preview ? { permission } : { time_precision: precision }),
           ...(precision !== 'unknown' && { local_time: time.trim() }),
           ...(place && { place_id: place.id }),
           ...(choice && { disambiguation: choice }),
@@ -68,15 +75,19 @@ export function BirthForm({ profile, locale, savedCity, onSave }: {
       });
       if (!response.ok) {
         const failure = await response.json().catch(() => null);
+        if (request.signal.aborted) return;
         setChooseTime(failure?.error === 'chooseTime');
         setError(failure?.message ?? c.meLaneRetry);
         return;
       }
-      onSave();
+      if (preview) {
+        const result = await response.json();
+        if (!request.signal.aborted) preview.onResult(result);
+      } else if (!request.signal.aborted) onSave();
     } catch {
-      setError(c.meLaneRetry);
+      if (!request.signal.aborted) setError(c.meLaneRetry);
     } finally {
-      setPending(false);
+      if (!request.signal.aborted) setPending(false);
     }
   }
   return (
@@ -88,11 +99,11 @@ export function BirthForm({ profile, locale, savedCity, onSave }: {
       <small id="me-birth-date-hint">{c.meBirthDateHint}</small>
       <fieldset>
         <legend>{c.peopleBirthTime}</legend>
-        <select aria-label={c.meLaneTimePrecision} value={precision} onChange={event => setPrecision(event.target.value as EditableBirth['time_precision'])}>
+        {preview?.endpoint !== 'compatibility' && <select aria-label={c.meLaneTimePrecision} value={precision} onChange={event => setPrecision(event.target.value as EditableBirth['time_precision'])}>
           <option value="known">{c.peopleExact}</option>
-          <option value="approximate">{c.peopleApproximate}</option>
+          {!preview && <option value="approximate">{c.peopleApproximate}</option>}
           <option value="unknown">{c.peopleUnknown}</option>
-        </select>
+        </select>}
         {precision !== 'unknown' && <>
           <input aria-label={c.peopleBirthTime} aria-describedby="me-birth-time-hint" required
             value={time} maxLength={5} onChange={event => setTime(event.target.value)} />
@@ -114,8 +125,12 @@ export function BirthForm({ profile, locale, savedCity, onSave }: {
           <option value="later">{c.peopleLater}</option>
         </select>
       </label>}
+      {preview && <label>
+        <input type="checkbox" checked={permission} onChange={event => setPermission(event.target.checked)} />
+        {c.birthPreviewPermission}
+      </label>}
       {error && <p role="alert">{error}</p>}
-      <Button type="submit" disabled={pending || needsPlace || (chooseTime && !choice)}>{c.meLaneSave}</Button>
+      <Button type="submit" disabled={blocked}>{preview ? c.birthPreviewSubmit : c.meLaneSave}</Button>
     </form>
   );
 }

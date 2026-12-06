@@ -134,7 +134,7 @@ it.each([
   ['Rajeev', 'raa-JEEV', '2', '7', c.dsHarmonious],
   ['Raghav', 'RAA-ghav', '9', '3', c.dsDifferent],
 ] as const)(
-  'shows %s with its approved numbers and locked admin row',
+  'shows %s with its approved numbers without the admin row',
   (name, sound, chaldean, pythagorean, fit) => {
     const html = renderSample(
       <Detail c={c} name={name} notice={noop} compare={noop} />,
@@ -143,14 +143,12 @@ it.each([
       name,
       sound,
       c.namesReview,
-      c.namesHow,
-      c.chartAdmin,
       fit,
       '>' + chaldean + '</dd>',
       '>' + pythagorean + '</dd>',
     ])
       expect(html).toContain(text);
-    expect(html).toContain('aria-disabled="true"');
+    expect(html).not.toContain(c.namesHow);
   },
 );
 

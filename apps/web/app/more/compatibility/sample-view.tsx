@@ -23,7 +23,6 @@ export function SampleCompatibility({ locale }: { locale: Locale }) {
     systems: c.compatSystems,
     ask: c.compatAskPair,
     askQuestion: c.compatAskQuestion,
-    technicalSummary: c.compatTechnicalSummary,
     glance: {
       title: c.compatMatch,
       overview: c.compatOverview,

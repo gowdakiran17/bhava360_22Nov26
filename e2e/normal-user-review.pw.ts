@@ -28,7 +28,7 @@ for (const locale of ['kn', 'hi'] as const) {
     await page.goto('/more/me?lang=' + locale);
     await expect(page.locator('main')).toHaveAttribute('lang', locale);
     await page.goto('/more/learn?lang=' + locale);
-    for (const meaning of [c.learnLagnaMeaning, c.learnD1Meaning, c.learnD9Meaning, c.learnDashaMeaning,
+    for (const meaning of [c.moreLearnLagna, c.learnD1Meaning, c.moreLearnNavamsa, c.moreLearnDasha,
       c.learnAyanamsaMeaning, c.learnDishaMeaning]) {
       await expect(page.getByText(meaning, { exact: true })).toBeVisible();
     }

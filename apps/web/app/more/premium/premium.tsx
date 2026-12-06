@@ -192,7 +192,6 @@ export function Premium({ screen, locale, explicitLocale = false }: { screen: Sc
               return <article className="premium-card" key={area}>
                 <IconBox icon={icon} tone={tone} /><h3>{t(title)}</h3><p>{text}</p>
                 <div className="premium-card-action">
-                  {(area === 'career' || area === 'love-marriage') && <Price t={t} amount={samplePrices.other} />}
                   <a className="premium-button" href={href('/more/reports/' + area)}>{t('premiumRead')}</a>
                 </div>
               </article>;
@@ -202,7 +201,7 @@ export function Premium({ screen, locale, explicitLocale = false }: { screen: Sc
             <h2>{t(data.numerologyEnabled ? 'premiumOther' : 'premiumWestern')}</h2>
             <div className="premium-stack">
             {data.numerologyEnabled && <a className="premium-card premium-other" href={href('/more/reports/numerology')}>
-              <IconBox icon="num" tone="warm" /><div><strong>{t('premiumProfile')}</strong><Price t={t} amount={samplePrices.other} /></div>
+              <IconBox icon="num" tone="warm" /><div><strong>{t('premiumProfile')}</strong></div>
               <GlyphIcon name="chev" size={16} />
             </a>}
             {Object.values(data.western).some(Boolean) && <a className="premium-card premium-other" href={href('/more/reports/western')}>

@@ -97,6 +97,10 @@ test('live Home through the consumer proxy with a secure fixture session', async
         const previous = todayRequests;
         await page.goto('/?lang=' + lang);
         await expect(page.locator('.period .reading')).toBeVisible();
+        const copy = catalogue(lang);
+        const why = page.locator('.period .area-rows p').filter({ has: page.getByText(copy.homeWhy, { exact: true }) });
+        await expect(why).toHaveCount(3);
+        expect(new Set(await why.allTextContents()).size).toBe(3);
         expect(todayRequests).toBe(previous + (theme === 'light' ? 1 : 0));
         if (lang === 'kn') {
           await expect(page.locator('.period-sub')).toHaveText('8 ಜನವರಿ 2027');
@@ -137,6 +141,8 @@ test('live Home through the consumer proxy with a secure fixture session', async
         await expect(page.locator('.mini-week li')).toHaveCount(7, {
           timeout: 20000,
         });
+        await expect(page.locator('.mini-week a').first()).toHaveAttribute('href',
+          new RegExp('/planning/panchang\\?lang=' + lang + '&date='));
         expect(await headlineLines()).toBeLessThan(3.1);
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.screenshot({

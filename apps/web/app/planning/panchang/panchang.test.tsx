@@ -47,15 +47,13 @@ it('renders the complete frozen Panchang and Planning chrome without requesting 
       c.panAmavasya,
       c.panVivah,
       c.panAsk,
-      c.panTechnical,
-      c.chartAdmin,
     ])
       expect(html).toContain(entry);
-    expect(html).toContain('aria-disabled="true"');
+    expect(html).not.toContain(c.chartAdmin);
     expect(html).not.toMatch(/SAMPLE ·|>SAMPLE</);
     const plusBlock = html.indexOf('id="plus-today-title"');
     expect(plusBlock).toBeGreaterThan(html.indexOf(c.panFestivals));
-    expect(plusBlock).toBeLessThan(html.indexOf(c.panTechnical));
+    expect(html).not.toContain(c.panTechnical);
     expect(fetch).not.toHaveBeenCalled();
   } finally {
     fetch.mockRestore();
@@ -76,7 +74,6 @@ it('keeps the same section headings for a profile without fixture data', () => {
     c.panMoonNote,
     c.panFestivals,
     c.panAsk,
-    c.panTechnical,
   ]) {
     expect(html).toContain(heading.replace("'", '&#x27;'));
   }
@@ -91,7 +88,7 @@ it('keeps the same section headings for a profile without fixture data', () => {
   }
 });
 
-it('renders the approved Tithi details and keeps technical content locked', () => {
+it('renders the approved Tithi details and hides technical content', () => {
   const html = renderToStaticMarkup(<TithiDetails c={c} open={vi.fn()} display={sampleDisplay(c)} />);
   for (const value of [
     c.panBegan,
@@ -106,10 +103,9 @@ it('renders the approved Tithi details and keeps technical content locked', () =
     c.panForAsha,
     c.panRemind,
     c.panAskTithi,
-    c.chartAdmin,
   ])
     expect(html).toContain(value);
-  expect(html).toContain('aria-disabled="true"');
+  expect(html).not.toContain(c.chartAdmin);
 });
 
 it('hands the Planning tab to Planner and leaves Panchang on its own route', () => {

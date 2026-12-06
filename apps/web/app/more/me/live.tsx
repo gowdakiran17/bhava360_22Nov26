@@ -8,7 +8,7 @@ import type { DashaDTO } from '../../../../api/src/consumer/dasha';
 import type { AskHistory } from '../../../../api/src/consumer/ask-extras';
 import { consumer } from '../../signin/consumer';
 import { useAccount } from '../account';
-import { clearMeDevice, downloadMe } from './data';
+import { clearMeDevice } from './data';
 import { Me } from './me';
 import { formatProfile, type EditableBirth } from './profile';
 
@@ -38,7 +38,6 @@ export type MeLiveDetails = {
   session?: Session;
   consent?: boolean;
   toggleConsent?: () => Promise<void>;
-  download?: () => void;
   clear: () => Promise<void>;
 };
 
@@ -102,7 +101,6 @@ export function LiveMe({ locale }: { locale: Locale }) {
     ai: Boolean(chart?.identity.aiLine), usage: data?.usage, session: data?.session,
     consent: consents && Boolean(analytics?.granted),
     toggleConsent: consents && toggleConsent,
-    download: raw && consents ? () => downloadMe(raw, consents, raw.id) : undefined,
     clear: async () => {
       await consumer(language, 'logout-all', { body: {} });
       clearMeDevice();

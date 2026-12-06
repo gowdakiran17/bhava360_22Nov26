@@ -4,8 +4,7 @@ import { useNotifications } from '../../notifications/sheet';
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { BottomNav, GlyphIcon, ProfileSwitcher, Sheet } from '@bhava360/ui';
-import { Badge } from './badges';
+import { BottomNav, ProfileSwitcher, Sheet } from '@bhava360/ui';
 import { ReportsHub } from './hub';
 import { ReportDetail } from './detail';
 import type { AreaReportDTO, ReportArea, ReportKind } from '../../../../api/src/consumer/reports-areas';
@@ -61,16 +60,6 @@ export function Reports(props: Props) {
         />
       )}
       <div className="reports-content reports-end">
-        {sample && <div className="reports-panel reports-row reports-lock">
-          <span className="reports-lock-icon">
-            <GlyphIcon name="lockx" size={16} />
-          </span>
-          <div>
-            <strong>{c.reportsTech}</strong>
-            <p>{c.reportsTechCopy}</p>
-          </div>
-          <Badge tone="outlined">{c.reportsAdmin}</Badge>
-        </div>}
         <footer className="reports-footer">
           <p>{c.footer}</p>
           <p>{sample ? c.reportsFixture : city}</p>

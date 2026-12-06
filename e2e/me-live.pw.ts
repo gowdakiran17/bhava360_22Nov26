@@ -1,4 +1,4 @@
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { catalogue } from '../packages/i18n/src';
@@ -29,10 +29,20 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await page.screenshot({ path: prefix + '-me.png', fullPage: true });
         await page.goto('/?lang=' + locale);
         await expect(page.locator('.period .reading')).toContainText(person);
+        const feedback = page.locator('.feedback');
+        const acknowledged = feedback.getByRole('status');
+        if (person === 'Asha') {
+          await feedback.getByRole('button', { name: copy.homeYes, exact: true }).click();
+          await expect(acknowledged).toHaveText(copy.homeFeedbackThanks);
+          await page.reload();
+          await expect(acknowledged).toHaveText(copy.homeFeedbackThanks);
+        }
+        await expect(page.locator('.ahead .date-rows a').first()).toHaveAttribute('href', /planning\/panchang\?lang=.*&date=/);
         await page.getByRole('tab', { name: copy.homeTabMonth }).click();
         await expect(page.locator('.half-month')).toContainText(copy.homeLaneSecond);
         await page.getByRole('button', { name: copy.homeReadMoreMonth, exact: false }).click();
-        await expect(page.getByRole('dialog')).toContainText(person);
+        await expect(page.getByRole('dialog')).toContainText(copy.homeLaneGoodWindow);
+        await expect(page.getByRole('dialog')).not.toContainText(person);
         await page.keyboard.press('Escape');
         await page.getByRole('button', { name: copy.homeFullDay, exact: false }).click();
         await expect(page.getByRole('dialog')).toContainText(copy.homeLaneGoodWindow);
@@ -43,6 +53,8 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await page.screenshot({ path: prefix + '-more.png', fullPage: true });
         await page.getByRole('link', { name: new RegExp(copy.moreLearn) }).click();
         await expect(page.getByRole('heading', { name: copy.moreLaneNakshatras })).toBeVisible();
+        await expect(page.getByText(copy.moreLearnNavamsa)).toBeVisible();
+        await expect(page.getByRole('link', { name: copy.navMore })).toHaveAttribute('aria-current', 'page');
         await page.screenshot({ path: prefix + '-learn.png', fullPage: true });
         if (person === 'Asha') {
           const { violations } = await new AxeBuilder({ page }).analyze();
@@ -149,7 +161,8 @@ test('Me and More follow the request language and support reminder, consent, sav
   await expect(sheet.getByText(hi.homeLaneReadingEmpty, { exact: false })).toBeVisible();
   await expect(sheet.getByTestId('AIBadge')).toBeVisible();
   await sheet.getByRole('button', { name: hi.meLaneRemove }).click();
-  await expect(sheet).toContainText(hi.meLaneSavedEmpty);
+  await expect(sheet).toContainText(hi.meSavedAnswersHelp);
+  await expect(sheet.getByRole('link', { name: hi.navAsk })).toHaveAttribute('href', '/ask?lang=hi');
   await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: new RegExp(hi.meReports) }).click();
@@ -159,14 +172,18 @@ test('Me and More follow the request language and support reminder, consent, sav
   await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: new RegExp(hi.meDownload) }).click();
-  const downloadEvent = page.waitForEvent('download');
-  await page.getByRole('dialog').getByRole('button', { name: hi.meDownload }).click();
-  const download = await downloadEvent;
-  expect(download.suggestedFilename()).toBe('bhava360-data.json');
-  const file = JSON.parse(await readFile((await download.path())!, 'utf8'));
-  expect(Object.keys(file).sort()).toEqual(['consents', 'profile', 'saved']);
-  expect(file.profile.display_name).toBe('Asha');
-  expect(file.saved.answer).toEqual([]);
+  await expect(sheet.getByRole('status')).toHaveText(hi.meDownloadPendingAvailability);
+  await page.keyboard.press('Escape');
+  for (const [label, help, href] of [
+    [hi.meSavedDates, hi.meSavedDatesHelp, '/planning/dates?lang=hi'],
+    [hi.meReports, hi.meSavedReportsHelp, '/more/reports?lang=hi'],
+  ]) {
+    await page.getByRole('button', { name: new RegExp(label) }).click();
+    await expect(sheet).toContainText(help);
+    await expect(sheet.getByRole('link')).toHaveAttribute('href', href);
+    await page.keyboard.press('Escape');
+  }
+  await expect(page.getByText(hi.meTechnical, { exact: true })).toHaveCount(0);
 
   await page.getByRole('link', { name: hi.meAccountDetails }).click();
   await expect(sheet).toContainText(hi.meLaneSignIn);

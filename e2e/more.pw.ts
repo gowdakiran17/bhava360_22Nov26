@@ -108,12 +108,6 @@ test('More links to reports and opens local help and about sheets', async ({
     await expect(dialog).not.toBeVisible();
     await expect(trigger).toBeFocused();
   }
-  const locked = page.getByRole('button', {
-    name: new RegExp(c.moreTechnical),
-  });
-  await expect(locked).toBeDisabled();
-  await locked.focus();
-  await page.keyboard.press('Enter');
-  await expect(dialog).not.toBeVisible();
+  await expect(page.getByText(c.moreTechnical, { exact: true })).toHaveCount(0);
   expect(requests).toEqual([]);
 });

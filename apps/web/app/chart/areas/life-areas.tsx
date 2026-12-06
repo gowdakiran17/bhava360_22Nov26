@@ -22,16 +22,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return <section className="areas-section"><h2>{title}</h2>{children}</section>;
 }
 
-function AdminSlot({ c }: { c: Copy }) {
-  return (
-    <div className="areas-admin">
-      <span className="areas-icon"><GlyphIcon name="lockx" size={18} /></span>
-      <strong>{c.areasRules}</strong>
-      <span className="areas-badge">{c.areasAdmin}</span>
-    </div>
-  );
-}
-
 const areaKeys: Record<Area, string> = {
   work: 'career', money: 'money', love: 'love-marriage',
   health: 'health', family: 'family-home', study: 'learning',
@@ -41,8 +31,13 @@ function AreaReading({ c, area, askHref, data, locale }: {
   c: Copy; area: Area; askHref: string; data: ChartAreasDTO; locale: Locale;
 }) {
   const reading = data.feed?.areas.find(row => row.area === areaKeys[area]);
-  const text = (scope: NonNullable<typeof reading>['month'] | undefined) =>
-    scope?.support[0] ?? scope?.watch[0] ?? c.chartNoAreaReading;
+  const periodLines = new Map<'today' | 'week' | 'month', string>();
+  for (const key of ['today', 'week', 'month'] as const) {
+    const scope = reading?.[key];
+    const used = new Set(periodLines.values());
+    const line = [...(scope?.support ?? []), ...(scope?.watch ?? [])].find(value => !used.has(value));
+    if (line) periodLines.set(key, line);
+  }
   const monthStart = data.localDate.slice(0, 7);
   const dates = data.feed?.changes.filter(change => change.day.startsWith(monthStart)) ?? [];
   const detail = reading?.month.support[1] ?? reading?.month.watch[0];
@@ -50,21 +45,22 @@ function AreaReading({ c, area, askHref, data, locale }: {
   return <>
     <section className="areas-card areas-hero">
       <p className="areas-kicker">{c[`areas${areas[area]}`]} · {month}</p>
-      <h2>{text(reading?.month)}</h2>
+      <h2>{periodLines.get('month') ?? c.chartNoAreaReading}</h2>
     </section>
-    {detail && detail !== text(reading?.month) && <section className="areas-ai">
+    {detail && ![...periodLines.values()].includes(detail) && <section className="areas-ai">
       <h2 className="areas-kicker">{c.chartLiveReading}</h2>
       <p>{detail}</p>
     </section>}
-    <Section title={c.areasShapes}>
+    {(periodLines.has('today') || periodLines.has('week')) && <Section title={c.areasShapes}>
       <ul className="areas-card areas-list areas-shapes">
         {([['today', c.today], ['week', c.chartThisWeek], ['month', c.chartThisMonth]] as const)
+          .filter(([key]) => key !== 'month' && periodLines.has(key))
           .map(([key, label]) => <li className="areas-row" key={key}>
             <span className="areas-icon" data-area={area}><GlyphIcon name={area} size={19} /></span>
-            <div><strong>{label}</strong><small>{text(reading?.[key])}</small></div>
+            <div><strong>{label}</strong><small>{periodLines.get(key)}</small></div>
           </li>)}
       </ul>
-    </Section>
+    </Section>}
     <Section title={c.areasTimeline}>
       <ul className="areas-card areas-list">
         {data.feed?.changes.length ? data.feed.changes.map(({ lord, startUtc }) =>
@@ -100,7 +96,6 @@ function AreaReading({ c, area, askHref, data, locale }: {
             .map(line => <li key={line}>{line}</li>)}
         </ul>
       </Section>)}
-    <AdminSlot c={c} />
   </>;
 }
 

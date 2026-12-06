@@ -62,21 +62,10 @@ export function clearMeDevice() {
   }
 }
 
-export function downloadMe(profile: object, consents: readonly object[], id: string) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify({ profile, consents, saved: getSaved(id) }, null, 2)], {
-    type: 'application/json',
-  }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'bhava360-data.json';
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 const reportIds = new Set([...hubAreas.map(area => area.slug), 'year-2027', 'numerology', 'western']);
 
 export function savedHref(kind: (typeof savedKinds)[number], id: string, locale: string) {
-  const routes = { answer: '/ask', date: '/planning', report: '/more/reports' };
+  const routes = { answer: '/ask', date: '/planning/dates', report: '/more/reports' };
   const report = kind === 'report' && reportIds.has(id) ? '/' + id : '';
   return routes[kind] + report + '?lang=' + locale;
 }

@@ -52,11 +52,6 @@ export function DateDetails({ c, onUnavailable }: { c: Copy; onUnavailable: (tit
       <ul><li>{c.datesKalasha}</li><li>{c.datesMilk}</li></ul>
       <p>{c.datesPriest}</p>
     </section>
-    <div className="dates-row dates-rules">
-      <span className="dates-icon"><GlyphIcon name="lockx" size={18} /></span>
-      <span><strong>{c.datesRules}</strong><small>{c.datesRuleCategories}</small></span>
-      <span className="dates-badge dates-outline">{c.datesAdmin}</span>
-    </div>
     <div className="dates-pair dates-actions">
       <button className="dates-pill dates-primary" type="button" onClick={() => onUnavailable(c.datesAddPlanner)}><GlyphIcon name="calday" size={16} />{c.datesAddPlanner}</button>
       <button className="dates-pill" type="button" onClick={() => onUnavailable(c.datesShare)}><GlyphIcon name="share" size={16} />{c.datesShare}</button>

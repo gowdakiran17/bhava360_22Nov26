@@ -2,7 +2,7 @@ import type { PhrasingPort } from '@bhava360/ai';
 import type { Pool } from 'pg';
 import { approvedCopy } from '../staff/kb';
 import { createHash } from 'node:crypto';
-import { calendarDate, calendarWindow } from '@bhava360/core';
+import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
 import { dailyCache } from './daily-cache';
 import { isIP } from 'node:net';
 import { catalogue } from '@bhava360/i18n';
@@ -17,7 +17,7 @@ import {
 } from './common';
 import { otp, tokenHash, type Settings } from './otp';
 import { buildBabyNames } from './baby-names';
-import { buildHome } from './home';
+import { buildHome, type HomeProfile } from './home';
 import { buildChartAreas } from './chart-areas';
 import { buildChart } from './chart';
 import { buildCompatibility } from './compatibility';
@@ -161,13 +161,14 @@ export async function consumer(
       language = session.locale;
       if (['ask/history', 'ask/other-dates', 'feedback'].includes(route)) return askExtras(db, session, req, url, route, body, settings.environment);
       const ask = route === 'ask' && req.method === 'POST';
+      const preview = req.method === 'POST' && (route === 'baby-names' || route === 'compatibility');
       const reports = route === 'reports' || route === 'year-ahead' || route === 'report-area';
       const prediction = req.method === 'GET' && [
         'home', 'panchang', 'panchang-plus', 'eclipses', 'chart', 'brands', 'new-clothes',
         'compatibility', 'dasha', 'transits', 'baby-names', 'reports', 'year-ahead', 'report-area',
         'festivals', 'dates', 'planner', 'planner-dates', 'decisions',
       ].includes(route);
-      if (ask || prediction || (route === 'decisions' && req.method === 'POST')) {
+      if (ask || prediction || preview || (route === 'decisions' && req.method === 'POST')) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
@@ -197,14 +198,14 @@ export async function consumer(
         ).rows[0];
         const profile = await ownedProfile(session.active_profile_id);
         if (requestedProfile !== null && !profile) throw new ApiError(404, 'missing');
-        if (!profile || (babyNames && profile.relation !== 'child'))
+        if ((!profile && !(preview && babyNames)) || (!preview && babyNames && profile.relation !== 'child'))
           throw new ApiError(409, 'addProfile');
         const partnerId = route === 'dates' ? url.searchParams.get('partner') : null;
         const partner = partnerId === null ? undefined : await ownedProfile(uuid(partnerId));
         if (partnerId !== null && !partner) throw new ApiError(404, 'missing');
         if (partner?.id === profile.id) return invalid();
         let pair: readonly [typeof profile, typeof profile] | undefined;
-        if (route === 'compatibility') {
+        if (route === 'compatibility' && !preview) {
           const a = uuid(url.searchParams.get('a')).toLowerCase();
           const b = uuid(url.searchParams.get('b')).toLowerCase();
           const { rows } = await db.query(
@@ -226,7 +227,7 @@ export async function consumer(
             : settings.environment;
         const flag = await db.query(
           "SELECT key,value FROM feature_flags WHERE environment=$1 AND (key='module.vedic' OR ($2 AND key IN ('module.western','module.numerology')))",
-          [env, chartAreas || Boolean(pair) || route === 'decisions'],
+          [env, chartAreas || Boolean(pair) || (preview && !babyNames) || route === 'decisions'],
         );
         const moduleEnabled = (key: string) => flag.rows.some(row => row.key === key && row.value === true);
         if (route === 'decisions') return json(buildDecisions(
@@ -238,7 +239,7 @@ export async function consumer(
         );
         const enabled = moduleEnabled('module.vedic');
         const aiConsent =
-          enabled &&
+          !preview && enabled &&
           phrasingPort &&
           (
             await db.query(
@@ -254,8 +255,47 @@ export async function consumer(
           longitude: Number(row.longitude),
           birthInstantUtc: row.birth_instant.toISOString(),
         });
-        const input = toInput(profile);
         const approvedRules = new Set<string>(approved.rows.map((r) => r.rule_key));
+        if (preview) {
+          if (body.permission !== true) throw new ApiError(400, 'permission');
+          const date = text(body.local_date);
+          const time = body.local_time === undefined ? '12:00' : text(body.local_time);
+          const choice = body.disambiguation;
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time) ||
+            (choice !== undefined && choice !== 'earlier' && choice !== 'later') ||
+            (!babyNames && body.local_time === undefined)) return invalid();
+          const place = (await db.query(
+            'SELECT city,latitude,longitude,iana_zone FROM places WHERE id=$1',
+            [uuid(body.place_id)],
+          )).rows[0];
+          if (!place) return invalid();
+          let birthInstantUtc: string;
+          try {
+            birthInstantUtc = resolveBirth(date, time, place.iana_zone, choice);
+          } catch (error) {
+            if (error instanceof RangeError && error.message === 'chooseTime') throw new ApiError(409, 'chooseTime');
+            return invalid();
+          }
+          const person: HomeProfile = {
+            id: 'preview', name: '', city: place.city, timeZone: place.iana_zone,
+            latitude: Number(place.latitude), longitude: Number(place.longitude),
+            birthInstantUtc, timePrecision: body.local_time === undefined ? 'unknown' : 'known',
+          };
+          const args = [lang, approvedRules, enabled, settings.environment, null] as const;
+          if (babyNames) return async () => {
+            const result = await buildBabyNames(person, ...args, new Date(), undefined,
+              person.timePrecision === 'unknown' ? date : null);
+            return json({ feed: result.feed });
+          };
+          const active = toInput(profile);
+          return async () => {
+            const result = await buildCompatibility(active, [active, person], ...args, new Date(), undefined, {
+              western: moduleEnabled('module.western'), numerology: moduleEnabled('module.numerology'),
+            });
+            return json({ feed: result.feed });
+          };
+        }
+        const input = toInput(profile);
         const pin = route === 'panchang' ? url.searchParams.get('pin') : url.searchParams.get('date');
         const phrasing = aiConsent ? phrasingPort : undefined;
         if (ask) {

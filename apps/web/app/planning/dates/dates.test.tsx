@@ -30,7 +30,7 @@ describe('Good dates', () => {
     expect(html.match(/dates-day-row/g)).toHaveLength(8);
     expect(html).toContain('9:39 – 10:36 AM');
     expect(html).toContain('2:24 – 3:22 PM');
-    expect(html).toContain('Admin only');
+    expect(html).not.toContain('Admin only');
     expect(html).not.toMatch(/Neutral|Different rhythm/);
   });
 

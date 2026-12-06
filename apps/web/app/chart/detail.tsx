@@ -10,20 +10,6 @@ import { SendIcon } from '../home/illustrations';
 import type { ChartData, Copy } from './model';
 type LiveDetails = Exclude<ChartData['details'], 'sample'>;
 
-export function Locked({ c, detail }: { c: Copy; detail: string }) {
-  return (
-    <div className="chart-lock" aria-disabled="true">
-      <span>
-        <GlyphIcon name="lockx" />
-      </span>
-      <div>
-        <b>{c.chartTech}</b>
-        <p>{detail}</p>
-      </div>
-      <small>{c.chartAdmin}</small>
-    </div>
-  );
-}
 function Tiles({ items }: { items: [string, string, string?][] }) {
   return (
     <div className="chart-facts">
@@ -74,19 +60,14 @@ export function Venus({ c, live, symbol }: { c: Copy; live?: LiveDetails['venus'
         </h3>
         <p>{live?.text ?? c.chartVenusReading}</p>
       </section>
-      <section>
+      {!live && <section>
         <h3>{c.chartBring}</h3>
-        {live ? (
-          <Checks items={live.bring?.length ? live.bring : [live.text]} />
-        ) : (
-          <Checks items={[c.chartBring1, c.chartBring2, c.chartBring3]} />
-        )}
-      </section>
+        <Checks items={[c.chartBring1, c.chartBring2, c.chartBring3]} />
+      </section>}
       <section>
         <h3>{c.chartActive}</h3>
         <p>{live ? live.active ?? c.chartNoActivePlanet : c.chartActiveText}</p>
       </section>
-      <Locked c={c} detail={c.chartVenusTech} />
     </div>
   );
 }
@@ -130,7 +111,7 @@ export function CareerHouse({
   ] as const;
   return (
     <div className="chart-detail">
-      <p className="house-intro">{live?.text ?? c.chartHouseIntro}</p>
+      {!live && <p className="house-intro">{c.chartHouseIntro}</p>}
       <Tiles
         items={[
           [
@@ -167,7 +148,7 @@ export function CareerHouse({
                 {style === 'gain' && live.tone && <GradePill c={c} grade={live.tone} />}
                 {style === 'watch' && area?.month.tone === 'Take care' && <GradePill c={c} grade={grades[area.month.tone]} />}
               </header>
-              {(style === 'gain' ? [live.text, ...(area?.month.support ?? [])] : area?.month.watch ?? []).map(line => (
+              {(style === 'gain' ? area?.month.support ?? [] : area?.month.watch ?? []).filter(line => line !== live.text).map(line => (
                 <p key={line}>{line}</p>
               ))}
               {style === 'watch' && !area?.month.watch.length && <p>{c.chartNoAreaReading}</p>}
@@ -265,7 +246,6 @@ export function CareerHouse({
           <SendIcon />
         </span>
       </button>}
-      <Locked c={c} detail={c.chartHouseTech} />
     </div>
   );
 }
