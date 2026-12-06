@@ -7,6 +7,7 @@ import { Avatar, BottomNav, Sheet } from '@bhava360/ui';
 import { ConsumerError, consumer } from '../../../signin/consumer';
 import { optionalDate } from '../../../../lib/optional-date';
 import { BirthForm } from '../birth-form';
+import { PlacePicker, type PlaceSelection } from '../place-picker';
 import { SignInCard } from '../../../signin/sign-in-card';
 import {
   birthDate,
@@ -17,13 +18,6 @@ import {
   type Precision,
 } from './fields';
 
-type Place = {
-  id: string;
-  city: string;
-  name_kn?: string;
-  name_hi?: string;
-  iana_zone: string;
-};
 type Profile = {
   id: string;
   display_name: string;
@@ -104,9 +98,7 @@ export function Family({ locale }: { locale: Locale }) {
   const [active, setActive] = useState<string | null>(null);
   const [fields, setFields] = useState(initialFields);
   const [query, setQuery] = useState('');
-  const [place, setPlace] = useState<Place>();
-  const [matches, setMatches] = useState<Place[] | null>(null);
-  const [searchError, setSearchError] = useState(false);
+  const [place, setPlace] = useState<PlaceSelection>();
   const [error, setError] = useState('');
   const [actionError, setActionError] = useState('');
   const [pending, setPending] = useState(false);
@@ -123,13 +115,7 @@ export function Family({ locale }: { locale: Locale }) {
       month: 'long',
       timeZone: 'UTC',
     })(new Date(Date.UTC(2000, Number(month) - 1, 1)));
-  const placeName = (row: Place) =>
-    (locale === 'kn'
-      ? row.name_kn
-      : locale === 'hi'
-        ? row.name_hi
-        : row.city) || row.city;
-  const payload = birthPayload(fields, place?.id);
+  const payload = birthPayload(fields, place);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -157,27 +143,6 @@ export function Family({ locale }: { locale: Locale }) {
     void load();
     return () => abort.abort();
   }, [locale, revision]);
-
-  useEffect(() => {
-    if (auth !== 'in' || place || !query.trim()) return;
-    const abort = new AbortController();
-    const timer = window.setTimeout(async () => {
-      try {
-        const rows = await consumer<Place[]>(
-          locale,
-          'places?q=' + encodeURIComponent(query.trim()),
-          { signal: abort.signal },
-        );
-        if (!abort.signal.aborted) setMatches(rows);
-      } catch {
-        if (!abort.signal.aborted) setSearchError(true);
-      }
-    }, 250);
-    return () => {
-      window.clearTimeout(timer);
-      abort.abort();
-    };
-  }, [auth, locale, place, query]);
 
   function update<K extends keyof typeof initialFields>(
     key: K,
@@ -220,7 +185,6 @@ export function Family({ locale }: { locale: Locale }) {
       setFields(initialFields);
       setQuery('');
       setPlace(undefined);
-      setMatches(null);
       setChoiceRequired(false);
       setChoice('');
       setSaved(profile);
@@ -502,54 +466,13 @@ export function Family({ locale }: { locale: Locale }) {
                     ))}
                   </div>
                 </fieldset>
-                <div>
-                  <label className="people-place">
-                    <span>{c.peopleBirthPlace}</span>
-                    <input
-                      type="search"
-                      maxLength={120}
-                      autoComplete="off"
-                      value={query}
-                      placeholder={c.peopleCity}
-                      onChange={(event) => {
-                        setQuery(event.target.value);
-                        setPlace(undefined);
-                        setMatches(null);
-                        setSearchError(false);
-                        setChoiceRequired(false);
-                        setChoice('');
-                      }}
-                    />
-                  </label>
-                  {place && <p>{placeName(place)} ✓</p>}
-                  {searchError && <p role="alert">{c.unavailable}</p>}
-                  {matches &&
-                    (matches.length ? (
-                      <ul className="people-matches">
-                        {matches.map((match) => (
-                          <li key={match.id}>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setPlace(match);
-                                setQuery(placeName(match));
-                                setMatches(null);
-                              }}
-                            >
-                              <strong>{placeName(match)}</strong>
-                              <small>
-                                {match.iana_zone === 'Asia/Kolkata'
-                                  ? c.peopleIndiaIst
-                                  : match.iana_zone}
-                              </small>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p role="status">{c.peopleNoPlace}</p>
-                    ))}
-                </div>
+                <PlacePicker locale={locale} value={query} selection={place}
+                  onChange={(value, selection) => {
+                    setQuery(value);
+                    setPlace(selection);
+                    setChoiceRequired(false);
+                    setChoice('');
+                  }} />
                 {choiceRequired && (
                   <SelectField
                     label={c.peopleTimeChoice}

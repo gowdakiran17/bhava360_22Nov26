@@ -1,3 +1,4 @@
+import { readPlace, searchPlaces } from './places';
 import type { PhrasingPort } from '@bhava360/ai';
 import type { Pool } from 'pg';
 import { approvedCopy } from '../staff/kb';
@@ -135,13 +136,7 @@ export async function consumer(
     }
     if (req.method === 'GET' && route === 'places') {
       const query = text(url.searchParams.get('q'));
-      const result = await pool.query(
-        `SELECT id,city,name_kn,name_hi,latitude,longitude,iana_zone FROM places
-        WHERE EXISTS (SELECT FROM unnest(aliases || ARRAY[city,name_kn,name_hi]) name
-        WHERE starts_with(lower(name),lower($1))) ORDER BY city LIMIT 20`,
-        [query],
-      );
-      return json(result.rows);
+      return json(await searchPlaces(pool, query));
     }
     const token = req.headers
       .get('cookie')
@@ -264,11 +259,7 @@ export async function consumer(
           if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time) ||
             (choice !== undefined && choice !== 'earlier' && choice !== 'later') ||
             (!babyNames && body.local_time === undefined)) return invalid();
-          const place = (await db.query(
-            'SELECT city,latitude,longitude,iana_zone FROM places WHERE id=$1',
-            [uuid(body.place_id)],
-          )).rows[0];
-          if (!place) return invalid();
+          const place = await readPlace(db, undefined, body);
           let birthInstantUtc: string;
           try {
             birthInstantUtc = resolveBirth(date, time, place.iana_zone, choice);

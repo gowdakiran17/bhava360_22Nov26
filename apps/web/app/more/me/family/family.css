@@ -250,29 +250,9 @@
   border-color: var(--goldtext);
   box-shadow: inset 0 0 0 1px var(--goldtext);
 }
-.people-accuracy small,
-.people-matches small {
+.people-accuracy small {
   display: block;
   color: var(--muted);
-}
-.people-matches {
-  list-style: none;
-  padding: 0;
-  margin: 6px 0 0;
-  border: 1px solid var(--chipline);
-  border-radius: 14px;
-  overflow: hidden;
-}
-.people-matches li + li {
-  border-top: 1px solid var(--hair);
-}
-.people-matches button {
-  border: 0;
-  width: 100%;
-  text-align: start;
-  background: var(--card2);
-  color: var(--ink);
-  padding: 8px 10px;
 }
 .people-consent {
   display: grid;
@@ -313,7 +293,4 @@
 .people input:focus-visible + span {
   outline: 2px solid var(--goldtext);
   outline-offset: 2px;
-}
-.people-matches button:focus-visible {
-  outline-offset: -3px;
 }

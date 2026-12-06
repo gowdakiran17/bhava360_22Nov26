@@ -20,6 +20,7 @@ import type { DatesDTO } from './dates';
 import type { FestivalsDTO } from './festivals';
 import { run } from '../../../../packages/db/src/local';
 import { consumer } from './api';
+import { resolvePlace } from './places';
 import { FixtureMailbox, tokenHash } from './otp';
 
 const origin = 'https://consumer.example.test';
@@ -649,6 +650,12 @@ it('serves live Baby names for the session-owned active child without sending na
   const result = await preview.json();
   expect(Object.keys(result)).toEqual(['feed']);
   expect(result.feed.dueStars.length).toBeGreaterThan(0);
+  const [village] = await (await get('places?q=Nandagudi')).json();
+  const villagePreview = await call(route, 'POST', {
+    local_date: oneOff.local_date, permission: true, ...village.selection,
+  }, auth);
+  expect(villagePreview.status).toBe(200);
+  expect((await pool.query('SELECT id FROM places WHERE id=$1', [village.id])).rowCount).toBe(0);
   expect(await (await get('profiles')).json()).toEqual(before);
   expect((await call(route, 'POST', { ...oneOff, permission: false }, auth)).status).toBe(400);
   expect((await call(route, 'POST', oneOff, '')).status).toBe(401);
@@ -1417,3 +1424,70 @@ it('serves engine festivals and dates for the active place and checks partner ow
   const food = await get(dates.replace('griha-pravesha', 'first-food'));
   expect(await food.json()).toMatchObject({ feed: { windows: [], aiLine: null } });
 }, 30_000);
+
+it('ranks GeoNames villages, aliases and foreign cities in public place search', async () => {
+  const search = async (q: string) => {
+    const response = await call('places?q=' + encodeURIComponent(q), 'GET', undefined, '');
+    expect(response.status).toBe(200);
+    return response.json();
+  };
+  const cases = [
+    ['Hoskote', 'Hoskote, Hosakote, Bangalore Rural, Karnataka, India'],
+    ['Hosakote', 'Hoskote, Hosakote, Bangalore Rural, Karnataka, India'],
+    ['Mulbagal', 'Mulbagal, Kolar, Karnataka, India'],
+    ['Mulbagalu', 'Mulbagal, Kolar, Karnataka, India'],
+    ['Bangarpet', 'Bangarapet, Kolar, Karnataka, India'],
+    ['Bangarapet', 'Bangarapet, Kolar, Karnataka, India'],
+    ['Srinivaspur', 'Srinivaspur, Kolar, Karnataka, India'],
+    ['Sidlaghatta', 'Sidlaghatta, Chikballapur, Karnataka, India'],
+    ['Nandagudi', 'Nandagudi, Hosakote, Bangalore Rural, Karnataka, India'],
+    ['Avati', 'Avati, Devanahalli, Bangalore Rural, Karnataka, India'],
+    ['Avathi', 'Avati, Devanahalli, Bangalore Rural, Karnataka, India'],
+    ['Pīplantri', 'Piplantri, Rajsamand, Rajasthan, India'],
+    ['Kathmandu', 'Kathmandu, Bagmati, Nepal'],
+    ['London', 'London, England, United Kingdom'],
+    ['Dubai', 'Dubai, United Arab Emirates'],
+    ['Singapore', 'Singapore'],
+    ['Banglore', 'Bengaluru, Karnataka, India'],
+    ['ಬೆಂಗಳೂರು', 'Bengaluru, Karnataka, India'],
+    ['बेंगलुरु', 'Bengaluru, Karnataka, India'],
+  ];
+  for (const [query, label] of cases) {
+    expect((await search(query))[0]?.label, query).toBe(label);
+  }
+  const [town, village] = await search('Hoskote');
+  expect(town.id).not.toBe(village.id);
+  expect(village.label).toContain('Mysore');
+  expect(await search('Mawlynnong')).toEqual([]);
+});
+
+it('reuses seeded IDs and saves gazetteer and rounded pin locations on demand', async () => {
+  const db = await pool.connect();
+  try {
+    await db.query('BEGIN');
+    for (const [id, city] of [
+      [1277333, 'Bengaluru'], [1262321, 'Mysuru'], [1273294, 'Delhi'], [1275339, 'Mumbai'],
+      [1264527, 'Chennai'], [1263780, 'Mangaluru'], [1270752, 'Kalaburagi'],
+    ]) {
+      const seed = (await db.query('SELECT id,iana_zone AS zone FROM places WHERE city=$1', [city])).rows[0];
+      expect(await resolvePlace(db, undefined, { place: { geoname_id: id } })).toEqual(seed);
+    }
+    const location = await resolvePlace(db, undefined, { place: { geoname_id: 900000007 } });
+    expect(location.zone).toBe('Asia/Kolkata');
+    const stored = (await db.query('SELECT city,aliases,native_review FROM places WHERE id=$1', [location.id])).rows[0];
+    expect(stored).toMatchObject({
+      city: 'Nandagudi, Hosakote, Bangalore Rural, Karnataka, India',
+      aliases: expect.arrayContaining(['Nandagudi', 'geonames:900000007']),
+      native_review: 'pending',
+    });
+    const india = await resolvePlace(db, undefined, { place: { latitude: 13.154321, longitude: 77.92 } });
+    const same = await resolvePlace(db, undefined, { place: { latitude: 13.154322, longitude: 77.92 } });
+    expect(india).toEqual(same);
+    expect(india.zone).toBe('Asia/Kolkata');
+    expect((await resolvePlace(db, undefined, { place: { latitude: 51.51, longitude: -0.13 } })).zone).toBe('Europe/London');
+    await expect(resolvePlace(db, undefined, { place: { latitude: 95, longitude: 0 } })).rejects.toThrow('invalid');
+  } finally {
+    await db.query('ROLLBACK');
+    db.release();
+  }
+});
