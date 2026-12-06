@@ -27,7 +27,7 @@ export function SampleAsk({ locale, initialView = 'empty', initialWhy = false }:
   return <AskScreen
     locale={locale}
     empty={{
-      greeting: copy.askGreeting, date: copy.askTodayDate, lead: copy.askTodayLead, topics: sample.topics,
+      greeting: copy.askGreeting, date: copy.askTodayDate, lead: copy.askTodayLead, topics: sample.topics.map(label => ({ label })),
       questions: sample.questions.map((label, index) => ({ label, send: index === 0 ? label : undefined })),
     }}
     date={copy.today + ' · ' + copy.askChatTime}

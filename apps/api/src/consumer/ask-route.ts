@@ -10,8 +10,29 @@ export const dailyLimit = 5;
 const burstLimit = 3;
 const burstMs = 2_000;
 const ist = 'Asia/Kolkata';
-const sessions = new Map<string, { ends: number; used: number; recent: number[] }>();
+const sessions = new Map<string, number[]>();
 let nextSweep = 0;
+
+export type AskDailyUsage = { used: number; limit: number; resetAt: string };
+
+export class AskRateLimitError extends ApiError {
+  constructor(readonly daily: AskDailyUsage) {
+    super(429, daily.used >= daily.limit ? 'askLimit' : 'askBurstLimit');
+  }
+}
+
+export async function askDailyUsage(db: PoolClient, userId: string, now = new Date()): Promise<AskDailyUsage> {
+  const day = calendarDate({ instantUtc: now.toISOString(), timeZone: ist });
+  const { startUtc, endUtc } = calendarWindow(day, 'day', ist);
+  const result = await db.query<{ used: number }>(
+    `SELECT count(*)::int AS used FROM ask_messages m
+    JOIN ask_threads t ON t.id=m.thread_id
+    JOIN profiles p ON p.id=t.profile_id
+    WHERE p.user_id=$1 AND m.speaker='user' AND m.created_at >= $2 AND m.created_at < $3`,
+    [userId, startUtc, endUtc],
+  );
+  return { used: result.rows[0].used, limit: dailyLimit, resetAt: endUtc };
+}
 
 export async function prepareAsk(
   pool: Pool,
@@ -42,31 +63,16 @@ export async function prepareAsk(
     [threadId, profile.id],
   )).rowCount) throw new ApiError(404, 'missing');
 
-  const localDay = calendarDate({ instantUtc: now.toISOString(), timeZone: ist });
-  const bounds = calendarWindow(localDay, 'day', ist);
   const stamp = now.getTime();
-  const end = Date.parse(bounds.endUtc);
   if (stamp >= nextSweep) {
-    for (const [id, entry] of sessions)
-      if (entry.ends <= stamp && entry.recent.every(time => time <= stamp - burstMs)) sessions.delete(id);
+    for (const [id, recent] of sessions)
+      if (recent.every(time => time <= stamp - burstMs)) sessions.delete(id);
     nextSweep = stamp + 60_000;
   }
-  const previous = sessions.get(session.id);
-  const entry = previous?.ends === end ? previous : { ends: end, used: 0, recent: previous?.recent ?? [] };
-  entry.recent = entry.recent.filter(time => time > stamp - burstMs);
-  if (entry.used >= dailyLimit || entry.recent.length >= burstLimit)
-    throw new ApiError(429, 'askLimit');
-
+  const recent = (sessions.get(session.id) ?? []).filter(time => time > stamp - burstMs);
   // The consumer transaction holds the user row lock, including across that user's sessions.
-  const result = await db.query<{ used: number }>(
-    `SELECT count(*)::int AS used FROM ask_messages m
-    JOIN ask_threads t ON t.id=m.thread_id
-    JOIN profiles p ON p.id=t.profile_id
-    WHERE p.user_id=$1 AND m.speaker='user' AND m.created_at >= $2 AND m.created_at < $3`,
-    [session.user_id, bounds.startUtc, bounds.endUtc],
-  );
-  const used = result.rows[0].used;
-  if (used >= dailyLimit) throw new ApiError(429, 'askLimit');
+  const daily = await askDailyUsage(db, session.user_id, now);
+  if (daily.used >= daily.limit || recent.length >= burstLimit) throw new AskRateLimitError(daily);
   const context = threadId
     ? (await db.query<{ body: string }>(
       `SELECT body FROM ask_messages WHERE thread_id=$1 AND speaker='user'
@@ -81,9 +87,7 @@ export async function prepareAsk(
     "INSERT INTO ask_messages(thread_id,speaker,body,created_at) VALUES ($1,'user',$2,$3) RETURNING id",
     [thread, question, now],
   )).rows[0].id;
-  entry.used++;
-  entry.recent.push(stamp);
-  sessions.set(session.id, entry);
+  sessions.set(session.id, [...recent, stamp]);
 
   // Engine work and the optional phrasing call happen after the reservation commits.
   return async () => {
@@ -94,13 +98,12 @@ export async function prepareAsk(
          SELECT id,'assistant',$2 FROM ask_threads WHERE id=$1 FOR KEY SHARE RETURNING id`,
         [thread, reply.feed.text],
       ) : null;
-      return { ...reply, threadId: thread, answerId: answer?.rows[0]?.id ?? null, remaining: dailyLimit - used - 1 };
+      return { ...reply, threadId: thread, answerId: answer?.rows[0]?.id ?? null, remaining: daily.limit - daily.used - 1, daily: { ...daily, used: daily.used + 1 } };
     } catch (error) {
       await transaction(pool, async client => {
         await client.query('DELETE FROM ask_messages WHERE id=$1', [reservation]);
         if (!threadId) await client.query('DELETE FROM ask_threads WHERE id=$1', [thread]);
       });
-      entry.used--;
       throw error;
     }
   };

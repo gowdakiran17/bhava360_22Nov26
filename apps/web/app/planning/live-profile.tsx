@@ -1,5 +1,6 @@
 'use client';
 
+import { localizedDateTime } from '../../lib/time-range';
 import { useDailyView } from '../../lib/use-daily-view';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
@@ -140,5 +141,5 @@ export function PlanningFeedState({ locale, live }: { locale: Locale; live: Live
 }
 
 export function civilDate(locale: Locale, iso: string, options: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
+  return localizedDateTime(locale, { ...options, timeZone: 'UTC' })(new Date(iso + 'T12:00:00Z'));
 }

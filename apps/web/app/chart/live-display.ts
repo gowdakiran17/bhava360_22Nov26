@@ -1,18 +1,9 @@
+import { localizedDateTime } from '../../lib/time-range';
 import { chartDivisionCatalogue, type Locale } from '@bhava360/i18n';
-
-const locales = { en: 'en-US', kn: 'kn-IN', hi: 'hi-IN' };
 
 export function chartDate(locale: Locale, timeZone: string, value: string, options: Intl.DateTimeFormatOptions) {
   const civil = /^\d{4}-\d{2}(?:-\d{2})?$/.test(value);
-  const formatter = new Intl.DateTimeFormat(locales[locale], { ...options, timeZone: civil ? 'UTC' : timeZone });
-  const date = new Date(value);
-  if (locale !== 'en') return formatter.format(date);
-  const parts = formatter.formatToParts(date);
-  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(p => p.type === type)?.value;
-  const day = ['weekday', 'day', 'month', 'year'].flatMap(type =>
-    parts.filter(p => p.type === type).map(p => p.value)).join(' ');
-  const clock = options.hour ? [part('hour') + ':' + part('minute'), part('dayPeriod')].filter(Boolean).join(' ') : '';
-  return [day, clock].filter(Boolean).join(', ');
+  return localizedDateTime(locale, { ...options, timeZone: civil ? 'UTC' : timeZone })(new Date(value));
 }
 
 export function chartPosition(start: string, end: string, value: string) {

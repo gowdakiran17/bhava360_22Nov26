@@ -307,3 +307,12 @@ it.each(['en', 'kn', 'hi'] as const)(
   },
   120000,
 );
+
+it.each([['en', 'Shobhana'], ['kn', 'ಶೋಭನ'], ['hi', 'शोभन']] as const)(
+  'projects the same calendar yoga on Home and Panchang in %s',
+  async (locale, yoga) => {
+    const now = new Date('2026-12-05T19:19:00Z');
+    const dto = await buildHome(profile(0), 'today', locale, new Set(), true, 'test', null, now);
+    expect(dto.feed?.panchang.yoga.name).toBe(yoga);
+  },
+);

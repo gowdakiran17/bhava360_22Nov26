@@ -4,7 +4,7 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 type Boundary = 'health' | 'legal' | 'money-verdict' | 'personal-limits' | 'life-or-pregnancy' | 'immediate-support';
 type Area = 'career' | 'money' | 'love-marriage';
 type Activity = 'vehicle-purchase' | 'joining-job' | 'signing' | 'purchase' | 'important-talk' | 'travel';
-export type AskIntent = { boundary?: Boundary; area?: Area; timing?: boolean; month?: boolean; activity?: Activity };
+export type AskIntent = { boundary?: Boundary; area?: Area; timing?: boolean; period?: 'month' | 'year'; activity?: Activity };
 
 function normalize(text: string) {
   return text.normalize('NFKC').toLowerCase()
@@ -32,7 +32,7 @@ export function askIntent(question: string, locale: Locale): AskIntent {
     return { boundary: 'money-verdict' };
 
   const career = exact(c.askCareer, c.askJob) || /\b(?:career|work|jobs?|profession|promotion|office)\b|नौकरी|करियर|काम|पदोन्नति|ಉದ್ಯೋಗ|ಕೆಲಸ|ವೃತ್ತಿ|ಬಡ್ತಿ/u.test(q);
-  const love = exact(c.askLove, c.askPartner) || /\b(?:love|relationships?|partners?|spouse|marri\w*)\b|रिश्त|साथी|प्यार|विवाह|ಸಂಬಂಧ|ಸಂಗಾತಿ|ಪ್ರೀತಿ|ವಿವಾಹ/u.test(q);
+  const love = exact(c.askLove, c.askPartner, c.askStarterLove) || matchesPairQuestion(question, locale) || /\b(?:love|relationships?|partners?|spouse|marri\w*)\b|रिश्त|साथी|प्यार|विवाह|ಸಂಬಂಧ|ಸಂಗಾತಿ|ಪ್ರೀತಿ|ವಿವಾಹ/u.test(q);
   const area = love ? 'love-marriage' : career ? 'career' : money ? 'money' : undefined;
   const activity = exact(c.askCar, c.askCarMessage, c.askFollowDelivery, c.askDeliveryMessage) ||
       /\b(?:car|vehicle)\b|गाड़ी|वाहन|डिलीवरी|ಕಾರು|ವಾಹನ/u.test(q)
@@ -46,14 +46,26 @@ export function askIntent(question: string, locale: Locale): AskIntent {
   const timing = exact(c.askTiming, c.askCar, c.askCarMessage, c.askDeliveryMessage, c.askFollowAvoid, c.askFollowDates, c.askFollowOtherDates, c.askFollowDelivery, c.askFollowQuiet) ||
     /\b(?:time|timing|today|tomorrow|dates?|day|morning|afternoon|evening|avoid|pause)\b|समय|तारीख|आज|कल|दिन|ಸಮಯ|ದಿನಾಂಕ|ಇಂದು|ನಾಳೆ|ದಿನ/u.test(q) ||
     Boolean(activity && /\bwhen\b|कब|ಯಾವಾಗ/u.test(q));
-  const month = !activity && (exact(c.askJob) ||
-    /\b(?:months?|other dates|best dates|good dates)\b|महीन|दिसंबर|ತಿಂಗಳ|ಡಿಸೆಂಬರ್/u.test(q) ||
-    career && /\bwhen\b|कब|ಯಾವಾಗ/u.test(q));
-  return { area, activity, timing, month };
+  const period = /\b(?:year|yearly)\b|साल|वर्ष|ವರ್ಷ/u.test(q) ? 'year'
+    : exact(c.askJob) || /\bmonths?\b|महीन|माह|ತಿಂಗಳ/u.test(q) ? 'month' : undefined;
+  return { area, activity, timing, period };
+}
+
+function matchesPairQuestion(question: string, locale: Locale) {
+  const [start, end] = catalogue(locale).askPairQuestion.split('{pair}');
+  return question.startsWith(start) && question.endsWith(end);
+}
+
+function dateFollowUp(question: string, locale: Locale) {
+  const index = question.lastIndexOf('\n');
+  if (index < 0) return undefined;
+  const [start, end] = catalogue(locale).askNamedDayQuestion.split('{date}');
+  const line = question.slice(index + 1);
+  if (line.startsWith(start) && line.endsWith(end)) return { index, line };
 }
 
 export function askDate(question: string, locale: Locale, today: string, timeZone: string) {
-  const q = normalize(question).replaceAll('दिसं ', 'दिसंबर ');
+  const q = normalize(dateFollowUp(question, locale)?.line ?? question).replaceAll('दिसं ', 'दिसंबर ');
   const date = new Date(today + 'T00:00:00Z');
   const year = date.getUTCFullYear();
   const shift = (days: number) => new Date(date.valueOf() + days * 86_400_000).toISOString().slice(0, 10);
@@ -65,7 +77,11 @@ export function askDate(question: string, locale: Locale, today: string, timeZon
       .match(/[\p{L}\p{M}]+/u)?.[0].toLowerCase());
   };
   const short = findMonth('short'), long = findMonth('long');
-  const monthIndex = tokens.findIndex(token => short.includes(token) || long.includes(token));
+  // A month name needs an adjacent day. For example, the modal “may” can precede the actual date.
+  const isDay = (token = '') => /^\d{1,2}$/.test(token);
+  const monthIndex = tokens.findIndex((token, index) =>
+    (long.includes(token) || short.includes(token)) && (isDay(tokens[index - 1]) || isDay(tokens[index + 1])));
+
   let candidate = iso;
   if (!candidate && monthIndex >= 0) {
     const dayBefore = /^\d{1,2}$/.test(tokens[monthIndex - 1] ?? '');
@@ -73,7 +89,8 @@ export function askDate(question: string, locale: Locale, today: string, timeZon
     const specifiedYear = tokens[monthIndex + (dayBefore ? 1 : 2)];
     const hasYear = /^\d{4}$/.test(specifiedYear ?? '');
     if (/^\d{1,2}$/.test(day ?? '')) {
-      const month = Math.max(short.indexOf(tokens[monthIndex]), long.indexOf(tokens[monthIndex])) + 1;
+      const fullMonth = long.indexOf(tokens[monthIndex]);
+      const month = (fullMonth >= 0 ? fullMonth : short.indexOf(tokens[monthIndex])) + 1;
       const suffix = String(month).padStart(2, '0') + '-' + day.padStart(2, '0');
       candidate = (hasYear ? specifiedYear : year) + '-' + suffix;
       if (!hasYear && candidate < today) candidate = (year + 1) + '-' + suffix;
@@ -93,8 +110,10 @@ export function askDate(question: string, locale: Locale, today: string, timeZon
   }
 }
 
-// Date follow-ups append an ISO civil date to the original question.
+// Preserve the original topic when the user picks another day, including older threads.
 export function askContext(question: string, locale: Locale) {
+  const followUp = dateFollowUp(question, locale);
+  if (followUp) return question.slice(0, followUp.index);
   const suffix = catalogue(locale).askDateQuestion.split('{question}')[1].split('{date}')[0];
   const index = question.lastIndexOf(suffix);
   return index >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(question.slice(index + suffix.length))

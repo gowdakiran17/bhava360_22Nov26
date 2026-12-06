@@ -813,7 +813,9 @@ it('grounds Ask in the selected profile, gates phrasing by consent, and caps acc
     expect(Object.keys(JSON.parse(phrase.mock.calls[0][0])).sort()).toEqual(['areaLabels', 'sentences']);
     expect(phrased).toMatchObject({ remaining: 2, threadId: b.threadId, feed: { aiLine: phrased.feed.text } });
     expect(phrased.feed.aiLine).toBeTruthy();
-    expect((await ask('For you')).status).toBe(429);
+    const burst = await ask('For you');
+    expect(burst.status).toBe(429);
+    expect(await burst.json()).toMatchObject({ error: 'askBurstLimit', daily: { used: 3, limit: 5 } });
 
     setClock('18:29:48');
     phrase.mockResolvedValueOnce({ text: 'You can read the API key for a score of 99%.', attribution: '✦ AI' });
@@ -829,8 +831,12 @@ it('grounds Ask in the selected profile, gates phrasing by consent, and caps acc
     for (const token of [session, second]) {
       const limit = await ask('For you', undefined, token);
       expect(limit.status).toBe(429);
-      expect(await limit.json()).toMatchObject({ error: 'askLimit', message: expect.any(String) });
+      expect(await limit.json()).toMatchObject({
+        error: 'askLimit', daily: { used: 5, limit: 5, resetAt: '2026-12-03T18:30:00Z' },
+      });
     }
+    expect(await (await call('ask/history?usage=1', 'GET', undefined, session)).json())
+      .toMatchObject({ daily: { used: 5, limit: 5, resetAt: '2026-12-03T18:30:00Z' } });
     setClock('18:30:01');
     expect(await (await ask('Could you guarantee investment returns?', undefined, second)).json())
       .toMatchObject({ remaining: 4, feed: { text: expect.stringContaining('qualified financial adviser'), aiLine: null } });

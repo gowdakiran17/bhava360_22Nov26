@@ -1,6 +1,6 @@
 'use client';
 
-import { timeRangeFormatter } from '../../../lib/time-range';
+import { localizedDateTime, timeRangeFormatter } from '../../../lib/time-range';
 import { downloadCalendar } from '../../ask/calendar';
 import { usePlanningPreference, usePlanningReminder } from '../reminders';
 import { EclipseDetails } from '../eclipse-details';
@@ -36,8 +36,8 @@ function eventKind(id: LiveEvent['id']) {
     ? 'Festival' : 'Vrat';
 }
 function festivalTime(event: LiveEvent, locale: Locale, timeZone: string) {
-  const format = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone });
-  const start = format.format(new Date(event.startUtc));
+  const format = localizedDateTime(locale, { hour: 'numeric', minute: '2-digit', timeZone });
+  const start = format(new Date(event.startUtc));
   return event.endUtc ? timeRangeFormatter(locale, timeZone)({ startUtc: event.startUtc, endUtc: event.endUtc }, true) : start;
 }
 import './festivals.css';
@@ -469,15 +469,15 @@ function LiveDetails({ event, locale, data, t }: {
   const c = catalogue(locale);
   const vrat = eventKind(event.id) === 'Vrat';
   const day = civilDate(locale, event.date, { weekday: 'short', month: 'short', day: 'numeric' });
-  const time = new Intl.DateTimeFormat(locale, {
+  const time = localizedDateTime(locale, {
     timeZone: data.timeZone, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
   });
   const rows = [
-    ...(event.id === 'christmas' ? [] : [[c.festivalsLiveStarts, time.format(new Date(event.startUtc))]]),
-    ...(event.endUtc ? [[c.festivalsLiveEnds, time.format(new Date(event.endUtc))]] : []),
+    ...(event.id === 'christmas' ? [] : [[c.festivalsLiveStarts, time(new Date(event.startUtc))]]),
+    ...(event.endUtc ? [[c.festivalsLiveEnds, time(new Date(event.endUtc))]] : []),
     [t('Observed'), day],
     [t('Region'), data.city],
-    ...(event.parana ? [[t('Parana'), time.formatRange(new Date(event.parana.startUtc), new Date(event.parana.endUtc))]] : []),
+    ...(event.parana ? [[t('Parana'), timeRangeFormatter(locale, data.timeZone)(event.parana, true)]] : []),
   ];
   return <div className="festivals-details">
     <div className="festivals-sheet-intro">

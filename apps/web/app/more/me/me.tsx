@@ -1,5 +1,6 @@
 'use client';
 
+import { localizedDateTime, timeRangeFormatter } from '../../../lib/time-range';
 import { useId, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { catalogue, type Locale } from '@bhava360/i18n';
@@ -450,14 +451,14 @@ export function Me({
           ) : sheet === 'meDownload' ? <p role="status">{c.meDownloadPendingAvailability}</p>
           : sample && !savedKind ? <p>{c.meLaneSavedEmpty}</p>
           : sheet === 'meAddProfile' ? <p>{c.profileCap}</p>
-          : sheet === 'meEditBirth' && live?.raw ? <BirthForm key={live.raw.id} profile={live.raw} locale={locale}
+          : sheet === 'meEditBirth' && live?.raw ? <BirthForm key={live.raw.id} profile={live.raw} locale={locale} savedCity={live.city}
               onSave={() => { open(); retry(); }} />
           : sheet === 'meAccountDetails' ? (
             <>
               {live?.session?.method === 'otp' && <p>{c.meLaneSignIn}</p>}
-              {live?.session?.expires ? <p>{c.meLaneExpiry.replace('{date}', new Intl.DateTimeFormat(locale, {
+              {live?.session?.expires ? <p>{c.meLaneExpiry.replace('{date}', localizedDateTime(locale, {
                 dateStyle: 'medium', timeStyle: 'short',
-              }).format(new Date(live.session.expires)))}</p> : <p>{c.meLaneRetry}</p>}
+              })(new Date(live.session.expires)))}</p> : <p>{c.meLaneRetry}</p>}
             </>
           )
           : sheet === 'meLaneClear' ? (
@@ -473,11 +474,10 @@ export function Me({
                   {'answer' in item && item.answer && (
                     <p>{item.answer.ai && <AIBadge label={c.aiBadge} />} {item.answer.text}</p>
                   )}
-                  {'date' in item && <p>{new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' })
-                    .format(new Date(item.date + 'T12:00:00Z'))}</p>}
+                  {'date' in item && <p>{localizedDateTime(locale, { dateStyle: 'medium', timeZone: 'UTC' })(new Date(item.date + 'T12:00:00Z'))}</p>}
                   {'windows' in item && item.windows?.map(({ startUtc, endUtc }) => {
-                    const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' });
-                    return <p key={startUtc}>{time.formatRange(new Date(startUtc), new Date(endUtc))}</p>;
+                    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                    return <p key={startUtc}>{timeRangeFormatter(locale, zone)({ startUtc, endUtc })}</p>;
                   })}
                   <a href={savedHref(savedKind, item.id, locale)}>{c.moreOpen}</a>
                   <Button onClick={() => { if (active && !removeSaved(savedKind, active, item.id)) setActionError(true); }}>{c.meLaneRemove}</Button>

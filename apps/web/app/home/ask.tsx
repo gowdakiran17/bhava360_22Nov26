@@ -1,4 +1,5 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
+import { askHref } from '../ask/prefill';
 import { SendIcon } from './illustrations';
 export function Ask({
   locale,
@@ -20,7 +21,7 @@ export function Ask({
         {href.includes('?') && (
           <input type="hidden" name="lang" value={locale} />
         )}
-        <input id="home-question" name="q" placeholder={c.homeAskHint} />
+        <input id="home-question" name="question" maxLength={1000} placeholder={c.homeAskHint} />
         <button aria-label={c.homeAskSend}>
           <SendIcon />
         </button>
@@ -28,12 +29,7 @@ export function Ask({
       {prompts.map((prompt) => (
         <a
           className="ask-prompt"
-          href={
-            href +
-            (href.includes('?') ? '&' : '?') +
-            'q=' +
-            encodeURIComponent(prompt)
-          }
+          href={askHref(locale, prompt)}
           key={prompt}
         >
           {prompt} <span aria-hidden="true">&gt;</span>

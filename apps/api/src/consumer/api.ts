@@ -28,7 +28,7 @@ import { buildPanchangPlus } from './panchang-plus';
 import { buildPanchang } from './panchang';
 import { buildDasha } from './dasha';
 import { buildTransits } from './transits';
-import { prepareAsk } from './ask-route';
+import { AskRateLimitError, prepareAsk } from './ask-route';
 import { askExtras } from './ask-extras';
 import { buildFestivals } from './festivals';
 import { buildDates } from './dates';
@@ -426,7 +426,10 @@ export async function consumer(
     const failure =
       error instanceof ApiError ? error : new ApiError(503, 'unavailable');
     return json(
-      { error: failure.key, message: catalogue(language)[failure.key] },
+      {
+        error: failure.key, message: catalogue(language)[failure.key],
+        ...(failure instanceof AskRateLimitError ? { daily: failure.daily } : {}),
+      },
       failure.status,
     );
   }

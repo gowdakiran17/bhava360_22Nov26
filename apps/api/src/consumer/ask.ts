@@ -99,6 +99,18 @@ export async function buildAsk(
     travel: copy.plannerTravel,
   }[activity]) || (intent.timing ? copy.askTiming : copy.askForYou);
   reply.context = askContext(intent.area || intent.activity ? question : earlier ?? question, locale);
+  const { period } = intent;
+  const guidance = area && {
+    career: copy.askCareerGuidance, money: copy.askMoneyGuidance, 'love-marriage': copy.askLoveGuidance,
+  }[area];
+  if (period && !requestedDate) {
+    const periodLabel = period === 'month' ? copy.askThisMonth : copy.askThisYear;
+    const text = area === 'career' && period === 'month' ? copy.askCareerMonth
+      : area === 'money' && period === 'year' ? copy.askMoneyYear
+      : area === 'love-marriage' ? copy.askLovePeriod.replace('{period}', periodLabel)
+      : [guidance, copy.askPeriodGuidance.replace('{period}', periodLabel)].filter(Boolean).join(' ');
+    return { ...meta, feed: { ...reply, text } };
+  }
   if (profile.timePrecision === 'unknown') {
     return { ...meta, feed: { ...reply, text: copy.askBirthTimeHelp } };
   }
@@ -188,6 +200,14 @@ export async function buildAsk(
   }
   const first = reply.windows[0];
   const range = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone });
+  const datedGuidance = requestedDate && !activity && (
+    area === 'career' ? copy.askCareerDate : area === 'money' ? copy.askMoneyDate
+      : area === 'love-marriage' ? copy.askLoveDate : copy.askDateGuidance
+  );
+  const dateLabel = requestedDate && new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(requestedDate + 'T12:00:00Z'));
+  const specific = datedGuidance && dateLabel ? datedGuidance.replace('{date}', dateLabel) : undefined;
   const ordinaryFallback = sentences.join(' ') || (first
     ? (first.general ? copy.askGeneralWindowIntro : copy.askWindowIntro).replace('{time}', range.formatRange(new Date(first.startUtc), new Date(first.endUtc)))
     : copy.askNoWindow);
@@ -205,8 +225,8 @@ export async function buildAsk(
   const fallback = activityLabel
     ? (reply.windows.some(window => !window.general) ? copy.askActivityHeadline : copy.askActivityGeneralHeadline)
       .replace('{activity}', () => locale === 'en' ? activityLabel.toLowerCase() : activityLabel).replace('{date}', date)
-    : ordinaryFallback;
-  const phrased = await phrase(activityLabel ? [fallback] : sentences, locale, phrasingPort, {
+    : specific ?? ordinaryFallback;
+  const phrased = await phrase(activityLabel ? [fallback] : sentences, locale, specific ? undefined : phrasingPort, {
     areaLabels: focusedArea ? [focusedArea] : [],
   });
   const ai = phrased.aiLine && homeSentences(phrased.aiLine, locale).every(line => safeProse(line, locale));

@@ -1,4 +1,4 @@
-import { traditionalDayWindows } from './panchang';
+import { panchangYogaName, traditionalDayWindows } from './panchang';
 import { planningDayAnchor } from './planning-calendar';
 import { calendarDate, calendarWindow, localDayBounds, resolveBirth } from '@bhava360/core';
 import type { Locale } from '@bhava360/i18n';
@@ -410,7 +410,7 @@ export async function buildHome(
           name: publicTerm(p.nakshatra.name),
           from: p.nakshatra.startUtc,
         },
-        yoga: { name: publicTerm(p.yoga.name), from: p.yoga.startUtc },
+        yoga: { name: panchangYogaName(p.yoga.name, locale), from: p.yoga.startUtc },
         rise: p.sunriseUtc,
         set: p.sunsetUtc,
       },

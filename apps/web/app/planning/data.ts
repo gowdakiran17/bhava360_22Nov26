@@ -1,6 +1,6 @@
 import type { catalogue, Locale } from '@bhava360/i18n';
 import type { PlannerDTO, PlannerPick } from '../../../api/src/consumer/planner';
-import { timeRangeFormatter } from '../../lib/time-range';
+import { localizedDateTime, timeRangeFormatter } from '../../lib/time-range';
 import { steadyWindowLabel } from './date-quality';
 import { fill } from '../home/chrome';
 
@@ -91,30 +91,9 @@ export function livePlanner(
   const stamp = (day: number) =>
     new Date(month + '-' + String(day).padStart(2, '0') + 'T12:00:00Z');
   const datePart = (day: number, format: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
-      ...format,
-      timeZone: 'UTC',
-    }).format(stamp(day));
-  const clock = new Intl.DateTimeFormat(
-    locale === 'en' ? 'en-IN' : locale,
-    {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-      timeZone,
-    },
-  );
-  const time = (value: string | null) => {
-    if (!value) return c.panNoTime;
-    const parts = clock.formatToParts(new Date(value));
-    return parts
-      .map(({ type, value }) =>
-        type === 'dayPeriod' && locale === 'en'
-          ? value.toUpperCase()
-          : value,
-      )
-      .join('');
-  };
+    localizedDateTime(locale, { ...format, timeZone: 'UTC' })(stamp(day));
+  const clock = localizedDateTime(locale, { hour: 'numeric', minute: '2-digit', timeZone });
+  const time = (value: string | null) => value ? clock(new Date(value)) : c.panNoTime;
   const localizedRange = timeRangeFormatter(locale, data.timeZone);
   const range = (startUtc: string, endUtc: string) => localizedRange({ startUtc, endUtc });
   const dayNumber = (date: string) => Number(date.slice(-2));

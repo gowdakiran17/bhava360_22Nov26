@@ -94,7 +94,9 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     const [asha, ravi] = data.map(p => p.dasha.feed?.main);
     expect(asha?.lord).not.toBe(ravi?.lord);
     await expect(main).toContainText(asha!.lord!);
-    await page.getByRole('button', { name: 'Asha · ' + c.dsSwitch, exact: true }).click();
+    const profile = page.getByRole('button', { name: 'Asha · ' + c.dsSwitch, exact: true });
+    await expect(profile).toHaveCSS('text-transform', 'none');
+    await profile.click();
     await page.getByRole('button', { name: 'Ravi', exact: true }).click();
     await expect(main).toContainText(ravi!.lord!);
     await expect(page.getByText('Stale profile')).toHaveCount(0);

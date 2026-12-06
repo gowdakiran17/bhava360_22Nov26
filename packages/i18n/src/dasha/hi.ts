@@ -75,5 +75,5 @@ export default {
   "liveNextMain": "फिर {date} से {planet} मुख्य अवधि",
   "liveTimelineIntro": "हर अवधि में एक अलग विषय ध्यान में आ सकता है।",
   "liveCompare": "समयरेखाओं की तुलना करें",
-  "liveFooter": "मनन के लिए मार्गदर्शन।"
+  "liveFooter": "यह आत्मचिंतन के लिए मार्गदर्शन है। परिणाम की गारंटी नहीं है।"
 };
