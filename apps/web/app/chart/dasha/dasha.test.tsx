@@ -1,11 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { chartDivisionCatalogue, dashaCatalogue } from '@bhava360/i18n';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { resolveBirth } from '../../../../../packages/core/src';
 import { buildDasha } from '../../../../api/src/consumer/dasha';
 import { liveDasha } from './display';
 import { Dasha } from './dasha';
 import { dashaSample, finerPeriods, subPeriods, today } from './sample';
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 describe('Dasha sample views', () => {
   it('shows six main periods, the frozen Now card and the local reminder', () => {
@@ -64,4 +66,47 @@ it.each(['en', 'kn', 'hi'] as const)('keeps dates for every major period when wo
   expect(main).toHaveLength(dto.feed!.mainPeriods.length);
   expect(main.every(p => p.note.includes(' – ') && p.wording === null)).toBe(true);
   expect(Object.values(chartDivisionCatalogue(locale)).every(text => text.trim())).toBe(true);
+});
+
+
+describe.each(['en', 'kn', 'hi'] as const)('Dasha systems in %s', locale => {
+  it.each(['vimshottari', 'yogini', 'chara'] as const)('renders the %s selector and projects localized periods', async system => {
+    const timeZone = 'Asia/Kolkata';
+    const profile = {
+      id: 'asha', name: 'Asha', city: 'Bengaluru', timeZone, latitude: 12.9716, longitude: 77.5946,
+      birthInstantUtc: resolveBirth('1999-01-20', '14:00', timeZone), timePrecision: 'known' as const,
+    };
+    const now = new Date('2020-12-03T04:10:00Z');
+    const dto = await buildDasha(profile, locale, new Set(), true, 'test', null, now, undefined, system);
+    const display = liveDasha(dto, locale)!;
+    const c = dashaCatalogue(locale);
+    const html = renderToStaticMarkup(<Dasha view="timeline" locale={locale} system={system} />);
+    for (const label of [c.dashaSystemVimshottari, c.dashaSystemYogini, c.dashaSystemChara, c.dashaSystemAshtottari])
+      expect(html).toContain(label);
+    expect(html.match(/checked=""/g)).toHaveLength(1);
+    expect(html).toMatch(/class="chip"[^>]* disabled=""/);
+    expect(display.main.find(p => p.current)?.note).toContain(' – ');
+    expect(display.overview.text).toBeTruthy();
+    if (system === 'chara') {
+      const period = dto.feed!.mainPeriods.find(p => p.startUtc === dto.feed!.main?.start)!;
+      expect('years' in period && typeof period.years).toBe('number');
+      if ('years' in period && typeof period.years === 'number') {
+        const years = new Intl.NumberFormat(locale, { style: 'unit', unit: 'year' }).format(period.years);
+        expect(display.main.find(p => p.current)?.note).toContain(years);
+      }
+      expect(display.sub).toHaveLength(0);
+    } else {
+      expect(display.sub.find(p => p.current)?.note).toContain(' – ');
+    }
+    if (system === 'yogini') expect(display.overview.text).toBe(display.main.find(p => p.current)?.wording);
+
+    const current = dto.feed!.main!;
+    for (const [instant, expected] of [
+      [Date.parse(current.start as string) + 86400000, c.dashaSystemJunctionRecent],
+      [Date.parse(current.end as string) - 86400000, c.dashaSystemJunction],
+      [(Date.parse(current.start as string) + Date.parse(current.end as string)) / 2, undefined],
+    ] as const) {
+      expect(liveDasha({ ...dto, instantUtc: new Date(instant).toISOString() }, locale)?.junction).toBe(expected);
+    }
+  });
 });

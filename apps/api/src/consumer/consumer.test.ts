@@ -1138,6 +1138,17 @@ it('serves each signed-in chart for the active profile and only projects approve
       expect(response.status).toBe(200);
       expect(response.headers.get('cache-control')).toBe('no-store');
     }
+    expect(await (await get(dasha + '&system=vimshottari')).text()).toBe(await res.clone().text());
+    for (const system of ['yogini', 'chara']) {
+      const response = await get('dasha?date=2010-12-03&lang=en&system=' + system);
+      expect(response.status).toBe(200);
+      const { feed }: DashaDTO = await response.json();
+      expect(feed?.overview).toMatchObject({ text: expect.stringMatching(/\b(?:may|can|tends to)\b/), aiLine: null });
+      expect(feed?.main).not.toBeNull();
+      expect(feed?.mainPeriods).not.toHaveLength(0);
+      if (system === 'chara') expect(feed?.subPeriods).toEqual([]);
+      else expect(feed?.subPeriods).toHaveLength(8);
+    }
     const periods: DashaDTO = await res.json();
     const phase: TransitsDTO = await sade.json();
     const skyData: TransitsDTO = await sky.json();
