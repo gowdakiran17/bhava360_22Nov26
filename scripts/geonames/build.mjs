@@ -7,15 +7,22 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { buildFixture, indexWriter, legacyCities, normalize } from '../../apps/api/src/consumer/gazetteer-index.mjs';
 
+const renderWeb = process.argv[2] === '--render-web';
+if (renderWeb && process.env.RENDER !== 'true') process.exit(0);
+
 const cache = resolve(process.env.GEONAMES_CACHE || fileURLToPath(new URL('./cache/', import.meta.url)));
-const output = resolve(process.argv[2] || fileURLToPath(new URL('../../apps/api/.next/geonames.sqlite', import.meta.url)));
+const output = resolve(renderWeb ? '.next/geonames.sqlite' :
+  process.argv[2] || fileURLToPath(new URL('../../apps/api/.next/geonames.sqlite', import.meta.url)));
 const fixture = fileURLToPath(new URL('../../apps/api/src/consumer/gazetteer-fixture.json', import.meta.url));
 const sources = ['IN.zip', 'cities500.zip', 'admin1CodesASCII.txt', 'admin2Codes.txt',
   'countryInfo.txt', 'timeZones.txt', 'alternatenames/IN.zip'];
 
 async function* rows(file, member) {
   const unzip = member && spawn('unzip', ['-p', file, member], { stdio: ['ignore', 'pipe', 'inherit'] });
-  const done = unzip && new Promise(resolve => unzip.once('close', resolve));
+  const done = unzip && new Promise(resolve => {
+    unzip.once('error', () => resolve(null));
+    unzip.once('close', resolve);
+  });
   const stream = unzip ? unzip.stdout : createReadStream(file);
   for await (const line of createInterface({ input: stream, crlfDelay: Infinity })) {
     if (line && !line.startsWith('#')) yield line.split('\t');
@@ -46,7 +53,8 @@ async function populate(db) {
     const partial = target + '.' + process.pid + '.partial';
     try {
       execFileSync('curl', ['--fail', '--silent', '--show-error', '--location',
-        '--retry', '2', '--output', partial, 'https://download.geonames.org/export/dump/' + source],
+        '--retry', '2', '--retry-max-time', '120', '--connect-timeout', '15',
+        '--max-time', '120', '--output', partial, 'https://download.geonames.org/export/dump/' + source],
       { stdio: 'inherit' });
       await rename(partial, target);
     } finally {
@@ -114,21 +122,41 @@ async function populate(db) {
     }
   }
   writer.finish();
-  console.log('Indexed ' + count + ' GeoNames places.');
+  return count;
 }
 
 await mkdir(dirname(output), { recursive: true });
 const partial = output + '.' + process.pid + '.partial';
-try {
+async function build(write) {
   const db = new DatabaseSync(partial);
   try {
-    if (process.env.GEONAMES_FIXTURE === '1') buildFixture(db, JSON.parse(readFileSync(fixture, 'utf8')));
-    else await populate(db);
+    return await write(db);
   } finally {
     db.close();
   }
+}
+
+try {
+  let mode = 'full';
+  let count;
+  if (process.env.GEONAMES_SKIP_DOWNLOAD === '1') {
+    mode = 'fixture (GEONAMES_SKIP_DOWNLOAD=1)';
+  } else {
+    try {
+      count = await build(populate);
+    } catch (error) {
+      console.warn('Warning: full GeoNames index unavailable. Using the offline fixture index. ' + error.message);
+      await rm(partial, { force: true });
+      mode = 'fixture (fallback)';
+    }
+  }
+  if (count === undefined) {
+    const sample = JSON.parse(readFileSync(fixture, 'utf8'));
+    await build(db => buildFixture(db, sample));
+    count = sample.length;
+  }
   await rename(partial, output);
-  console.log('GeoNames index size: ' + (await stat(output)).size + ' bytes.');
+  console.log('GeoNames index (' + mode + '): ' + count + ' places, ' + (await stat(output)).size + ' bytes.');
 } finally {
   await rm(partial, { force: true });
 }

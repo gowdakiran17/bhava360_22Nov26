@@ -123,7 +123,8 @@ async function persist(db: PoolClient, id: string, label: string, aliases: strin
   return { id, zone: result.rows[0].iana_zone };
 }
 
-export async function readPlace(db: PoolClient, previousId: unknown, body: Body) {
+export async function readPlace(db: PoolClient, previousId: unknown, body: Body):
+  Promise<Seed & { source?: { key: string; aliases: string[] } }> {
   const fields = 'id,city,name_kn,name_hi,latitude,longitude,iana_zone';
   if (body.place === undefined) {
     const id = uuid(Object.hasOwn(body, 'place_id') ? body.place_id : previousId);
@@ -156,7 +157,7 @@ export async function readPlace(db: PoolClient, previousId: unknown, body: Body)
 
 export async function resolvePlace(db: PoolClient, previousId: unknown, body: Body) {
   const place = await readPlace(db, previousId, body);
-  if (!('source' in place)) return { id: place.id, zone: place.iana_zone };
+  if (!place.source) return { id: place.id, zone: place.iana_zone };
   return persist(db, place.id, place.city, place.source.aliases, place.name_kn, place.name_hi,
     place.latitude, place.longitude, place.iana_zone, place.source.key);
 }

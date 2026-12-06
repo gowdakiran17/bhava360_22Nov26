@@ -650,6 +650,12 @@ it('serves live Baby names for the session-owned active child without sending na
   const result = await preview.json();
   expect(Object.keys(result)).toEqual(['feed']);
   expect(result.feed.dueStars.length).toBeGreaterThan(0);
+  const [village] = await (await get('places?q=Nandagudi')).json();
+  const villagePreview = await call(route, 'POST', {
+    local_date: oneOff.local_date, permission: true, ...village.selection,
+  }, auth);
+  expect(villagePreview.status).toBe(200);
+  expect((await pool.query('SELECT id FROM places WHERE id=$1', [village.id])).rowCount).toBe(0);
   expect(await (await get('profiles')).json()).toEqual(before);
   expect((await call(route, 'POST', { ...oneOff, permission: false }, auth)).status).toBe(400);
   expect((await call(route, 'POST', oneOff, '')).status).toBe(401);

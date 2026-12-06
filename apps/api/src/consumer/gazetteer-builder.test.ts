@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,7 +11,7 @@ it('builds a portable SQLite index from the text fixture without a GeoNames down
   try {
     const file = join(dir, 'geonames.sqlite');
     execFileSync(process.execPath, ['scripts/geonames/build.mjs', file], {
-      env: { ...process.env, GEONAMES_FIXTURE: '1' },
+      env: { ...process.env, GEONAMES_SKIP_DOWNLOAD: '1' },
     });
     const db = new DatabaseSync(file, { readOnly: true });
     try {
@@ -57,7 +57,7 @@ it('joins GeoNames dump records from a cached sample and excludes duplicate and 
     text('timeZones.txt', 'IN\tAsia/Kolkata\nNP\tAsia/Kathmandu');
     const file = join(dir, 'geonames.sqlite');
     execFileSync(process.execPath, ['scripts/geonames/build.mjs', file], {
-      env: { ...process.env, GEONAMES_CACHE: dir, GEONAMES_FIXTURE: '' },
+      env: { ...process.env, GEONAMES_CACHE: dir, GEONAMES_SKIP_DOWNLOAD: '' },
     });
     const db = new DatabaseSync(file, { readOnly: true });
     try {
@@ -65,6 +65,29 @@ it('joins GeoNames dump records from a cached sample and excludes duplicate and 
         { label: 'Nandagudi, Hosakote, Bangalore Rural, Karnataka, India', name_kn: 'ನಂದಗುಡಿ', iana_zone: 'Asia/Kolkata' },
         { label: 'Kathmandu, Nepal', name_kn: 'Kathmandu', iana_zone: 'Asia/Kathmandu' },
       ]);
+    } finally {
+      db.close();
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+it('warns and writes a usable fixture index when the download fails', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'bhava-geonames-fallback-'));
+  try {
+    const file = join(dir, 'geonames.sqlite');
+    writeFileSync(join(dir, 'curl'), '#!/bin/sh\nexit 22\n', { mode: 0o755 });
+    const result = spawnSync(process.execPath, ['scripts/geonames/build.mjs', file], {
+      env: { ...process.env, GEONAMES_CACHE: dir, GEONAMES_SKIP_DOWNLOAD: '', PATH: dir + ':' + process.env.PATH },
+      encoding: 'utf8',
+    });
+    expect(result.status).toBe(0);
+    expect(result.stderr).toContain('Warning: full GeoNames index unavailable. Using the offline fixture index.');
+    expect(result.stdout).toContain('GeoNames index (fixture (fallback)): ' + fixture.length + ' places');
+    const db = new DatabaseSync(file, { readOnly: true });
+    try {
+      expect(db.prepare('SELECT count(*) AS count FROM locations').get()?.count).toBe(fixture.length);
     } finally {
       db.close();
     }
