@@ -46,5 +46,22 @@
   "chartNoAreaReading": "There is no reading for this life area right now.",
   "chartWestern": "Western astrology",
   "chartNumerology": "Numerology",
-  "chartAreasOutlook": "Your outlook by life area"
+  "chartAreasOutlook": "Your outlook by life area",
+  "chartPlanetTableLink": "Planet table",
+  "chartPlanetTableTitle": "Planet table",
+  "chartPlanetName": "Planet",
+  "chartPlanetSign": "Sign",
+  "chartPlanetHouse": "House",
+  "chartPlanetNakshatra": "Nakshatra",
+  "chartPlanetPada": "Pada",
+  "chartPlanetDegree": "Degree in sign",
+  "chartPlanetRetrograde": "Retrograde",
+  "chartPlanetToneSupportive": "Supportive",
+  "chartPlanetToneSteady": "Steady",
+  "chartPlanetToneTakeCare": "Take care",
+  "chartPlanetSupportiveNote": "This placement can offer support.",
+  "chartPlanetSteadyNote": "This placement may feel steady.",
+  "chartPlanetTakeCareNote": "This placement may ask for patience.",
+  "chartPlanetEmpty": "Planet placements are unavailable for this profile.",
+  "chartPlanetReading": "Planets in signs"
 }

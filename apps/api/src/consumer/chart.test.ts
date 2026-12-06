@@ -3,7 +3,7 @@ import { resolveBirth } from '@bhava360/core';
 import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
 import { createVedicEngine } from '@bhava360/engine-vedic';
 import { glossaryTerm, label } from '@bhava360/interpretation';
-import { buildChart } from './chart';
+import { buildChart, publicDignity } from './chart';
 
 const asha = {
   id: 'asha',
@@ -27,6 +27,16 @@ const ravi = {
 const now = new Date('2026-12-03T04:10:00Z');
 const approved = new Set<string>();
 
+const dignityGroups = [
+  ['Supportive', 'chartPlanetToneSupportive', ['own-sign', 'exaltation-peak', 'exaltation-sign', 'moolatrikona', 'adhi-mitra', 'mitra']],
+  ['Steady', 'chartPlanetToneSteady', ['sama']],
+  ['Take care', 'chartPlanetToneTakeCare', ['shatru', 'adhi-shatru', 'debilitation-sign']],
+] as const;
+
+it.each(dignityGroups)('maps classical dignity to %s', (tone, key, labels) => {
+  for (const label of labels) expect(publicDignity(label)).toEqual({ tone, key });
+});
+
 it('projects the engine positions, nakshatra, pada and qualitative strengths for each birth profile', async () => {
   const engine = createVedicEngine(await createSwissEphemeris());
   const results = [];
@@ -35,7 +45,7 @@ it('projects the engine positions, nakshatra, pada and qualitative strengths for
     const strength = engine.computeStrength({
       ...profile,
       periodInstantUtc: now.toISOString(),
-    }).public;
+    });
     const { chart } = await buildChart(
       profile,
       'en',
@@ -72,7 +82,9 @@ it('projects the engine positions, nakshatra, pada and qualitative strengths for
     for (const placement of chart!.placements) {
       const id = placement.key.toLowerCase() as keyof typeof expected.grahas;
       const p = expected.grahas[id];
+      const signDegrees = p.longitude % 30;
       expect(placement).toMatchObject({
+        degree: { deg: Math.floor(signDegrees), min: Math.floor((signDegrees % 1) * 60) },
         name: label('vedic/planets/catalog.yaml#grahas/' + id, 'en'),
         sign: { number: p.sign },
         house: p.house,
@@ -80,13 +92,26 @@ it('projects the engine positions, nakshatra, pada and qualitative strengths for
         retrograde: p.retrograde,
         nakshatra: glossaryTerm(p.nakshatra.id.split('.').at(-1)!, 'en'),
       });
+      const classical = strength.admin.dignity[id];
+      if (id === 'rahu' || id === 'ketu') {
+        expect(placement.dignity).toEqual({ tone: null, key: null });
+      } else {
+        const group = dignityGroups.find(([, , labels]) =>
+          (labels as readonly string[]).some(label => label === classical),
+        );
+        expect(group).toBeDefined();
+        expect(placement.dignity).toEqual({ tone: group![0], key: group![1] });
+      }
     }
     expect(chart?.strengths.map(({ house, tone }) => [house, tone])).toEqual(
-      [11, 6, 9].map((house) => [house, strength.houses?.[house - 1]?.tone]),
+      [11, 6, 9].map((house) => [house, strength.public.houses?.[house - 1]?.tone]),
     );
     expect(JSON.stringify(chart)).not.toMatch(
       /"(?:admin|longitude|speed|factors|evidence|ruleId|score|total|ayanamsa|children)"|best months/i,
     );
+    for (const [, , labels] of dignityGroups) {
+      for (const label of labels) expect(JSON.stringify(chart)).not.toContain(JSON.stringify(label));
+    }
     results.push(chart!.placements.map((p) => [p.sign.number, p.house]));
   }
   expect(results[1]).not.toEqual(results[0]);
@@ -157,7 +182,18 @@ it('withholds unapproved copy, date pins outside test and Lagna for unknown birt
   expect(unknown.chart?.navamsa?.text).toBeNull();
   expect(unknown.chart?.houses).toEqual([]);
   expect(unknown.chart?.periods).toEqual([]);
-  expect(unknown.chart?.placements.every((p) => p.house === null)).toBe(true);
+  expect(unknown.chart?.placements).toHaveLength(9);
+  for (const p of unknown.chart!.placements) {
+    expect(p.house).toBeNull();
+    expect(p.nakshatra).toEqual(expect.any(String));
+    expect(p.pada).toBeGreaterThanOrEqual(1);
+    expect(p.degree.deg).toBeGreaterThanOrEqual(0);
+    expect(p.degree.deg).toBeLessThan(30);
+    expect(p.degree.min).toBeGreaterThanOrEqual(0);
+    expect(p.degree.min).toBeLessThan(60);
+    if (p.key === 'Rahu' || p.key === 'Ketu') expect(p.dignity.tone).toBeNull();
+    else expect(p.dignity.tone).toMatch(/^(Supportive|Steady|Take care)$/);
+  }
 });
 
 it.each(['kn', 'hi'] as const)(

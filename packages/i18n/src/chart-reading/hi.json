@@ -46,5 +46,22 @@
   "chartNoAreaReading": "अभी इस जीवन क्षेत्र के लिए कोई पाठ उपलब्ध नहीं है।",
   "chartWestern": "पाश्चात्य ज्योतिष",
   "chartNumerology": "अंक ज्योतिष",
-  "chartAreasOutlook": "जीवन के हर क्षेत्र का आपका आकलन"
+  "chartAreasOutlook": "जीवन के हर क्षेत्र का आपका आकलन",
+  "chartPlanetTableLink": "ग्रहों की तालिका",
+  "chartPlanetTableTitle": "ग्रहों की तालिका",
+  "chartPlanetName": "ग्रह",
+  "chartPlanetSign": "राशि",
+  "chartPlanetHouse": "भाव",
+  "chartPlanetNakshatra": "नक्षत्र",
+  "chartPlanetPada": "पाद",
+  "chartPlanetDegree": "राशि में अंश",
+  "chartPlanetRetrograde": "वक्री",
+  "chartPlanetToneSupportive": "सहायक",
+  "chartPlanetToneSteady": "स्थिर",
+  "chartPlanetToneTakeCare": "ध्यान रखें",
+  "chartPlanetSupportiveNote": "यह स्थिति सहयोग दे सकती है।",
+  "chartPlanetSteadyNote": "यह स्थिति स्थिर महसूस हो सकती है।",
+  "chartPlanetTakeCareNote": "यह स्थिति धैर्य माँग सकती है।",
+  "chartPlanetEmpty": "इस प्रोफ़ाइल के लिए ग्रहों की स्थितियाँ उपलब्ध नहीं हैं।",
+  "chartPlanetReading": "राशियों में ग्रह"
 }

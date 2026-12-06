@@ -271,6 +271,7 @@ export function Chart({
         {data && data.details !== 'sample' && <Card>
           <a className="chart-link" href={'/chart/areas?lang=' + locale}>{c.areasTitle}</a>
           <a className="chart-link" href={'/chart/transits?lang=' + locale}>{c.transitsTitle}</a>
+          <a className="chart-link" href={'/chart/planets?lang=' + locale}>{c.chartPlanetTableLink}</a>
         </Card>}
         <footer>
           {c.footer}
