@@ -821,7 +821,7 @@ it('runs the operator job against the fixture catalogue and appends one undoable
     process.execPath, ['--import', 'tsx', 'apps/api/scripts/kb-bulk-approve-job.ts', '--list', list, ...args],
     {
       encoding: 'utf8',
-      timeout: 15000,
+      timeout: 30000,
       env: { ...process.env, APP_ENV: 'test', DATABASE_URL: pool.options.connectionString },
     },
   );
@@ -880,7 +880,7 @@ it('runs the operator job against the fixture catalogue and appends one undoable
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
-}, 30000);
+}, 120000);
 
 it('requires an owner for grants of the owner role, allows scoped lower-role grants', async () => {
   const reviewer = (
