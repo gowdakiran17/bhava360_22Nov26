@@ -3,6 +3,8 @@ import { catalogue, type Locale } from '../index';
 // Kannada and Hindi copy are drafts pending native review.
 const copy = {
   brandsLiveProfile: ["For {name}", "{name} ಅವರಿಗಾಗಿ", "{name} के लिए"],
+  brandsBirthStarHelp: ["Your birth star is the Moon’s nakshatra at birth.", "ಜನ್ಮ ನಕ್ಷತ್ರ ಎಂದರೆ ನೀವು ಹುಟ್ಟಿದಾಗ ಚಂದ್ರನಿದ್ದ ನಕ್ಷತ್ರ.", "जन्म नक्षत्र वह नक्षत्र है जिसमें चंद्रमा आपके जन्म के समय था।"],
+  brandsSwitchHelp: ["You can view suggestions for another profile.", "ನೀವು ಮತ್ತೊಂದು ಪ್ರೊಫೈಲ್‌ನ ಸಲಹೆಗಳನ್ನು ನೋಡಬಹುದು.", "आप किसी अन्य प्रोफ़ाइल के सुझाव देख सकते हैं।"],
   brandsLiveBirthStar: ["Birth star {star}", "ಜನ್ಮ ನಕ್ಷತ್ರ {star}", "जन्म नक्षत्र {star}"],
   brandsLiveIntro: ["A name match can be a light guide alongside price, reviews and what you need.", "ಬೆಲೆ, ವಿಮರ್ಶೆಗಳು ಮತ್ತು ನಿಮ್ಮ ಅಗತ್ಯಗಳ ಜೊತೆಗೆ ಹೆಸರಿನ ಹೊಂದಾಣಿಕೆ ಒಂದು ಲಘು ಸುಳಿವಾಗಬಹುದು.", "कीमत, समीक्षाओं और आपकी ज़रूरतों के साथ नाम का मेल एक हल्का संकेत हो सकता है।"],
   brandsLiveSafetyCars: ["The name match can be a light extra guide for {name}.", "ಹೆಸರಿನ ಹೊಂದಾಣಿಕೆ {name} ಅವರಿಗೆ ಒಂದು ಲಘು ಸುಳಿವಾಗಬಹುದು.", "नाम का मेल {name} के लिए एक हल्का अतिरिक्त संकेत हो सकता है।"],

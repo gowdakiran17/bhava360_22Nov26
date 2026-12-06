@@ -118,7 +118,7 @@ export function LiveMe({ locale }: { locale: Locale }) {
       status={status}
       retry={account.refresh}
       select={account.select}
-      changeLocale={account.changeLocale}
+      changeLocale={account.changeLocale} pendingLocale={account.pendingLocale}
       signOut={account.signOut}
       live={details}
     />

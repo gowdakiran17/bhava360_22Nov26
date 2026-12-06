@@ -3,6 +3,7 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
   type ReactNode,
   type ButtonHTMLAttributes,
 } from 'react';
@@ -376,16 +377,36 @@ export function Note({ children }: { children: ReactNode }) {
     </aside>
   );
 }
-export function Skeleton({ label }: { label: string }) {
+export function Skeleton({ label, retry, locale }: { label: string; retry?: () => void; locale?: Locale }) {
+  const [phase, setPhase] = useState(0);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    setPhase(0);
+    if (!locale) return;
+    const slow = window.setTimeout(() => setPhase(1), 5_000);
+    const timedOut = window.setTimeout(() => setPhase(2), 20_000);
+    return () => {
+      window.clearTimeout(slow);
+      window.clearTimeout(timedOut);
+    };
+  }, [label, attempt, locale]);
+  if (!locale) return (
+    <div data-testid="Skeleton" role="status" aria-label={label} className="skeleton">
+      <i aria-hidden="true" /><i aria-hidden="true" />
+    </div>
+  );
+  const c = catalogue(locale);
   return (
-    <div
-      data-testid="Skeleton"
-      role="status"
-      aria-label={label}
-      className="skeleton"
-    >
-      <i />
-      <i />
+    <div data-testid="Skeleton" className="skeleton">
+      <div role="status" aria-label={phase ? undefined : label}>
+        <span>{phase ? c.stillLoading : c.loadingContent}</span>
+        <i aria-hidden="true" />
+        <i aria-hidden="true" />
+      </div>
+      {phase === 2 && retry && <Button variant="secondary" onClick={() => {
+        setAttempt(value => value + 1);
+        retry();
+      }}>{c.homeLiveRetry}</Button>}
     </div>
   );
 }

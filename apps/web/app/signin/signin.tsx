@@ -26,7 +26,8 @@ export function SignIn({
   const [deadline, setDeadline] = useState(0);
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<'send' | 'verify' | null>(null);
+  const busy = pending !== null;
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
   const identifier = phone.replace(/\s/g, '');
   const validPhone = /^\d{10}$/.test(identifier);
@@ -54,7 +55,7 @@ export function SignIn({
 
   async function requestCode() {
     if (!validPhone || busy) return;
-    setBusy(true);
+    setPending('send');
     setError('');
     try {
       const result = await consumer<{ test_code?: string }>(
@@ -91,7 +92,7 @@ export function SignIn({
         setDeadline(Date.now() + 30000);
       }
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   }
 
@@ -113,7 +114,7 @@ export function SignIn({
     if (!codeStep) return requestCode();
     const code = digits.join('');
     if (busy || code.length !== 6) return;
-    setBusy(true);
+    setPending('verify');
     setError('');
     try {
       await consumer(locale, 'otp/verify', {
@@ -143,7 +144,7 @@ export function SignIn({
         (failure instanceof ConsumerError && failure.message) || c.unavailable,
       );
       inputs.current[5]?.blur();
-      setBusy(false);
+      setPending(null);
     }
   }
 
@@ -253,16 +254,8 @@ export function SignIn({
             {error}
           </p>
         )}
-        <button
-          type="submit"
-          className="signin-primary"
-          disabled={
-            busy || (codeStep ? digits.join('').length !== 6 : !validPhone)
-          }
-        >
-          {codeStep ? c.loginVerify : c.loginSend}{' '}
-          <span aria-hidden="true">→</span>
-        </button>
+        <SignInSubmit locale={locale} codeStep={codeStep} pending={pending}
+          valid={codeStep ? digits.join('').length === 6 : validPhone} />
         {codeStep && (
           <div className="signin-actions">
             <button
@@ -275,7 +268,7 @@ export function SignIn({
                     '{time}',
                     '0:' + String(seconds).padStart(2, '0'),
                   )
-                : c.loginResend}
+                : pending === 'send' ? c.loginSending : c.loginResend}
             </button>
             <button type="button" disabled={busy} onClick={changeNumber}>
               {c.loginChangeNumber}
@@ -314,5 +307,22 @@ export function SignIn({
         </>
       )}
     </main>
+  );
+}
+
+export function SignInSubmit({ locale, codeStep, pending, valid }: {
+  locale: Locale;
+  codeStep: boolean;
+  pending: 'send' | 'verify' | null;
+  valid: boolean;
+}) {
+  const c = catalogue(locale);
+  const busy = pending === (codeStep ? 'verify' : 'send');
+  const label = codeStep ? (busy ? c.loginVerifying : c.loginVerify) : (busy ? c.loginSending : c.loginSend);
+  return (
+    <button type="submit" className="signin-primary" aria-busy={busy || undefined}
+      disabled={pending !== null || !valid}>
+      {label}{' '}<span aria-hidden="true">→</span>
+    </button>
   );
 }

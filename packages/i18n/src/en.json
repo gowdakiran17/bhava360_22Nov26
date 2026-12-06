@@ -1,4 +1,9 @@
 {
+  "loadingContent": "Loading…",
+  "loginSending": "Sending…",
+  "loginVerifying": "Verifying…",
+  "stillLoading": "Still loading…",
+  "changingLanguage": "Changing language…",
   "admin.signIn": "Sign in",
   "admin.checkPhone": "Check your phone",
   "admin.dashboard": "Dashboard",

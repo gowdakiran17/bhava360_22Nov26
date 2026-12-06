@@ -4,6 +4,7 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import { ThemeProvider } from '@bhava360/ui';
 import webPackage from '../../package.json';
 import { Learn } from './learn/learn';
+import { MoreHub } from './more';
 import { SampleMore } from '../dev/gallery/account-samples';
 
 vi.mock('next/navigation', () => ({
@@ -130,4 +131,16 @@ it.each(['en', 'kn', 'hi'] as const)('renders the %s glossary on the server', lo
     expect(html).toContain(meaning);
   expect(html).toContain('aria-current="page"');
   expect(html.match(/<dt>/g)).toHaveLength(67);
+});
+
+it.each(['en', 'kn', 'hi'] as const)('shows language feedback while the account loads in %s', locale => {
+  const pendingLocale = locale === 'kn' ? 'hi' : 'kn';
+  const html = renderToStaticMarkup(
+    <ThemeProvider>
+      <MoreHub locale={locale} status="loading" pendingLocale={pendingLocale}
+        changeLocale={() => {}} retry={() => {}} />
+    </ThemeProvider>,
+  );
+  expect(html).toContain(catalogue(locale).changingLanguage);
+  expect(html).toMatch(new RegExp('lang="' + pendingLocale + '"[^>]+aria-pressed="true"'));
 });

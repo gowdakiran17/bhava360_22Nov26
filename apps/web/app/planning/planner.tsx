@@ -160,7 +160,7 @@ export function PlannerView({
   const empty = <EmptyState title={c.planNoDates} />;
   const unavailable =
     state === 'loading' ? (
-      <Skeleton label={c.plannerHero} />
+      <Skeleton locale={locale} label={c.plannerHero} retry={retry} />
     ) : (
       <EmptyState
         title={
@@ -267,7 +267,7 @@ export function PlannerView({
                 </EmptyState>
               </Card>
             ) : datesState === 'loading' && !picks.length ? (
-              <Card><Skeleton label={c.plannerBestDates} /></Card>
+              <Card><Skeleton locale={locale} label={c.plannerBestDates} retry={retryDates} /></Card>
             ) : !picks.length && <Card>{activity === 'plannerHealth'
               ? <EmptyState title={c.plannerHealthEmpty}><a className="plan-link" href={'/planning/panchang?lang=' + locale}>{c.panTitle}</a></EmptyState>
               : empty}</Card>}

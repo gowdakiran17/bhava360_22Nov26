@@ -39,6 +39,18 @@ async function serve() {
   try {
     await run('up', url);
     await run('seed', url, 'test');
+    if (process.argv.includes('--audit-asha')) {
+      const pool = new Pool({ connectionString: url });
+      try {
+        await pool.query(
+          `UPDATE profiles SET local_date=$1, local_time=$2, birth_instant=$3
+           WHERE user_id=md5('fixture:user:Asha')::uuid AND relation='self'`,
+          ['1999-01-20', '14:00', '1999-01-20T08:30:00Z'],
+        );
+      } finally {
+        await pool.end();
+      }
+    }
     let code: string | undefined;
     if (!process.argv.includes('--request-in-app')) {
       const pool = new Pool({ connectionString: url }),

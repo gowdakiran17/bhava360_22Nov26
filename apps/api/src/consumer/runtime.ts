@@ -1,3 +1,4 @@
+import type { EphemerisPort } from '@bhava360/core';
 import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
 import {
   createVedicDashaWindowEngine,
@@ -22,7 +23,26 @@ function memoize<T>(create: () => T | Promise<T>): () => Promise<T> {
       }));
 }
 
-export const getSwissEphemeris = memoize(createSwissEphemeris);
+// Panchang, travel, and election yogas query the same horizons for a civil day.
+export function reuseHorizonEvents<T extends EphemerisPort>(port: T): T {
+  const horizons = new Map<string, ReturnType<EphemerisPort['riseSet']>>();
+  return {
+    ...port,
+    riseSet(...args) {
+      const key = JSON.stringify(args);
+      const hit = horizons.get(key);
+      if (hit !== undefined) return hit;
+      const result = port.riseSet(...args);
+      horizons.set(key, result);
+      if (horizons.size > 4096) horizons.delete(horizons.keys().next().value!);
+      return result;
+    },
+  };
+}
+
+export const getSwissEphemeris = memoize(async () =>
+  reuseHorizonEvents(await createSwissEphemeris()),
+);
 
 export const getVedicEngine = memoize(async () =>
   createVedicEngine(await getSwissEphemeris()),

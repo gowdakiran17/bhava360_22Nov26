@@ -47,8 +47,15 @@ export async function mockAccount(page: Page, locale: Locale = 'en', staleAfterS
       return route.fulfill({ json: { locale, active_profile_id: people[active].id,
         method: 'otp', expires: '2027-02-01T00:00:00Z' } });
     }
-    if (path === '/consumer/profiles' && method === 'GET')
-      return route.fulfill({ json: people });
+    if (url.pathname === '/consumer/profiles' && method === 'GET') {
+      const includeCities = url.searchParams.get('places') === '1' && !staleAfterSwitch;
+      return route.fulfill({
+        json: includeCities ? people.map((profile, index) => ({
+          ...profile,
+          birth_city: { en: cities.en[index], kn: cities.kn[index], hi: cities.hi[index] },
+        })) : people,
+      });
+    }
     const person = people[active];
     const c = catalogue(locale);
     const tone = active ? c.steady : c.supportive;

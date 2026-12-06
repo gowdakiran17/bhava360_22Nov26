@@ -155,14 +155,15 @@ export function Compatibility({ locale, pair }: { locale: Locale; pair?: PairIds
 
   const instants = birthDetails?.first === first && birthDetails?.second === second ? birthDetails?.instants : undefined;
   const content = view.data ? liveCompatibilityContent(view.data, locale, instants) : undefined;
+  function retry() {
+    mismatched.current = false;
+    refresh(value => value + 1);
+  }
   const unavailable = view.auth === 'signed-out' ? <SignInCard locale={locale} />
-    : view.state === 'loading' ? <Skeleton label={c.moreCompatibility} />
+    : view.state === 'loading' ? <Skeleton locale={locale} label={c.moreCompatibility} retry={retry} />
     : view.state === 'error' ? <>
         <EmptyState title={c.homeLiveError} />
-        <Button className="compat-button" onClick={() => {
-          mismatched.current = false;
-          refresh((v) => v + 1);
-        }}>{c.homeLiveRetry}</Button>
+        <Button className="compat-button" onClick={retry}>{c.homeLiveRetry}</Button>
       </> : <>
         <EmptyState title={c.compatPairEmpty} />
         {view.active && <Button className="compat-button" onClick={() => setPreview({})}>{c.birthPreview}</Button>}

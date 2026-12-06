@@ -64,19 +64,12 @@ export function limbInterval(
   };
 }
 
-function panchangContext(
-  port: EphemerisPort,
-  kb: Catalogue,
-  input: PanchangInput,
-) {
+function panchangObserver(port: EphemerisPort, kb: Catalogue, input: PanchangInput) {
   const {
-    instantUtc,
-    timeZone,
     latitude,
     longitude,
     elevationM = kb.observer.elevation_default_m,
     sunriseMethod = 'apparent-upper-limb',
-    nodeType = 'mean',
   } = input;
   if (
     !Number.isFinite(latitude) ||
@@ -86,15 +79,6 @@ function panchangContext(
     !Number.isFinite(elevationM)
   )
     throw new RangeError('Invalid observer');
-  const at = birthEpoch(instantUtc, timeZone, 'known').jdUt;
-  const flag = port.longitude(at, 'sun', 'lahiri').flag;
-  function position(t: number, body: 'moon' | 'sun') {
-    const p = port.longitude(t, body, 'lahiri');
-    if (p.flag !== flag) throw new Error('Mixed ephemerides in Panchang');
-    return p.longitude;
-  }
-  const moon = (t: number) => position(t, 'moon');
-  const elongation = (t: number) => normalize(moon(t) - position(t, 'sun'));
   function onDay(
     day: ReturnType<typeof localDayBounds>,
     event: 'rise' | 'set',
@@ -111,6 +95,25 @@ function panchangContext(
       body === 'moon' ? 'apparent-upper-limb' : sunriseMethod,
     );
   }
+  return { onDay, latitude, longitude, elevationM, sunriseMethod };
+}
+
+function panchangContext(
+  port: EphemerisPort,
+  kb: Catalogue,
+  input: PanchangInput,
+) {
+  const { instantUtc, timeZone, nodeType = 'mean' } = input;
+  const { onDay, ...observer } = panchangObserver(port, kb, input);
+  const at = birthEpoch(instantUtc, timeZone, 'known').jdUt;
+  const flag = port.longitude(at, 'sun', 'lahiri').flag;
+  function position(t: number, body: 'moon' | 'sun') {
+    const p = port.longitude(t, body, 'lahiri');
+    if (p.flag !== flag) throw new Error('Mixed ephemerides in Panchang');
+    return p.longitude;
+  }
+  const moon = (t: number) => position(t, 'moon');
+  const elongation = (t: number) => normalize(moon(t) - position(t, 'sun'));
   const today = localDayBounds(instantUtc, timeZone);
   const calendarProfile = input.calendarProfile ?? 'amanta';
   if (calendarProfile !== 'amanta' && calendarProfile !== 'purnimanta')
@@ -123,11 +126,8 @@ function panchangContext(
       siderealMode: 1,
       ephemerisFlag: flag,
       nodeType,
-      sunriseMethod,
-      latitude,
-      longitude,
+      ...observer,
       timeZone,
-      elevationM,
       pressureHpa: kb.observer.pressure_hpa,
       temperatureC: kb.observer.temperature_c,
     },
@@ -204,8 +204,63 @@ export function computePanchangTithi(port: EphemerisPort, kb: Catalogue, input: 
   return { number: tithi.index + 1, endUtc: utcAtJulianDay(tithi.end) };
 }
 
-export function computePanchang(port: EphemerisPort, kb: Catalogue, input: PanchangInput) {
+function readSolarWindows(port: EphemerisPort, kb: Catalogue, input: PanchangInput) {
   const { instantUtc, timeZone } = input;
+  const { onDay } = panchangObserver(port, kb, input);
+  function solarDay(offset: number): SolarDay {
+    const bounds = localDayBounds(instantUtc, timeZone, offset);
+    return {
+      weekday: bounds.weekday,
+      start: bounds.start,
+      date: bounds.date,
+      sunrise: onDay(bounds, 'rise'),
+      sunset: onDay(bounds, 'set'),
+    };
+  }
+  const day = solarDay(0);
+  const previous = solarDay(-1);
+  const next = solarDay(1);
+  const windows = dayWindows(
+    day,
+    previous.sunset,
+    next.sunrise,
+    kb.resources['vedic/panchang/day-night.yaml'],
+    kb.resources['vedic/panchang/limbs.yaml'].day_eighths_sunday_first,
+    kb.resources['vedic/panchang/limb-tables.yaml'].vara,
+  );
+  return { day, previous, next, windows };
+}
+
+const solarWindows = new WeakMap<EphemerisPort, WeakMap<Catalogue, Map<string, ReturnType<typeof readSolarWindows>>>>();
+
+// The astronomical limbs depend on the observation instant. The solar schedule
+// is shared by all observations on the same civil day, including election windows.
+export function panchangSolarWindows(port: EphemerisPort, kb: Catalogue, input: PanchangInput) {
+  const { instantUtc, timeZone, latitude, longitude,
+    elevationM = kb.observer.elevation_default_m, sunriseMethod = 'apparent-upper-limb' } = input;
+  const { date } = localDayBounds(instantUtc, timeZone);
+  let catalogues = solarWindows.get(port);
+  if (!catalogues) {
+    catalogues = new WeakMap();
+    solarWindows.set(port, catalogues);
+  }
+  let days = catalogues.get(kb);
+  if (!days) {
+    days = new Map();
+    catalogues.set(kb, days);
+  }
+  const key = JSON.stringify([date, timeZone, latitude, longitude, elevationM, sunriseMethod]);
+  // Keep validation ahead of returning a cache hit, including non-finite observer inputs.
+  panchangObserver(port, kb, input);
+  const hit = days.get(key);
+  if (hit) return hit;
+  const result = readSolarWindows(port, kb, input);
+  days.set(key, result);
+  if (days.size > 512) days.delete(days.keys().next().value!);
+  return result;
+}
+
+export function computePanchang(port: EphemerisPort, kb: Catalogue, input: PanchangInput) {
   const context = panchangContext(port, kb, input);
   const { at, moon, sun, elongation, today, onDay, convention } = context;
   const { calendar, onDays } = festivalCalendar(kb, context);
@@ -217,20 +272,7 @@ export function computePanchang(port: EphemerisPort, kb: Catalogue, input: Panch
     (t) => normalize(moon(t) + sun(t)),
     kb.widths.yoga,
   );
-  function solarDay(offset: number): SolarDay {
-    const bounds =
-      offset === 0 ? today : localDayBounds(instantUtc, timeZone, offset);
-    return {
-      weekday: bounds.weekday,
-      start: bounds.start,
-      date: bounds.date,
-      sunrise: onDay(bounds, 'rise'),
-      sunset: onDay(bounds, 'set'),
-    };
-  }
-  const day = solarDay(0),
-    previous = solarDay(-1),
-    next = solarDay(1);
+  const { day, previous, next, windows } = panchangSolarWindows(port, kb, input);
   const { sunrise: rise, sunset: set } = day;
   const vara = sunriseWeekday(at, day, previous);
   const weekday = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][day.weekday];
@@ -254,8 +296,6 @@ export function computePanchang(port: EphemerisPort, kb: Catalogue, input: Panch
   const amritStart = n.start + ghati * timing.stars[activeStar].amrit;
   const varaStart = vara === day.weekday ? rise : previous.sunrise;
   const varaEnd = vara === day.weekday ? next.sunrise : rise;
-  const resource = (file: string) =>
-    kb.resources['vedic/panchang/' + file + '.yaml'];
   function moonEvent(event: 'rise' | 'set') {
     const value = onDay(today, event, 'moon');
     return value === null ? null : utcAtJulianDay(value);
@@ -265,14 +305,7 @@ export function computePanchang(port: EphemerisPort, kb: Catalogue, input: Panch
     moonsetUtc: moonEvent('set'),
     masa: calendar.month(at),
     sunriseTithis: sunriseTithis(rise, next.sunrise, elongation),
-    windows: dayWindows(
-      day,
-      previous.sunset,
-      next.sunrise,
-      resource('day-night'),
-      resource('limbs').day_eighths_sunday_first,
-      resource('limb-tables').vara,
-    ),
+    windows,
     festivals: onDays(day, previous, next),
     sunriseUtc: rise === null ? null : utcAtJulianDay(rise),
     sunsetUtc: set === null ? null : utcAtJulianDay(set),

@@ -176,7 +176,7 @@ export function Chart({
   const profile = view.profiles.find(({ id }) => id === view.active)?.name;
   const placeholder =
     view.state === 'loading' ? (
-      <Skeleton label={c.chartBirth} />
+      <Skeleton locale={locale} label={c.chartBirth} retry={retry} />
     ) : (
       <EmptyState
         title={

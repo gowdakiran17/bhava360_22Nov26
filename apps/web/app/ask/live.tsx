@@ -519,7 +519,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   const recent = turns.at(-1)?.data;
   const name = view.active?.display_name;
   const add = () => window.location.assign('/more/me/family?lang=' + locale);
-  const unavailable = view.status === 'loading' ? <Skeleton label={c.askThread} />
+  const unavailable = view.status === 'loading' ? <Skeleton locale={locale} label={c.askThread} retry={() => refresh(v => v + 1)} />
     : view.status === 'signed-out' ? <SignInCard locale={locale} />
     : view.status === 'error' ? <EmptyState title={c.askLiveError}><Button onClick={() => refresh(v => v + 1)}>{c.homeLiveRetry}</Button></EmptyState>
     : view.status === 'empty' ? <EmptyState title={c.dsEmpty}><Button onClick={add}>{c.addProfile}</Button></EmptyState>

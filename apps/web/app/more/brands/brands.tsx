@@ -117,11 +117,19 @@ function Person({ t, act, person, detail = false }: {
   t: Text; act: Action; person: BrandsDisplay['person']; detail?: boolean;
 }) {
   return (
-    <div className="brands-person">
-      <span aria-hidden="true" className="brands-avatar">{Array.from(person.name)[0]}</span>
-      <div title={[person.localBirth, person.city].filter(Boolean).join(' · ') || undefined}><strong>{person.profileLabel}</strong><span>{person.birthStar}</span></div>
-      <ActionButton act={act} icon="swap" label={t(detail ? 'brandsSwitchProfile' : 'brandsSwitch')} />
-    </div>
+    <>
+      <div className="brands-person">
+        <span aria-hidden="true" className="brands-avatar">{Array.from(person.name)[0]}</span>
+        <div title={[person.localBirth, person.city].filter(Boolean).join(' · ') || undefined}>
+          <strong>{person.profileLabel}</strong><span>{person.birthStar}</span>
+        </div>
+        <ActionButton act={act} icon="swap" label={t(detail ? 'brandsSwitchProfile' : 'brandsSwitch')} />
+      </div>
+      <div className="brands-person-help">
+        {person.birthStar && <p>{t('brandsBirthStarHelp')}</p>}
+        <p>{t('brandsSwitchHelp')}</p>
+      </div>
+    </>
   );
 }
 
@@ -592,7 +600,7 @@ export function Brands({ locale, screen, data, state = 'ready', signedOut, profi
       </header>
       <div className="brands-content">
         {signedOut && <SignInCard locale={locale} />}
-        {state === 'loading' && <Skeleton label={titles[screen]} />}
+        {state === 'loading' && <Skeleton locale={locale} label={titles[screen]} retry={retry} />}
         {!signedOut && (state === 'empty' || state === 'error') && (
           <div className="brands-panel">
             <EmptyState title={state === 'error' ? c.homeLiveError : active ? copy.brandsTryProfile : c.dsEmpty} />

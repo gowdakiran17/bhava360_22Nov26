@@ -12,11 +12,15 @@ export async function profiles(
   method: string,
   id: string | undefined,
   body: Body,
+  withPlaces = false,
 ) {
   if (method === 'GET' && !id) {
     return (
       await db.query(
-        `SELECT ${fields} FROM profiles WHERE user_id=$1 AND deleted_at IS NULL ORDER BY id`,
+        `SELECT ${fields}${withPlaces ? `,
+          (SELECT jsonb_build_object('en', city, 'kn', name_kn, 'hi', name_hi)
+            FROM places WHERE places.id=profiles.place_id) AS birth_city` : ''}
+          FROM profiles WHERE user_id=$1 AND deleted_at IS NULL ORDER BY id`,
         [user],
       )
     ).rows;

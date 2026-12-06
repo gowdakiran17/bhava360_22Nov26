@@ -406,3 +406,10 @@
   width: min(calc(100% - 18px), 372px);
 }
 .brands-shell .bottom-nav [aria-current=page]::before { width: 29px; }
+
+.brands-person-help {
+  color: var(--ink2);
+  font-size: 12px;
+  margin-block: 8px 12px;
+}
+.brands-person-help p { margin: 4px 0; }

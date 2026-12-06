@@ -11,7 +11,7 @@ export function AccountStatus({ status, locale, retry }: {
   const c = catalogue(locale);
   if (status === 'ready') return null;
   if (status === 'signed-out') return <SignInCard locale={locale} />;
-  if (status === 'loading') return <Skeleton label={c.peopleLoading} />;
+  if (status === 'loading') return <Skeleton locale={locale} label={c.peopleLoading} retry={retry} />;
   if (status === 'empty') return <EmptyState title={c.dsEmpty} />;
   return (
     <EmptyState title={c.unavailable}>

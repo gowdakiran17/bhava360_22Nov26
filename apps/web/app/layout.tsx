@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { cookies } from 'next/headers';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import '@fontsource/fraunces/latin-600.css';
 import '@fontsource/noto-sans/latin-400.css';
 import '@fontsource/noto-sans/latin-600.css';
@@ -41,8 +41,9 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const scope = token && /^[\w-]{43}$/.test(token)
     ? createHash('sha256').update(token).digest('hex')
     : undefined;
+  const locale = await requestLocale();
   return (
-    <html lang={await requestLocale()} data-consumer-scope={scope} suppressHydrationWarning>
+    <html lang={locale} data-consumer-scope={scope} suppressHydrationWarning>
       <head>
         <meta name="theme-color" />
         {scope && <script dangerouslySetInnerHTML={{ __html: consumerDeviceBootstrap }} />}
@@ -50,7 +51,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <RegisterWorker />
-        <ConsumerNavigation />
+        <Suspense><ConsumerNavigation locale={locale} /></Suspense>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

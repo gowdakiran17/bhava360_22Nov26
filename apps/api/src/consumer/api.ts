@@ -357,9 +357,9 @@ export async function consumer(
         params.sort();
         if (phrasing && !portIds.has(phrasing)) portIds.set(phrasing, ++nextPortId);
         const localDate = calendarDate({ instantUtc: now.toISOString(), timeZone: input.timeZone });
-        const expiresAt = route === 'planner'
-          ? Date.parse(calendarWindow(localDate, 'day', input.timeZone).endUtc)
-          : undefined;
+        const dayEnd = Date.parse(calendarWindow(localDate, 'day', input.timeZone).endUtc);
+        const clockSensitive = pin === null && ['panchang', 'panchang-plus', 'eclipses'].includes(route);
+        const expiresAt = clockSensitive ? Math.min(dayEnd, now.getTime() + 5 * 60_000) : dayEnd;
         const key = createHash('sha256').update(JSON.stringify([
           session.user_id, input, partner && toInput(partner), pair?.map(toInput),
           pin ?? localDate, route === 'planner' ? localDate : null,
@@ -416,6 +416,7 @@ export async function consumer(
               switching ? 'switch' : req.method,
               segments[1],
               body,
+              url.searchParams.get('places') === '1',
             ),
           );
       }

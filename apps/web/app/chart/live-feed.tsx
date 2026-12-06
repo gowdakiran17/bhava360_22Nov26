@@ -124,7 +124,7 @@ export function ChartFeedStatus({ locale, title, status, signedOut, retry }: {
 }) {
   const c = catalogue(locale);
   if (signedOut) return <SignInCard locale={locale} />;
-  if (status === 'loading') return <Skeleton label={title} />;
+  if (status === 'loading') return <Skeleton locale={locale} label={title} retry={retry} />;
   if (status === 'error') return <>
     <div className="empty-state"><p>{c.homeLiveError}</p></div>
     <button type="button" className="button" onClick={retry}>{c.homeLiveRetry}</button>
