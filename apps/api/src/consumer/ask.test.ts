@@ -80,3 +80,31 @@ it('has daylight and a pause even on a day without a clear supportive window', a
     quiet: expect.any(Object), windows: [],
   });
 });
+
+it('answers career this month and savings this year with distinct guidance and no daily slots', async () => {
+  const questions = ['Is this a good month to look for a new job?', 'How can I save more money this year?'];
+  const [career, savings] = await Promise.all(questions.map(question =>
+    buildAsk(asha, question, 'en', new Set(), true, 'production', null, new Date('2026-12-06T06:00:00Z'))));
+  expect(career.feed?.text).toBe(catalogue('en').askCareerMonth);
+  expect(savings.feed?.text).toBe(catalogue('en').askMoneyYear);
+  expect(career.feed?.text).not.toBe(savings.feed?.text);
+  for (const answer of [career, savings]) {
+    expect(answer.timingDate).toBeNull();
+    expect(answer.feed).toMatchObject({ windows: [], aiLine: null });
+  }
+});
+
+it.each(['en', 'kn', 'hi'] as const)('keeps the topic and uses the chosen localized date in %s', async locale => {
+  const c = catalogue(locale);
+  const date = { en: '8 December 2026', kn: '8 ಡಿಸೆಂಬರ್ 2026', hi: '8 दिसंबर 2026' }[locale];
+  const prompt = c.askStarterCareer + '\n' + c.askNamedDayQuestion.replace('{date}', date);
+  const result = await buildAsk(asha, prompt, locale, new Set(), true, 'test', '2026-12-06');
+  expect(result.timingDate).toBe('2026-12-08');
+  expect(result.feed).toMatchObject({
+    context: c.askStarterCareer,
+    text: c.askCareerDate.replace('{date}', new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+      day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+    }).format(new Date('2026-12-08T12:00:00Z'))),
+    aiLine: null,
+  });
+});

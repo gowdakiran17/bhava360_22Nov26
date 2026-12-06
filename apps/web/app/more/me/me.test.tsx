@@ -55,7 +55,7 @@ describe('Me', () => {
       const html = renderToStaticMarkup(<ThemeProvider>
         <Me locale={locale} profiles={profiles} active={profile.id} status="ready" retry={() => {}}
           select={() => {}} changeLocale={() => {}} live={{
-            rising: profile.name, reading: c.meLaneRetry, usage: { used: 2, limit: 5 },
+            rising: profile.name, reading: c.meLaneRetry, usage: { used: 2, limit: 5, resetAt: '2026-12-06T18:30:00Z' },
             consent: true, toggleConsent: async () => {}, clear: async () => {},
           }} />
       </ThemeProvider>);

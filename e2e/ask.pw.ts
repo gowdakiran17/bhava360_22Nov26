@@ -5,6 +5,7 @@ import { once } from 'node:events';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { catalogue } from '../packages/i18n/src';
+import { askDayQuestion } from '../apps/web/app/ask/prefill';
 
 const dir = 'artifacts/screens/S05';
 test.beforeAll(async () => { await mkdir(dir, { recursive: true }); });
@@ -98,13 +99,14 @@ const liveDir = 'artifacts/screens/LIVE-10';
 test.beforeAll(async () => { await mkdir(liveDir, { recursive: true }); });
 
 async function liveFixture(page: Page, {
-  signedOut = false, ai = false, mismatch = false, hasTerms = false, waitForAnswer,
+  signedOut = false, ai = false, mismatch = false, hasTerms = false, waitForAnswer, limit = false,
 }: {
   signedOut?: boolean;
   ai?: boolean;
   mismatch?: boolean;
   hasTerms?: boolean;
   waitForAnswer?: Promise<void>;
+  limit?: boolean;
 } = {}) {
   const profiles = ['Asha', 'Ravi'].map(display_name => ({
     id: display_name.toLowerCase(), display_name, iana_zone: 'Asia/Kolkata',
@@ -159,6 +161,9 @@ async function liveFixture(page: Page, {
     }
     if (path === '/consumer/ask') {
       writes.push({ path, body: request.postDataJSON() });
+      if (limit) return route.fulfill({ status: 429, json: {
+        error: 'askLimit', daily: { used: 5, limit: 5, resetAt: '2026-12-06T18:30:00Z' },
+      } });
       await waitForAnswer;
       if (mismatch) active = profiles[1].id;
       const text = 'You can compare collection times that leave room for the handover checks.';
@@ -204,6 +209,11 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('.ask-answer .ask-sparkle')).toHaveCount(0);
     await expect(page.locator('.ask-answer h2')).toBeInViewport();
     await page.screenshot({ path: liveDir + '/' + theme + '-chat-390x844.png' });
+    await page.getByRole('button', { name: c.askShowOtherDates }).click();
+    const dateChip = page.locator('.ask-other-dates button');
+    await expect(dateChip).toHaveCSS('border-radius', '999px');
+    await dateChip.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: liveDir + '/audit-' + theme + '-dates.png' });
     await expect(page.locator('.ask-basis')).toHaveText(c.askPlainBasis);
     await expect(page.locator('.ask-why')).toHaveCount(0);
     expect(writes).toEqual([{ path: '/consumer/ask', body: { question: c.askCar } }]);
@@ -292,7 +302,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await card.locator('.ask-other-dates button').click();
       await expect(page.locator('.ask-answer:not(.ask-partial)')).toHaveCount(3);
       expect(writes.at(-1)).toEqual({ path: '/consumer/ask',
-        body: { question: copy.askDateQuestion.replace('{question}', copy.askCar).replace('{date}', '2026-12-04'),
+        body: { question: copy.askCar + '\n' + askDayQuestion(locale, '2026-12-04'),
           threadId: 'thread-fixture' } });
     }
     expect(writes).toContainEqual({ path: '/consumer/feedback',
@@ -300,7 +310,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     await page.getByRole('button', { name: copy.askMenu }).click();
     await page.getByRole('dialog', { name: copy.askHistory }).locator('.ask-history button').click();
     await expect(page.getByRole('dialog', { name: copy.askHistoryReadOnly })).not.toContainText(releasePlaceholder);
-    await page.getByRole('button', { name: copy.askHistory, exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: copy.askHistory, exact: true }).click();
     page.once('dialog', dialog => dialog.accept());
     await page.getByRole('button', { name: copy.askHistoryDelete }).click();
     await expect(page.getByText(copy.askHistoryEmpty)).toBeVisible();
@@ -366,14 +376,14 @@ test('live Ask can dictate a draft and stop a pending reply', async ({ page }) =
 
 test('the seeded profile renders real area timing through the API in all three languages', async ({ page, context }) => {
   const origin = 'http://127.0.0.1:3215';
-  const child = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts'], {
+  const child = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts', '--request-in-app'], {
     env: { ...process.env, APP_ENV: 'test', AI_API_KEY: '', ANTHROPIC_API_KEY: '', GEMINI_API_KEY: '' },
     stdio: ['pipe', 'pipe', 'inherit'],
   });
   try {
     const lines = createInterface({ input: child.stdout });
-    const { code } = await Promise.race([
-      once(lines, 'line').then(([line]) => JSON.parse(String(line))),
+    await Promise.race([
+      once(lines, 'line'),
       once(child, 'exit').then(() => { throw new Error('Ask fixture exited before setup'); }),
     ]);
     const request = context.request;
@@ -382,7 +392,9 @@ test('the seeded profile renders real area timing through the API in all three l
       expect(res.ok(), path + ' returned ' + res.status()).toBe(true);
       return res.json();
     };
-    await write('otp/verify', { channel: 'email', identifier: 'asha@example.test', code, locale: 'en' });
+    const login = { channel: 'phone', identifier: '9000000001', locale: 'en' };
+    const { test_code: code } = await write('otp/request', login);
+    await write('otp/verify', { ...login, code });
     const [asha] = await (await request.get(origin + '/consumer/profiles')).json();
     const [place] = await (await request.get(origin + '/consumer/places?q=Bengaluru')).json();
     await write('profiles/' + asha.id, {
@@ -390,11 +402,55 @@ test('the seeded profile renders real area timing through the API in all three l
       place_id: place.id, time_precision: 'known', relation: 'self', adult_permission: true,
     }, 'PATCH');
     await write('profiles/' + asha.id + '/switch', {});
+    const [mysuru] = await (await request.get(origin + '/consumer/places?q=Mysuru')).json();
+    const ravi = await write('profiles', {
+      display_name: 'Ravi', local_date: '1985-08-03', local_time: '14:10',
+      place_id: mysuru.id, time_precision: 'known', relation: 'other', adult_permission: true,
+    });
+    const c = catalogue('en');
+    const input = page.getByRole('textbox', { name: c.askPlaceholder });
+    const asks: string[] = [];
+    page.on('request', request => {
+      if (new URL(request.url()).pathname === '/consumer/ask' && request.method() === 'POST')
+        asks.push(request.postDataJSON().question);
+    });
+    await page.route('**/consumer/planner', route => {
+      const url = new URL(route.request().url());
+      url.searchParams.set('date', '2026-12-06');
+      return route.continue({ url: url.href });
+    });
+    await page.goto('/?lang=en');
+    await page.getByRole('link', { name: c.homeAskWork }).click();
+    await expect(input).toHaveValue(c.homeAskWork);
+    await expect(page).not.toHaveURL(/question=/);
+    await page.reload();
+    await expect(input).toHaveValue('');
+    await page.goBack();
+    await page.goForward();
+    await expect(input).toHaveValue('');
+    await page.goto('/planning?lang=en');
+    await page.getByRole('button', { name: c.plannerAskVehicle }).click();
+    await expect(input).toHaveValue(c.plannerAskVehicle);
+    await page.goto('/planning?lang=en');
+    await page.getByRole('button').filter({ hasText: /^8$/ }).first().click();
+    for (const theme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.locator('.plan-day-ask').scrollIntoViewIfNeeded();
+      await page.screenshot({ path: liveDir + '/audit-' + theme + '-planning-day.png' });
+    }
+    await page.locator('.plan-day-ask').click();
+    await expect(input).toHaveValue(askDayQuestion('en', '2026-12-08'));
+    await page.goto('/more/compatibility?lang=en&a=' + asha.id + '&b=' + ravi.id);
+    await page.locator('.compat-ask').click();
+    await expect(input).toHaveValue(c.askPairQuestion.replace('{pair}', 'Asha & Ravi'));
+    expect(asks).toEqual([]);
+
     for (const locale of ['en', 'kn', 'hi'] as const) {
       const copy = catalogue(locale);
       await page.goto('/ask?date=2026-12-14&lang=' + locale);
       await expect(page.locator('.ask-hero')).not.toContainText(releasePlaceholder);
       await page.getByRole('button', { name: copy.askCareer, exact: true }).click();
+      await page.getByRole('button', { name: copy.homeAskSend }).click();
       const consent = page.getByRole('dialog', { name: copy.askConsentTitle });
       await expect(consent).not.toContainText(releasePlaceholder);
       await consent.getByRole('button', { name: copy.askConsentNo }).click();
@@ -410,8 +466,81 @@ test('the seeded profile renders real area timing through the API in all three l
       await expect(page.getByRole('dialog', { name: copy.askHistory }).locator('.ask-history li').first()).toBeVisible();
       await expect(page.getByRole('dialog')).not.toContainText(releasePlaceholder);
     }
+    // The local API allows three sends per two seconds. Let the language checks age
+    // out of that window before comparing the two answer bodies in this session.
+    await new Promise(resolve => setTimeout(resolve, 2_100));
+    await page.goto('/ask?lang=en');
+    for (const [question, text] of [
+      ['Is this a good month to look for a new job?', c.askCareerMonth],
+      ['How can I save more money this year?', c.askMoneyYear],
+    ]) {
+      await input.fill(question);
+      await input.press('Enter');
+      const consent = page.getByRole('dialog', { name: c.askConsentTitle });
+      if (question.startsWith('Is')) await consent.getByRole('button', { name: c.askConsentNo }).click();
+      await expect(page.locator('.ask-answer').last()).toContainText(text);
+      await expect(page.locator('.ask-answer').last().locator('.ask-windows li')).toHaveCount(0);
+    }
+    for (const theme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.screenshot({ path: liveDir + '/audit-' + theme + '-answer.png' });
+    }
   } finally {
     child.stdin.end();
     if (child.exitCode === null) await once(child, 'exit');
+  }
+});
+
+for (const locale of ['en', 'kn', 'hi'] as const) {
+  test('topic chips wrap and fill editable drafts at 360 and 412 px in ' + locale, async ({ page }) => {
+    const c = catalogue(locale);
+    const writes = await liveFixture(page, { ai: true });
+    const prompts = [
+      [c.askCareer, c.askStarterCareer], [c.askMoney, c.askStarterMoney],
+      [c.askLove, c.askStarterLove], [c.askHealth, c.askStarterHealth], [c.askTiming, c.askStarterTiming],
+    ];
+    await page.goto('/ask?lang=' + locale);
+    const chips = page.getByRole('group', { name: c.askTopics });
+    const input = page.getByRole('textbox', { name: c.askPlaceholder });
+    for (const width of [360, 412]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect(chips).toBeVisible();
+      expect(await chips.evaluate(el => el.scrollWidth)).toBe(await chips.evaluate(el => el.clientWidth));
+      for (const [topic, prompt] of prompts) {
+        await chips.getByRole('button', { name: topic, exact: true }).click();
+        await expect(input).toBeFocused();
+        await expect(input).toHaveValue(prompt);
+      }
+      expect(writes).toEqual([]);
+    }
+    await input.fill(c.askStarterCareer);
+    await page.getByRole('button', { name: c.homeAskSend }).click();
+    await expect(page.locator('.ask-answer:not(.ask-partial)')).toBeVisible();
+    expect(writes).toEqual([{ path: '/consumer/ask', body: { question: c.askStarterCareer } }]);
+  });
+}
+
+test.describe('daily Ask quota', () => {
+  test.use({ timezoneId: 'UTC', locale: 'en-US' });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test('daily 429 updates the counter and shows a named reset sheet in ' + theme, async ({ page }) => {
+      const c = catalogue('en');
+      // IST midnight is 6:30 p.m. in this browser's UTC time zone.
+      await page.clock.setFixedTime(new Date('2026-12-06T12:00:00Z'));
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.setViewportSize({ width: 360, height: 844 });
+      await liveFixture(page, { ai: true, limit: true });
+      await page.goto('/ask?lang=en');
+      await page.getByRole('button', { name: c.askCareer }).click();
+      await expect(page.getByRole('textbox')).toHaveValue(c.askStarterCareer);
+      await page.screenshot({ path: liveDir + '/audit-' + theme + '-draft.png' });
+      await page.getByRole('button', { name: c.homeAskSend }).click();
+      const sheet = page.getByRole('dialog', { name: c.askDailyLimitTitle.replace('{count}', '5') });
+      await expect(sheet).toContainText(/December 6.*6:30.*PM UTC/);
+      await page.screenshot({ path: liveDir + '/audit-' + theme + '-limit.png' });
+      await sheet.getByRole('button', { name: c.closeSheet }).click();
+      await expect(page.locator('.ask-footer')).toHaveText(c.askDailyRemaining.replace('{count}', '0'));
+    });
   }
 });

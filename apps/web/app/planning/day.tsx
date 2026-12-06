@@ -1,5 +1,6 @@
 import type { Locale } from '@bhava360/i18n';
 import { usePlanningReminder } from './reminders';
+import { askDayQuestion, askHref } from '../ask/prefill';
 import { downloadCalendar } from '../ask/calendar';
 import { AIBadge, Button, GlyphIcon, Icon } from '@bhava360/ui';
 import { SendIcon } from '../home/illustrations';
@@ -20,6 +21,7 @@ export function Day({
   locale?: Locale;
 }) {
   const [reminder, toggle] = usePlanningReminder(data.profileId, 'planner:' + data.date);
+  const question = data.date ? askDayQuestion(locale, data.date) : data.question ?? c.panAskLive;
   return (
     <div className="plan-day-content">
       <section>
@@ -88,12 +90,12 @@ export function Day({
         <button
           className="plan-day-ask"
           onClick={() => data.profileId
-            ? window.location.assign('/ask?' + new URLSearchParams({ question: data.question ?? c.panAskLive, lang: locale }))
+            ? window.location.assign(askHref(locale, question))
             : soon(c.plannerAskDay)}
         >
           <b>{c.plannerAskDay}</b>{' '}
           <span>
-            {data.question ? '“' + data.question + '”' : c.panAskLive}
+            {question}
           </span>
           <SendIcon />
         </button>

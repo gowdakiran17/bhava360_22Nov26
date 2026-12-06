@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { GlyphIcon } from '@bhava360/ui';
+import { takeAskPrefill } from './prefill';
 import { AskOrb, QuestionArt, TodayArt } from './art';
 import type { AskCopy, AskView } from './sample';
 import { AskThread, type AskTurn, type PendingTurn } from './thread';
@@ -12,7 +13,7 @@ type EmptyContent = {
   date: string;
   lead: string;
   ai?: string;
-  topics: readonly string[];
+  topics: readonly { label: string; prompt?: string }[];
   questions: readonly { label: string; send?: string }[];
 };
 
@@ -29,10 +30,11 @@ type VoiceWindow = Window & {
   webkitSpeechRecognition?: new () => Recognition;
 };
 
-function EmptyAsk({ copy, content, send }: {
+function EmptyAsk({ copy, content, send, prefill }: {
   copy: AskCopy;
   content: EmptyContent;
   send: (text: string) => void;
+  prefill: (text: string) => void;
 }) {
   return (
     <section className="ask-empty">
@@ -41,17 +43,17 @@ function EmptyAsk({ copy, content, send }: {
         <h2>{content.greeting}<em>{copy.askGreetingQuestion}</em></h2>
         <p>{copy.askIntro}</p>
       </div>
-      <button type="button" className="ask-today" onClick={() => send(copy.askTiming)}>
+      <button type="button" className="ask-today" onClick={() => prefill(copy.askStarterTiming)}>
         <TodayArt />
         <span><span className="ask-eyebrow">{content.date}</span><strong>{content.lead}{content.ai && <> <span className="ask-sparkle">{content.ai}</span></>}</strong></span>
         <span className="ask-round-chevron"><GlyphIcon name="chev" size={17} /></span>
       </button>
       <div className="ask-suggestions">
         <div className="ask-topics" role="group" aria-label={copy.askTopics}>
-          {content.topics.map((topic, index) => (
-            <button type="button" key={topic} aria-pressed={index === 0}
-              onClick={index === 0 ? undefined : () => send(topic)}>
-              {index === 0 && <GlyphIcon name="spark" size={15} />}{topic}
+          {content.topics.map(({ label, prompt }, index) => (
+            <button type="button" key={label} aria-pressed={index === 0 ? true : undefined}
+              onClick={prompt ? () => prefill(prompt) : undefined}>
+              {label}
             </button>
           ))}
         </div>
@@ -68,11 +70,9 @@ function EmptyAsk({ copy, content, send }: {
 }
 
 export function AskScreen({
-  initialQuestion,
   locale, empty, turns, pending, date, followUps, profile, footer, onSend,
   changeProfile, newChat, stop, menu, unavailable, initialWhy, gallery, children,
 }: {
-  initialQuestion?: string;
   locale: Locale;
   empty: EmptyContent;
   turns: readonly AskTurn[];
@@ -92,7 +92,7 @@ export function AskScreen({
   children?: ReactNode;
 }) {
   const copy = catalogue(locale);
-  const [question, setQuestion] = useState(initialQuestion ?? '');
+  const [question, setQuestion] = useState('');
   const [voiceAvailable, setVoiceAvailable] = useState<boolean>();
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState(false);
@@ -145,6 +145,11 @@ export function AskScreen({
   }
   const scroll = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (gallery || unavailable) return;
+    const draft = takeAskPrefill();
+    if (draft) setQuestion(draft);
+  }, [gallery, unavailable]);
   const stream = Boolean(pending);
   const view: AskView = stream ? 'stream' : turns.length ? 'chat' : 'empty';
   const home = locale === 'en' ? '/' : '/?lang=' + locale;
@@ -205,7 +210,10 @@ export function AskScreen({
 
       <div className="ask-scroll" ref={scroll} tabIndex={0} role="region" aria-label={copy.askThread}>
         {unavailable ?? (view === 'empty' ? (
-          <EmptyAsk copy={copy} content={empty} send={send} />
+          <EmptyAsk copy={copy} content={empty} send={send} prefill={text => {
+            setQuestion(text);
+            input.current?.focus();
+          }} />
         ) : (
           <AskThread copy={copy} turns={turns} pending={pending} initialWhy={initialWhy} date={date}
             followUps={followUps} send={send} />
