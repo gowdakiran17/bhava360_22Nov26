@@ -1,6 +1,7 @@
 import type { Pool } from 'pg';
 import { transaction } from '../consumer/common';
 import { login, verify, authenticate, response, recoveryCodes } from './auth';
+import type { BulkResult } from './bulk-approval';
 import { operate } from './operations';
 import { allowed, policy, reads, type Action } from './policy';
 import {
@@ -44,8 +45,25 @@ export async function admin(req: Request, pool: Pool, c: Context) {
         req.headers.get('content-type')?.split(';')[0] === 'application/json',
         415,
       );
-      const raw = await req.text();
-      demand(raw.length <= 20000, 413);
+      const limit = action === 'kb/bulk-approve' ? 200000 : 20000;
+      demand(Number(req.headers.get('content-length')) <= limit, 413);
+      const reader = req.body?.getReader();
+      const decoder = new TextDecoder();
+      let raw = '';
+      let bytes = 0;
+      if (reader) {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          bytes += value.byteLength;
+          if (bytes > limit) {
+            void reader.cancel().catch(() => {});
+            throw new Failure(413, 'Invalid request');
+          }
+          raw += decoder.decode(value, { stream: true });
+        }
+        raw += decoder.decode();
+      }
       try {
         b = JSON.parse(raw);
       } catch {
@@ -62,7 +80,7 @@ export async function admin(req: Request, pool: Pool, c: Context) {
       405,
       'Method not allowed',
     );
-    demand(cookie(req, session), 401, 'Staff session required');
+    demand(cookie(req, session), 401, 'Login required');
     return await transaction(pool, async (db) => {
       const s = await authenticate(db, c, req);
       if (!allowed(op, s.role)) {
@@ -113,23 +131,31 @@ export async function admin(req: Request, pool: Pool, c: Context) {
           ].includes(op)
         )
           details.approval_id = id(b.approval);
-        await audit(
-          db,
-          c,
-          req,
-          s,
-          op,
-          target,
-          b.reason ? reason(b.reason) : 'Staff operation',
-          details,
-        );
+        const bulk = op === 'kb/bulk-approve' ? (value as BulkResult) : undefined;
+        if (bulk?.audit) Object.assign(details, bulk.audit);
+        if (!bulk || bulk.audit) {
+          await audit(
+            db,
+            c,
+            req,
+            s,
+            bulk?.action ?? op,
+            bulk ? s.id : target,
+            !bulk && b.reason ? reason(b.reason) : 'Staff operation',
+            details,
+          );
+        }
         const reply = response(
-          value,
+          bulk ? bulk.result : value,
           200,
           op === 'logout'
             ? [headerCookie(session, '', 0), headerCookie(pending, '', 0)]
             : [],
         );
+        if (op === 'dashboard') {
+          reply.headers.set('X-Staff-Role', s.role);
+          reply.headers.set('X-Staff-CSRF', mac(c, 'csrf', cookie(req, session)));
+        }
         if (op === 'flags') {
           const environment = b.environment ?? c.environment;
           reply.headers.set('X-Staff-Flags-Environment', environment === 'test' ? 'development' : String(environment));

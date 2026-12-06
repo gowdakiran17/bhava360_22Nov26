@@ -178,7 +178,7 @@ export async function authenticate(
   r: Request,
 ): Promise<Staff> {
   const key = cookie(r, session);
-  demand(key, 401, 'Staff session required');
+  demand(key, 401, 'Login required');
   const s = (
     await db.query(
       `UPDATE staff_sessions t SET last_seen=now() FROM staff_users u
@@ -188,7 +188,7 @@ export async function authenticate(
       [mac(c, 'session', key), binding(c, r, cookie(r, device))],
     )
   ).rows[0];
-  demand(s, 401, 'Staff session required');
+  demand(s, 401, 'Login required');
   if (r.method !== 'GET')
     demand(
       r.headers.get('x-staff-csrf') === mac(c, 'csrf', key),

@@ -156,8 +156,9 @@ export async function audit(
   details: Input = {},
 ) {
   await db.query(
-    `INSERT INTO audit_log(actor_id,role,action,target_type,opaque_target_id,reason,ip_digest,user_agent,new_value)
-   VALUES($1,$2,$3,'staff-operation',$4,$5,$6,$7,$8)`,
+    `INSERT INTO audit_log(actor_id,role,action,target_type,opaque_target_id,reason,ip_digest,user_agent,new_value,created_at)
+   VALUES($1,$2,$3,'staff-operation',$4,$5,$6,$7,$8,
+     CASE WHEN $3 IN ('kb/bulk-approve','kb/bulk-approve.undo') THEN clock_timestamp() ELSE now() END)`,
     [
       s.id,
       s.role,
