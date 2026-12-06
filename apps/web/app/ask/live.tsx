@@ -1,5 +1,6 @@
 'use client';
 
+import { localizedDateTime } from '../../lib/time-range';
 import { deviceEpoch, deviceKey, saveConsumer, savedConsumer } from '../../lib/consumer-device';
 import { useDailyView } from '../../lib/use-daily-view';
 import { consumerFetch } from '../../lib/consumer-fetch';
@@ -51,19 +52,23 @@ async function latestConsents(signal: AbortSignal) {
 const interpolate = (template: string, key: string, value: string) => template.replace('{' + key + '}', () => value);
 
 function formatTime(locale: Locale, timeZone: string, value: string) {
-  return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone }).format(new Date(value));
+  return localizedDateTime(locale, { hour: 'numeric', minute: '2-digit', timeZone })(new Date(value));
 }
 function formatDate(locale: Locale, date: string) {
   // The API already resolved the profile's civil date.
-  return new Intl.DateTimeFormat(locale, {
+  return localizedDateTime(locale, {
     weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC',
-  }).format(new Date(date + 'T12:00:00Z'));
+  })(new Date(date + 'T12:00:00Z'));
 }
 
 export function display({ question, data, dates }: Turn, locale: Locale): AskTurn {
   const c = catalogue(locale);
   const { feed, timeZone } = data;
   const time = (utc: string) => formatTime(locale, timeZone, utc);
+  const headlineDate = data.timingDate && data.timingDate !== data.localDate
+    ? new Intl.DateTimeFormat(locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
+      .format(new Date(data.timingDate + 'T12:00:00Z'))
+    : null;
   const range = ({ startUtc, endUtc }: Range) =>
     new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone })
       .formatRange(new Date(startUtc), new Date(endUtc));
@@ -86,8 +91,8 @@ export function display({ question, data, dates }: Turn, locale: Locale): AskTur
     message: question,
     time: time(data.instantUtc),
     answer: {
-      title: data.timingDate && data.timingDate !== data.localDate
-        ? (feed?.purchaseNote ? c.askVehicleTimingFor : c.askTimingFor).replace('{date}', formatDate(locale, data.timingDate))
+      title: headlineDate
+        ? (feed?.purchaseNote ? c.askVehicleTimingFor : c.askTimingFor).replace('{date}', headlineDate)
         : feed?.title ?? c.askForYou,
       intro: feed?.text ?? c.askNoWindow,
       ai: feed?.aiLine ? c.aiBadge : undefined,

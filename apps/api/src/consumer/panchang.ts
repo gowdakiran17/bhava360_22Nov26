@@ -42,16 +42,15 @@ function panchangPart(name: string, locale: Locale) {
   return glossaryTerm(name.toLowerCase().replaceAll(' ', '-'), locale) ?? name;
 }
 
+export function panchangYogaName(name: string, locale: Locale) {
+  const label = glossaryTerm(name.toLowerCase() + '-calendar-yoga', locale);
+  return (locale === 'en' ? label?.replace(/ \(calendar yoga\)$/, '') : label) ?? name;
+}
+
 export function projectPanchangDay(p: CalendarDay, locale: Locale) {
   const limb = ({ name, startUtc, endUtc }: { name: string; startUtc: string; endUtc: string }) =>
     ({ name: panchangPart(name, locale), startUtc, endUtc });
-  const yogaName = glossaryTerm(p.yoga.name.toLowerCase() + '-calendar-yoga', locale);
-  // The Yoga row already identifies the term, so omit the glossary's English qualifier.
-  const yoga = {
-    startUtc: p.yoga.startUtc,
-    endUtc: p.yoga.endUtc,
-    name: (locale === 'en' ? yogaName?.replace(/ \(calendar yoga\)$/, '') : yogaName) ?? p.yoga.name,
-  };
+  const yoga = { ...limb(p.yoga), name: panchangYogaName(p.yoga.name, locale) };
   const weekday = p.vara === null ? null : new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
     .format(new Date(Date.UTC(2026, 0, 4 + p.vara)));
   return {

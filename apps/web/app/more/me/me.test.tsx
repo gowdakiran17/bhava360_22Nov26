@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { ThemeProvider } from '@bhava360/ui';
 import { describe, expect, it, vi } from 'vitest';
+import { BirthForm } from './birth-form';
 import { Me } from './me';
 import { SampleMe } from '../../dev/gallery/account-samples';
 
@@ -80,4 +81,15 @@ describe('Me', () => {
     expect(html).toContain(catalogue(locale).meAboutReading);
     expect(html).toContain(catalogue(locale).mePrivacyConsent);
   });
+});
+
+it.each(['en', 'kn', 'hi'] as const)('prefills saved birth details and localized hints in %s', locale => {
+  const c = catalogue(locale);
+  const city = { en: 'Bengaluru', kn: 'ಬೆಂಗಳೂರು', hi: 'बेंगलुरु' }[locale];
+  const html = renderToStaticMarkup(<BirthForm profile={{
+    id: 'asha', local_date: '1999-01-20', local_time: '14:00:00', time_precision: 'known',
+  }} savedCity={city} locale={locale} onSave={() => {}} />);
+  for (const text of ['20/01/1999', '14:00', city, c.meBirthDateHint, c.meBirthClockHint]) {
+    expect(html).toContain(text);
+  }
 });

@@ -41,7 +41,7 @@ function Periods({ c, periods, note, sample }: Pick<ReportProps, 'c' | 'sample'>
           </article>
         ))}
         <p className="reports-period-note">
-          {sample && <AiBadge />} {note}
+          {sample && <AiBadge label={c.aiBadge} />} {note}
         </p>
       </div>
     </section>
@@ -96,14 +96,14 @@ export function YearAhead({
               <LifeLandscape />
             </div>
             <div className="reports-byline">
-              {sample && <AiBadge />}
+              {sample && <AiBadge label={c.aiBadge} />}
               <p>{display.byline}</p>
             </div>
           </section>
 
           <section className="reports-panel reports-summary">
             <h2>
-              {c.reportsShort} {display.summary.ai && <AiBadge />}
+              {c.reportsShort} {display.summary.ai && <AiBadge label={c.aiBadge} />}
             </h2>
             <ul className="reports-checklist">
               {display.summary.lines.map((copy) => (
@@ -169,7 +169,7 @@ export function YearAhead({
                       <ReportAreaArt kind={art} />
                     </span>
                     <h3>{c[title]}</h3>
-                    {display.areas[index].ai && <AiBadge />}
+                    {display.areas[index].ai && <AiBadge label={c.aiBadge} />}
                   </header>
                   <p>{display.areas[index].text}</p>
                 </article>
@@ -178,7 +178,7 @@ export function YearAhead({
           </section>
 
           <section className="reports-section">
-            <h2>{c.reportsTips}{display.tips.ai && <> <AiBadge /></>}</h2>
+            <h2>{c.reportsTips}{display.tips.ai && <> <AiBadge label={c.aiBadge} /></>}</h2>
             <ul className="reports-panel reports-checklist reports-tips">
               {display.tips.lines.map(
                 (tip) => (

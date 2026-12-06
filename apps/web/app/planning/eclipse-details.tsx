@@ -1,5 +1,6 @@
 'use client';
 
+import { localizedDateTime, timeRangeFormatter } from '../../lib/time-range';
 import { useEffect, useState } from 'react';
 import type { EclipsesDTO } from '../../../api/src/consumer/eclipses';
 import { catalogue, type Locale } from '@bhava360/i18n';
@@ -31,9 +32,10 @@ export function EclipseDetails({ locale, profileId }: { locale: Locale; profileI
     <button type="button" onClick={() => retry(value => value + 1)}>{c.homeLiveRetry}</button>
   </>;
   if (!data.feed) return <EmptyState title={c.panNoSchedule} />;
-  const format = new Intl.DateTimeFormat(locale, {
+  const format = localizedDateTime(locale, {
     dateStyle: 'medium', timeStyle: 'short', timeZone: data.timeZone,
   });
+  const range = timeRangeFormatter(locale, data.timeZone);
   const next = data.feed.nextVisible;
   const year = new Date(data.localDate + 'T00:00:00Z');
   year.setUTCFullYear(year.getUTCFullYear() + 1);
@@ -46,11 +48,9 @@ export function EclipseDetails({ locale, profileId }: { locale: Locale; profileI
     {rows.map(event => <section key={event.maximumUtc}>
       <h3>{event.kind === 'solar' ? c.panEclipseSolar : c.panEclipseLunar}</h3>
       <p>{event.visible ? c.panEclipseVisible : c.panEclipseNotVisible}</p>
-      <p>{format.formatRange(new Date(event.firstContactUtc), new Date(event.lastContactUtc))}</p>
-      <p>{c.panEclipseMaximum.replace('{time}', format.format(new Date(event.maximumUtc)))}</p>
-      {event.sutak && <p>{c.panEclipseSutak.replace('{times}', format.formatRange(
-        new Date(event.sutak.startUtc), new Date(event.sutak.endUtc),
-      ))}</p>}
+      <p>{range({ startUtc: event.firstContactUtc, endUtc: event.lastContactUtc }, 'always')}</p>
+      <p>{c.panEclipseMaximum.replace('{time}', format(new Date(event.maximumUtc)))}</p>
+      {event.sutak && <p>{c.panEclipseSutak.replace('{times}', range(event.sutak, 'always'))}</p>}
     </section>)}
   </>;
 }

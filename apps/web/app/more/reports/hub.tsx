@@ -150,7 +150,7 @@ export function ReportsHub({
           <p>{c.reportsTeaser}</p>
           <div className="reports-badges">
             <Badge>{c.reportsVedic}</Badge>
-            {sample && <AiBadge />}
+            {sample && <AiBadge label={c.aiBadge} />}
             <strong>
               {readTime(8)} · {display.ready ? c.reportsReady : c.reportLiveUnavailable}
             </strong>

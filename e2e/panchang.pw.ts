@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { catalogue } from '../packages/i18n/src';
 import type { PanchangDTO } from '../apps/api/src/consumer/panchang';
+import { localizedDateTime } from '../apps/web/lib/time-range';
 
 const dir = 'artifacts/screens/LIVE-01';
 const date = '2026-12-03';
@@ -24,8 +25,8 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const c = catalogue(locale);
       const { stdout } = await run(process.execPath, ['--import', 'tsx', 'e2e/panchang-fixtures.mts', locale]);
       const data: PanchangDTO[] = JSON.parse(stdout);
-      const format = new Intl.DateTimeFormat(locale, { timeZone, hour: 'numeric', minute: '2-digit', hour12: true });
-      const sunrise = data.map(d => format.format(new Date(d.feed!.sunriseUtc!)));
+      const format = localizedDateTime(locale, { timeZone, hour: 'numeric', minute: '2-digit' });
+      const sunrise = data.map(d => format(new Date(d.feed!.sunriseUtc!)));
       let active = 0;
       let switched = false;
       let stale = false;
@@ -73,7 +74,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const tithi = page.locator('.pan-part[data-part=Tithi]');
       await tithi.click();
       const dialog = page.getByRole('dialog', { name: tithiName, exact: true });
-      await expect(dialog).toContainText(format.format(new Date(data[0].feed!.tithi.endUtc)));
+      await expect(dialog).toContainText(format(new Date(data[0].feed!.tithi.endUtc)));
       await expect(dialog.getByRole('heading', { name: c.panMeaning }).locator('..')).toContainText(data[0].feed!.meanings.tithi ?? c.panNoData);
       await checkAccessibility(page);
       await page.screenshot({ path: prefix + '-tithi-390x844.png' });
@@ -92,7 +93,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
 
       await page.getByRole('button', { name: c.dsSwitch, exact: true }).click();
       await page.getByRole('button', { name: 'Ravi', exact: true }).click();
-      const sunset = data.map(d => format.format(new Date(d.feed!.sunsetUtc!)));
+      const sunset = data.map(d => format(new Date(d.feed!.sunsetUtc!)));
       expect([sunrise[0], sunset[0]]).not.toEqual([sunrise[1], sunset[1]]);
       await expect(day).toContainText(sunrise[1]);
       await expect(day).toContainText(sunset[1]);

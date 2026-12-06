@@ -10,17 +10,19 @@ import './me.css';
 
 type Place = { id: string; city: string; name_kn?: string; name_hi?: string };
 
-export function BirthForm({ profile, locale, onSave }: {
+export function BirthForm({ profile, locale, savedCity, onSave }: {
   profile: EditableBirth;
   locale: Locale;
+  savedCity?: string;
   onSave: () => void;
 }) {
   const c = catalogue(locale);
-  const [date, setDate] = useState(profile.local_date ?? '');
+  const [date, setDate] = useState(profile.local_date?.split('-').reverse().join('/') ?? '');
   const [time, setTime] = useState(profile.local_time?.slice(0, 5) ?? '');
   const [precision, setPrecision] = useState(profile.time_precision);
-  const [city, setCity] = useState('');
+  const [city, setCity] = useState(savedCity ?? '');
   const [place, setPlace] = useState<Place>();
+  const needsPlace = Boolean(city.trim() && city !== savedCity && !place);
   const [places, setPlaces] = useState<Place[]>();
   const [choice, setChoice] = useState('');
   const [chooseTime, setChooseTime] = useState(false);
@@ -40,10 +42,15 @@ export function BirthForm({ profile, locale, onSave }: {
   }
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || (city.trim() && !place) || (chooseTime && !choice)) return;
-    const parsed = new Date(date + 'T00:00:00Z');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(+parsed) || parsed.toISOString().slice(0, 10) !== date) {
+    if (pending || needsPlace || (chooseTime && !choice)) return;
+    const iso = date.trim().split('/').reverse().join('-');
+    const parsed = new Date(iso + 'T00:00:00Z');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || !Number.isFinite(+parsed) || parsed.toISOString().slice(0, 10) !== iso) {
       setError(c.peopleInvalidDate);
+      return;
+    }
+    if (precision !== 'unknown' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time.trim())) {
+      setError(c.meBirthClockError);
       return;
     }
     setPending(true);
@@ -53,8 +60,8 @@ export function BirthForm({ profile, locale, onSave }: {
         method: 'PATCH',
         headers: { 'content-type': 'application/json', 'accept-language': locale },
         body: JSON.stringify({
-          local_date: date, time_precision: precision,
-          ...(precision !== 'unknown' && { local_time: time }),
+          local_date: iso, time_precision: precision,
+          ...(precision !== 'unknown' && { local_time: time.trim() }),
           ...(place && { place_id: place.id }),
           ...(choice && { disambiguation: choice }),
         }),
@@ -74,7 +81,11 @@ export function BirthForm({ profile, locale, onSave }: {
   }
   return (
     <form className="me-sheet-form" onSubmit={save} onChange={() => { setChoice(''); setChooseTime(false); }}>
-      <label>{c.peopleBirthDate}<input type="date" required value={date} onChange={event => setDate(event.target.value)} /></label>
+      <label>{c.peopleBirthDate}
+        <input required value={date} maxLength={10} aria-describedby="me-birth-date-hint"
+          onChange={event => setDate(event.target.value)} />
+      </label>
+      <small id="me-birth-date-hint">{c.meBirthDateHint}</small>
       <fieldset>
         <legend>{c.peopleBirthTime}</legend>
         <select aria-label={c.meLaneTimePrecision} value={precision} onChange={event => setPrecision(event.target.value as EditableBirth['time_precision'])}>
@@ -82,12 +93,16 @@ export function BirthForm({ profile, locale, onSave }: {
           <option value="approximate">{c.peopleApproximate}</option>
           <option value="unknown">{c.peopleUnknown}</option>
         </select>
-        {precision !== 'unknown' && <input type="time" aria-label={c.peopleBirthTime} required value={time} onChange={event => setTime(event.target.value)} />}
+        {precision !== 'unknown' && <>
+          <input aria-label={c.peopleBirthTime} aria-describedby="me-birth-time-hint" required
+            value={time} maxLength={5} onChange={event => setTime(event.target.value)} />
+          <small id="me-birth-time-hint">{c.meBirthClockHint}</small>
+        </>}
       </fieldset>
       <label>{c.peopleBirthPlace}
         <input value={city} onChange={event => { setCity(event.target.value); setPlace(undefined); setPlaces(undefined); }} />
       </label>
-      {city.trim().length >= 2 && !place && <Button type="button" disabled={pending} onClick={search}>{c.meLaneFindPlace}</Button>}
+      {needsPlace && city.trim().length >= 2 && <Button type="button" disabled={pending} onClick={search}>{c.meLaneFindPlace}</Button>}
       {places && !places.length && <p>{c.peopleNoPlace}</p>}
       {places?.map(row => <Button type="button" key={row.id} onClick={() => {
         setPlace(row); setCity(placeName(row)); setPlaces(undefined);
@@ -100,7 +115,7 @@ export function BirthForm({ profile, locale, onSave }: {
         </select>
       </label>}
       {error && <p role="alert">{error}</p>}
-      <Button type="submit" disabled={pending || Boolean(city.trim() && !place) || (chooseTime && !choice)}>{c.meLaneSave}</Button>
+      <Button type="submit" disabled={pending || needsPlace || (chooseTime && !choice)}>{c.meLaneSave}</Button>
     </form>
   );
 }

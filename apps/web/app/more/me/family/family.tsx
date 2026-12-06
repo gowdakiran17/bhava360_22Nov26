@@ -1,5 +1,6 @@
 'use client';
 
+import { localizedDateTime } from '../../../../lib/time-range';
 import { useEffect, useState, type FormEvent } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { Avatar, BottomNav, Sheet } from '@bhava360/ui';
@@ -58,7 +59,6 @@ const precisionHints = {
   approximate: 'peopleApproximateHint',
   unknown: 'peopleUnknownHint',
 } as const;
-const dateLocale = { en: 'en-GB', kn: 'kn-IN', hi: 'hi-IN' };
 type SheetKey = 'meEditBirth' | 'peopleInvite' | 'peopleRemove';
 
 function SelectField({
@@ -119,10 +119,10 @@ export function Family({ locale }: { locale: Locale }) {
   const years = range(1900, new Date().getUTCFullYear()).reverse();
   const href = (path: string) => path + '?lang=' + locale;
   const monthName = (month: string) =>
-    new Intl.DateTimeFormat(dateLocale[locale], {
+    localizedDateTime(locale, {
       month: 'long',
       timeZone: 'UTC',
-    }).format(new Date(Date.UTC(2000, Number(month) - 1, 1)));
+    })(new Date(Date.UTC(2000, Number(month) - 1, 1)));
   const placeName = (row: Place) =>
     (locale === 'kn'
       ? row.name_kn
@@ -305,19 +305,19 @@ export function Family({ locale }: { locale: Locale }) {
                 const birthClock = row.local_time && optionalDate('2000-01-01T' + row.local_time + 'Z');
                 const date =
                   birthDay &&
-                  new Intl.DateTimeFormat(dateLocale[locale], {
+                  localizedDateTime(locale, {
                     dateStyle: 'medium',
                     timeZone: 'UTC',
-                  }).format(birthDay);
+                  })(birthDay);
                 const time =
                   birthClock &&
                   row.time_precision !== 'unknown' &&
-                  new Intl.DateTimeFormat(dateLocale[locale], {
+                  localizedDateTime(locale, {
                     hour: 'numeric',
                     minute: '2-digit',
                     hour12: true,
                     timeZone: 'UTC',
-                  }).format(birthClock);
+                  })(birthClock);
                 return (
                   <li key={row.id}>
                     <Avatar name={row.display_name} size="md" />

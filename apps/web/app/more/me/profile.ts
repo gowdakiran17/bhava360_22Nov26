@@ -1,3 +1,4 @@
+import { localizedDateTime } from '../../../lib/time-range';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { optionalDate } from '../../../lib/optional-date';
 import type { AccountProfile } from '../account';
@@ -20,8 +21,6 @@ const relationKeys = {
   friend: 'peopleFriend',
   other: 'peopleOther',
 } as const;
-const dateLocale = { en: 'en-GB', kn: 'kn-IN', hi: 'hi-IN' };
-const timeLocale = { ...dateLocale, en: 'en-US' };
 
 export const profileLimit = 3;
 
@@ -37,14 +36,14 @@ export function formatProfile(
     : c.peopleOther;
   const birthDay = row.local_date && optionalDate(row.local_date + 'T00:00:00Z');
   const birthClock = row.local_time && optionalDate('2000-01-01T' + row.local_time + 'Z');
-  const date = birthDay && new Intl.DateTimeFormat(dateLocale[locale], {
+  const date = birthDay && localizedDateTime(locale, {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
-  }).format(birthDay);
+  })(birthDay);
   const time = row.time_precision === 'unknown'
     ? c.peopleUnknown
-    : birthClock && new Intl.DateTimeFormat(timeLocale[locale], {
+    : birthClock && localizedDateTime(locale, {
         hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC',
-      }).format(birthClock);
+      })(birthClock);
   const birthTime = row.time_precision === 'approximate'
     ? time && time + ' (' + c.peopleApproximate + ')'
     : time;

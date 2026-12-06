@@ -1,5 +1,6 @@
 'use client';
 
+import { localizedDateTime } from '../../../lib/time-range';
 import { useEffect, useState } from 'react';
 import type { Locale } from '@bhava360/i18n';
 import type { ChartDTO } from '../../../../api/src/consumer/chart';
@@ -25,6 +26,7 @@ type Details = {
 
 export type MeLiveDetails = {
   raw?: EditableBirth;
+  city?: string;
   rising?: string | null;
   moon?: string | null;
   star?: string | null;
@@ -80,10 +82,10 @@ export function LiveMe({ locale }: { locale: Locale }) {
   const moon = chart?.placements.find(placement => placement.key === 'Moon');
   const end = dasha?.sub?.end ?? dasha?.main?.end;
   const endDate = typeof end === 'string' ? new Date(end) : end && new Date(end.month + '-01T12:00:00Z');
-  const until = endDate && new Intl.DateTimeFormat(language, {
+  const until = endDate && localizedDateTime(language, {
     day: typeof end === 'string' ? 'numeric' : undefined,
     month: 'short', year: 'numeric', timeZone: typeof end === 'string' ? data?.dasha?.timeZone : 'UTC',
-  }).format(endDate);
+  })(endDate);
   const consents = data?.consents;
   const analytics = consents?.filter(record => record.purpose === 'analytics').at(-1);
   async function toggleConsent() {
@@ -93,7 +95,7 @@ export function LiveMe({ locale }: { locale: Locale }) {
     setLoaded(previous => previous && { ...previous, consents: updated });
   }
   const details: MeLiveDetails = {
-    raw, rising: chart?.lagna?.sign.name, moon: moon?.sign.name, star: moon?.nakshatra,
+    raw, city: account.city, rising: chart?.lagna?.sign.name, moon: moon?.sign.name, star: moon?.nakshatra,
     period: [dasha?.main?.lord, dasha?.sub?.lord].filter(Boolean).join('–'),
     until: until || undefined,
     reading: chart?.identity.aiLine ?? [chart?.identity.rising, chart?.identity.moon, chart?.identity.sun].filter(Boolean).join(' '),

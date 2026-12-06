@@ -40,7 +40,7 @@ describe('normal-user review', () => {
   it.each(['en', 'kn', 'hi'] as const)('shows a localized next-day label in %s', locale => {
     const result = timeRangeFormatter(locale, timeZone)({ startUtc: '2026-12-05T17:05:00Z', endUtc: '2026-12-05T18:40:00Z' });
     expect(result).not.toMatch(/12\/5|12\/6|2026/);
-    expect(result).toMatch(/10:35.*12:10/);
+    expect(result).toMatch(locale === 'en' ? /10:35.*12:10/ : /22:35.*0:10/);
     expect(result).toContain(catalogue(locale).timeRangeNextDay.replace('{range}', '').trim());
   });
 
