@@ -10,7 +10,7 @@ import type { Copy, DateRow } from './sample';
 import type { DatesDTO } from '../../../../api/src/consumer/dates';
 import { civilDate, PlanningFeedState, PlanningProfileSwitch, type LiveProfile } from '../live-profile';
 import { eventFor, events, type Activity } from './events';
-import { defaultRange, localizedDateInput, threeMonthsAfter } from './range-values';
+import { dateAfter, defaultRange, localizedDateInput } from './range-values';
 import { dateTone, groupDates, rankDates, preferredDateWindow, windowDuration, windowTime, type ResultDay } from './live-results';
 
 export type DateSample = typeof import('./sample');
@@ -130,7 +130,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
   const [activeDay, setActiveDay] = useState<ResultDay | null>(null);
   const [partnerId, setPartner] = useState(search.partner ?? '');
   const [custom, setCustom] = useState(search.from && search.to ? { from: search.from, to: search.to } : null);
-  const [preset, setPreset] = useState<'month' | 'quarter' | 'custom'>(custom ? 'custom' : 'month');
+  const [preset, setPreset] = useState<'week' | 'month' | 'custom'>(custom ? 'custom' : 'month');
   const [pickRange, setPickRange] = useState(false);
   const [message, setMessage] = useState('');
   const [saved, setSaved] = useState<{ profileId: string; searches: SavedItems['date-search'][] }>();
@@ -159,7 +159,8 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
   const decisionCopy = decisionsPremiumCatalogue(locale);
   const dateActivityCopy = { ...c, datesJob: decisionCopy.datesJob };
   const eventTitle = event === 'Job' ? decisionCopy.datesJob : c[`dates${event}`];
-  const title = view === 'pick' ? c.datesTitle : view === 'child' ? c.datesChild : eventTitle;
+  const title = view === 'pick' ? c.datesTitle : view === 'child' ? c.datesChild
+    : view === 'range' ? c.datesWhen : search.partner ? c.planningPartnerDates : eventTitle;
   const data = live?.data;
   const activeProfile = live?.profiles.find(profile => profile.id === live.active);
   const otherProfiles = live?.profiles.filter(profile => profile.id !== live.active) ?? [];
@@ -169,7 +170,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
   const range = activeProfile ? defaultRange(activeProfile.timeZone, search.date) : null;
   const chosenRange = preset === 'custom' && custom ? custom : range && {
     from: range.from,
-    to: preset === 'quarter' ? threeMonthsAfter(range.from) : range.to,
+    to: preset === 'week' ? dateAfter(range.from, 6) : range.to,
   };
   const date = (iso: string) => civilDate(locale, iso, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
   const summaryDate = (from: string, to: string) => new Intl.DateTimeFormat(locale, {
@@ -238,8 +239,8 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
           <div className="dates-panel"><Row title={eventTitle} copy={event === 'Job' ? decisionCopy.datesJobCopy : sample || event !== 'Naming' ? c[`dates${event}Copy`] : c.datesLiveNaming}
             icon={icon} tone={tone} href={datesHref()} /></div>
           <Section title={c.datesWhen}>
-            <div className="dates-segment">{choice(c.datesThirty, !sample && preset === 'month', sample ? undefined : () => setPreset('month'))}
-              {choice(c.datesThreeMonths, !sample && preset === 'quarter', sample ? undefined : () => setPreset('quarter'))}
+            <div className="dates-segment">{choice(c.planningNextWeek, !sample && preset === 'week', sample ? undefined : () => setPreset('week'))}
+              {choice(c.datesThirty, !sample && preset === 'month', sample ? undefined : () => setPreset('month'))}
               {choice(c.datesPick, !!sample || preset === 'custom', sample ? undefined : () => { setRangeError(false); setPickRange(true); })}</div>
             <div className="dates-pair">
               <div><small>{c.datesFrom}</small><strong>{sample ? c.datesStart : chosenRange ? date(chosenRange.from) : ''}</strong></div>

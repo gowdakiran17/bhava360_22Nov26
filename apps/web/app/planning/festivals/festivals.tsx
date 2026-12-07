@@ -553,12 +553,12 @@ export function Festivals({
   return (
     <main className="phone-shell festivals-shell" lang={locale}>
       <header className="festivals-header">
-        {reminders && (
-          <a href={href(root)} aria-label={c.dsBack}>
+        {(reminders || !sample) && (
+          <a href={href(reminders ? root : '/planning')} aria-label={c.dsBack}>
             <GlyphIcon name="back" size={23} />
           </a>
         )}
-        <h1>{reminders ? t('ReminderTitle') : c.navPlanning}</h1>
+        <h1>{reminders ? c.meFestival : sample ? c.navPlanning : c.festivalsTab}</h1>
         <button
           type="button"
           className="festivals-orb"
