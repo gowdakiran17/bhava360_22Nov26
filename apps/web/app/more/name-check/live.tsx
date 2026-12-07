@@ -70,6 +70,7 @@ export function LiveNameCheck({ locale }: { locale: Locale }) {
   const add = () => window.location.assign(toolsHref('/more/me/family', locale));
   if (account.status !== 'ready' && !result) return <ToolsShell title={c.toolsNameCheck} locale={locale} back="/more">
     <AccountStatus status={account.status} locale={locale} retry={account.refresh} />
+    {account.status === 'empty' && <a className="button primary" href={toolsHref('/more/me/family', locale)}>{c.addProfile}</a>}
   </ToolsShell>;
 
   return <>

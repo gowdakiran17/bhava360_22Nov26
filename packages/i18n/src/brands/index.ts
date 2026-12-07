@@ -66,6 +66,7 @@ const copy = {
   brandsCuspSameStar: ["A point taken from your rising degree falls in this same star.", "ನಿಮ್ಮ ಲಗ್ನದ ಅಂಶದಿಂದ ತೆಗೆದ ಒಂದು ಬಿಂದು ಇದೇ ನಕ್ಷತ್ರದಲ್ಲಿ ಬೀಳುತ್ತದೆ.", "आपकी लग्न डिग्री से लिया एक बिंदु इसी नक्षत्र में आता है।"],
   brandsYourHouse: ["Your {n} house", "ನಿಮ್ಮ {n} ಭಾವ", "आपका {n} भाव"],
   brandsWhereLands: ["Where it lands in your chart", "ನಿಮ್ಮ ಕುಂಡಲಿಯಲ್ಲಿ ಇದು ಎಲ್ಲಿ ಬೀಳುತ್ತದೆ", "आपकी कुंडली में यह कहाँ पड़ता है"],
+  brandsFromSoundWithValue: ["From the first sound of {name} (“{sound}”).", "{name} ಹೆಸರಿನ ಮೊದಲ ಧ್ವನಿಯಿಂದ (“{sound}”).", "{name} के पहले उच्चार से (“{sound}”)।"],
   brandsFromSound: ["From the first sound of {name}.", "{name} ಹೆಸರಿನ ಮೊದಲ ಧ್ವನಿಯಿಂದ.", "{name} के पहले उच्चार से।"],
   brandsPadaN: ["pada {n}", "ಪಾದ {n}", "पद {n}"],
   brandsInSign: ["in {sign}", "{sign} ರಾಶಿಯಲ್ಲಿ", "{sign} राशि में"],

@@ -57,7 +57,7 @@ export function ToolReport({ locale, kind, name, data, status, profiles }: {
         <section className="tools-result tools-hero">
           {display.kind === 'numerology' && display.birthDate && <p>{c.toolsFromBirth
             .replace('{date}', new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(display.birthDate)))
-            .replace('{name}', name)}</p>}
+            .replace('{name}', () => name)}</p>}
           {display.kind === 'numerology' && display.birth && display.life ? <>
             <h2>{c.toolsNumberSummary.replace('{birth}', display.birth).replace('{life}', display.life)}</h2>
             <p>{display.lines.join(' ') || c.comingSoon}</p>
@@ -68,7 +68,7 @@ export function ToolReport({ locale, kind, name, data, status, profiles }: {
           <dl className="more-support-card">
             {row(c.namesBirthNumber, display.kind === 'numerology' ? display.birthWithPlanet : null)}
             {row(c.reportLiveLifePath, display.kind === 'numerology' ? display.lifeWithPlanet : null)}
-            {row(c.toolsNameNumberLabel.replace('{name}', name || c.dsName), display.kind === 'numerology' ? display.nameWithPlanet : null)}
+            {row(c.toolsNameNumberLabel.replace('{name}', () => name || c.dsName), display.kind === 'numerology' ? display.nameWithPlanet : null)}
           </dl>
         </section>
         <section className="tools-result">

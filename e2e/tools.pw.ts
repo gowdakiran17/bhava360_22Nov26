@@ -7,13 +7,16 @@ import { catalogue } from '../packages/i18n/src';
 const c = catalogue('en');
 
 async function sectionOrder(page: Page, labels: readonly string[]) {
-  const html = await page.locator('main').innerText();
-  let offset = -1;
-  for (const label of labels) {
-    const next = html.indexOf(label, offset + 1);
-    expect(next, label).toBeGreaterThan(offset);
-    offset = next;
-  }
+  await expect.poll(async () => {
+    const text = (await page.locator('main').textContent() ?? '').replace(/\s+/g, ' ').toLowerCase();
+    let offset = -1;
+    for (const label of labels) {
+      const next = text.indexOf(label.toLowerCase(), offset + 1);
+      if (next < 0) return label;
+      offset = next;
+    }
+    return null;
+  }, { message: 'Sections appear in spec order: ' + labels.join(', ') }).toBeNull();
 }
 
 test('views Tools with synthetically created profiles and keeps private results scoped', async ({ page, context }, info) => {
@@ -80,6 +83,7 @@ test('views Tools with synthetically created profiles and keeps private results 
       await expect(page.getByRole('heading', { name: title, level: 1, exact: true })).toBeVisible();
       await expect(page.getByText(sections.at(-1)!, { exact: id !== 'cars' })).toBeVisible();
       await sectionOrder(page, sections);
+      if (id === 'more') await expect(page.getByText(/^\d+ profiles$/)).toBeVisible();
       await capture(id);
     }
     const checked = page.getByRole('heading', { name: 'Asha', level: 2, exact: true });

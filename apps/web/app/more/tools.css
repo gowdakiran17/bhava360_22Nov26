@@ -60,3 +60,28 @@
 .more-support-card dd {
   margin-inline-start: auto;
 }
+
+.tools-header button {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.tools-list a.more-support-row {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.tools-name-input input {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--chipline);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}

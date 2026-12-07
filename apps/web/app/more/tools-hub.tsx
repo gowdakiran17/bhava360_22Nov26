@@ -42,7 +42,7 @@ export function ToolsHub({ locale, count, status, retry }: {
         <strong>{title}</strong><span className="more-description">{subtitle}</span>
       </a>)}
     </div>
-    <div className="more-support-card">
+    <div className="more-support-card tools-list">
       {menu.rows.map(([title, subtitle, path]) => <a className="more-support-row" key={path} href={toolsHref(path, locale)}>
         <span className="more-support-copy"><strong>{title}</strong><span className="more-description">{subtitle}</span></span>
         <GlyphIcon name="chev" size={16} />

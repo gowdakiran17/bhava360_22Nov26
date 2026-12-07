@@ -161,7 +161,7 @@ export function LiveBabyNames({
 
   return (
     <>
-      {view === 'profile' ? <BabySounds locale={locale} saved={load.data ?? undefined} fallback={unavailable} /> : <LiveNamesView
+      {view === 'profile' ? <BabySounds key={load.data?.profileId ?? ''} locale={locale} saved={load.data ?? undefined} fallback={unavailable} /> : <LiveNamesView
         key={load.data?.profileId ?? ''}
         locale={locale}
         initial={view}

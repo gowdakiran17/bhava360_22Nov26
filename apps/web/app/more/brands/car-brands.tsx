@@ -68,7 +68,7 @@ export function CarList({ locale, name, rows, base, href, sample, rising }: {
       </button>)}
     </div>}
     {sample ? <p className="car-safety">{t('brandsCarSafety')}</p>
-      : rising && <p>{c.toolsCarIntro.replace('{name}', name).replace('{sign}', c[`chart${rising}`])}</p>}
+      : rising && <p>{c.toolsCarIntro.replace('{name}', () => name).replace('{sign}', c[`chart${rising}`])}</p>}
     {!hasBands && <a href={href('/more/me/family')}>{t('brandsAddTimeTitle')}</a>}
     <div className="car-results" aria-live="polite">
       {!filtered.length && <p>{filter === 'all' ? t('brandsMissing') : brandsNamesCopy(locale).brandsTrySearch}</p>}
@@ -163,7 +163,7 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain }: 
     <Card label={t('brandsStarLabel')}>
       <h4>{star} · {t('brandsPadaN', { n: pada })}</h4>
       <p>{t('brandsInSign', { sign: c[`chart${sign}`] })}.</p>
-      <p title={reading.sound}>{t('brandsFromSound', { name })}{!sample && <> (“{reading.sound}”)</>}</p>
+      <p title={reading.sound}>{t(sample ? 'brandsFromSound' : 'brandsFromSoundWithValue', { name, sound: reading.sound })}</p>
     </Card>
     {activation && house ? <>
       <Card label={t('brandsWhereLands')}>
