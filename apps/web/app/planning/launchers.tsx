@@ -1,7 +1,13 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { Card } from '@bhava360/ui';
+import type { Pick, PlannerData } from './data';
 
-export function PlanningLaunchers({ locale }: { locale: Locale }) {
+export function PlanningLaunchers({ locale, upcoming, datePart, onDay }: {
+  locale: Locale;
+  upcoming?: Pick;
+  datePart?: PlannerData['datePart'];
+  onDay: (day: number) => void;
+}) {
   const c = catalogue(locale);
   const tiles = [
     ['dates', c.datesTitle, c.planningActivityCount],
@@ -15,7 +21,7 @@ export function PlanningLaunchers({ locale }: { locale: Locale }) {
     ['', c.planningMonthView, c.planningMonthDetail, 'view=month#plan-dates'],
     ['festivals', c.festivalsEclipses, c.planningEclipseDetail, '#festival-eclipses'],
     ['decisions/city', c.planningCityCheck, c.planningCityDetail],
-    ['dates', c.planningPartnerDates, c.planningPartnerDetail, 'activity=marriage'],
+    ['dates/range', c.planningPartnerDates, c.planningPartnerDetail, 'activity=marriage'],
   ];
 
   function link([path, heading, detail, query]: string[]) {
@@ -26,9 +32,14 @@ export function PlanningLaunchers({ locale }: { locale: Locale }) {
   }
 
   return <section className="plan-launchers" aria-label={c.navPlanning}>
-    <h2>{c.navPlanning}</h2>
     <p>{c.planningIntro}</p>
     <div className="plan-launcher-grid">{tiles.map(tile => <Card key={tile[0]}>{link(tile)}</Card>)}</div>
     <Card><div className="plan-launcher-rows">{rows.map(link)}</div></Card>
+    <Card title={c.homeUpcoming}>
+      {upcoming && datePart ? <button type="button" className="plan-link" onClick={() => onDay(upcoming.day)}>
+        {datePart(upcoming.day, { weekday: 'short', month: 'short', day: 'numeric' })}
+        {' · '}{upcoming.title}{upcoming.windows[0] && ' · ' + upcoming.windows[0]}
+      </button> : <p>{c.comingSoon}</p>}
+    </Card>
   </section>;
 }

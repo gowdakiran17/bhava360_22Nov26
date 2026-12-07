@@ -317,3 +317,5 @@
 
 .city-check { display: grid; gap: 12px; margin-block: 16px; }
 .city-check :is(h2, p, a) + p { margin-top: 8px; }
+.city-check-input { min-width: 0; margin: 0; padding: 0; border: 0; }
+.decisions-shell .decisions-intro { margin-block: 12px; }

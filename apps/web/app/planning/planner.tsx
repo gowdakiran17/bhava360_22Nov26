@@ -212,7 +212,7 @@ export function PlannerView({
     <div className="home-feed planner">
       <Hero
         greeting={
-          <>
+          showLaunchers ? c.navPlanning : <>
             {c.plannerHero} <em>{c.plannerHeroEm}</em>
           </>
         }
@@ -236,7 +236,7 @@ export function PlannerView({
         }
       />
       <div className="plan-content">
-        {showLaunchers && <PlanningLaunchers locale={locale} />}
+        {showLaunchers && <PlanningLaunchers locale={locale} upcoming={picks[0]} datePart={data?.datePart} onDay={n => day(n, data)} />}
         {auth === 'signed-out' && <SignInCard locale={locale} />}
         {auth !== 'signed-out' && <><section>
           <header className="plan-heading">
