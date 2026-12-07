@@ -1568,7 +1568,7 @@ it('updates Home when one session switches among the five synthetic birth profil
 
 it('queues consumer export once, schedules account deletion, and revokes every session', async () => {
   const auth = await login('email', 'dev@example.test');
-  const second = await login('email', 'dev@example.test');
+  const second = await login('phone', '9000000005');
   expect((await call('requests', 'POST', { kind: 'other' }, auth)).status).toBe(400);
   expect((await call('requests', 'POST', { kind: 'export' }, '')).status).toBe(401);
   const responses = await Promise.all([
