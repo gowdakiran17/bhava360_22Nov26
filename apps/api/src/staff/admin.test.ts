@@ -457,6 +457,42 @@ it('accepts the admin host and the configured API host while enforcing the admin
     vi.unstubAllEnvs();
   }
 });
+it('lists staff access for operations roles without disclosing credential material', async () => {
+  const response = await call(jars.owner, 'staff/role');
+  expect(response.status).toBe(200);
+  const directory = await response.json();
+  expect(directory).toEqual(expect.arrayContaining([
+    expect.objectContaining({ role: 'owner', enrolled: true, last_active: expect.any(String) }),
+  ]));
+  for (const member of directory) {
+    expect(Object.keys(member).sort()).toEqual(['assigned_locale', 'enrolled', 'id', 'last_active', 'role']);
+  }
+  expect((await call(jars.tester, 'staff/role')).status).toBe(403);
+});
+
+it('returns KB review metadata without exposing copy or another reviewer locale', async () => {
+  const key = 'fixture.admin.review';
+  await pool.query(
+    "INSERT INTO rule_catalogue(rule_key,source_path,state,draft_patch) VALUES($1,$2,'draft',$3)",
+    [key, 'fixture/review.yaml', JSON.stringify({ topic: 'fixture', user_text: { en: 'Synthetic copy', hi: 'परीक्षण' } })],
+  );
+  try {
+    const owner = await call(jars.owner, 'kb?view=review');
+    expect(owner.status).toBe(200);
+    expect((await owner.json()).find((row: { id: string }) => row.id === key)).toEqual({
+      id: key, state: 'draft', topic: 'fixture', tier: null,
+      languages: { en: true, kn: false, hi: true },
+    });
+    const reviewer = await call(jars['native-language reviewer'], 'kb?view=review');
+    expect(reviewer.status).toBe(200);
+    expect((await reviewer.json()).find((row: { id: string }) => row.id === key)).toEqual({
+      id: key, state: 'draft', topic: 'fixture', tier: null, languages: { kn: false },
+    });
+  } finally {
+    await pool.query('DELETE FROM rule_catalogue WHERE rule_key=$1', [key]);
+  }
+});
+
 it('enforces role restrictions on every protected route before processing input', async () => {
   for (const role of roles) {
     for (const op of Object.keys(policy) as Action[]) {
@@ -508,6 +544,9 @@ it('requires an audited reason for sensitive access and scopes inspections and e
   expect((await call(jars.tester, 'inspector', car)).status).toBe(403);
   expect((await call(jars.support, 'inspector', car)).status).toBe(403);
   const carPreview = await (await call(jars.admin, 'inspector', car)).json();
+  expect(carPreview.reading).toMatchObject({
+    name: 'Toyota', sound: 'To', star: 'Uttara Phalguni', pada: 2, sign: 'Virgo',
+  });
   expect(carPreview.trace).toContain('First sound To → Uttara Phalguni, pada 2, Virgo. Star lord: Sun.');
   expect(carPreview.trace).toContainEqual(expect.stringMatching(/^Whole-sign fallback: house \d+\./));
   const boundary = await (await call(jars.tester, 'inspector', {

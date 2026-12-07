@@ -3,8 +3,8 @@
 import type { ReactNode } from 'react';
 import { catalogue, type Locale } from '../../../packages/i18n/src';
 
-export const operationScreens = ['native', 'remedies', 'notifications', 'payments', 'requests', 'staff'] as const;
-export type OperationScreen = typeof operationScreens[number];
+import type { OperationScreen } from './operations-routes';
+
 type Copy = ReturnType<typeof catalogue>;
 type Key = keyof Copy;
 

@@ -142,11 +142,14 @@ body:has(dialog[open]) .shell > .notice { display: none; }
 .operational-view .table { overflow-x: auto; }
 @media (max-width: 640px) {
   .shell { display: block; }
-  .sidebar { position: static; width: auto; }
-  .sidebar nav { display: flex; overflow-x: auto; gap: 12px; }
-  .sidebar .nav-group { flex: 0 0 auto; }
+  .sidebar { padding: 12px 10px; border-right: 0; }
+  .sidebar nav { display: flex; overflow-x: auto; gap: 4px; }
+  .sidebar .nav-group { display: flex; flex: 0 0 auto; margin: 0; }
+  .sidebar .nav-group p { display: none; }
+  .sidebar .nav-group a { white-space: nowrap; height: 32px; }
+  .sidebar .account { margin-top: 8px; padding-top: 8px; }
   .topbar { flex-wrap: wrap; }
-  .content { padding: 16px; }
-  .content .columns { grid-template-columns: minmax(0, 1fr); }
+  main.content { padding: 16px; }
+  .content .columns, .content .stack { grid-template-columns: minmax(0, 1fr); }
   .content .table { overflow-x: auto; }
 }
