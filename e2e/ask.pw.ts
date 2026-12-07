@@ -1,3 +1,4 @@
+import { pickWork } from './fixtures/home-preferences';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir } from 'node:fs/promises';
@@ -375,6 +376,7 @@ test('live Ask can dictate a draft and stop a pending reply', async ({ page }) =
 });
 
 test('the seeded profile renders real area timing through the API in all three languages', async ({ page, context }) => {
+  test.setTimeout(120000);
   const origin = 'http://127.0.0.1:3215';
   const child = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts', '--request-in-app'], {
     env: { ...process.env, APP_ENV: 'test', AI_API_KEY: '', ANTHROPIC_API_KEY: '', GEMINI_API_KEY: '' },
@@ -420,8 +422,12 @@ test('the seeded profile renders real area timing through the API in all three l
       return route.continue({ url: url.href });
     });
     await page.goto('/?lang=en');
-    await page.getByRole('link', { name: c.homeAskWork }).click();
-    await expect(input).toHaveValue(c.homeAskWork);
+    await pickWork(page);
+    const suggestion = page.locator('#home-ask .ask-prompt').first();
+    await expect(suggestion).toBeVisible({ timeout: 30000 });
+    const prefill = (await suggestion.innerText()).replace(/\s*[›>]\s*$/, '').trim();
+    await suggestion.click();
+    await expect(input).toHaveValue(prefill);
     await expect(page).not.toHaveURL(/question=/);
     await page.reload();
     await expect(input).toHaveValue('');

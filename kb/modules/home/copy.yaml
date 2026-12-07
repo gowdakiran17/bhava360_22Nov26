@@ -403,4 +403,980 @@ messages:
     en: reflection
     kn: ಚಿಂತನೆ
     hi: चिंतन
+  today-verdict-Supportive:
+    en: "{name}, you may find it easier to move work forward today."
+    kn: "{name}, ಇಂದು ಕೆಲಸ ಮುಂದುವರಿಸುವುದು ಸುಲಭವಾಗಬಹುದು."
+    hi: "{name}, आज काम आगे बढ़ाना आसान हो सकता है।"
+  today-verdict-Steady:
+    en: "{name}, a familiar routine may suit today."
+    kn: "{name}, ಇಂದು ಪರಿಚಿತ ದಿನಚರಿ ಹೊಂದಬಹುದು."
+    hi: "{name}, आज परिचित दिनचर्या अनुकूल हो सकती है।"
+  today-verdict-Take care:
+    en: "{name}, you may prefer a lighter schedule today."
+    kn: "{name}, ಇಂದು ವಿರಾಮಕ್ಕೆ ಸಮಯ ಹೊಂದಬಹುದು."
+    hi: "{name}, आज हल्की दिनचर्या अनुकूल हो सकती है।"
+  today-ask-start:
+    en: When may I consider a new start?
+    kn: ಹೊಸ ಆರಂಭಕ್ಕೆ ಯಾವ ಸಮಯ ಹೊಂದಬಹುದು?
+    hi: नई शुरुआत के लिए कौन सा समय अनुकूल हो सकता है?
+  today-ask-period:
+    en: What may the current period mean for work?
+    kn: ಈ ಪ್ರಸ್ತುತ ದಶೆ ಕೆಲಸಕ್ಕೆ ಏನು ಸೂಚಿಸಬಹುದು?
+    hi: वर्तमान दशा काम के लिए क्या संकेत दे सकती है?
+  today-ask-saturn:
+    en: How can I plan spending during this Saturn phase?
+    kn: ಈ ಶನಿ ಹಂತದಲ್ಲಿ ಖರ್ಚನ್ನು ಹೇಗೆ ಯೋಜಿಸಬಹುದು?
+    hi: शनि के इस चरण में खर्च की योजना कैसे बना सकते हैं?
+  today-ask-birth-time:
+    en: How can I find a birth time?
+    kn: ಜನ್ಮ ಸಮಯ ಹೇಗೆ ತಿಳಿಯಬಹುದು?
+    hi: अपना जन्म समय कैसे जान सकते हैं?
+  today-may-favour:
+    en: Some tasks may suit the Moon's current star.
+    kn: ಕೆಲವು ಕೆಲಸಗಳಿಗೆ ಈಗಿನ ಚಂದ್ರ ನಕ್ಷತ್ರ ಹೊಂದಬಹುದು.
+    hi: चंद्रमा का वर्तमान नक्षत्र कुछ कामों के लिए अनुकूल हो सकता है।
+  today-go-easy:
+    en: Some plans may benefit from more time.
+    kn: ಕೆಲವು ಯೋಜನೆಗಳಿಗೆ ಹೆಚ್ಚು ಸಮಯ ನೆರವಾಗಬಹುದು.
+    hi: कुछ योजनाओं में अधिक समय मदद कर सकता है।
+  v14-work-answer-good:
+    en: "A supportive time to talk to your manager: {window}."
+    kn: "ಮೇಲಧಿಕಾರಿಯೊಂದಿಗೆ ಮಾತನಾಡಲು ಬೆಂಬಲಕಾರಿ ಸಮಯ: {window}."
+    hi: "मैनेजर से बात करने के लिए सहायक समय: {window}।"
+  v14-work-answer-steady:
+    en: "A steady day for work. {window} is the better time for an important talk."
+    kn: "ಕೆಲಸಕ್ಕೆ ಸ್ಥಿರ ದಿನ. ಮುಖ್ಯ ಮಾತುಕತೆಗೆ {window} ಉತ್ತಮ ಸಮಯ."
+    hi: "काम के लिए स्थिर दिन। ज़रूरी बातचीत के लिए {window} बेहतर समय है।"
+  v14-work-hold:
+    en: "Use the rest of the day to finish and follow up. Keep resigning, signing an offer or asking for a raise for another day."
+    kn: "ದಿನದ ಉಳಿದ ಸಮಯವನ್ನು ಮುಗಿಸಲು ಮತ್ತು ಅನುಸರಿಸಲು ಬಳಸಿ. ರಾಜೀನಾಮೆ, ಆಫರ್‌ಗೆ ಸಹಿ ಅಥವಾ ಸಂಬಳ ಏರಿಕೆಯ ಕೋರಿಕೆಯನ್ನು ಇನ್ನೊಂದು ದಿನಕ್ಕೆ ಇಡಿ."
+    hi: "दिन का बाक़ी समय काम पूरे करने और फ़ॉलो-अप में लगाएँ। इस्तीफ़ा, ऑफ़र पर हस्ताक्षर या वेतन बढ़ाने की माँग किसी और दिन के लिए रखें।"
+  v14-work-why:
+    en: "from {time} the Moon moves to a part of the sky that may support your work, and your birth star is supportive until {until}. Today's lunar day suits finishing rather than starting, so it is a day for reviews, not big moves."
+    kn: "{time}ರಿಂದ ಚಂದ್ರ ನಿಮ್ಮ ಕೆಲಸಕ್ಕೆ ಬೆಂಬಲ ನೀಡಬಹುದಾದ ಆಕಾಶದ ಭಾಗಕ್ಕೆ ಸಾಗುತ್ತಾನೆ, ಮತ್ತು ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರ {until}ರವರೆಗೆ ಬೆಂಬಲಕಾರಿ. ಇಂದಿನ ತಿಥಿ ಆರಂಭಕ್ಕಿಂತ ಮುಗಿಸುವುದಕ್ಕೆ ಹೊಂದುತ್ತದೆ, ಆದ್ದರಿಂದ ಇದು ಪರಿಶೀಲನೆಯ ದಿನ, ದೊಡ್ಡ ನಡೆಗಳ ದಿನವಲ್ಲ."
+    hi: "{time} से चंद्रमा आकाश के उस हिस्से में जाता है जो आपके काम में साथ दे सकता है, और आपका जन्म नक्षत्र {until} तक अनुकूल है। आज की तिथि शुरू करने से ज़्यादा पूरा करने के अनुकूल है, इसलिए यह समीक्षा का दिन है, बड़े क़दमों का नहीं।"
+  v14-work-why-nostar:
+    en: "{unknownLine} Today's lunar day suits finishing. Your personal star check needs a birth time."
+    kn: "{unknownLine} ಇಂದಿನ ತಿಥಿ ಮುಗಿಸುವುದಕ್ಕೆ ಹೊಂದುತ್ತದೆ. ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ನಕ್ಷತ್ರ ಪರಿಶೀಲನೆಗೆ ಜನ್ಮ ಸಮಯ ಬೇಕು."
+    hi: "{unknownLine} आज की तिथि पूरा करने के अनुकूल है। आपके निजी नक्षत्र की जाँच के लिए जन्म समय चाहिए।"
+  v14-business-answer:
+    en: "A steady day for collecting payments and follow-ups. Hold the signing and the big meetings."
+    kn: "ಪಾವತಿ ವಸೂಲಿ ಮತ್ತು ಅನುಸರಣೆಗೆ ಸ್ಥಿರ ದಿನ. ಸಹಿ ಮತ್ತು ದೊಡ್ಡ ಭೇಟಿಗಳನ್ನು ಮುಂದೂಡಿ."
+    hi: "भुगतान वसूली और फ़ॉलो-अप के लिए स्थिर दिन। हस्ताक्षर और बड़ी मुलाक़ातें टालें।"
+  v14-business-hold:
+    en: "A client meeting, a launch or a big deal may suit {nextDay}, {window}."
+    kn: "ಗ್ರಾಹಕರ ಭೇಟಿ, ಆರಂಭ ಅಥವಾ ದೊಡ್ಡ ಒಪ್ಪಂದ {nextDay}, {window}ಕ್ಕೆ ಹೊಂದಬಹುದು."
+    hi: "ग्राहक से मुलाक़ात, शुरुआत या बड़ा सौदा {nextDay}, {window} के अनुकूल हो सकता है।"
+  v14-business-why:
+    en: "today's lunar day ({tithi}) is kept for clearing and completing, not for beginnings. Rahu Kalam and the Vishti stretch (till {vishtiEnd}) leave no good window for a signing or a client meeting today, and after {until} your birth star asks you to go gently."
+    kn: "ಇಂದಿನ ತಿಥಿ ({tithi}) ಆರಂಭಕ್ಕಲ್ಲ, ಮುಗಿಸಲು ಮತ್ತು ಸ್ವಚ್ಛಗೊಳಿಸಲು ಮೀಸಲು. ರಾಹುಕಾಲ ಮತ್ತು ವಿಷ್ಟಿ ಅವಧಿ ({vishtiEnd}ರವರೆಗೆ) ಇಂದು ಸಹಿ ಅಥವಾ ಗ್ರಾಹಕರ ಭೇಟಿಗೆ ಒಳ್ಳೆಯ ಸಮಯ ಬಿಡುವುದಿಲ್ಲ, ಮತ್ತು {until}ರ ನಂತರ ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರ ಮೆಲ್ಲಗೆ ಸಾಗಲು ಹೇಳುತ್ತದೆ."
+    hi: "आज की तिथि ({tithi}) शुरुआत के लिए नहीं, समेटने और पूरा करने के लिए मानी जाती है। राहुकाल और विष्टि की अवधि ({vishtiEnd} तक) आज हस्ताक्षर या ग्राहक से मुलाक़ात के लिए कोई अच्छा समय नहीं छोड़ती, और {until} के बाद आपका जन्म नक्षत्र धीरे चलने को कहता है।"
+  v14-family-answer:
+    en: "A steady day for the children's studies. Keep first meetings and ceremonies for another day."
+    kn: "ಮಕ್ಕಳ ಓದಿಗೆ ಸ್ಥಿರ ದಿನ. ಮೊದಲ ಭೇಟಿ ಮತ್ತು ಸಮಾರಂಭಗಳನ್ನು ಇನ್ನೊಂದು ದಿನಕ್ಕೆ ಇಡಿ."
+    hi: "बच्चों की पढ़ाई के लिए स्थिर दिन। पहली मुलाक़ात और समारोह किसी और दिन के लिए रखें।"
+  v14-family-hold:
+    en: "{child}'s day looks steady for revision. A first meeting for {grownChild}'s marriage talks may suit {nextDay}, {window}."
+    kn: "{child} ಅವರ ದಿನ ಪುನರಾವರ್ತನೆಗೆ ಸ್ಥಿರವಾಗಿ ಕಾಣುತ್ತದೆ. {grownChild} ಅವರ ಮದುವೆ ಮಾತುಕತೆಯ ಮೊದಲ ಭೇಟಿ {nextDay}, {window}ಕ್ಕೆ ಹೊಂದಬಹುದು."
+    hi: "{child} का दिन दोहराई के लिए स्थिर दिखता है। {grownChild} की शादी की बातचीत की पहली मुलाक़ात {nextDay}, {window} के अनुकूल हो सकती है।"
+  v14-family-why:
+    en: "each family member's day is read from their own birth star and Moon: {steadyNames} look steady today, and {quietNames} may ask for a quieter day. Rahu Kalam and the Vishti stretch (till {vishtiEnd}) leave no good window for a first visit or ceremony today."
+    kn: "ಕುಟುಂಬದ ಪ್ರತಿ ಸದಸ್ಯರ ದಿನವನ್ನು ಅವರ ಸ್ವಂತ ಜನ್ಮ ನಕ್ಷತ್ರ ಮತ್ತು ಚಂದ್ರನಿಂದ ಓದಲಾಗುತ್ತದೆ: {steadyNames} ಅವರಿಗೆ ಇಂದು ಸ್ಥಿರ, {quietNames} ಅವರಿಗೆ ಶಾಂತ ದಿನ ಬೇಕಾಗಬಹುದು. ರಾಹುಕಾಲ ಮತ್ತು ವಿಷ್ಟಿ ಅವಧಿ ({vishtiEnd}ರವರೆಗೆ) ಇಂದು ಮೊದಲ ಭೇಟಿ ಅಥವಾ ಸಮಾರಂಭಕ್ಕೆ ಒಳ್ಳೆಯ ಸಮಯ ಬಿಡುವುದಿಲ್ಲ."
+    hi: "परिवार के हर सदस्य का दिन उनके अपने जन्म नक्षत्र और चंद्रमा से पढ़ा जाता है: {steadyNames} के लिए आज स्थिर है, और {quietNames} को शांत दिन चाहिए हो सकता है। राहुकाल और विष्टि की अवधि ({vishtiEnd} तक) आज पहली मुलाक़ात या समारोह के लिए कोई अच्छा समय नहीं छोड़ती।"
+  v14-tough-answer:
+    en: "Take one small step today. {window} is a steady time to deal with what you have been putting off."
+    kn: "ಇಂದು ಒಂದು ಸಣ್ಣ ಹೆಜ್ಜೆ ಇಡಿ. ನೀವು ಮುಂದೂಡುತ್ತಿದ್ದದ್ದನ್ನು ನಿಭಾಯಿಸಲು {window} ಸ್ಥಿರ ಸಮಯ."
+    hi: "आज एक छोटा क़दम उठाइए। जिसे आप टालते आ रहे हैं, उसे निपटाने के लिए {window} स्थिर समय है।"
+  v14-tough-hold:
+    en: "After that, keep the day simple. Rest early this evening: your star asks you to go gently after {until}."
+    kn: "ಅದರ ನಂತರ ದಿನವನ್ನು ಸರಳವಾಗಿಡಿ. ಈ ಸಂಜೆ ಬೇಗ ವಿಶ್ರಾಂತಿ ಪಡೆಯಿರಿ: {until}ರ ನಂತರ ನಿಮ್ಮ ನಕ್ಷತ್ರ ಮೆಲ್ಲಗೆ ಸಾಗಲು ಹೇಳುತ್ತದೆ."
+    hi: "उसके बाद दिन को सरल रखें। आज शाम जल्दी आराम करें: {until} के बाद आपका नक्षत्र धीरे चलने को कहता है।"
+  v14-tough-why:
+    en: "Rahu Kalam ends at {rahuEnd} and Yamaganda starts at {yamaStart}, so the time between is the steadier part of the morning for routine things. You are in {satiPhase}"
+    kn: "ರಾಹುಕಾಲ {rahuEnd}ಕ್ಕೆ ಮುಗಿಯುತ್ತದೆ ಮತ್ತು ಯಮಗಣ್ಡ {yamaStart}ಕ್ಕೆ ಆರಂಭವಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ಅದರ ನಡುವಿನ ಸಮಯ ದಿನನಿತ್ಯದ ಕೆಲಸಗಳಿಗೆ ಬೆಳಗಿನ ಸ್ಥಿರ ಭಾಗ. ನೀವು {satiPhase}"
+    hi: "राहुकाल {rahuEnd} पर खत्म होता है और यमगण्ड {yamaStart} पर शुरू होता है, इसलिए बीच का समय रोज़ के कामों के लिए सुबह का स्थिर हिस्सा है। आप {satiPhase}"
+  v14-sati-phase-closing:
+    en: "the last phase of Saturn's long cycle, which tradition links with slow progress that eases toward its end."
+    kn: "ಶನಿಯ ದೀರ್ಘ ಚಕ್ರದ ಕೊನೆಯ ಹಂತದಲ್ಲಿದ್ದೀರಿ; ಸಂಪ್ರದಾಯದಲ್ಲಿ ಇದನ್ನು ನಿಧಾನ ಪ್ರಗತಿಯೊಂದಿಗೆ ಜೋಡಿಸಲಾಗುತ್ತದೆ, ಅದು ಕೊನೆಯತ್ತ ಸರಾಗವಾಗುತ್ತದೆ."
+    hi: "शनि के लंबे चक्र के अंतिम चरण में हैं; परंपरा इसे धीमी प्रगति से जोड़ती है जो अंत की ओर आसान होती जाती है।"
+  v14-sati-phase-rising:
+    en: "the first phase of Saturn's long cycle, which tradition links with a slower pace and a steady build-up."
+    kn: "ಶನಿಯ ದೀರ್ಘ ಚಕ್ರದ ಮೊದಲ ಹಂತದಲ್ಲಿದ್ದೀರಿ; ಸಂಪ್ರದಾಯದಲ್ಲಿ ಇದನ್ನು ನಿಧಾನ ವೇಗ ಮತ್ತು ಸ್ಥಿರ ನಿರ್ಮಾಣದೊಂದಿಗೆ ಜೋಡಿಸಲಾಗುತ್ತದೆ."
+    hi: "शनि के लंबे चक्र के पहले चरण में हैं; परंपरा इसे धीमी गति और स्थिर निर्माण से जोड़ती है।"
+  v14-sati-phase-middle:
+    en: "the middle phase of Saturn's long cycle, which tradition links with patience and steady routine."
+    kn: "ಶನಿಯ ದೀರ್ಘ ಚಕ್ರದ ಮಧ್ಯ ಹಂತದಲ್ಲಿದ್ದೀರಿ; ಸಂಪ್ರದಾಯದಲ್ಲಿ ಇದನ್ನು ತಾಳ್ಮೆ ಮತ್ತು ಸ್ಥಿರ ದಿನಚರಿಯೊಂದಿಗೆ ಜೋಡಿಸಲಾಗುತ್ತದೆ."
+    hi: "शनि के लंबे चक्र के मध्य चरण में हैं; परंपरा इसे धैर्य और स्थिर दिनचर्या से जोड़ती है।"
+  v14-low-answer:
+    en: "A steady day. Keep to routine and finish what is open."
+    kn: "ಸ್ಥಿರ ದಿನ. ದಿನನಿತ್ಯದ ಕೆಲಸದಲ್ಲಿರಿ ಮತ್ತು ಬಾಕಿ ಇರುವುದನ್ನು ಮುಗಿಸಿ."
+    hi: "स्थिर दिन। रोज़ की दिनचर्या रखें और जो बाक़ी है उसे पूरा करें।"
+  v14-low-hold:
+    en: "Choose what matters to you below to see answers for your work, family or business."
+    kn: "ನಿಮ್ಮ ಕೆಲಸ, ಕುಟುಂಬ ಅಥವಾ ವ್ಯಾಪಾರದ ಉತ್ತರಗಳನ್ನು ನೋಡಲು ಕೆಳಗೆ ನಿಮಗೆ ಮುಖ್ಯವಾದುದನ್ನು ಆರಿಸಿ."
+    hi: "अपने काम, परिवार या व्यापार के जवाब देखने के लिए नीचे अपने लिए ज़रूरी विषय चुनें।"
+  v14-low-line:
+    en: "Today is {tithi}, a day many keep for finishing and clearing."
+    kn: "ಇಂದು {tithi}, ಅನೇಕರು ಮುಗಿಸಲು ಮತ್ತು ಸ್ವಚ್ಛಗೊಳಿಸಲು ಮೀಸಲಿಡುವ ದಿನ."
+    hi: "आज {tithi} है, जिसे बहुत से लोग काम पूरे करने और समेटने के लिए रखते हैं।"
+  v14-low-why:
+    en: "this is the general reading for the lunar day. Your own star and Moon need your personal data to load."
+    kn: "ಇದು ತಿಥಿಗೆ ಸಾಮಾನ್ಯ ವಿವರಣೆ. ನಿಮ್ಮದೇ ನಕ್ಷತ್ರ ಮತ್ತು ಚಂದ್ರನಿಗೆ ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ ಲೋಡ್ ಆಗಬೇಕು."
+    hi: "यह तिथि की सामान्य व्याख्या है। आपके अपने नक्षत्र और चंद्रमा के लिए आपका निजी डेटा लोड होना चाहिए।"
+  v14-act-work-talk-title:
+    en: "Talk to your manager"
+    kn: "ಮೇಲಧಿಕಾರಿಯೊಂದಿಗೆ ಮಾತನಾಡಿ"
+    hi: "अपने मैनेजर से बात करें"
+  v14-act-work-talk-text:
+    en: "Best {window}. Lead with what you have finished."
+    kn: "ಉತ್ತಮ ಸಮಯ {window}. ನೀವು ಮುಗಿಸಿದ್ದನ್ನು ಮೊದಲು ಹೇಳಿ."
+    hi: "सबसे अच्छा समय {window}। जो आपने पूरा किया है उसी से शुरू करें।"
+  v14-act-work-interview-title:
+    en: "Interview or important call"
+    kn: "ಸಂದರ್ಶನ ಅಥವಾ ಮುಖ್ಯ ಕರೆ"
+    hi: "इंटरव्यू या ज़रूरी कॉल"
+  v14-act-work-interview-text:
+    en: "Try for {window}. After {until}, keep calls short."
+    kn: "{window} ಪ್ರಯತ್ನಿಸಿ. {until}ರ ನಂತರ ಕರೆಗಳನ್ನು ಚಿಕ್ಕದಾಗಿಡಿ."
+    hi: "{window} का समय आज़माएँ। {until} के बाद कॉल छोटी रखें।"
+  v14-act-work-interview-text-nostar:
+    en: "Try for {window}. Your own check needs a birth time."
+    kn: "{window} ಪ್ರಯತ್ನಿಸಿ. ನಿಮ್ಮ ಸ್ವಂತ ಪರಿಶೀಲನೆಗೆ ಜನ್ಮ ಸಮಯ ಬೇಕು."
+    hi: "{window} आज़माइए। आपकी अपनी जाँच के लिए जन्म समय चाहिए।"
+  v14-act-work-finish-title:
+    en: "Finish reports, clear follow-ups"
+    kn: "ವರದಿ ಮುಗಿಸಿ, ಅನುಸರಣೆಗಳನ್ನು ಮುಗಿಸಿ"
+    hi: "रिपोर्ट पूरी करें, फ़ॉलो-अप निपटाएँ"
+  v14-act-work-finish-text:
+    en: "Steady until {until}. The lunar day favours closing open work."
+    kn: "{until}ರವರೆಗೆ ಸ್ಥಿರ. ತಿಥಿ ತೆರೆದಿರುವ ಕೆಲಸ ಮುಗಿಸಲು ಅನುಕೂಲ."
+    hi: "{until} तक स्थिर। तिथि खुले काम निपटाने के अनुकूल है।"
+  v14-act-work-bigstep-title:
+    en: "Resign, accept an offer, ask for a raise"
+    kn: "ರಾಜೀನಾಮೆ, ಆಫರ್ ಒಪ್ಪಿಗೆ, ಸಂಬಳ ಏರಿಕೆಯ ಕೋರಿಕೆ"
+    hi: "इस्तीफ़ा, ऑफ़र स्वीकार करना, वेतन बढ़ाने की माँग"
+  v14-act-work-bigstep-text:
+    en: "Better another day. Your next good day for a big step may be {nextDay}, {window}."
+    kn: "ಇನ್ನೊಂದು ದಿನ ಉತ್ತಮ. ದೊಡ್ಡ ಹೆಜ್ಜೆಗೆ ನಿಮ್ಮ ಮುಂದಿನ ಒಳ್ಳೆಯ ದಿನ {nextDay}, {window} ಆಗಿರಬಹುದು."
+    hi: "किसी और दिन बेहतर। बड़े क़दम के लिए आपका अगला अच्छा दिन {nextDay}, {window} हो सकता है।"
+  v14-act-work-bigstep-text-nostar:
+    en: "Better another day. A widely good day for a big step may be {nextDay}, {window}. Add your birth time to see your own best days."
+    kn: "ಇನ್ನೊಂದು ದಿನ ಉತ್ತಮ. ದೊಡ್ಡ ಹೆಜ್ಜೆಗೆ ಎಲ್ಲರಿಗೂ ಒಳ್ಳೆಯ ದಿನ {nextDay}, {window} ಆಗಿರಬಹುದು. ನಿಮ್ಮದೇ ಉತ್ತಮ ದಿನಗಳನ್ನು ನೋಡಲು ಜನ್ಮ ಸಮಯ ಸೇರಿಸಿ."
+    hi: "किसी और दिन बेहतर। बड़े क़दम के लिए सबके लिए अच्छा दिन {nextDay}, {window} हो सकता है। अपने सबसे अच्छे दिन देखने के लिए जन्म समय जोड़ें।"
+  v14-act-biz-client-title:
+    en: "Client meeting or negotiation"
+    kn: "ಗ್ರಾಹಕರ ಭೇಟಿ ಅಥವಾ ಮಾತುಕತೆ"
+    hi: "ग्राहक से मुलाक़ात या बातचीत"
+  v14-act-biz-client-text:
+    en: "Best {window}."
+    kn: "ಉತ್ತಮ ಸಮಯ {window}."
+    hi: "सबसे अच्छा समय {window}।"
+  v14-act-biz-collect-title:
+    en: "Collect dues, send invoices"
+    kn: "ಬಾಕಿ ವಸೂಲಿ, ಇನ್‌ವಾಯ್ಸ್ ಕಳುಹಿಸಿ"
+    hi: "बकाया वसूलें, इनवॉइस भेजें"
+  v14-act-biz-collect-text:
+    en: "Steady until {until}. A day for closing open accounts."
+    kn: "{until}ರವರೆಗೆ ಸ್ಥಿರ. ತೆರೆದ ಖಾತೆಗಳನ್ನು ಮುಗಿಸುವ ದಿನ."
+    hi: "{until} तक स्थिर। खुले खाते निपटाने का दिन।"
+  v14-act-biz-trip-title:
+    en: "Short business trip"
+    kn: "ಚಿಕ್ಕ ವ್ಯಾಪಾರ ಪ್ರಯಾಣ"
+    hi: "छोटी व्यापार यात्रा"
+  v14-act-biz-trip-text:
+    en: "Better another day: {nextDay} from {time}. If you must set out today, wait until after {afterTime}; many avoid {direction} on a {weekday}, and {counter} first is the custom."
+    kn: "ಇನ್ನೊಂದು ದಿನ ಉತ್ತಮ: {nextDay}, {time}ರಿಂದ. ಇಂದೇ ಹೊರಡಲೇಬೇಕಾದರೆ {afterTime}ರ ನಂತರ ಹೊರಡಿ; {weekday} ಅನೇಕರು {direction} ದಿಕ್ಕನ್ನು ತಪ್ಪಿಸುತ್ತಾರೆ, ಮತ್ತು ಮೊದಲು {counter} ಸೇವಿಸುವುದು ವಾಡಿಕೆ."
+    hi: "किसी और दिन बेहतर: {nextDay}, {time} से। आज ही निकलना पड़े तो {afterTime} के बाद निकलें; {weekday} को बहुत से लोग {direction} दिशा से बचते हैं, और पहले {counter} लेना रिवाज़ है।"
+  v14-act-biz-sign-title:
+    en: "Sign a deal, launch, open a shop"
+    kn: "ಒಪ್ಪಂದಕ್ಕೆ ಸಹಿ, ಆರಂಭ, ಅಂಗಡಿ ತೆರೆಯುವುದು"
+    hi: "सौदे पर हस्ताक्षर, शुरुआत, दुकान खोलना"
+  v14-act-biz-sign-text:
+    en: "Better another day. Next good day: {nextDay}, {window}."
+    kn: "ಇನ್ನೊಂದು ದಿನ ಉತ್ತಮ. ಮುಂದಿನ ಒಳ್ಳೆಯ ದಿನ: {nextDay}, {window}."
+    hi: "किसी और दिन बेहतर। अगला अच्छा दिन: {nextDay}, {window}।"
+  v14-act-biz-purchase-title:
+    en: "Big purchase or stock"
+    kn: "ದೊಡ್ಡ ಖರೀದಿ ಅಥವಾ ದಾಸ್ತಾನು"
+    hi: "बड़ी ख़रीदारी या स्टॉक"
+  v14-act-biz-purchase-text:
+    en: "Routine buying is fine. A large purchase may suit {nextDay}."
+    kn: "ದಿನನಿತ್ಯದ ಖರೀದಿ ಸರಿ. ದೊಡ್ಡ ಖರೀದಿ {nextDay}ಕ್ಕೆ ಹೊಂದಬಹುದು."
+    hi: "रोज़ की ख़रीदारी ठीक है। बड़ी ख़रीदारी {nextDay} को अनुकूल हो सकती है।"
+  v14-fam-child-study:
+    en: "Steady for study and revision. A calm day for a test."
+    kn: "ಓದು ಮತ್ತು ಪುನರಾವರ್ತನೆಗೆ ಸ್ಥಿರ. ಪರೀಕ್ಷೆಗೆ ಶಾಂತ ದಿನ."
+    hi: "पढ़ाई और दोहराई के लिए स्थिर। परीक्षा के लिए शांत दिन।"
+  v14-fam-grown-marriage:
+    en: "Marriage talks: a steady day. A first meeting may suit {nextDay}."
+    kn: "ಮದುವೆ ಮಾತುಕತೆ: ಸ್ಥಿರ ದಿನ. ಮೊದಲ ಭೇಟಿ {nextDay}ಕ್ಕೆ ಹೊಂದಬಹುದು."
+    hi: "शादी की बातचीत: स्थिर दिन। पहली मुलाक़ात {nextDay} के अनुकूल हो सकती है।"
+  v14-fam-self:
+    en: "Steady for errands and appointments until {until}; a light evening."
+    kn: "{until}ರವರೆಗೆ ಕೆಲಸ ಮತ್ತು ಭೇಟಿಗಳಿಗೆ ಸ್ಥಿರ; ಹಗುರವಾದ ಸಂಜೆ."
+    hi: "{until} तक काम और अपॉइंटमेंट के लिए स्थिर; हल्की शाम।"
+  v14-act-tough-doctor-title:
+    en: "See a doctor or get a check-up"
+    kn: "ವೈದ್ಯರನ್ನು ಕಾಣಿ ಅಥವಾ ತಪಾಸಣೆ ಮಾಡಿಸಿ"
+    hi: "डॉक्टर को दिखाएँ या जाँच कराएँ"
+  v14-act-tough-doctor-text:
+    en: "A steady window {window}. Take care from {afterTime}. Follow your doctor's advice."
+    kn: "ಸ್ಥಿರ ಸಮಯ {window}. {afterTime}ರಿಂದ ಕಾಳಜಿ ವಹಿಸಿ. ನಿಮ್ಮ ವೈದ್ಯರ ಸಲಹೆಯನ್ನು ಪಾಲಿಸಿ."
+    hi: "स्थिर समय {window}। {afterTime} से ध्यान रखें। अपने डॉक्टर की सलाह मानें।"
+  v14-act-tough-followup-title:
+    en: "Follow up on something delayed"
+    kn: "ವಿಳಂಬವಾದುದನ್ನು ಅನುಸರಿಸಿ"
+    hi: "जो देरी में है उसका फ़ॉलो-अप करें"
+  v14-act-tough-followup-text:
+    en: "Call or write {window}. Paperwork may move."
+    kn: "{window} ಕರೆ ಮಾಡಿ ಅಥವಾ ಬರೆಯಿರಿ. ಕಾಗದಪತ್ರ ಮುಂದೆ ಸಾಗಬಹುದು."
+    hi: "{window} फ़ोन करें या लिखें। काग़ज़ी काम आगे बढ़ सकता है।"
+  v14-act-tough-hard-title:
+    en: "A hard conversation"
+    kn: "ಕಠಿಣ ಮಾತುಕತೆ"
+    hi: "एक कठिन बातचीत"
+  v14-act-tough-hard-text:
+    en: "Better this morning than tonight. Keep it calm and short."
+    kn: "ಇಂದು ರಾತ್ರಿಗಿಂತ ಈ ಬೆಳಿಗ್ಗೆ ಉತ್ತಮ. ಶಾಂತವಾಗಿ, ಚಿಕ್ಕದಾಗಿ ಮಾತನಾಡಿ."
+    hi: "आज रात से बेहतर यह सुबह है। शांत और संक्षिप्त रखें।"
+  v14-act-tough-rest-title:
+    en: "Rest and recharge"
+    kn: "ವಿಶ್ರಾಂತಿ ಮತ್ತು ಚೇತರಿಕೆ"
+    hi: "आराम और ताज़गी"
+  v14-act-tough-rest-text:
+    en: "This evening, after {time}. An early night may help."
+    kn: "ಇಂದು ಸಂಜೆ, {time}ರ ನಂತರ. ಬೇಗ ಮಲಗುವುದು ಸಹಾಯ ಮಾಡಬಹುದು."
+    hi: "आज शाम, {time} के बाद। जल्दी सोना मदद कर सकता है।"
+  v14-act-tough-big-title:
+    en: "Big decisions"
+    kn: "ದೊಡ್ಡ ನಿರ್ಧಾರಗಳು"
+    hi: "बड़े फ़ैसले"
+  v14-act-tough-big-text:
+    en: "Give it a few days. Your next good day may be {nextDay}."
+    kn: "ಕೆಲವು ದಿನ ಕೊಡಿ. ನಿಮ್ಮ ಮುಂದಿನ ಒಳ್ಳೆಯ ದಿನ {nextDay} ಆಗಿರಬಹುದು."
+    hi: "कुछ दिन दें। आपका अगला अच्छा दिन {nextDay} हो सकता है।"
+  v14-time-wait-title:
+    en: "Wait a little"
+    kn: "ಸ್ವಲ್ಪ ಕಾಯಿರಿ"
+    hi: "थोड़ा रुकें"
+  v14-time-wait-text:
+    en: "Rahu Kalam: keep to routine messages"
+    kn: "ರಾಹುಕಾಲ: ದಿನನಿತ್ಯದ ಸಂದೇಶಗಳಿಗೆ ಸೀಮಿತವಾಗಿರಿ"
+    hi: "राहुकाल: सिर्फ़ रोज़ के संदेश रखें"
+  v14-time-biz-hold-title:
+    en: "Hold calls for now"
+    kn: "ಈಗ ಕರೆಗಳನ್ನು ಕಾಯಿಸಿ"
+    hi: "अभी कॉल रोकें"
+  v14-time-biz-hold-text:
+    en: "Rahu Kalam: no new deals or payments out"
+    kn: "ರಾಹುಕಾಲ: ಹೊಸ ಒಪ್ಪಂದ ಅಥವಾ ಪಾವತಿಗಳು ಬೇಡ"
+    hi: "राहुकाल: नए सौदे या बाहर जाने वाले भुगतान नहीं"
+  v14-time-biz-back-title:
+    en: "Back office"
+    kn: "ಬ್ಯಾಕ್ ಆಫೀಸ್"
+    hi: "बैक ऑफ़िस"
+  v14-time-biz-back-text:
+    en: "Dues, accounts, stock count. Yamaganda ({yama}) and Gulika ({gulika}) are for routine tasks only."
+    kn: "ಬಾಕಿ, ಲೆಕ್ಕಪತ್ರ, ದಾಸ್ತಾನು ಎಣಿಕೆ. ಯಮಗಣ್ಡ ({yama}) ಮತ್ತು ಗುಳಿಕ ({gulika}) ದಿನನಿತ್ಯದ ಕೆಲಸಗಳಿಗೆ ಮಾತ್ರ."
+    hi: "बकाया, हिसाब, स्टॉक गिनती। यमगण्ड ({yama}) और गुलिक ({gulika}) सिर्फ़ रोज़ के कामों के लिए हैं।"
+  v14-time-fam-school-title:
+    en: "School run, routine"
+    kn: "ಶಾಲೆಗೆ ಕರೆದೊಯ್ಯುವುದು, ದಿನಚರಿ"
+    hi: "स्कूल छोड़ना, दिनचर्या"
+  v14-time-fam-school-text:
+    en: "Rahu Kalam: not for a first visit or ceremony"
+    kn: "ರಾಹುಕಾಲ: ಮೊದಲ ಭೇಟಿ ಅಥವಾ ಸಮಾರಂಭಕ್ಕೆ ಅಲ್ಲ"
+    hi: "राहुकाल: पहली मुलाक़ात या समारोह के लिए नहीं"
+  v14-time-fam-doctor-title:
+    en: "Doctor or school visit"
+    kn: "ವೈದ್ಯರು ಅಥವಾ ಶಾಲೆ ಭೇಟಿ"
+    hi: "डॉक्टर या स्कूल की मुलाक़ात"
+  v14-time-fam-doctor-text:
+    en: "A steady window for appointments. Take care from {afterTime}."
+    kn: "ಭೇಟಿಗಳಿಗೆ ಸ್ಥಿರ ಸಮಯ. {afterTime}ರಿಂದ ಕಾಳಜಿ ವಹಿಸಿ."
+    hi: "अपॉइंटमेंट के लिए स्थिर समय। {afterTime} से ध्यान रखें।"
+  v14-time-tough-slow-title:
+    en: "Go slowly"
+    kn: "ನಿಧಾನವಾಗಿ ಸಾಗಿ"
+    hi: "धीरे चलें"
+  v14-time-tough-slow-text:
+    en: "Rahu Kalam: routine things only"
+    kn: "ರಾಹುಕಾಲ: ದಿನನಿತ್ಯದ ಕೆಲಸಗಳು ಮಾತ್ರ"
+    hi: "राहुकाल: सिर्फ़ रोज़ के काम"
+  v14-time-tough-easy-title:
+    en: "Your steadier window"
+    kn: "ನಿಮ್ಮ ಹೆಚ್ಚು ಸ್ಥಿರ ಸಮಯ"
+    hi: "आपका ज़्यादा स्थिर समय"
+  v14-time-tough-easy-text:
+    en: "Calls, appointments, the stuck task"
+    kn: "ಕರೆಗಳು, ಭೇಟಿಗಳು, ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡ ಕೆಲಸ"
+    hi: "कॉल, अपॉइंटमेंट, अटका हुआ काम"
+  v14-time-foot-star-short:
+    en: "After {time}, keep plans light."
+    kn: "{time}ರ ನಂತರ ಯೋಜನೆಗಳನ್ನು ಹಗುರವಾಗಿಡಿ."
+    hi: "{time} के बाद योजनाएँ हल्की रखें।"
+  v14-time-foot-biz:
+    en: "Many keep shop openings clear of Rahu Kalam; it was {range} today."
+    kn: "ಅನೇಕರು ಅಂಗಡಿ ಉದ್ಘಾಟನೆಯನ್ನು ರಾಹುಕಾಲದಿಂದ ದೂರವಿಡುತ್ತಾರೆ; ಇಂದು ಅದು {range} ಆಗಿತ್ತು."
+    hi: "बहुत से लोग दुकान का उद्घाटन राहुकाल से दूर रखते हैं; आज वह {range} था।"
+  v14-time-foot-amavasya:
+    en: "Tomorrow is Amavasya: a quiet day many keep for remembering elders."
+    kn: "ನಾಳೆ ಅಮಾವಾಸ್ಯೆ: ಅನೇಕರು ಹಿರಿಯರನ್ನು ಸ್ಮರಿಸಲು ಮೀಸಲಿಡುವ ಶಾಂತ ದಿನ."
+    hi: "कल अमावस्या है: बहुत से लोग इसे बड़ों को याद करने के लिए शांत दिन रखते हैं।"
+  v14-hora-sun-boss:
+    en: "bosses and authority, the last part of your window"
+    kn: "ಮೇಲಧಿಕಾರಿಗಳು ಮತ್ತು ಅಧಿಕಾರ, ನಿಮ್ಮ ಸಮಯದ ಕೊನೆಯ ಭಾಗ"
+    hi: "अधिकारी और सत्ता, आपके समय का आख़िरी हिस्सा"
+  v14-hora-mercury-write:
+    en: "writing, email, paperwork"
+    kn: "ಬರಹ, ಇಮೇಲ್, ಕಾಗದಪತ್ರ"
+    hi: "लिखना, ईमेल, काग़ज़ी काम"
+  v14-hora-venus-sales:
+    en: "customers and sales"
+    kn: "ಗ್ರಾಹಕರು ಮತ್ತು ಮಾರಾಟ"
+    hi: "ग्राहक और बिक्री"
+  v14-hora-mercury-trade:
+    en: "accounts, contracts, trade"
+    kn: "ಲೆಕ್ಕ, ಒಪ್ಪಂದ, ವ್ಯಾಪಾರ"
+    hi: "हिसाब, अनुबंध, व्यापार"
+  v14-hora-jupiter-partners:
+    en: "partners and finance advice"
+    kn: "ಪಾಲುದಾರರು ಮತ್ತು ಹಣಕಾಸು ಸಲಹೆ"
+    hi: "साझेदार और वित्तीय सलाह"
+  v14-hora-moon-home:
+    en: "home, care, a mother's day"
+    kn: "ಮನೆ, ಆರೈಕೆ, ತಾಯಿಯ ದಿನ"
+    hi: "घर, देखभाल, माँ का दिन"
+  v14-hora-jupiter-study:
+    en: "study, teachers, advice from elders"
+    kn: "ಓದು, ಶಿಕ್ಷಕರು, ಹಿರಿಯರ ಸಲಹೆ"
+    hi: "पढ़ाई, शिक्षक, बड़ों की सलाह"
+  v14-hora-venus-family:
+    en: "family harmony and shopping for a ceremony"
+    kn: "ಕುಟುಂಬದ ಸೌಹಾರ್ದ ಮತ್ತು ಸಮಾರಂಭಕ್ಕೆ ಖರೀದಿ"
+    hi: "पारिवारिक सौहार्द और समारोह की ख़रीदारी"
+  v14-hora-moon-rest:
+    en: "rest and calm at home"
+    kn: "ಮನೆಯಲ್ಲಿ ವಿಶ್ರಾಂತಿ ಮತ್ತು ಶಾಂತಿ"
+    hi: "घर पर आराम और शांति"
+  v14-hora-jupiter-help:
+    en: "advice and asking for help"
+    kn: "ಸಲಹೆ ಮತ್ತು ಸಹಾಯ ಕೇಳುವುದು"
+    hi: "सलाह और मदद माँगना"
+  v14-mantra-shiva:
+    en: "Om Namah Shivaya"
+    kn: "ಓಂ ನಮಃ ಶಿವಾಯ"
+    hi: "ॐ नमः शिवाय"
+  v14-mantra-guru:
+    en: "Om Gurave Namah"
+    kn: "ಓಂ ಗುರವೇ ನಮಃ"
+    hi: "ॐ गुरवे नमः"
+  v14-mantra-ganesha:
+    en: "Om Gam Ganapataye Namah"
+    kn: "ಓಂ ಗಂ ಗಣಪತಯೇ ನಮಃ"
+    hi: "ॐ गं गणपतये नमः"
+  v14-mantra-saraswati:
+    en: "Om Aim Saraswatyai Namah"
+    kn: "ಓಂ ಐಂ ಸರಸ್ವತ್ಯೈ ನಮಃ"
+    hi: "ॐ ऐं सरस्वत्यै नमः"
+  v14-rem-mantra-title:
+    en: "“{mantra}”, {count} times"
+    kn: "“{mantra}”, {count} ಬಾರಿ"
+    hi: "“{mantra}”, {count} बार"
+  v14-rem-mantra-title-together:
+    en: "“{mantra}”, {count} times together"
+    kn: "“{mantra}”, ಎಲ್ಲರೂ ಸೇರಿ {count} ಬಾರಿ"
+    hi: "“{mantra}”, सब मिलकर {count} बार"
+  v14-rem-deity-shiva:
+    en: "Lord Shiva"
+    kn: "ಶಿವ"
+    hi: "भगवान शिव"
+  v14-rem-deity-shiva-body-work:
+    en: "Monday is the Moon's day, and Shiva is the deity many turn to on it. A quiet moment of thanks may steady your mind before a busy day."
+    kn: "ಸೋಮವಾರ ಚಂದ್ರನ ದಿನ, ಮತ್ತು ಅನೇಕರು ಆ ದಿನ ಶಿವನನ್ನು ಸ್ಮರಿಸುತ್ತಾರೆ. ಒಂದು ಶಾಂತ ಕ್ಷಣದ ಕೃತಜ್ಞತೆ ಬಿಡುವಿಲ್ಲದ ದಿನಕ್ಕೆ ಮುನ್ನ ಮನಸ್ಸನ್ನು ಸ್ಥಿರಗೊಳಿಸಬಹುದು."
+    hi: "सोमवार चंद्रमा का दिन है, और बहुत से लोग उस दिन शिव का स्मरण करते हैं। धन्यवाद का एक शांत पल व्यस्त दिन से पहले आपके मन को स्थिर कर सकता है।"
+  v14-rem-deity-shiva-body-tough:
+    en: "Monday is the Moon's day (the mind). Shiva is turned to for calm."
+    kn: "ಸೋಮವಾರ ಚಂದ್ರನ ದಿನ (ಮನಸ್ಸು). ಶಾಂತಿಗಾಗಿ ಶಿವನನ್ನು ಸ್ಮರಿಸಲಾಗುತ್ತದೆ."
+    hi: "सोमवार चंद्रमा का दिन है (मन)। शांति के लिए शिव का स्मरण किया जाता है।"
+  v14-rem-deity-shiva-body-generic:
+    en: "Monday is the Moon's day."
+    kn: "ಸೋಮವಾರ ಚಂದ್ರನ ದಿನ."
+    hi: "सोमवार चंद्रमा का दिन है।"
+  v14-rem-deity-ganesha-shiva:
+    en: "Lord Ganesha, then Shiva"
+    kn: "ಗಣೇಶ, ನಂತರ ಶಿವ"
+    hi: "भगवान गणेश, फिर शिव"
+  v14-rem-deity-ganesha-shiva-body:
+    en: "Ganesha is remembered before any new deal or opening. Shiva is the day's deity on Monday."
+    kn: "ಯಾವುದೇ ಹೊಸ ಒಪ್ಪಂದ ಅಥವಾ ಉದ್ಘಾಟನೆಗೆ ಮುನ್ನ ಗಣೇಶನನ್ನು ಸ್ಮರಿಸಲಾಗುತ್ತದೆ. ಸೋಮವಾರದ ದೇವತೆ ಶಿವ."
+    hi: "किसी भी नए सौदे या उद्घाटन से पहले गणेश जी का स्मरण किया जाता है। सोमवार के देवता शिव हैं।"
+  v14-rem-deity-family:
+    en: "Shiva and Parvati; Saraswati for study"
+    kn: "ಶಿವ-ಪಾರ್ವತಿ; ಓದಿಗೆ ಸರಸ್ವತಿ"
+    hi: "शिव-पार्वती; पढ़ाई के लिए सरस्वती"
+  v14-rem-deity-family-body:
+    en: "Monday is the Moon's day, linked with home and family care. Saraswati is the traditional goddess of learning, so her name suits study time."
+    kn: "ಸೋಮವಾರ ಚಂದ್ರನ ದಿನ, ಮನೆ ಮತ್ತು ಕುಟುಂಬದ ಕಾಳಜಿಯೊಂದಿಗೆ ಜೋಡಿತ. ಸರಸ್ವತಿ ವಿದ್ಯೆಯ ಸಾಂಪ್ರದಾಯಿಕ ದೇವತೆ, ಆದ್ದರಿಂದ ಅವಳ ಹೆಸರು ಓದಿನ ಸಮಯಕ್ಕೆ ಹೊಂದುತ್ತದೆ."
+    hi: "सोमवार चंद्रमा का दिन है, जो घर और परिवार की देखभाल से जुड़ा है। सरस्वती विद्या की पारंपरिक देवी हैं, इसलिए उनका नाम पढ़ाई के समय के अनुकूल है।"
+  v14-rem-mantra-body-work:
+    en: "At sunrise, or at any quiet moment; {count} times, or as many as you like. Then “{mantra2}”, {count} times, if you wish."
+    kn: "ಸೂರ್ಯೋದಯಕ್ಕೆ, ಅಥವಾ ಯಾವುದೇ ಶಾಂತ ಕ್ಷಣದಲ್ಲಿ; {count} ಬಾರಿ, ಅಥವಾ ನಿಮಗೆ ಬೇಕಾದಷ್ಟು. ಬಯಸಿದರೆ ನಂತರ “{mantra2}”, {count} ಬಾರಿ."
+    hi: "सूर्योदय पर, या किसी भी शांत पल में; {count} बार, या जितनी बार आप चाहें। चाहें तो फिर “{mantra2}”, {count} बार।"
+  v14-rem-mantra-body-business:
+    en: "Before opening the shop or the first client call. “{mantra2}”, {count} times, at sunrise or at any quiet moment."
+    kn: "ಅಂಗಡಿ ತೆರೆಯುವ ಮುನ್ನ ಅಥವಾ ಮೊದಲ ಗ್ರಾಹಕರ ಕರೆಗೆ ಮುನ್ನ. “{mantra2}”, {count} ಬಾರಿ, ಸೂರ್ಯೋದಯಕ್ಕೆ ಅಥವಾ ಯಾವುದೇ ಶಾಂತ ಕ್ಷಣದಲ್ಲಿ."
+    hi: "दुकान खोलने या पहली ग्राहक कॉल से पहले। “{mantra2}”, {count} बार, सूर्योदय पर या किसी भी शांत पल में।"
+  v14-rem-mantra-body-family:
+    en: "Before the evening meal. {child} may say “{mantra2}”, {childCount} times, before study, if that feels right."
+    kn: "ಸಂಜೆಯ ಊಟಕ್ಕೆ ಮುನ್ನ. {child} ಓದಿಗೆ ಮುನ್ನ “{mantra2}”, {childCount} ಬಾರಿ ಹೇಳಬಹುದು, ಅದು ಸರಿ ಎನಿಸಿದರೆ."
+    hi: "शाम के भोजन से पहले। {child} पढ़ाई से पहले “{mantra2}”, {childCount} बार बोल सकते हैं, अगर अच्छा लगे।"
+  v14-rem-mantra-body-tough:
+    en: "Slowly, after your morning bath or before bed. If it feels heavy, a few slow breaths are enough."
+    kn: "ನಿಧಾನವಾಗಿ, ಬೆಳಗಿನ ಸ್ನಾನದ ನಂತರ ಅಥವಾ ಮಲಗುವ ಮುನ್ನ. ಭಾರವೆನಿಸಿದರೆ ಕೆಲವು ನಿಧಾನ ಉಸಿರುಗಳು ಸಾಕು."
+    hi: "धीरे-धीरे, सुबह नहाने के बाद या सोने से पहले। अगर भारी लगे तो कुछ धीमी साँसें काफ़ी हैं।"
+  v14-rem-mantra-body-sunrise-before:
+    en: "At sunrise, or at any quiet moment."
+    kn: "ಸೂರ್ಯೋದಯಕ್ಕೆ, ಅಥವಾ ಯಾವುದೇ ಶಾಂತ ಕ್ಷಣದಲ್ಲಿ."
+    hi: "सूर्योदय पर, या किसी भी शांत पल में।"
+  v14-rem-mantra-body-generic:
+    en: "At sunrise or whenever you can."
+    kn: "ಸೂರ್ಯೋದಯಕ್ಕೆ ಅಥವಾ ನಿಮಗೆ ಸಾಧ್ಯವಾದಾಗ."
+    hi: "सूर्योदय पर या जब भी संभव हो।"
+  v14-rem-kind-work:
+    en: "Thank a mentor, help a junior"
+    kn: "ಮಾರ್ಗದರ್ಶಕರಿಗೆ ಧನ್ಯವಾದ ಹೇಳಿ, ಕಿರಿಯರಿಗೆ ಸಹಾಯ ಮಾಡಿ"
+    hi: "किसी मार्गदर्शक को धन्यवाद दें, किसी जूनियर की मदद करें"
+  v14-rem-kind-work-body:
+    en: "A call or message to a teacher or senior who helped you, and a small hand to a junior, can suit your Jupiter main period."
+    kn: "ನಿಮಗೆ ಸಹಾಯ ಮಾಡಿದ ಗುರು ಅಥವಾ ಹಿರಿಯರಿಗೆ ಕರೆ ಅಥವಾ ಸಂದೇಶ, ಮತ್ತು ಕಿರಿಯರಿಗೆ ಸಣ್ಣ ಸಹಾಯ, ನಿಮ್ಮ ಗುರು ಮುಖ್ಯ ದಶೆಗೆ ಹೊಂದಬಹುದು."
+    hi: "जिस शिक्षक या वरिष्ठ ने आपकी मदद की, उन्हें फ़ोन या संदेश, और किसी जूनियर को छोटी मदद, आपकी गुरु की मुख्य दशा के अनुकूल हो सकती है।"
+  v14-rem-kind-business:
+    en: "Set aside a small share of today's first earnings"
+    kn: "ಇಂದಿನ ಮೊದಲ ಆದಾಯದ ಸಣ್ಣ ಭಾಗವನ್ನು ಮೀಸಲಿಡಿ"
+    hi: "आज की पहली कमाई का एक छोटा हिस्सा अलग रखें"
+  v14-rem-kind-business-body:
+    en: "Setting aside a little of today's first earnings for a good cause, or sharing a meal with someone in need, is a long-standing trader's custom. Giving time or help counts as much as money."
+    kn: "ಇಂದಿನ ಮೊದಲ ಗಳಿಕೆಯಲ್ಲಿ ಸ್ವಲ್ಪವನ್ನು ಒಳ್ಳೆಯ ಕಾರ್ಯಕ್ಕೆ ಇಡುವುದು, ಅಥವಾ ಅಗತ್ಯವಿರುವವರೊಂದಿಗೆ ಊಟ ಹಂಚಿಕೊಳ್ಳುವುದು, ವ್ಯಾಪಾರಿಗಳ ದೀರ್ಘಕಾಲದ ವಾಡಿಕೆ. ಸಮಯ ಅಥವಾ ಸಹಾಯ ನೀಡುವುದೂ ಹಣದಷ್ಟೇ ಮೌಲ್ಯ."
+    hi: "आज की पहली कमाई का थोड़ा हिस्सा किसी अच्छे काम के लिए अलग रखना, या ज़रूरतमंद के साथ भोजन बाँटना, व्यापारियों का पुराना रिवाज़ है। समय या मदद देना भी पैसे जितना ही मायने रखता है।"
+  v14-rem-kind-family:
+    en: "Call an elder or a friend this evening"
+    kn: "ಇಂದು ಸಂಜೆ ಹಿರಿಯರಿಗೆ ಅಥವಾ ಸ್ನೇಹಿತರಿಗೆ ಕರೆ ಮಾಡಿ"
+    hi: "आज शाम किसी बड़े या दोस्त को फ़ोन करें"
+  v14-rem-kind-family-body:
+    en: "From {time} the Moon is in {star}, a star linked with friendship and togetherness. A call to grandparents, a relative or a friend can suit it."
+    kn: "{time}ರಿಂದ ಚಂದ್ರ {star} ನಕ್ಷತ್ರದಲ್ಲಿದ್ದಾನೆ, ಇದು ಸ್ನೇಹ ಮತ್ತು ಒಗ್ಗಟ್ಟಿನೊಂದಿಗೆ ಜೋಡಿತ. ಅಜ್ಜ-ಅಜ್ಜಿ, ಸಂಬಂಧಿ ಅಥವಾ ಸ್ನೇಹಿತರಿಗೆ ಕರೆ ಮಾಡುವುದು ಹೊಂದಬಹುದು."
+    hi: "{time} से चंद्रमा {star} नक्षत्र में है, जो मित्रता और साथ से जुड़ा है। दादा-दादी, किसी रिश्तेदार या दोस्त को फ़ोन करना इसके अनुकूल हो सकता है।"
+  v14-rem-kind-tough:
+    en: "Feed birds, or give a meal to someone who needs it"
+    kn: "ಪಕ್ಷಿಗಳಿಗೆ ಆಹಾರ ನೀಡಿ, ಅಥವಾ ಅಗತ್ಯವಿರುವವರಿಗೆ ಊಟ ನೀಡಿ"
+    hi: "पक्षियों को दाना डालें, या ज़रूरतमंद को भोजन दें"
+  v14-rem-kind-tough-body:
+    en: "Feeding birds, or giving a meal to someone who needs it, is a widely followed practice of kindness."
+    kn: "ಪಕ್ಷಿಗಳಿಗೆ ಆಹಾರ ನೀಡುವುದು, ಅಥವಾ ಅಗತ್ಯವಿರುವವರಿಗೆ ಊಟ ನೀಡುವುದು, ದಯೆಯ ವ್ಯಾಪಕವಾಗಿ ಅನುಸರಿಸುವ ಅಭ್ಯಾಸ."
+    hi: "पक्षियों को दाना देना, या ज़रूरतमंद को भोजन देना, दया का व्यापक रूप से अपनाया जाने वाला अभ्यास है।"
+  v14-rem-kind-unknown:
+    en: "Help a junior or someone who works with their hands"
+    kn: "ಕಿರಿಯರಿಗೆ ಅಥವಾ ಕೈಯಾರೆ ದುಡಿಯುವವರಿಗೆ ಸಹಾಯ ಮಾಡಿ"
+    hi: "किसी जूनियर या हाथ से काम करने वाले की मदद करें"
+  v14-rem-kind-unknown-body:
+    en: "Small service is a widely followed practice. Many link service with Saturn's long cycle, which needs only your Moon sign to show."
+    kn: "ಸಣ್ಣ ಸೇವೆ ವ್ಯಾಪಕವಾಗಿ ಅನುಸರಿಸುವ ಅಭ್ಯಾಸ. ಅನೇಕರು ಸೇವೆಯನ್ನು ಶನಿಯ ದೀರ್ಘ ಚಕ್ರದೊಂದಿಗೆ ಜೋಡಿಸುತ್ತಾರೆ, ಅದನ್ನು ತೋರಿಸಲು ನಿಮ್ಮ ಚಂದ್ರ ರಾಶಿ ಮಾತ್ರ ಸಾಕು."
+    hi: "छोटी सेवा व्यापक रूप से अपनाया जाने वाला अभ्यास है। बहुत से लोग सेवा को शनि के लंबे चक्र से जोड़ते हैं, जिसे दिखाने के लिए सिर्फ़ आपकी चंद्र राशि चाहिए।"
+  v14-rem-kind-generic:
+    en: "Feed birds, or share a meal"
+    kn: "ಪಕ್ಷಿಗಳಿಗೆ ಆಹಾರ ನೀಡಿ, ಅಥವಾ ಊಟ ಹಂಚಿಕೊಳ್ಳಿ"
+    hi: "पक्षियों को दाना डालें, या भोजन बाँटें"
+  v14-rem-kind-generic-body:
+    en: "A small kindness suits any day."
+    kn: "ಸಣ್ಣ ದಯೆ ಯಾವ ದಿನಕ್ಕೂ ಹೊಂದುತ್ತದೆ."
+    hi: "एक छोटी दया किसी भी दिन अच्छी लगती है।"
+  v14-rem-food-work:
+    en: "Curd with a little sugar before an important task"
+    kn: "ಮುಖ್ಯ ಕೆಲಸಕ್ಕೆ ಮುನ್ನ ಸ್ವಲ್ಪ ಸಕ್ಕರೆಯೊಂದಿಗೆ ಮೊಸರು"
+    hi: "ज़रूरी काम से पहले थोड़ी चीनी के साथ दही"
+  v14-rem-food-work-body:
+    en: "A widely followed custom. A light Monday fast (fruit and milk) is optional; skip it if you are unwell or it does not suit you."
+    kn: "ವ್ಯಾಪಕವಾಗಿ ಅನುಸರಿಸುವ ವಾಡಿಕೆ. ಹಗುರ ಸೋಮವಾರದ ಉಪವಾಸ (ಹಣ್ಣು ಮತ್ತು ಹಾಲು) ಐಚ್ಛಿಕ; ನೀವು ಅಸ್ವಸ್ಥರಾಗಿದ್ದರೆ ಅಥವಾ ಅದು ನಿಮಗೆ ಹೊಂದದಿದ್ದರೆ ಬಿಡಿ."
+    hi: "व्यापक रूप से अपनाया जाने वाला रिवाज़। हल्का सोमवार का व्रत (फल और दूध) वैकल्पिक है; अगर आप अस्वस्थ हैं या वह आपको सूट नहीं करता तो छोड़ दें।"
+  v14-rem-food-business:
+    en: "Curd with a little sugar before the meeting"
+    kn: "ಭೇಟಿಗೆ ಮುನ್ನ ಸ್ವಲ್ಪ ಸಕ್ಕರೆಯೊಂದಿಗೆ ಮೊಸರು"
+    hi: "मीटिंग से पहले थोड़ी चीनी के साथ दही"
+  v14-rem-food-business-body:
+    en: "A widely followed custom. Keep lunch light before negotiating. A Monday fast is optional; skip it if you are unwell or it does not suit you."
+    kn: "ವ್ಯಾಪಕವಾಗಿ ಅನುಸರಿಸುವ ವಾಡಿಕೆ. ಮಾತುಕತೆಗೆ ಮುನ್ನ ಮಧ್ಯಾಹ್ನದ ಊಟ ಹಗುರವಾಗಿರಲಿ. ಸೋಮವಾರದ ಉಪವಾಸ ಐಚ್ಛಿಕ; ನೀವು ಅಸ್ವಸ್ಥರಾಗಿದ್ದರೆ ಅಥವಾ ಅದು ನಿಮಗೆ ಹೊಂದದಿದ್ದರೆ ಬಿಡಿ."
+    hi: "व्यापक रूप से अपनाया जाने वाला रिवाज़। बातचीत से पहले दोपहर का खाना हल्का रखें। सोमवार का व्रत वैकल्पिक है; अगर आप अस्वस्थ हैं या वह आपको सूट नहीं करता तो छोड़ दें।"
+  v14-rem-food-family:
+    en: "A family meal together; kheer or rice pudding"
+    kn: "ಕುಟುಂಬದೊಂದಿಗೆ ಒಟ್ಟಿಗೆ ಊಟ; ಪಾಯಸ"
+    hi: "परिवार के साथ भोजन; खीर"
+  v14-rem-food-family-body:
+    en: "A sweet milk dish, shared with thanks, is a Monday custom. Children, elders and anyone unwell need not fast."
+    kn: "ಕೃತಜ್ಞತೆಯಿಂದ ಹಂಚಿಕೊಂಡ ಸಿಹಿ ಹಾಲಿನ ಖಾದ್ಯ ಸೋಮವಾರದ ವಾಡಿಕೆ. ಮಕ್ಕಳು, ಹಿರಿಯರು ಮತ್ತು ಅಸ್ವಸ್ಥರು ಉಪವಾಸ ಮಾಡಬೇಕಿಲ್ಲ."
+    hi: "कृतज्ञता के साथ बाँटा गया मीठा दूध का पकवान सोमवार का रिवाज़ है। बच्चों, बड़ों और अस्वस्थ लोगों को व्रत रखने की ज़रूरत नहीं।"
+  v14-rem-food-tough:
+    en: "Warm, simple home food; milk before bed"
+    kn: "ಬೆಚ್ಚಗಿನ, ಸರಳ ಮನೆಯೂಟ; ಮಲಗುವ ಮುನ್ನ ಹಾಲು"
+    hi: "गरम, सादा घर का खाना; सोने से पहले दूध"
+  v14-rem-food-tough-body:
+    en: "Warm, simple home food and a glass of milk before bed are a comforting custom. If your appetite or mood has changed for a while, a doctor or someone you trust can help."
+    kn: "ಬೆಚ್ಚಗಿನ ಸರಳ ಮನೆ ಊಟ ಮತ್ತು ಮಲಗುವ ಮುನ್ನ ಒಂದು ಲೋಟ ಹಾಲು ಸಮಾಧಾನ ನೀಡುವ ವಾಡಿಕೆ. ನಿಮ್ಮ ಹಸಿವು ಅಥವಾ ಮನಸ್ಥಿತಿ ಸ್ವಲ್ಪ ಕಾಲದಿಂದ ಬದಲಾಗಿದ್ದರೆ, ವೈದ್ಯರು ಅಥವಾ ನಿಮ್ಮ ನಂಬಿಕೆಯ ವ್ಯಕ್ತಿ ಸಹಾಯ ಮಾಡಬಹುದು."
+    hi: "गरम, सादा घर का खाना और सोने से पहले एक गिलास दूध एक सुकून देने वाला रिवाज़ है। अगर आपकी भूख या मनःस्थिति कुछ समय से बदली हुई है, तो डॉक्टर या कोई भरोसेमंद व्यक्ति मदद कर सकता है।"
+  v14-rem-food-generic:
+    en: "Curd or milk with a little sugar"
+    kn: "ಸ್ವಲ್ಪ ಸಕ್ಕರೆಯೊಂದಿಗೆ ಮೊಸರು ಅಥವಾ ಹಾಲು"
+    hi: "थोड़ी चीनी के साथ दही या दूध"
+  v14-rem-food-generic-body:
+    en: "A widely followed custom. A light fast is optional; skip it if you are unwell or it does not suit you."
+    kn: "ವ್ಯಾಪಕವಾಗಿ ಅನುಸರಿಸುವ ವಾಡಿಕೆ. ಹಗುರ ಉಪವಾಸ ಐಚ್ಛಿಕ; ನೀವು ಅಸ್ವಸ್ಥರಾಗಿದ್ದರೆ ಅಥವಾ ಅದು ನಿಮಗೆ ಹೊಂದದಿದ್ದರೆ ಬಿಡಿ."
+    hi: "व्यापक रूप से अपनाया जाने वाला रिवाज़। हल्का व्रत वैकल्पिक है; अगर आप अस्वस्थ हैं या वह आपको सूट नहीं करता तो छोड़ दें।"
+  v14-rem-habit-lamp:
+    en: "Light a lamp at dusk"
+    kn: "ಸಂಜೆ ದೀಪ ಬೆಳಗಿಸಿ"
+    hi: "शाम को दीया जलाएँ"
+  v14-rem-habit-lamp-body-birds:
+    en: "Around {sunset}, with a little water or grain put out for birds, if you like."
+    kn: "{sunset} ಸುಮಾರಿಗೆ, ಇಷ್ಟವಿದ್ದರೆ ಪಕ್ಷಿಗಳಿಗೆ ಸ್ವಲ್ಪ ನೀರು ಅಥವಾ ಧಾನ್ಯ ಇಟ್ಟು."
+    hi: "{sunset} के आसपास, चाहें तो पक्षियों के लिए थोड़ा पानी या दाना रखकर।"
+  v14-rem-habit-lamp-body-plain:
+    en: "Around {sunset}."
+    kn: "{sunset} ಸುಮಾರಿಗೆ."
+    hi: "{sunset} के आसपास।"
+  v14-rem-habit-business:
+    en: "Light a lamp at your shop or desk"
+    kn: "ನಿಮ್ಮ ಅಂಗಡಿ ಅಥವಾ ಮೇಜಿನ ಬಳಿ ದೀಪ ಬೆಳಗಿಸಿ"
+    hi: "अपनी दुकान या मेज़ पर दीया जलाएँ"
+  v14-rem-habit-business-body:
+    en: "When you open, then water and grain for birds."
+    kn: "ತೆರೆಯುವಾಗ, ನಂತರ ಪಕ್ಷಿಗಳಿಗೆ ನೀರು ಮತ್ತು ಧಾನ್ಯ."
+    hi: "खोलते समय, फिर पक्षियों के लिए पानी और दाना।"
+  v14-rem-habit-family-body:
+    en: "An adult can light the lamp. Children can seek elders' blessings, and a little water or grain can go out for birds."
+    kn: "ದೀಪವನ್ನು ಹಿರಿಯರು ಹಚ್ಚಬಹುದು. ಮಕ್ಕಳು ಹಿರಿಯರ ಆಶೀರ್ವಾದ ಪಡೆಯಬಹುದು, ಮತ್ತು ಪಕ್ಷಿಗಳಿಗೆ ಸ್ವಲ್ಪ ನೀರು ಅಥವಾ ಧಾನ್ಯ ಇಡಬಹುದು."
+    hi: "दीया कोई बड़ा जला सकता है। बच्चे बड़ों का आशीर्वाद ले सकते हैं, और पक्षियों के लिए थोड़ा पानी या दाना रखा जा सकता है।"
+  v14-rem-habit-tough:
+    en: "Five quiet minutes at dusk"
+    kn: "ಸಂಜೆ ಐದು ನಿಮಿಷ ಶಾಂತವಾಗಿ"
+    hi: "शाम को पाँच शांत मिनट"
+  v14-rem-habit-tough-body:
+    en: "Light a lamp, sit, and breathe slowly. Then an early night."
+    kn: "ದೀಪ ಬೆಳಗಿಸಿ, ಕುಳಿತು, ನಿಧಾನವಾಗಿ ಉಸಿರಾಡಿ. ನಂತರ ಬೇಗ ಮಲಗಿ."
+    hi: "दीया जलाएँ, बैठें और धीरे-धीरे साँस लें। फिर जल्दी सो जाएँ।"
+  v14-rem-why-work:
+    en: "Monday belongs to the Moon, which tradition links with the mind and calm speech, and Shiva is the deity many turn to on it. You are in a Jupiter main period, linked with respect for teachers, so thanking a mentor may suit it. Each practice is optional and free."
+    kn: "ಸೋಮವಾರ ಚಂದ್ರನಿಗೆ ಸೇರಿದ್ದು; ಸಂಪ್ರದಾಯ ಅದನ್ನು ಮನಸ್ಸು ಮತ್ತು ಶಾಂತ ಮಾತಿನೊಂದಿಗೆ ಜೋಡಿಸುತ್ತದೆ, ಮತ್ತು ಅನೇಕರು ಆ ದಿನ ಶಿವನನ್ನು ಸ್ಮರಿಸುತ್ತಾರೆ. ನೀವು ಗುರು ಮುಖ್ಯ ದಶೆಯಲ್ಲಿದ್ದೀರಿ, ಅದು ಗುರುಗಳ ಗೌರವದೊಂದಿಗೆ ಜೋಡಿತ, ಆದ್ದರಿಂದ ಮಾರ್ಗದರ್ಶಕರಿಗೆ ಕೃತಜ್ಞತೆ ಹೇಳುವುದು ಹೊಂದಬಹುದು. ಪ್ರತಿ ಅಭ್ಯಾಸ ಐಚ್ಛಿಕ ಮತ್ತು ಉಚಿತ."
+    hi: "सोमवार चंद्रमा का है, जिसे परंपरा मन और शांत बोलचाल से जोड़ती है, और बहुत से लोग उस दिन शिव का स्मरण करते हैं। आप गुरु की मुख्य दशा में हैं, जो शिक्षकों के सम्मान से जुड़ी है, इसलिए किसी मार्गदर्शक को धन्यवाद कहना अनुकूल हो सकता है। हर अभ्यास वैकल्पिक और निःशुल्क है।"
+  v14-rem-why-business:
+    en: "Ganesha is remembered at the start of any undertaking, and Monday's deity is Shiva. A little giving is a long-standing trader's custom. Each practice is optional and free."
+    kn: "ಯಾವುದೇ ಕಾರ್ಯದ ಆರಂಭದಲ್ಲಿ ಗಣೇಶನನ್ನು ಸ್ಮರಿಸಲಾಗುತ್ತದೆ, ಮತ್ತು ಸೋಮವಾರದ ದೇವತೆ ಶಿವ. ಸ್ವಲ್ಪ ದಾನ ವ್ಯಾಪಾರಿಗಳ ದೀರ್ಘಕಾಲದ ವಾಡಿಕೆ. ಪ್ರತಿ ಅಭ್ಯಾಸ ಐಚ್ಛಿಕ ಮತ್ತು ಉಚಿತ."
+    hi: "किसी भी काम की शुरुआत में गणेश जी का स्मरण किया जाता है, और सोमवार के देवता शिव हैं। थोड़ा दान व्यापारियों का पुराना रिवाज़ है। हर अभ्यास वैकल्पिक और निःशुल्क है।"
+  v14-rem-why-family:
+    en: "Monday is the Moon's day, linked with home and family care, and its deity is Shiva. Saraswati is the traditional goddess of learning, so her name suits study time. From {time} the Moon is in Anuradha, linked with friendship. All optional, all free."
+    kn: "ಸೋಮವಾರ ಚಂದ್ರನ ದಿನ, ಮನೆ ಮತ್ತು ಕುಟುಂಬದ ಕಾಳಜಿಯೊಂದಿಗೆ ಜೋಡಿತ, ಮತ್ತು ಅದರ ದೇವತೆ ಶಿವ. ಸರಸ್ವತಿ ವಿದ್ಯೆಯ ಸಾಂಪ್ರದಾಯಿಕ ದೇವತೆ, ಆದ್ದರಿಂದ ಅವಳ ಹೆಸರು ಓದಿನ ಸಮಯಕ್ಕೆ ಹೊಂದುತ್ತದೆ. {time}ರಿಂದ ಚಂದ್ರ ಅನುರಾಧಾ ನಕ್ಷತ್ರದಲ್ಲಿದ್ದಾನೆ, ಇದು ಸ್ನೇಹದೊಂದಿಗೆ ಜೋಡಿತ. ಎಲ್ಲವೂ ಐಚ್ಛಿಕ, ಎಲ್ಲವೂ ಉಚಿತ."
+    hi: "सोमवार चंद्रमा का दिन है, जो घर और परिवार की देखभाल से जुड़ा है, और इसके देवता शिव हैं। सरस्वती विद्या की पारंपरिक देवी हैं, इसलिए उनका नाम पढ़ाई के समय के अनुकूल है। {time} से चंद्रमा अनुराधा नक्षत्र में है, जो मित्रता से जुड़ा है। सब वैकल्पिक, सब निःशुल्क।"
+  v14-rem-why-tough:
+    en: "Monday is the Moon's day, which tradition links with the mind and sleep, so the practices are calming ones. You are in the last phase of Saturn's long cycle, so a small act of service and steady routines are widely followed. These can sit beside, not replace, advice from a doctor or someone you trust. All optional, all free."
+    kn: "ಸೋಮವಾರ ಚಂದ್ರನ ದಿನ; ಸಂಪ್ರದಾಯ ಇದನ್ನು ಮನಸ್ಸು ಮತ್ತು ನಿದ್ರೆಯೊಂದಿಗೆ ಜೋಡಿಸುತ್ತದೆ, ಆದ್ದರಿಂದ ಅಭ್ಯಾಸಗಳು ಶಾಂತಗೊಳಿಸುವಂಥವು. ನೀವು ಶನಿಯ ದೀರ್ಘ ಚಕ್ರದ ಕೊನೆಯ ಹಂತದಲ್ಲಿದ್ದೀರಿ, ಆದ್ದರಿಂದ ಸಣ್ಣ ಸೇವೆ ಮತ್ತು ಸ್ಥಿರ ದಿನಚರಿ ವ್ಯಾಪಕವಾಗಿ ಅನುಸರಿಸುವವು. ಇವು ವೈದ್ಯರ ಅಥವಾ ನಿಮ್ಮ ನಂಬಿಕೆಯ ವ್ಯಕ್ತಿಯ ಸಲಹೆಯ ಜೊತೆಗಿರಬಹುದು, ಅದರ ಬದಲಿಗೆ ಅಲ್ಲ. ಎಲ್ಲವೂ ಐಚ್ಛಿಕ, ಎಲ್ಲವೂ ಉಚಿತ."
+    hi: "सोमवार चंद्रमा का दिन है, जिसे परंपरा मन और नींद से जोड़ती है, इसलिए अभ्यास शांत करने वाले हैं। आप शनि के लंबे चक्र के अंतिम चरण में हैं, इसलिए छोटी सेवा और स्थिर दिनचर्या व्यापक रूप से अपनाई जाती हैं। ये डॉक्टर या किसी भरोसेमंद व्यक्ति की सलाह के साथ चल सकते हैं, उसकी जगह नहीं। सब वैकल्पिक, सब निःशुल्क।"
+  v14-rem-why-unknown:
+    en: "These come from today's weekday, the lunar day and your Moon sign, so they need no birth time. Practices linked to your own birth star and your main and sub-period planets appear once you add your birth time. All optional, all free."
+    kn: "ಇವು ಇಂದಿನ ವಾರ, ತಿಥಿ ಮತ್ತು ನಿಮ್ಮ ಚಂದ್ರ ರಾಶಿಯಿಂದ ಬಂದಿವೆ, ಆದ್ದರಿಂದ ಜನ್ಮ ಸಮಯ ಬೇಕಿಲ್ಲ. ನಿಮ್ಮದೇ ಜನ್ಮ ನಕ್ಷತ್ರ ಮತ್ತು ಮುಖ್ಯ ಹಾಗೂ ಉಪ ದಶೆಯ ಗ್ರಹಗಳಿಗೆ ಸಂಬಂಧಿಸಿದ ಅಭ್ಯಾಸಗಳು ಜನ್ಮ ಸಮಯ ಸೇರಿಸಿದ ಮೇಲೆ ಕಾಣಿಸುತ್ತವೆ. ಎಲ್ಲವೂ ಐಚ್ಛಿಕ, ಎಲ್ಲವೂ ಉಚಿತ."
+    hi: "ये आज के वार, तिथि और आपकी चंद्र राशि से आते हैं, इसलिए इनके लिए जन्म समय नहीं चाहिए। आपके अपने जन्म नक्षत्र और मुख्य व उप-दशा के ग्रहों से जुड़े अभ्यास जन्म समय जोड़ने पर दिखेंगे। सब वैकल्पिक, सब निःशुल्क।"
+  v14-rem-why-low:
+    en: "While your personal times load, these come from the weekday alone, so they are the same for everyone today. All optional, all free."
+    kn: "ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಸಮಯಗಳು ಲೋಡ್ ಆಗುವವರೆಗೆ, ಇವು ವಾರದಿಂದ ಮಾತ್ರ ಬಂದಿವೆ, ಆದ್ದರಿಂದ ಇಂದು ಎಲ್ಲರಿಗೂ ಒಂದೇ. ಎಲ್ಲವೂ ಐಚ್ಛಿಕ, ಎಲ್ಲವೂ ಉಚಿತ."
+    hi: "जब तक आपके निजी समय लोड होते हैं, ये सिर्फ़ वार से आते हैं, इसलिए आज सबके लिए एक जैसे हैं। सब वैकल्पिक, सब निःशुल्क।"
+  v14-disha-counter-mon:
+    en: "a sip of milk"
+    kn: "ಒಂದು ಗುಟುಕು ಹಾಲು"
+    hi: "दूध का एक घूँट"
+  v14-week-note-work:
+    en: "Best days this week for important talks: {days}. {gentleDays} may suit routine work."
+    kn: "ಈ ವಾರ ಮುಖ್ಯ ಮಾತುಕತೆಗಳಿಗೆ ಉತ್ತಮ ದಿನಗಳು: {days}. {gentleDays} ದಿನನಿತ್ಯದ ಕೆಲಸಕ್ಕೆ ಹೊಂದಬಹುದು."
+    hi: "इस सप्ताह ज़रूरी बातचीत के लिए सबसे अच्छे दिन: {days}। {gentleDays} रोज़ के काम के अनुकूल हो सकते हैं।"
+  v14-week-note-work-nostar:
+    en: "General best days for important talks: {days}. Add your birth time for your own."
+    kn: "ಮುಖ್ಯ ಮಾತುಕತೆಗಳಿಗೆ ಸಾಮಾನ್ಯ ಉತ್ತಮ ದಿನಗಳು: {days}. ನಿಮ್ಮದೇ ದಿನಗಳಿಗೆ ಜನ್ಮ ಸಮಯ ಸೇರಿಸಿ."
+    hi: "ज़रूरी बातचीत के लिए आम तौर पर अच्छे दिन: {days}। अपने ख़ास दिनों के लिए जन्म समय जोड़ें।"
+  v14-week-note-business:
+    en: "{day} is a Mercury day that many keep for trade and contracts, and it is Supportive for you. Tuesday is Amavasya: a quiet day for accounts."
+    kn: "{day} ಬುಧನ ದಿನ, ಅನೇಕರು ವ್ಯಾಪಾರ ಮತ್ತು ಒಪ್ಪಂದಗಳಿಗೆ ಮೀಸಲಿಡುತ್ತಾರೆ, ಮತ್ತು ಅದು ನಿಮಗೆ ಬೆಂಬಲಕಾರಿ. ಮಂಗಳವಾರ ಅಮಾವಾಸ್ಯೆ: ಲೆಕ್ಕಪತ್ರಗಳಿಗೆ ಶಾಂತ ದಿನ."
+    hi: "{day} बुध का दिन है, जिसे बहुत से लोग व्यापार और अनुबंधों के लिए रखते हैं, और वह आपके लिए सहायक है। मंगलवार अमावस्या है: हिसाब-किताब के लिए शांत दिन।"
+  v14-week-note-family:
+    en: "{date} is Vinayaka Chaturthi, a day many families begin with a prayer."
+    kn: "{date} ವಿನಾಯಕ ಚತುರ್ಥಿ, ಅನೇಕ ಕುಟುಂಬಗಳು ಪ್ರಾರ್ಥನೆಯೊಂದಿಗೆ ಆರಂಭಿಸುವ ದಿನ."
+    hi: "{date} विनायक चतुर्थी है, जिसे बहुत से परिवार प्रार्थना से शुरू करते हैं।"
+  v14-week-note-tough:
+    en: "{day} may be your most supportive day this week for asking for help."
+    kn: "{day} ಈ ವಾರ ಸಹಾಯ ಕೇಳಲು ನಿಮ್ಮ ಅತ್ಯಂತ ಬೆಂಬಲಕಾರಿ ದಿನವಾಗಿರಬಹುದು."
+    hi: "{day} इस सप्ताह मदद माँगने के लिए आपका सबसे सहायक दिन हो सकता है।"
+  v14-season-work-dasha:
+    en: "Effort and fair competition may be rewarded. A good stretch to build skills and show results before asking for more."
+    kn: "ಪ್ರಯತ್ನ ಮತ್ತು ನ್ಯಾಯಯುತ ಸ್ಪರ್ಧೆಗೆ ಪ್ರತಿಫಲ ಸಿಗಬಹುದು. ಹೆಚ್ಚು ಕೇಳುವ ಮುನ್ನ ಕೌಶಲ ಬೆಳೆಸಲು ಮತ್ತು ಫಲಿತಾಂಶ ತೋರಿಸಲು ಒಳ್ಳೆಯ ಅವಧಿ."
+    hi: "मेहनत और निष्पक्ष प्रतिस्पर्धा का फल मिल सकता है। और माँगने से पहले हुनर बढ़ाने और नतीजे दिखाने का अच्छा दौर।"
+  v14-season-saturn-title:
+    en: "Saturn's long 7½-year cycle: last phase"
+    kn: "ಶನಿಯ ದೀರ್ಘ 7½ ವರ್ಷದ ಚಕ್ರ: ಕೊನೆಯ ಹಂತ"
+    hi: "शनि का लंबा 7½ वर्ष का चक्र: अंतिम चरण"
+  v14-season-saturn-work:
+    en: "Work pressure from the last few years may be easing. Steady effort can pay off more than sudden moves."
+    kn: "ಕಳೆದ ಕೆಲವು ವರ್ಷಗಳ ಕೆಲಸದ ಒತ್ತಡ ಕಡಿಮೆಯಾಗುತ್ತಿರಬಹುದು. ಹಠಾತ್ ನಡೆಗಳಿಗಿಂತ ಸ್ಥಿರ ಪ್ರಯತ್ನ ಹೆಚ್ಚು ಫಲ ನೀಡಬಹುದು."
+    hi: "पिछले कुछ वर्षों का काम का दबाव कम हो रहा हो सकता है। अचानक क़दमों से ज़्यादा स्थिर प्रयास फल दे सकता है।"
+  v14-season-biz-dasha:
+    en: "Hard work and healthy competition may bring gains. Partner plans can benefit from a second look."
+    kn: "ಕಠಿಣ ಪರಿಶ್ರಮ ಮತ್ತು ಆರೋಗ್ಯಕರ ಸ್ಪರ್ಧೆ ಲಾಭ ತರಬಹುದು. ಪಾಲುದಾರರ ಯೋಜನೆಗಳು ಇನ್ನೊಮ್ಮೆ ಪರಿಶೀಲನೆಯಿಂದ ಪ್ರಯೋಜನ ಪಡೆಯಬಹುದು."
+    hi: "कड़ी मेहनत और स्वस्थ प्रतिस्पर्धा से लाभ हो सकता है। साझेदारों की योजनाओं को दोबारा देखने से फ़ायदा हो सकता है।"
+  v14-season-jupiter-title:
+    en: "Jupiter now: supportive for partnerships"
+    kn: "ಗುರು ಈಗ: ಪಾಲುದಾರಿಕೆಗೆ ಬೆಂಬಲಕಾರಿ"
+    hi: "गुरु अभी: साझेदारी के लिए सहायक"
+  v14-season-jupiter-biz:
+    en: "Advice and support from partners may come more easily until {date}."
+    kn: "{date}ರವರೆಗೆ ಪಾಲುದಾರರ ಸಲಹೆ ಮತ್ತು ಬೆಂಬಲ ಹೆಚ್ಚು ಸುಲಭವಾಗಿ ಬರಬಹುದು."
+    hi: "{date} तक साझेदारों की सलाह और सहयोग ज़्यादा आसानी से मिल सकता है।"
+  v14-season-jupiter-work:
+    en: "Advice and support from others may come more easily until {date}."
+    kn: "{date}ರವರೆಗೆ ಇತರರ ಸಲಹೆ ಮತ್ತು ಬೆಂಬಲ ಹೆಚ್ಚು ಸುಲಭವಾಗಿ ಬರಬಹುದು."
+    hi: "{date} तक दूसरों की सलाह और सहयोग ज़्यादा आसानी से मिल सकता है।"
+  v14-season-saturn-family:
+    en: "Family conversations and savings may reward patience. This stretch may be easing."
+    kn: "ಕುಟುಂಬದ ಮಾತುಕತೆ ಮತ್ತು ಉಳಿತಾಯ ತಾಳ್ಮೆಗೆ ಪ್ರತಿಫಲ ನೀಡಬಹುದು. ಈ ಅವಧಿ ಸರಾಗವಾಗುತ್ತಿರಬಹುದು."
+    hi: "पारिवारिक बातचीत और बचत धैर्य का फल दे सकती हैं। यह दौर आसान हो रहा हो सकता है।"
+  v14-season-jupiter-family:
+    en: "Advice from elders and support from your partner may come more easily."
+    kn: "ಹಿರಿಯರ ಸಲಹೆ ಮತ್ತು ಸಂಗಾತಿಯ ಬೆಂಬಲ ಹೆಚ್ಚು ಸುಲಭವಾಗಿ ಬರಬಹುದು."
+    hi: "बड़ों की सलाह और जीवनसाथी का सहयोग ज़्यादा आसानी से मिल सकता है।"
+  v14-season-saturn-tough:
+    en: "The slowest part is behind you. Progress may come in small steps and steady effort can pay off."
+    kn: "ಅತ್ಯಂತ ನಿಧಾನ ಭಾಗ ಹಿಂದೆ ಉಳಿದಿದೆ. ಪ್ರಗತಿ ಸಣ್ಣ ಹೆಜ್ಜೆಗಳಲ್ಲಿ ಬರಬಹುದು ಮತ್ತು ಸ್ಥಿರ ಪ್ರಯತ್ನ ಫಲ ನೀಡಬಹುದು."
+    hi: "सबसे धीमा हिस्सा पीछे रह गया है। प्रगति छोटे क़दमों में आ सकती है और स्थिर प्रयास फल दे सकता है।"
+  v14-up-dhanurmasa-title:
+    en: "Dhanurmasa begins"
+    kn: "ಧನುರ್ಮಾಸ ಆರಂಭ"
+    hi: "धनुर्मास शुरू"
+  v14-up-dhanurmasa-work:
+    en: "Many people keep big new starts until mid-January."
+    kn: "ಅನೇಕರು ದೊಡ್ಡ ಹೊಸ ಆರಂಭಗಳನ್ನು ಜನವರಿ ಮಧ್ಯದವರೆಗೆ ಕಾಯಿಸುತ್ತಾರೆ."
+    hi: "बहुत से लोग बड़ी नई शुरुआतें जनवरी के मध्य तक रोकते हैं।"
+  v14-up-dhanurmasa-biz:
+    en: "Many families pause openings and housewarmings till mid-January."
+    kn: "ಅನೇಕ ಕುಟುಂಬಗಳು ಉದ್ಘಾಟನೆ ಮತ್ತು ಗೃಹಪ್ರವೇಶವನ್ನು ಜನವರಿ ಮಧ್ಯದವರೆಗೆ ನಿಲ್ಲಿಸುತ್ತವೆ."
+    hi: "बहुत से परिवार उद्घाटन और गृहप्रवेश जनवरी के मध्य तक रोकते हैं।"
+  v14-up-bigstep-title:
+    en: "Good day for a big step"
+    kn: "ದೊಡ್ಡ ಹೆಜ್ಜೆಗೆ ಒಳ್ಳೆಯ ದಿನ"
+    hi: "बड़े क़दम के लिए अच्छा दिन"
+  v14-up-bigstep-body:
+    en: "{window}. Suits a manager talk, an offer or a signing."
+    kn: "{window}. ಮೇಲಧಿಕಾರಿಯೊಂದಿಗೆ ಮಾತು, ಆಫರ್ ಅಥವಾ ಸಹಿಗೆ ಹೊಂದುತ್ತದೆ."
+    hi: "{window}। मैनेजर से बात, ऑफ़र या हस्ताक्षर के अनुकूल।"
+  v14-up-bigstep-general-title:
+    en: "Widely good day for a big step"
+    kn: "ದೊಡ್ಡ ಹೆಜ್ಜೆಗೆ ಸಾಮಾನ್ಯವಾಗಿ ಒಳ್ಳೆಯ ದಿನ"
+    hi: "बड़े क़दम के लिए आम तौर पर अच्छा दिन"
+  v14-up-bigstep-general-body:
+    en: "{window}, for everyone. Add your birth time for your own."
+    kn: "{window}, ಎಲ್ಲರಿಗೂ. ನಿಮ್ಮದಕ್ಕೆ ಜನ್ಮ ಸಮಯ ಸೇರಿಸಿ."
+    hi: "{window}, सबके लिए। अपने लिए जन्म समय जोड़ें।"
+  v14-up-launch-title:
+    en: "Good day to launch or sign"
+    kn: "ಆರಂಭ ಅಥವಾ ಸಹಿಗೆ ಒಳ್ಳೆಯ ದಿನ"
+    hi: "शुरुआत या हस्ताक्षर के लिए अच्छा दिन"
+  v14-up-launch-body:
+    en: "{window}. Suits a launch, a deal or a first sale."
+    kn: "{window}. ಆರಂಭ, ಒಪ್ಪಂದ ಅಥವಾ ಮೊದಲ ಮಾರಾಟಕ್ಕೆ ಹೊಂದುತ್ತದೆ."
+    hi: "{window}। शुरुआत, सौदे या पहली बिक्री के अनुकूल।"
+  v14-up-family-title:
+    en: "Good day for {grownChild}'s first meeting"
+    kn: "{grownChild} ಅವರ ಮೊದಲ ಭೇಟಿಗೆ ಒಳ್ಳೆಯ ದಿನ"
+    hi: "{grownChild} की पहली मुलाक़ात के लिए अच्छा दिन"
+  v14-up-family-body:
+    en: "{window}. Suits a first meeting or a ceremony."
+    kn: "{window}. ಮೊದಲ ಭೇಟಿ ಅಥವಾ ಸಮಾರಂಭಕ್ಕೆ ಹೊಂದುತ್ತದೆ."
+    hi: "{window}। पहली मुलाक़ात या समारोह के अनुकूल।"
+  v14-up-fresh-title:
+    en: "A good day to decide something"
+    kn: "ಏನನ್ನಾದರೂ ನಿರ್ಧರಿಸಲು ಒಳ್ಳೆಯ ದಿನ"
+    hi: "कुछ तय करने के लिए अच्छा दिन"
+  v14-up-fresh-body:
+    en: "{window}."
+    kn: "{window}."
+    hi: "{window}।"
+  v14-up-gentle-title:
+    en: "Go-gently days"
+    kn: "ಮೆಲ್ಲಗೆ ಸಾಗುವ ದಿನಗಳು"
+    hi: "धीरे चलने के दिन"
+  v14-up-gentle-work:
+    en: "{range}. Keep work plans light."
+    kn: "{range}. ಕೆಲಸದ ಯೋಜನೆಗಳನ್ನು ಹಗುರವಾಗಿಡಿ."
+    hi: "{range}। काम की योजनाएँ हल्की रखें।"
+  v14-up-gentle-tough:
+    en: "{range}. Plan rest."
+    kn: "{range}. ವಿಶ್ರಾಂತಿಗೆ ಯೋಜನೆ ಮಾಡಿ."
+    hi: "{range}। आराम की योजना बनाएँ।"
+  v14-up-chaturthi-tough:
+    en: "A day many begin with a prayer for obstacles to clear."
+    kn: "ಅಡೆತಡೆಗಳು ನಿವಾರಣೆಯಾಗಲೆಂದು ಅನೇಕರು ಪ್ರಾರ್ಥನೆಯೊಂದಿಗೆ ಆರಂಭಿಸುವ ದಿನ."
+    hi: "बहुत से लोग इस दिन बाधाएँ दूर होने की प्रार्थना से शुरुआत करते हैं।"
+  v14-ask-hint-work:
+    en: "Ask about your job, boss, interview…"
+    kn: "ನಿಮ್ಮ ಕೆಲಸ, ಮೇಲಧಿಕಾರಿ, ಸಂದರ್ಶನದ ಬಗ್ಗೆ ಕೇಳಿ…"
+    hi: "अपनी नौकरी, बॉस, इंटरव्यू के बारे में पूछें…"
+  v14-ask-hint-business:
+    en: "Ask about deals, money, a launch…"
+    kn: "ಒಪ್ಪಂದ, ಹಣ, ಆರಂಭದ ಬಗ್ಗೆ ಕೇಳಿ…"
+    hi: "सौदों, पैसे, शुरुआत के बारे में पूछें…"
+  v14-ask-hint-family:
+    en: "Ask about your children, family plans…"
+    kn: "ನಿಮ್ಮ ಮಕ್ಕಳು, ಕುಟುಂಬದ ಯೋಜನೆಗಳ ಬಗ್ಗೆ ಕೇಳಿ…"
+    hi: "अपने बच्चों, परिवार की योजनाओं के बारे में पूछें…"
+  v14-ask-hint-tough:
+    en: "Ask what is on your mind…"
+    kn: "ನಿಮ್ಮ ಮನಸ್ಸಿನಲ್ಲಿ ಏನಿದೆ ಎಂದು ಕೇಳಿ…"
+    hi: "आपके मन में जो है वह पूछें…"
+  v14-ask-hint-low:
+    en: "Ask about your day…"
+    kn: "ನಿಮ್ಮ ದಿನದ ಬಗ್ಗೆ ಕೇಳಿ…"
+    hi: "अपने दिन के बारे में पूछें…"
+  v14-ask-q-work-change:
+    en: "Is this a good time to change jobs?"
+    kn: "ಕೆಲಸ ಬದಲಿಸಲು ಇದು ಒಳ್ಳೆಯ ಸಮಯವೇ?"
+    hi: "क्या नौकरी बदलने के लिए यह अच्छा समय है?"
+  v14-ask-q-work-appraisal:
+    en: "When is a good day for my appraisal talk?"
+    kn: "ನನ್ನ ಮೌಲ್ಯಮಾಪನ ಮಾತುಕತೆಗೆ ಯಾವ ದಿನ ಒಳ್ಳೆಯದು?"
+    hi: "मेरी अप्रेज़ल बातचीत के लिए कौन सा दिन अच्छा है?"
+  v14-ask-q-work-pressure:
+    en: "How can I handle pressure from my boss this month?"
+    kn: "ಈ ತಿಂಗಳು ಮೇಲಧಿಕಾರಿಯ ಒತ್ತಡವನ್ನು ಹೇಗೆ ನಿಭಾಯಿಸಬಹುದು?"
+    hi: "इस महीने बॉस के दबाव को कैसे सँभाल सकता हूँ?"
+  v14-ask-q-work-today:
+    en: "What does today's Moon mean for work?"
+    kn: "ಇಂದಿನ ಚಂದ್ರ ಕೆಲಸಕ್ಕೆ ಏನು ಸೂಚಿಸಬಹುದು?"
+    hi: "आज का चंद्रमा काम के लिए क्या संकेत दे सकता है?"
+  v14-ask-q-biz-launch:
+    en: "When is a good day to launch my new product?"
+    kn: "ನನ್ನ ಹೊಸ ಉತ್ಪನ್ನ ಆರಂಭಿಸಲು ಯಾವ ದಿನ ಒಳ್ಳೆಯದು?"
+    hi: "मेरा नया उत्पाद शुरू करने के लिए कौन सा दिन अच्छा है?"
+  v14-ask-q-biz-sign:
+    en: "Is {day} good for signing with a partner?"
+    kn: "{day} ಪಾಲುದಾರರೊಂದಿಗೆ ಸಹಿ ಮಾಡಲು ಒಳ್ಳೆಯದೇ?"
+    hi: "क्या {day} साझेदार के साथ हस्ताक्षर के लिए अच्छा है?"
+  v14-ask-q-biz-cash:
+    en: "How can I plan cash flow this month?"
+    kn: "ಈ ತಿಂಗಳ ನಗದು ಹರಿವನ್ನು ಹೇಗೆ ಯೋಜಿಸಬಹುದು?"
+    hi: "इस महीने के नकदी प्रवाह की योजना कैसे बना सकता हूँ?"
+  v14-ask-q-fam-marriage:
+    en: "When is a good time for {grownChild}'s marriage talks?"
+    kn: "{grownChild} ಅವರ ಮದುವೆ ಮಾತುಕತೆಗೆ ಯಾವ ಸಮಯ ಒಳ್ಳೆಯದು?"
+    hi: "{grownChild} की शादी की बातचीत के लिए कौन सा समय अच्छा है?"
+  v14-ask-q-fam-exams:
+    en: "How can I support {child} before exams?"
+    kn: "ಪರೀಕ್ಷೆಗೆ ಮುನ್ನ {child} ಅವರಿಗೆ ಹೇಗೆ ಬೆಂಬಲ ನೀಡಬಹುದು?"
+    hi: "परीक्षा से पहले {child} का साथ कैसे दे सकता हूँ?"
+  v14-ask-q-fam-naming:
+    en: "Find naming ceremony dates for a new baby"
+    kn: "ಹೊಸ ಮಗುವಿನ ನಾಮಕರಣದ ದಿನಗಳನ್ನು ಹುಡುಕಿ"
+    hi: "नए बच्चे के नामकरण की तिथियाँ खोजें"
+  v14-ask-q-tough-ease:
+    en: "When will this difficult phase ease?"
+    kn: "ಈ ಕಠಿಣ ಹಂತ ಯಾವಾಗ ಸರಾಗವಾಗಬಹುದು?"
+    hi: "यह कठिन दौर कब आसान हो सकता है?"
+  v14-ask-q-tough-delay:
+    en: "Why do things keep getting delayed for me?"
+    kn: "ನನ್ನ ಕೆಲಸಗಳು ಏಕೆ ಪದೇ ಪದೇ ವಿಳಂಬವಾಗುತ್ತವೆ?"
+    hi: "मेरे काम बार-बार देरी में क्यों पड़ते हैं?"
+  v14-ask-q-tough-steady:
+    en: "What can I do this week to feel steadier?"
+    kn: "ಈ ವಾರ ಸ್ಥಿರವಾಗಿರಲು ನಾನು ಏನು ಮಾಡಬಹುದು?"
+    hi: "इस सप्ताह ज़्यादा स्थिर महसूस करने के लिए मैं क्या कर सकता हूँ?"
+  v14-ask-q-low-moon:
+    en: "What does today's Moon mean?"
+    kn: "ಇಂದಿನ ಚಂದ್ರ ಏನು ಸೂಚಿಸಬಹುದು?"
+    hi: "आज का चंद्रमा क्या संकेत दे सकता है?"
+  v14-ask-q-low-start:
+    en: "Find a good day for a new start"
+    kn: "ಹೊಸ ಆರಂಭಕ್ಕೆ ಒಳ್ಳೆಯ ದಿನ ಹುಡುಕಿ"
+    hi: "नई शुरुआत के लिए अच्छा दिन खोजें"
+  v14-work-answer-later:
+    en: "A steady day for finishing and follow-ups. Keep the big talks for {nextDay}."
+    kn: "ಮುಗಿಸಲು ಮತ್ತು ಅನುಸರಿಸಲು ಸ್ಥಿರ ದಿನ. ದೊಡ್ಡ ಮಾತುಕತೆಗಳನ್ನು {nextDay}ಕ್ಕೆ ಇಡಿ."
+    hi: "काम पूरे करने और फ़ॉलो-अप के लिए स्थिर दिन। बड़ी बातचीत {nextDay} के लिए रखें।"
+  v14-work-sub-later:
+    en: "Most of today falls in times many avoid for an important talk or a big step. A manager talk, an interview, an offer or a raise may suit {nextDay}, {window}."
+    kn: "ಇಂದಿನ ಬಹುತೇಕ ಸಮಯ ಮುಖ್ಯ ಮಾತುಕತೆ ಅಥವಾ ದೊಡ್ಡ ಹೆಜ್ಜೆಗೆ ಅನೇಕರು ತಪ್ಪಿಸುವ ಅವಧಿಗಳಲ್ಲಿ ಬರುತ್ತದೆ. ಮೇಲಧಿಕಾರಿಯೊಂದಿಗೆ ಮಾತು, ಸಂದರ್ಶನ, ಆಫರ್ ಅಥವಾ ಸಂಬಳ ಏರಿಕೆ {nextDay}, {window}ಕ್ಕೆ ಹೊಂದಬಹುದು."
+    hi: "आज का ज़्यादातर समय उन घंटों में आता है जिन्हें बहुत से लोग ज़रूरी बातचीत या बड़े क़दम के लिए टालते हैं। मैनेजर से बात, इंटरव्यू, ऑफ़र या वेतन बढ़ोतरी {nextDay}, {window} के अनुकूल हो सकती है।"
+  v14-work-why-later:
+    en: "today's lunar day ({tithi}) suits finishing rather than starting. Rahu Kalam runs till {rahuEnd} and a long unsettled stretch called Vishti runs till {vishtiEnd}, and after {until} your birth star asks you to go gently, so no good window for an important talk is left today. On {nextDay} your birth star and the Moon both support you."
+    kn: "ಇಂದಿನ ತಿಥಿ ({tithi}) ಆರಂಭಿಸುವುದಕ್ಕಿಂತ ಮುಗಿಸುವುದಕ್ಕೆ ಹೊಂದುತ್ತದೆ. ರಾಹುಕಾಲ {rahuEnd}ರವರೆಗೆ ಮತ್ತು ವಿಷ್ಟಿ ಎಂಬ ಅಸ್ಥಿರ ದೀರ್ಘ ಅವಧಿ {vishtiEnd}ರವರೆಗೆ ಇರುತ್ತದೆ, ಮತ್ತು {until}ರ ನಂತರ ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರ ಮೆಲ್ಲಗೆ ಸಾಗಲು ಹೇಳುತ್ತದೆ; ಆದ್ದರಿಂದ ಇಂದು ಮುಖ್ಯ ಮಾತುಕತೆಗೆ ಒಳ್ಳೆಯ ಸಮಯ ಉಳಿದಿಲ್ಲ. {nextDay} ರಂದು ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರ ಮತ್ತು ಚಂದ್ರ ಇಬ್ಬರೂ ಬೆಂಬಲಿಸುತ್ತಾರೆ."
+    hi: "आज की तिथि ({tithi}) शुरू करने से ज़्यादा पूरा करने के अनुकूल है। राहुकाल {rahuEnd} तक और विष्टि नाम की लंबी अस्थिर अवधि {vishtiEnd} तक रहती है, और {until} के बाद आपका जन्म नक्षत्र धीरे चलने को कहता है, इसलिए आज ज़रूरी बातचीत के लिए कोई अच्छा समय नहीं बचा है। {nextDay} को आपका जन्म नक्षत्र और चंद्रमा दोनों साथ देते हैं।"
+  v14-work-why-nostar-line:
+    en: "Rahu Kalam, the Vishti stretch and Durmuhurta are over by {afterTime}."
+    kn: "ರಾಹುಕಾಲ, ವಿಷ್ಟಿ ಅವಧಿ ಮತ್ತು ದುರ್ಮುಹೂರ್ತ {afterTime}ರೊಳಗೆ ಮುಗಿಯುತ್ತವೆ."
+    hi: "राहुकाल, विष्टि की अवधि और दुर्मुहूर्त {afterTime} तक खत्म हो जाते हैं।"
+  v14-act-work-talk-text-later:
+    en: "Better another day. A good time may be {nextDay}, {window}. Lead with what you have finished."
+    kn: "ಇನ್ನೊಂದು ದಿನ ಉತ್ತಮ. ಒಳ್ಳೆಯ ಸಮಯ {nextDay}, {window} ಆಗಿರಬಹುದು. ನೀವು ಮುಗಿಸಿದ್ದನ್ನು ಮೊದಲು ಹೇಳಿ."
+    hi: "किसी और दिन बेहतर। अच्छा समय {nextDay}, {window} हो सकता है। जो आपने पूरा किया है उसी से शुरू करें।"
+  v14-act-work-talk-text-nostar:
+    en: "Steady {window}. Lead with what you have finished."
+    kn: "ಸ್ಥಿರ ಸಮಯ {window}. ನೀವು ಮುಗಿಸಿದ್ದನ್ನು ಮೊದಲು ಹೇಳಿ."
+    hi: "स्थिर समय {window}। जो आपने पूरा किया है उसी से शुरू करें।"
+  v14-act-work-interview-text-later:
+    en: "Better another day: the same {nextDay} window suits a call. Keep today's calls routine."
+    kn: "ಇನ್ನೊಂದು ದಿನ ಉತ್ತಮ: ಅದೇ {nextDay} ಸಮಯ ಕರೆಗೂ ಹೊಂದುತ್ತದೆ. ಇಂದಿನ ಕರೆಗಳನ್ನು ದಿನನಿತ್ಯದವಕ್ಕೆ ಸೀಮಿತಗೊಳಿಸಿ."
+    hi: "किसी और दिन बेहतर: वही {nextDay} का समय कॉल के लिए भी ठीक है। आज की कॉल रोज़ की रखें।"
+  v14-act-work-finish-text-nostar:
+    en: "Steady all day. The lunar day favours closing open work."
+    kn: "ದಿನವಿಡೀ ಸ್ಥಿರ. ತಿಥಿ ತೆರೆದಿರುವ ಕೆಲಸ ಮುಗಿಸಲು ಅನುಕೂಲ."
+    hi: "पूरे दिन स्थिर। तिथि खुले काम निपटाने के अनुकूल है।"
+  v14-act-biz-client-text-later:
+    en: "Better another day. A good time may be {nextDay}, {window}."
+    kn: "ಇನ್ನೊಂದು ದಿನ ಉತ್ತಮ. ಒಳ್ಳೆಯ ಸಮಯ {nextDay}, {window} ಆಗಿರಬಹುದು."
+    hi: "किसी और दिन बेहतर। अच्छा समय {nextDay}, {window} हो सकता है।"
+  v14-fam-quiet:
+    en: "A quieter day. Keep plans light and let others lead."
+    kn: "ಶಾಂತ ದಿನ. ಯೋಜನೆಗಳನ್ನು ಹಗುರವಾಗಿಡಿ ಮತ್ತು ಇತರರು ಮುನ್ನಡೆಸಲಿ."
+    hi: "शांत दिन। योजनाएँ हल्की रखें और दूसरों को आगे रहने दें।"
+  v14-time-routine-title:
+    en: "Routine work"
+    kn: "ದಿನನಿತ್ಯದ ಕೆಲಸ"
+    hi: "रोज़ का काम"
+  v14-time-routine-text:
+    en: "Reports, reviews, follow-ups. Yamaganda ({yama}) and Gulika ({gulika}) are for routine tasks only."
+    kn: "ವರದಿ, ಪರಿಶೀಲನೆ, ಅನುಸರಣೆ. ಯಮಗಣ್ಡ ({yama}) ಮತ್ತು ಗುಳಿಕ ({gulika}) ದಿನನಿತ್ಯದ ಕೆಲಸಗಳಿಗೆ ಮಾತ್ರ."
+    hi: "रिपोर्ट, समीक्षा, फ़ॉलो-अप। यमगण्ड ({yama}) और गुलिक ({gulika}) सिर्फ़ रोज़ के कामों के लिए हैं।"
+  v14-time-routine-text-nostar:
+    en: "Reports and follow-ups. Yamaganda ({yama}) and Gulika ({gulika}) are for routine tasks only."
+    kn: "ವರದಿ ಮತ್ತು ಅನುಸರಣೆ. ಯಮಗಣ್ಡ ({yama}) ಮತ್ತು ಗುಳಿಕ ({gulika}) ದಿನನಿತ್ಯದ ಕೆಲಸಗಳಿಗೆ ಮಾತ್ರ."
+    hi: "रिपोर्ट और फ़ॉलो-अप। यमगण्ड ({yama}) और गुलिक ({gulika}) सिर्फ़ रोज़ के कामों के लिए हैं।"
+  v14-time-gentle-title:
+    en: "Go gently"
+    kn: "ಮೆಲ್ಲಗೆ ಸಾಗಿ"
+    hi: "धीरे चलें"
+  v14-time-gentle-text:
+    en: "Your birth star asks for a light evening"
+    kn: "ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರ ಹಗುರವಾದ ಸಂಜೆಯನ್ನು ಕೇಳುತ್ತದೆ"
+    hi: "आपका जन्म नक्षत्र हल्की शाम माँगता है"
+  v14-time-tough-light-title:
+    en: "Light evening"
+    kn: "ಹಗುರವಾದ ಸಂಜೆ"
+    hi: "हल्की शाम"
+  v14-time-tough-light-text:
+    en: "Keep plans light: a walk, family, an early dinner"
+    kn: "ಯೋಜನೆಗಳನ್ನು ಹಗುರವಾಗಿಡಿ: ನಡಿಗೆ, ಕುಟುಂಬ, ಬೇಗ ಊಟ"
+    hi: "योजनाएँ हल्की रखें: सैर, परिवार, जल्दी रात का खाना"
+  v14-time-fam-light-title:
+    en: "Light evening"
+    kn: "ಹಗುರವಾದ ಸಂಜೆ"
+    hi: "हल्की शाम"
+  v14-time-fam-light-text:
+    en: "{others} evenings are steady. Your own star asks you to keep it light: a short walk, homework help."
+    kn: "{others} ಸಂಜೆಗಳು ಸ್ಥಿರ. ನಿಮ್ಮ ಸ್ವಂತ ನಕ್ಷತ್ರ ಹಗುರವಾಗಿಡಲು ಹೇಳುತ್ತದೆ: ಸಣ್ಣ ನಡಿಗೆ, ಹೋಮ್‌ವರ್ಕ್‌ಗೆ ಸಹಾಯ."
+    hi: "{others} की शामें स्थिर हैं। आपका अपना नक्षत्र उसे हल्का रखने को कहता है: छोटी सैर, होमवर्क में मदद।"
+  v14-time-better-title:
+    en: "Better for talks"
+    kn: "ಮಾತುಕತೆಗೆ ಉತ್ತಮ"
+    hi: "बातचीत के लिए बेहतर"
+  v14-time-better-text:
+    en: "Manager talk, interview, key call"
+    kn: "ಮೇಲಧಿಕಾರಿಯೊಂದಿಗೆ ಮಾತು, ಸಂದರ್ಶನ, ಮುಖ್ಯ ಕರೆ"
+    hi: "मैनेजर से बात, इंटरव्यू, ज़रूरी कॉल"
+  v14-hora-sun-routine:
+    en: "reviews and routine updates for seniors"
+    kn: "ಪರಿಶೀಲನೆ ಮತ್ತು ಹಿರಿಯರಿಗೆ ದಿನನಿತ್ಯದ ಮಾಹಿತಿ"
+    hi: "समीक्षा और बड़ों को रोज़ की जानकारी"
+  v14-hora-jupiter-talk:
+    en: "advice from teachers and seniors"
+    kn: "ಗುರುಗಳು ಮತ್ತು ಹಿರಿಯರ ಸಲಹೆ"
+    hi: "गुरुजनों और बड़ों की सलाह"
+  v14-hora-venus-dues:
+    en: "customers, follow-ups and dues"
+    kn: "ಗ್ರಾಹಕರು, ಅನುಸರಣೆ ಮತ್ತು ಬಾಕಿ"
+    hi: "ग्राहक, फ़ॉलो-अप और बकाया"
+  v14-hora-venus-calm:
+    en: "a gentler energy for a calm talk"
+    kn: "ಶಾಂತ ಮಾತುಕತೆಗೆ ಮೃದುವಾದ ಶಕ್ತಿ"
+    hi: "शांत बातचीत के लिए नरम ऊर्जा"
+  v14-hora-mercury-calm:
+    en: "calm speech and a clear head"
+    kn: "ಶಾಂತ ಮಾತು ಮತ್ತು ಸ್ಪಷ್ಟ ಮನಸ್ಸು"
+    hi: "शांत बोलचाल और साफ़ सोच"
+  v14-rem-deity-shiva-body-tough-sati:
+    en: "On Saturday, many choose Hanuman for steadiness."
+    kn: "ಶನಿವಾರ ಅನೇಕರು ಸ್ಥಿರತೆಗಾಗಿ ಹನುಮಂತನನ್ನು ಆರಿಸುತ್ತಾರೆ."
+    hi: "शनिवार को बहुत से लोग स्थिरता के लिए हनुमान जी को चुनते हैं।"
+  v14-rem-kind-tough-sati:
+    en: "Many link service with Saturn's long cycle."
+    kn: "ಅನೇಕರು ಸೇವೆಯನ್ನು ಶನಿಯ ದೀರ್ಘ ಚಕ್ರದೊಂದಿಗೆ ಜೋಡಿಸುತ್ತಾರೆ."
+    hi: "बहुत से लोग सेवा को शनि के लंबे चक्र से जोड़ते हैं।"
+  v14-rem-food-unknown-body:
+    en: "A widely followed custom. A light Monday fast is optional; skip it if you are unwell or it does not suit you."
+    kn: "ವ್ಯಾಪಕವಾಗಿ ಅನುಸರಿಸುವ ವಾಡಿಕೆ. ಹಗುರ ಸೋಮವಾರದ ಉಪವಾಸ ಐಚ್ಛಿಕ; ನೀವು ಅಸ್ವಸ್ಥರಾಗಿದ್ದರೆ ಅಥವಾ ಅದು ನಿಮಗೆ ಹೊಂದದಿದ್ದರೆ ಬಿಡಿ."
+    hi: "व्यापक रूप से अपनाया जाने वाला रिवाज़। हल्का सोमवार का व्रत वैकल्पिक है; अगर आप अस्वस्थ हैं या वह आपको सूट नहीं करता तो छोड़ दें।"
+  v14-season-jupiter-tough-title:
+    en: "Jupiter now: supportive for advice"
+    kn: "ಗುರು ಈಗ: ಸಲಹೆಗೆ ಬೆಂಬಲಕಾರಿ"
+    hi: "गुरु अभी: सलाह के लिए सहायक"
+  v14-season-jupiter-tough:
+    en: "Advice, learning and asking for help may come more easily."
+    kn: "ಸಲಹೆ, ಕಲಿಕೆ ಮತ್ತು ಸಹಾಯ ಕೇಳುವುದು ಹೆಚ್ಚು ಸುಲಭವಾಗಬಹುದು."
+    hi: "सलाह, सीखना और मदद माँगना ज़्यादा आसान हो सकता है।"
+  v14-up-talk-title:
+    en: "Good window for an important talk"
+    kn: "ಮುಖ್ಯ ಮಾತುಕತೆಗೆ ಒಳ್ಳೆಯ ಸಮಯ"
+    hi: "ज़रूरी बातचीत के लिए अच्छा समय"
+  v14-up-talk-body:
+    en: "{window}."
+    kn: "{window}."
+    hi: "{window}।"
+  v14-up-gentle-business:
+    en: "{range}. Keep big payments light."
+    kn: "{range}. ದೊಡ್ಡ ಪಾವತಿಗಳನ್ನು ಹಗುರವಾಗಿಡಿ."
+    hi: "{range}। बड़े भुगतान हल्के रखें।"
+  v14-up-ekadashi-title:
+    en: "Mokshada Ekadashi"
+    kn: "ಮೋಕ್ಷದಾ ಏಕಾದಶಿ"
+    hi: "मोक्षदा एकादशी"
+  v14-up-ekadashi-body:
+    en: "Parana on {date}, {range}."
+    kn: "ಪಾರಣೆ {date}, {range}."
+    hi: "पारण {date}, {range}।"
+  v14-up-ekadashi-biz:
+    en: "A fasting day many keep. Parana is on {date}."
+    kn: "ಅನೇಕರು ಉಪವಾಸ ಮಾಡುವ ದಿನ. ಪಾರಣೆ {date}ರಂದು."
+    hi: "बहुत से लोग इस दिन व्रत रखते हैं। पारण {date} को है।"
+  v14-up-amavasya-title:
+    en: "Amavasya (new Moon)"
+    kn: "ಅಮಾವಾಸ್ಯೆ"
+    hi: "अमावस्या"
+  v14-up-amavasya-body:
+    en: "From {time}. A quiet day many keep for remembering elders."
+    kn: "{time}ರಿಂದ. ಅನೇಕರು ಹಿರಿಯರನ್ನು ಸ್ಮರಿಸಲು ಮೀಸಲಿಡುವ ಶಾಂತ ದಿನ."
+    hi: "{time} से। बहुत से लोग इसे बड़ों को याद करने के लिए शांत दिन रखते हैं।"
+  v14-up-amavasya-low:
+    en: "From {time}. A quiet day many keep for rest."
+    kn: "{time}ರಿಂದ. ಅನೇಕರು ವಿಶ್ರಾಂತಿಗೆ ಮೀಸಲಿಡುವ ಶಾಂತ ದಿನ."
+    hi: "{time} से। बहुत से लोग इसे आराम के लिए शांत दिन रखते हैं।"
+  v14-up-vinayaka-title:
+    en: "Vinayaka Chaturthi"
+    kn: "ವಿನಾಯಕ ಚತುರ್ಥಿ"
+    hi: "विनायक चतुर्थी"
+  v14-up-vinayaka-family:
+    en: "A day many families begin with a prayer to Ganesha."
+    kn: "ಅನೇಕ ಕುಟುಂಬಗಳು ಗಣೇಶನ ಪ್ರಾರ್ಥನೆಯೊಂದಿಗೆ ಆರಂಭಿಸುವ ದಿನ."
+    hi: "एक ऐसा दिन जिसे बहुत से परिवार गणेश जी की प्रार्थना से शुरू करते हैं।"
+  v14-up-sankranti-title:
+    en: "Dhanu Sankranti"
+    kn: "ಧನು ಸಂಕ್ರಾಂತಿ"
+    hi: "धनु संक्रांति"
+  v14-up-sankranti-body:
+    en: "Sun into Sagittarius at {time}."
+    kn: "ಸೂರ್ಯ {time}ಕ್ಕೆ ಧನು ರಾಶಿಗೆ."
+    hi: "सूर्य {time} पर धनु राशि में।"
+  v14-ask-q-low-amavasya:
+    en: "What is Amavasya?"
+    kn: "ಅಮಾವಾಸ್ಯೆ ಎಂದರೇನು?"
+    hi: "अमावस्या क्या होती है?"
 period_v3: {approval: draft, native_review: {kn: pending, hi: pending}, tag: MODERN/POPULAR, verification: editorial-no-classical-claim, locator: bhava360-period-v3}

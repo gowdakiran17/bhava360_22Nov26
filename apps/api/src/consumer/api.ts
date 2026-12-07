@@ -20,6 +20,7 @@ import {
 import { otp, tokenHash, type Settings } from './otp';
 import { buildBabyNames } from './baby-names';
 import { buildHome, type HomeProfile } from './home';
+import { parseHomeInterests } from './home-life-areas';
 import { buildChartAreas } from './chart-areas';
 import { buildChart } from './chart';
 import { buildChartDetails } from './chart-details';
@@ -288,6 +289,15 @@ export async function consumer(
           };
         }
         const input = toInput(profile);
+        const homeInterests = route === 'home' ? parseHomeInterests(url.searchParams) : undefined;
+        if (homeInterests && period !== 'today') return invalid();
+        const family = homeInterests?.area === 'family' ? (await db.query(
+          `SELECT p.id,p.display_name AS name,p.birth_instant,p.relation,p.time_precision AS "timePrecision",
+              l.latitude,l.longitude,l.iana_zone AS "timeZone",p.iana_zone AS "birthZone",l.city,l.name_kn,l.name_hi
+            FROM profiles p JOIN places l ON l.id=p.place_id
+            WHERE p.user_id=$1 AND p.deleted_at IS NULL ORDER BY p.display_name, p.id`,
+          [session.user_id],
+        )).rows.map(toInput) : undefined;
         const pin = route === 'panchang' ? url.searchParams.get('pin') : url.searchParams.get('date');
         const phrasing = aiConsent ? phrasingPort : undefined;
         if (ask) {
@@ -323,7 +333,9 @@ export async function consumer(
           if (route === 'planner')
             return json(await buildPlanner(input, ...args, { month: url.searchParams.get('month'), day: url.searchParams.get('day') }));
           if (period && route === 'home')
-            return json(await buildHome(input, period, ...args));
+            return json(await buildHome(input, period, ...args, homeInterests && {
+              ...homeInterests, family, child: input.relation === 'child',
+            }));
           if (route === 'chart' && requestedView === 'details')
             return json(await buildChartDetails(input, lang, approvedRules, enabled, settings.environment, pin, now));
           if (route === 'chart') return json(await buildChart(input, ...args));
@@ -346,6 +358,7 @@ export async function consumer(
             }, ...args));
           return json(await buildPanchang(input, ...args, true, url.searchParams.get('date')));
         };
+        if (homeInterests) return build;
         const params = new URLSearchParams(url.searchParams);
         params.delete('lang');
         params.sort();
@@ -353,7 +366,7 @@ export async function consumer(
         const localDate = calendarDate({ instantUtc: now.toISOString(), timeZone: input.timeZone });
         const dayEnd = Date.parse(calendarWindow(localDate, 'day', input.timeZone).endUtc);
         const clockSensitive = pin === null && (['panchang', 'panchang-plus', 'eclipses'].includes(route) ||
-          (route === 'brands' && params.has('brand')));
+          (route === 'brands' && params.has('brand')) || (route === 'home' && period === 'today'));
         const expiresAt = clockSensitive ? Math.min(dayEnd, now.getTime() + 5 * 60_000) : dayEnd;
         const key = createHash('sha256').update(JSON.stringify([
           session.user_id, input, partner && toInput(partner), pair?.map(toInput),

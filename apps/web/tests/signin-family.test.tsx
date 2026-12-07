@@ -23,8 +23,6 @@ it('shows the sign-in invitation without Home placeholders on a 401', () => {
   const html = renderToStaticMarkup(
     <HomeView
       locale="en"
-      planningHref="/planning"
-      askHref="/ask"
       view={{
         state: 'empty',
         data: null,
@@ -32,9 +30,7 @@ it('shows the sign-in invitation without Home placeholders on a 401', () => {
         active: null,
         auth: 'signed-out',
       }}
-      period="Today"
       select={() => {}}
-      setPeriod={() => {}}
       retry={() => {}}
     />,
   );

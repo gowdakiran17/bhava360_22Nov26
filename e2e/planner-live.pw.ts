@@ -1,3 +1,4 @@
+import { seedWorkChoices } from './fixtures/home-preferences';
 import { consumerStorageKey } from '../apps/web/lib/consumer-device';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -339,6 +340,7 @@ test('Home, Planning, Decision checks and Good dates show the same date quality'
   const [data] = await fixtures('en', false, true);
   const c = catalogue('en');
   await session(page, data);
+  await seedWorkChoices(page, data.planner.profileId);
   await page.route(url => url.pathname === '/consumer/home', route => route.fulfill({ json: data.home }));
   await page.route(url => url.pathname === '/consumer/decisions', route =>
     route.fulfill({ json: { profileId: data.planner.profileId, feed: { access: 'enabled' } } }));
@@ -346,8 +348,8 @@ test('Home, Planning, Decision checks and Good dates show the same date quality'
     route.fulfill({ json: data.results }));
 
   await page.goto('/?lang=en');
-  const ahead = page.locator('.home-section.ahead .date-rows');
-  await expect(ahead.locator('a[href$="date=2026-12-07"]')).toContainText(c.supportive);
+  const week = page.locator('#home-week');
+  await expect(week.locator('a[href*="date=2026-12-07"]')).toHaveAccessibleName(new RegExp(c.supportive));
   await page.goto('/planning?lang=en');
   await expect(page.locator('.plan-date').nth(6)).toHaveAccessibleName(/7 December, Supportive/);
   await page.goto('/planning/decisions?lang=en');

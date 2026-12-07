@@ -1,4 +1,5 @@
 import { inspectAsk } from './ask-inspector';
+import { inspectHome } from './home-inspector';
 import { issueFixtureCode, FixtureMailbox } from '../consumer/otp';
 import type { PoolClient } from 'pg';
 import { content, consumeApproval, scopedLocale } from './content';
@@ -167,6 +168,10 @@ export async function operate(
         `SELECT id,user_id,time_precision,${fixtureProfileSQL('p')} AS fixture FROM profiles p WHERE id=$1 AND deleted_at IS NULL`,
         [id(b.id)],
       );
+      if (b.homeArea !== undefined) {
+        demand(p.fixture && (approvers.includes(s.role) || tester && p.user_id === s.fixture_user_id), 403);
+        return inspectHome(db, p.id, b);
+      }
       if (b.askQuestion !== undefined) {
         demand(p.fixture && (approvers.includes(s.role) || tester && p.user_id === s.fixture_user_id), 403);
         return inspectAsk(db, p.id, b);

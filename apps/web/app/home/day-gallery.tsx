@@ -1,0 +1,89 @@
+'use client';
+
+import { useState } from 'react';
+import { catalogue, type Locale } from '@bhava360/i18n';
+import { GlyphIcon, ProfileSwitcher } from '@bhava360/ui';
+import { useNotifications } from '../notifications/sheet';
+import { onboardingLinks } from '../welcome/navigation';
+import { profiles } from './sample';
+import { DayView, type DayViewModel } from './day-view';
+import { HomePicker } from './picker';
+import { areaOptions, type Area, type HomeChoice } from './choice';
+import { fill } from './chrome';
+import { homeShareText, remindHomeDay, shareHomeDay } from './day-actions';
+
+export function DayGallery({ locale, models, state, initialArea }: {
+  locale: Locale;
+  models: Partial<Record<Area | 'general', DayViewModel>>;
+  state?: string;
+  initialArea?: Area;
+}) {
+  const c = catalogue(locale);
+  const notices = useNotifications(locale, null);
+  const [name, setName] = useState('Asha');
+  const [switching, setSwitching] = useState(false);
+  const [firstRun, setFirstRun] = useState(state === 'picker');
+  const [area, setArea] = useState(initialArea);
+  const [choice, setChoice] = useState<HomeChoice>(() => ({
+    areas: state === 'picker' ? ['work', 'family'] : initialArea ? [initialArea, 'money'] : [],
+    topics: state === 'picker' ? ['Boss', 'Interview'] : [],
+  }));
+  const sample = models[area ?? 'general'];
+  const model = name === 'Asha' && sample ? sample : { area };
+  const date = new Date('2026-12-07T03:10:00Z');
+  const display = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+    dateStyle: 'full', timeZone: 'Asia/Kolkata',
+  }).format(date);
+  const formattedDay = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+    weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata',
+  }).format(date);
+  const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: 'numeric', timeZone: 'Asia/Kolkata' }).format(date);
+  const add = () => window.location.assign(onboardingLinks(locale).add);
+  return <div className="home-feed today-home v14-home" data-picker={firstRun || undefined}>
+    <div className="today-sample">{c.homeV13Sample.replace('v13', 'v14')}</div>
+    {firstRun ? <HomePicker locale={locale} initial={choice} onSave={next => {
+      setChoice(next);
+      setArea(next.areas[0]);
+      setFirstRun(false);
+    }} /> : <>
+      <header className="v14-header">
+        <h1 className="sr-only">{c.navHome}</h1>
+        <div className="v14-bar" data-testid="AppBar">
+          <button type="button" className="v14-profile" onClick={() => setSwitching(true)}>
+            <b>{name[0]}</b> {name} <GlyphIcon name="down" size={14} />
+          </button>
+          {profiles.filter(profile => profile.name !== name).slice(0, 2).map(profile =>
+            <button type="button" key={profile.id} className="v14-avatar" onClick={() => setName(profile.name)}
+              aria-label={fill(c.homeV14SwitchTo, { name: profile.name })}>{profile.name[0]}</button>)}
+          <button type="button" className="v14-add" onClick={add} aria-label={c.peopleAdd}><GlyphIcon name="plus" size={16} /></button>
+          <button type="button" className="v14-bell" onClick={notices.onBell} aria-label={c.settingsNotifications}>
+            <GlyphIcon name="bell" size={18} />
+          </button>
+        </div>
+        <p><time dateTime={date.toISOString()} title={display}>{formattedDay}</time>
+          {' · '}{model.city} · {time}{model.chips?.[0] && ' · 🌘 ' + model.chips[0]}</p>
+        <div className="v14-area-chips" role="group" aria-label={c.homeV14ChipsAria}>
+          {choice.areas.map(item => <button type="button" key={item} className="v14-chip" aria-pressed={area === item}
+            onClick={() => setArea(item)}>{c[`homeV14Chip${areaOptions[item].label}`]}</button>)}
+          <button type="button" className="v14-chip v14-change" onClick={() => setFirstRun(true)}><span aria-hidden="true">✎ </span>{c.homeV14Change}</button>
+        </div>
+      </header>
+      <DayView locale={locale} model={model} onChoose={() => setFirstRun(true)}
+        share={area && model.day?.verdict ? () => { void shareHomeDay(homeShareText(model.day?.verdict ?? '')); } : undefined}
+        remind={area && model.day?.verdict ? {
+          label: fill(c.homeV14RemindOn, {
+            day: new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date('2026-12-09T12:00:00Z')),
+            time: new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date('2026-12-09T03:30:00Z')),
+          }),
+          onClick: () => { void remindHomeDay(
+            { startUtc: '2026-12-09T03:45:00Z', endUtc: '2026-12-09T05:16:00Z' },
+            c.homeV14ReminderTitle, model.day?.verdict ?? '',
+          ); },
+        } : undefined} />
+      <footer>{c.footer}<br />{c.homeTimesPlace}</footer>
+      <ProfileSwitcher locale={locale} profiles={profiles} selected={name} open={switching} onSelect={setName}
+        onClose={() => setSwitching(false)} onAdd={add} addLabel={c.peopleAdd} />
+      {notices.sheet}
+    </>}
+  </div>;
+}

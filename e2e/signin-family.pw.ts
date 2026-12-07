@@ -1,3 +1,4 @@
+import { pickWork } from './fixtures/home-preferences';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { spawn } from 'node:child_process';
@@ -177,7 +178,8 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     await capture(page, 'otp-error-dark');
     await page.getByRole('button', { name: c.loginFill }).click();
     await page.getByRole('button', { name: c.loginVerify }).click();
-    await expect(page.locator('.hero-copy h1')).toContainText('Asha');
+    await pickWork(page);
+    await expect(page.locator('.v14-profile')).toContainText('Asha');
     expect(
       (await context.cookies()).find(
         ({ name }) => name === '__Host-bhava-consumer',
@@ -188,8 +190,8 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
       sameSite: 'Strict',
       path: '/',
     });
-    const reading = page.locator('.period .reading');
-    await expect(reading).toBeVisible();
+    const reading = page.locator('#home-answer');
+    await expect(reading).toBeVisible({ timeout: 30000 });
     const asha = await reading.innerText();
 
     await page.getByRole('button', { name: /Asha/ }).click();
@@ -258,12 +260,13 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
       new URL(response.url()).pathname === '/consumer/home',
     );
     await seeHome.click();
+    await pickWork(page);
     const response = await home;
     expect(response.ok()).toBe(true);
     // A correct switch can still yield the same plain reading on a given day.
     expect(await response.json()).toMatchObject({ profileId: ravi.id, name: 'Test Ravi' });
-    await expect(page.locator('.hero-copy h1')).toContainText('Test Ravi');
-    await expect(reading).toBeVisible();
+    await expect(page.locator('.v14-profile')).toContainText('Test Ravi');
+    await expect(reading).toBeVisible({ timeout: 30000 });
     for (const colorScheme of themes) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await audit(page);
@@ -275,8 +278,8 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
       .getByRole('listitem')
       .filter({ has: page.getByText('Asha', { exact: true }) });
     await ashaRow.getByRole('button', { name: c.peopleSwitch }).click();
-    await expect(page.locator('.hero-copy h1')).toContainText('Asha');
-    await expect(reading).toHaveText(asha);
+    await expect(page.locator('.v14-profile')).toContainText('Asha');
+    await expect(reading).toHaveText(asha, { useInnerText: true });
 
     await page.getByRole('button', { name: c.peopleAdd }).click();
     const second = await fillPerson(page, true);

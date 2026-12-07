@@ -28,6 +28,17 @@ describe('admin portal', () => {
     expect(html).not.toContain('Design review');
   });
 
+  it('offers the Home preview only to the permitted staff roles', () => {
+    for (const role of ['owner', 'admin', 'tester']) {
+      expect(renderToStaticMarkup(<Portal screen="inspector" session={{ ...session, role }} />))
+        .toContain('Home v14 technical preview');
+    }
+    for (const role of ['support', 'astrologer-reviewer', 'native-language reviewer']) {
+      expect(renderToStaticMarkup(<Portal screen="inspector" session={{ ...session, role }} />))
+        .not.toContain('Home v14 technical preview');
+    }
+  });
+
   it('shows the complete frozen inspector explanation', () => {
     const html = renderToStaticMarkup(<Portal screen="inspector" session={session} />);
     expect(html.match(/<li class="list-row">/g)).toHaveLength(8);

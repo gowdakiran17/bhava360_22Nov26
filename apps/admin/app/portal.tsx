@@ -5,6 +5,7 @@ import { brandsCatalogue } from '../../../packages/i18n/src/brands';
 import { catalogue } from '../../../packages/i18n/src';
 import { Icon } from '../../../packages/ui/src/icons';
 import * as data from './fixtures';
+import { HomeInspector } from './home-inspector';
 import { BulkApproval } from './bulk-approval';
 import { SignIn } from './sign-in';
 import { staffCopy } from './staff-copy';
@@ -365,7 +366,7 @@ function Flags() {
   </>;
 }
 
-function Inspector({ soon }: { soon: () => void }) {
+function Inspector({ soon, session }: { soon: () => void; session?: StaffSession }) {
   return <>
     <Heading title={copy['admin.inspector']}>Pick a synthetic user and a date. Technical detail lives only here — not in the app.</Heading>
     <div className="stack">
@@ -408,6 +409,7 @@ function Inspector({ soon }: { soon: () => void }) {
         </div>
       </div>
     </div>
+    {session && ['owner', 'admin', 'tester'].includes(session.role) && <HomeInspector csrf={session.csrf} />}
   </>;
 }
 
@@ -460,7 +462,7 @@ export function Portal({ screen, session, carTechnical }: { screen: string; sess
   }
 
   const pages: Record<string, ReactNode> = {
-    dashboard: <Dashboard />, users: <Users soon={soon} />, inspector: <Inspector soon={soon} />,
+    dashboard: <Dashboard />, users: <Users soon={soon} />, inspector: <Inspector soon={soon} session={session} />,
     ask: <Ask soon={soon} />, kb: <Knowledge session={session} />, 'kb/KB-214': <KnowledgeEntry soon={soon} />,
     brands: <Brands soon={soon} carTechnical={carTechnical} />, flags: <Flags />, audit: <Audit />,
   };

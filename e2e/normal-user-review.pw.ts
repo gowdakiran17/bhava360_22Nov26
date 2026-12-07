@@ -1,3 +1,4 @@
+import { seedWorkChoices } from './fixtures/home-preferences';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
@@ -153,11 +154,13 @@ test('Sunday Home shows the coming week and opens the full timeline directly', a
   await page.route(url => url.pathname === '/consumer/home', route => route.fulfill({
     json: new URL(route.request().url()).searchParams.get('period') === 'week' ? data.week : data.today,
   }));
+  await seedWorkChoices(page, asha.id);
   await page.goto('/?lang=en');
-  await expect(page.getByRole('link', { name: new RegExp(c.homeFullTimeline) }))
+  await expect(page.getByRole('link', { name: new RegExp(c.homeV13Timeline) }))
     .toHaveAttribute('href', '/chart/dasha?lang=en');
-  await page.getByRole('tab', { name: c.homeTabWeek }).click();
-  await expect(page.locator('.period-sub')).toContainText(/7 Dec.*13 Dec/);
+  const week = page.locator('.today-week-strip a');
+  await expect(week).toHaveCount(7);
+  await expect(week.first()).toHaveAttribute('href', /planning\?view=week&date=2026-12-07/);
 });
 
 test('Planning uses the Gulika row range in its note and refreshes each activity', async ({ page }) => {

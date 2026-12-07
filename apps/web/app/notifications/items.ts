@@ -75,7 +75,7 @@ export function noticeItems(
       add({ id: 'today:' + today, title: c.meToday, href: href('/', {}, 'home-period'), reminder: true });
     }
     if (preferences.me[2]) {
-      add({ id: 'weekly:' + monday, title: c.meWeekly, href: href('/', { period: 'week' }, 'home-period'), reminder: true });
+      add({ id: 'weekly:' + monday, title: c.meWeekly, href: href('/planning', { view: 'week' }, 'plan-dates'), reminder: true });
     }
   }
 

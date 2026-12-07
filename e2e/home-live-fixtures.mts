@@ -8,7 +8,5 @@ const asha = {
   id: 'asha', name: 'Asha', city: 'Bengaluru', timeZone, latitude: 12.9716, longitude: 77.5946,
   birthInstantUtc: resolveBirth('1999-01-20', '14:00', timeZone), timePrecision: 'known' as const,
 };
-const readings = await Promise.all((['today', 'week'] as const).map(period =>
-  buildHome(asha, period, locale, new Set(), true, 'test', '2027-01-08')
-));
-process.stdout.write(JSON.stringify(readings));
+const today = await buildHome(asha, 'today', locale, new Set(), true, 'test', '2027-01-08', new Date(), undefined, { areas: ['work'], topics: [], area: 'work' });
+process.stdout.write(JSON.stringify(today));
