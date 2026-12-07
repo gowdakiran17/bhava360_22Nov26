@@ -525,8 +525,9 @@ test('the seeded profile renders real area timing through the API in all three l
       await page.goto('/ask?date=2026-12-14&lang=' + locale);
       await expect(page.locator('.ask-hero')).not.toContainText(releasePlaceholder);
       await expect(page.getByRole('heading', { name: copy.askFrameHeadline })).toBeVisible();
-      await input.fill(copy.askStarterCareer);
-      await input.press('Enter');
+      const field = page.getByRole('textbox', { name: copy.askPlaceholder });
+      await field.fill(copy.askStarterCareer);
+      await field.press('Enter');
       const consent = page.getByRole('dialog', { name: copy.askFrameConsentTitle });
       await expect(consent).not.toContainText(releasePlaceholder);
       await consent.getByRole('button', { name: copy.askFrameNotNow }).click();
