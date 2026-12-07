@@ -6,6 +6,8 @@ import { GlyphIcon } from '@bhava360/ui';
 import { takeAskPrefill } from './prefill';
 import { AskOrb, QuestionArt, TodayArt } from './art';
 import type { AskCopy, AskView } from './sample';
+import { AskLanding } from './frame';
+import { SpecNav } from '../spec-nav';
 import { AskThread, type AskTurn, type PendingTurn } from './thread';
 
 type EmptyContent = {
@@ -71,7 +73,7 @@ function EmptyAsk({ copy, content, send, prefill }: {
 
 export function AskScreen({
   locale, empty, turns, pending, date, followUps, profile, footer, onSend,
-  changeProfile, newChat, stop, menu, unavailable, initialWhy, gallery, children,
+  changeProfile, newChat, stop, menu, unavailable, initialWhy, gallery, children, landing, offline, notice,
 }: {
   locale: Locale;
   empty: EmptyContent;
@@ -90,6 +92,9 @@ export function AskScreen({
   initialWhy?: boolean;
   gallery?: boolean;
   children?: ReactNode;
+  landing?: { usage: string; questions: readonly string[] };
+  offline?: boolean;
+  notice?: ReactNode;
 }) {
   const copy = catalogue(locale);
   const [question, setQuestion] = useState('');
@@ -189,16 +194,17 @@ export function AskScreen({
     }
   }
 
+  const placeholder = !gallery && view === 'chat' ? copy.askFrameFollow : copy.askPlaceholder;
   return (
-    <main className="phone-shell ask-page" data-view={view}>
+    <main className="phone-shell ask-page" data-view={view} data-live-frame={!gallery || undefined}>
       <header className="ask-header">
         <a className="ask-icon-button" href={home} aria-label={copy.askBack} onClick={goBack}>
           <GlyphIcon name="back" size={23} />
         </a>
-        <AskOrb thinking={stream} />
+        {gallery && <AskOrb thinking={stream} />}
         <div className="ask-brand">
-          <h1>{copy.askBrand}</h1>
-          <p>{stream ? copy.askThinking : copy.askKnowsChart}</p>
+          <h1>{gallery ? copy.askBrand : copy.navAsk}</h1>
+          {gallery && <p>{stream ? copy.askThinking : copy.askKnowsChart}</p>}
         </div>
         <button type="button" className="ask-icon-button" aria-label={copy.askNewChat} onClick={reset}>
           <GlyphIcon name="new" size={23} />
@@ -209,14 +215,16 @@ export function AskScreen({
       </header>
 
       <div className="ask-scroll" ref={scroll} tabIndex={0} role="region" aria-label={copy.askThread}>
-        {unavailable ?? (view === 'empty' ? (
+        {notice}
+        {unavailable ?? (view === 'empty' ? (landing ?
+          <AskLanding locale={locale} {...landing} onAsk={send} onHistory={menu} /> :
           <EmptyAsk copy={copy} content={empty} send={send} prefill={text => {
             setQuestion(text);
             input.current?.focus();
           }} />
         ) : (
           <AskThread copy={copy} turns={turns} pending={pending} initialWhy={initialWhy} date={date}
-            followUps={followUps} send={send} />
+            followUps={followUps} send={send} gallery={gallery} />
         ))}
       </div>
 
@@ -227,7 +235,7 @@ export function AskScreen({
           </button>
         )}
         <form className="ask-composer" onSubmit={submit}>
-          <input ref={input} type="text" aria-label={copy.askPlaceholder} placeholder={copy.askPlaceholder}
+          <input ref={input} type="text" aria-label={placeholder} placeholder={placeholder} disabled={offline}
             maxLength={gallery ? undefined : 1000} value={question} onChange={(event) => setQuestion(event.target.value)} />
           <div className="ask-composer-actions">
             <button type="button" className="ask-context" onClick={changeProfile} disabled={!changeProfile}>
@@ -241,16 +249,17 @@ export function AskScreen({
                 <span className="ask-stop-square" aria-hidden="true" />
               </button>
             ) : (
-              <button type="submit" className="ask-send" aria-label={copy.homeAskSend}>
+              <button type="submit" className="ask-send" disabled={offline} aria-label={copy.homeAskSend}>
                 <GlyphIcon name="up" size={23} />
               </button>
             )}
           </div>
         </form>
-        {!gallery && voiceAvailable === false && <p className="ask-voice-help">{copy.askVoiceUnavailable}</p>}
+        {!landing && !gallery && voiceAvailable === false && <p className="ask-voice-help">{copy.askVoiceUnavailable}</p>}
         {voiceError && <p className="ask-voice-help" role="alert">{copy.askLiveError}</p>}
-        <footer className="ask-footer">{footer}</footer>
+        <footer className="ask-footer">{!gallery && view === 'chat' && <>{copy.askFrameReflection} </>}{footer}</footer>
       </div>}
+      {!gallery && <SpecNav locale={locale} active="ask" />}
       {children}
     </main>
   );

@@ -1,5 +1,5 @@
 import { Fragment, useState, type ReactNode } from 'react';
-import { Skeleton } from '@bhava360/ui';
+import { Chip, Skeleton } from '@bhava360/ui';
 import { GlyphIcon } from '@bhava360/ui';
 import { AnswerActionIcon, AskOrb } from './art';
 import type { AskCopy } from './sample';
@@ -9,6 +9,8 @@ export type AskTurn = { id?: string; message: string; time: string; answer: {
   title: string;
   intro: string;
   ai?: string;
+  aiText?: string;
+  boundary?: boolean;
   sunrise: string;
   sunset: string;
   windows: readonly { icon: WindowIcon; time: string; label: string }[];
@@ -27,7 +29,7 @@ export type AskTurn = { id?: string; message: string; time: string; answer: {
   datesPending?: boolean;
   datesFailed?: boolean;
   actions?: {
-    calendar?: () => void; regenerate: () => void;
+    calendarLabel?: string; calendar?: () => void; regenerate: () => void;
     vote?: (category: 'ask-useful' | 'ask-not-useful') => Promise<void>;
     save: () => boolean;
   };
@@ -92,7 +94,7 @@ function GoodTimes({ copy, answer }: { copy: AskCopy; answer: AskTurn['answer'] 
   );
 }
 
-function AnswerActions({ copy, answer }: { copy: AskCopy; answer: AskTurn['answer'] }) {
+function AnswerActions({ copy, answer, gallery }: { copy: AskCopy; answer: AskTurn['answer']; gallery?: boolean }) {
   const [status, setStatus] = useState('');
   const [voted, setVoted] = useState<string>();
   const [voting, setVoting] = useState(false);
@@ -101,7 +103,7 @@ function AnswerActions({ copy, answer }: { copy: AskCopy; answer: AskTurn['answe
   async function copyAnswer() {
     try {
       await navigator.clipboard.writeText([
-        answer.title, answer.intro, ...answer.windows.map(w => w.time + ' · ' + w.label),
+        answer.title, answer.intro, answer.aiText, ...answer.windows.map(w => w.time + ' · ' + w.label),
         answer.avoidTime && answer.avoidLabel + ' ' + answer.avoidTime,
         ...(answer.dates ?? []).map(date => date.label), answer.basis,
       ].filter(Boolean).join('\n'));
@@ -129,15 +131,15 @@ function AnswerActions({ copy, answer }: { copy: AskCopy; answer: AskTurn['answe
         <button type="button" aria-label={copy.askCopy} onClick={() => void copyAnswer()}><GlyphIcon name="copy" size={19} /></button>
         {(preview || actions?.vote) && <>
           <button type="button" aria-label={copy.askUseful} aria-pressed={voted === 'ask-useful'} disabled={voting || Boolean(voted)}
-            onClick={() => void vote('ask-useful')}><AnswerActionIcon name="useful" /></button>
+            onClick={() => void vote('ask-useful')}>{gallery ? <AnswerActionIcon name="useful" /> : copy.askFrameUseful}</button>
           <button type="button" aria-label={copy.askNotUseful} aria-pressed={voted === 'ask-not-useful'} disabled={voting || Boolean(voted)}
-            onClick={() => void vote('ask-not-useful')}><AnswerActionIcon name="not-useful" /></button>
+            onClick={() => void vote('ask-not-useful')}>{gallery ? <AnswerActionIcon name="not-useful" /> : copy.askFrameNotUseful}</button>
         </>}
         {(preview || actions) && <button type="button" aria-label={copy.askRegenerate} onClick={actions?.regenerate}><GlyphIcon name="regen" size={19} /></button>}
         {actions && <button type="button" aria-label={copy.askSaveAnswer}
           onClick={() => setStatus(actions.save() ? copy.askSaved : copy.askLiveError)}><GlyphIcon name="bookmark" size={19} /></button>}
         {(preview || actions?.calendar) && <button type="button" className="ask-calendar" onClick={actions?.calendar}>
-          <AnswerActionIcon name="calendar" />{copy.askAddCalendar}
+          <AnswerActionIcon name="calendar" />{actions?.calendarLabel ?? copy.askAddCalendar}
         </button>}
       </div>
       {status && <p className="ask-action-status" role="status">{status}</p>}
@@ -145,8 +147,9 @@ function AnswerActions({ copy, answer }: { copy: AskCopy; answer: AskTurn['answe
   );
 }
 
-export function AskThread({ copy, turns, pending, initialWhy, date, followUps, send }: {
+export function AskThread({ copy, turns, pending, initialWhy, date, followUps, send, gallery }: {
   copy: AskCopy;
+  gallery?: boolean;
   turns: readonly AskTurn[];
   pending?: PendingTurn;
   initialWhy?: boolean;
@@ -156,14 +159,16 @@ export function AskThread({ copy, turns, pending, initialWhy, date, followUps, s
 }) {
   return (
     <div className="ask-thread">
-      <p className="ask-date">{date}</p>
+      {gallery && <p className="ask-date">{date}</p>}
       {turns.map(({ id, message, time, answer }, index) => (
         <Fragment key={id ?? index}>
           <UserMessage message={message} time={time} />
-          <Sender copy={copy} time={time} />
+          {gallery && <Sender copy={copy} time={time} />}
           <article className="ask-answer">
             <h2>{answer.title}</h2>
-            <p>{answer.intro}{answer.ai && <> <span className="ask-sparkle">{answer.ai}</span></>}</p>
+            {answer.intro && <p>{answer.intro}{gallery && answer.ai && <> <span className="ask-sparkle">{answer.ai}</span></>}</p>}
+            {answer.aiText && <p><span className="ask-sparkle">{answer.ai}</span> {answer.aiText}</p>}
+            {answer.boundary && <p>{copy.askFrameTimingHelp}</p>}
             <GoodTimes copy={copy} answer={answer} />
             {answer.alternativeTitle && <section aria-live="polite">
               <h3 className="ask-eyebrow">{answer.alternativeTitle}</h3>
@@ -178,7 +183,7 @@ export function AskThread({ copy, turns, pending, initialWhy, date, followUps, s
                   onClick={() => send(row.question)}>{row.label}</button></li>)}
               </ul>}
             </section>}
-            {answer.price && <aside className="ask-price"><GlyphIcon name="info" size={15} /><p>{answer.price}</p></aside>}
+            {gallery && answer.price && <aside className="ask-price"><GlyphIcon name="info" size={15} /><p>{answer.price}</p></aside>}
             {Boolean(answer.reasons.length) && <details className="ask-why" key={pending ? 'stream' : 'chat'} open={initialWhy && !pending || undefined}>
               <summary>
                 <span><GlyphIcon name="info" size={17} /></span>
@@ -189,7 +194,7 @@ export function AskThread({ copy, turns, pending, initialWhy, date, followUps, s
                 {answer.reasons.map((reason) => <li key={reason}>{reason}</li>)}
               </ol>
             </details>}
-            <AnswerActions copy={copy} answer={answer} />
+            {!answer.boundary && <AnswerActions copy={copy} answer={answer} gallery={gallery} />}
           </article>
           {answer.basis && <p className="ask-basis">{answer.basis}</p>}
         </Fragment>
@@ -204,7 +209,12 @@ export function AskThread({ copy, turns, pending, initialWhy, date, followUps, s
             <div className="ask-static-lines" aria-hidden="true"><i /><i /></div></> : <Skeleton label={copy.askThinking} />}
           </article>
         </>
-      ) : (
+      ) : turns.at(-1)?.answer.boundary ? <>
+        <div className="ask-follow-ups">
+          {[copy.askFrameAppointment, copy.askFrameCalmTimes].map(label => <Chip key={label} onClick={() => send(label)}>{label}</Chip>)}
+        </div>
+        <p className="ask-basis">{copy.askFrameTeleManas}</p>
+      </> : (
         <div className="ask-follow-ups">
           {followUps.map(({ label, question, action }) => (
             <button type="button" key={label} onClick={action ?? (question ? () => send(question) : undefined)}>

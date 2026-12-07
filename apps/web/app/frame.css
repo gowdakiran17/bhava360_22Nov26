@@ -1,0 +1,67 @@
+.frame-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--hair);
+  background: var(--card);
+}
+.frame-header h1 { font-size: 18px; flex: 1; }
+.frame-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  color: var(--plum);
+  background: transparent;
+  border: 0;
+}
+.frame-rows {
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--card);
+  overflow: hidden;
+}
+.frame-rows > * {
+  padding: 12px 16px;
+  min-height: 48px;
+  width: 100%;
+}
+.frame-rows > * + * { border-top: 1px solid var(--line); }
+.frame-rows > button {
+  border: 0;
+  background: none;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  text-align: start;
+  font: inherit;
+}
+.frame-rows > button svg { flex: none; }
+.frame-rows small { display: block; color: var(--ink2); }
+.practice-content, .ask-frame-sections { display: grid; gap: 16px; padding: 16px; }
+.practice-week { display: flex; flex-wrap: wrap; gap: 4px; }
+.practice-week .chip { flex: 1; padding-inline: 6px; }
+.practice-hero {
+  background: var(--hero-background);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: 16px;
+}
+.practice-hero small { margin-inline-end: 8px; }
+.practice-hero h2 { margin-top: 12px; }
+.practice-facts { margin: 0; }
+.practice-facts div { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; }
+.practice-facts dd { margin: 0; text-align: end; }
+.ask-frame-sections > .btn { justify-self: start; }
+.phone-shell.ask-page[data-live-frame] { background: var(--bg, var(--page)); padding-bottom: 0; }
+.ask-page[data-live-frame] .bottom-nav { position: static; transform: none; width: 100%; flex: none; }
+.ask-page[data-live-frame] .ask-dock { padding-bottom: 8px; }
+.ask-page[data-live-frame] .ask-hero { padding: 24px 16px 0; }
+.ask-page[data-live-frame] .ask-user-message { background: var(--plumfill); }
+.ask-frame-option { display: grid; gap: 4px; padding: 8px 0; }
+[lang="kn"] { font-family: 'Noto Sans Kannada', sans-serif; }
+[lang="hi"] { font-family: 'Noto Sans Devanagari', sans-serif; }
