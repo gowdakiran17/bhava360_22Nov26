@@ -56,13 +56,20 @@ for (const row of reference.rows) {
       expect(result.birthBalance?.lord).toBe(gold.majors[0][0]);
       expect(result.birthBalance?.elapsedYears).toBeCloseTo(gold.elapsed, 7);
       expect(result.birthBalance?.remainingYears).toBeCloseTo(gold.balance, 7);
-      expect(result.timeline).toHaveLength(8);
-      gold.majors.forEach(([lord, left, right], i) => {
-        const major = result.timeline![i],
-          start = row.jd + Number(left) * year;
+      const timeline = result.timeline!;
+      expect(timeline).toHaveLength(4 * gold.majors.length);
+      expect(Date.parse(timeline.at(-1)!.endUtc)).toBeGreaterThanOrEqual(
+        Date.parse(row.birthInstantUtc) + 120 * year * 86400000,
+      );
+      // The original first-cycle references also verify the young fixtures.
+      timeline.forEach((major, i) => {
+        const [lord, left, right] = gold.majors[i % gold.majors.length];
+        const cycleOffset = Math.floor(i / gold.majors.length) * 36;
+        const start = row.jd + (Number(left) + cycleOffset) * year;
         expect(major.lord).toBe(lord);
         near(major.startUtc, start);
-        near(major.endUtc, row.jd + Number(right) * year);
+        near(major.endUtc, row.jd + (Number(right) + cycleOffset) * year);
+        if (i > 0) expect(major.startUtc).toBe(timeline[i - 1].endUtc);
         let parts = 0;
         expect(major.children).toHaveLength(8);
         major.children!.forEach((child, j) => {
@@ -129,6 +136,22 @@ for (const row of reference.rows) {
     });
   }
 }
+
+it('finds current and upcoming Yogini periods for Kabir after the first cycle', () => {
+  const kabir = reference.rows.find((row) => row.label === 'Kabir')!;
+  const { timeline } = engine.computeYogini({ ...kabir, timePrecision: 'known' });
+  const at = Date.parse('2026-12-07T12:00:00Z');
+  expect(at - Date.parse(kabir.birthInstantUtc)).toBeGreaterThan(
+    36 * clocks['mean-gregorian'] * 86400000,
+  );
+  const contains = ({ startUtc, endUtc }: { startUtc: string; endUtc: string }) =>
+    Date.parse(startUtc) <= at && at < Date.parse(endUtc);
+  const current = timeline!.find(contains);
+  expect(current).toBeDefined();
+  expect(current?.children?.some(contains)).toBe(true);
+  const next = timeline!.find((period) => Date.parse(period.startUtc) > at);
+  expect(next?.startUtc).toBe(current!.endUtc);
+});
 
 const probe = { ...reference.rows[0], timePrecision: '±5 min' as const };
 it('withholds Chara at a rising-sign boundary even for a known instant', () => {
