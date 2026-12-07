@@ -319,3 +319,15 @@
 .city-check :is(h2, p, a) + p { margin-top: 8px; }
 .city-check-input { min-width: 0; margin: 0; padding: 0; border: 0; }
 .decisions-shell .decisions-intro { margin-block: 12px; }
+.city-check-input .people-place { display: grid; gap: 4px; color: var(--muted); }
+.city-check-input .people-place input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--chipline);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+.city-check .city-moving-link { color: var(--goldtext); padding-block: 12px; }

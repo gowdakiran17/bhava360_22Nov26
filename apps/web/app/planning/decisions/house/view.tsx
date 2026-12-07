@@ -19,6 +19,7 @@ export function HouseCheck({ locale, resultHref }: { locale: Locale; resultHref:
     </Card>
     <label className="decisions-field">{c.decisionsHouseNumber}<input maxLength={24} autoComplete="off" /></label>
     <label className="decisions-field">{c.planningHouseMonth}<input type="month" /></label>
+    <p>{c.comingSoon}</p>
     <a className="decisions-action decisions-primary" href={resultHref}>{c.planningHouseSubmit}</a>
   </div>;
 }

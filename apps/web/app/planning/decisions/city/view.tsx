@@ -34,6 +34,6 @@ export function CityView({ locale, input, result, datesHref }: {
           </>
           : <p>{c.comingSoon}</p>}
     </Card>
-    <a className="decisions-action" href={datesHref}>{c.planningCityMovingDate}</a>
+    <a className="city-moving-link" href={datesHref}>{c.planningCityMovingDate}</a>
   </div>;
 }
