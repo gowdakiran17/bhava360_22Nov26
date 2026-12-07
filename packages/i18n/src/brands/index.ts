@@ -11,7 +11,7 @@ const copy = {
   brandsAreas6: ["daily difficulties", "ದಿನನಿತ್ಯದ ತೊಂದರೆಗಳು", "रोज़मर्रा की कठिनाइयाँ"],
   brandsAreas7: ["partnership", "ಪಾಲುದಾರಿಕೆ", "साझेदारी"],
   brandsAreas8: ["deeper shared matters", "ಆಳವಾದ ಹಂಚಿಕೆಯ ವಿಷಯಗಳು", "गहरे साझा विषय"],
-  brandsAreas9: ["luck, mentors and higher learning", "ಅದೃಷ್ಟ, ಮಾರ್ಗದರ್ಶಕರು ಮತ್ತು ಉನ್ನತ ಕಲಿಕೆ", "भाग्य, मार्गदर्शक और उच्च शिक्षा"],
+  brandsAreas9: ["growth, teachers and long journeys", "ಬೆಳವಣಿಗೆ, ಶಿಕ್ಷಕರು ಮತ್ತು ದೂರದ ಪ್ರಯಾಣಗಳು", "विकास, शिक्षक और लंबी यात्राएँ"],
   brandsAreas10: ["career and reputation", "ವೃತ್ತಿ ಮತ್ತು ಹೆಸರು", "करियर और प्रतिष्ठा"],
   brandsAreas11: ["gains and friends", "ಲಾಭ ಮತ್ತು ಸ್ನೇಹಿತರು", "लाभ और मित्र"],
   brandsAreas12: ["rest and going away", "ವಿಶ್ರಾಂತಿ ಮತ್ತು ದೂರ ಹೋಗುವುದು", "आराम और दूर जाना"],
