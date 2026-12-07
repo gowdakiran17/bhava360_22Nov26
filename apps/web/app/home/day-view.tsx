@@ -77,7 +77,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
   }
   function actionRows(items: DayAction[]) {
     return <ul className="v14-actions">{items.map(item => <li key={item.title}>
-      <div><strong>{item.title}</strong><p>{item.detail ?? c.comingSoon}</p></div>
+      <div><strong>{item.title}</strong>{item.detail && <p>{item.detail}</p>}</div>
       {item.tone && pill(item.tone)}
     </li>)}</ul>;
   }

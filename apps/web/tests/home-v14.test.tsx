@@ -94,3 +94,44 @@ it('schedules a reminder through the local Notification API without a network ca
     vi.unstubAllGlobals();
   }
 });
+
+it.each(['en', 'kn', 'hi'] as const)('names the Change chip on Home in the %s picker lead', locale => {
+  const c = catalogue(locale);
+  const home = { en: 'Home', kn: 'ಮುಖಪುಟ', hi: 'होम' };
+  const html = render(<HomePicker locale={locale} initial={{ areas: [], topics: [] }} onSave={() => {}} />);
+  expect(html).toContain(c.homeV14PickLead);
+  expect(c.homeV14PickLead).toContain(c.homeV14Change);
+  expect(c.homeV14PickLead).toContain(home[locale]);
+  expect(c.homeV14PickLead).not.toMatch(/Settings|ಸೆಟ್ಟಿಂಗ್ಸ್|सेटिंग्स/i);
+});
+
+it('renders only the selected area’s AI line and omits a missing line', async () => {
+  const { liveDayView } = await import('../app/home/day-live');
+  const dto = {
+    instantUtc: '2026-12-07T16:00:00Z', timeZone: 'Asia/Kolkata', localDate: '2026-12-07',
+    feed: { aiLine: 'A work update may help.', lifeArea: { area: 'family', aiLine: 'A family check-in may help.', windows: [] } },
+  } as unknown as Parameters<typeof liveDayView>[0];
+  const family = render(<DayView locale="en" model={liveDayView(dto, undefined, 'en', 'family')} />);
+  expect(family).toContain('A family check-in may help.');
+  expect(family).not.toContain('A work update may help.');
+  const work = render(<DayView locale="en" model={liveDayView(dto, undefined, 'en', 'work')} />);
+  expect(work).not.toContain('✦');
+});
+
+it('shows an upcoming pratyantar change with a real detail and omits an incomplete change', async () => {
+  const { liveDayView } = await import('../app/home/day-live');
+  const instantUtc = '2026-12-07T16:00:00Z';
+  const thisWeek = { from: 'Rahu', lord: 'Jupiter', startUtc: '2026-12-08T03:00:00Z', endUtc: '2026-12-21T04:00:00Z' };
+  const data = (change: typeof thisWeek | { from: null }) => ({
+    instantUtc, timeZone: 'Asia/Kolkata', localDate: '2026-12-07',
+    feed: { dasha: { thisWeek: change } },
+  } as unknown as Parameters<typeof liveDayView>[0]);
+  const model = liveDayView(data(thisWeek), undefined, 'en', 'work');
+  expect(model.periods).toEqual([expect.objectContaining({
+    title: 'Rahu → Jupiter', date: expect.stringContaining('Dec 8'), detail: expect.stringContaining('Dec 21'),
+  })]);
+  const html = render(<DayView locale="en" model={model} />);
+  expect(html).toMatch(/Rahu → Jupiter<\/strong><p>This shorter period can run until/);
+  expect(liveDayView(data({ ...thisWeek, from: null }), undefined, 'en', 'work').periods).toEqual([]);
+  expect(liveDayView(data(thisWeek), undefined, 'en', 'work', thisWeek.startUtc).periods).toEqual([]);
+});

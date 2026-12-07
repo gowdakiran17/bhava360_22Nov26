@@ -107,3 +107,18 @@ it('keeps technical phrasing cached for other callers out of plain Home copy', a
     aiLine: null,
   });
 });
+
+it('keeps day phrasing for different Home areas in separate cache entries', async () => {
+  const phrase = vi.fn(async (input: string) => ({
+    text: JSON.parse(input).sentences[0],
+    attribution: '✦ AI' as const,
+  }));
+  const port = { phrase };
+  const rephrase = () => homePhrasing(port, 'Asha', '2027-01-08', 'day', 'en', 'plain-home');
+  const lines = ['You may review your plans.'];
+  await rephrase()('area-day:work', lines, { areaLabels: ['Work'] });
+  await rephrase()('area-day:family', lines, { areaLabels: ['Family'] });
+  await rephrase()('area-day:work', lines, { areaLabels: ['Work'] });
+  expect(phrase).toHaveBeenCalledTimes(2);
+  expect(phrase.mock.calls.map(([input]) => JSON.parse(input).areaLabels)).toEqual([['Work'], ['Family']]);
+});

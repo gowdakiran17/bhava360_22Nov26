@@ -397,3 +397,62 @@ it('gives Dev only general timing and checks the Moon at both ends of the birth 
   expect(dev.feed?.times.best).toBeUndefined();
   expect(dev.feed?.aiLine ?? null).toBeNull();
 }, 180000);
+
+it('phrases each selected Home area from its own source and returns no AI line without a provider', async () => {
+  const now = new Date('2026-12-07T03:10:00Z');
+  const port = {
+    phrase: async (input: string) => ({ text: JSON.parse(input).sentences[0], attribution: '✦ AI' as const }),
+  };
+  const areas = ['work', 'business', 'family', 'tough', 'love', 'study', 'money', 'health'] as const;
+  const choice = { areas: [...areas], topics: [] };
+  const result = await Promise.all(areas.map(async area => (
+    await buildHome(profile(0), 'today', 'en', new Set(), true, 'test', null, now, port, { ...choice, area })
+  ).feed?.lifeArea));
+  expect(result.map(row => row?.area)).toEqual(areas);
+  expect(result.every(row => !!row?.aiLine)).toBe(true);
+  expect(new Set(result.map(row => row?.aiLine)).size).toBe(areas.length);
+
+  const offline = await buildHome(profile(0), 'today', 'en', new Set(), true, 'test', null, now, undefined,
+    { ...choice, area: 'family' });
+  expect(offline.feed?.lifeArea?.aiLine).toBeNull();
+  expect(offline.feed?.lifeArea?.prompts.slice(0, 2)).toEqual([
+    'When can we plan marriage talks?', 'How can I support a child before exams?',
+  ]);
+}, 180000);
+
+it('uses each family member’s own prediction and names the account’s child in suggested questions', async () => {
+  const { planningDayAnchor } = await import('./planning-calendar');
+  const { catalogue } = await import('@bhava360/i18n');
+  const now = new Date('2026-12-07T03:10:00Z');
+  const family = [{ ...profile(0), relation: 'self' }, { ...profile(2), relation: 'child' }, { ...profile(4), relation: 'sibling' }];
+  for (const locale of ['en', 'kn', 'hi'] as const) {
+    const c = catalogue(locale);
+    const dto = await buildHome(profile(0), 'today', locale, new Set(), true, 'test', null, now, undefined,
+      { areas: ['family'], topics: [], area: 'family', family });
+    const notes = {
+      Supportive: c.homeV14FamilyNoteSupportive, Steady: c.homeV14FamilyNoteSteady,
+      'Take care': c.homeV14FamilyNoteCare,
+    };
+    expect(dto.feed?.lifeArea?.family).toEqual(await Promise.all(family.map(async person => {
+      const { dayTone: tone } = await planningDayAnchor(person, '2026-12-07');
+      return { id: person.id, name: person.name, relation: person.relation, tone,
+        note: tone ? notes[tone] : c.homeV14FamilyNoteGeneral };
+    })));
+    expect(dto.feed?.lifeArea?.prompts.slice(0, 2)).toEqual([expect.stringContaining('Meera'), expect.stringContaining('Meera')]);
+  }
+}, 180000);
+
+it('returns a Tough headline and five action details after all of today’s windows have ended', async () => {
+  const now = new Date('2026-12-07T16:00:00Z');
+  for (const environment of ['test', 'production']) {
+    const dto = await buildHome(profile(0), 'today', 'en', new Set(), true, environment, null, now, undefined,
+      { areas: ['tough'], topics: [], area: 'tough' });
+    const life = dto.feed?.lifeArea;
+    expect(life?.windows.every(window => Date.parse(window.endUtc) < now.getTime())).toBe(true);
+    expect(life?.headline).toMatch(/may suit/);
+    expect(life?.headlineUntil).toBeUndefined();
+    expect(life?.tone).toBeUndefined();
+    expect(life?.actions).toHaveLength(5);
+    expect(life?.actions.every(action => action.detail && !action.detail.includes('Coming soon'))).toBe(true);
+  }
+}, 180000);

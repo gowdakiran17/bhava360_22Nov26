@@ -291,7 +291,7 @@ export async function consumer(
         const input = toInput(profile);
         const homeInterests = route === 'home' ? parseHomeInterests(url.searchParams) : undefined;
         if (homeInterests && period !== 'today') return invalid();
-        const family = homeInterests?.area === 'family' ? (await db.query(
+        const family = homeInterests?.area === 'family' || homeInterests?.area === 'study' ? (await db.query(
           `SELECT p.id,p.display_name AS name,p.birth_instant,p.relation,p.time_precision AS "timePrecision",
               l.latitude,l.longitude,l.iana_zone AS "timeZone",p.iana_zone AS "birthZone",l.city,l.name_kn,l.name_hi
             FROM profiles p JOIN places l ON l.id=p.place_id

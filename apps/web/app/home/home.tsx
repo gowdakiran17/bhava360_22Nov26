@@ -218,7 +218,7 @@ export function HomeView({
   useEffect(() => {
     if (!data?.feed?.panchang || !instant) return;
     const p = data.feed.panchang;
-    const expiry = [p.tithi.until, p.nakshatra.until, p.yoga.until, p.karana?.until]
+    const expiry = [p.tithi.until, p.nakshatra.until, p.yoga.until, p.karana?.until, data.feed.lifeArea?.headlineUntil]
       .filter((utc): utc is string => Boolean(utc))
       .map(Date.parse).filter(value => value > Date.parse(data.instantUtc)).sort((a, b) => a - b)[0];
     const day = new Intl.DateTimeFormat('en-CA', { timeZone: data.timeZone, dateStyle: 'short' }).format(new Date(instant));

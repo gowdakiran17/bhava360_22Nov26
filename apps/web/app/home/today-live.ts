@@ -147,7 +147,14 @@ export function liveToday(data: HomeDTO, locale: Locale, nowUtc: string): TodayM
     chapter(c.homeV13Main, feed.dasha.main, feed.dasha.overview);
     chapter(c.homeV13Sub, feed.dasha.sub, feed.dasha.subReading);
     const change = feed.dasha.thisWeek;
-    if (change?.lord) periods.push({ label: c.homeV13ThisWeek, title: [change.from, change.lord].filter(Boolean).join(' → '), date: on(change.startUtc) });
+    if (change?.from && change.lord && Date.parse(change.startUtc) > now && Date.parse(change.endUtc) > Date.parse(change.startUtc)) {
+      periods.push({
+        label: c.homeV13ThisWeek,
+        title: [change.from, change.lord].join(' → '),
+        date: on(change.startUtc),
+        detail: fill(c.homeV14PeriodChangeDetail, { end: on(change.endUtc) }),
+      });
+    }
   }
   const areaLabels: Record<string, string> = { career: c.homeAreaWork, money: c.homeAreaMoney, 'love-marriage': c.homeV13Love };
   return {
