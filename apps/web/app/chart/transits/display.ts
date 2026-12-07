@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { TransitsDTO } from '../../../../api/src/consumer/transits';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, chartToolsCatalogue, type Locale } from '@bhava360/i18n';
+import { ordinal } from '../model';
 import { chartDate, chartPosition } from '../live-display';
 
 export const slow = ['Saturn', 'Jupiter', 'Rahu', 'Ketu'] as const;
@@ -11,6 +12,7 @@ export const steps = ['Ends', 'Fourth', 'Period', 'Next'] as const;
 
 export function liveTransits(data: TransitsDTO, locale: Locale) {
   const c = catalogue(locale);
+  const t = chartToolsCatalogue(locale);
   const { feed, instantUtc, timeZone } = data;
   const copy = { ...c, transitsFooter: c.chartLiveFooter };
   const f = (stamp: string, options: Intl.DateTimeFormatOptions) => chartDate(locale, timeZone, stamp, options);
@@ -116,5 +118,25 @@ export function liveTransits(data: TransitsDTO, locale: Locale) {
       Supportive: c.chartStrong, Steady: c.steady, 'Take care': c.chartGrowing,
     }[family.tone] : undefined;
   }
-  return { copy, instantUtc, phaseIndex, years, reading, barStyle, phaseStyles, familyTone };
+  const highlights = feed?.view === 'sky' ? ['saturn', 'jupiter', 'moon'].flatMap(body => {
+    const row = feed.movers.find(p => p.body === body);
+    if (!row?.name || !row.sign) return [];
+    const title = body === 'moon' ? t.moonToday.replace('{sign}', row.sign)
+      : row.fromMoon ? t.fromMoon.replace('{planet}', row.name).replace('{sign}', row.sign)
+        .replace('{house}', ordinal(c, row.fromMoon)) : row.name + ' · ' + row.sign;
+    return [{ body, title, text: row.text, label: row.tone ? {
+      support: c.supportive, neutral: c.steady, caution: c.takeCare,
+    }[row.tone] : null }];
+  }) : [];
+  const skyIntro = feed?.view === 'sky' && feed.natalMoonSign ? t.slowFromMoon.replace('{sign}', feed.natalMoonSign) : null;
+  const phaseSummary = feed?.view === 'sade-sati' ? {
+    stamp: feed.natalMoonSign ? t.saturnMoon.replace('{sign}', feed.natalMoonSign) : copy.transitsCycle,
+    intro: feed.phase === 'closing' && feed.phases[2]?.dates
+      ? t.saturnLast.replace('{date}', date(feed.phases[2].dates.endUtc)) + ' ' + t.saturnPatience : copy.transitsCycleIntro,
+  } : undefined;
+  const following = feed?.view === 'saturn-ahead' && feed.following?.sign && feed.following.fromMoon ? {
+    stamp: t.fromDate.replace('{date}', f(feed.following.startUtc, { month: 'short', year: 'numeric' })),
+    intro: t.saturnMoves.replace('{sign}', feed.following.sign).replace('{house}', ordinal(c, feed.following.fromMoon)),
+  } : undefined;
+  return { copy, instantUtc, phaseIndex, years, reading, barStyle, phaseStyles, familyTone, highlights, skyIntro, phaseSummary, following };
 }

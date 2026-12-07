@@ -44,3 +44,5 @@
   background: var(--calmbg);
   color: var(--ink);
 }
+.chart-overview-header { display: block; }
+.chart-overview-header .appbar { margin-top: 8px; color: var(--ink); }

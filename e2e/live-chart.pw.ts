@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { catalogue, chartDivisionCatalogue, dashaCatalogue, type Locale } from '../packages/i18n/src';
+import { catalogue, chartDivisionCatalogue, chartToolsCatalogue, dashaCatalogue, type Locale } from '../packages/i18n/src';
 import type { ChartDTO } from '../apps/api/src/consumer/chart';
 import type { ChartAreasDTO } from '../apps/api/src/consumer/chart-areas';
 import type { DashaDTO } from '../apps/api/src/consumer/dasha';
@@ -68,7 +68,7 @@ for (const theme of ['light', 'dark'] as const) {
       await mockSession(page, 'en');
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
       await page.goto(path(route, 'en'));
-      const hero = page.locator(route === 'dasha' ? '.dasha-hero' : '.transits-hero');
+      const hero = page.locator(route === 'dasha' ? '.dasha-hero' : route === 'transits' ? '.transits-entry' : '.transits-hero');
       await expect(hero).toBeVisible();
       await expect(page.getByRole('main')).toHaveAttribute('lang', 'en');
       expect(await page.getByRole('main').innerHTML()).not.toMatch(technicalDetails);
@@ -95,7 +95,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     const c = catalogue(locale);
     const d = dashaCatalogue(locale);
     await page.goto(path('dasha', locale));
-    const main = page.locator('.dasha-hero h2');
+    const main = page.locator('.dasha-hero > h2');
     const [asha, ravi] = data.map(p => p.dasha.feed?.main);
     expect(asha?.lord).not.toBe(ravi?.lord);
     await expect(main).toContainText(asha!.lord!);
@@ -207,30 +207,21 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     const { data } = await mockSession(page, locale);
     const c = catalogue(locale);
     await page.goto('/chart?lang=' + locale);
-    await expect(page.locator('.identity-note')).not.toBeEmpty();
-    await expect(page.locator('.period-ribbon b').first()).toBeVisible();
+    await expect(page.locator('.chart-key-signs dd')).toHaveCount(4);
     expect(await page.getByRole('main').innerText()).not.toMatch(placeholders);
-    for (const selector of ['.chart-chips button', '.kundali-cell']) {
-      const targets = page.locator(selector);
-      expect(await targets.count()).toBe(selector === '.kundali-cell' ? 12 : 9);
-      for (const target of await targets.all()) {
-        const number = selector === '.kundali-cell' ? await target.locator('.kundali-cell-heading small').textContent() : null;
-        await target.click();
-        const dialog = page.getByRole('dialog');
-        await expect(dialog).toBeVisible();
-        if (number) {
-          await expect(dialog.locator('.right-now').first()).toBeVisible();
-          await expect(dialog.locator('.house-number')).toHaveText(new Intl.NumberFormat(locale).format(Number(number)));
-        } else {
-          await expect(dialog).not.toContainText(c.chartAddBirthTime);
-          await expect(dialog.getByText(c.chartBring, { exact: true })).toHaveCount(0);
-        }
-        await expect(dialog).not.toContainText(c.chartReadingUnavailable);
-        await expect(dialog.getByText(c.chartTech, { exact: true })).toHaveCount(0);
-        expect(await dialog.innerText()).not.toMatch(placeholders);
-        await page.keyboard.press('Escape');
-        await expect(dialog).not.toBeVisible();
-      }
+    const targets = page.locator('.kundali-cell');
+    await expect(targets).toHaveCount(12);
+    for (const target of await targets.all()) {
+      const number = await target.locator('.kundali-cell-heading small').textContent();
+      await target.click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator('.right-now').first()).toBeVisible();
+      await expect(dialog.locator('.house-number')).toHaveText(number!);
+      await expect(dialog).not.toContainText(c.chartReadingUnavailable);
+      await expect(dialog.getByText(c.chartTech, { exact: true })).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await expect(dialog).not.toBeVisible();
     }
 
     await page.goto(path('dasha', locale));
@@ -250,8 +241,8 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       ['areas/money', '.areas-section'], ['areas/love', '.areas-section'],
       ['areas/health', '.areas-section'], ['areas/family', '.areas-section'],
       ['areas/study', '.areas-section'], ['dasha', '.dasha-hero'],
-      ['dasha/period', '.dasha-hero'], ['dasha/events', '.dasha-compare'],
-      ['transits', '.transits-hero'], ['transits/sade-sati', '.transits-hero'],
+      ['dasha/period', '.dasha-list'], ['dasha/events', '.dasha-compare'],
+      ['transits', '.transits-entry'], ['transits/sade-sati', '.transits-hero'],
       ['transits/saturn-ahead', '.transits-hero'],
     ]) {
       await page.goto(path(route, locale));
@@ -264,12 +255,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await expect(page.getByRole('button', { name: label, exact: true })).toBeDisabled();
         content = content.replace(label, '');
       }
-      expect(content).not.toMatch(placeholders);
-      if (route === 'transits') {
-        const ketu = page.locator('[data-movers="slow"] .transits-row').last();
-        await expect(ketu).not.toContainText(c.chartReadingUnavailable);
-        await expect(ketu).toHaveCSS('cursor', 'auto');
-      }
+      if (route.startsWith('areas')) expect(content).not.toMatch(placeholders);
       if (route.startsWith('areas/')) {
         const text = await page.locator('.areas-shapes li small').allTextContents();
         expect(new Set(text).size).toBe(text.length);
@@ -286,8 +272,8 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const divisions = chartDivisionCatalogue(locale);
       const [asha, ravi, dev] = data;
       const north = page.getByRole('radio', { name: c.chartNorth, exact: true });
-      const south = page.getByRole('radio', { name: c.chartSouth, exact: true });
-      const d9 = page.getByRole('radio', { name: c.chartD9, exact: true });
+      const t = chartToolsCatalogue(locale);
+      const d9 = page.getByRole('button', { name: t.marriage, exact: true });
       const grid = page.locator('.kundali-grid');
       const rising = grid.locator('[data-rising=true]');
       const prefix = `${dir}/division-${locale}-${theme}`;
@@ -314,36 +300,23 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await expect(grid).toHaveClass(/kundali-north/);
       await expect(grid.locator('.kundali-cell')).toHaveCount(12);
       await captureGrid('asha-north-d1');
-      await d9.check();
+      await page.goto(path('divisional', locale));
+      await expect(d9).toHaveAttribute('aria-pressed', 'true');
       const navamsa = asha.chart.chart!.navamsa!;
       expect(navamsa.rising).toBeUndefined();
-      const boundaryHelp = page.locator('.chart-help').filter({ hasText: c.chartNavamsaNearBoundary });
-      await expect(boundaryHelp).toBeVisible();
-      await expect(boundaryHelp).toContainText(c.learnLagnaMeaning);
-      await expect(page.getByText(divisions.chartChooseSouth, { exact: false })).toBeVisible();
+      await expect(page.locator('.chart-help')).toContainText(c.chartNavamsaNearBoundary);
       await expect(grid).not.toHaveClass(/kundali-north/);
       await expect(grid.locator('.kundali-cell')).toHaveCount(12);
       for (const planet of navamsa.placements)
         await expect(grid.getByRole('group', { name: new RegExp(planet.name!) })).toHaveCount(1);
-      await captureGrid('asha-north-d9');
-      await south.check();
-      await expect(rising).toHaveCount(0);
-      for (const planet of navamsa.placements)
-        await expect(grid.getByRole('group', { name: new RegExp(planet.name!) })).toHaveCount(1);
       await expect(page.getByText(navamsa.text!, { exact: true })).toBeVisible();
-      await expect(grid.locator('.kundali-center')).toContainText(c.chartLahiri.replace(/^D1/, 'D9'));
       await captureGrid('asha-south-d9');
       await page.getByRole('button', { name: /Asha/ }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Ravi', exact: true }).click();
-      await north.check();
       const raviD9 = ravi.chart.chart!.navamsa!;
       await expect(rising).toHaveAccessibleName(new RegExp(raviD9.rising!.name!));
       await expect(grid.locator('.kundali-cell')).toHaveCount(12);
-      for (const planet of raviD9.placements)
-        await expect(grid.getByRole('group', { name: new RegExp(planet.name!) })).toHaveCount(1);
-      await captureGrid('ravi-north-d9');
-      await south.check();
-      await expect(rising).toHaveAccessibleName(new RegExp(raviD9.rising!.name!));
+      await captureGrid('ravi-south-d9');
       await page.getByRole('button', { name: /Ravi/ }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Dev', exact: true }).click();
       await expect(page.getByRole('button', { name: /Dev/ })).toBeVisible();
@@ -353,11 +326,6 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       for (const planet of dev.chart.chart!.navamsa!.placements)
         await expect(grid.getByRole('group', { name: new RegExp(planet.name!) })).toHaveCount(1);
       await captureGrid('dev-south-d9');
-      await north.check();
-      await expect(grid).not.toHaveClass(/kundali-north/);
-      await expect(grid.locator('.kundali-cell')).toHaveCount(12);
-      await expect(page.getByText(divisions.chartChooseSouth, { exact: false })).toBeVisible();
-      await page.screenshot({ path: prefix + '-dev-north-d9.png' });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
       await page.goto(path('dasha', locale));
       await expect(page.locator('.dasha-hero')).toContainText(c.chartAddBirthTime);

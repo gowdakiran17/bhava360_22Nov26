@@ -101,5 +101,12 @@
   "effort": "Effort pays back",
   "effortLine": "Steady work can show results",
   "siblings": "Siblings and neighbours",
-  "siblingsLine": "Good for reconnecting"
+  "siblingsLine": "Good for reconnecting",
+  "workTheme": "work",
+  "gainsTheme": "friends and gains",
+  "restTheme": "rest and costs",
+  "workHouseIntro": "The 10th house is about work, duty and how others see you.",
+  "subPeriodsInside": "Sub-periods inside {planet}, {start} – {end}.",
+  "saturnMovesOn": "Saturn moves on",
+  "phaseEases": "A long phase may ease"
 }

@@ -101,5 +101,12 @@
   "effort": "मेहनत का फल",
   "effortLine": "लगातार काम से नतीजे दिख सकते हैं",
   "siblings": "भाई-बहन और पड़ोसी",
-  "siblingsLine": "फिर से जुड़ने में सहायक"
+  "siblingsLine": "फिर से जुड़ने में सहायक",
+  "workTheme": "काम",
+  "gainsTheme": "मित्र और लाभ",
+  "restTheme": "आराम और खर्च",
+  "workHouseIntro": "दसवाँ भाव काम, कर्तव्य और दूसरों की नज़र में आपकी छवि से जुड़ा है।",
+  "subPeriodsInside": "{planet} की दशा के भीतर की अंतर्दशाएँ, {start} – {end}।",
+  "saturnMovesOn": "शनि आगे बढ़ता है",
+  "phaseEases": "एक लंबा चरण सहज हो सकता है"
 }

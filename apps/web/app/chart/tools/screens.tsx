@@ -54,7 +54,7 @@ export function ToolHub({ period, profile, status, ...props }: ChartToolScreenPr
       value={query} onChange={event => setQuery(event.target.value)} />
     {status}
     {!!visibleTiles.length && <div className="chart-tool-tiles">
-      {visibleTiles.map(([path, label, caption, area]) => <a key={path} href={href(path)}>
+      {visibleTiles.map(([path, label, caption, area]) => <a key={path} href={href(path)} aria-label={label}>
         <AreaTile areaKey={area} label={label}>{caption}</AreaTile>
       </a>)}
     </div>}

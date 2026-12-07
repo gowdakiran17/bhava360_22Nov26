@@ -1,6 +1,6 @@
 import { catalogue, chartToolsCatalogue, type Locale } from '@bhava360/i18n';
 import type { Band, Planet, ToolData, ToolView } from '../../../../api/src/consumer/chart-tool-types';
-import { ordinal, houseLabel } from '../model';
+import { ordinal, houseLabel, type HouseNumber } from '../model';
 
 export const planetNames = {
   sun: 'Sun', moon: 'Moon', mars: 'Mars', mercury: 'Mercury', jupiter: 'Jupiter',
@@ -22,7 +22,8 @@ export function toolTitle(view: ToolView, locale: Locale) {
 export function chartToolDisplay(view: ToolView, data: ToolData[ToolView], locale: Locale): ToolDisplay {
   const c = catalogue(locale);
   const t = chartToolsCatalogue(locale);
-  const theme = (n: number) => c[`chartHouseTheme${n as 1}`].toLocaleLowerCase(locale);
+  const theme = (n: number) => n === 10 ? t.workTheme : n === 11 ? t.gainsTheme : n === 12 ? t.restTheme
+    : c[`chartHouseTheme${n as HouseNumber}`].toLocaleLowerCase(locale);
   const name = (planet: Planet) => c[`chart${planetNames[planet]}`];
   const title = toolTitle(view, locale);
   switch (view) {

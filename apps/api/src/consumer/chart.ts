@@ -204,13 +204,10 @@ export async function buildChart(
   const placements = planets.map((key) => {
     const id = key.toLowerCase() as keyof VedicFacts['grahas'];
     const p = facts.grahas[id];
-    const withinSign = p.longitude % 30;
-    const deg = Math.floor(withinSign);
     return {
       ...position(p),
       key,
       name: name(id),
-      degree: { deg, min: Math.floor((withinSign - deg) * 60) },
       dignity: publicDignity(dignity[id]),
       retrograde: p.retrograde,
       activeMain: major?.lord === id,
@@ -227,20 +224,24 @@ export async function buildChart(
         number: ((index + 1 - lagna.sign.number + 12) % 12) + 1,
       }))
     : [];
-  const d9 = facts.vargas.D9;
-  const d9Rising = timePrecision === 'unknown' ? null : d9.positions.lagna?.interpretationSign;
-  const navamsa = d9.read_access === 'MVP' ? {
-    ...(d9Rising ? { rising: sign(d9Rising) } : {}),
-    houses: signs.map((_, index) => ({
-      sign: sign(index + 1),
-      number: d9Rising ? ((index + 1 - d9Rising + 12) % 12) + 1 : null,
-    })),
-    placements: placements.map(p => {
-      const point = d9.positions[p.key.toLowerCase() as keyof VedicFacts['grahas']];
-      return { key: p.key, name: p.name, sign: sign(point.sign), house: point.house, retrograde: p.retrograde };
-    }),
-    text: [...new Set(navamsaMatches.flatMap(match => text(match) ?? []))].join(' ') || null,
-  } : null;
+  function division(key: 'D9' | 'D10', interpretation: string | null) {
+    const varga = facts.vargas[key];
+    if (!varga || varga.read_access !== 'MVP') return null;
+    const rising = timePrecision === 'unknown' ? null : varga.positions.lagna?.interpretationSign;
+    return {
+      ...(rising ? { rising: sign(rising) } : {}),
+      houses: signs.map((_, index) => ({
+        sign: sign(index + 1),
+        number: rising ? ((index + 1 - rising + 12) % 12) + 1 : null,
+      })),
+      placements: placements.map(p => {
+        const point = varga.positions[p.key.toLowerCase() as keyof VedicFacts['grahas']];
+        return { key: p.key, name: p.name, sign: sign(point.sign), house: point.house, retrograde: p.retrograde };
+      }),
+      text: interpretation,
+    };
+  }
+  const navamsa = division('D9', [...new Set(navamsaMatches.flatMap(match => text(match) ?? []))].join(' ') || null);
   const ruler = (house: number) =>
     placements.find(
       (p) => p.key.toLowerCase() === houseLord(house)?.evidence[0],
@@ -283,6 +284,7 @@ export async function buildChart(
     chart: {
       lagna,
       navamsa,
+      careerDivision: division('D10', null),
       houses: houses.map(house => {
         const lord = ruler(house.number);
         return {

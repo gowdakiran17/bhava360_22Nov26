@@ -1,5 +1,7 @@
 import { kbJson } from '@bhava360/core/kb-json';
 import type { VedicFacts } from '@bhava360/engine-vedic';
+import type { ToolData } from './chart-tool-types';
+import { factsCache } from './facts-cache';
 import type { Locale } from '@bhava360/i18n';
 import { homeSentences, reading, validPhrasing } from '@bhava360/interpretation';
 import { chartContext } from './chart-context';
@@ -13,6 +15,8 @@ type Resources = {
   'vedic/aspects/full-graha.yaml': { inclusive_distances: Record<Planet, number[]> };
 };
 const planetKeys = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'] as const;
+
+const chartFacts = factsCache<VedicFacts>(128);
 
 export async function buildChartDetails(
   profile: HomeProfile,
@@ -31,8 +35,12 @@ export async function buildChartDetails(
   const { latitude, longitude, birthInstantUtc, timePrecision } = profile;
   const natal = { latitude, longitude, birthInstantUtc, timePrecision, timeZone };
   const chartEngine = await getVedicEngine();
-  const { lagna, grahas } = chartEngine.computeFacts(natal);
-  const strengths = chartEngine.computeStrength({ ...natal, periodInstantUtc: instantUtc }).public;
+  const { lagna, grahas } = await chartFacts([profileId, natal], () => chartEngine.computeFacts(natal));
+  const strength = chartEngine.computeStrength({ ...natal, periodInstantUtc: instantUtc });
+  const strengths = strength.public;
+  const at = Date.parse(instantUtc);
+  const major = chartEngine.computeVimshottari(natal).timeline?.find(period =>
+    Date.parse(period.startUtc) <= at && at < Date.parse(period.endUtc));
   const { resources } = kbJson<{ resources: Resources }>('admin/vedic');
   const { signs } = resources['vedic/signs/catalog.yaml'];
   const distances = resources['vedic/aspects/full-graha.yaml'].inclusive_distances;
@@ -49,8 +57,13 @@ export async function buildChartDetails(
 
   const planets = planetKeys.map(key => {
     const p = grahas[key];
+    const label = strength.admin.dignity[key];
+    const dignity: ToolData['strength'][number]['dignity'] = label === 'own-sign' || label === 'moolatrikona' ? 'own'
+      : label === 'mitra' || label === 'adhi-mitra' ? 'friend' : label === 'debilitation-sign' ? 'weak' : undefined;
     return {
       key,
+      dignity,
+      periodEnd: major?.lord === key ? major.endUtc : undefined,
       sign: p.sign,
       house: p.house,
       nakshatra: p.nakshatra.number,

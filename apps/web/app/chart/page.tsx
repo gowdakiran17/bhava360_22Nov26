@@ -3,13 +3,13 @@ import { requestLocale } from '../../lib/request-locale';
 import { Shell } from '../shell';
 import { LiveChart } from './live-chart';
 
-export default async function ChartPage() {
-  const locale = await requestLocale();
+export default async function ChartPage({ searchParams }: { searchParams: Promise<{ style?: string }> }) {
+  const [locale, query] = await Promise.all([requestLocale(), searchParams]);
   return (
     <Shell
       locale={locale}
       appName={catalogue(locale).appName}
-      chart={<LiveChart locale={locale} />}
+      chart={<LiveChart locale={locale} north={query.style === 'north'} />}
     />
   );
 }
