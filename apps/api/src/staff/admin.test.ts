@@ -150,15 +150,22 @@ describe('flags set job', () => {
   const keys = ['module.numerology', 'module.western'];
   const assignments = keys.map(key => key + '=on').join(',');
   const preview = keys.map(key => ({ key, current: false, target: true }));
+  const testEnvironment = 'test';
+  const flagEnvironments = [
+    ['test', 'development'],
+    ['development', 'development'],
+    ['staging', 'staging'],
+    ['production', 'production'],
+  ];
   const flags = async () => (await pool.query(
     'SELECT key, environment, value, xmin::text AS version FROM feature_flags WHERE key=ANY($1) ORDER BY key, environment',
     [keys],
   )).rows;
   const events = async () => (await pool.query(
-    "SELECT id, actor_id, role, previous_value, new_value FROM audit_log WHERE action='flags/change' AND new_value->>'environment'='production' AND new_value->>'key'=ANY($1) ORDER BY new_value->>'key', id",
+    "SELECT id, actor_id, role, previous_value, new_value FROM audit_log WHERE action='flags/change' AND new_value->>'key'=ANY($1) ORDER BY new_value->>'key', id",
     [keys],
   )).rows;
-  const job = (args: string[] = [], set = assignments, environment = 'production') => spawnSync(
+  const job = (args: string[] = [], set = assignments, environment = testEnvironment) => spawnSync(
     process.execPath, ['--import', 'tsx', 'apps/api/scripts/flags-set-job.ts', '--set', set, ...args],
     {
       encoding: 'utf8',
@@ -169,43 +176,43 @@ describe('flags set job', () => {
 
   beforeEach(async () => {
     await pool.query(
-      "UPDATE feature_flags SET value='false' WHERE environment='production' AND key=ANY($1)",
+      "UPDATE feature_flags SET value='false' WHERE key=ANY($1)",
       [keys],
     );
   });
 
-  it('defaults to dry run and prints only current and target values for each key', async () => {
+  it.each(flagEnvironments)('previews %s flags in %s without writes', async (environment, expectedEnvironment) => {
     const before = await flags();
     const auditBefore = await events();
     for (const args of [[], ['--dry-run']]) {
-      const result = job(args);
+      const result = job(args, assignments, environment);
       expect(result.status, result.stderr).toBe(0);
-      expect(JSON.parse(result.stdout)).toEqual(preview);
+      expect(JSON.parse(result.stdout)).toEqual(preview.map(flag => ({ ...flag, environment: expectedEnvironment })));
     }
     expect(await flags()).toEqual(before);
     expect(await events()).toEqual(auditBefore);
   });
 
-  it('applies both flags in APP_ENV and audits the before and after values as the owner', async () => {
+  it.each(flagEnvironments)('applies %s flags in %s and audits before and after values', async (environment, expectedEnvironment) => {
     const before = await flags();
     const auditBefore = await events();
     const { rows: [owner] } = await pool.query("SELECT id FROM staff_users WHERE role='owner'");
-    const result = job(['--apply']);
+    const result = job(['--apply'], assignments, environment);
     expect(result.status, result.stderr).toBe(0);
     expect(JSON.parse(result.stdout)).toEqual(preview);
 
     const after = await flags();
-    expect(after.filter(row => row.environment !== 'production'))
-      .toEqual(before.filter(row => row.environment !== 'production'));
-    expect(after.filter(row => row.environment === 'production').map(row => row.value))
+    expect(after.filter(row => row.environment !== expectedEnvironment))
+      .toEqual(before.filter(row => row.environment !== expectedEnvironment));
+    expect(after.filter(row => row.environment === expectedEnvironment).map(row => row.value))
       .toEqual([true, true]);
     const earlierIds = new Set(auditBefore.map(event => event.id));
     expect((await events()).filter(event => !earlierIds.has(event.id))).toEqual(keys.map(key => ({
       id: expect.any(String),
       actor_id: owner.id,
       role: 'owner',
-      previous_value: { environment: 'production', key, value: false },
-      new_value: { environment: 'production', key, value: true },
+      previous_value: { environment: expectedEnvironment, key, value: false },
+      new_value: { environment: expectedEnvironment, key, value: true },
     })));
   });
 
@@ -223,11 +230,12 @@ describe('flags set job', () => {
 
   it('rolls back when an allow-listed flag row is missing', async () => {
     const { rows: [missing] } = await pool.query(
-      "DELETE FROM feature_flags WHERE environment='production' AND key='module.western' RETURNING id, environment, key, value",
+      "DELETE FROM feature_flags WHERE environment='development' AND key='module.western' RETURNING id, environment, key, value",
     );
     try {
       const before = await flags();
       const auditBefore = await events();
+      expect(job().status).toBe(1);
       expect(job(['--apply']).status).toBe(1);
       expect(await flags()).toEqual(before);
       expect(await events()).toEqual(auditBefore);

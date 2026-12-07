@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 import { configuredDatabasePool, transaction } from '../src/database';
+import { resolveFlagEnvironment } from '../src/flag-environment';
 import { auditedFlagChange, readFlag } from '../src/staff/flag-change';
 import { demand, token, type Context, type Staff } from '../src/staff/security';
 
@@ -24,11 +25,12 @@ async function main() {
   try {
     const result = await transaction(pool, async db => {
       if (!values.apply) {
+        const flagEnvironment = resolveFlagEnvironment(environment);
         const preview = [];
         for (const key of keys) {
-          const current = await readFlag(db, environment, key);
+          const current = await readFlag(db, flagEnvironment, key);
           demand(typeof current === 'boolean');
-          preview.push({ key, current, target: true });
+          preview.push({ environment: flagEnvironment, key, current, target: true });
         }
         return preview;
       }
@@ -57,7 +59,7 @@ async function main() {
 
 if (typeof require !== 'undefined' && require.main === module) {
   void main().catch(() => {
-    console.error('Flag job refused. Check --set assignments, APP_ENV, and database configuration, schema, and active owner.');
+    console.error('Flag job refused. Check --set assignments, environment configuration, database schema, and active owner.');
     process.exitCode = 1;
   });
 }

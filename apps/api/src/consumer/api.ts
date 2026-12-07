@@ -1,3 +1,4 @@
+import { resolveFlagEnvironment } from '../flag-environment';
 import { readPlace, searchPlaces } from './places';
 import type { PhrasingPort } from '@bhava360/ai';
 import type { Pool } from 'pg';
@@ -115,8 +116,7 @@ export async function consumer(
       });
     }
     if (req.method === 'GET' && route === 'flags') {
-      const env =
-        settings.environment === 'test' ? 'development' : settings.environment;
+      const env = resolveFlagEnvironment(settings.environment);
       return json(
         (
           await pool.query(
