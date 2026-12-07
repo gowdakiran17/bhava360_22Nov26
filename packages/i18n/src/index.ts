@@ -51,6 +51,9 @@ const baseCatalogues = {
 };
 export const catalogues = withCompatibility(baseCatalogues);
 export type Locale = keyof typeof catalogues;
+// TODO-native-review: Kannada and Hindi Admin strings are translation drafts.
+export const adminNativeReview = { kn: 'pending', hi: 'pending' } as const;
+
 // Kannada and Hindi Transits strings are drafts pending native review.
 export const nativeReview = { kn: 'pending', hi: 'pending' } as const;
 

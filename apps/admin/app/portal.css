@@ -137,3 +137,19 @@ body:has(dialog[open]) .shell > .notice { display: none; }
 .bulk-approval textarea { margin-top: 6px; }
 
 .home-inspector-trace { margin-top: 12px; padding: 12px; border: 1px dashed currentColor; border-radius: 10px; }
+
+.operational-view { min-width: 0; }
+.operational-view .table { overflow-x: auto; }
+@media (max-width: 640px) {
+  .shell { display: block; }
+  .sidebar { padding: 12px 10px; border-right: 0; }
+  .sidebar nav { display: flex; overflow-x: auto; gap: 4px; }
+  .sidebar .nav-group { display: flex; flex: 0 0 auto; margin: 0; }
+  .sidebar .nav-group p { display: none; }
+  .sidebar .nav-group a { white-space: nowrap; height: 32px; }
+  .sidebar .account { margin-top: 8px; padding-top: 8px; }
+  .topbar { flex-wrap: wrap; }
+  main.content { padding: 16px; }
+  .content .columns, .content .stack { grid-template-columns: minmax(0, 1fr); }
+  .content .table { overflow-x: auto; }
+}

@@ -18,32 +18,34 @@ describe('admin portal', () => {
       .not.toContain('Approve rules from list');
   });
 
-  it('renders the signed-in desktop chrome and synthetic dashboard', () => {
+  it('renders the signed-in desktop chrome and dashboard sections', () => {
     const html = renderToStaticMarkup(<Portal screen="dashboard" session={session} />);
     expect(html).toContain('aria-label="Admin portal"');
     expect(html).toContain('aria-current="page"');
     expect(html).toContain('>owner</span>');
     expect(html).toContain('Sign out');
-    expect(html).toContain('jyotish-engine 0.4.2');
-    expect(html).not.toContain('Design review');
+    expect(html).toContain('Active today');
+    expect(html).toContain('Needs attention');
+    expect(html).toContain('Services');
   });
 
   it('offers the Home preview only to the permitted staff roles', () => {
     for (const role of ['owner', 'admin', 'tester']) {
       expect(renderToStaticMarkup(<Portal screen="inspector" session={{ ...session, role }} />))
-        .toContain('Home v14 technical preview');
+        .toContain('name="homeArea"');
     }
     for (const role of ['support', 'astrologer-reviewer', 'native-language reviewer']) {
       expect(renderToStaticMarkup(<Portal screen="inspector" session={{ ...session, role }} />))
-        .not.toContain('Home v14 technical preview');
+        .not.toContain('name="homeArea"');
     }
   });
 
-  it('shows the complete frozen inspector explanation', () => {
+  it('retains the technical sections while the fixture is loading', () => {
     const html = renderToStaticMarkup(<Portal screen="inspector" session={session} />);
-    expect(html.match(/<li class="list-row">/g)).toHaveLength(8);
-    expect(html).toContain('Naidhana');
-    expect(html).toContain('Sat 5 Dec is the best day.');
+    expect(html).toContain('Inputs');
+    expect(html).toContain('Rule chain');
+    expect(html).toContain('Window');
+    expect(html).toContain('Coming soon');
   });
 });
 

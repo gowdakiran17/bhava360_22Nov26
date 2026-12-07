@@ -4,7 +4,7 @@ import { login, verify, authenticate, response, recoveryCodes } from './auth';
 import { auditedBulkApproval } from './bulk-approval';
 import { consumeApproval } from './content';
 import { auditedFlagChange } from './flag-change';
-import { operate } from './operations';
+import { operate, staffDirectory } from './operations';
 import { allowed, policy, reads, type Action } from './policy';
 import {
   Failure,
@@ -79,8 +79,9 @@ export async function admin(req: Request, pool: Pool, c: Context) {
     }
     demand(Object.hasOwn(policy, action), 404, 'Unknown staff route');
     const op = action as Action;
+    const directory = op === 'staff/role' && req.method === 'GET';
     demand(
-      req.method === (reads.has(op) ? 'GET' : 'POST'),
+      directory || req.method === (reads.has(op) ? 'GET' : 'POST'),
       405,
       'Method not allowed',
     );
@@ -123,6 +124,7 @@ export async function admin(req: Request, pool: Pool, c: Context) {
               };
             },
           })).result;
+        else if (directory) value = await staffDirectory(db);
         else value = await operate(db, s, c, op, b);
         // Audit only fields explicitly approved for this operation. Never serialize requests or responses.
         const details: Input = {};

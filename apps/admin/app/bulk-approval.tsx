@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { staffCopy as copy } from './staff-copy';
+import { catalogue, type Locale } from '../../../packages/i18n/src';
 
 type Preview = { to_approve: number; unknown: string[]; already_approved: string[]; preview: string };
 type Mode = 'preview' | 'approve' | 'undo';
 
-export function BulkApproval({ csrf, close }: { csrf: string; close: () => void }) {
+export function BulkApproval({ csrf, close, locale = 'en' }: { csrf: string; close: () => void; locale?: Locale }) {
+  const copy = catalogue(locale);
   const [ids, setIds] = useState('');
   const [preview, setPreview] = useState<Preview>();
   const [busy, setBusy] = useState(false);
@@ -21,7 +22,7 @@ export function BulkApproval({ csrf, close }: { csrf: string; close: () => void 
   }
 
   async function apply(mode: Mode) {
-    if (busy || !ids.trim()) return;
+    if (busy || !ids.trim() || !navigator.onLine) return;
     setBusy(true);
     setError('');
     setResult('');
@@ -41,7 +42,9 @@ export function BulkApproval({ csrf, close }: { csrf: string; close: () => void 
       else {
         const { approved, restored } = await reply.json() as { approved?: number; restored?: number };
         setPreview(undefined);
-        setResult(mode === 'approve' ? `Rules approved: ${approved}` : `Rules restored: ${restored}`);
+        const count = mode === 'approve' ? approved : restored;
+        setResult(copy[mode === 'approve' ? 'admin.bulkApprovedResult' : 'admin.bulkRestoredResult']
+          .replace('{count}', new Intl.NumberFormat(locale).format(count ?? 0)));
       }
     } catch {
       setPreview(undefined);
@@ -77,6 +80,8 @@ export function BulkApproval({ csrf, close }: { csrf: string; close: () => void 
         }
       }} />
       {preview && <div className="bulk-preview" aria-live="polite">
+        <ul>{[...new Set(ids.split(/[,\s]+/).filter(Boolean))].filter(id =>
+          !preview.unknown.includes(id) && !preview.already_approved.includes(id)).map(id => <li key={id}><code>{id}</code></li>)}</ul>
         <p><b>{copy['admin.bulkToApprove']}</b> {preview.to_approve}</p>
         <p><b>{copy['admin.bulkUnknown']}</b> {preview.unknown.join(', ') || copy['admin.bulkEmpty']}</p>
         <p><b>{copy['admin.bulkAlreadyApproved']}</b> {preview.already_approved.join(', ') || copy['admin.bulkEmpty']}</p>
@@ -92,5 +97,6 @@ export function BulkApproval({ csrf, close }: { csrf: string; close: () => void 
         <button type="button" className="button" disabled={busy} onClick={close}>{copy['admin.bulkCancel']}</button>
       </div>
     </form>
+    <p className="footnote">{copy['admin.bulkReceipt']}</p>
   </section>;
 }

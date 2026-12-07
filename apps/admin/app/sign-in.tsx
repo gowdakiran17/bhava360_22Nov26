@@ -1,18 +1,19 @@
 'use client';
 
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { catalogue } from '../../../packages/i18n/src';
-import { staffCopy as copy } from './staff-copy';
+import { catalogue, type Locale } from '../../../packages/i18n/src';
+import { staffCopy } from './staff-copy';
 
 type Step = { enrollment?: string } | undefined;
 
-export function SignIn({ brand }: { brand: ReactNode }) {
+export function SignIn({ brand, locale = 'en' }: { brand: ReactNode; locale?: Locale }) {
+  const copy = catalogue(locale);
   const [step, setStep] = useState<Step>();
   const [useRecovery, setUseRecovery] = useState(false);
   const [codes, setCodes] = useState<string[]>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const goToDashboard = () => window.location.replace('/dashboard');
+  const goToDashboard = () => window.location.replace('/dashboard' + (locale === 'en' ? '' : '?lang=' + locale));
 
   function startOver() {
     setStep(undefined);
@@ -41,7 +42,7 @@ export function SignIn({ brand }: { brand: ReactNode }) {
       });
       if (!reply.ok) {
         const data = await reply.json().catch(() => ({}));
-        if (step && data.error === copy['admin.staffLoginRequired']) {
+        if (step && data.error === staffCopy['admin.staffLoginRequired']) {
           startOver();
           setError(copy['admin.staffLoginRequired']);
         } else {
@@ -67,9 +68,10 @@ export function SignIn({ brand }: { brand: ReactNode }) {
     }
   }
 
-  return <main className="auth"><section className="card">
+  const labels = copy;
+  return <main className="auth" lang={locale}><section className="card">
     {brand}
-    <h1>{codes ? copy['admin.staffRecoveryTitle'] : step ? copy['admin.staffAuthenticator'] : catalogue('en')['admin.signIn']}</h1>
+    <h1>{codes ? copy['admin.staffRecoveryTitle'] : step ? copy['admin.staffAuthenticator'] : copy['admin.signIn']}</h1>
     {codes ? <>
       <p className="muted">{copy['admin.staffRecoveryHint']}</p>
       <ul className="credential-list">{codes.map((code, index) => <li key={index}><code>{code}</code></li>)}</ul>
@@ -79,7 +81,7 @@ export function SignIn({ brand }: { brand: ReactNode }) {
       }}>{copy['admin.staffSaved']}</button>
     </> : <form key={step ? String(useRecovery) : 'login'} onSubmit={submit}>
       {!step ? <>
-        <p className="muted">{copy['admin.staffCredentials']}</p>
+        <p className="muted">{labels['admin.staffOnly']}</p>
         <label htmlFor="staff-email">{copy['admin.staffEmail']}</label>
         <input id="staff-email" name="email" type="email" autoComplete="username" maxLength={254} required />
         <label htmlFor="staff-password">{copy['admin.staffPassword']}</label>
@@ -93,9 +95,9 @@ export function SignIn({ brand }: { brand: ReactNode }) {
           <label htmlFor="staff-recovery-code">{copy['admin.staffRecovery']}</label>
           <input id="staff-recovery-code" name="recovery_code" type="password" autoComplete="off" maxLength={300} required />
         </> : <>
-          <label htmlFor="staff-authenticator-code">{copy['admin.staffAuthenticatorCode']}</label>
+          <label htmlFor="staff-authenticator-code">{labels['admin.staffAppCode']}</label>
           <input id="staff-authenticator-code" name="code" type="password" inputMode="numeric" autoComplete="one-time-code"
-            pattern="[0-9]{6}" maxLength={6} required />
+            placeholder={labels['admin.staffAppHint']} pattern="[0-9]{6}" maxLength={6} required />
         </>}
       </>}
       {error && <p role="alert">{error}</p>}
@@ -112,5 +114,6 @@ export function SignIn({ brand }: { brand: ReactNode }) {
         </>}
       </div>
     </form>}
+    {!codes && <p className="footnote">{labels['admin.staffSessionNote']}</p>}
   </section></main>;
 }
