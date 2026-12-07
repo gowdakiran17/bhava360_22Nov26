@@ -2307,5 +2307,12 @@
   "planningDecisionVehicle": "एक वाहन",
   "planningDecisionVehicleDetail": "निर्माता और खरीद का दिन",
   "planningDecisionMobile": "एक मोबाइल नंबर",
-  "planningDecisionMobileDetail": "अंक आपके लिए कैसे अनुकूल हैं"
+  "planningDecisionMobileDetail": "अंक आपके लिए कैसे अनुकूल हैं",
+  "planningVehicleCheck": "वाहन की जाँच",
+  "planningVehicleBrand": "कौन-सा निर्माता?",
+  "planningVehicleBrandDetail": "देखें कि कार निर्माता का नाम आपकी कुंडली में किस नक्षत्र से जुड़ता है।",
+  "planningVehicleBrandLink": "कार निर्माता देखें ›",
+  "planningVehicleDay": "किस दिन खरीदें?",
+  "planningVehicleDayDetail": "अगले 30 दिनों में वाहन लेने के शुभ दिन।",
+  "planningMobileNote": "नंबर एक छोटी-सी बात है। वही रखें जो आपके काम आए।"
 }

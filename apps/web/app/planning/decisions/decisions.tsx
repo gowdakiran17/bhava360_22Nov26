@@ -3,7 +3,7 @@
 import { useState, type ComponentProps } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { catalogue, decisionsPremiumCatalogue, type Locale } from '@bhava360/i18n';
-import { BottomNav, GlyphIcon } from '@bhava360/ui';
+import { BottomNav, Card, GlyphIcon } from '@bhava360/ui';
 import type { DecisionResponse } from '../../../../api/src/consumer/decisions';
 import { PlanningFeedState, PlanningProfileSwitch, usePlanningProfile } from '../live-profile';
 import { Hub, NumberCheck, Orb } from './screens';
@@ -15,7 +15,7 @@ const titles = {
   city: 'planningCityCheck',
   house: 'decisionsHouseTitle',
   result: 'decisionsHouseTitle',
-  vehicle: 'decisionsVehicleTitle',
+  vehicle: 'planningVehicleCheck',
   mobile: 'decisionsMobileTitle',
 } as const;
 const endpoint = () => 'decisions';
@@ -57,11 +57,22 @@ export function Decisions({ locale, screen }: { locale: Locale; screen: keyof ty
         {(screen === 'house' || screen === 'result') && <section className="decisions-panel">
           <p>{copy.dpHouseEmpty}</p><a className="decisions-action" href={datesHref('griha-pravesha')}>{c.decisionsFind}</a>
         </section>}
+        {screen === 'vehicle' && <div className="decisions-cards">
+          <Card title={c.planningVehicleBrand}>
+            <p>{c.planningVehicleBrandDetail}</p>
+            <a className="decisions-action" href={href('/more/brands/cars')}>{c.planningVehicleBrandLink}</a>
+          </Card>
+          <Card title={c.planningVehicleDay}>
+            <p>{c.planningVehicleDayDetail}</p>
+            <a className="decisions-action" href={datesHref('vehicle-purchase')}>{c.datesTitle}</a>
+          </Card>
+        </div>}
         {(screen === 'mobile' || screen === 'vehicle') && (access === 'enabled' && live.active
           ? <NumberCheck key={live.active} locale={locale} kind={screen} profileId={live.active} />
           : access && <section className="decisions-panel"><p>{access === 'off' ? copy.dpNumberOff : copy.dpReview}</p>
               <a className="decisions-action" href={href('/planning/dates')}>{c.datesTitle}</a>
             </section>)}
+        {screen === 'mobile' && <p className="decisions-intro">{c.planningMobileNote}</p>}
         <footer>{c.footer}</footer>
       </div>
       <PlanningProfileSwitch locale={locale} live={live} open={switchOpen} close={() => setSwitchOpen(false)} />

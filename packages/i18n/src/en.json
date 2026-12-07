@@ -2307,5 +2307,12 @@
   "planningDecisionVehicle": "A vehicle",
   "planningDecisionVehicleDetail": "Brand and purchase day",
   "planningDecisionMobile": "A mobile number",
-  "planningDecisionMobileDetail": "How the digits fit you"
+  "planningDecisionMobileDetail": "How the digits fit you",
+  "planningVehicleCheck": "Vehicle check",
+  "planningVehicleBrand": "Which brand?",
+  "planningVehicleBrandDetail": "See which star a car brand’s name lights up in your chart.",
+  "planningVehicleBrandLink": "Browse car brands ›",
+  "planningVehicleDay": "Which day to buy?",
+  "planningVehicleDayDetail": "Good days to take delivery in the next 30 days.",
+  "planningMobileNote": "A number is a small thing. Keep the one that works for you."
 }

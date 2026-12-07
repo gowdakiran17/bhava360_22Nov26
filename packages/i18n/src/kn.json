@@ -2307,5 +2307,12 @@
   "planningDecisionVehicle": "ವಾಹನ",
   "planningDecisionVehicleDetail": "ತಯಾರಕರು ಮತ್ತು ಖರೀದಿಯ ದಿನ",
   "planningDecisionMobile": "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
-  "planningDecisionMobileDetail": "ಅಂಕೆಗಳು ನಿಮಗೆ ಹೇಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತವೆ"
+  "planningDecisionMobileDetail": "ಅಂಕೆಗಳು ನಿಮಗೆ ಹೇಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತವೆ",
+  "planningVehicleCheck": "ವಾಹನ ಪರಿಶೀಲನೆ",
+  "planningVehicleBrand": "ಯಾವ ತಯಾರಕರು?",
+  "planningVehicleBrandDetail": "ಕಾರಿನ ತಯಾರಕರ ಹೆಸರು ನಿಮ್ಮ ಜಾತಕದಲ್ಲಿ ಯಾವ ನಕ್ಷತ್ರವನ್ನು ಸೂಚಿಸುತ್ತದೆ ಎಂದು ನೋಡಿ.",
+  "planningVehicleBrandLink": "ಕಾರಿನ ತಯಾರಕರನ್ನು ನೋಡಿ ›",
+  "planningVehicleDay": "ಯಾವ ದಿನ ಖರೀದಿಸಬೇಕು?",
+  "planningVehicleDayDetail": "ಮುಂದಿನ 30 ದಿನಗಳಲ್ಲಿ ವಾಹನ ಪಡೆಯಲು ಒಳ್ಳೆಯ ದಿನಗಳು.",
+  "planningMobileNote": "ಸಂಖ್ಯೆ ಒಂದು ಸಣ್ಣ ವಿಷಯ. ನಿಮಗೆ ಅನುಕೂಲವಾದ ಸಂಖ್ಯೆಯನ್ನು ಇಟ್ಟುಕೊಳ್ಳಿ."
 }
