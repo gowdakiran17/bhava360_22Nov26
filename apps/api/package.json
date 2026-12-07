@@ -6,7 +6,8 @@
     "dev": "next dev -p 3002",
     "build": "next build && tsc -p tsconfig.jobs.json && node ../../scripts/geonames/build.mjs",
     "start": "next start -p 3002",
-    "kb:approve-job": "node .next/jobs/scripts/kb-bulk-approve-job.js"
+    "kb:approve-job": "node .next/jobs/scripts/kb-bulk-approve-job.js",
+    "flags:set-job": "node .next/jobs/scripts/flags-set-job.js"
   },
   "dependencies": {
     "@bhava360/ai": "workspace:*",

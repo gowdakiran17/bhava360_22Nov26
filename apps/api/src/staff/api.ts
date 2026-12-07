@@ -2,6 +2,8 @@ import type { Pool } from 'pg';
 import { transaction } from '../consumer/common';
 import { login, verify, authenticate, response, recoveryCodes } from './auth';
 import { auditedBulkApproval } from './bulk-approval';
+import { consumeApproval } from './content';
+import { auditedFlagChange } from './flag-change';
 import { operate } from './operations';
 import { allowed, policy, reads, type Action } from './policy';
 import {
@@ -93,6 +95,11 @@ export async function admin(req: Request, pool: Pool, c: Context) {
         await throttle(db, c, op, s.id, 10);
       await db.query('SAVEPOINT staff_action');
       try {
+        const target =
+          typeof b.id === 'string' &&
+          /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(b.id)
+            ? b.id
+            : s.id;
         let value: unknown;
         if (op === 'logout') {
           await db.query(
@@ -104,16 +111,23 @@ export async function admin(req: Request, pool: Pool, c: Context) {
           value = { recovery_codes: await recoveryCodes(db, c, s) };
         else if (op === 'kb/bulk-approve')
           value = (await auditedBulkApproval(db, c, req, s, b)).result;
+        else if (op === 'flags/change')
+          value = (await auditedFlagChange(db, c, req, s, b, {
+            target,
+            authorize: async (parameters) => {
+              if (parameters.environment === 'production')
+                await consumeApproval(db, op, parameters, b.approval);
+              return {
+                note: b.reason ? reason(b.reason) : 'Staff operation',
+                approvalId: b.approval ? id(b.approval) : undefined,
+              };
+            },
+          })).result;
         else value = await operate(db, s, c, op, b);
-        const target =
-          typeof b.id === 'string' &&
-          /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(b.id)
-            ? b.id
-            : s.id;
         // Audit only fields explicitly approved for this operation. Never serialize requests or responses.
         const details: Input = {};
         if (op === 'legal') details.file_sha256 = b.file_sha256;
-        if (op === 'flags/request' || op === 'flags/change')
+        if (op === 'flags/request')
           Object.assign(details, {
             key: b.key,
             environment: b.environment,
@@ -128,14 +142,13 @@ export async function admin(req: Request, pool: Pool, c: Context) {
           b.approval &&
           [
             'kb/transition',
-            'flags/change',
             'requests/complete',
             'payments/live',
             'notifications/broadcast',
           ].includes(op)
         )
           details.approval_id = id(b.approval);
-        if (op !== 'kb/bulk-approve') {
+        if (op !== 'kb/bulk-approve' && op !== 'flags/change') {
           await audit(
             db,
             c,

@@ -154,10 +154,11 @@ export async function audit(
   target = s.id,
   note = 'Staff operation',
   details: Input = {},
+  previous?: Input,
 ) {
   const { rows: [event] } = await db.query<{ id: string }>(
-    `INSERT INTO audit_log(actor_id,role,action,target_type,opaque_target_id,reason,ip_digest,user_agent,new_value,created_at)
-   VALUES($1,$2,$3,'staff-operation',$4,$5,$6,$7,$8,
+    `INSERT INTO audit_log(actor_id,role,action,target_type,opaque_target_id,reason,ip_digest,user_agent,new_value,previous_value,created_at)
+   VALUES($1,$2,$3,'staff-operation',$4,$5,$6,$7,$8,$9,
      CASE WHEN $3 IN ('kb/bulk-approve','kb/bulk-approve.undo') THEN clock_timestamp() ELSE now() END) RETURNING id`,
     [
       s.id,
@@ -168,6 +169,7 @@ export async function audit(
       mac(c, 'ip', c.ip ?? 'shared'),
       mac(c, 'agent', r.headers.get('user-agent') ?? ''),
       JSON.stringify(details),
+      previous === undefined ? null : JSON.stringify(previous),
     ],
   );
   return event.id;

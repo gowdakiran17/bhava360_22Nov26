@@ -7,5 +7,5 @@
     "rootDir": ".",
     "outDir": ".next/jobs"
   },
-  "include": ["scripts/kb-bulk-approve-job.ts"]
+  "include": ["scripts/kb-bulk-approve-job.ts", "scripts/flags-set-job.ts"]
 }

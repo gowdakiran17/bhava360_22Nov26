@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { Pool } from 'pg';
 import { TOTP } from 'otpauth';
 import EmbeddedPostgres from 'embedded-postgres';
-import { it, expect, beforeAll, afterAll, vi } from 'vitest';
+import { it, expect, beforeAll, beforeEach, afterAll, describe, vi } from 'vitest';
 import { run } from '../../../../packages/db/src/local';
 import { consumer } from '../consumer/api';
 import { FixtureMailbox } from '../consumer/otp';
@@ -144,6 +144,114 @@ beforeAll(async () => {
 afterAll(async () => {
   await pool?.end();
   await server?.stop();
+});
+
+describe('flags set job', () => {
+  const keys = ['module.numerology', 'module.western'];
+  const assignments = keys.map(key => key + '=on').join(',');
+  const preview = keys.map(key => ({ key, current: false, target: true }));
+  const flags = async () => (await pool.query(
+    'SELECT key, environment, value, xmin::text AS version FROM feature_flags WHERE key=ANY($1) ORDER BY key, environment',
+    [keys],
+  )).rows;
+  const events = async () => (await pool.query(
+    "SELECT id, actor_id, role, previous_value, new_value FROM audit_log WHERE action='flags/change' AND new_value->>'environment'='production' AND new_value->>'key'=ANY($1) ORDER BY new_value->>'key', id",
+    [keys],
+  )).rows;
+  const job = (args: string[] = [], set = assignments, environment = 'production') => spawnSync(
+    process.execPath, ['--import', 'tsx', 'apps/api/scripts/flags-set-job.ts', '--set', set, ...args],
+    {
+      encoding: 'utf8',
+      timeout: 30000,
+      env: { ...process.env, APP_ENV: environment, DATABASE_URL: pool.options.connectionString },
+    },
+  );
+
+  beforeEach(async () => {
+    await pool.query(
+      "UPDATE feature_flags SET value='false' WHERE environment='production' AND key=ANY($1)",
+      [keys],
+    );
+  });
+
+  it('defaults to dry run and prints only current and target values for each key', async () => {
+    const before = await flags();
+    const auditBefore = await events();
+    for (const args of [[], ['--dry-run']]) {
+      const result = job(args);
+      expect(result.status, result.stderr).toBe(0);
+      expect(JSON.parse(result.stdout)).toEqual(preview);
+    }
+    expect(await flags()).toEqual(before);
+    expect(await events()).toEqual(auditBefore);
+  });
+
+  it('applies both flags in APP_ENV and audits the before and after values as the owner', async () => {
+    const before = await flags();
+    const auditBefore = await events();
+    const { rows: [owner] } = await pool.query("SELECT id FROM staff_users WHERE role='owner'");
+    const result = job(['--apply']);
+    expect(result.status, result.stderr).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual(preview);
+
+    const after = await flags();
+    expect(after.filter(row => row.environment !== 'production'))
+      .toEqual(before.filter(row => row.environment !== 'production'));
+    expect(after.filter(row => row.environment === 'production').map(row => row.value))
+      .toEqual([true, true]);
+    const earlierIds = new Set(auditBefore.map(event => event.id));
+    expect((await events()).filter(event => !earlierIds.has(event.id))).toEqual(keys.map(key => ({
+      id: expect.any(String),
+      actor_id: owner.id,
+      role: 'owner',
+      previous_value: { environment: 'production', key, value: false },
+      new_value: { environment: 'production', key, value: true },
+    })));
+  });
+
+  it('refuses unknown and out-of-scope keys before writing any flags', async () => {
+    const before = await flags();
+    const auditBefore = await events();
+    for (const key of ['module.unknown', 'module.tarot']) {
+      const result = job(['--apply'], 'module.numerology=on,' + key + '=on');
+      expect(result.status).toBe(1);
+      expect(result.stdout).toBe('');
+    }
+    expect(await flags()).toEqual(before);
+    expect(await events()).toEqual(auditBefore);
+  });
+
+  it('rolls back when an allow-listed flag row is missing', async () => {
+    const { rows: [missing] } = await pool.query(
+      "DELETE FROM feature_flags WHERE environment='production' AND key='module.western' RETURNING id, environment, key, value",
+    );
+    try {
+      const before = await flags();
+      const auditBefore = await events();
+      expect(job(['--apply']).status).toBe(1);
+      expect(await flags()).toEqual(before);
+      expect(await events()).toEqual(auditBefore);
+    } finally {
+      await pool.query('INSERT INTO feature_flags(id, environment, key, value) VALUES ($1,$2,$3,$4)',
+        [missing.id, missing.environment, missing.key, JSON.stringify(missing.value)]);
+    }
+  });
+
+  it('requires APP_ENV', () => {
+    expect(job(['--apply'], assignments, '').status).toBe(1);
+  });
+
+  it('leaves both rows and the audit log unchanged on a second apply', async () => {
+    const first = job(['--apply']);
+    expect(first.status, first.stderr).toBe(0);
+    const before = await flags();
+    const auditBefore = await events();
+    const second = job(['--apply']);
+    expect(second.status, second.stderr).toBe(0);
+    expect(JSON.parse(second.stdout)).toEqual(keys.map(key => ({ key, current: true, target: true })));
+    expect(await flags()).toEqual(before);
+    expect(await events()).toEqual(auditBefore);
+  });
 });
 
 it('runs the operator job against an empty catalogue and appends one undoable approval', async () => {
