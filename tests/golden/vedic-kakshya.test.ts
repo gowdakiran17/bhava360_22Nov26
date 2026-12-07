@@ -9,19 +9,23 @@ import {
 import { loadCatalogue } from '../../packages/engine-vedic/src/catalogue';
 import { intersectDasha } from '../../packages/engine-vedic/src/transit-links';
 import gold from './vedic-kakshya.json';
+import natal from './vedic.json';
 import periods from './vedic-dasha-window.json';
 
+let port: Awaited<ReturnType<typeof createSwissEphemeris>>;
 let engine: ReturnType<typeof createVedicTransitAreaEngine>;
 beforeAll(async () => {
-  engine = createVedicTransitAreaEngine(await createSwissEphemeris());
+  port = await createSwissEphemeris();
+  engine = createVedicTransitAreaEngine(port);
 });
 function query(
   windowStartUtc: string,
   windowEndUtc: string,
   overrides: Partial<VedicTransitAreaInput> = {},
+  calculator = engine,
 ) {
-  return engine.computeFacts({
-    birthInstantUtc: '1992-03-12T00:10:00Z',
+  return calculator.computeFacts({
+    birthInstantUtc: '1999-01-20T08:30:00Z',
     latitude: 12.97,
     longitude: 77.59,
     timeZone: 'Asia/Kolkata',
@@ -66,7 +70,7 @@ it('matches the Swiss within-sign Saturn crossing and both independent raw bits'
 it('withholds an unstable Lagna subdivision while retaining the stable Moon contributor', () => {
   const g = gold.saturn,
     r = query(g.start, g.end, {
-      birthInstantUtc: '1992-03-11T23:30:00Z',
+      birthInstantUtc: '1999-01-20T08:00:00Z',
       timePrecision: '±15 min',
     });
   expect(
@@ -74,14 +78,27 @@ it('withholds an unstable Lagna subdivision while retaining the stable Moon cont
   ).toEqual(['moon']);
 });
 it.each([
-  ['maha', 'jupiter', 'mars', '1997-06-14', '1997-06-22', 'endUtc'],
-  ['antar', 'saturn', 'saturn', '1992-11-04', '1992-11-12', 'startUtc'],
+  ['maha', 'jupiter', 'jupiter', '2014-01-24', '2014-02-01', 'startUtc'],
+  ['antar', 'venus', 'jupiter', '2001-03-02', '2001-03-09', 'endUtc'],
 ] as const)(
   'clips a continuous natal contact at the independently dated %s change',
   (level, body, target, a, b, edge) => {
-    const start = a + 'T00:00:00Z',
-      end = b + 'T00:00:00Z',
-      r = query(start, end);
+    const start = a + 'T00:00:00Z';
+    const end = b + 'T00:00:00Z';
+    const cutoff = Date.parse(start) / 86400000 + 2440586.5;
+    // Hold transit Jupiter in its natal sign around the independent Maha boundary.
+    const calculator = level === 'maha'
+      ? createVedicTransitAreaEngine({
+          ...port,
+          longitude: (jd, graha, mode) => {
+            const position = port.longitude(jd, graha, mode);
+            return jd > cutoff && graha === 'jupiter'
+              ? { ...position, longitude: natal.fixtures[0].positions.jupiter.longitude, speed: 0 }
+              : position;
+          },
+        })
+      : engine;
+    const r = query(start, end, {}, calculator);
     expect(
       r.natalLinks.filter((c) => c.body === body && c.target === target),
     ).toMatchObject([
@@ -129,7 +146,7 @@ it('deduplicates coincident period lords and includes exactly one day of overlap
   ).toEqual([]);
 });
 it('allows only coarse levels for approximate time and withholds all three new lists for Dev at Tier C', () => {
-  const bounds = ['1992-11-04T00:00:00Z', '1992-11-12T00:00:00Z'] as const;
+  const bounds = ['2001-03-02T00:00:00Z', '2001-03-09T00:00:00Z'] as const;
   const approx = query(...bounds, { timePrecision: '±5 min' });
   expect(approx.dashaLinks.length).toBeGreaterThan(0);
   expect(approx.dashaLinks.every((c) => !c.levels.includes('pratyantar'))).toBe(
@@ -144,7 +161,7 @@ it('allows only coarse levels for approximate time and withholds all three new l
   expect(dev).toMatchObject({ natalLinks: [], dashaLinks: [], kakshya: [] });
 });
 it('projects approved area text in each required language, with raw BAV copy only for a positive bit', () => {
-  const result = query('1997-06-14T00:00:00Z', '1997-06-22T00:00:00Z');
+  const result = query('2001-03-02T00:00:00Z', '2001-03-09T00:00:00Z');
   const positive = query(gold.saturn.start, gold.saturn.end);
   const ids = new Set([
     'vedic.transits.over-dasha-lord',

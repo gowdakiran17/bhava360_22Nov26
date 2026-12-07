@@ -1,19 +1,19 @@
 synthetic: true
 approval: draft
 fixture: Asha
-local: '1992-03-12T05:40:00+05:30'
+local: '1999-01-20T14:00:00+05:30'
 city: Bengaluru
 latitude: 12.97
 longitude: 77.59
-utc: '1992-03-12T00:10:00+00:00'
-julian_day: 2448693.5069444445
+utc: '1999-01-20T08:30:00+00:00'
+julian_day: 2451198.8541666665
 stable_birth_panchanga:
   vara: Wednesday
-  tithi: 8
-  nakshatra: mrigashira
-  yoga: 2
-  karana_half: 15
-sunrise_local: '1992-03-12T06:29:06.131319+05:30'
+  tithi: 3
+  nakshatra: shatabhisha
+  yoga: 17
+  karana_half: 6
+sunrise_local: '1999-01-20T06:46:17.066383+05:30'
 precision: exact
 tier: A
 rectified: false
@@ -34,347 +34,345 @@ provenance:
   command: Set SWEPH_PATH to the extracted ephe directory; run python kb/examples/fixtures/generate.py
     then python kb/examples/fixtures/workflow.py
 lagna:
-  longitude: 312.29807767153795
-  sign: aquarius
-  degree: 12.298077671537953
-  nakshatra: shatabhisha
-  pada: 2
-  d9: capricorn
-  d10: gemini
+  longitude: 37.57403150746548
+  sign: taurus
+  degree: 7.574031507465477
+  nakshatra: krittika
+  pada: 4
+  d9: pisces
+  d10: pisces
   unstable:
-  - d10
   - d9
 grahas:
   sun:
-    sign: aquarius
-    degree: 27.925893846462202
-    nakshatra: purva-bhadrapada
+    sign: capricorn
+    degree: 5.983804121503965
+    nakshatra: uttara-ashadha
     pada: 3
-    d9: gemini
-    d10: scorpio
-    longitude: 327.9258938464622
-    speed: 0.9979263985577735
-    retrograde: false
-    combust: false
-    unstable: []
-    latitude: -5.646190203350243e-05
-  moon:
-    sign: taurus
-    degree: 26.632350940871035
-    nakshatra: mrigashira
-    pada: 1
-    d9: leo
-    d10: virgo
-    longitude: 56.632350940871035
-    speed: 13.751723355432423
-    retrograde: false
-    combust: false
-    unstable: []
-    latitude: 1.4103640444090313
-  mars:
-    sign: capricorn
-    degree: 23.799123454658798
-    nakshatra: dhanishta
-    pada: 1
-    d9: leo
-    d10: aries
-    longitude: 293.7991234546588
-    speed: 0.7727041232607228
-    retrograde: false
-    combust: false
-    unstable: []
-    latitude: -1.1147333369749521
-  mercury:
-    sign: pisces
-    degree: 15.78329552169788
-    nakshatra: uttara-bhadrapada
-    pada: 4
-    d9: scorpio
-    d10: aries
-    longitude: 345.7832955216979
-    speed: 0.704254296627774
-    retrograde: false
-    combust: false
-    unstable: []
-    latitude: 2.4064022983627646
-  jupiter:
-    sign: leo
-    degree: 14.381888017087249
-    nakshatra: purva-phalguni
-    pada: 1
-    d9: leo
-    d10: sagittarius
-    longitude: 134.38188801708725
-    speed: -0.12451074804481861
-    retrograde: true
-    combust: false
-    unstable: []
-    latitude: 1.3803301595888515
-  venus:
-    sign: aquarius
-    degree: 3.7890269733672994
-    nakshatra: dhanishta
-    pada: 4
-    d9: scorpio
-    d10: pisces
-    longitude: 303.7890269733673
-    speed: 1.2347429186693206
-    retrograde: false
-    combust: false
-    unstable: []
-    latitude: -0.9845497488931934
-  saturn:
-    sign: capricorn
-    degree: 20.288032577047545
-    nakshatra: shravana
-    pada: 4
-    d9: cancer
-    d10: pisces
-    longitude: 290.28803257704755
-    speed: 0.10297330033621
-    retrograde: false
-    combust: false
-    unstable: []
-    latitude: -0.6733393222822138
-  rahu:
-    sign: sagittarius
-    degree: 12.293789120472326
-    nakshatra: mula
-    pada: 4
-    d9: cancer
-    d10: aries
-    longitude: 252.29378912047233
-    speed: -0.052992028648376974
-    retrograde: true
-    combust: false
-    unstable: []
-    latitude: -2.4175470700678966e-15
-  ketu:
-    sign: gemini
-    degree: 12.293789120472297
-    nakshatra: ardra
-    pada: 2
-    d9: capricorn
+    d9: aquarius
     d10: libra
-    longitude: 72.2937891204723
-    speed: -0.052992028648376974
+    longitude: 275.98380412150397
+    speed: 1.0181039586692422
+    retrograde: false
+    combust: false
+    unstable: []
+    latitude: -0.00010171560704766346
+  moon:
+    sign: aquarius
+    degree: 8.872345585260007
+    nakshatra: shatabhisha
+    pada: 1
+    d9: sagittarius
+    d10: aries
+    longitude: 308.87234558526
+    speed: 13.489437455629226
+    retrograde: false
+    combust: false
+    unstable: []
+    latitude: -0.9632957636130536
+  mars:
+    sign: libra
+    degree: 3.5720546706247376
+    nakshatra: chitra
+    pada: 4
+    d9: scorpio
+    d10: scorpio
+    longitude: 183.57205467062474
+    speed: 0.43343547318359166
+    retrograde: false
+    combust: false
+    unstable: []
+    latitude: 2.0195230675241347
+  mercury:
+    sign: sagittarius
+    degree: 26.41400157615925
+    nakshatra: purva-ashadha
+    pada: 4
+    d9: scorpio
+    d10: leo
+    longitude: 266.41400157615925
+    speed: 1.5838057428732943
+    retrograde: false
+    combust: true
+    unstable: []
+    latitude: -1.5290391126832124
+  jupiter:
+    sign: pisces
+    degree: 1.3329387887783355
+    nakshatra: purva-bhadrapada
+    pada: 4
+    d9: cancer
+    d10: scorpio
+    longitude: 331.33293878877834
+    speed: 0.18585149339161086
+    retrograde: false
+    combust: false
+    unstable: []
+    latitude: -1.1805533193899314
+  venus:
+    sign: capricorn
+    degree: 25.76987882594392
+    nakshatra: dhanishta
+    pada: 1
+    d9: leo
+    d10: taurus
+    longitude: 295.7698788259439
+    speed: 1.2496029593445415
+    retrograde: false
+    combust: false
+    unstable: []
+    latitude: -1.5702959744481795
+  saturn:
+    sign: aries
+    degree: 3.3598208499883393
+    nakshatra: ashwini
+    pada: 2
+    d9: taurus
+    d10: taurus
+    longitude: 3.3598208499883393
+    speed: 0.03956916372451879
+    retrograde: false
+    combust: false
+    unstable: []
+    latitude: -2.4522080188248814
+  rahu:
+    sign: cancer
+    degree: 29.530387761419135
+    nakshatra: ashlesha
+    pada: 4
+    d9: pisces
+    d10: sagittarius
+    longitude: 119.53038776141914
+    speed: -0.0529920215412476
     retrograde: true
     combust: false
     unstable: []
-    latitude: 2.4175470700678966e-15
+    latitude: 0.0
+  ketu:
+    sign: capricorn
+    degree: 29.53038776141915
+    nakshatra: dhanishta
+    pada: 2
+    d9: virgo
+    d10: gemini
+    longitude: 299.53038776141915
+    speed: -0.0529920215412476
+    retrograde: true
+    combust: false
+    unstable: []
+    latitude: -0.0
 working_instant_periods:
   birth:
     maha:
-      lord: mars
-      start: '1990-06-18T09:35:34.022893Z'
-      end: '1997-06-18T03:35:34.022893Z'
+      lord: rahu
+      start: '1996-01-28T18:16:30.394109Z'
+      end: '2014-01-28T06:16:30.394109Z'
     antar:
       lord: jupiter
-      start: '1991-12-03T01:20:34.022893Z'
-      end: '1992-11-07T22:56:34.022893Z'
+      start: '1998-10-10T22:28:30.394109Z'
+      end: '2001-03-05T12:52:30.394109Z'
     pratyantar:
-      lord: mercury
-      start: '1992-03-11T11:38:34.022893Z'
-      end: '1992-04-28T18:42:10.022893Z'
+      lord: jupiter
+      start: '1998-10-10T22:28:30.394109Z'
+      end: '1999-02-04T19:35:42.394109Z'
   reading:
     maha:
       lord: jupiter
-      start: '2015-06-18T15:35:34.022893Z'
-      end: '2031-06-18T15:35:34.022893Z'
+      start: '2014-01-28T06:16:30.394109Z'
+      end: '2030-01-28T06:16:30.394109Z'
     antar:
-      lord: moon
-      start: '2026-10-18T03:35:34.022893Z'
-      end: '2028-02-17T03:35:34.022893Z'
+      lord: mars
+      start: '2026-09-28T18:16:30.394109Z'
+      end: '2027-09-04T15:52:30.394109Z'
     pratyantar:
-      lord: moon
-      start: '2026-10-18T03:35:34.022893Z'
-      end: '2026-11-27T17:35:34.022893Z'
+      lord: rahu
+      start: '2026-10-18T15:32:06.394109Z'
+      end: '2026-12-08T18:46:30.394109Z'
 pair_relationship_examples:
   angle-trine:
     maha: jupiter
     antar: jupiter
     distance: 1
-    start: '2015-06-18T15:35:34.022893Z'
-    end: '2017-08-05T20:23:34.022893Z'
-  six-eight:
+    start: '2014-01-28T06:16:30.394109Z'
+    end: '2016-03-17T11:04:30.394109Z'
+  two-twelve:
     maha: jupiter
     antar: saturn
-    distance: 6
-    start: '2017-08-05T20:23:34.022893Z'
-    end: '2020-02-17T03:35:34.022893Z'
+    distance: 2
+    start: '2016-03-17T11:04:30.394109Z'
+    end: '2018-09-28T18:16:30.394109Z'
   other:
     maha: jupiter
     antar: ketu
     distance: 11
-    start: '2022-05-25T01:11:34.022893Z'
-    end: '2023-04-30T22:47:34.022893Z'
-sade_sati: outside
+    start: '2021-01-03T15:52:30.394109Z'
+    end: '2021-12-10T13:28:30.394109Z'
+  six-eight:
+    maha: jupiter
+    antar: mars
+    distance: 8
+    start: '2026-09-28T18:16:30.394109Z'
+    end: '2027-09-04T15:52:30.394109Z'
+sade_sati: leaving
 consultation:
-  optional_practice: moon
+  optional_practice: null
   rule_chain:
-  - vedic.planets-in-signs.sun-aquarius
-  - vedic.planets-in-signs.moon-taurus
-  - vedic.planets-in-signs.mars-capricorn
-  - vedic.planets-in-signs.mercury-pisces
-  - vedic.planets-in-signs.jupiter-leo
-  - vedic.planets-in-signs.venus-aquarius
-  - vedic.planets-in-signs.saturn-capricorn
-  - vedic.planets-in-signs.rahu-sagittarius
-  - vedic.planets-in-signs.ketu-gemini
+  - vedic.planets-in-signs.sun-capricorn
+  - vedic.planets-in-signs.moon-aquarius
+  - vedic.planets-in-signs.mars-libra
+  - vedic.planets-in-signs.mercury-sagittarius
+  - vedic.planets-in-signs.jupiter-pisces
+  - vedic.planets-in-signs.venus-capricorn
+  - vedic.planets-in-signs.saturn-aries
+  - vedic.planets-in-signs.rahu-cancer
+  - vedic.planets-in-signs.ketu-capricorn
   - vedic.yogas.amala
-  - vedic.yogas.bheri
-  - vedic.yogas.gaja-kesari
-  - vedic.yogas.kahala
-  - vedic.yogas.kemadruma
-  - vedic.yogas.nabhasa-pasha
+  - vedic.yogas.anapha
+  - vedic.yogas.durudhara
+  - vedic.yogas.nabhasa-dama
   - vedic.yogas.neecha-bhanga
+  - vedic.yogas.parvata
   - vedic.yogas.raja
-  - vedic.yogas.ubhayachari
-  - vedic.yogas.vesi
+  - vedic.yogas.sakata
+  - vedic.yogas.sunapha
   - vedic.yogas.vimala
   - vedic.yogas.vosi
   - vedic.dashas-vimshottari.jupiter-maha
-  - vedic.dashas-vimshottari.jupiter-moon-antar
-  - vedic.dashas-vimshottari.career-upcoming
-  - vedic.dashas-vimshottari.love-marriage-upcoming
+  - vedic.dashas-vimshottari.jupiter-mars-antar
   - vedic.dashas-vimshottari.love-marriage-house-lord
-  - vedic.dashas-vimshottari.money-upcoming
   - vedic.dashas-vimshottari.money-house-lord
-  - vedic.dashas-vimshottari.health-upcoming
-  - vedic.dashas-vimshottari.family-home-upcoming
-  - vedic.dashas-vimshottari.learning-upcoming
-  - vedic.transits.sun-moon-house-7
-  - vedic.transits.moon-moon-house-1
-  - vedic.transits.mars-moon-house-4
-  - vedic.transits.mercury-moon-house-6
-  - vedic.transits.jupiter-moon-house-4
-  - vedic.transits.venus-moon-house-6
-  - vedic.transits.saturn-moon-house-11
-  - vedic.transits.rahu-moon-house-10
-  - vedic.transits.ketu-moon-house-4
-  - vedic.transits.sun-lagna-house-10
-  - vedic.transits.moon-lagna-house-4
-  - vedic.transits.mars-lagna-house-7
-  - vedic.transits.mercury-lagna-house-9
-  - vedic.transits.jupiter-lagna-house-7
-  - vedic.transits.venus-lagna-house-9
-  - vedic.transits.saturn-lagna-house-2
-  - vedic.transits.rahu-lagna-house-1
-  - vedic.transits.ketu-lagna-house-7
+  - vedic.transits.sun-moon-house-10
+  - vedic.transits.moon-moon-house-4
+  - vedic.transits.mars-moon-house-7
+  - vedic.transits.mercury-moon-house-9
+  - vedic.transits.jupiter-moon-house-7
+  - vedic.transits.venus-moon-house-9
+  - vedic.transits.saturn-moon-house-2
+  - vedic.transits.rahu-moon-house-1
+  - vedic.transits.ketu-moon-house-7
+  - vedic.transits.sun-lagna-house-7
+  - vedic.transits.moon-lagna-house-1
+  - vedic.transits.mars-lagna-house-4
+  - vedic.transits.mercury-lagna-house-6
+  - vedic.transits.jupiter-lagna-house-4
+  - vedic.transits.venus-lagna-house-6
+  - vedic.transits.saturn-lagna-house-11
+  - vedic.transits.rahu-lagna-house-10
+  - vedic.transits.ketu-lagna-house-4
   grades:
     sun:
       worksheet:
         terms:
           d1: 0
           house: 1
-          aspects: 0.5
+          aspects: -1
+          combust: 0
+          war: 0
+          retrograde: 0
+          d9: 0.0
+          vargottama: 0
+        total: 0.0
+        grade: Weak
+      d1: sama
+      d9: sama
+      functional: Benefic
+    moon:
+      worksheet:
+        terms:
+          d1: 1
+          house: 1
+          aspects: 0
           combust: 0
           war: 0
           retrograde: 0
           d9: -0.5
           vargottama: 0
-        total: 1.0
+          paksha: -0.3172858807569109
+        total: 1.182714119243089
         grade: Moderate
-      d1: sama
+      d1: mitra
       d9: shatru
-      functional: Neutral
-    moon:
-      worksheet:
-        terms:
-          d1: 2.5
-          house: 1
-          aspects: 0
-          combust: 0
-          war: 0
-          retrograde: 0
-          d9: 0.5
-          vargottama: 0
-          paksha: -0.007186349475506393
-        total: 3.9928136505244938
-        grade: Strong
-      d1: moolatrikona
-      d9: adhi-mitra
       functional: Malefic
     mars:
       worksheet:
         terms:
-          d1: 3
-          house: -1
-          aspects: 0
-          combust: 0
-          war: 0
-          retrograde: 0
-          d9: 0.5
-          vargottama: 0
-        total: 2.5
-        grade: Moderate
-      d1: exaltation-sign
-      d9: adhi-mitra
-      functional: Malefic
-    mercury:
-      worksheet:
-        terms:
           d1: 1
-          house: 0
-          aspects: -0.5
-          combust: 0
-          war: 0
-          retrograde: 0
-          d9: 0.5
-          vargottama: 0
-        total: 1.0
-        grade: Moderate
-      d1: debilitation-sign
-      d9: mitra
-      functional: Neutral
-    jupiter:
-      worksheet:
-        terms:
-          d1: 0
           house: 1
           aspects: -0.5
           combust: 0
           war: 0
-          retrograde: 0.5
-          d9: 0.5
-          vargottama: 1
+          retrograde: 0
+          d9: 1.0
+          vargottama: 0
         total: 2.5
         grade: Moderate
-      d1: sama
-      d9: adhi-mitra
+      d1: mitra
+      d9: own-sign
+      functional: Neutral
+    mercury:
+      worksheet:
+        terms:
+          d1: 1
+          house: -1
+          aspects: 0
+          combust: -0.5
+          war: 0
+          retrograde: 0
+          d9: -0.5
+          vargottama: 0
+        total: -1.0
+        grade: Weak
+      d1: mitra
+      d9: shatru
+      functional: Benefic
+    jupiter:
+      worksheet:
+        terms:
+          d1: 2
+          house: 0
+          aspects: 0
+          combust: 0
+          war: 0
+          retrograde: 0
+          d9: 1.5
+          vargottama: 0
+        total: 3.5
+        grade: Strong
+      d1: own-sign
+      d9: exaltation-sign
       functional: Malefic
     venus:
       worksheet:
         terms:
           d1: 1
           house: 1
-          aspects: 0.5
+          aspects: -1
+          combust: 0
+          war: 0
+          retrograde: 0
+          d9: -0.5
+          vargottama: 0
+        total: 0.5
+        grade: Weak
+      d1: adhi-mitra
+      d9: adhi-shatru
+      functional: Malefic
+    saturn:
+      worksheet:
+        terms:
+          d1: 1
+          house: -1
+          aspects: -0.5
           combust: 0
           war: 0
           retrograde: 0
           d9: 0.5
           vargottama: 0
-        total: 3.0
-        grade: Strong
-      d1: adhi-mitra
-      d9: mitra
+        total: 0.0
+        grade: Weak
+      d1: debilitation-sign
+      d9: adhi-mitra
       functional: Yogakaraka
-    saturn:
-      worksheet:
-        terms:
-          d1: 2
-          house: -1
-          aspects: 0
-          combust: 0
-          war: 0
-          retrograde: 0
-          d9: 0.0
-          vargottama: 0
-        total: 1.0
-        grade: Moderate
-      d1: own-sign
-      d9: sama
-      functional: Benefic
     rahu:
       worksheet:
         terms:
@@ -396,62 +394,43 @@ consultation:
         terms:
           d1: 0
           house: 1
-          aspects: -0.5
+          aspects: -1
           combust: 0
           war: 0
           retrograde: 0
           d9: 0.0
           vargottama: 0
-        total: 0.5
+        total: 0.0
         grade: Weak
       d1: null
       d9: null
-      functional: Neutral
+      functional: Benefic
   yogas:
     vedic.yogas.amala:
     - participants:
-      - venus
+      - moon
       vedic.yoga.amala.gate: full
       vedic.yoga.amala.active: false
       display: yoga-background
       period_evidence: false
-    vedic.yogas.bheri:
+    vedic.yogas.anapha:
     - participants:
-      - jupiter
-      - mars
-      - mercury
-      - saturn
-      - sun
+      - moon
       - venus
-      vedic.yoga.bheri.gate: full
-      vedic.yoga.bheri.active: true
-      display: normal
-      period_evidence: true
-    vedic.yogas.gaja-kesari:
+      vedic.yoga.anapha.gate: mild
+      vedic.yoga.anapha.active: false
+      display: yoga-background
+      period_evidence: false
+    vedic.yogas.durudhara:
     - participants:
       - jupiter
       - moon
-      vedic.yoga.gaja-kesari.gate: full
-      vedic.yoga.gaja-kesari.active: true
+      - venus
+      vedic.yoga.durudhara.gate: mild
+      vedic.yoga.durudhara.active: true
       display: yoga-mild
       period_evidence: true
-    vedic.yogas.kahala:
-    - participants:
-      - jupiter
-      - saturn
-      - venus
-      vedic.yoga.kahala.gate: full
-      vedic.yoga.kahala.active: true
-      display: normal
-      period_evidence: true
-    vedic.yogas.kemadruma:
-    - participants:
-      - moon
-      vedic.yoga.kemadruma.gate: null
-      vedic.yoga.kemadruma.active: false
-      display: omitted
-      period_evidence: false
-    vedic.yogas.nabhasa-pasha:
+    vedic.yogas.nabhasa-dama:
     - participants:
       - jupiter
       - mars
@@ -460,133 +439,121 @@ consultation:
       - saturn
       - sun
       - venus
-      vedic.yoga.nabhasa-pasha.gate: null
-      vedic.yoga.nabhasa-pasha.active: null
+      vedic.yoga.nabhasa-dama.gate: null
+      vedic.yoga.nabhasa-dama.active: null
       display: withheld
       period_evidence: false
     vedic.yogas.neecha-bhanga:
     - participants:
-      - jupiter
-      - mercury
-      vedic.yoga.neecha-bhanga.gate: full
+      - mars
+      - saturn
+      - venus
+      vedic.yoga.neecha-bhanga.gate: mild
       vedic.yoga.neecha-bhanga.active: true
-      display: normal
+      display: yoga-mild
       period_evidence: true
     - participants:
-      - mercury
-      - venus
-      vedic.yoga.neecha-bhanga.gate: full
-      vedic.yoga.neecha-bhanga.active: false
+      - mars
+      - saturn
+      vedic.yoga.neecha-bhanga.gate: mild
+      vedic.yoga.neecha-bhanga.active: true
+      display: yoga-mild
+      period_evidence: true
+    vedic.yogas.parvata:
+    - participants:
+      - moon
+      vedic.yoga.parvata.gate: full
+      vedic.yoga.parvata.active: false
       display: yoga-background
       period_evidence: false
     vedic.yogas.raja:
     - participants:
-      - venus
-      vedic.yoga.raja.gate: full
-      vedic.yoga.raja.active: false
-      display: yoga-background
-      period_evidence: false
-    - participants:
-      - sun
-      - venus
-      vedic.yoga.raja.gate: full
-      vedic.yoga.raja.active: false
-      display: yoga-background
-      period_evidence: false
-    vedic.yogas.ubhayachari:
-    - participants:
-      - mars
-      - mercury
       - saturn
-      - sun
-      vedic.yoga.ubhayachari.gate: full
-      vedic.yoga.ubhayachari.active: false
-      display: yoga-background
+      vedic.yoga.raja.gate: hidden
+      vedic.yoga.raja.active: false
+      display: staff-only
       period_evidence: false
-    vedic.yogas.vesi:
+    vedic.yogas.sakata:
     - participants:
-      - mercury
-      - sun
-      vedic.yoga.vesi.gate: full
-      vedic.yoga.vesi.active: false
-      display: yoga-background
+      - jupiter
+      - moon
+      vedic.yoga.sakata.gate: null
+      vedic.yoga.sakata.active: false
+      display: omitted
       period_evidence: false
+    vedic.yogas.sunapha:
+    - participants:
+      - jupiter
+      - moon
+      vedic.yoga.sunapha.gate: full
+      vedic.yoga.sunapha.active: true
+      display: yoga-mild
+      period_evidence: true
     vedic.yogas.vimala:
     - participants:
-      - saturn
+      - mars
       vedic.yoga.vimala.gate: null
       vedic.yoga.vimala.active: null
       display: withheld
       period_evidence: false
     vedic.yogas.vosi:
     - participants:
-      - mars
-      - saturn
+      - mercury
       - sun
-      vedic.yoga.vosi.gate: full
+      vedic.yoga.vosi.gate: hidden
       vedic.yoga.vosi.active: false
-      display: yoga-background
+      display: staff-only
       period_evidence: false
   areas:
     career:
-      lord: mars
-      promise: Strong
+      lord: saturn
+      promise: Weak
       state:
-      - active
-      windows:
-      - start: '2026-11-24'
-        end: '2026-11-25'
-        tone: Supportive
-        pace: slower
+      - no-promise
+      windows: []
       availability: known-time
       witnesses:
-        lord: Moderate
-        occupants: &id001 []
+        lord: Weak
+        occupants: &id001
+        - - Malefic
+          - Moderate
         aspects: &id002
-        - Malefic
+        - Benefic
         primary_house: 10
         houses:
           10:
-            lord: Moderate
+            lord: Weak
             occupants: *id001
             aspects: *id002
           2:
-            lord: Moderate
+            lord: Weak
+            occupants: []
+            aspects:
+            - Benefic
+            - Yogakaraka
+          6:
+            lord: Weak
             occupants:
             - - Neutral
               - Moderate
             aspects:
+            - Neutral
             - Benefic
-            - Malefic
             - Yogakaraka
-            - Benefic
-          6:
-            lord: Strong
-            occupants: []
-            aspects:
             - Malefic
-            - Benefic
             area_role: service and problem-solving
           11:
-            lord: Moderate
+            lord: Strong
             occupants:
             - - Malefic
-              - Moderate
-            aspects:
-            - Benefic
-            - Malefic
-            - Benefic
-            - Yogakaraka
-            - Neutral
+              - Strong
+            aspects: []
       moon_witnesses:
         lord: Moderate
-        occupants: &id003
-        - - Neutral
-          - Moderate
-        - - Yogakaraka
-          - Strong
+        occupants: &id003 []
         aspects: &id004
         - Malefic
+        - Yogakaraka
         primary_house: 10
         houses:
           10:
@@ -594,70 +561,62 @@ consultation:
             occupants: *id003
             aspects: *id004
           2:
-            lord: Moderate
-            occupants:
-            - - Neutral
-              - Weak
-            aspects:
-            - Benefic
-            - Malefic
-          6:
             lord: Strong
-            occupants: []
-            aspects:
-            - Malefic
-            - Benefic
-            area_role: service and problem-solving
-          11:
+            occupants:
+            - - Malefic
+              - Strong
+            aspects: []
+          6:
             lord: Moderate
             occupants:
-            - - Neutral
+            - - Malefic
               - Moderate
             aspects:
             - Benefic
             - Malefic
-            - Yogakaraka
+            - Malefic
             - Benefic
-      challenge_resolution: Strong
-      card: Supportive
+            area_role: service and problem-solving
+          11:
+            lord: Strong
+            occupants:
+            - - Benefic
+              - Weak
+            aspects: []
+      challenge_resolution: null
+      card: null
       modulation:
         maha:
-        - Inclusive relative placement can link the period themes.
-        - Directed compound friendship supports cooperation.
+        - The two periods can pull in different directions.
+        - The Antar lord regards the Maha lord as a natural friend.
         antar:
-        - Inclusive relative placement can link the period themes.
-        - Directed compound friendship supports cooperation.
+        - The two periods can pull in different directions.
+        - The Antar lord regards the Maha lord as a natural friend.
       active_yogas: &id005
+      - vedic.yogas.durudhara
       - vedic.yogas.neecha-bhanga
+      - vedic.yogas.sunapha
       practice_lord: null
       conflict_ladder:
-        promise: Strong
+        promise: Weak
         activated_yogas: *id005
-        functional_lord: Malefic
+        functional_lord: Yogakaraka
         participant_gate: see yoga witnesses
         divisional: confirm after D1 floor
         references: Lagna confirms, Moon describes experience
         other_systems: disabled
-        final: Supportive
+        final: null
     love-marriage:
-      lord: sun
-      promise: Moderate
+      lord: mars
+      promise: Weak
       state:
-      - active
-      windows:
-      - start: '2026-11-24'
-        end: '2026-11-25'
-        tone: Steady
-        pace: slower
+      - no-promise
+      windows: []
       availability: known-time
       witnesses:
         lord: Moderate
-        occupants: &id006
-        - - Malefic
-          - Moderate
+        occupants: &id006 []
         aspects: &id007
-        - Benefic
-        - Malefic
         - Malefic
         - Yogakaraka
         primary_house: 7
@@ -667,503 +626,447 @@ consultation:
             occupants: *id006
             aspects: *id007
           2:
-            lord: Moderate
-            occupants:
-            - - Neutral
-              - Moderate
+            lord: Weak
+            occupants: []
             aspects:
             - Benefic
-            - Malefic
             - Yogakaraka
-            - Benefic
           11:
-            lord: Moderate
+            lord: Strong
             occupants:
             - - Malefic
-              - Moderate
-            aspects:
-            - Benefic
-            - Malefic
-            - Benefic
-            - Yogakaraka
-            - Neutral
+              - Strong
+            aspects: []
       moon_witnesses:
-        lord: Moderate
+        lord: Weak
         occupants: &id008 []
         aspects: &id009
+        - Malefic
+        - Neutral
+        - Benefic
         - Malefic
         primary_house: 7
         houses:
           7:
-            lord: Moderate
+            lord: Weak
             occupants: *id008
             aspects: *id009
           2:
-            lord: Moderate
+            lord: Strong
             occupants:
-            - - Neutral
-              - Weak
-            aspects:
-            - Benefic
-            - Malefic
+            - - Malefic
+              - Strong
+            aspects: []
           11:
-            lord: Moderate
+            lord: Strong
             occupants:
-            - - Neutral
-              - Moderate
-            aspects:
-            - Benefic
-            - Malefic
-            - Yogakaraka
-            - Benefic
-      challenge_resolution: Moderate
-      card: Steady
+            - - Benefic
+              - Weak
+            aspects: []
+      challenge_resolution: null
+      card: null
       modulation:
         maha:
-        - Inclusive relative placement can link the period themes.
-        - Directed compound friendship supports cooperation.
+        - The two periods can pull in different directions.
+        - The Antar lord regards the Maha lord as a natural friend.
         antar:
-        - Inclusive relative placement can link the period themes.
-        - Directed compound friendship supports cooperation.
+        - The two periods can pull in different directions.
+        - The Antar lord regards the Maha lord as a natural friend.
       active_yogas: &id010 []
-      practice_lord: moon
+      practice_lord: null
       conflict_ladder:
-        promise: Moderate
+        promise: Weak
         activated_yogas: *id010
         functional_lord: Neutral
         participant_gate: see yoga witnesses
         divisional: confirm after D1 floor
         references: Lagna confirms, Moon describes experience
         other_systems: disabled
-        final: Steady
+        final: null
     money:
-      lord: jupiter
-      promise: Strong
+      lord: mercury
+      promise: Weak
       state:
-      - active
-      windows:
-      - start: '2026-11-24'
-        end: '2026-11-25'
-        tone: Supportive
-        pace: slower
+      - no-promise
+      windows: []
       availability: known-time
       witnesses:
-        lord: Moderate
-        occupants: &id011
-        - - Neutral
-          - Moderate
+        lord: Weak
+        occupants: &id011 []
         aspects: &id012
         - Benefic
-        - Malefic
         - Yogakaraka
-        - Benefic
         primary_house: 2
         houses:
           2:
-            lord: Moderate
+            lord: Weak
             occupants: *id011
             aspects: *id012
           11:
-            lord: Moderate
+            lord: Strong
             occupants:
             - - Malefic
-              - Moderate
-            aspects:
-            - Benefic
-            - Malefic
-            - Benefic
-            - Yogakaraka
-            - Neutral
+              - Strong
+            aspects: []
           5:
-            lord: Moderate
+            lord: Weak
+            occupants: []
+            aspects:
+            - Malefic
+          9:
+            lord: Weak
             occupants:
-            - - Neutral
+            - - Benefic
+              - Weak
+            - - Malefic
+              - Weak
+            - - Benefic
               - Weak
             aspects:
             - Benefic
-            - Malefic
-          9:
-            lord: Strong
-            occupants: []
-            aspects:
-            - Malefic
+            - Neutral
             - Benefic
+            - Malefic
       moon_witnesses:
-        lord: Moderate
+        lord: Strong
         occupants: &id013
-        - - Neutral
-          - Weak
-        aspects: &id014
-        - Benefic
-        - Malefic
+        - - Malefic
+          - Strong
+        aspects: &id014 []
         primary_house: 2
         houses:
           2:
-            lord: Moderate
+            lord: Strong
             occupants: *id013
             aspects: *id014
           11:
-            lord: Moderate
+            lord: Strong
+            occupants:
+            - - Benefic
+              - Weak
+            aspects: []
+          5:
+            lord: Weak
+            occupants: []
+            aspects:
+            - Benefic
+            - Yogakaraka
+          9:
+            lord: Weak
             occupants:
             - - Neutral
               - Moderate
             aspects:
+            - Neutral
             - Benefic
-            - Malefic
             - Yogakaraka
-            - Benefic
-          5:
-            lord: Moderate
-            occupants: []
-            aspects:
-            - Benefic
-            - Benefic
-          9:
-            lord: Moderate
-            occupants:
-            - - Malefic
-              - Moderate
-            - - Benefic
-              - Moderate
-            aspects: []
-      challenge_resolution: Strong
-      card: Supportive
+            - Malefic
+      challenge_resolution: null
+      card: null
       modulation:
         maha:
-        - Inclusive relative placement can link the period themes.
-        - Directed compound friendship supports cooperation.
+        - The two periods can pull in different directions.
+        - The Antar lord regards the Maha lord as a natural friend.
         antar:
-        - Inclusive relative placement can link the period themes.
-        - Directed compound friendship supports cooperation.
+        - The two periods can pull in different directions.
+        - The Antar lord regards the Maha lord as a natural friend.
       active_yogas: &id015 []
       practice_lord: null
       conflict_ladder:
-        promise: Strong
+        promise: Weak
         activated_yogas: *id015
-        functional_lord: Malefic
-        participant_gate: see yoga witnesses
-        divisional: confirm after D1 floor
-        references: Lagna confirms, Moon describes experience
-        other_systems: disabled
-        final: Supportive
-    health:
-      lord: saturn
-      promise: Moderate
-      state:
-      - active
-      windows:
-      - start: '2026-11-24'
-        end: '2026-11-25'
-        tone: Steady
-        pace: slower
-      availability: known-time
-      witnesses:
-        lord: Moderate
-        occupants: &id016
-        - - Neutral
-          - Moderate
-        - - Yogakaraka
-          - Strong
-        aspects: &id017
-        - Malefic
-        primary_house: 1
-        houses:
-          1:
-            lord: Moderate
-            occupants: *id016
-            aspects: *id017
-          6:
-            lord: Strong
-            occupants: []
-            aspects:
-            - Malefic
-            - Benefic
-            area_role: resistance
-        health_challenges:
-        - lagna-lord-in-sixth-eighth-twelfth
-      moon_witnesses:
-        lord: Strong
-        occupants: &id018
-        - - Malefic
-          - Strong
-        aspects: &id019
-        - Malefic
-        primary_house: 1
-        houses:
-          1:
-            lord: Strong
-            occupants: *id018
-            aspects: *id019
-          6:
-            lord: Strong
-            occupants: []
-            aspects:
-            - Malefic
-            - Benefic
-            area_role: resistance
-      challenge_resolution: Moderate
-      card: Steady
-      modulation:
-        maha:
-        - Inclusive relative placement can link the period themes.
-        - Directed compound friendship supports cooperation.
-        antar:
-        - Inclusive relative placement can link the period themes.
-        - Directed compound friendship supports cooperation.
-      active_yogas: &id020 []
-      practice_lord: null
-      conflict_ladder:
-        promise: Moderate
-        activated_yogas: *id020
         functional_lord: Benefic
         participant_gate: see yoga witnesses
         divisional: confirm after D1 floor
         references: Lagna confirms, Moon describes experience
         other_systems: disabled
-        final: Steady
-    family-home:
+        final: null
+    health:
       lord: venus
-      promise: Moderate
+      promise: Weak
       state:
-      - active
-      windows:
-      - start: '2026-11-24'
-        end: '2026-11-25'
-        tone: Steady
-        pace: slower
+      - no-promise
+      windows: []
       availability: known-time
       witnesses:
-        lord: Strong
-        occupants: &id021
-        - - Malefic
-          - Strong
-        aspects: &id022
+        lord: Weak
+        occupants: &id016 []
+        aspects: &id017
+        - Neutral
+        - Neutral
+        - Benefic
         - Malefic
-        primary_house: 4
+        primary_house: 1
         houses:
-          4:
-            lord: Strong
-            occupants: *id021
-            aspects: *id022
-          2:
-            lord: Moderate
+          1:
+            lord: Weak
+            occupants: *id016
+            aspects: *id017
+          6:
+            lord: Weak
             occupants:
             - - Neutral
               - Moderate
             aspects:
+            - Neutral
             - Benefic
-            - Malefic
             - Yogakaraka
-            - Benefic
+            - Malefic
+            area_role: resistance
       moon_witnesses:
-        lord: Moderate
-        occupants: &id023
+        lord: Weak
+        occupants: &id018
         - - Malefic
           - Moderate
-        aspects: &id024
+        aspects: &id019
         - Benefic
-        - Malefic
-        - Malefic
-        - Yogakaraka
-        primary_house: 4
+        primary_house: 1
         houses:
-          4:
-            lord: Moderate
-            occupants: *id023
-            aspects: *id024
-          2:
-            lord: Moderate
-            occupants:
-            - - Neutral
-              - Weak
-            aspects:
-            - Benefic
-            - Malefic
-      challenge_resolution: Moderate
-      card: Steady
-      modulation:
-        maha:
-        - Inclusive relative placement can link the period themes.
-        - Directed compound friendship supports cooperation.
-        antar:
-        - Inclusive relative placement can link the period themes.
-        - Directed compound friendship supports cooperation.
-      active_yogas: &id025 []
-      practice_lord: moon
-      conflict_ladder:
-        promise: Moderate
-        activated_yogas: *id025
-        functional_lord: Yogakaraka
-        participant_gate: see yoga witnesses
-        divisional: confirm after D1 floor
-        references: Lagna confirms, Moon describes experience
-        other_systems: disabled
-        final: Steady
-    learning:
-      lord: venus
-      promise: Strong
-      state:
-      - active
-      windows:
-      - start: '2026-11-24'
-        end: '2026-11-25'
-        tone: Supportive
-        pace: slower
-      availability: known-time
-      witnesses:
-        lord: Strong
-        occupants: &id026
-        - - Malefic
-          - Strong
-        aspects: &id027
-        - Malefic
-        primary_house: 4
-        houses:
-          4:
-            lord: Strong
-            occupants: *id026
-            aspects: *id027
-          5:
-            lord: Moderate
-            occupants:
-            - - Neutral
-              - Weak
-            aspects:
-            - Benefic
-            - Malefic
-          9:
-            lord: Strong
-            occupants: []
-            aspects:
-            - Malefic
-            - Benefic
-      moon_witnesses:
-        lord: Moderate
-        occupants: &id028
-        - - Malefic
-          - Moderate
-        aspects: &id029
-        - Benefic
-        - Malefic
-        - Malefic
-        - Yogakaraka
-        primary_house: 4
-        houses:
-          4:
-            lord: Moderate
-            occupants: *id028
-            aspects: *id029
-          5:
-            lord: Moderate
-            occupants: []
-            aspects:
-            - Benefic
-            - Benefic
-          9:
+          1:
+            lord: Weak
+            occupants: *id018
+            aspects: *id019
+          6:
             lord: Moderate
             occupants:
             - - Malefic
               - Moderate
-            - - Benefic
-              - Moderate
-            aspects: []
-      challenge_resolution: Strong
-      card: Supportive
+            aspects:
+            - Benefic
+            - Malefic
+            - Malefic
+            - Benefic
+            area_role: resistance
+      challenge_resolution: null
+      card: null
       modulation:
         maha:
-        - Inclusive relative placement can link the period themes.
-        - Directed compound friendship supports cooperation.
+        - The two periods can pull in different directions.
+        - The Antar lord regards the Maha lord as a natural friend.
         antar:
-        - Inclusive relative placement can link the period themes.
-        - Directed compound friendship supports cooperation.
-      active_yogas: &id030
-      - vedic.yogas.gaja-kesari
-      - vedic.yogas.neecha-bhanga
+        - The two periods can pull in different directions.
+        - The Antar lord regards the Maha lord as a natural friend.
+      active_yogas: &id020 []
       practice_lord: null
       conflict_ladder:
-        promise: Strong
-        activated_yogas: *id030
-        functional_lord: Yogakaraka
+        promise: Weak
+        activated_yogas: *id020
+        functional_lord: Malefic
         participant_gate: see yoga witnesses
         divisional: confirm after D1 floor
         references: Lagna confirms, Moon describes experience
         other_systems: disabled
-        final: Supportive
+        final: null
+    family-home:
+      lord: sun
+      promise: Weak
+      state:
+      - no-promise
+      windows: []
+      availability: known-time
+      witnesses:
+        lord: Weak
+        occupants: &id021 []
+        aspects: &id022
+        - Malefic
+        - Neutral
+        - Benefic
+        - Malefic
+        primary_house: 4
+        houses:
+          4:
+            lord: Weak
+            occupants: *id021
+            aspects: *id022
+          2:
+            lord: Weak
+            occupants: []
+            aspects:
+            - Benefic
+            - Yogakaraka
+      moon_witnesses:
+        lord: Weak
+        occupants: &id023 []
+        aspects: &id024
+        - Neutral
+        - Neutral
+        - Benefic
+        - Malefic
+        primary_house: 4
+        houses:
+          4:
+            lord: Weak
+            occupants: *id023
+            aspects: *id024
+          2:
+            lord: Strong
+            occupants:
+            - - Malefic
+              - Strong
+            aspects: []
+      challenge_resolution: null
+      card: null
+      modulation:
+        maha:
+        - The two periods can pull in different directions.
+        - The Antar lord regards the Maha lord as a natural friend.
+        antar:
+        - The two periods can pull in different directions.
+        - The Antar lord regards the Maha lord as a natural friend.
+      active_yogas: &id025 []
+      practice_lord: null
+      conflict_ladder:
+        promise: Weak
+        activated_yogas: *id025
+        functional_lord: Benefic
+        participant_gate: see yoga witnesses
+        divisional: confirm after D1 floor
+        references: Lagna confirms, Moon describes experience
+        other_systems: disabled
+        final: null
+    learning:
+      lord: sun
+      promise: Weak
+      state:
+      - no-promise
+      windows: []
+      availability: known-time
+      witnesses:
+        lord: Weak
+        occupants: &id026 []
+        aspects: &id027
+        - Malefic
+        - Neutral
+        - Benefic
+        - Malefic
+        primary_house: 4
+        houses:
+          4:
+            lord: Weak
+            occupants: *id026
+            aspects: *id027
+          5:
+            lord: Weak
+            occupants: []
+            aspects:
+            - Malefic
+          9:
+            lord: Weak
+            occupants:
+            - - Benefic
+              - Weak
+            - - Malefic
+              - Weak
+            - - Benefic
+              - Weak
+            aspects:
+            - Benefic
+            - Neutral
+            - Benefic
+            - Malefic
+      moon_witnesses:
+        lord: Weak
+        occupants: &id028 []
+        aspects: &id029
+        - Neutral
+        - Neutral
+        - Benefic
+        - Malefic
+        primary_house: 4
+        houses:
+          4:
+            lord: Weak
+            occupants: *id028
+            aspects: *id029
+          5:
+            lord: Weak
+            occupants: []
+            aspects:
+            - Benefic
+            - Yogakaraka
+          9:
+            lord: Weak
+            occupants:
+            - - Neutral
+              - Moderate
+            aspects:
+            - Neutral
+            - Benefic
+            - Yogakaraka
+            - Malefic
+      challenge_resolution: null
+      card: null
+      modulation:
+        maha:
+        - The two periods can pull in different directions.
+        - The Antar lord regards the Maha lord as a natural friend.
+        antar:
+        - The two periods can pull in different directions.
+        - The Antar lord regards the Maha lord as a natural friend.
+      active_yogas: &id030
+      - vedic.yogas.neecha-bhanga
+      practice_lord: null
+      conflict_ladder:
+        promise: Weak
+        activated_yogas: *id030
+        functional_lord: Benefic
+        participant_gate: see yoga witnesses
+        divisional: confirm after D1 floor
+        references: Lagna confirms, Moon describes experience
+        other_systems: disabled
+        final: null
   transits:
     moon:
-    - vedic.transits.sun-moon-house-7
-    - vedic.transits.moon-moon-house-1
-    - vedic.transits.mars-moon-house-4
-    - vedic.transits.mercury-moon-house-6
-    - vedic.transits.jupiter-moon-house-4
-    - vedic.transits.venus-moon-house-6
-    - vedic.transits.saturn-moon-house-11
-    - vedic.transits.rahu-moon-house-10
-    - vedic.transits.ketu-moon-house-4
+    - vedic.transits.sun-moon-house-10
+    - vedic.transits.moon-moon-house-4
+    - vedic.transits.mars-moon-house-7
+    - vedic.transits.mercury-moon-house-9
+    - vedic.transits.jupiter-moon-house-7
+    - vedic.transits.venus-moon-house-9
+    - vedic.transits.saturn-moon-house-2
+    - vedic.transits.rahu-moon-house-1
+    - vedic.transits.ketu-moon-house-7
     lagna:
-    - vedic.transits.sun-lagna-house-10
-    - vedic.transits.moon-lagna-house-4
-    - vedic.transits.mars-lagna-house-7
-    - vedic.transits.mercury-lagna-house-9
-    - vedic.transits.jupiter-lagna-house-7
-    - vedic.transits.venus-lagna-house-9
-    - vedic.transits.saturn-lagna-house-2
-    - vedic.transits.rahu-lagna-house-1
-    - vedic.transits.ketu-lagna-house-7
+    - vedic.transits.sun-lagna-house-7
+    - vedic.transits.moon-lagna-house-1
+    - vedic.transits.mars-lagna-house-4
+    - vedic.transits.mercury-lagna-house-6
+    - vedic.transits.jupiter-lagna-house-4
+    - vedic.transits.venus-lagna-house-6
+    - vedic.transits.saturn-lagna-house-11
+    - vedic.transits.rahu-lagna-house-10
+    - vedic.transits.ketu-lagna-house-4
   today:
     context:
       fast_events: []
       moon_contacts: []
       slow_phase_boundaries: []
     tithi: Purna
-    tone: Supportive
-    moon_house: 1
-    tara: 8
-    chandra: support
+    tone: Take care
+    moon_house: 4
+    tara: 7
+    chandra: caution
     focus: []
     good:
     - important-talk
-    easy: []
+    easy:
+    - starting-work
+    - travel
     best: null
     exclusions: []
     chips:
     - moon-chip
     - star-chip
-  month_tone: Supportive
+  month_tone: Take care
   public_en:
-    today: Familiar routines may feel especially comforting.
-    month: You may find room to move a plan forward this month.
-    career: You may find it useful to review your responsibilities at work.
-    love-marriage: You can make room for a conversation about life together.
-    money: You can review how incoming resources fit your savings plans.
-    health: You can notice how your energy, temperament and daily rhythm feel in your
-      body.
-    family-home: You may find time for a familiar routine with family.
-    learning: You can explore a subject more deeply with a teacher.
-    traditional_practice: If you like, you can pause in the evening to notice what
-      helped you feel settled.
+    today: A quiet corner at home may help you unwind.
+    month: You can leave extra time for changes in your plans this month.
   public_kn:
-    today: ಪರಿಚಿತ ದಿನಚರಿ ಮನಸ್ಸಿಗೆ ನೆಮ್ಮದಿ ನೀಡಬಹುದು.
-    month: ಈ ತಿಂಗಳು ಯೋಜನೆಯೊಂದನ್ನು ಮುಂದಕ್ಕೆ ತೆಗೆದುಕೊಂಡು ಹೋಗಬಹುದು.
-    career: ಕೆಲಸದ ಹೊಣೆಗಳನ್ನು ಪರಿಶೀಲಿಸುವುದು ನೆರವಾಗಬಹುದು.
-    love-marriage: ಒಟ್ಟಿನ ಬದುಕಿನ ಬಗ್ಗೆ ಮಾತನಾಡಲು ಸಮಯ ನೀಡಬಹುದು.
-    money: ಆದಾಯವು ಉಳಿತಾಯದ ಯೋಜನೆಗೆ ಹೇಗೆ ಹೊಂದುತ್ತದೆ ಎಂದು ನೋಡಬಹುದು.
-    health: ದೇಹದ ಚೈತನ್ಯ, ಸ್ವಭಾವ ಮತ್ತು ದಿನಚರಿಯನ್ನು ಗಮನಿಸಬಹುದು.
-    family-home: ಕುಟುಂಬದೊಂದಿಗೆ ಪರಿಚಿತ ದಿನಚರಿಗೆ ಸಮಯ ಸಿಗಬಹುದು.
-    learning: ಶಿಕ್ಷಕರೊಂದಿಗೆ ಒಂದು ವಿಷಯವನ್ನು ಆಳವಾಗಿ ಕಲಿಯಬಹುದು.
-    traditional_practice: ಇಚ್ಛೆಯಿದ್ದರೆ ಸಂಜೆ ಸ್ವಲ್ಪ ವಿರಾಮ ತೆಗೆದುಕೊಂಡು ಯಾವುದು ನಿಮಗೆ
-      ನೆಮ್ಮದಿ ನೀಡಿತು ಎಂದು ಗಮನಿಸಬಹುದು.
+    today: ಮನೆಯಲ್ಲಿ ಶಾಂತವಾದ ಜಾಗದಲ್ಲಿ ವಿಶ್ರಾಂತಿ ಪಡೆಯಬಹುದು.
+    month: ಈ ತಿಂಗಳು ಯೋಜನೆ ಬದಲಿಸಲು ಸ್ವಲ್ಪ ಹೆಚ್ಚು ಸಮಯ ಇಡಬಹುದು.
   public_hi:
-    today: जानी-पहचानी दिनचर्या सुकून दे सकती है।
-    month: इस महीने किसी योजना में आगे बढ़ने का अवसर मिल सकता है।
-    career: काम की जिम्मेदारियों पर विचार करना मददगार हो सकता है।
-    love-marriage: साथ बिताए जीवन पर बातचीत के लिए समय रख सकते हैं।
-    money: आमदनी और बचत की योजनाओं को साथ रखकर देख सकते हैं।
-    health: आप शरीर की स्फूर्ति, स्वभाव और दिनचर्या पर ध्यान दे सकते हैं।
-    family-home: परिवार के साथ परिचित दिनचर्या के लिए समय मिल सकता है।
-    learning: शिक्षक के साथ किसी विषय को गहराई से समझ सकते हैं।
-    traditional_practice: चाहें तो शाम को ठहरकर देख सकते हैं कि किस बात से आपको सुकून
-      मिला।
+    today: घर का कोई शांत कोना आराम करने में मदद कर सकता है।
+    month: इस महीने योजनाओं में बदलाव के लिए अतिरिक्त समय रख सकते हैं।
   confidence:
     lagna: show
     bav: show
@@ -1176,78 +1079,78 @@ consultation:
     birth-panchanga: show
     shadbala-kala: show
   matched_predicates:
-    vedic.planets-in-signs.sun-aquarius:
+    vedic.planets-in-signs.sun-capricorn:
       all:
       - fact: d1.selected_point.graha
         op: eq
         value: sun
       - fact: d1.selected_point.sign
         op: eq
-        value: aquarius
-    vedic.planets-in-signs.moon-taurus:
+        value: capricorn
+    vedic.planets-in-signs.moon-aquarius:
       all:
       - fact: d1.selected_point.graha
         op: eq
         value: moon
       - fact: d1.selected_point.sign
         op: eq
-        value: taurus
-    vedic.planets-in-signs.mars-capricorn:
+        value: aquarius
+    vedic.planets-in-signs.mars-libra:
       all:
       - fact: d1.selected_point.graha
         op: eq
         value: mars
       - fact: d1.selected_point.sign
         op: eq
-        value: capricorn
-    vedic.planets-in-signs.mercury-pisces:
+        value: libra
+    vedic.planets-in-signs.mercury-sagittarius:
       all:
       - fact: d1.selected_point.graha
         op: eq
         value: mercury
       - fact: d1.selected_point.sign
         op: eq
-        value: pisces
-    vedic.planets-in-signs.jupiter-leo:
+        value: sagittarius
+    vedic.planets-in-signs.jupiter-pisces:
       all:
       - fact: d1.selected_point.graha
         op: eq
         value: jupiter
       - fact: d1.selected_point.sign
         op: eq
-        value: leo
-    vedic.planets-in-signs.venus-aquarius:
+        value: pisces
+    vedic.planets-in-signs.venus-capricorn:
       all:
       - fact: d1.selected_point.graha
         op: eq
         value: venus
       - fact: d1.selected_point.sign
         op: eq
-        value: aquarius
-    vedic.planets-in-signs.saturn-capricorn:
+        value: capricorn
+    vedic.planets-in-signs.saturn-aries:
       all:
       - fact: d1.selected_point.graha
         op: eq
         value: saturn
       - fact: d1.selected_point.sign
         op: eq
-        value: capricorn
-    vedic.planets-in-signs.rahu-sagittarius:
+        value: aries
+    vedic.planets-in-signs.rahu-cancer:
       all:
       - fact: d1.selected_point.graha
         op: eq
         value: rahu
       - fact: d1.selected_point.sign
         op: eq
-        value: sagittarius
-    vedic.planets-in-signs.ketu-gemini:
+        value: cancer
+    vedic.planets-in-signs.ketu-capricorn:
       all:
       - fact: d1.selected_point.graha
         op: eq
         value: ketu
       - fact: d1.selected_point.sign
         op: eq
-        value: gemini
+        value: capricorn
     vedic.yogas.amala:
       any:
       - fact: d1.moon.tenth_has_benefic
@@ -1256,33 +1159,76 @@ consultation:
       - fact: d1.lagna.tenth_has_benefic
         op: eq
         value: true
-    vedic.yogas.bheri:
+    vedic.yogas.anapha:
       all:
-      - fact: d1.yoga.bheri_formed
-        op: eq
-        value: true
-    vedic.yogas.gaja-kesari:
+      - any:
+        - fact: d1.mars.distance_from_moon
+          op: in
+          value:
+          - 12
+        - fact: d1.mercury.distance_from_moon
+          op: in
+          value:
+          - 12
+        - fact: d1.jupiter.distance_from_moon
+          op: in
+          value:
+          - 12
+        - fact: d1.venus.distance_from_moon
+          op: in
+          value:
+          - 12
+        - fact: d1.saturn.distance_from_moon
+          op: in
+          value:
+          - 12
+    vedic.yogas.durudhara:
       all:
-      - fact: d1.jupiter.distance_from_moon
-        op: in
-        value:
-        - 1
-        - 4
-        - 7
-        - 10
-    vedic.yogas.kahala:
+      - any:
+        - fact: d1.mars.distance_from_moon
+          op: in
+          value:
+          - 2
+        - fact: d1.mercury.distance_from_moon
+          op: in
+          value:
+          - 2
+        - fact: d1.jupiter.distance_from_moon
+          op: in
+          value:
+          - 2
+        - fact: d1.venus.distance_from_moon
+          op: in
+          value:
+          - 2
+        - fact: d1.saturn.distance_from_moon
+          op: in
+          value:
+          - 2
+      - any:
+        - fact: d1.mars.distance_from_moon
+          op: in
+          value:
+          - 12
+        - fact: d1.mercury.distance_from_moon
+          op: in
+          value:
+          - 12
+        - fact: d1.jupiter.distance_from_moon
+          op: in
+          value:
+          - 12
+        - fact: d1.venus.distance_from_moon
+          op: in
+          value:
+          - 12
+        - fact: d1.saturn.distance_from_moon
+          op: in
+          value:
+          - 12
+    vedic.yogas.nabhasa-dama:
       all:
-      - fact: d1.yoga.kahala_formed
-        op: eq
-        value: true
-    vedic.yogas.kemadruma:
-      all:
-      - fact: d1.moon.eligible_flank
-        op: eq
-        value: false
-    vedic.yogas.nabhasa-pasha:
-      all:
-      - fact: d1.yoga.nabhasa_pasha_formed
+      - fact: d1.yoga.nabhasa_dama_formed
         op: eq
         value: true
     vedic.yogas.neecha-bhanga:
@@ -1311,75 +1257,44 @@ consultation:
       - fact: d1.dignity.navamsha_lord_support
         op: eq
         value: true
+    vedic.yogas.parvata:
+      all:
+      - fact: d1.yoga.parvata_formed
+        op: eq
+        value: true
     vedic.yogas.raja:
       all:
       - fact: d1.lords.kendra_trikona_link
         op: eq
         value: true
-    vedic.yogas.ubhayachari:
+    vedic.yogas.sakata:
+      all:
+      - fact: d1.moon.distance_from_jupiter
+        op: in
+        value:
+        - 6
+        - 8
+        - 12
+    vedic.yogas.sunapha:
       all:
       - any:
-        - fact: d1.mars.distance_from_sun
+        - fact: d1.mars.distance_from_moon
           op: in
           value:
           - 2
-        - fact: d1.mercury.distance_from_sun
+        - fact: d1.mercury.distance_from_moon
           op: in
           value:
           - 2
-        - fact: d1.jupiter.distance_from_sun
+        - fact: d1.jupiter.distance_from_moon
           op: in
           value:
           - 2
-        - fact: d1.venus.distance_from_sun
+        - fact: d1.venus.distance_from_moon
           op: in
           value:
           - 2
-        - fact: d1.saturn.distance_from_sun
-          op: in
-          value:
-          - 2
-      - any:
-        - fact: d1.mars.distance_from_sun
-          op: in
-          value:
-          - 12
-        - fact: d1.mercury.distance_from_sun
-          op: in
-          value:
-          - 12
-        - fact: d1.jupiter.distance_from_sun
-          op: in
-          value:
-          - 12
-        - fact: d1.venus.distance_from_sun
-          op: in
-          value:
-          - 12
-        - fact: d1.saturn.distance_from_sun
-          op: in
-          value:
-          - 12
-    vedic.yogas.vesi:
-      all:
-      - any:
-        - fact: d1.mars.distance_from_sun
-          op: in
-          value:
-          - 2
-        - fact: d1.mercury.distance_from_sun
-          op: in
-          value:
-          - 2
-        - fact: d1.jupiter.distance_from_sun
-          op: in
-          value:
-          - 2
-        - fact: d1.venus.distance_from_sun
-          op: in
-          value:
-          - 2
-        - fact: d1.saturn.distance_from_sun
+        - fact: d1.saturn.distance_from_moon
           op: in
           value:
           - 2
@@ -1422,25 +1337,15 @@ consultation:
       - fact: dasha.vimshottari.maha_context_ready
         op: eq
         value: true
-    vedic.dashas-vimshottari.jupiter-moon-antar:
+    vedic.dashas-vimshottari.jupiter-mars-antar:
       all:
       - fact: dasha.vimshottari.maha_lord
         op: eq
         value: jupiter
       - fact: dasha.vimshottari.antar_lord
         op: eq
-        value: moon
+        value: mars
       - fact: dasha.vimshottari.pair_context_ready
-        op: eq
-        value: true
-    vedic.dashas-vimshottari.career-upcoming:
-      all:
-      - fact: dasha.upcoming.career_window
-        op: eq
-        value: true
-    vedic.dashas-vimshottari.love-marriage-upcoming:
-      all:
-      - fact: dasha.upcoming.love_marriage_window
         op: eq
         value: true
     vedic.dashas-vimshottari.love-marriage-house-lord:
@@ -1452,11 +1357,6 @@ consultation:
         op: eq
         value: true
       - fact: dasha.active_lord.owns_house_11
-        op: eq
-        value: true
-    vedic.dashas-vimshottari.money-upcoming:
-      all:
-      - fact: dasha.upcoming.money_window
         op: eq
         value: true
     vedic.dashas-vimshottari.money-house-lord:
@@ -1473,111 +1373,96 @@ consultation:
       - fact: dasha.active_lord.owns_house_9
         op: eq
         value: true
-    vedic.dashas-vimshottari.health-upcoming:
-      all:
-      - fact: dasha.upcoming.health_window
-        op: eq
-        value: true
-    vedic.dashas-vimshottari.family-home-upcoming:
-      all:
-      - fact: dasha.upcoming.family_home_window
-        op: eq
-        value: true
-    vedic.dashas-vimshottari.learning-upcoming:
-      all:
-      - fact: dasha.upcoming.learning_window
-        op: eq
-        value: true
-    vedic.transits.sun-moon-house-7:
+    vedic.transits.sun-moon-house-10:
       all:
       - fact: transit.sun.distance_from_natal_moon
         op: eq
-        value: 7
-    vedic.transits.moon-moon-house-1:
+        value: 10
+    vedic.transits.moon-moon-house-4:
       all:
       - fact: transit.moon.distance_from_natal_moon
         op: eq
-        value: 1
-    vedic.transits.mars-moon-house-4:
+        value: 4
+    vedic.transits.mars-moon-house-7:
       all:
       - fact: transit.mars.distance_from_natal_moon
         op: eq
-        value: 4
-    vedic.transits.mercury-moon-house-6:
+        value: 7
+    vedic.transits.mercury-moon-house-9:
       all:
       - fact: transit.mercury.distance_from_natal_moon
         op: eq
-        value: 6
-    vedic.transits.jupiter-moon-house-4:
+        value: 9
+    vedic.transits.jupiter-moon-house-7:
       all:
       - fact: transit.jupiter.distance_from_natal_moon
         op: eq
-        value: 4
-    vedic.transits.venus-moon-house-6:
+        value: 7
+    vedic.transits.venus-moon-house-9:
       all:
       - fact: transit.venus.distance_from_natal_moon
         op: eq
-        value: 6
-    vedic.transits.saturn-moon-house-11:
+        value: 9
+    vedic.transits.saturn-moon-house-2:
       all:
       - fact: transit.saturn.distance_from_natal_moon
         op: eq
-        value: 11
-    vedic.transits.rahu-moon-house-10:
+        value: 2
+    vedic.transits.rahu-moon-house-1:
       all:
       - fact: transit.rahu.distance_from_natal_moon
         op: eq
-        value: 10
-    vedic.transits.ketu-moon-house-4:
+        value: 1
+    vedic.transits.ketu-moon-house-7:
       all:
       - fact: transit.ketu.distance_from_natal_moon
         op: eq
-        value: 4
-    vedic.transits.sun-lagna-house-10:
+        value: 7
+    vedic.transits.sun-lagna-house-7:
       all:
       - fact: transit.sun.distance_from_lagna
         op: eq
-        value: 10
-    vedic.transits.moon-lagna-house-4:
+        value: 7
+    vedic.transits.moon-lagna-house-1:
       all:
       - fact: transit.moon.distance_from_lagna
         op: eq
-        value: 4
-    vedic.transits.mars-lagna-house-7:
+        value: 1
+    vedic.transits.mars-lagna-house-4:
       all:
       - fact: transit.mars.distance_from_lagna
         op: eq
-        value: 7
-    vedic.transits.mercury-lagna-house-9:
+        value: 4
+    vedic.transits.mercury-lagna-house-6:
       all:
       - fact: transit.mercury.distance_from_lagna
         op: eq
-        value: 9
-    vedic.transits.jupiter-lagna-house-7:
+        value: 6
+    vedic.transits.jupiter-lagna-house-4:
       all:
       - fact: transit.jupiter.distance_from_lagna
         op: eq
-        value: 7
-    vedic.transits.venus-lagna-house-9:
+        value: 4
+    vedic.transits.venus-lagna-house-6:
       all:
       - fact: transit.venus.distance_from_lagna
         op: eq
-        value: 9
-    vedic.transits.saturn-lagna-house-2:
+        value: 6
+    vedic.transits.saturn-lagna-house-11:
       all:
       - fact: transit.saturn.distance_from_lagna
         op: eq
-        value: 2
-    vedic.transits.rahu-lagna-house-1:
+        value: 11
+    vedic.transits.rahu-lagna-house-10:
       all:
       - fact: transit.rahu.distance_from_lagna
         op: eq
-        value: 1
-    vedic.transits.ketu-lagna-house-7:
+        value: 10
+    vedic.transits.ketu-lagna-house-4:
       all:
       - fact: transit.ketu.distance_from_lagna
         op: eq
-        value: 7
+        value: 4
   yoga_exceptions:
     vedic.yogas.amala:
     - when:
@@ -1601,7 +1486,14 @@ consultation:
       effect: cancel
       reason: The bound prerequisite has been withdrawn by a matched cancellation.
         Apply only to that witness; never cancel an unrelated match.
-    vedic.yogas.bheri:
+    vedic.yogas.anapha:
+    - when:
+        fact: d1.yoga.mixed_nature_witness
+        op: eq
+        value: true
+      effect: soften
+      reason: Resolve the actual contributing grahas. A mixed benefic and malefic
+        witness does not support an unqualified positive reading.
     - when:
         fact: d1.yoga.participant_afflicted
         op: eq
@@ -1616,28 +1508,14 @@ consultation:
       effect: cancel
       reason: The bound prerequisite has been withdrawn by a matched cancellation.
         Apply only to that witness; never cancel an unrelated match.
-    vedic.yogas.gaja-kesari:
+    vedic.yogas.durudhara:
     - when:
-        fact: d1.jupiter.debilitated
+        fact: d1.yoga.mixed_nature_witness
         op: eq
         value: true
       effect: soften
-      reason: Jupiter occupies its debilitation sign under the dignity register.
-    - when:
-        fact: d1.yoga.jupiter_afflicted
-        op: eq
-        value: true
-      effect: soften
-      reason: Strict dignity-and-affliction school softens when Jupiter is combust,
-        in an enemy sign or receives an unrelieved full malefic aspect.
-    - when:
-        fact: d1.yoga.foundation_cancelled
-        op: eq
-        value: true
-      effect: cancel
-      reason: The bound prerequisite has been withdrawn by a matched cancellation.
-        Apply only to that witness; never cancel an unrelated match.
-    vedic.yogas.kahala:
+      reason: Resolve the actual contributing grahas. A mixed benefic and malefic
+        witness does not support an unqualified positive reading.
     - when:
         fact: d1.yoga.participant_afflicted
         op: eq
@@ -1652,97 +1530,7 @@ consultation:
       effect: cancel
       reason: The bound prerequisite has been withdrawn by a matched cancellation.
         Apply only to that witness; never cancel an unrelated match.
-    vedic.yogas.kemadruma:
-    - when:
-        fact: d1.moon.distance_from_lagna
-        op: in
-        value:
-        - 1
-        - 4
-        - 7
-        - 10
-      effect: cancel
-      reason: Moon is angular from Lagna.
-    - when:
-        any:
-        - fact: d1.mars.distance_from_moon
-          op: eq
-          value: 1
-        - fact: d1.mercury.distance_from_moon
-          op: eq
-          value: 1
-        - fact: d1.jupiter.distance_from_moon
-          op: eq
-          value: 1
-        - fact: d1.venus.distance_from_moon
-          op: eq
-          value: 1
-        - fact: d1.saturn.distance_from_moon
-          op: eq
-          value: 1
-      effect: cancel
-      reason: An eligible graha shares the lunar sign.
-    - when:
-        any:
-        - fact: d1.mars.distance_from_moon
-          op: in
-          value:
-          - 4
-          - 7
-          - 10
-        - fact: d1.mercury.distance_from_moon
-          op: in
-          value:
-          - 4
-          - 7
-          - 10
-        - fact: d1.jupiter.distance_from_moon
-          op: in
-          value:
-          - 4
-          - 7
-          - 10
-        - fact: d1.venus.distance_from_moon
-          op: in
-          value:
-          - 4
-          - 7
-          - 10
-        - fact: d1.saturn.distance_from_moon
-          op: in
-          value:
-          - 4
-          - 7
-          - 10
-      effect: cancel
-      reason: An eligible graha occupies another angle from the Moon.
-    - when:
-        fact: d1.yoga.participant_afflicted
-        op: eq
-        value: true
-      effect: soften
-      reason: A bound forming participant loses war or is combust; retain only softened
-        language. Editorial qualification pending school review.
-    - when:
-        fact: d1.yoga.foundation_cancelled
-        op: eq
-        value: true
-      effect: cancel
-      reason: The bound prerequisite has been withdrawn by a matched cancellation.
-        Apply only to that witness; never cancel an unrelated match.
-    - when:
-        fact: d1.yoga.kemadruma_angular
-        op: eq
-        value: true
-      effect: cancel
-      reason: At least one classical graha besides Moon occupies an angle from Lagna.
-    - when:
-        fact: d1.yoga.moon_benefic_aspect
-        op: eq
-        value: true
-      effect: cancel
-      reason: A natural benefic casts a full graha aspect to the Moon.
-    vedic.yogas.nabhasa-pasha:
+    vedic.yogas.nabhasa-dama:
     - when:
         fact: d1.yoga.specific_shape_precedes
         op: eq
@@ -1772,28 +1560,7 @@ consultation:
       effect: cancel
       reason: The bound prerequisite has been withdrawn by a matched cancellation.
         Apply only to that witness; never cancel an unrelated match.
-    vedic.yogas.raja:
-    - when:
-        fact: d1.yoga.forming_lord_owns_eighth
-        op: eq
-        value: true
-      effect: soften
-      reason: A participating eighth lord qualifies the promise.
-    - when:
-        fact: d1.yoga.foundation_cancelled
-        op: eq
-        value: true
-      effect: cancel
-      reason: The bound prerequisite has been withdrawn by a matched cancellation.
-        Apply only to that witness; never cancel an unrelated match.
-    vedic.yogas.ubhayachari:
-    - when:
-        fact: d1.yoga.mixed_nature_witness
-        op: eq
-        value: true
-      effect: soften
-      reason: Resolve the actual contributing grahas. A mixed benefic and malefic
-        witness does not support an unqualified positive reading.
+    vedic.yogas.parvata:
     - when:
         fact: d1.yoga.participant_afflicted
         op: eq
@@ -1808,7 +1575,46 @@ consultation:
       effect: cancel
       reason: The bound prerequisite has been withdrawn by a matched cancellation.
         Apply only to that witness; never cancel an unrelated match.
-    vedic.yogas.vesi:
+    vedic.yogas.raja:
+    - when:
+        fact: d1.yoga.forming_lord_owns_eighth
+        op: eq
+        value: true
+      effect: soften
+      reason: A participating eighth lord qualifies the promise.
+    - when:
+        fact: d1.yoga.foundation_cancelled
+        op: eq
+        value: true
+      effect: cancel
+      reason: The bound prerequisite has been withdrawn by a matched cancellation.
+        Apply only to that witness; never cancel an unrelated match.
+    vedic.yogas.sakata:
+    - when:
+        fact: d1.moon.distance_from_lagna
+        op: in
+        value:
+        - 1
+        - 4
+        - 7
+        - 10
+      effect: cancel
+      reason: Moon angular from Lagna in this cancellation profile.
+    - when:
+        fact: d1.yoga.participant_afflicted
+        op: eq
+        value: true
+      effect: soften
+      reason: A bound forming participant loses war or is combust; retain only softened
+        language. Editorial qualification pending school review.
+    - when:
+        fact: d1.yoga.foundation_cancelled
+        op: eq
+        value: true
+      effect: cancel
+      reason: The bound prerequisite has been withdrawn by a matched cancellation.
+        Apply only to that witness; never cancel an unrelated match.
+    vedic.yogas.sunapha:
     - when:
         fact: d1.yoga.mixed_nature_witness
         op: eq
@@ -1870,31 +1676,31 @@ consultation:
   matrix_applications:
     varga_planets:
       d9:
-        sun: gemini
-        moon: leo
-        mars: leo
+        sun: aquarius
+        moon: sagittarius
+        mars: scorpio
         mercury: scorpio
-        jupiter: leo
-        venus: scorpio
-        saturn: cancer
-        rahu: cancer
-        ketu: capricorn
+        jupiter: cancer
+        venus: leo
+        saturn: taurus
+        rahu: pisces
+        ketu: virgo
       d10:
-        sun: scorpio
-        moon: virgo
-        mars: aries
-        mercury: aries
-        jupiter: sagittarius
-        venus: pisces
-        saturn: pisces
-        rahu: aries
-        ketu: libra
+        sun: libra
+        moon: aries
+        mars: scorpio
+        mercury: leo
+        jupiter: scorpio
+        venus: taurus
+        saturn: taurus
+        rahu: sagittarius
+        ketu: gemini
     birth_panchanga:
       vara: Wednesday
-      tithi: 8
-      nakshatra: mrigashira
-      yoga: 2
-      karana_half: 15
+      tithi: 3
+      nakshatra: shatabhisha
+      yoga: 17
+      karana_half: 6
     kala_bala: eligible with resolved rise/set
     twilight:
       lower_deg: -6

@@ -204,26 +204,26 @@ it('delegates safe Prashna to KP with a distinct numbered frame, preserving refe
 });
 it('intersects three qualifying dasha actors with ruling testimony and actual KP sub passages', () => {
   const startUtc = base.instantUtc,
-    endUtc = '1992-09-12T00:10:00Z';
+    endUtc = '2001-01-20T08:30:00Z';
   const r = engine.computeKp({
     ...base,
-    eventCusp: 3,
+    eventCusp: 1,
     horizon: { startUtc, endUtc },
   }).admin;
   expect(
-    engine.computeKp({ ...base, eventCusp: 10, horizon: { startUtc, endUtc } })
-      .admin.judgments[9],
+    engine.computeKp({ ...base, eventCusp: 2, horizon: { startUtc, endUtc } })
+      .admin.judgments[1],
   ).toMatchObject({ outcome: 'denied', windows: [] });
-  const travel = r.judgments[2],
-    windows = travel.windows;
+  const event = r.judgments[0],
+    windows = event.windows;
   expect(windows.length).toBeGreaterThan(0);
   for (const w of windows) {
-    expect(['promised', 'mixed']).toContain(travel.outcome);
+    expect(['promised', 'mixed']).toContain(event.outcome);
     expect(w.lords.length).toBe(3);
     expect(w.rulingMatches.length).toBeGreaterThan(0);
     for (const g of w.lords)
       expect(
-        r.significators![g].houses.some((h) => k.groups[3].houses.includes(h)),
+        r.significators![g].houses.some((h) => k.groups[1].houses.includes(h)),
       ).toBe(true);
     const a = birthEpoch(w.startUtc, 'UTC', 'known').jdUt,
       b = birthEpoch(w.endUtc, 'UTC', 'known').jdUt;
@@ -232,7 +232,7 @@ it('intersects three qualifying dasha actors with ruling testimony and actual KP
     expect(b).toBeGreaterThan(a);
     const target =
       w.target === 'event-cusp'
-        ? r.cusps![2]
+        ? r.cusps![0]
         : k.lookup(r.planets[w.target as keyof typeof r.planets].longitude);
     const deg = port.longitude(
       (a + b) / 2,

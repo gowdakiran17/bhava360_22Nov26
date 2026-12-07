@@ -19,7 +19,7 @@ const input = {
   timePrecision: 'exact' as const,
   windowStartUtc: ref.start,
   windowEndUtc: ref.end,
-  targetYear: 2050,
+  targetYear: Number(ref.solar.slice(0, 4)),
   returnLocation: ref.location,
 };
 const arcInput = {
@@ -60,10 +60,10 @@ it('selects the requested anniversary and casts an unlocated planet-only chart',
   const engine = createWesternReturnEngine(port);
   const { returns, returnChart } = engine.computeFacts({
     ...input,
-    targetYear: 2051,
+    targetYear: input.targetYear + 1,
     returnLocation: undefined,
   }).admin;
-  expect(returns.at(-1)?.instantUtc.slice(0, 4)).toBe('2051');
+  expect(returns.find((r) => r.body === 'sun')?.instantUtc.slice(0, 4)).toBe(String(input.targetYear + 1));
   expect(returns.filter((e) => e.body === 'sun')).toHaveLength(1);
   expect(returnChart?.positions.sun.longitude).toBeCloseTo(
     input.positions.sun.longitude,
@@ -73,7 +73,7 @@ it('selects the requested anniversary and casts an unlocated planet-only chart',
     expect(returnChart).not.toHaveProperty(field);
   expect(returnChart?.positions.sun).not.toHaveProperty('house');
   expect(
-    engine.computeFacts({ ...input, targetYear: 2052 }).admin.returnChart,
+    engine.computeFacts({ ...input, targetYear: input.targetYear + 2 }).admin.returnChart,
   ).toBeNull();
 });
 it('reproduces the KB solar crossing across tropical zero', () => {

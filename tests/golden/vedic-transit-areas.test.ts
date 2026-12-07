@@ -9,7 +9,7 @@ import {
 import gold from './vedic-transit-areas.json';
 
 const asha = {
-  birthInstantUtc: '1992-03-12T00:10:00Z',
+  birthInstantUtc: '1999-01-20T08:30:00Z',
   latitude: 12.97,
   longitude: 77.59,
   timeZone: 'Asia/Kolkata',

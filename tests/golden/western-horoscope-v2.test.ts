@@ -76,13 +76,13 @@ it('includes a Mercury station close to natal Mercury in the weekly facts', () =
   const { items } = createWesternHoroscopeEngine(port).computeFacts({
     ...input,
     period: 'week',
-    localDate: '2025-03-11',
+    localDate: '2042-01-29',
   }).admin;
   const station = items.find(
     (i) =>
       i.kind === 'station' && i.mover === 'mercury' && i.target === 'mercury',
   );
-  expect(station?.dates).toEqual(['2025-03-15']);
+  expect(station?.dates).toEqual(['2042-01-30']);
   expect(station?.exactLocal).toHaveLength(1);
 });
 it('keeps Dev’s unknown-time contacts as widened spans with planet areas and approved copy', () => {

@@ -7,315 +7,315 @@
       "contacts": [
         [
           "sun",
-          "mercury",
+          "venus",
           "quincunx",
-          1.948393,
+          1.292979,
           2
         ],
         [
           "sun",
-          "saturn",
-          "trine",
-          0.151927,
+          "mars",
+          "opposition",
+          6.102253,
+          8
+        ],
+        [
+          "sun",
+          "pluto",
+          "square",
+          2.237374,
           7
         ],
         [
           "moon",
-          "mercury",
+          "venus",
+          "trine",
+          1.595555,
+          7
+        ],
+        [
+          "moon",
+          "neptune",
           "sextile",
-          3.241605,
+          1.460035,
           5
         ],
         [
           "moon",
+          "pluto",
+          "trine",
+          0.65116,
+          7
+        ],
+        [
+          "moon",
+          "asc",
+          "square",
+          2.850771,
+          7
+        ],
+        [
+          "moon",
+          "mc",
+          "opposition",
+          4.064282,
+          8
+        ],
+        [
+          "mercury",
           "saturn",
+          "sextile",
+          1.271537,
+          4
+        ],
+        [
+          "venus",
+          "mercury",
+          "opposition",
+          4.015975,
+          7
+        ],
+        [
+          "venus",
+          "saturn",
+          "square",
+          1.915656,
+          6
+        ],
+        [
+          "mars",
+          "mercury",
+          "sextile",
+          3.786214,
+          4
+        ],
+        [
+          "mars",
+          "venus",
+          "trine",
+          3.704711,
+          6
+        ],
+        [
+          "mars",
+          "neptune",
+          "sextile",
+          3.840231,
+          4
+        ],
+        [
+          "mars",
+          "pluto",
+          "conjunction",
+          4.649106,
+          7
+        ],
+        [
+          "jupiter",
+          "mercury",
           "quincunx",
-          1.141286,
+          1.547085,
           2
         ],
         [
-          "moon",
-          "uranus",
-          "opposition",
-          6.261322,
-          8
-        ],
-        [
-          "mercury",
-          "sun",
-          "trine",
-          1.4178,
-          7
-        ],
-        [
-          "mercury",
-          "mars",
-          "trine",
-          3.608812,
-          6
-        ],
-        [
-          "mercury",
           "jupiter",
-          "sextile",
-          2.642045,
-          4
-        ],
-        [
-          "mercury",
-          "uranus",
-          "trine",
-          4.588062,
+          "venus",
+          "square",
+          5.94384,
           6
         ],
         [
-          "mercury",
-          "asc",
-          "trine",
-          3.97176,
-          6
-        ],
-        [
-          "venus",
-          "mercury",
-          "opposition",
-          3.914749,
-          7
-        ],
-        [
-          "venus",
-          "venus",
-          "trine",
-          3.576176,
-          6
-        ],
-        [
-          "venus",
-          "neptune",
-          "sextile",
-          3.711696,
-          4
-        ],
-        [
-          "venus",
-          "pluto",
-          "trine",
-          4.520571,
-          6
-        ],
-        [
-          "mars",
-          "sun",
-          "opposition",
-          6.598023,
-          8
-        ],
-        [
-          "mars",
-          "mercury",
-          "opposition",
-          6.075167,
-          7
-        ],
-        [
-          "mars",
           "jupiter",
-          "conjunction",
-          5.373778,
-          7
-        ],
-        [
-          "mars",
           "saturn",
-          "square",
-          3.974847,
-          6
-        ],
-        [
-          "mars",
-          "uranus",
-          "sextile",
-          3.427761,
-          4
-        ],
-        [
-          "jupiter",
-          "moon",
-          "opposition",
-          2.617159,
-          8
-        ],
-        [
-          "jupiter",
-          "asc",
-          "square",
-          2.570273,
+          "trine",
+          3.647405,
           5.5
         ],
         [
-          "jupiter",
-          "mc",
-          "conjunction",
-          1.356762,
-          6.5
+          "saturn",
+          "mercury",
+          "trine",
+          3.573963,
+          6
         ],
         [
           "saturn",
+          "venus",
+          "sextile",
+          3.916961,
+          4
+        ],
+        [
+          "saturn",
+          "neptune",
+          "trine",
+          4.052482,
+          5.5
+        ],
+        [
+          "saturn",
+          "pluto",
+          "opposition",
+          4.861357,
+          6.5
+        ],
+        [
+          "uranus",
           "sun",
           "opposition",
-          3.086999,
+          1.068994,
           8
         ],
         [
-          "saturn",
+          "uranus",
+          "mars",
+          "opposition",
+          6.095607,
+          7
+        ],
+        [
+          "uranus",
           "jupiter",
           "conjunction",
-          1.862754,
+          0.155251,
           6.5
         ],
         [
-          "saturn",
+          "uranus",
           "uranus",
           "sextile",
-          0.083263,
-          3.5
+          2.101268,
+          3
         ],
         [
           "neptune",
-          "saturn",
+          "venus",
+          "quincunx",
+          0.66156,
+          2
+        ],
+        [
+          "neptune",
+          "mars",
+          "opposition",
+          4.147714,
+          7
+        ],
+        [
+          "neptune",
+          "pluto",
+          "square",
+          0.282835,
+          5
+        ],
+        [
+          "pluto",
+          "sun",
+          "trine",
+          1.227499,
+          7
+        ],
+        [
+          "pluto",
+          "moon",
+          "square",
+          1.025371,
+          7
+        ],
+        [
+          "pluto",
+          "mars",
+          "trine",
+          3.799114,
+          6
+        ],
+        [
+          "pluto",
+          "jupiter",
           "sextile",
-          2.993004,
+          2.451744,
           3.5
         ],
         [
           "pluto",
-          "mercury",
-          "square",
-          0.746602,
+          "uranus",
+          "conjunction",
+          4.397761,
           6
         ],
         [
           "pluto",
-          "saturn",
-          "conjunction",
-          1.353717,
-          6.5
-        ],
-        [
           "asc",
-          "moon",
           "conjunction",
-          4.700883,
-          8
-        ],
-        [
-          "asc",
-          "venus",
-          "trine",
-          4.932875,
+          4.162061,
           6
         ],
         [
+          "pluto",
+          "mc",
+          "square",
+          2.94855,
+          5
+        ],
+        [
           "asc",
-          "mars",
+          "neptune",
           "quincunx",
-          0.123601,
+          0.161727,
           2
         ],
         [
           "asc",
           "pluto",
-          "trine",
-          3.98848,
-          5
+          "quincunx",
+          0.647148,
+          2
         ],
         [
           "asc",
           "asc",
-          "square",
-          0.486549,
-          5
-        ],
-        [
-          "asc",
-          "mc",
           "opposition",
-          0.726962,
+          4.149079,
           6
         ],
         [
           "mc",
-          "sun",
-          "trine",
-          0.569388,
+          "mercury",
+          "opposition",
+          1.622542,
           7
         ],
         [
           "mc",
-          "moon",
+          "saturn",
           "square",
-          0.771516,
-          7
-        ],
-        [
-          "mc",
-          "mars",
-          "trine",
-          5.596001,
-          6
-        ],
-        [
-          "mc",
-          "jupiter",
-          "sextile",
-          0.654856,
-          3.5
-        ],
-        [
-          "mc",
-          "uranus",
-          "conjunction",
-          2.600873,
-          6
-        ],
-        [
-          "mc",
-          "asc",
-          "conjunction",
-          5.958948,
-          6
-        ],
-        [
-          "mc",
-          "mc",
-          "square",
-          4.745438,
-          5
+          0.477778,
+          5.5
         ]
       ],
       "aInB": {
-        "sun": 4,
-        "moon": 7,
-        "mercury": 5,
+        "sun": 2,
+        "moon": 3,
+        "mercury": 2,
         "venus": 3,
-        "mars": 3,
-        "jupiter": 10,
-        "saturn": 3,
-        "uranus": 2,
+        "mars": 11,
+        "jupiter": 4,
+        "saturn": 5,
+        "uranus": 3,
         "neptune": 2,
-        "pluto": 12
+        "pluto": 1
       },
       "bInA": {
-        "sun": 6,
-        "moon": 1,
-        "mercury": 6,
-        "venus": 4,
-        "mars": 6,
-        "jupiter": 12,
-        "saturn": 9,
-        "uranus": 10,
-        "neptune": 10,
-        "pluto": 8
+        "sun": 3,
+        "moon": 10,
+        "mercury": 4,
+        "venus": 2,
+        "mars": 3,
+        "jupiter": 9,
+        "saturn": 6,
+        "uranus": 7,
+        "neptune": 8,
+        "pluto": 6
       }
     },
     {
@@ -663,277 +663,333 @@
         [
           "sun",
           "mercury",
-          "square",
-          4.908666,
-          7
-        ],
-        [
-          "sun",
-          "jupiter",
-          "trine",
-          6.310153,
-          7
-        ],
-        [
-          "sun",
-          "uranus",
           "conjunction",
-          2.871187,
-          8
-        ],
-        [
-          "sun",
-          "neptune",
-          "conjunction",
-          4.089,
+          5.810467,
           8
         ],
         [
           "moon",
-          "venus",
+          "moon",
           "conjunction",
-          7.343168,
+          2.171437,
           8
         ],
         [
           "moon",
-          "jupiter",
-          "opposition",
-          3.249607,
-          8
-        ],
-        [
-          "moon",
-          "asc",
-          "conjunction",
-          1.165883,
-          8
-        ],
-        [
-          "moon",
-          "mc",
-          "square",
-          6.638283,
-          7
-        ],
-        [
-          "venus",
-          "sun",
-          "trine",
-          6.168222,
-          7
-        ],
-        [
-          "venus",
-          "venus",
-          "square",
-          0.30508,
-          6
-        ],
-        [
-          "venus",
           "pluto",
-          "conjunction",
-          4.966431,
+          "square",
+          4.841395,
           7
         ],
         [
-          "mars",
-          "venus",
-          "opposition",
-          5.090436,
-          7
-        ],
-        [
-          "mars",
-          "jupiter",
-          "conjunction",
-          5.502339,
-          7
-        ],
-        [
-          "mars",
+          "moon",
           "asc",
-          "opposition",
-          3.418615,
+          "square",
+          3.469745,
           7
         ],
         [
-          "jupiter",
           "mercury",
-          "trine",
-          3.956957,
-          6
-        ],
-        [
-          "jupiter",
-          "jupiter",
-          "square",
-          2.55547,
-          5.5
-        ],
-        [
-          "jupiter",
-          "asc",
-          "square",
-          0.471746,
-          5.5
-        ],
-        [
-          "jupiter",
-          "mc",
-          "conjunction",
-          5.944146,
-          6.5
-        ],
-        [
-          "saturn",
-          "jupiter",
-          "opposition",
-          0.222004,
-          6.5
-        ],
-        [
-          "saturn",
-          "asc",
-          "conjunction",
-          2.305728,
-          6.5
-        ],
-        [
-          "saturn",
-          "mc",
-          "square",
-          3.166672,
-          5.5
-        ],
-        [
-          "uranus",
           "sun",
-          "sextile",
-          4.04103,
-          5
-        ],
-        [
-          "uranus",
-          "pluto",
-          "sextile",
-          2.839239,
-          3
-        ],
-        [
-          "neptune",
-          "sun",
-          "sextile",
-          1.049257,
-          5
-        ],
-        [
-          "neptune",
-          "uranus",
           "conjunction",
-          5.412,
-          6
+          2.485776,
+          8
         ],
         [
-          "neptune",
-          "neptune",
-          "conjunction",
-          4.194187,
-          6
-        ],
-        [
-          "neptune",
-          "pluto",
-          "sextile",
-          0.152534,
-          3
-        ],
-        [
-          "pluto",
-          "venus",
-          "square",
-          2.116017,
-          6
-        ],
-        [
-          "asc",
           "mercury",
-          "conjunction",
-          5.134459,
-          7
+          "mars",
+          "square",
+          0.074044,
+          6
         ],
         [
-          "asc",
-          "mars",
+          "mercury",
+          "jupiter",
           "sextile",
-          2.881364,
+          2.165085,
           4
         ],
         [
-          "asc",
+          "mercury",
           "saturn",
+          "square",
+          0.138206,
+          6
+        ],
+        [
+          "mercury",
+          "neptune",
+          "conjunction",
+          4.440315,
+          7
+        ],
+        [
+          "mercury",
+          "asc",
+          "trine",
+          4.076002,
+          6
+        ],
+        [
+          "venus",
+          "sun",
           "sextile",
-          0.629659,
+          1.978117,
+          5
+        ],
+        [
+          "venus",
+          "moon",
+          "square",
+          4.866651,
+          7
+        ],
+        [
+          "venus",
+          "jupiter",
+          "trine",
+          2.672744,
+          6
+        ],
+        [
+          "venus",
+          "saturn",
+          "quincunx",
+          0.645865,
+          2
+        ],
+        [
+          "venus",
+          "neptune",
+          "sextile",
+          3.932656,
+          4
+        ],
+        [
+          "venus",
+          "asc",
+          "opposition",
+          3.568343,
+          7
+        ],
+        [
+          "venus",
+          "mc",
+          "square",
+          5.842371,
+          6
+        ],
+        [
+          "mars",
+          "moon",
+          "opposition",
+          0.081295,
+          8
+        ],
+        [
+          "mars",
+          "saturn",
+          "trine",
+          5.431222,
+          6
+        ],
+        [
+          "mars",
+          "neptune",
+          "quincunx",
+          0.8527,
+          2
+        ],
+        [
+          "mars",
+          "asc",
+          "square",
+          1.217013,
+          6
+        ],
+        [
+          "jupiter",
+          "moon",
+          "square",
+          2.865574,
+          7
+        ],
+        [
+          "jupiter",
+          "pluto",
+          "conjunction",
+          4.147258,
+          6.5
+        ],
+        [
+          "jupiter",
+          "asc",
+          "opposition",
+          4.163882,
+          6.5
+        ],
+        [
+          "saturn",
+          "moon",
+          "conjunction",
+          5.643047,
+          8
+        ],
+        [
+          "saturn",
+          "pluto",
+          "square",
+          1.369784,
+          5.5
+        ],
+        [
+          "uranus",
+          "sun",
+          "conjunction",
+          4.105309,
+          8
+        ],
+        [
+          "uranus",
+          "mercury",
+          "conjunction",
+          5.464493,
+          7
+        ],
+        [
+          "uranus",
+          "mars",
+          "square",
+          1.693577,
+          6
+        ],
+        [
+          "uranus",
+          "jupiter",
+          "sextile",
+          0.545552,
           3.5
+        ],
+        [
+          "uranus",
+          "saturn",
+          "square",
+          1.481327,
+          5.5
+        ],
+        [
+          "neptune",
+          "sun",
+          "conjunction",
+          7.097082,
+          8
+        ],
+        [
+          "neptune",
+          "mercury",
+          "conjunction",
+          2.47272,
+          7
+        ],
+        [
+          "neptune",
+          "mars",
+          "square",
+          4.68535,
+          6
+        ],
+        [
+          "neptune",
+          "jupiter",
+          "sextile",
+          2.446221,
+          3.5
+        ],
+        [
+          "neptune",
+          "saturn",
+          "square",
+          4.4731,
+          5.5
+        ],
+        [
+          "pluto",
+          "sun",
+          "sextile",
+          0.167179,
+          5
+        ],
+        [
+          "pluto",
+          "moon",
+          "square",
+          3.055714,
+          7
+        ],
+        [
+          "pluto",
+          "jupiter",
+          "trine",
+          4.483681,
+          5.5
+        ],
+        [
+          "pluto",
+          "neptune",
+          "sextile",
+          2.121719,
+          3
+        ],
+        [
+          "pluto",
+          "asc",
+          "opposition",
+          1.757406,
+          6
+        ],
+        [
+          "asc",
+          "mercury",
+          "square",
+          5.584674,
+          6
         ],
         [
           "asc",
           "uranus",
-          "square",
-          2.645394,
-          5
+          "sextile",
+          2.647664,
+          3
         ],
         [
           "asc",
-          "neptune",
-          "square",
-          3.863207,
-          5
-        ],
-        [
-          "asc",
-          "mc",
+          "pluto",
           "trine",
-          3.14727,
+          4.944157,
           5
-        ],
-        [
-          "mc",
-          "mercury",
-          "square",
-          1.645431,
-          6
-        ],
-        [
-          "mc",
-          "jupiter",
-          "trine",
-          3.046918,
-          5.5
         ]
       ],
       "aInB": {
-        "sun": 11,
-        "moon": 12,
-        "mercury": 11,
-        "venus": 9,
-        "mars": 6,
-        "jupiter": 9,
-        "saturn": 1,
-        "uranus": 11,
-        "neptune": 11,
-        "pluto": 9
+        "sun": 8,
+        "moon": 10,
+        "mercury": 9,
+        "venus": 6,
+        "mars": 4,
+        "jupiter": 7,
+        "saturn": 10,
+        "uranus": 9,
+        "neptune": 8,
+        "pluto": 6
       },
       "bInA": {
-        "sun": 12,
-        "moon": 3,
-        "mercury": 12,
+        "sun": 10,
+        "moon": 11,
+        "mercury": 10,
         "venus": 11,
-        "mars": 11,
-        "jupiter": 5,
-        "saturn": 11,
-        "uranus": 10,
+        "mars": 7,
+        "jupiter": 12,
+        "saturn": 1,
+        "uranus": 11,
         "neptune": 10,
         "pluto": 8
       }

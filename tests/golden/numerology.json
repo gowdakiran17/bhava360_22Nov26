@@ -3,46 +3,46 @@
   "charts": [
     {
       "name": "Asha",
-      "birthDate": "1992-03-12",
+      "birthDate": "1999-01-20",
       "metrics": {
         "pythagorean": {
-          "personal-year": 7,
-          "personal-month": 9,
-          "personal-day": 11,
-          "life-path": 9,
-          "birthday": 3,
+          "personal-year": 4,
+          "personal-month": 6,
+          "personal-day": 8,
+          "life-path": 4,
+          "birthday": 2,
           "expression": 11,
           "soul-urge": 2,
           "personality": 9,
-          "maturity": 2
+          "maturity": 6
         },
         "chaldean": {
-          "personal-year": 7,
-          "personal-month": 9,
-          "personal-day": 2,
-          "life-path": 9,
-          "birthday": 3,
+          "personal-year": 4,
+          "personal-month": 6,
+          "personal-day": 8,
+          "life-path": 4,
+          "birthday": 2,
           "expression": 1,
           "soul-urge": 2,
           "personality": 8,
           "name-root": 1
         },
         "ank-jyotish": {
-          "personal-year": 7,
-          "personal-month": 9,
-          "personal-day": 2,
-          "moolank": 3,
-          "bhagyank": 9
+          "personal-year": 4,
+          "personal-month": 6,
+          "personal-day": 8,
+          "moolank": 2,
+          "bhagyank": 4
         }
       },
       "grid": [
         [
           0,
-          2,
-          2
+          3,
+          1
         ],
         [
-          1,
+          0,
           0,
           0
         ],
@@ -53,8 +53,8 @@
         ]
       ],
       "kua": {
-        "male-convention": 8,
-        "female-convention": 7
+        "male-convention": 1,
+        "female-convention": 8
       }
     },
     {

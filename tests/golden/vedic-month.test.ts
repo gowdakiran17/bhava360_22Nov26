@@ -13,7 +13,7 @@ const asha: VedicTodayInput = {
   ...city,
   timingCity: city,
   timePrecision: 'known',
-  birthInstantUtc: '1992-03-12T00:10:00Z',
+  birthInstantUtc: '1999-01-20T08:30:00Z',
   localDate: '2026-02-12',
 };
 let engine: ReturnType<typeof createVedicMonthEngine>;
@@ -60,11 +60,11 @@ it.each(reference.months)(
       kind,
       body,
     }));
-    if (r.date === '1992-11-01') {
+    if (r.date === '2001-03-01') {
       expect(items.map((x) => [x.date, x.kind])).toEqual([
-        ['1992-11-04', 'ingress'],
-        ['1992-11-08', 'ingress'],
-        ['1992-11-08', 'antar'],
+        ['2001-03-05', 'antar'],
+        ['2001-03-09', 'retrograde-station'],
+        ['2001-03-12', 'ingress'],
       ]);
       expect(out.theme.filter((p) => p.level === 'antar')).toHaveLength(2);
       expect(out.theme.some((p) => p.level === 'pratyantar')).toBe(true);
@@ -134,7 +134,7 @@ it('keeps Dev’s theme at the allowed resolution and withholds Lagna qualifiers
 it('projects localised phase variants and only approved natal nuance, without internal fields', () => {
   const r = engine.computeFacts({ ...asha, localDate: reference.saturn['12'] });
   const ids = r.background[0].ruleIds;
-  expect(ids).toEqual(['vedic.transits.sade-sati-saturn-supportive']);
+  expect(ids).toEqual(['vedic.transits.sade-sati-saturn-demanding']);
   for (const l of ['en', 'kn', 'hi'] as const) {
     const plain = projectVedicMonth(r, l, new Set());
     const allowed = projectVedicMonth(r, l, new Set(ids), { variant: 2 });

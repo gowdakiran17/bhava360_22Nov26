@@ -7,7 +7,7 @@ import swisseph as swe
 from generate_vedic import BODIES, FLAGS
 
 swe.set_sid_mode(swe.SIDM_LAHIRI)
-jd = swe.julday(1992, 3, 12, 10 / 60, swe.GREG_CAL)
+jd = swe.julday(1999, 1, 20, 8.5, swe.GREG_CAL)
 positions = {name: swe.calc_ut(jd, code, FLAGS)[0][0] for name, code in BODIES.items()}
 positions["ketu"] = (positions["rahu"] + 180) % 360
 
@@ -21,5 +21,5 @@ def reference(label, longitude):
 
 result = dict(source=f"pyswisseph / Swiss {swe.version}, Lahiri, W, mean node, Moshier",
               natal=reference("Asha", 77.59),
-              destinations=[reference("nearby", 78), reference("west", -74), reference("boundary", 92.44)])
+              destinations=[reference("nearby", 78), reference("west", -120), reference("boundary", 100.82)])
 Path(__file__).with_name("vedic-relocation.json").write_text(json.dumps(result, indent=2) + "\n")

@@ -51,9 +51,9 @@ it.each(golden.cases)(
         ),
       ).toEqual(row.seriesPeaks);
       expect(
-        r.series?.find((i) => i.mover === 'saturn' && i.target === 'sun')
+        r.series?.find((i) => i.mover === 'saturn' && i.target === 'jupiter')
           ?.ruleIds,
-      ).toContain('western.transit-pairs.saturn-sun-conjunction');
+      ).toContain('western.transit-pairs.saturn-jupiter-conjunction');
     }
     if (row.period === 'day')
       expect(
@@ -61,7 +61,7 @@ it.each(golden.cases)(
           (i) =>
             i.mover !== 'moon' ||
             i.readingId ===
-              `western.transit-pairs.moon-${i.target}-${i.aspect === 'trine' ? 'harmonious' : 'tension'}`,
+              `western.transit-pairs.moon-${i.target}-${['trine', 'sextile'].includes(i.aspect) ? 'harmonious' : i.aspect === 'conjunction' ? 'conjunction' : 'tension'}`,
         ),
       ).toBe(true);
   },
@@ -110,8 +110,8 @@ it.each(['en', 'kn', 'hi'] as const)(
     const engine = createWesternReturnEngine(port);
     const week = {
       ...input,
-      windowStartUtc: '2025-03-11T00:00:00Z',
-      windowEndUtc: '2025-03-18T00:00:00Z',
+      windowStartUtc: '2025-01-16T00:00:00Z',
+      windowEndUtc: '2025-01-23T00:00:00Z',
     };
     const label = new Set(['western.labels.return-location-not-given']);
     expect(
@@ -130,7 +130,7 @@ it.each(['en', 'kn', 'hi'] as const)(
 it('clips Asha’s approximate Mercury square to the overlap across her one-hour birth uncertainty', () => {
   const r = createWesternHoroscopeEngine(port).computeFacts({
     ...input,
-    localDate: '2027-01-01',
+    localDate: '2026-04-28',
     timePrecision: '±1 h',
   }).admin;
   const square = r.items.find(
@@ -142,9 +142,8 @@ it('clips Asha’s approximate Mercury square to the overlap across her one-hour
   expect(square?.windows).toHaveLength(1);
   const span = square!.windows![0];
   expect(span.startUtc).toBe(r.window.startUtc);
-  // Independent tropical Moshier endpoint roots: 09:02:40Z and 09:55:18Z.
-  // The nominal birth time alone would admit the contact until 09:29:05Z.
+  // Independent tropical Moshier endpoint roots: 09:12:12Z and 10:58:19Z.
   expect(
-    Math.abs(Date.parse(span.endUtc) - Date.parse('2027-01-01T09:02:40Z')),
+    Math.abs(Date.parse(span.endUtc) - Date.parse('2026-04-28T09:12:12Z')),
   ).toBeLessThan(1000);
 });

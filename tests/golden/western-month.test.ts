@@ -140,7 +140,8 @@ it('uses part 26 for the return date and requires an explicit return location fo
   const located = {
     returnLocation: { latitude: input.latitude, longitude: input.longitude },
   };
-  const data = month(located);
+  const localDate = '2024-01-20';
+  const data = month({ ...located, localDate });
   const solar = createWesternReturnEngine(port).computeFacts({
     ...input,
     ...located,
@@ -152,7 +153,7 @@ it('uses part 26 for the return date and requires an explicit return location fo
     sunHouse: solar.comparison!.sunHouse.returned,
   });
   expect(data.returnTheme!.sunHouse).toBeGreaterThan(0);
-  expect(month().returnTheme?.sunHouse).toBeNull();
+  expect(month({ localDate }).returnTheme?.sunHouse).toBeNull();
   expect(month({ localDate: '2024-04-01' })).not.toHaveProperty('returnTheme');
 });
 it('uses widened planet-only spans for Dev and keeps monthly fields off day and week', () => {

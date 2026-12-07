@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 import swisseph as swe
 
 FIXTURES = [
-    ("Asha", "1992-03-12", "05:40", "Bengaluru", 12.97, 77.59),
+    ("Asha", "1999-01-20", "14:00", "Bengaluru", 12.97, 77.59),
     ("Ravi", "1985-08-03", "14:10", "Mysuru", 12.30, 76.64),
     ("Meera", "2001-12-21", "22:30", "Delhi", 28.61, 77.21),
     ("Kabir", "1978-06-09", "07:15", "Mumbai", 19.08, 72.88),

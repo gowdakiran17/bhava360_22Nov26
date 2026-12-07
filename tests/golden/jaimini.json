@@ -3,159 +3,159 @@
   "rows": [
     {
       "name": "Asha",
-      "birthInstantUtc": "1992-03-12T00:10:00Z",
+      "birthInstantUtc": "1999-01-20T08:30:00Z",
       "latitude": 12.97,
       "longitude": 77.59,
       "timeZone": "Asia/Kolkata",
       "roles": {
         "seven": [
-          "sun",
+          "mercury",
+          "venus",
           "moon",
+          "sun",
           "mars",
           "saturn",
-          "mercury",
-          "jupiter",
-          "venus"
+          "jupiter"
         ],
         "eight": [
-          "sun",
+          "mercury",
+          "venus",
           "moon",
+          "sun",
           "mars",
           "saturn",
-          "rahu",
-          "mercury",
           "jupiter",
-          "venus"
+          "rahu"
         ]
       },
       "karakamsa": {
-        "seven": 3,
-        "eight": 3
+        "seven": 8,
+        "eight": 8
       },
-      "lagnamsa": 10,
+      "lagnamsa": 12,
       "padas": [
         [
           {
-            "sign": 9,
-            "source": 11,
-            "lord": "saturn"
-          },
-          {
-            "sign": 10,
-            "source": 12,
-            "lord": "jupiter"
-          },
-          {
-            "sign": 4,
-            "source": 1,
-            "lord": "mars"
-          },
-          {
-            "sign": 5,
+            "sign": 6,
             "source": 2,
             "lord": "venus"
           },
           {
-            "sign": 6,
+            "sign": 12,
             "source": 3,
             "lord": "mercury"
           },
           {
-            "sign": 12,
+            "sign": 6,
             "source": 4,
             "lord": "moon"
           },
           {
-            "sign": 2,
+            "sign": 3,
             "source": 5,
             "lord": "sun"
           },
           {
-            "sign": 3,
+            "sign": 9,
             "source": 6,
             "lord": "mercury"
           },
           {
-            "sign": 3,
+            "sign": 10,
             "source": 7,
             "lord": "venus"
           },
           {
             "sign": 12,
             "source": 8,
-            "lord": "mars"
+            "lord": "ketu"
           },
           {
-            "sign": 1,
+            "sign": 12,
             "source": 9,
             "lord": "jupiter"
           },
           {
-            "sign": 7,
+            "sign": 1,
             "source": 10,
             "lord": "saturn"
+          },
+          {
+            "sign": 9,
+            "source": 11,
+            "lord": "rahu"
+          },
+          {
+            "sign": 9,
+            "source": 12,
+            "lord": "jupiter"
+          },
+          {
+            "sign": 10,
+            "source": 1,
+            "lord": "mars"
           }
         ],
         [
           {
-            "sign": 9,
-            "source": 11,
-            "lord": "saturn"
-          },
-          {
-            "sign": 10,
-            "source": 12,
-            "lord": "jupiter"
-          },
-          {
-            "sign": 7,
-            "source": 1,
-            "lord": "mars"
-          },
-          {
-            "sign": 8,
+            "sign": 6,
             "source": 2,
             "lord": "venus"
           },
           {
-            "sign": 9,
+            "sign": 3,
             "source": 3,
             "lord": "mercury"
           },
           {
-            "sign": 12,
+            "sign": 6,
             "source": 4,
             "lord": "moon"
           },
           {
-            "sign": 5,
+            "sign": 3,
             "source": 5,
             "lord": "sun"
           },
           {
-            "sign": 6,
+            "sign": 12,
             "source": 6,
             "lord": "mercury"
           },
           {
-            "sign": 3,
+            "sign": 1,
             "source": 7,
             "lord": "venus"
           },
           {
             "sign": 12,
             "source": 8,
-            "lord": "mars"
+            "lord": "ketu"
           },
           {
-            "sign": 1,
+            "sign": 3,
             "source": 9,
             "lord": "jupiter"
           },
           {
-            "sign": 10,
+            "sign": 4,
             "source": 10,
             "lord": "saturn"
+          },
+          {
+            "sign": 9,
+            "source": 11,
+            "lord": "rahu"
+          },
+          {
+            "sign": 12,
+            "source": 12,
+            "lord": "jupiter"
+          },
+          {
+            "sign": 1,
+            "source": 1,
+            "lord": "mars"
           }
         ]
       ],
@@ -167,51 +167,43 @@
             11
           ],
           "incoming": [
-            "jupiter",
-            "sun",
-            "venus"
+            "moon"
           ],
           "pairs": [
             [
-              [
-                "moon"
-              ],
-              [
-                "mercury"
-              ],
-              "unresolved"
-            ],
-            [
               [],
               [
-                "mars",
-                "saturn"
+                "jupiter"
               ],
               "absent"
             ],
             [
               [
+                "rahu"
+              ],
+              [
+                "ketu",
                 "sun",
                 "venus"
               ],
-              [
-                "ketu"
-              ],
-              "survives"
+              "obstructed"
             ],
             [
               [
-                "jupiter"
+                "moon"
               ],
+              [],
+              "survives"
+            ],
+            [
+              [],
               [
-                "rahu"
+                "mercury"
               ],
-              "unresolved"
+              "absent"
             ]
           ],
-          "special": [
-            "ketu"
-          ],
+          "special": [],
           "reverse": false
         },
         {
@@ -221,44 +213,49 @@
             10
           ],
           "incoming": [
+            "ketu",
             "mars",
-            "saturn"
+            "rahu",
+            "sun",
+            "venus"
           ],
           "pairs": [
             [
-              [
-                "ketu"
-              ],
               [],
-              "survives"
+              [
+                "saturn"
+              ],
+              "absent"
+            ],
+            [
+              [],
+              [
+                "moon"
+              ],
+              "absent"
             ],
             [
               [
                 "jupiter"
               ],
               [
+                "rahu"
+              ],
+              "unresolved"
+            ],
+            [
+              [],
+              [
+                "ketu",
                 "sun",
                 "venus"
-              ],
-              "obstructed"
-            ],
-            [
-              [
-                "mercury"
-              ],
-              [],
-              "survives"
-            ],
-            [
-              [],
-              [
-                "mars",
-                "saturn"
               ],
               "absent"
             ]
           ],
-          "special": [],
+          "special": [
+            "rahu"
+          ],
           "reverse": false
         },
         {
@@ -268,42 +265,43 @@
             12
           ],
           "incoming": [
-            "mercury",
-            "rahu"
+            "jupiter",
+            "mercury"
           ],
           "pairs": [
             [
               [
-                "moon"
+                "rahu"
               ],
               [],
               "survives"
             ],
             [
-              [
-                "mercury"
-              ],
               [],
-              "survives"
-            ],
-            [
               [
                 "jupiter"
               ],
+              "absent"
+            ],
+            [
+              [
+                "saturn"
+              ],
               [],
               "survives"
             ],
             [
               [
-                "sun",
-                "venus"
+                "mars"
               ],
-              [],
-              "survives"
+              [
+                "moon"
+              ],
+              "unresolved"
             ]
           ],
           "special": [],
-          "reverse": true
+          "reverse": false
         },
         {
           "targets": [
@@ -312,17 +310,20 @@
             11
           ],
           "incoming": [
-            "moon",
-            "sun",
-            "venus"
+            "moon"
           ],
           "pairs": [
             [
+              [],
+              [],
+              "absent"
+            ],
+            [
               [
-                "jupiter"
+                "mars"
               ],
               [
-                "ketu"
+                "saturn"
               ],
               "unresolved"
             ],
@@ -332,16 +333,9 @@
               "absent"
             ],
             [
-              [
-                "moon"
-              ],
-              [],
-              "survives"
-            ],
-            [
               [],
               [
-                "mercury"
+                "jupiter"
               ],
               "absent"
             ]
@@ -356,38 +350,45 @@
             10
           ],
           "incoming": [
+            "ketu",
             "mars",
-            "saturn"
+            "saturn",
+            "sun",
+            "venus"
           ],
           "pairs": [
             [
               [],
-              [],
-              "absent"
-            ],
-            [
-              [],
-              [
-                "moon"
-              ],
-              "absent"
-            ],
-            [
-              [
-                "ketu"
-              ],
-              [],
-              "survives"
-            ],
-            [
               [
                 "rahu"
               ],
+              "absent"
+            ],
+            [
               [],
-              "survives"
+              [],
+              "absent"
+            ],
+            [
+              [],
+              [
+                "mars"
+              ],
+              "absent"
+            ],
+            [
+              [
+                "mercury"
+              ],
+              [
+                "saturn"
+              ],
+              "unresolved"
             ]
           ],
-          "special": [],
+          "special": [
+            "mars"
+          ],
           "reverse": false
         },
         {
@@ -397,40 +398,38 @@
             12
           ],
           "incoming": [
-            "ketu",
-            "mercury",
-            "rahu"
+            "jupiter",
+            "mercury"
           ],
           "pairs": [
             [
-              [],
               [
-                "jupiter"
+                "mars"
               ],
-              "absent"
+              [],
+              "survives"
+            ],
+            [
+              [
+                "mercury"
+              ],
+              [],
+              "survives"
             ],
             [
               [
                 "rahu"
               ],
-              [
-                "ketu"
-              ],
-              "unresolved"
-            ],
-            [
               [],
-              [],
-              "absent"
+              "survives"
             ],
             [
               [
-                "mars",
-                "saturn"
+                "ketu",
+                "sun",
+                "venus"
               ],
-              [
-                "moon"
-              ],
+              [],
               "survives"
             ]
           ],
@@ -444,10 +443,7 @@
             11
           ],
           "incoming": [
-            "jupiter",
-            "moon",
-            "sun",
-            "venus"
+            "moon"
           ],
           "pairs": [
             [
@@ -457,35 +453,31 @@
             ],
             [
               [
-                "mars",
-                "saturn"
-              ],
-              [],
-              "survives"
-            ],
-            [
-              [
-                "jupiter"
-              ],
-              [
-                "rahu"
-              ],
-              "unresolved"
-            ],
-            [
-              [
+                "ketu",
                 "sun",
                 "venus"
               ],
               [
-                "ketu"
+                "rahu"
               ],
+              "survives"
+            ],
+            [
+              [],
+              [
+                "mercury"
+              ],
+              "absent"
+            ],
+            [
+              [
+                "moon"
+              ],
+              [],
               "survives"
             ]
           ],
-          "special": [
-            "rahu"
-          ],
+          "special": [],
           "reverse": false
         },
         {
@@ -495,46 +487,51 @@
             10
           ],
           "incoming": [
-            "mars",
-            "saturn"
+            "ketu",
+            "rahu",
+            "saturn",
+            "sun",
+            "venus"
           ],
           "pairs": [
             [
               [
-                "rahu"
+                "mercury"
+              ],
+              [
+                "mars"
+              ],
+              "unresolved"
+            ],
+            [
+              [
+                "moon"
               ],
               [],
               "survives"
             ],
             [
+              [],
               [
+                "ketu",
                 "sun",
                 "venus"
-              ],
-              [
-                "jupiter"
-              ],
-              "survives"
-            ],
-            [
-              [],
-              [
-                "mars",
-                "saturn"
               ],
               "absent"
             ],
             [
               [
-                "mercury"
+                "jupiter"
               ],
-              [],
-              "survives"
+              [
+                "rahu"
+              ],
+              "unresolved"
             ]
           ],
           "special": [
-            "mars",
-            "saturn"
+            "ketu",
+            "sun"
           ],
           "reverse": false
         },
@@ -545,44 +542,43 @@
             12
           ],
           "incoming": [
-            "ketu",
-            "mercury"
+            "jupiter"
           ],
           "pairs": [
             [
               [
-                "mars",
+                "ketu",
+                "sun",
+                "venus"
+              ],
+              [],
+              "survives"
+            ],
+            [
+              [
+                "jupiter"
+              ],
+              [],
+              "survives"
+            ],
+            [
+              [
+                "mars"
+              ],
+              [
+                "moon"
+              ],
+              "unresolved"
+            ],
+            [
+              [
                 "saturn"
               ],
               [],
               "survives"
-            ],
-            [
-              [
-                "mercury"
-              ],
-              [],
-              "survives"
-            ],
-            [
-              [],
-              [
-                "sun",
-                "venus"
-              ],
-              "absent"
-            ],
-            [
-              [],
-              [
-                "jupiter"
-              ],
-              "absent"
             ]
           ],
-          "special": [
-            "sun"
-          ],
+          "special": [],
           "reverse": false
         },
         {
@@ -591,50 +587,6 @@
             5,
             8
           ],
-          "incoming": [
-            "jupiter",
-            "moon"
-          ],
-          "pairs": [
-            [
-              [
-                "sun",
-                "venus"
-              ],
-              [
-                "rahu"
-              ],
-              "survives"
-            ],
-            [
-              [],
-              [],
-              "absent"
-            ],
-            [
-              [],
-              [
-                "mercury"
-              ],
-              "absent"
-            ],
-            [
-              [
-                "moon"
-              ],
-              [],
-              "survives"
-            ]
-          ],
-          "special": [],
-          "reverse": false
-        },
-        {
-          "targets": [
-            1,
-            4,
-            7
-          ],
           "incoming": [],
           "pairs": [
             [
@@ -642,34 +594,83 @@
                 "mercury"
               ],
               [
-                "mars",
+                "moon"
+              ],
+              "unresolved"
+            ],
+            [
+              [
+                "mars"
+              ],
+              [
                 "saturn"
+              ],
+              "unresolved"
+            ],
+            [
+              [
+                "jupiter"
+              ],
+              [],
+              "survives"
+            ],
+            [
+              [],
+              [],
+              "absent"
+            ]
+          ],
+          "special": [],
+          "reverse": true
+        },
+        {
+          "targets": [
+            1,
+            4,
+            7
+          ],
+          "incoming": [
+            "mars",
+            "rahu",
+            "saturn"
+          ],
+          "pairs": [
+            [
+              [
+                "jupiter"
+              ],
+              [
+                "ketu",
+                "sun",
+                "venus"
               ],
               "obstructed"
             ],
             [
-              [
-                "moon"
-              ],
               [],
-              "survives"
+              [],
+              "absent"
             ],
             [
               [
-                "rahu"
+                "mercury"
               ],
-              [],
-              "survives"
+              [
+                "saturn"
+              ],
+              "unresolved"
             ],
             [
-              [
-                "ketu"
-              ],
               [],
-              "survives"
+              [
+                "mars"
+              ],
+              "absent"
             ]
           ],
-          "special": [],
+          "special": [
+            "saturn"
+          ],
           "reverse": false
         },
         {
@@ -679,41 +680,40 @@
             9
           ],
           "incoming": [
-            "ketu",
-            "rahu"
+            "mercury"
           ],
           "pairs": [
             [
-              [],
               [
-                "sun",
-                "venus"
-              ],
-              "absent"
-            ],
-            [
-              [
-                "ketu"
-              ],
-              [
-                "rahu"
-              ],
-              "unresolved"
-            ],
-            [
-              [
-                "mars",
                 "saturn"
               ],
               [
                 "moon"
               ],
-              "survives"
+              "unresolved"
             ],
             [
               [],
-              [],
+              [
+                "mercury"
+              ],
               "absent"
+            ],
+            [
+              [
+                "ketu",
+                "sun",
+                "venus"
+              ],
+              [],
+              "survives"
+            ],
+            [
+              [
+                "rahu"
+              ],
+              [],
+              "survives"
             ]
           ],
           "special": [],
@@ -721,7 +721,7 @@
         }
       ],
       "father": "sun",
-      "mother": "moon"
+      "mother": "mars"
     },
     {
       "name": "Ravi",
