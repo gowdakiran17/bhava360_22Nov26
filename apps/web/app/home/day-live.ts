@@ -40,9 +40,10 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
   };
   const actions = area === 'family' && life?.family?.length ? life.family.map(person => ({
     title: person.id === data?.profileId ? c.homeV14FamilySelf : fill(c.homeV14FamilyRow, {
-      name: person.name, relation: relations[person.relation] ?? c.comingSoon,
+      name: person.name, relation: relations[person.relation] ?? c.peopleOther,
     }),
     tone: person.tone ?? undefined,
+    detail: person.note,
   })) : life?.actions;
   const direction = ({
     east: c.homeV14DirEast, west: c.homeV14DirWest,
@@ -84,7 +85,7 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
     practices: life?.practices, prompts: life?.prompts, hora: life?.hora ?? undefined, weekNote: life?.weekNote,
     day: {
       verdict: lowData ? panchang?.tithiNote ?? life?.headline ?? tithi : life?.headline,
-      tone: life?.tone, ai: lowData ? undefined : data?.feed?.aiLine ?? undefined,
+      tone: life?.tone, ai: area && life?.area === area ? life.aiLine ?? undefined : undefined,
       why: lowData ? undefined : data?.feed?.why ?? undefined,
     },
     chips: tithi ? [tithi] : [],
