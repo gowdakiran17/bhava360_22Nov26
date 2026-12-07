@@ -235,7 +235,7 @@ test('uses live global states with synthetic profiles', async ({ page, context, 
     lines.close();
     if (child.exitCode === null) {
       const exited = once(child, 'exit');
-      child.kill('SIGTERM');
+      child.stdin.end();
       await exited;
     }
   }
