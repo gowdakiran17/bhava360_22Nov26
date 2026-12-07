@@ -1,6 +1,13 @@
 import type { EphemerisPort } from '@bhava360/core';
 import type { Catalogue } from './catalogue';
-import { lunarSeed, lunarTimeline, type BirthDashaInput } from './dasha-common';
+import {
+  lunarSeed,
+  lunarTimeline,
+  type BirthDashaInput,
+  type Period,
+} from './dasha-common';
+
+const minimumYearsFromBirth = 120;
 
 export interface YoginiInput extends BirthDashaInput {
   yearClock?: 'mean-gregorian' | 'savana';
@@ -38,17 +45,30 @@ export function computeYogini(
   if (!stable) return { convention, birthBalance: null, timeline: null };
   const years = table.sequence[lord],
     elapsedYears = years * fraction;
+  const timeline: Period[] = [];
+  const cycleDays = table.cycle_years * yearDays;
+  const horizon = epoch.jdUt + minimumYearsFromBirth * yearDays;
+  // Begin at the full birth major's start and retain whole cycles through the horizon.
+  for (
+    let start = epoch.jdUt - elapsedYears * yearDays;
+    start < horizon;
+    start += cycleDays
+  ) {
+    timeline.push(
+      ...lunarTimeline(
+        start,
+        yearDays,
+        first,
+        order,
+        table.sequence,
+        table.cycle_years,
+        1,
+      ),
+    );
+  }
   return {
     convention,
     birthBalance: { lord, elapsedYears, remainingYears: years - elapsedYears },
-    timeline: lunarTimeline(
-      epoch.jdUt - elapsedYears * yearDays,
-      yearDays,
-      first,
-      order,
-      table.sequence,
-      table.cycle_years,
-      1,
-    ),
+    timeline,
   };
 }
