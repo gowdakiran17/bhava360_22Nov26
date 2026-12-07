@@ -45,11 +45,19 @@ it.each(['yogini', 'chara'] as const)('projects personalized %s periods', async 
       expect(feed.subPeriods).toEqual([]);
       expect(feed.nextSub).toBeNull();
     } else {
-      expect(feed.mainPeriods).toHaveLength(8);
+      expect(feed.mainPeriods).toHaveLength(32);
       expect(feed.sub).toMatchObject({ lord: expect.any(String), start: expect.any(String), end: expect.any(String) });
       expect(feed.subPeriods).toHaveLength(8);
     }
   }
+});
+
+it('projects current and upcoming Yogini periods after the first cycle', async () => {
+  const [, ravi] = fixtures;
+  const { feed } = await build(ravi, 'yogini', new Date('2026-12-07T12:00:00Z'));
+  expect(feed?.main).toMatchObject({ lord: expect.any(String) });
+  expect(feed?.sub).toMatchObject({ lord: expect.any(String) });
+  expect(feed?.nextMain).toMatchObject({ startUtc: feed?.main?.end });
 });
 
 it('withholds Chara for Dev and keeps the Moon-based fallback', async () => {
