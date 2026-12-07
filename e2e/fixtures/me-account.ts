@@ -98,6 +98,11 @@ export async function mockAccount(page: Page, locale: Locale = 'en', staleAfterS
         timeZone: 'Asia/Kolkata', period,
         feed: {
           headline: tone, verdict: people[index].display_name + ' · ' + tone,
+          lifeArea: {
+            headline: people[index].display_name + ' · ' + tone,
+            windows: [{ startUtc, endUtc, tone: 'Supportive' }],
+            tone: 'Supportive',
+          },
           detail: [catalogue(locale).homeLaneGoodWindow], areas: [], strip: [],
           highlights: [{ date: keyDay, text: tone }], ahead: [{ date: keyDay, text: tone }],
           weekDays: Array.from({ length: 7 }, (_, day) => ({

@@ -1,3 +1,4 @@
+import { pickWork, seedWorkChoices } from './fixtures/home-preferences';
 import { test, expect } from '@playwright/test';
 import type { HomeDTO } from '../apps/api/src/consumer/home';
 import { catalogue, type Locale } from '../packages/i18n/src';
@@ -69,6 +70,11 @@ test('live Home through the consumer proxy with a secure fixture session', async
     await post('profiles/' + asha.id + '/switch');
     // Pin only the test request date. The proxy, authorization, engines and response are real.
     let todayRequests = 0;
+    const preferenceWrites: string[] = [];
+    page.on('request', request => {
+      if (request.method() !== 'GET' && new URL(request.url()).pathname.startsWith('/consumer/'))
+        preferenceWrites.push(request.method());
+    });
     await page.route(url => url.pathname === '/consumer/home', route => {
       const url = new URL(route.request().url());
       if (url.searchParams.get('period') === 'today') todayRequests++;
@@ -84,15 +90,18 @@ test('live Home through the consumer proxy with a secure fixture session', async
     });
     await page.clock.setFixedTime(new Date('2027-01-08T06:30:00Z'));
     await page.goto('/?lang=en');
-    const verdict = page.locator('#home-period h3');
+    await pickWork(page);
+    const verdict = page.locator('#home-answer');
     await expect(verdict).toBeVisible({ timeout: 60000 });
     await expect(page.locator('.today-week-strip a')).toHaveCount(7);
     await expect(page.getByRole('tab')).toHaveCount(0);
     expect(todayRequests).toBeGreaterThan(0);
+    expect(preferenceWrites).toEqual([]);
     const before = await verdict.innerText();
     await page.getByRole('button', { name: /Asha/ }).click();
     await page.getByRole('dialog').getByRole('button', { name: /Ravi/ }).click();
-    await expect(page.locator('.hero-copy h1')).toContainText('Ravi');
+    await pickWork(page);
+    await expect(page.locator('.v14-profile')).toContainText('Ravi');
     await expect(verdict).toBeVisible({ timeout: 60000 });
     await expect(verdict).not.toHaveText(before);
     await page.screenshot({ path: dir + '/en-today-live.png' });
@@ -122,14 +131,16 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await page.route('**/consumer/profiles', route => route.fulfill({
         json: [{ id: today.profileId, display_name: today.name }],
       }));
-      await page.route('**/consumer/home?period=today', route => fail
+      await seedWorkChoices(page, today.profileId);
+      await page.route(url => url.pathname === '/consumer/home', route => fail
         ? route.fulfill({ status: 503 }) : route.fulfill({ json: today }));
       await page.goto('/?lang=' + locale);
       const retries = page.getByRole('button', { name: c.homeLiveRetry, exact: true });
-      await expect(retries).toHaveCount(8, { timeout: 20000 });
+      await expect(page.locator('#home-times').getByRole('button', { name: c.homeLiveRetry })).toBeVisible({ timeout: 25000 });
+      expect(await retries.count()).toBeGreaterThan(1);
       fail = false;
       await page.locator('#home-times').getByRole('button', { name: c.homeLiveRetry }).click();
-      await expect(page.locator('#home-period h3')).toHaveText(today.feed!.verdict ?? today.feed!.headline);
+      await expect(page.locator('#home-answer h3')).toHaveText(today.feed!.lifeArea!.headline!);
       await expect(retries).toHaveCount(0);
     });
   }

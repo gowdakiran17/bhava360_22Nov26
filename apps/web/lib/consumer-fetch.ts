@@ -84,6 +84,12 @@ export async function consumerFetch(
   const isPrediction = predictions.has(route);
   const params = new URLSearchParams(query);
   const locale = language ?? deviceLocale(params.get('lang'));
+  if (route === 'home' && params.has('areas')) {
+    params.set('lang', locale);
+    const response = await retryRead(() => network(route + '?' + params, init), init.signal);
+    if (response.status === 401 && scope) invalidateDevice();
+    return response;
+  }
   // These reads also originate from notices and Me, including before device bootstrap.
   if (route === 'chart' || route === 'dasha') {
     params.set('lang', locale);

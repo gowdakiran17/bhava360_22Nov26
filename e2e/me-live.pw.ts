@@ -1,3 +1,4 @@
+import { pickWork } from './fixtures/home-preferences';
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
@@ -28,11 +29,12 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         const prefix = `${dir}/${person}-${locale}-${theme}`;
         await page.screenshot({ path: prefix + '-me.png', fullPage: true });
         await page.goto('/?lang=' + locale);
-        await expect(page.locator('#home-period h3')).toContainText(person);
+        await pickWork(page, locale);
+        await expect(page.locator('#home-answer h3')).toContainText(person);
         await expect(page.locator('.today-week-strip a').first()).toHaveAttribute('href', /planning\?view=week&date=/);
         await expect(page.getByRole('tab')).toHaveCount(0);
         await page.getByRole('button', { name: copy.homeFullDay, exact: false }).click();
-        await expect(page.getByRole('dialog', { name: copy.homeV13FullDay })).toContainText(copy.homeV13Focused);
+        await expect(page.getByRole('dialog', { name: copy.homeV13FullDay })).toContainText(copy.panLiveSupportive);
         await page.keyboard.press('Escape');
         await page.screenshot({ path: prefix + '-home.png', fullPage: true });
         await page.goto('/more?lang=' + locale);

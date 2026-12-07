@@ -1,3 +1,4 @@
+import { seedWorkChoices } from './fixtures/home-preferences';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { expect, test, type Page } from '@playwright/test';
@@ -19,6 +20,7 @@ async function setup(page: Page, locale: Locale = 'en') {
   }
   const data = await fixtures.get(locale)!;
   await page.clock.setFixedTime(new Date(data.home.instantUtc));
+  await seedWorkChoices(page, data.home.profileId);
   await page.route('**/consumer/**', route => {
     const url = new URL(route.request().url());
     switch (url.pathname) {
@@ -68,7 +70,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.goto('/?lang=en');
     const sky = page.locator('#home-sky');
     await expect(sky).toContainText(home.feed!.panchang.tithi.name);
-    await expect(sky.getByRole('link', { name: new RegExp(copy.panTitle) })).toHaveAttribute('href', '/planning/panchang?lang=en');
+    await expect(sky.getByRole('link', { name: copy.homeV14PanchangFull })).toHaveAttribute('href', '/planning/panchang?lang=en');
     await page.clock.setFixedTime(new Date('2026-12-05T19:23:00Z'));
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await expect(sky).toContainText(home.feed!.panchang.nextTithi.name);

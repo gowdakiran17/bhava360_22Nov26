@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { AIBadge, Card, GlyphIcon, Sheet } from '@bhava360/ui';
+import { AIBadge, Card, GlyphIcon, Sheet, Skeleton } from '@bhava360/ui';
 import { Ask } from './ask';
 import { areaOptions, type Area } from './choice';
 import type { TodayModel, WindowRow } from './today';
@@ -31,7 +31,6 @@ export type DayViewModel = TodayModel & {
   moonUncertain?: boolean;
   lowData?: boolean;
   city?: string;
-  debug?: string;
   askHint?: string;
 };
 
@@ -57,8 +56,8 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
       : suffix === 'tough' ? 'Tough' : undefined;
   const title = area ? c[`homeV14Kick${areaOptions[area].label}`] : c.homeV14KickGeneral;
   const href = (path: string) => path + (path.includes('?') ? '&' : '?') + 'lang=' + locale;
-  const link = (label: string, path: string) => <a className="today-action" href={href(path)}>{label} ›</a>;
-  const button = (label: string, onClick: () => void) => <button type="button" className="today-action" onClick={onClick}>{label} ›</button>;
+  const link = (label: string, path: string) => <a className="today-action" href={href(path)}>{label} <span aria-hidden="true">›</span></a>;
+  const button = (label: string, onClick: () => void) => <button type="button" className="today-action" onClick={onClick}>{label} <span aria-hidden="true">›</span></button>;
   const missing = <p className="today-missing">{c.comingSoon}</p>;
   const toneLabel = (tone: Tone) => ({
     Supportive: c.panLiveSupportive,
@@ -73,7 +72,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
   function section(id: string, heading: string, content?: ReactNode, edge?: ReactNode) {
     return <section id={'home-' + id} className={'today-section today-' + id}>
       <header className="today-heading"><h2>{heading}</h2>{edge}</header>
-      <Card>{content || missing}{!content && retry && button(c.homeLiveRetry, retry)}</Card>
+      <Card>{content || missing}{retry && button(c.homeLiveRetry, retry)}</Card>
     </section>;
   }
   function actionRows(items: DayAction[]) {
@@ -87,6 +86,18 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
       <strong>{row.current && <small className="today-now">{c.homeV14NowTag}</small>}{row.time}</strong>
       <div><b>{row.title}</b>{row.detail && <p>{row.detail}</p>}</div>{row.tone && pill(row.tone)}
     </li>)}</ul>;
+  }
+  function track(times: NonNullable<DayViewModel['times']>) {
+    return (
+        <div className="today-track">
+          <div className="today-track-line" aria-hidden="true">
+            {(times.bands ?? times.rows).map(row => row.range && <span key={row.id} data-tone={row.tone}
+              style={{ left: row.range[0] + '%', width: row.range[1] - row.range[0] + '%' }} />)}
+            {times.now != null && <i style={{ left: times.now + '%' }} />}
+          </div>
+          <div className="today-track-labels"><span>{times.rise}</span><span>{c.homeV13Noon}</span><span>{times.set}</span></div>
+        </div>
+    );
   }
   const addTime = link(c.homeV13AddTime, '/more/me/family');
   return <div className="today-content v14-day">
@@ -126,16 +137,12 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
     {area === 'tough' && <aside className="v14-dashed"><strong>{c.homeV14HelplineTitle}</strong><p>{c.homeV14HelplineBody}</p></aside>}
     {section('times', sectionArea ? c[`homeV14Times${sectionArea}`] : c.homeV14TimesGeneral, <>
       {times ? <>
-        <div className="today-track">
-          <div className="today-track-line" aria-hidden="true">
-            {(times.bands ?? times.rows).map(row => row.range && <span key={row.id} data-tone={row.tone}
-              style={{ left: row.range[0] + '%', width: row.range[1] - row.range[0] + '%' }} />)}
-            {times.now != null && <i style={{ left: times.now + '%' }} />}
-          </div>
-          <div className="today-track-labels"><span>{times.rise}</span><span>{c.homeV13Noon}</span><span>{times.set}</span></div>
-        </div>
+        {track(times)}
         {times.rows.length ? timeRows(times.rows) : missing}
-      </> : <>{missing}{retry && button(c.homeLiveRetry, retry)}</>}
+      </> : <>
+        {model.lowData && <Skeleton label={c.homeV14LowTimes} />}
+        {missing}
+      </>}
       {model.hora && <div className="v14-hora">
         {!model.hora.leftOut && <b>{c.homeV14HoraTitle}</b>}
         <p>{model.hora.line}</p>
@@ -148,7 +155,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
       </div>
       {model.keepClear && <p className="today-start">{model.keepClear}</p>}
       {times?.note && <p className="today-start">{times.note}</p>}
-    </>, button(c.homeV13FullDay, () => setSheet('day')))}
+    </>, button(c.homeFullDay, () => setSheet('day')))}
     {section('practices', c.homeV14Remedies, <>
       <p>{c.homeV14RemSub}</p>
       <ul className="v14-practices">{practiceRows.map(([key, icon], index) => <li key={key}>
@@ -204,14 +211,13 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
         ['calday', c.homeV14ExploreDates, '/planning'], ['heart', c.homeV13Match, '/more/compatibility'],
       ] as const).map(([icon, label, path]) => <a key={path} href={href(path)}><GlyphIcon name={icon} size={20} />{label}</a>)}</div>
     </section>
-    {model.debug && <aside className="v14-dashed v14-debug">{model.debug}</aside>}
     <div className="today-sheet">
       <Sheet open={!!sheet} title={sheet === 'names' ? c.homeV14ChogSheetTitle : c.homeV13FullDay}
         closeLabel={c.homeV13Done} onClose={() => setSheet(undefined)}>
         {sheet === 'names' ? <><p>{c.homeV14ChogSheetNote}</p>
           {model.choghadiya?.length ? <ul>{model.choghadiya.map(item => <li key={item.time}>
             {item.time} · {c[`homeV14Chog${item.name}`]}
-          </li>)}</ul> : missing}</> : times?.full.length ? <Card>{timeRows(times.full)}</Card> : missing}
+          </li>)}</ul> : missing}</> : times ? <Card>{track(times)}{times.full.length ? timeRows(times.full) : missing}</Card> : missing}
       </Sheet>
     </div>
   </div>;

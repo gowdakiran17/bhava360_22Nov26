@@ -348,3 +348,52 @@ it('returns profile-specific timing and safe day segments for Home v13', async (
     expect(JSON.stringify(feed)).not.toMatch(/\b(?:doomed|guaranteed|destined|danger|curse|gemstones?|paid remed(?:y|ies))\b|\b(?:tara|house)\s*\d+|\b\d+(?:st|nd|rd|th) house\b/i);
   }
 }, 180000);
+
+it('validates Home v14 areas and focus topics without relying on persisted preferences', async () => {
+  const { parseHomeInterests } = await import('./home-life-areas');
+  const parse = (value: string) => parseHomeInterests(new URLSearchParams(value));
+  expect(parse('period=today')).toBeUndefined();
+  expect(parse('areas=work,family&topics=Interview&area=family')).toEqual({
+    areas: ['work', 'family'], topics: ['Interview'], area: 'family',
+  });
+  for (const invalid of ['areas=unknown', 'areas=work,work', 'areas=work&topics=Deals', 'areas=work&area=tough', 'areas=work&areas=family']) {
+    expect(() => parse(invalid)).toThrow();
+  }
+});
+
+it('composes different Home v14 areas using the same synthetic chart and gates draft practices', async () => {
+  const now = new Date('2026-12-07T03:10:00Z');
+  const [work, business, family, tough, unreviewed] = await Promise.all(
+    (['work', 'business', 'family', 'tough', 'work'] as const).map((area, index) =>
+      buildHome(profile(0), 'today', 'en', new Set(), true, index === 4 ? 'production' : 'test', null,
+        now, undefined, { areas: [area], topics: [], area })),
+  );
+  for (const dto of [work, business, family, tough]) {
+    expect(dto.feed?.lifeArea?.practices).toHaveLength(5);
+    expect(dto.feed?.lifeArea?.practices[1]?.title).toContain('11');
+    expect(dto.feed?.lifeArea?.prompts).toHaveLength(3);
+    expect(dto.feed?.lifeArea?.choghadiya).toHaveLength(8);
+    expect(dto.feed?.lifeArea?.direction).toBe('east');
+    expect(dto.feed?.lifeArea?.windows.some(w => dto.feed?.times.vishti?.some(v =>
+      Date.parse(v.startUtc) < Date.parse(w.endUtc) && Date.parse(w.startUtc) < Date.parse(v.endUtc)))).toBe(false);
+  }
+  expect(work.feed?.lifeArea?.headline).not.toEqual(business.feed?.lifeArea?.headline);
+  expect(business.feed?.lifeArea?.actions).not.toEqual(tough.feed?.lifeArea?.actions);
+  expect(family.feed?.lifeArea?.practices[0]).not.toEqual(work.feed?.lifeArea?.practices[0]);
+  expect(unreviewed.feed?.lifeArea?.headline).toBeUndefined();
+  expect(unreviewed.feed?.lifeArea?.practices.every(row => row === undefined)).toBe(true);
+}, 180000);
+
+it('gives Dev only general timing and checks the Moon at both ends of the birth date', async () => {
+  const now = new Date('2026-12-07T03:10:00Z');
+  const choice = { areas: ['work'], topics: [], area: 'work' } as const;
+  const dev = await buildHome(profile(4), 'today', 'en', new Set(), true, 'test', null, now, undefined,
+    { ...choice, areas: [...choice.areas], topics: [], child: true });
+  expect(dev.feed?.lifeArea?.nextStartDay?.personal).toBe(false);
+  expect(dev.feed?.lifeArea?.moonUncertain).toBe(false);
+  expect(dev.feed?.lifeArea?.windows.every(row => row.tone === 'Steady')).toBe(true);
+  expect(dev.feed?.lifeArea?.practices[1]?.title).toContain('5');
+  expect(dev.feed?.dasha).toBeNull();
+  expect(dev.feed?.times.best).toBeUndefined();
+  expect(dev.feed?.aiLine ?? null).toBeNull();
+}, 180000);

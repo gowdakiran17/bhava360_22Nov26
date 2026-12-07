@@ -1,3 +1,4 @@
+import { pickWork } from './fixtures/home-preferences';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir } from 'node:fs/promises';
@@ -421,6 +422,7 @@ test('the seeded profile renders real area timing through the API in all three l
       return route.continue({ url: url.href });
     });
     await page.goto('/?lang=en');
+    await pickWork(page);
     const suggestion = page.locator('#home-ask .ask-prompt').first();
     await expect(suggestion).toBeVisible({ timeout: 30000 });
     const prefill = (await suggestion.innerText()).replace(/\s*[›>]\s*$/, '').trim();

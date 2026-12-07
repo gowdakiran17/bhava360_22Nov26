@@ -135,3 +135,5 @@ body:has(dialog[open]) .shell > .notice { display: none; }
 .bulk-approval { margin-bottom: 14px; }
 .bulk-approval label, .bulk-approval .actions, .bulk-preview { margin-top: 12px; }
 .bulk-approval textarea { margin-top: 6px; }
+
+.home-inspector-trace { margin-top: 12px; padding: 12px; border: 1px dashed currentColor; border-radius: 10px; }

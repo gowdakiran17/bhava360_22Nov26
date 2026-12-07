@@ -1,3 +1,4 @@
+import { seedWorkChoices } from './fixtures/home-preferences';
 import { expect, test, type Page } from '@playwright/test';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -16,6 +17,7 @@ async function mockConsumer(page: Page, locale: Locale) {
   const { stdout } = await run(process.execPath, ['--import', 'tsx', 'e2e/notifications-fixtures.mts', locale]);
   const { home, chart, planner, raviHome } = JSON.parse(stdout);
   let profileId = 'asha';
+  await seedWorkChoices(page, ...profiles.map(profile => profile.id));
   await page.clock.setFixedTime(fixed);
   await page.context().addCookies([{
     name: '__Host-bhava-consumer', value: 'x'.repeat(43), domain: '127.0.0.1',

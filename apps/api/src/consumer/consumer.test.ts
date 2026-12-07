@@ -1552,6 +1552,15 @@ it('updates Home when one session switches among the five synthetic birth profil
     }
     expect([...verdicts], 'each fixture has its own verdict').toHaveLength(5);
     expect([...readings], 'each fixture has its own city and timing content').toHaveLength(5);
+    const family = await call(route + '&areas=family&topics=ChildStudy', 'GET', undefined, auth);
+    expect(family.status).toBe(200);
+    const familyDay = (await family.json()).feed.lifeArea;
+    expect(familyDay.family).toHaveLength(fixtures.length);
+    expect(new Set(familyDay.family.map((person: { id: string }) => person.id)))
+      .toEqual(new Set(fixtures.map(person => person.id)));
+    const invalidInterests = await call(route + '&areas=family&topics=Appraisal', 'GET', undefined, auth);
+    expect(invalidInterests.status).toBe(400);
+
   } finally {
     await pool.query('DELETE FROM users WHERE id=$1', [owner.id]);
   }

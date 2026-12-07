@@ -1212,9 +1212,9 @@ messages:
     kn: "ಇಂದಿನ ತಿಥಿ ({tithi}) ಆರಂಭಿಸುವುದಕ್ಕಿಂತ ಮುಗಿಸುವುದಕ್ಕೆ ಹೊಂದುತ್ತದೆ. ರಾಹುಕಾಲ {rahuEnd}ರವರೆಗೆ ಮತ್ತು ವಿಷ್ಟಿ ಎಂಬ ಅಸ್ಥಿರ ದೀರ್ಘ ಅವಧಿ {vishtiEnd}ರವರೆಗೆ ಇರುತ್ತದೆ, ಮತ್ತು {until}ರ ನಂತರ ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರ ಮೆಲ್ಲಗೆ ಸಾಗಲು ಹೇಳುತ್ತದೆ; ಆದ್ದರಿಂದ ಇಂದು ಮುಖ್ಯ ಮಾತುಕತೆಗೆ ಒಳ್ಳೆಯ ಸಮಯ ಉಳಿದಿಲ್ಲ. {nextDay} ರಂದು ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರ ಮತ್ತು ಚಂದ್ರ ಇಬ್ಬರೂ ಬೆಂಬಲಿಸುತ್ತಾರೆ."
     hi: "आज की तिथि ({tithi}) शुरू करने से ज़्यादा पूरा करने के अनुकूल है। राहुकाल {rahuEnd} तक और विष्टि नाम की लंबी अस्थिर अवधि {vishtiEnd} तक रहती है, और {until} के बाद आपका जन्म नक्षत्र धीरे चलने को कहता है, इसलिए आज ज़रूरी बातचीत के लिए कोई अच्छा समय नहीं बचा है। {nextDay} को आपका जन्म नक्षत्र और चंद्रमा दोनों साथ देते हैं।"
   v14-work-why-nostar-line:
-    en: "Rahu Kalam, the Vishti stretch and Durmuhurta are over by {afterTime}, and the Moon is in the {house} house from your Moon sign, which may support work."
-    kn: "ರಾಹುಕಾಲ, ವಿಷ್ಟಿ ಅವಧಿ ಮತ್ತು ದುರ್ಮುಹೂರ್ತ {afterTime}ರೊಳಗೆ ಮುಗಿಯುತ್ತವೆ, ಮತ್ತು ಚಂದ್ರ ನಿಮ್ಮ ಚಂದ್ರ ರಾಶಿಯಿಂದ {house}ನೇ ಮನೆಯಲ್ಲಿದ್ದಾನೆ, ಇದು ಕೆಲಸಕ್ಕೆ ಬೆಂಬಲ ನೀಡಬಹುದು."
-    hi: "राहुकाल, विष्टि की अवधि और दुर्मुहूर्त {afterTime} तक खत्म हो जाते हैं, और चंद्रमा आपकी चंद्र राशि से {house} भाव में है, जो काम में साथ दे सकता है।"
+    en: "Rahu Kalam, the Vishti stretch and Durmuhurta are over by {afterTime}."
+    kn: "ರಾಹುಕಾಲ, ವಿಷ್ಟಿ ಅವಧಿ ಮತ್ತು ದುರ್ಮುಹೂರ್ತ {afterTime}ರೊಳಗೆ ಮುಗಿಯುತ್ತವೆ."
+    hi: "राहुकाल, विष्टि की अवधि और दुर्मुहूर्त {afterTime} तक खत्म हो जाते हैं।"
   v14-act-work-talk-text-later:
     en: "Better another day. A good time may be {nextDay}, {window}. Lead with what you have finished."
     kn: "ಇನ್ನೊಂದು ದಿನ ಉತ್ತಮ. ಒಳ್ಳೆಯ ಸಮಯ {nextDay}, {window} ಆಗಿರಬಹುದು. ನೀವು ಮುಗಿಸಿದ್ದನ್ನು ಮೊದಲು ಹೇಳಿ."

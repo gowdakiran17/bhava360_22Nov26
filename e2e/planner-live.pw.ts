@@ -1,3 +1,4 @@
+import { seedWorkChoices } from './fixtures/home-preferences';
 import { consumerStorageKey } from '../apps/web/lib/consumer-device';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -339,6 +340,7 @@ test('Home, Planning, Decision checks and Good dates show the same date quality'
   const [data] = await fixtures('en', false, true);
   const c = catalogue('en');
   await session(page, data);
+  await seedWorkChoices(page, data.planner.profileId);
   await page.route(url => url.pathname === '/consumer/home', route => route.fulfill({ json: data.home }));
   await page.route(url => url.pathname === '/consumer/decisions', route =>
     route.fulfill({ json: { profileId: data.planner.profileId, feed: { access: 'enabled' } } }));

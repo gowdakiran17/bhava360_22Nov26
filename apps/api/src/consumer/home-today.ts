@@ -1,7 +1,9 @@
-import { calendarDate, localDayBounds, startOfCivilDay } from '@bhava360/core';
+import { calendarDate, localDayBounds, resolveBirth, startOfCivilDay } from '@bhava360/core';
 import type { Locale } from '@bhava360/i18n';
 import { message } from '@bhava360/interpretation';
 import type { HomeProfile } from './home';
+import { homeWindows, overlaps } from './home-precedence';
+export { overlaps } from './home-precedence';
 import { buildPanchangPlus } from './panchang-plus';
 import { buildFestivals } from './festivals';
 import { buildEclipses } from './eclipses';
@@ -12,10 +14,6 @@ type Range = { startUtc: string; endUtc: string };
 export function publicSegments(segments: Today['segments']) {
   return segments.map(({ startUtc, endUtc, taraDirection, chandraDirection, chandrashtama }) =>
     ({ startUtc, endUtc, taraDirection, chandraDirection, chandrashtama }));
-}
-
-export function overlaps(a: Range, b: Range) {
-  return Date.parse(a.startUtc) < Date.parse(b.endUtc) && Date.parse(b.startUtc) < Date.parse(a.endUtc);
 }
 
 export function permitsPersonalTiming(window: Range, segments: ReturnType<typeof publicSegments>) {
@@ -29,7 +27,7 @@ export function todayCopy(locale: Locale, key: string) {
 
 export async function homeTodayCalendar(
   profile: HomeProfile, today: Today, instantUtc: string, locale: Locale,
-  approved: ReadonlySet<string>, environment: string,
+  approved: ReadonlySet<string>, environment: string, lifeArea = false,
 ) {
   const { timeZone, latitude, longitude } = profile;
   const now = new Date(instantUtc);
@@ -49,21 +47,47 @@ export async function homeTodayCalendar(
   const futureYogas = yogas.map(yoga => ({ ...yoga, date: dateOf(yoga.startUtc) }))
     .filter(yoga => yoga.date > localDate && yoga.date < dateAt(30))
     .sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc));
-  const byDay = new Map<string, Promise<ReturnType<typeof publicSegments>>>();
-  byDay.set(localDate, Promise.resolve(publicSegments(today.segments)));
+  const byDay = new Map<string, Promise<Today['segments']>>();
+  byDay.set(localDate, Promise.resolve(today.segments));
   function segmentsFor(date: string) {
     let result = byDay.get(date);
     if (!result) {
       result = getConsumerTodayFacts(profile.id, {
         birthInstantUtc: profile.birthInstantUtc, timePrecision: profile.timePrecision, timeZone, latitude, longitude,
         localDate: date, timingCity: { timeZone, latitude, longitude },
-      }).then(facts => publicSegments(facts.today.segments));
+      }).then(facts => facts.today.segments);
       byDay.set(date, result);
     }
     return result;
   }
   let nextStartDay: (typeof yogas)[number] & { personal: boolean } | null = null;
+  const engine = lifeArea ? await getVedicEngine() : undefined;
+  const timingCity = { timeZone, latitude, longitude };
   for (const yoga of futureYogas) {
+    if (engine) {
+      const p = engine.computePanchang({ ...timingCity, instantUtc: resolveBirth(yoga.date, '09:00', timeZone, 'earlier') });
+      if (!p.windows || !p.sunriseUtc || !p.sunsetUtc) continue;
+      const dawn = engine.computePanchang({ ...timingCity, instantUtc: p.sunriseUtc });
+      const dusk = engine.computePanchang({ ...timingCity, instantUtc: p.sunsetUtc });
+      const candidate = homeWindows({
+        daylight: { startUtc: p.sunriseUtc, endUtc: p.sunsetUtc },
+        rahu: p.windows.rahuKaal, durmuhurta: p.durmuhurta, yamaganda: p.windows.yamaganda, gulika: p.windows.gulika,
+        vishti: [...dawn.karanas, ...p.karanas, ...dusk.karanas].filter(item => item.name.toLowerCase() === 'vishti'),
+        tithis: [dawn.tithi, dawn.nextTithi, p.tithi, p.nextTithi, dusk.tithi],
+        segments: personal ? await segmentsFor(yoga.date) : [],
+        hora: p.windows.hora.slice(0, 12), choghadiya: p.windows.choghadiya.day,
+        hasBirthTime: personal, newStart: true, affinity: () => 0,
+        preferredLords: new Set(['jupiter', 'venus', 'mercury', 'moon']),
+      }).flatMap(window => {
+        if (window.tone === 'Take care' || !overlaps(yoga, window)) return [];
+        const startUtc = Date.parse(yoga.startUtc) > Date.parse(window.startUtc) ? yoga.startUtc : window.startUtc;
+        const endUtc = Date.parse(yoga.endUtc) < Date.parse(window.endUtc) ? yoga.endUtc : window.endUtc;
+        return Date.parse(endUtc) > Date.parse(startUtc) ? [{ startUtc, endUtc }] : [];
+      })[0];
+      if (!candidate) continue;
+      nextStartDay = { ...yoga, ...candidate, personal };
+      break;
+    }
     if (personal) {
       const support = (segment: Awaited<ReturnType<typeof segmentsFor>>[number]) =>
         segment.taraDirection === 'support' && overlaps(yoga, segment);

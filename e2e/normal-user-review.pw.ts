@@ -1,3 +1,4 @@
+import { seedWorkChoices } from './fixtures/home-preferences';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
@@ -153,6 +154,7 @@ test('Sunday Home shows the coming week and opens the full timeline directly', a
   await page.route(url => url.pathname === '/consumer/home', route => route.fulfill({
     json: new URL(route.request().url()).searchParams.get('period') === 'week' ? data.week : data.today,
   }));
+  await seedWorkChoices(page, asha.id);
   await page.goto('/?lang=en');
   await expect(page.getByRole('link', { name: new RegExp(c.homeV13Timeline) }))
     .toHaveAttribute('href', '/chart/dasha?lang=en');

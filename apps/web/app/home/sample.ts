@@ -154,7 +154,7 @@ export function sampleAreaDay(
   const c = catalogue(locale);
   const at = (hour: number, minute: number) => clock(locale, hour * 60 + minute);
   const range = (h: number, m: number, endHour: number, endMinute: number) =>
-    at(h, m) + ' – ' + at(endHour, endMinute);
+    clock(locale, h * 60 + m, (h < 12) === (endHour < 12)) + ' – ' + at(endHour, endMinute);
   const date = (day: number) => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
     timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric',
   }).format(new Date(Date.UTC(2026, 11, day)));
@@ -240,6 +240,7 @@ export function sampleAreaDay(
     chips: [tithi],
     day: {
       tone: 'Steady',
+      ai: area ? model.day?.ai : undefined,
       verdict: m(!area ? 'low-answer' : unknown ? 'work-answer-steady' : area === 'work' ? 'work-answer-later' : suffix + '-answer',
         tough ? { window: todayWindow } : undefined),
       why: m(!area ? 'low-why' : unknown ? 'work-why-nostar' : area === 'work' ? 'work-why-later' : suffix + '-why',
