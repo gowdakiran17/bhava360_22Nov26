@@ -1,4 +1,5 @@
 import type { PoolClient } from 'pg';
+import { resolveFlagEnvironment } from '../flag-environment';
 import { audit, demand, string, type Context, type Input, type Staff } from './security';
 
 type FlagValue = boolean | string;
@@ -31,7 +32,11 @@ export async function auditedFlagChange(
   input: Input,
   source: Authorization | 'operator-job',
 ) {
-  const environment = string(input.environment), key = string(input.key);
+  const requestedEnvironment = string(input.environment);
+  const environment = source === 'operator-job'
+    ? resolveFlagEnvironment(requestedEnvironment)
+    : requestedEnvironment;
+  const key = string(input.key);
   const before = await readFlag(db, environment, key, true);
   const value = input.value;
   demand(typeof before === typeof value && (typeof value === 'boolean' || typeof value === 'string'));
