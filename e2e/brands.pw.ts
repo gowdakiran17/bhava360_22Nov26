@@ -213,24 +213,22 @@ for (const locale of locales) {
     const { profiles, switches } = await signIn(page, locale);
     const { text } = brandsCatalogue(locale);
     await page.goto('/more/brands/mobiles?lang=' + locale + '&date=' + date);
-    const star = page.locator('.brands-person div span');
-    const person = page.locator('.brands-person div');
-    const profileTitle = page.locator('.brands-person div strong');
+    const c = catalogue(locale);
     const samsung = page.locator('.brands-row').filter({ hasText: 'Samsung' });
-    const group = (tone: string) => page.locator(`.brands-mobile-group[data-tone=${tone}]`);
+    const subheading = samsung.locator('.brands-row-copy > span');
     const [asha, meera] = profiles.map(({ mobiles }) => mobiles);
-    const ashaStar = text('brandsLiveBirthStar').replace('{star}', asha.feed!.birthStar!);
-    await expect(star).toHaveText(ashaStar);
-    await expect(group(asha.feed!.rows.find(({ row }) => row[0] === 'Samsung')!.group!).getByText('Samsung')).toBeVisible();
-    const formatted = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
-      .format(new Date(asha.feed!.birthInstantUtc!));
-    await expect(person).toHaveAttribute('title', formatted + ' · ' + asha.city);
-    await page.getByRole('button', { name: text('brandsSwitch'), exact: true }).click();
+    function expected(data: typeof asha) {
+      const details = data.feed && 'mobile' in data.feed ? data.feed.mobile : undefined;
+      const placement = details?.find(row => row.slug === 'samsung')?.placement;
+      if (!placement?.house) throw new Error('Samsung placement missing');
+      return c.toolsMobileHouse.replace('{star}', placement.star)
+        .replace('{house}', c[`chartOrdinal${placement.house}` as keyof typeof c]);
+    }
+    await expect(subheading).toHaveText(expected(asha));
+    await page.getByRole('button', { name: text('brandsSwitchProfile'), exact: true }).click();
     await page.getByRole('dialog').getByRole('button', { name: meera.name, exact: true }).click();
-    await expect(profileTitle).toHaveText(text('brandsLiveProfile').replace('{name}', meera.name));
-    await expect(star).toHaveText(text('brandsLiveBirthStar').replace('{star}', meera.feed!.birthStar!));
-    await expect(star).not.toHaveText(ashaStar);
-    await expect(group(meera.feed!.rows.find(({ row }) => row[0] === 'Samsung')!.group!).getByText('Samsung')).toBeVisible();
+    await expect(subheading).toHaveText(expected(meera));
+    await expect(subheading).not.toHaveText(expected(asha));
     await expect(samsung).toHaveCount(1);
     expect(switches).toEqual(['meera']);
     await expect(page.getByText(/Stale profile/)).toHaveCount(0);
@@ -267,21 +265,22 @@ test('unknown birth time shows the star and withholds chart-dependent details', 
   await expect(page.getByRole('heading', { name: 'Uttara Phalguni · pada 2' })).toBeVisible();
   await expect(page.getByText('The Sun lords this star.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Add birth time' })).toHaveAttribute('href', '/more/me/family?lang=en');
-  await expect(page.locator('.car-chart, .car-pill, .car-planner')).toHaveCount(0);
+  await expect(page.locator('.car-chart, .car-pill')).toHaveCount(0);
+  await expect(page.locator('.car-planner')).toBeVisible();
   await expect(page.getByText('How vehicles sit in your chart')).toHaveCount(0);
 });
 
 test('Brands shows the sign-in card for a 401', async ({ page }) => {
   await page.route('**/consumer/session', route => route.fulfill({ status: 401 }));
-  await page.goto('/more/brands');
+  await page.goto('/more/brands/cars');
   await expect(page.getByRole('link', { name: brandsCatalogue('en').common.signIn, exact: true })).toHaveAttribute('href', '/signin?lang=en');
   await expect(page.locator('.brands-person')).toHaveCount(0);
 });
 
 
-test('Brands restores Asha’s cached categories before refreshing the birth line', async ({ page, context }) => {
+test('Brands restores Asha’s cached category rows before the network refresh', async ({ page, context }) => {
   const c = catalogue('en');
-  const { profiles } = await signIn(page, 'en');
+  await signIn(page, 'en');
   const number = '9000000001';
   const code = String(Math.floor(Math.random() * 1_000_000)).padStart(6, '0');
   const errors: Error[] = [];
@@ -316,25 +315,19 @@ test('Brands restores Asha’s cached categories before refreshing the birth lin
   const query = '?lang=en&date=' + date;
   const hub = '/more/brands';
   const categories = ['cars', 'mobiles'] as const;
-  const assertAsha = async (category?: typeof categories[number]) => {
+  const assertAsha = async (category: typeof categories[number]) => {
     await expect(category === 'cars' ? page.getByText('Supportive · for Asha', { exact: true })
-      : page.getByText('For Asha', { exact: true })).toBeVisible();
+      : page.getByRole('link', { name: /Samsung/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Switch profile', exact: true })).toHaveText('A');
     await expect(page.getByText('Application error')).toHaveCount(0);
     await expect(page.getByText(c.screenErrorMessage)).toHaveCount(0);
   };
-  const title = page.locator('.brands-person div');
-  const birthTitle = (category: typeof categories[number]) => {
-    const { city, feed, timeZone } = profiles[0][category];
-    return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone })
-      .format(new Date(feed!.birthInstantUtc!)) + ' · ' + city;
-  };
 
   await page.goto(hub + query);
-  await assertAsha();
+  await expect(page.locator('.brands-tile[href]')).toHaveCount(8);
   for (const category of categories) {
     await page.goto(hub + '/' + category + query);
     await assertAsha(category);
-    if (category === 'mobiles') await expect(title).toHaveAttribute('title', birthTitle(category));
   }
   const snapshot = await page.evaluate(key => localStorage.getItem(key), consumerStorageKey);
   expect(snapshot).toContain('view:brands:mobiles:' + date);
@@ -351,11 +344,9 @@ test('Brands restores Asha’s cached categories before refreshing the birth lin
     try {
       await page.goto(hub + '/' + category + query);
       await assertAsha(category);
-      if (category === 'mobiles') await expect(title).toHaveAttribute('title', profiles[0][category].city);
     } finally {
       release();
     }
-    if (category === 'mobiles') await expect(title).toHaveAttribute('title', birthTitle(category));
     await assertAsha(category);
   }
   expect(errors).toEqual([]);

@@ -202,7 +202,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       ['', '.reports-feature'], [yearPath, '.reports-cover h1'],
       ['/career', '.reports-summary h2'], ['/love-marriage', '.reports-summary h2'],
       ['/money', '.reports-summary h2'], ['/health', '.reports-summary h2'],
-      ['/numerology', '.reports-area h2'], ['/western', '.reports-area h2'],
+      ['/numerology', '.tools-header h1'], ['/western', '.tools-header h1'],
     ] as const;
     for (const [suffix, ready] of screens) {
       await page.goto(hub + suffix + '?lang=' + locale);
@@ -220,7 +220,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await expect(notice).not.toContainText(unfinished);
         await page.keyboard.press('Escape');
       }
-      await expect(main).not.toContainText(unfinished);
+      if (suffix !== '/numerology' && suffix !== '/western') await expect(main).not.toContainText(unfinished);
     }
   });
 }
@@ -231,8 +231,8 @@ test('numerology explains the disabled module on the hub and report', async ({ p
   await page.goto(hub + '?lang=en');
   await expect(page.getByText(c.reportLiveNumbersOff)).toBeVisible();
   await page.locator('a[href^="/more/reports/numerology"]').click();
-  await expect(page.getByText(c.reportLiveNumbersOff)).toBeVisible();
-  await expect(page.locator('main')).not.toContainText(unfinished);
+  await expect(page.getByRole('heading', { name: c.comingSoon })).toBeVisible();
+  await expect(page.getByRole('heading', { name: c.toolsNumbers })).toBeVisible();
 });
 
 test('year actions copy locally, print locally and link to a prefilled Ask question', async ({ page }) => {

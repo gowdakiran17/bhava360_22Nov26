@@ -170,7 +170,7 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     await expect(page.getByText(c.compatPairEmpty)).toBeVisible();
     expect(await (await req.get('/consumer/profiles')).json()).toHaveLength(1);
 
-    await page.goto('/more/baby-names?lang=en');
+    await page.goto('/more/baby-names?lang=en&view=saved');
     await page.getByRole('button', { name: c.birthPreview, exact: true }).click();
     const childFixture = compatibilityPeople[2];
     await selectDate(childFixture.date);

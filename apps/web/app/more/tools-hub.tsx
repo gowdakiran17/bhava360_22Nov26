@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { catalogue, decisionsPremiumCatalogue, type Locale } from '@bhava360/i18n';
 import { GlyphIcon, Sheet } from '@bhava360/ui';
+import { FeedbackForm } from './more';
 import { AccountStatus } from './account-status';
 import type { AccountStatus as StatusValue } from './account';
 import { ToolsShell, toolsHref } from './tools-shell';
@@ -53,6 +54,7 @@ export function ToolsHub({ locale, count, status, retry }: {
     </div>
     <Sheet title={c.toolsHelp} open={help} onClose={() => setHelp(false)} closeLabel={c.closeSheet}>
       <p>{c.moreLaneHelp}</p><a href={toolsHref('/more/me', locale)}>{c.meTitle}</a>
+      <FeedbackForm locale={locale} />
     </Sheet>
   </ToolsShell>;
 }

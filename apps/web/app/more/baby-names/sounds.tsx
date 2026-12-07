@@ -6,6 +6,8 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import { Chip } from '@bhava360/ui';
 import { deviceEpoch } from '../../../lib/consumer-device';
 import type { BabyNamesDTO } from '../../../../api/src/consumer/baby-names';
+import { AccountStatus } from '../account-status';
+import { useAccount } from '../account';
 import { BirthForm } from '../me/birth-form';
 import { ToolsShell, toolsHref, useToolsOffline } from '../tools-shell';
 
@@ -34,9 +36,10 @@ export function BabyNamesInput({ locale }: { locale: Locale }) {
   const c = catalogue(locale);
   const router = useRouter();
   const offline = useToolsOffline();
+  const account = useAccount(locale);
   return <ToolsShell title={c.namesTitle} locale={locale} back="/more">
     <p>{c.toolsBabyIntro}</p>
-    <section className="tools-result">
+    {account.status === 'ready' || account.status === 'empty' ? <section className="tools-result">
       <BirthForm locale={locale} preview={{
         endpoint: 'baby-names', offline,
         labels: { date: c.toolsBabyDate, time: c.toolsBabyTime, place: c.toolsBabyPlace, submit: c.toolsFindNameSounds },
@@ -45,7 +48,7 @@ export function BabyNamesInput({ locale }: { locale: Locale }) {
           router.push(toolsHref('/more/baby-names/profile', locale));
         },
       }} />
-    </section>
+    </section> : <AccountStatus status={account.status} locale={locale} retry={account.refresh} />}
     <a href={toolsHref('/more/baby-names?view=saved', locale)}>{c.namesLiveChooseChild}</a>
   </ToolsShell>;
 }

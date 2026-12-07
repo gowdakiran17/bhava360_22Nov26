@@ -37,9 +37,11 @@ const initial: Load = {
 export function LiveBabyNames({
   locale,
   view,
+  sounds = false,
 }: {
   locale: Locale;
   view: View;
+  sounds?: boolean;
 }) {
   const c = catalogue(locale);
   const [load, setLoad] = useDailyView(initial, 'baby-names', locale);
@@ -161,7 +163,7 @@ export function LiveBabyNames({
 
   return (
     <>
-      {view === 'profile' ? <BabySounds key={load.data?.profileId ?? ''} locale={locale} saved={load.data ?? undefined} fallback={unavailable} /> : <LiveNamesView
+      {sounds ? <BabySounds key={load.data?.profileId ?? ''} locale={locale} saved={load.data ?? undefined} fallback={unavailable} /> : <LiveNamesView
         key={load.data?.profileId ?? ''}
         locale={locale}
         initial={view}

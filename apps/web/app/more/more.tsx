@@ -88,7 +88,7 @@ function Tile({
   );
 }
 
-function FeedbackForm({ locale }: { locale: Locale }) {
+export function FeedbackForm({ locale }: { locale: Locale }) {
   const c = catalogue(locale);
   const [status, setStatus] = useState('');
   function save(event: FormEvent<HTMLFormElement>) {
