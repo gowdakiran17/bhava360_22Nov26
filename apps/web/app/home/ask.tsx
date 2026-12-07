@@ -4,16 +4,17 @@ import { SendIcon } from './illustrations';
 export function Ask({
   locale,
   href,
-  prompts,
+  prompts, compact = false,
 }: {
   locale: Locale;
   href: string;
   prompts: string[];
+  compact?: boolean;
 }) {
   const c = catalogue(locale);
   return (
     <>
-      <p className="ask-sub">{c.homeAskSubtitle}</p>
+      {!compact && <p className="ask-sub">{c.homeAskSubtitle}</p>}
       <form action="/ask">
         <label className="sr-only" htmlFor="home-question">
           {c.homeAskQuestion}
