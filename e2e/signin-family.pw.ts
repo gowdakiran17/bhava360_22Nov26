@@ -188,7 +188,7 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
       sameSite: 'Strict',
       path: '/',
     });
-    const reading = page.locator('.period .reading');
+    const reading = page.locator('#home-period h3');
     await expect(reading).toBeVisible();
     const asha = await reading.innerText();
 

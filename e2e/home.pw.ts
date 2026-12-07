@@ -27,8 +27,9 @@ for (const lang of ['en', 'kn', 'hi'] as const) {
         await page.screenshot({ animations: 'disabled', path: filename + '-full.png' });
         await page.setViewportSize(phone);
       }
-      await page.goto('/dev/gallery/home?lang=' + lang + '&state=full-day');
+      await page.goto('/dev/gallery/home?lang=' + lang);
       await page.evaluate(() => document.fonts.ready);
+      await page.getByRole('button', { name: new RegExp(c.homeFullDay) }).click();
       const dialog = page.getByRole('dialog', { name: c.homeV13FullDay });
       await expect(dialog).toBeVisible();
       await expect(dialog.locator('.today-windows li')).toHaveCount(12);

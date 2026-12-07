@@ -131,3 +131,41 @@ export function Month({
     </Card>
   );
 }
+
+export function Week({ c, locale, data, date, today, onDay, onMove }: {
+  c: Copy;
+  locale: Locale;
+  data: PlannerData | null;
+  date: string;
+  today: string;
+  onDay: (date: string) => void;
+  onMove: (date: string) => void;
+}) {
+  const focus = new Date(date);
+  const monday = focus.getUTCDate() - (focus.getUTCDay() + 6) % 7;
+  const stamp = (offset: number) => new Date(Date.UTC(focus.getUTCFullYear(), focus.getUTCMonth(), monday + offset))
+    .toISOString().slice(0, 10);
+  const label = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
+  const caption = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const number = new Intl.NumberFormat(locale);
+  const days = Array.from({ length: 7 }, (_, index) => stamp(index));
+  return <Card>
+    <header className="plan-month-head">
+      <h3>{c.homeWeek}</h3>
+      <button onClick={() => onMove(stamp(-7))} aria-label={c.plannerPrev}><GlyphIcon name="back" size={16} /></button>
+      <button onClick={() => onMove(stamp(7))} aria-label={c.plannerNext}><GlyphIcon name="chev" size={16} /></button>
+    </header>
+    <div className="plan-grid" role="group" aria-label={caption.formatRange(new Date(days[0]), new Date(days[6]))}>
+      {days.map(day => <strong key={day}>{label.format(new Date(day))}</strong>)}
+      {days.map(day => {
+        const n = Number(day.slice(-2));
+        const tone = day.slice(0, 7) === data?.month ? data.tones[n - 1] : null;
+        return <button key={day} id={'plan-day-' + day} className="plan-date" aria-current={day === today ? 'date' : undefined}
+          aria-label={[label.format(new Date(day)), caption.format(new Date(day)), tone && c[tone]].filter(Boolean).join(' · ')}
+          onClick={() => onDay(day)}>
+          {number.format(n)}{tone && <i data-mark={tone} aria-hidden="true" />}
+        </button>;
+      })}
+    </div>
+  </Card>;
+}

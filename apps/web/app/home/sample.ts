@@ -1,43 +1,8 @@
-export * from './chrome';
-import type { Locale } from '@bhava360/i18n';
+import { catalogue, type Locale } from '@bhava360/i18n';
+import type { TodayModel, WindowRow } from './today';
 export const profiles = ['Asha', 'Ravi', 'Meera', 'Kabir', 'Dev'].map(
   (name) => ({ id: name, name }),
 );
-export const tones = {
-  Today: ['Steady', 'Take care', 'Steady'],
-  Week: ['Steady', 'Steady', 'Supportive'],
-  Month: ['Supportive', 'Take care', 'Supportive'],
-} as const;
-export const week = [
-  [30, 'Home', 'Steady'],
-  [1, 'Routine', 'Take care'],
-  [2, 'Plan', 'Steady'],
-  [3, 'Light', 'Take care'],
-  [4, 'Light', 'Take care'],
-  [5, 'Errands', 'Supportive'],
-  [6, 'Easy', 'Steady'],
-] as const;
-export const ahead = [
-  [8, 'sampleAhead1', 'Take care'],
-  [14, 'sampleAhead2', 'Supportive'],
-  [15, 'sampleAhead3', 'Supportive'],
-] as const;
-export const dates = [
-  [9, 'sampleMonthKey1', 'Supportive'],
-  [14, 'sampleMonthKey2', 'Supportive'],
-  [16, 'sampleMonthKey3', 'Steady'],
-  [24, 'sampleMonthKey4', 'Steady'],
-] as const;
-export const day = {
-  sunrise: 388,
-  sunset: 1070,
-  now: 580,
-  windows: [
-    ['homeBestAbhijit', 'sampleGoodAbhijit', 706, 752],
-    ['homeGoodVenusHora', 'sampleGoodVenus', 956, 1013],
-    ['homeAvoidRahuKaal', 'sampleGoodRahu', 814, 900],
-  ],
-} as const;
 // Format fixture civil minutes directly. UTC is a formatting frame, not a conversion from IST.
 export function clock(locale: Locale, minutes: number, omitPeriod = false) {
   const parts = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, {
@@ -60,15 +25,16 @@ export function weekday(locale: Locale, date: number) {
   }).format(Date.UTC(2026, date === 30 ? 10 : 11, date));
 }
 
-import { catalogue } from '@bhava360/i18n';
-import type { TodayModel, WindowRow } from './today';
 
 export function sampleToday(locale: Locale, unknown: boolean): TodayModel {
   const c = catalogue(locale);
   const local = (en: string, kn: string, hi: string) => ({ en, kn, hi })[locale];
   const stamp = (day: number) => '2026-12-' + String(day).padStart(2, '0');
   const row = (id: string, title: string, start: number, end: number, detail?: string, props?: Partial<WindowRow>): WindowRow => ({
-    id, title, detail, time: clock(locale, start) + (end === start ? '' : ' – ' + clock(locale, end)),
+    id, title, detail,
+    time: clock(locale, start, end !== start && Math.floor(start / 720) === Math.floor(end / 720))
+      + (end === start ? '' : ' – ' + clock(locale, end)) +
+      (end >= 1440 ? ' ' + weekday(locale, 7 + Math.floor(end / 1440)) : ''),
     ...props,
     range: props?.tone || props?.best
       ? [Math.max(0, (start - 389) / 6.83), Math.min(100, (end - 389) / 6.83)]
@@ -77,25 +43,30 @@ export function sampleToday(locale: Locale, unknown: boolean): TodayModel {
   const routine = local('You can keep to routine', 'ದಿನಚರಿಗೆ ಒತ್ತು ಕೊಡಬಹುದು', 'आप दिनचर्या पर ध्यान दे सकते हैं');
   const caution = { tone: 'Take care' } as const;
   const full = [
-    row('amrit', local('Amrit Kalam', 'ಅಮೃತ ಕಾಲ', 'अमृत काल'), 372, 477),
+    row('amrit', local('Amrit Kalam', 'ಅಮೃತ ಕಾಲ', 'अमृत काल'), 372, 477,
+      local('A calm early slot', 'ಶಾಂತ ಮುಂಜಾನೆಯ ಸಮಯ', 'सुबह का शांत समय')),
     row('rahu', local('Rahu Kalam', 'ರಾಹು ಕಾಲ', 'राहु काल'), 474, 560, routine, { ...caution, past: true }),
     row('focus', local('Good for focused work', 'ಏಕಾಗ್ರ ಕೆಲಸಕ್ಕೆ ಒಳ್ಳೆಯದು', 'एकाग्र काम के लिए अच्छा'), 560, 645,
       local('Follow-ups and study may go smoothly', 'ಅಧ್ಯಯನ ಸುಗಮವಾಗಬಹುದು', 'पढ़ाई सहज हो सकती है'), { tone: 'Supportive', current: true }),
     row('yama', local('Yamaganda', 'ಯಮಗಂಡ', 'यमगण्ड'), 645, 730, routine, caution),
-    row('abhijit', local('Abhijit', 'ಅಭಿಜಿತ್', 'अभिजित'), 708, 753),
+    row('abhijit', local('Abhijit', 'ಅಭಿಜಿತ್', 'अभिजित'), 708, 753,
+      local('A short midday slot that may suit a start', 'ಹೊಸ ಆರಂಭಕ್ಕೆ ಹೊಂದಬಹುದಾದ ಮಧ್ಯಾಹ್ನದ ಸಮಯ', 'दोपहर का छोटा समय जो शुरुआत के लिए अनुकूल हो सकता है')),
     row('dur1', local('Durmuhurta', 'ದುರ್ಮುಹೂರ್ತ', 'दुर्मुहूर्त'), 753, 799, routine),
     row('gulika', local('Gulika', 'ಗುಳಿಕ', 'गुलिक'), 816, 901, routine, caution),
     row('dur2', local('Durmuhurta', 'ದುರ್ಮುಹೂರ್ತ', 'दुर्मुहूर्त'), 890, 936, routine),
-    row('vishti', local('Vishti karana', 'ವಿಷ್ಟಿ ಕರಣ', 'विष्टि करण'), 389, 915),
-    row('star', local('Moon enters Anuradha', 'ಚಂದ್ರ ಅನುರಾಧಾ ಪ್ರವೇಶ', 'चंद्रमा अनुराधा में'), 948, 948),
-    row('yoga', local('Sarvartha Siddhi yoga', 'ಸರ್ವಾರ್ಥ ಸಿದ್ಧಿ ಯೋಗ', 'सर्वार्थ सिद्धि योग'), 948, 1829),
+    row('vishti', local('Vishti karana', 'ವಿಷ್ಟಿ ಕರಣ', 'विष्टि करण'), 389, 915,
+      local('It may suit finishing work', 'ಕೆಲಸ ಮುಗಿಸಲು ಹೊಂದಬಹುದು', 'अधूरे काम पूरे कर सकते हैं')),
+    row('star', local('Moon enters Anuradha', 'ಚಂದ್ರ ಅನುರಾಧಾ ಪ್ರವೇಶ', 'चंद्रमा अनुराधा में'), 948, 948,
+      local('You can plan for a gentler evening', 'ಸಂಜೆ ಮೆಲ್ಲಗೆ ಸಾಗಬಹುದು', 'शाम हल्की रख सकते हैं')),
+    row('yoga', local('Sarvartha Siddhi yoga', 'ಸರ್ವಾರ್ಥ ಸಿದ್ಧಿ ಯೋಗ', 'सर्वार्थ सिद्धि योग'), 948, 1829,
+      local('Widely good, though gentler for you tonight', 'ಸಾಮಾನ್ಯವಾಗಿ ಒಳ್ಳೆಯದು, ಇಂದು ಸಂಜೆ ನಿಧಾನವಾಗಿ ಸಾಗಬಹುದು', 'आम तौर पर अच्छा समय, आप शाम हल्की रख सकते हैं')),
     row('evening', local('Easy evening', 'ಹಗುರ ಸಂಜೆ', 'सहज शाम'), 987, 1072,
       local('Family, friends, a calm call', 'ಕುಟುಂಬ, ಗೆಳೆಯರು, ಶಾಂತ ಕರೆ', 'परिवार, दोस्त, सुकून की बातचीत'), { best: true }),
   ];
   const dayTones = ['Supportive', 'Steady', 'Supportive', 'Supportive', 'Supportive', 'Supportive', 'Take care'] as const;
   return {
-    chips: [local('◐ Krishna Chaturdashi', '◐ ಕೃಷ್ಣ ಚತುರ್ದಶಿ', '◐ कृष्ण चतुर्दशी'),
-      local('◕ Masik Shivaratri tonight', '◕ ಇಂದು ಮಾಸಿಕ ಶಿವರಾತ್ರಿ', '◕ आज मासिक शिवरात्रि')],
+    chips: [local('Krishna Chaturdashi', 'ಕೃಷ್ಣ ಚತುರ್ದಶಿ', 'कृष्ण चतुर्दशी'),
+      local('Masik Shivaratri tonight', 'ಇಂದು ಮಾಸಿಕ ಶಿವರಾತ್ರಿ', 'आज मासिक शिवरात्रि')],
     week: dayTones.map((tone, index) => ({
       date: stamp(index + 7), day: weekday(locale, index + 7), number: String(index + 7),
       tone, keyDate: index === 1 || index === 6, today: index === 0,

@@ -403,4 +403,40 @@ messages:
     en: reflection
     kn: ಚಿಂತನೆ
     hi: चिंतन
+  today-verdict-Supportive:
+    en: "{name}, you may find it easier to move work forward today."
+    kn: "{name}, ಇಂದು ಕೆಲಸ ಮುಂದುವರಿಸುವುದು ಸುಲಭವಾಗಬಹುದು."
+    hi: "{name}, आज काम आगे बढ़ाना आसान हो सकता है।"
+  today-verdict-Steady:
+    en: "{name}, a familiar routine may suit today."
+    kn: "{name}, ಇಂದು ಪರಿಚಿತ ದಿನಚರಿ ಹೊಂದಬಹುದು."
+    hi: "{name}, आज परिचित दिनचर्या अनुकूल हो सकती है।"
+  today-verdict-Take care:
+    en: "{name}, you may prefer a lighter schedule today."
+    kn: "{name}, ಇಂದು ವಿರಾಮಕ್ಕೆ ಸಮಯ ಹೊಂದಬಹುದು."
+    hi: "{name}, आज हल्की दिनचर्या अनुकूल हो सकती है।"
+  today-ask-start:
+    en: When may I consider a new start?
+    kn: ಹೊಸ ಆರಂಭಕ್ಕೆ ಯಾವ ಸಮಯ ಹೊಂದಬಹುದು?
+    hi: नई शुरुआत के लिए कौन सा समय अनुकूल हो सकता है?
+  today-ask-period:
+    en: What may the current period mean for work?
+    kn: ಈ ಪ್ರಸ್ತುತ ದಶೆ ಕೆಲಸಕ್ಕೆ ಏನು ಸೂಚಿಸಬಹುದು?
+    hi: वर्तमान दशा काम के लिए क्या संकेत दे सकती है?
+  today-ask-saturn:
+    en: How can I plan spending during this Saturn phase?
+    kn: ಈ ಶನಿ ಹಂತದಲ್ಲಿ ಖರ್ಚನ್ನು ಹೇಗೆ ಯೋಜಿಸಬಹುದು?
+    hi: शनि के इस चरण में खर्च की योजना कैसे बना सकते हैं?
+  today-ask-birth-time:
+    en: How can I find a birth time?
+    kn: ಜನ್ಮ ಸಮಯ ಹೇಗೆ ತಿಳಿಯಬಹುದು?
+    hi: अपना जन्म समय कैसे जान सकते हैं?
+  today-may-favour:
+    en: Some tasks may suit the Moon's current star.
+    kn: ಕೆಲವು ಕೆಲಸಗಳಿಗೆ ಈಗಿನ ಚಂದ್ರ ನಕ್ಷತ್ರ ಹೊಂದಬಹುದು.
+    hi: चंद्रमा का वर्तमान नक्षत्र कुछ कामों के लिए अनुकूल हो सकता है।
+  today-go-easy:
+    en: Some plans may benefit from more time.
+    kn: ಕೆಲವು ಯೋಜನೆಗಳಿಗೆ ಹೆಚ್ಚು ಸಮಯ ನೆರವಾಗಬಹುದು.
+    hi: कुछ योजनाओं में अधिक समय मदद कर सकता है।
 period_v3: {approval: draft, native_review: {kn: pending, hi: pending}, tag: MODERN/POPULAR, verification: editorial-no-classical-claim, locator: bhava360-period-v3}

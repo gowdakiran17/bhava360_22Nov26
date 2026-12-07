@@ -97,9 +97,13 @@ export async function mockAccount(page: Page, locale: Locale = 'en', staleAfterS
         instantUtc: startUtc, localDate: '2027-01-08', start: '2027-01-01', end: '2027-01-31',
         timeZone: 'Asia/Kolkata', period,
         feed: {
-          headline: tone, reading: people[index].display_name + ' · ' + tone,
+          headline: tone, verdict: people[index].display_name + ' · ' + tone,
           detail: [catalogue(locale).homeLaneGoodWindow], areas: [], strip: [],
           highlights: [{ date: keyDay, text: tone }], ahead: [{ date: keyDay, text: tone }],
+          weekDays: Array.from({ length: 7 }, (_, day) => ({
+            date: '2027-01-' + String(day + 4).padStart(2, '0'), tone: active ? 'Steady' : 'Supportive',
+          })),
+          askSuggestions: [c.homeAskWork, c.homeAskMoney, c.homeAskFamily],
           bestDays: [], life: null,
           month: {
             days: [{ date: '2027-01-10', tone: active ? 'Steady' : 'Supportive' },
@@ -108,8 +112,9 @@ export async function mockAccount(page: Page, locale: Locale = 'en', staleAfterS
           },
           times: { best: null, good: [{ startUtc, endUtc }], avoid: [], noWindow: null },
           panchang: {
-            tithi: { name: tone, until: endUtc }, nakshatra: { name: tone, from: startUtc },
-            yoga: { name: tone, from: startUtc }, rise: null, set: null,
+            tithi: { name: tone, until: endUtc }, nextTithi: { name: tone, until: '2027-01-09T07:00:00Z' },
+            nakshatra: { name: tone, from: startUtc },
+            yoga: { name: tone, from: startUtc }, rise: '2027-01-08T01:00:00Z', set: '2027-01-08T12:30:00Z',
           },
         },
       } });

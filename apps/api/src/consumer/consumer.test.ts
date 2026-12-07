@@ -1513,3 +1513,46 @@ it('reuses seeded IDs and saves gazetteer and rounded pin locations on demand', 
     db.release();
   }
 });
+
+it('updates Home when one session switches among the five synthetic birth profiles', async () => {
+  const { rows: [owner] } = await pool.query('INSERT INTO users DEFAULT VALUES RETURNING id');
+  const token = randomBytes(32).toString('base64url');
+  const auth = '__Host-bhava-consumer=' + token;
+  const route = 'home?period=today&date=2026-12-07&lang=en';
+  try {
+    await pool.query(
+      "INSERT INTO sessions(user_id,token_hash,expires_at) VALUES ($1,$2,now()+interval '1 day')",
+      [owner.id, tokenHash(settings, token)],
+    );
+    const { rows: fixtures } = await pool.query<{ id: string; display_name: string }>(
+      `INSERT INTO profiles(user_id,display_name,local_date,local_time,iana_zone,place_id,birth_instant,time_precision,relation)
+       SELECT $1, f.name, f.dob::date, f.born::time, p.iana_zone, p.id,
+         (f.dob::date + f.born::time) AT TIME ZONE p.iana_zone,
+         (CASE WHEN f.name='Dev' THEN 'unknown' ELSE 'known' END)::birth_precision, 'other'
+       FROM (VALUES
+         ('Asha','1999-01-20','14:00','Bengaluru'), ('Ravi','1985-08-03','14:10','Mysuru'),
+         ('Meera','2001-12-21','22:30','Delhi'), ('Kabir','1978-06-09','07:15','Mumbai'),
+         ('Dev','1995-01-05','12:00','Chennai')
+       ) AS f(name, dob, born, city)
+       JOIN LATERAL (SELECT id, iana_zone FROM places WHERE city=f.city ORDER BY id LIMIT 1) p ON true
+       RETURNING id, display_name`,
+      [owner.id],
+    );
+    expect(fixtures).toHaveLength(5);
+    const verdicts = new Set<string>();
+    const readings = new Set<string>();
+    for (const profile of fixtures) {
+      expect((await call('profiles/' + profile.id + '/switch', 'POST', {}, auth)).status).toBe(200);
+      const response = await call(route, 'GET', undefined, auth);
+      expect(response.status).toBe(200);
+      const dto = await response.json();
+      expect(dto).toMatchObject({ profileId: profile.id, name: profile.display_name, feed: { verdict: expect.any(String) } });
+      verdicts.add(dto.feed.verdict);
+      readings.add(JSON.stringify([dto.city, dto.feed.today, dto.feed.nextStartDay, dto.feed.nextGoGently, dto.feed.dasha, dto.feed.weekDays]));
+    }
+    expect([...verdicts], 'each fixture has its own verdict').toHaveLength(5);
+    expect([...readings], 'each fixture has its own city and timing content').toHaveLength(5);
+  } finally {
+    await pool.query('DELETE FROM users WHERE id=$1', [owner.id]);
+  }
+}, 120000);

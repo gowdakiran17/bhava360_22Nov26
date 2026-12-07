@@ -276,7 +276,8 @@ it.each(['en', 'kn', 'hi'] as const)(
         '2027-01-08',
       );
       const f = dto.feed!;
-      const json = JSON.stringify(dto).normalize('NFC');
+      const { dasha, jupiter, saturn, askSuggestions, ...readingFeed } = f;
+      const json = JSON.stringify(readingFeed).normalize('NFC');
       expect(json).not.toMatch(planetNames);
       expect(json).not.toMatch(/\b(?:transits?|chapter ruler|sign of your|birth placement)\b|ಸಂಚಾರ|ರಾಶಿ|ಅಧಿಪತಿ|गोचर|स्वामी|जन्म[ -]कुंडली/iu);
       expect(homeSentences(f.headline, locale)).toHaveLength(1);
@@ -316,3 +317,34 @@ it.each([['en', 'Shobhana'], ['kn', 'ಶೋಭನ'], ['hi', 'शोभन']] as 
     expect(dto.feed?.panchang.yoga.name).toBe(yoga);
   },
 );
+
+it('returns profile-specific timing and safe day segments for Home v13', async () => {
+  const { permitsPersonalTiming } = await import('./home-today');
+  const profilesForHome = await Promise.all([0, 1, 2, 3, 4].map(index =>
+    buildHome({ ...profile(index), id: String(9000000001 + index) }, 'today', 'en', new Set(), true,
+      'test', null, new Date('2026-12-07T04:40:00Z'))));
+  const [asha, , meera, kabir, dev] = profilesForHome.map(dto => dto.feed!);
+  expect(asha.nextStartDay).toBeTruthy();
+  expect(meera.nextStartDay).toBeTruthy();
+  expect(asha.nextStartDay?.startUtc).not.toBe(meera.nextStartDay?.startUtc);
+  // Both natal Moons are in Aquarius. The same Moon transit applies to each.
+  expect(asha.nextGoGently).toEqual(meera.nextGoGently);
+  expect(asha.nextGoGently?.startUtc).not.toBe(kabir.nextGoGently?.startUtc);
+  expect(dev.dasha).toBeNull();
+  expect(dev.nextStartDay?.personal).toBe(false);
+  expect(dev.saturn?.available).toBe(true);
+  expect(dev.jupiter?.direction).toBeTruthy();
+  expect(dev.nextGoGently).toBeTruthy();
+  expect(dev.today?.segments.every(segment => segment.taraDirection === null)).toBe(true);
+  expect(dev.today?.segments.some(segment => segment.chandraDirection !== null)).toBe(true);
+  expect(new Set(profilesForHome.map(dto => dto.feed?.verdict)).size).toBe(5);
+  for (const { feed } of profilesForHome) {
+    const segments = feed!.today!.segments;
+    expect(segments.length).toBeGreaterThan(0);
+    for (const segment of segments) expect(Object.keys(segment).sort()).toEqual(
+      ['chandraDirection', 'chandrashtama', 'endUtc', 'startUtc', 'taraDirection']);
+    const { best, good } = feed!.times;
+    expect([...good, ...(best ? [best] : [])].every(window => permitsPersonalTiming(window, segments))).toBe(true);
+    expect(JSON.stringify(feed)).not.toMatch(/\b(?:doomed|guaranteed|destined|danger|curse|gemstones?|paid remed(?:y|ies))\b|\b(?:tara|house)\s*\d+|\b\d+(?:st|nd|rd|th) house\b/i);
+  }
+}, 180000);

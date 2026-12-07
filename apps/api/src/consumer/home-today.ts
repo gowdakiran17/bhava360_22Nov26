@@ -1,0 +1,98 @@
+import { calendarDate, localDayBounds, startOfCivilDay } from '@bhava360/core';
+import type { Locale } from '@bhava360/i18n';
+import { message } from '@bhava360/interpretation';
+import type { HomeProfile } from './home';
+import { buildPanchangPlus } from './panchang-plus';
+import { buildFestivals } from './festivals';
+import { buildEclipses } from './eclipses';
+import { getConsumerTodayFacts, getVedicEngine } from './runtime';
+
+type Today = Awaited<ReturnType<typeof getConsumerTodayFacts>>['today'];
+type Range = { startUtc: string; endUtc: string };
+export function publicSegments(segments: Today['segments']) {
+  return segments.map(({ startUtc, endUtc, taraDirection, chandraDirection, chandrashtama }) =>
+    ({ startUtc, endUtc, taraDirection, chandraDirection, chandrashtama }));
+}
+
+export function overlaps(a: Range, b: Range) {
+  return Date.parse(a.startUtc) < Date.parse(b.endUtc) && Date.parse(b.startUtc) < Date.parse(a.endUtc);
+}
+
+export function permitsPersonalTiming(window: Range, segments: ReturnType<typeof publicSegments>) {
+  return !segments.some(segment => overlaps(window, segment) &&
+    (segment.taraDirection === 'caution' || segment.chandraDirection === 'caution' || segment.chandrashtama));
+}
+
+export function todayCopy(locale: Locale, key: string) {
+  return message('modules/home/copy.yaml#messages/today-' + key, locale) ?? null;
+}
+
+export async function homeTodayCalendar(
+  profile: HomeProfile, today: Today, instantUtc: string, locale: Locale,
+  approved: ReadonlySet<string>, environment: string,
+) {
+  const { timeZone, latitude, longitude } = profile;
+  const now = new Date(instantUtc);
+  const localDate = calendarDate({ instantUtc, timeZone });
+  const dayStart = new Date(startOfCivilDay(localDate, timeZone));
+  const dateAt = (i: number) => localDayBounds(instantUtc, timeZone, i).date;
+  const nextMonth = dateAt(30).slice(0, 7);
+  const [plus, ...festivals] = await Promise.all([
+    buildPanchangPlus(profile, 'yogas', locale, approved, true, environment, null, dayStart),
+    ...[...new Set([localDate.slice(0, 7), nextMonth])].map(month =>
+      buildFestivals(profile, month, true, environment, null, now)),
+  ]);
+  const eclipse = await buildEclipses(profile, true, environment, null, now);
+  const yogas = plus.feed?.view === 'yogas' ? plus.feed.yogas : [];
+  const personal = profile.timePrecision !== 'unknown';
+  const dateOf = (value: string) => calendarDate({ instantUtc: value, timeZone });
+  const futureYogas = yogas.map(yoga => ({ ...yoga, date: dateOf(yoga.startUtc) }))
+    .filter(yoga => yoga.date > localDate && yoga.date < dateAt(30))
+    .sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc));
+  const byDay = new Map<string, Promise<ReturnType<typeof publicSegments>>>();
+  byDay.set(localDate, Promise.resolve(publicSegments(today.segments)));
+  function segmentsFor(date: string) {
+    let result = byDay.get(date);
+    if (!result) {
+      result = getConsumerTodayFacts(profile.id, {
+        birthInstantUtc: profile.birthInstantUtc, timePrecision: profile.timePrecision, timeZone, latitude, longitude,
+        localDate: date, timingCity: { timeZone, latitude, longitude },
+      }).then(facts => publicSegments(facts.today.segments));
+      byDay.set(date, result);
+    }
+    return result;
+  }
+  let nextStartDay: (typeof yogas)[number] & { personal: boolean } | null = null;
+  for (const yoga of futureYogas) {
+    if (personal) {
+      const support = (segment: Awaited<ReturnType<typeof segmentsFor>>[number]) =>
+        segment.taraDirection === 'support' && overlaps(yoga, segment);
+      const starts = await segmentsFor(yoga.date);
+      const endDate = dateOf(yoga.endUtc);
+      if (!starts.some(support) && (endDate === yoga.date || !(await segmentsFor(endDate)).some(support))) continue;
+    }
+    nextStartDay = { ...yoga, personal };
+    break;
+  }
+  let nextGoGently: Range | null = null;
+  if (today.segments.some(segment => segment.chandraDirection !== null)) {
+    const engine = await getVedicEngine();
+    const moon = engine.computeGochara({
+      timeZone, latitude, longitude, birthInstantUtc: profile.birthInstantUtc,
+      timePrecision: profile.timePrecision, movers: ['moon'], scope: 'window',
+      atUtc: instantUtc, startUtc: dayStart.toISOString(), endUtc: startOfCivilDay(dateAt(33), timeZone),
+    }).admin.rows[0];
+    const next = moon.windows.find(window => window.moonHouse === 8 && Date.parse(window.startUtc) > now.getTime());
+    if (next) nextGoGently = { startUtc: next.startUtc, endUtc: next.endUtc };
+  }
+  const festivalRows = festivals.flatMap(result => result.feed?.festivals ?? []);
+  const visible = eclipse.feed?.nextVisible;
+  return {
+    nextStartDay, nextGoGently,
+    todayFestivals: festivalRows.filter(row => row.date === localDate),
+    upcomingFestivals: festivalRows.filter(row => row.date > localDate &&
+      ['ekadashi', 'utpanna', 'mokshada', 'amavasya', 'vinayaka', 'sankashti', 'sankranti', 'dhanu'].includes(row.id)),
+    todayYogas: yogas.filter(row => row.date === localDate),
+    nextVisible: visible ? { kind: visible.kind, maximumUtc: visible.maximumUtc } : null,
+  };
+}

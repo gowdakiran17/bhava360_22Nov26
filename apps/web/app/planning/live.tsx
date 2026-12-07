@@ -24,7 +24,7 @@ const initial: View = {
   active: null,
 };
 
-export function Planner({ locale }: { locale: Locale }) {
+export function Planner({ locale, initialDate, initialWeek }: { locale: Locale; initialDate?: string; initialWeek?: boolean }) {
   const [view, setView] = useDailyView(initial, 'planner', locale, { showErrorsAfterEmpty: true });
   const [revision, refresh] = useState(0);
   const [activity, setActivity] = useState<Activity>('plannerVehicle');
@@ -183,7 +183,7 @@ export function Planner({ locale }: { locale: Locale }) {
   const c = catalogue(locale);
   const picks = { [activity]: currentDates?.picks ?? [] };
   return (
-    <PlannerView
+    <PlannerView initialDate={initialDate} initialWeek={initialWeek}
       activity={activity}
       changeActivity={setActivity}
       key={view.active ?? ''}

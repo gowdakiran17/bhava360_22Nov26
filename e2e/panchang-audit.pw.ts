@@ -6,7 +6,7 @@ import type { HomeDTO } from '../apps/api/src/consumer/home';
 import type { PanchangDTO } from '../apps/api/src/consumer/panchang';
 import type { PlannerDTO } from '../apps/api/src/consumer/planner';
 import type { FestivalsDTO } from '../apps/api/src/consumer/festivals';
-import { timeRangeFormatter } from '../apps/web/lib/time-range';
+import { localizedDateTime, timeRangeFormatter } from '../apps/web/lib/time-range';
 
 const copy = catalogue('en');
 const run = promisify(execFile);
@@ -50,8 +50,10 @@ test('vara follows sunrise and the four named ranges match Home, Panchang and Pl
   await expect(vara).toContainText(copy.panSunriseDay);
 
   await page.goto('/?lang=en');
+  await page.locator('#home-times').getByRole('button', { name: new RegExp(copy.homeFullDay) }).click();
+  const full = page.getByRole('dialog', { name: copy.homeV13FullDay });
   for (const window of [ranges.abhijit, ranges.rahu, ranges.yamaganda, ranges.gulika])
-    await expect(page.locator('.home-section.times').getByText(format(window), { exact: true })).toBeVisible();
+    await expect(full.getByText(format(window), { exact: true }).first()).toBeVisible();
 
   await page.goto('/planning?lang=en');
   for (const window of [ranges.abhijit, ranges.rahu, ranges.yamaganda, ranges.gulika])
@@ -64,24 +66,22 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.emulateMedia({ colorScheme });
     await page.goto('/?lang=en');
-    const strip = page.locator('.home-section.panchang');
-    await expect(strip).toContainText(home.feed!.panchang.tithi.name);
-    await strip.getByRole('button', { name: new RegExp(copy.homeMore) }).click();
-    const dialog = page.getByRole('dialog', { name: copy.homeTodayPanchang });
-    await expect(dialog).toContainText(home.feed!.panchang.tithi.name);
-    await expect(dialog.getByRole('link', { name: copy.panTitle })).toHaveAttribute('href', '/panchang?lang=en');
+    const sky = page.locator('#home-sky');
+    await expect(sky).toContainText(home.feed!.panchang.tithi.name);
+    await expect(sky.getByRole('link', { name: new RegExp(copy.panTitle) })).toHaveAttribute('href', '/planning/panchang?lang=en');
     await page.clock.setFixedTime(new Date('2026-12-05T19:23:00Z'));
-    await expect(dialog).toContainText(home.feed!.panchang.nextTithi.name);
-    await expect(strip).toContainText(home.feed!.panchang.nextTithi.name);
-    await page.screenshot({ path: `artifacts/screens/panchang-audit/home-panchang-${colorScheme}.png` });
-    await page.keyboard.press('Escape');
-    await page.clock.setFixedTime(new Date('2026-12-05T20:04:00Z'));
-    await page.locator('.home-section.times').getByRole('button', { name: new RegExp(copy.homeFullDay) }).click();
-    const full = page.getByRole('dialog', { name: copy.homeFullDay });
-    await expect(full).toContainText(/1:34\s*AM/i);
-    await page.clock.setFixedTime(new Date('2026-12-05T20:06:00Z'));
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await expect(full).toContainText(/1:36\s*AM/i);
+    await expect(sky).toContainText(home.feed!.panchang.nextTithi.name);
+    await page.screenshot({ path: `artifacts/screens/panchang-audit/home-panchang-${colorScheme}.png` });
+    await page.locator('#home-times').getByRole('button', { name: new RegExp(copy.homeFullDay) }).click();
+    const full = page.getByRole('dialog', { name: copy.homeV13FullDay });
+    await expect(full).toBeVisible();
+    await expect(full).toContainText(copy.panRahu);
+    const marker = full.locator('.today-track-line i');
+    await expect(marker).toHaveCount(0);
+    await page.clock.setFixedTime(new Date('2026-12-06T02:36:00Z'));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(marker).toBeVisible();
     await page.screenshot({ path: `artifacts/screens/panchang-audit/home-day-${colorScheme}.png` });
   });
 }
@@ -101,11 +101,13 @@ test('December festivals show dates and prefer specific names', async ({ page })
 
 for (const [locale, yoga] of [['kn', 'ಶೋಭನ'], ['hi', 'शोभन']] as const) {
   test(`Home and Panchang agree on the ${locale} yoga and display local clock times`, async ({ page }) => {
-    await setup(page, locale);
+    const { home } = await setup(page, locale);
     await page.goto('/?lang=' + locale);
-    const strip = page.locator('.home-section.panchang');
-    await expect(strip).toContainText(yoga);
-    await expect(strip).toContainText('7:53');
+    const strip = page.locator('#home-sky');
+    await expect(strip).toContainText(yoga, { timeout: 15000 });
+    const clock = localizedDateTime(locale, { timeZone: home.timeZone, hour: 'numeric' });
+    await expect(strip.locator('.today-tiles').getByText(yoga, { exact: true }).locator('..'))
+      .toContainText(clock(new Date(home.feed!.panchang.yoga.until!)));
     await expect(strip).not.toContainText(/\b(?:am|pm|ist)\b/i);
 
     await page.goto('/panchang?lang=' + locale);

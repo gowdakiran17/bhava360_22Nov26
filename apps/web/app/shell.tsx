@@ -79,11 +79,7 @@ export function Shell({
     <main className="phone-shell" lang={locale}>
       {active === 'home' ? (
         (galleryHome ?? (
-          <Home
-            locale={locale}
-            planningHref={hrefs.planning}
-            askHref={hrefs.ask}
-          />
+          <Home locale={locale} />
         ))
       ) : active === 'chart' ? (
         chart

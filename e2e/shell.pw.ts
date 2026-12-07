@@ -15,6 +15,7 @@ for (const lang of ['en', 'kn', 'hi'] as const)
         test.setTimeout(120000);
         await page.emulateMedia({ colorScheme: theme });
         const c = catalogue(lang);
+        await page.route(/\/consumer\/(session|profiles)$/, route => route.fulfill({ status: 401 }));
         for (const route of routes) {
           const slug = route.slice(1) || 'home';
           await page.setViewportSize({ width: 390, height: 844 });
@@ -23,12 +24,9 @@ for (const lang of ['en', 'kn', 'hi'] as const)
           await expect(page.locator('html')).toHaveAttribute('lang', lang);
           if (route === '/') {
             await expect(page.locator('.hero-copy p')).not.toHaveText(c.sampleHeroDate);
-            await expect(page.locator('.home-section h2')).toHaveText([
-              c.homeToday,c.homeGoodTimes,c.homeLife,c.homeAhead,c.homeAsk,c.homePanchang,
-            ]);
-            await expect(page.locator('.period .reading')).toHaveCount(0);
-            await expect(page.locator('.period [data-testid="ToneTag"]')).toHaveCount(0);
-            await expect(page.locator('.home-content')).not.toContainText(/sample/i);
+            await expect(page.getByText(c.loginToSeeDay)).toBeVisible({ timeout: 20000 });
+            await expect(page.locator('.today-content')).toHaveCount(0);
+            await expect(page.locator('.today-sample')).toHaveCount(0);
           }
           if (route === '/ask')
             await expect(page.getByRole('navigation')).toHaveCount(0);
@@ -129,6 +127,9 @@ test('tab history, settings, signed-out language persistence and sheets', async 
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('You can manage profiles, reminders and privacy choices in Me.');
   const close = dialog.getByRole('button', { name: 'Close' });
+  await dialog.evaluate(async element => {
+    await Promise.all(element.getAnimations().map(animation => animation.finished));
+  });
   const box = await close.boundingBox();
   expect(box?.width).toBeGreaterThanOrEqual(44);
   expect(box?.height).toBeGreaterThanOrEqual(44);

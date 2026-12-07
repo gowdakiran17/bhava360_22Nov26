@@ -17,7 +17,7 @@ import {
 } from '@bhava360/ui';
 import { activities, type Activity, type DayData, type PlannerData } from './data';
 import { SignInCard } from '../signin/sign-in-card';
-import { Month } from './month';
+import { Month, Week } from './month';
 import { Ask, BestDates, Care, GoodTimes, Reminders } from './sections';
 import { Day } from './day';
 import './planner.css';
@@ -42,6 +42,8 @@ export function PlannerView({
   datesState,
   retryDates,
   loadCalendar,
+  initialDate,
+  initialWeek = false,
 }: {
   locale: Locale;
   profile?: string;
@@ -58,6 +60,8 @@ export function PlannerView({
   changeActivity?: (activity: Activity) => void;
   datesState?: 'loading' | 'ready' | 'error';
   retryDates?: () => void;
+  initialDate?: string;
+  initialWeek?: boolean;
   loadCalendar?: (query: Record<string, string>, signal: AbortSignal) => Promise<PlannerData>;
 }) {
   const c = catalogue(locale);
@@ -70,7 +74,25 @@ export function PlannerView({
   const setActivity = changeActivity ?? setSampleActivity;
   const purchase = activity === 'plannerVehicle';
   const picks = data?.picks[activity] ?? [];
-  const [month, setMonth] = useState<string>();
+  const requested = initialDate && /^\d{4}-\d{2}-\d{2}$/.test(initialDate)
+    && new Date(initialDate).toJSON()?.slice(0, 10) === initialDate ? initialDate : undefined;
+  const [showWeek, setShowWeek] = useState(initialWeek);
+  const [weekFocus, setWeekFocus] = useState(requested);
+  const [month, setMonth] = useState(() => requested?.slice(0, 7));
+  const openedDate = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!requested || requested === openedDate.current || !active || !data) return;
+    openedDate.current = requested;
+    openDate(requested);
+  }, [requested, locale, active, data]);
+
+  function openDate(date: string) {
+    const title = new Intl.DateTimeFormat(locale, {
+      weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC',
+    }).format(new Date(date));
+    setOverlay({ kind: 'day', number: Number(date.slice(-2)), date, title });
+  }
+
   const [monthData, setMonthData] = useState<PlannerData>();
   const [monthError, setMonthError] = useState(false);
   const [monthRetry, retryMonth] = useState(0);
@@ -219,8 +241,17 @@ export function PlannerView({
                 (sample ? c.sampleMonthSubtitle : c.homeYourMonth)}
             </h2>
           </header>
+          {data?.month && !sample && <div className="plan-activities" aria-label={c.homePeriodLabel}>
+            <Chip selected={showWeek} onClick={() => setShowWeek(true)}>{c.homeTabWeek}</Chip>
+            <Chip selected={!showWeek} onClick={() => setShowWeek(false)}>{c.homeTabMonth}</Chip>
+          </div>}
           <div id="plan-dates" ref={calendar}>
-            <Month
+            {showWeek && data?.month ? <Week c={c} locale={locale} data={calendarData}
+              date={weekFocus ?? data.month + '-' + String(data.currentDay).padStart(2, '0')}
+              today={data.month + '-' + String(data.currentDay).padStart(2, '0')}
+              onDay={openDate}
+              onMove={date => { setWeekFocus(date); setMonth(date.slice(0, 7)); }}
+            /> : <Month
               c={c}
               locale={locale}
               data={calendarData}
@@ -232,7 +263,7 @@ export function PlannerView({
               selected={selectedDay}
               onDay={day}
               onMove={loadCalendar && visibleMonth ? moveMonth : undefined}
-            />
+            />}
           </div>
           {state === 'error' && retry && (
             <button type="button" className="plan-link" onClick={retry}>

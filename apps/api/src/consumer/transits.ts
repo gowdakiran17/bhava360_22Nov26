@@ -1,5 +1,6 @@
 import type { PhrasingPort } from '@bhava360/ai';
 import { projectGochara, projectVedicTransitAreas } from '@bhava360/engine-vedic';
+import { kbJson } from '@bhava360/core/kb-json';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { glossaryTerm, label, reading, fromVedicTransitAreas, homeContent, homeCopySelection, validPhrasing } from '@bhava360/interpretation';
 import { chartContext } from './chart-context';
@@ -24,6 +25,7 @@ export async function buildTransits(
   pin: string | null,
   now = new Date(),
   phrasingPort?: PhrasingPort,
+  homeSummary = false,
 ) {
   const context = chartContext(profile, locale, environment, pin, now, 'transits-' + view, phrasingPort);
   const { meta, planet } = context;
@@ -43,7 +45,7 @@ export async function buildTransits(
   const horizon = view === 'sky' ? 1100 : 13150;
   const facts = natalEngine.computeGochara({
     ...input, atUtc: instantUtc, startUtc: view === 'sky' ? instantUtc : days(-3653),
-    endUtc: days(horizon), movers: view === 'sky' ? undefined : ['saturn'],
+    endUtc: days(horizon), movers: view === 'sky' ? homeSummary ? ['jupiter', 'saturn'] : undefined : ['saturn'],
   });
   const { rows, saturn } = facts.admin;
   const publicLine = (text?: string | null) => {
@@ -70,6 +72,7 @@ export async function buildTransits(
   const upcomingReturn = returned && Date.parse(returned.startUtc) > at
     ? returned.startUtc : null;
   async function areaLines() {
+    if (homeSummary) return [];
     const engine = await getVedicTransitAreaEngine();
     const areaFacts = engine.computeFacts({
       ...input, windowStartUtc: instantUtc, windowEndUtc: days(1),
@@ -95,6 +98,19 @@ export async function buildTransits(
     const planetCopy = { sun: c.chartPlanetThemeSun, moon: c.chartPlanetThemeMoon, mars: c.chartPlanetThemeMars,
       mercury: c.chartPlanetThemeMercury, jupiter: c.chartPlanetThemeJupiter, venus: c.chartPlanetThemeVenus,
       saturn: c.chartPlanetThemeSaturn, rahu: c.chartPlanetThemeRahu, ketu: c.chartPlanetThemeKetu };
+    const direction = (house: number | null | undefined) => {
+      if (house == null) return null;
+      const value = kbJson('admin/vedic').rules['vedic.transits.jupiter-moon-house-' + house]?.rule.evidence.direction;
+      return value === 'support' || value === 'neutral' || value === 'caution' ? value : null;
+    };
+    const jupiter = windows.find(({ row }) => row.body === 'jupiter');
+    const jupiterFromMoon = jupiter && jupiter.row.moonHouse !== null ? {
+      direction: direction(jupiter.row.moonHouse),
+      until: jupiter.current?.endUtc ?? null,
+      next: jupiter.next ? { direction: direction(jupiter.next.moonHouse), startUtc: jupiter.next.startUtc,
+        endUtc: jupiter.next.endUtc } : null,
+      reading: forRow(jupiter.row),
+    } : null;
     const movers = windows.map(({ row, current, next }) => ({
       body: row.body, name: planet(row.body), sign: current ? sign(current.sign) : null,
       next: next ? { sign: sign(next.sign), startUtc: next.startUtc } : null,
@@ -110,7 +126,7 @@ export async function buildTransits(
     const move = await context.reading('move', moveText ? [moveText] : []);
     const moon = movers.find(p => p.body === 'moon')?.text ?? null;
     return { ...meta, feed: {
-      view, movers, areas, move, moon, phase: currentPhase, phaseAvailable: saturn !== null,
+      view, movers, jupiterFromMoon, areas, move, moon, phase: currentPhase, phaseAvailable: saturn !== null,
       cycleEnd: activeEpisode?.endUtc ?? null,
     } };
   }

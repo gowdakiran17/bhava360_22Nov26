@@ -353,7 +353,7 @@ export async function consumer(
         const localDate = calendarDate({ instantUtc: now.toISOString(), timeZone: input.timeZone });
         const dayEnd = Date.parse(calendarWindow(localDate, 'day', input.timeZone).endUtc);
         const clockSensitive = pin === null && (['panchang', 'panchang-plus', 'eclipses'].includes(route) ||
-          (route === 'brands' && params.has('brand')));
+          (route === 'brands' && params.has('brand')) || (route === 'home' && period === 'today'));
         const expiresAt = clockSensitive ? Math.min(dayEnd, now.getTime() + 5 * 60_000) : dayEnd;
         const key = createHash('sha256').update(JSON.stringify([
           session.user_id, input, partner && toInput(partner), pair?.map(toInput),

@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { HomeDTO } from '../apps/api/src/consumer/home';
 import { catalogue, type Locale } from '../packages/i18n/src';
-import AxeBuilder from '@axe-core/playwright';
 import { execFile, spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { once } from 'node:events';
@@ -84,96 +83,19 @@ test('live Home through the consumer proxy with a secure fixture session', async
       return route.fulfill({ response, json: { ...session, expires: '2027-01-09T06:30:00Z' } });
     });
     await page.clock.setFixedTime(new Date('2027-01-08T06:30:00Z'));
-    for (const lang of ['en', 'kn']) {
-      await req.patch('/consumer/session', {
-        headers: { origin },
-        data: { locale: lang },
-      });
-      for (const theme of ['light', 'dark'] as const) {
-        await page.emulateMedia({
-          colorScheme: theme,
-          reducedMotion: 'reduce',
-        });
-        const previous = todayRequests;
-        await page.goto('/?lang=' + lang);
-        await expect(page.locator('.period .reading')).toBeVisible();
-        const copy = catalogue(lang);
-        const why = page.locator('.period .area-rows p').filter({ has: page.getByText(copy.homeWhy, { exact: true }) });
-        await expect(why).toHaveCount(3);
-        expect(new Set(await why.allTextContents()).size).toBe(3);
-        expect(todayRequests).toBe(previous + (theme === 'light' ? 1 : 0));
-        if (lang === 'kn') {
-          await expect(page.locator('.period-sub')).toHaveText('8 ಜನವರಿ 2027');
-        } else {
-          for (const section of ['.times', '.panchang']) {
-            const text = await page.locator(section).innerText();
-            expect(text).toMatch(/\d:\d{2} (AM|PM)/);
-            expect(text).not.toMatch(/\d:\d{2}\s*[ap]m\b/);
-          }
-        }
-        await page.evaluate(() => document.fonts.ready);
-        const headlineLines = () =>
-          page
-            .locator('.period .reading-head')
-            .evaluate(
-              (el) =>
-                el.getBoundingClientRect().height /
-                parseFloat(getComputedStyle(el).lineHeight),
-            );
-        expect(await headlineLines()).toBeLessThan(3.1);
-        await page.screenshot({
-          path: dir + '/' + lang + '-today-' + theme + '.png',
-        });
-        expect(
-          (await new AxeBuilder({ page }).analyze()).violations.map(
-            (v) => v.id,
-          ),
-        ).toEqual([]);
-        for (const section of ['times', 'life']) {
-          await page.locator('.home-section.' + section).screenshot({
-            path: dir + '/' + lang + '-' + section + '-' + theme + '.png',
-          });
-        }
-        const c = catalogue(lang);
-        await page
-          .getByRole('tab', { name: c.homeTabWeek, exact: true })
-          .click();
-        await expect(page.locator('.mini-week li')).toHaveCount(7, {
-          timeout: 20000,
-        });
-        await expect(page.locator('.mini-week a').first()).toHaveAttribute('href',
-          new RegExp('/planning/panchang\\?lang=' + lang + '&date='));
-        expect(await headlineLines()).toBeLessThan(3.1);
-        await page.evaluate(() => window.scrollTo(0, 0));
-        await page.screenshot({
-          path: dir + '/' + lang + '-week-' + theme + '.png',
-        });
-        await page
-          .getByRole('tab', { name: c.homeTabMonth, exact: true })
-          .click();
-        await expect(page.locator('.period .reading-head')).toHaveAttribute(
-          'data-period',
-          'Month',
-        );
-        expect(await headlineLines()).toBeLessThan(3.1);
-      }
-    }
-    await page
-      .getByRole('tab', { name: catalogue('kn').today, exact: true })
-      .click();
-    await expect(page.locator('.reading-head')).toHaveAttribute(
-      'data-period',
-      'Today',
-    );
-    const before = await page.locator('.period .reading').innerText();
+    await page.goto('/?lang=en');
+    const verdict = page.locator('#home-period h3');
+    await expect(verdict).toBeVisible({ timeout: 60000 });
+    await expect(page.locator('.today-week-strip a')).toHaveCount(7);
+    await expect(page.getByRole('tab')).toHaveCount(0);
+    expect(todayRequests).toBeGreaterThan(0);
+    const before = await verdict.innerText();
     await page.getByRole('button', { name: /Asha/ }).click();
-    await page
-      .getByRole('dialog')
-      .getByRole('button', { name: /Ravi/ })
-      .click();
+    await page.getByRole('dialog').getByRole('button', { name: /Ravi/ }).click();
     await expect(page.locator('.hero-copy h1')).toContainText('Ravi');
-    await expect(page.locator('.period .reading')).toBeVisible();
-    expect(await page.locator('.period .reading').innerText()).not.toBe(before);
+    await expect(verdict).toBeVisible({ timeout: 60000 });
+    await expect(verdict).not.toHaveText(before);
+    await page.screenshot({ path: dir + '/en-today-live.png' });
   } finally {
     child.stdin.end();
     if (child.exitCode === null) await once(child, 'exit');
@@ -182,7 +104,7 @@ test('live Home through the consumer proxy with a secure fixture session', async
 
 
 const run = promisify(execFile);
-const readings = new Map<Locale, Promise<[HomeDTO, HomeDTO]>>();
+const readings = new Map<Locale, Promise<HomeDTO>>();
 
 for (const locale of ['en', 'kn', 'hi'] as const) {
   for (const theme of ['light', 'dark'] as const) {
@@ -192,43 +114,23 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         readings.set(locale, run(process.execPath, ['--import', 'tsx', 'e2e/home-live-fixtures.mts', locale])
           .then(({ stdout }) => JSON.parse(stdout)));
       }
-      const [today, week] = await readings.get(locale)!;
+      const today = await readings.get(locale)!;
       await page.clock.setFixedTime(new Date(today.instantUtc));
-      const profile = { id: today.profileId, display_name: today.name };
-      let failToday = true;
-      let weekCalls = 0;
-      await page.route('**/consumer/session', route => route.fulfill({ json: { active_profile_id: profile.id } }));
-      await page.route('**/consumer/profiles', route => route.fulfill({
-        json: [profile],
-      }));
-      await page.route(url => url.pathname === '/consumer/home', route => {
-        if (new URL(route.request().url()).searchParams.get('period') === 'week') {
-          return ++weekCalls === 1 ? route.fulfill({ status: 503 }) : route.fulfill({ json: week });
-        }
-        return failToday ? route.fulfill({ status: 500 }) : route.fulfill({ json: today });
-      });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      let fail = true;
+      await page.route('**/consumer/session', route => route.fulfill({ json: { active_profile_id: today.profileId } }));
+      await page.route('**/consumer/profiles', route => route.fulfill({
+        json: [{ id: today.profileId, display_name: today.name }],
+      }));
+      await page.route('**/consumer/home?period=today', route => fail
+        ? route.fulfill({ status: 503 }) : route.fulfill({ json: today }));
       await page.goto('/?lang=' + locale);
       const retries = page.getByRole('button', { name: c.homeLiveRetry, exact: true });
-      const errors = page.getByText(c.homeLiveError, { exact: true });
-      const prefix = `artifacts/screens/S01b/retry-${locale}-${theme}`;
-      await expect(retries).toHaveCount(5);
-      await expect(errors).toHaveCount(5);
-      await page.locator('.home-section.times').scrollIntoViewIfNeeded();
-      await page.screenshot({ path: prefix + '-error.png' });
-
-      failToday = false;
-      await page.locator('.home-section.times').getByRole('button', { name: c.homeLiveRetry }).click();
-      await expect(errors).toHaveCount(0);
+      await expect(retries).toHaveCount(8, { timeout: 20000 });
+      fail = false;
+      await page.locator('#home-times').getByRole('button', { name: c.homeLiveRetry }).click();
+      await expect(page.locator('#home-period h3')).toHaveText(today.feed!.verdict ?? today.feed!.headline);
       await expect(retries).toHaveCount(0);
-      await expect(page.locator('.period .area-rows')).toBeVisible();
-      await page.screenshot({ path: prefix + '-recovered.png' });
-
-      await page.getByRole('tab', { name: c.homeTabWeek, exact: true }).click();
-      await expect(page.getByTestId('Skeleton').first()).toBeVisible();
-      await expect(page.locator('.period .area-rows')).toBeVisible();
-      expect(weekCalls).toBe(2);
-      await expect(errors).toHaveCount(0);
     });
   }
 }

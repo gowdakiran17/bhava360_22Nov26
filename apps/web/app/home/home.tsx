@@ -1,34 +1,22 @@
 'use client';
 import { useNotifications } from '../notifications/sheet';
-import { useSearchParams } from 'next/navigation';
 import { useDailyView } from '../../lib/use-daily-view';
+import { localizedDateTime } from '../../lib/time-range';
 import { consumerFetch } from '../../lib/consumer-fetch';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import {
   AppBar,
   Hero,
   GlyphIcon,
-  HomeSky,
-  Tabs,
   Card,
-  Sheet,
   ProfileSwitcher,
-  AskMedallion,
   Skeleton,
-  EmptyState,
 } from '@bhava360/ui';
 import type { HomeDTO } from '../../../api/src/consumer/home';
-import { periods, titles, fill, type Period } from './chrome';
-import { Ask } from './ask';
-import {
-  LiveReading,
-  LiveTimes,
-  LiveLife,
-  DatedRows,
-  LivePanchang,
-  civil,
-} from './live-sections';
+import { fill } from './chrome';
+import { HeroChips, TodaySections } from './today';
+import { liveToday } from './today-live';
 import { SignInCard } from '../signin/sign-in-card';
 import { onboardingLinks } from '../welcome/navigation';
 import './home.css';
@@ -48,12 +36,12 @@ const initial: View = {
   profiles: [],
   active: null,
 };
-type Props = { locale: Locale; planningHref: string; askHref: string };
+type Props = { locale: Locale };
 export function Home(props: Props) {
-  const query = useSearchParams();
-  const [period, setPeriod] = useState<Period>(query.get('period') === 'week' ? 'Week' : 'Today'),
-    [revision, refresh] = useState(0),
-    [view, setView] = useDailyView<View>(initial, 'home?period=' + period.toLowerCase(), props.locale);
+  const [revision, refresh] = useState(0);
+  const [changing, setChanging] = useState(false);
+  const retry = useCallback(() => refresh(value => value + 1), []);
+  const [view, setView] = useDailyView<View>(initial, 'home?period=today', props.locale);
   const current = useRef(0),
     pending = useRef(false);
   useEffect(() => {
@@ -65,7 +53,8 @@ export function Home(props: Props) {
       const res = await consumerFetch(path, {
         cache: 'no-store',
         signal,
-      });
+        refreshDevice: path.startsWith('home?') && revision > 0,
+      }, props.locale);
       if (!res.ok) throw res.status;
       return res.json();
     }
@@ -87,21 +76,27 @@ export function Home(props: Props) {
           data: null,
           state: base.active ? 'loading' : 'empty',
         });
-        if (!base.active) return;
-        const data: HomeDTO = await get('home?period=' + period.toLowerCase());
+        if (!base.active) {
+          setChanging(false);
+          return;
+        }
+        const data: HomeDTO = await get('home?period=today');
         if (id === current.current) {
           if (data.profileId !== base.active) {
             throw 503;
           }
+          setChanging(false);
           setView({ ...base, data, state: data.feed ? 'ready' : 'empty' });
         }
       } catch (e) {
-        if (id === current.current)
+        if (id === current.current) {
+          setChanging(false);
           setView((v) =>
             e === 401
               ? { ...initial, state: 'empty', auth: 'signed-out' }
               : { ...v, data: null, state: e === 409 ? 'empty' : 'error' },
           );
+        }
       }
     }
     void load();
@@ -109,11 +104,12 @@ export function Home(props: Props) {
       ++current.current;
       abort.abort();
     };
-  }, [period, revision, props.locale]);
+  }, [revision, props.locale]);
   async function select(id: string) {
     if (pending.current || id === view.active) return;
     ++current.current;
     pending.current = true;
+    setChanging(true);
     setView((v) => ({ ...v, active: null, data: null, state: 'loading' }));
     try {
       const response = await consumerFetch(
@@ -123,6 +119,7 @@ export function Home(props: Props) {
       if (!response.ok) throw response.status;
       refresh((v) => v + 1);
     } catch (e) {
+      setChanging(false);
       setView((v) =>
         e === 401
           ? { ...initial, state: 'empty', auth: 'signed-out' }
@@ -135,317 +132,86 @@ export function Home(props: Props) {
   return (
     <HomeView
       {...props}
-      view={view}
-      period={period}
+      view={changing ? { ...view, state: 'loading', active: null, data: null } : view}
       select={select}
-      setPeriod={(p) => {
-        if (p !== period) {
-          setView((v) => ({ ...v, data: null, state: 'loading' }));
-          setPeriod(p);
-        }
-      }}
-      retry={() => refresh((v) => v + 1)}
+      retry={retry}
     />
   );
 }
 
 export function HomeView({
   locale,
-  planningHref,
-  askHref,
   view,
-  period,
-  setPeriod,
   select,
   retry,
 }: Props & {
   view: View;
-  period: Period;
-  setPeriod: (p: Period) => void;
   select: (id: string) => void;
   retry: () => void;
 }) {
-  const c = catalogue(locale),
-    [sheet, setSheet] = useState('');
-  const notices = useNotifications(locale, view.active);
-  const { data, state } = view,
-    live = data?.feed ? { ...data, feed: data.feed } : null;
+  const c = catalogue(locale);
+  const [switching, setSwitching] = useState(false);
   const [nowUtc, setNowUtc] = useState<string>();
-  const needsClock = Boolean(live) && period === 'Today';
-  const refreshedExpiry = useRef<string | undefined>(undefined);
+  const notices = useNotifications(locale, view.active);
+  const { data, state } = view;
+  const instant = nowUtc && (!data || Date.parse(nowUtc) >= Date.parse(data.instantUtc)) ? nowUtc : data?.instantUtc;
+  const model = data && instant ? liveToday(data, locale, instant) : {};
+  const refetched = useRef({ key: '', at: 0 });
   useEffect(() => {
-    if (!needsClock) return;
+    if (!data?.feed) return;
     const tick = () => setNowUtc(new Date().toISOString());
     const visible = () => { if (!document.hidden) tick(); };
     tick();
-    const timer = window.setInterval(tick, 1000);
+    const timer = window.setInterval(tick, 15000);
     document.addEventListener('visibilitychange', visible);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', visible);
     };
-  }, [needsClock]);
-  const expiry = live?.feed.panchang.nextTithi?.until;
+  }, [data?.feed]);
   useEffect(() => {
-    if (!needsClock || !expiry || !nowUtc || Date.parse(nowUtc) < Date.parse(expiry) ||
-      refreshedExpiry.current === expiry) return;
-    refreshedExpiry.current = expiry;
+    if (!data?.feed?.panchang || !instant) return;
+    const p = data.feed.panchang;
+    const expiry = [p.tithi.until, p.nakshatra.until, p.yoga.until, p.karana?.until]
+      .filter((utc): utc is string => Boolean(utc))
+      .map(Date.parse).filter(value => value > Date.parse(data.instantUtc)).sort((a, b) => a - b)[0];
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: data.timeZone, dateStyle: 'short' }).format(new Date(instant));
+    const originalDay = new Intl.DateTimeFormat('en-CA', { timeZone: data.timeZone, dateStyle: 'short' }).format(new Date(data.instantUtc));
+    const key = data.profileId + '/' + expiry + '/' + day;
+    const at = Date.parse(instant);
+    if (day === originalDay && !(at >= expiry) || refetched.current.key === key && at - refetched.current.at < 300000) return;
+    refetched.current = { key, at };
     retry();
-  }, [needsClock, expiry, nowUtc, retry]);
-  const currentUtc = needsClock ? nowUtc : undefined;
-  const addFirst =
-    state === 'empty' && view.auth === 'signed-in' && !view.profiles.length;
+  }, [data, instant, retry]);
   const addHref = onboardingLinks(locale).add;
-  const name = view.profiles.find((p) => p.id === view.active)?.name;
-  const date = (d: string) =>
-    civil(locale, d, { day: 'numeric', month: 'short', year: 'numeric' });
-  const weekDate = (day: string) =>
-    locale === 'en'
-      ? civil(locale, day, { weekday: 'short' }) +
-        ' ' +
-        civil(locale, day, { day: 'numeric', month: 'short' })
-      : civil(locale, day, {
-          weekday: 'short',
-          day: 'numeric',
-          month: 'short',
-        });
-  const unavailable =
-    state === 'loading' ? (
-      <Skeleton label={c.homeToday} />
-    ) : (
-      <EmptyState title={state === 'error' ? c.homeLiveError : c.dsEmpty} />
-    );
-  function section(
-    key: string,
-    title: string,
-    body: ReactNode,
-    inside = false,
-    action?: string,
-  ) {
-    if (addFirst && key !== 'ask') return null;
-    const heading = (
-      <header className="home-heading">
-        {key === 'ask' && (
-          <span className="ask-icon">
-            <AskMedallion />
-          </span>
-        )}
-        <h2>{title}</h2>
-        {action && (
-          <button className="section-link" onClick={() => {
-            if (key === 'panchang' || key === 'times') setNowUtc(new Date().toISOString());
-            setSheet(action);
-          }}>
-            {action} &gt;
-          </button>
-        )}
-      </header>
-    );
-    return (
-      <section id={'home-' + key} className={'home-section ' + key}>
-        {!inside && heading}
-        <Card>
-          {inside && heading}
-          {live || key === 'ask' ? body : unavailable}
-          {state === 'error' && key !== 'ask' && (
-            <button className="read-more" onClick={retry}>
-              {c.homeLiveRetry}
-            </button>
-          )}
-        </Card>
-      </section>
-    );
-  }
-  const add = () =>
-    window.location.assign(
-      view.auth === 'signed-in'
-        ? addHref
-        : '/signin?lang=' + locale,
-    );
-  const barProps = {
-    onAdd: add,
-    onBell: notices.onBell,
-    bellDescription: notices.bellDescription,
-    addLabel: c.peopleAdd,
-    bellLabel: c.settingsNotifications,
+  const addFirst = state === 'empty' && view.auth === 'signed-in' && !view.profiles.length;
+  const name = view.profiles.find(profile => profile.id === view.active)?.name;
+  const add = () => window.location.assign(view.auth === 'signed-in' ? addHref : '/signin?lang=' + locale);
+  const bar = {
+    onAdd: add, onBell: notices.onBell, bellDescription: notices.bellDescription,
+    addLabel: c.peopleAdd, bellLabel: c.settingsNotifications,
   };
-  return (
-    <div className="home-feed">
-      <Hero
-        greeting={
-          name ? (
-            <>
-              {c.homeGreeting}, <em>{name}</em>
-            </>
-          ) : (
-            c.appName
-          )
-        }
-        detail={
-          data
-            ? civil(locale, data.localDate, {
-                weekday: 'short',
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-              }) +
-              ' · ' +
-              data.city
-            : ''
-        }
-        art={<HomeSky />}
-        bar={
-          name ? (
-            <AppBar
-              {...barProps}
-              profile={name}
-              initial={Array.from(name)[0]}
-              onProfile={() => setSheet(c.dsSwitch)}
-            />
-          ) : (
-            <AppBar {...barProps} appName={c.appName} />
-          )
-        }
-      />
-      <div className="home-content">
-        {view.auth === 'signed-out' && <SignInCard locale={locale} />}
-        {view.auth !== 'signed-out' && <>{addFirst ? (
-          <div className="home-add-first">
-            <Card>
-              <span className="home-add-first-icon">
-                <GlyphIcon name="plus" size={24} />
-              </span>
-              <h2>{c.homeAddFirstTitle}</h2>
-              <p>{c.welcomeAddHint}</p>
-              <a href={addHref}>{c.welcomeAdd}</a>
-            </Card>
-          </div>
-        ) : (
-          <Tabs
-            label={c.homePeriodLabel}
-            value={period}
-            onChange={setPeriod}
-            items={periods.map((k) => ({
-              key: k,
-              label: k === 'Today' ? c.today : c[`homeTab${k}`],
-              panel:
-                k === period ? (
-                  <>
-                    {data && (
-                      <p className="period-sub">
-                        {period === 'Today'
-                          ? date(data.localDate)
-                          : period === 'Month'
-                            ? civil(locale, data.localDate, {
-                                month: 'long',
-                                year: 'numeric',
-                              })
-                            : weekDate(data.start) + ' – ' + weekDate(data.end)}
-                      </p>
-                    )}
-                    {section(
-                      'period',
-                      c[titles[period]],
-                      live && (
-                        <LiveReading
-                          key={live.profileId + period}
-                          data={live}
-                          locale={locale}
-                          period={period}
-                          open={setSheet}
-                        />
-                      ),
-                      true,
-                    )}
-                  </>
-                ) : null,
-            }))}
-          />
-        )}
-        {section(
-          'times',
-          c.homeGoodTimes,
-          live && <LiveTimes data={live} locale={locale} nowUtc={currentUtc} />,
-          false,
-          c.homeFullDay,
-        )}
-        {section(
-          'life',
-          c.homeLife,
-          live && <LiveLife data={live} locale={locale} />,
-          true,
-        )}
-        {period === 'Today' &&
-          section(
-            'ahead',
-            c.homeAhead,
-            live && (
-              <>
-                <DatedRows rows={live.feed.ahead} locale={locale} />
-                <a className="section-link center" href={planningHref}>
-                  {c.homeSeePlanner} &gt;
-                </a>
-              </>
-            ),
-          )}
-        {section(
-          'ask',
-          c.homeAsk,
-          <Ask
-            href={askHref}
-            locale={locale}
-            prompts={[c.homeAskWork, c.homeAskMoney, c.homeAskFamily]}
-          />,
-          true,
-        )}
-        {section(
-          'panchang',
-          c.homePanchang,
-          live && <LivePanchang data={live} locale={locale} nowUtc={currentUtc} />,
-          false,
-          c.homeMore,
-        )}
-        </>}
-        <footer>
-          {c.footer}
-          {data?.city && (
-            <>
-              <br />
-              {fill(c.homeTimesPlaceFor, { place: data.city })}
-            </>
-          )}
-        </footer>
-      </div>
-      <ProfileSwitcher
-        locale={locale}
-        selected={view.active ?? ''}
-        open={sheet === c.dsSwitch}
-        onClose={() => setSheet('')}
-        onSelect={select}
-        profiles={view.profiles}
-        onAdd={add}
-        addLabel={c.peopleAdd}
-      />
-      {notices.sheet}
-      <div className={sheet === c.homeDetailTitle ? 'today-detail' : ''}>
-        <Sheet
-          open={!!sheet && sheet !== c.dsSwitch}
-          title={sheet === c.homeMore ? c.homeTodayPanchang : sheet}
-          closeLabel={c.closeSheet}
-          onClose={() => setSheet('')}
-        >
-          {live && sheet === c.homeFullDay ? <LiveTimes data={live} locale={locale} full nowUtc={currentUtc} />
-            : live && sheet === c.homeMore ? <>
-              <LivePanchang data={live} locale={locale} nowUtc={currentUtc} />
-              <a className="section-link" href={'/panchang?lang=' + locale}>{c.panTitle}</a>
-            </>
-            : live && [c.homeDetailTitle, c.homeReadMoreWeek, c.homeReadMoreMonth].includes(sheet) ? (
-              <>
-                {live.feed.detail?.map(text => <p key={text}>{text}</p>)}
-              </>
-            ) : <p>{c.homeLaneReadingEmpty}</p>}
-        </Sheet>
-      </div>
-    </div>
-  );
+  const detail = data && instant ? <>
+    {new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+      weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+    }).format(new Date(data.localDate + 'T12:00:00Z'))}
+    {' · '}{data.city}{' · '}
+    {localizedDateTime(locale, { hour: 'numeric', timeZone: data.timeZone })(new Date(instant))}
+    <HeroChips chips={model.chips} />
+  </> : null;
+  return <div className="home-feed today-home">
+    <Hero greeting={name ? <>{c.homeGreeting}, <em>{name}</em></> : c.appName} detail={detail} art={<span className="today-sun" aria-hidden="true" />}
+      bar={name ? <AppBar {...bar} profile={name} initial={Array.from(name)[0]} onProfile={() => setSwitching(true)} />
+        : <AppBar {...bar} appName={c.appName} />} />
+    {view.auth === 'signed-out' ? <SignInCard locale={locale} /> : addFirst ?
+      <div className="home-add-first"><Card>
+        <span className="home-add-first-icon"><GlyphIcon name="plus" size={24} /></span>
+        <h2>{c.homeAddFirstTitle}</h2><p>{c.welcomeAddHint}</p><a href={addHref}>{c.welcomeAdd}</a>
+      </Card></div> : state === 'loading' ? <div className="today-content"><Skeleton label={c.homeV13Day} /></div>
+        : <TodaySections key={view.active ?? ''} locale={locale} model={model} retry={state === 'error' ? retry : undefined} />}
+    <footer>{c.footer}{data?.city && <><br />{fill(c.homeTimesPlaceFor, { place: data.city })}</>}</footer>
+    <ProfileSwitcher locale={locale} selected={view.active ?? ''} open={switching} onClose={() => setSwitching(false)}
+      onSelect={select} profiles={view.profiles} onAdd={add} addLabel={c.peopleAdd} />
+    {notices.sheet}
+  </div>;
 }

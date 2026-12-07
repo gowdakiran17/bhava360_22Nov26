@@ -346,8 +346,8 @@ test('Home, Planning, Decision checks and Good dates show the same date quality'
     route.fulfill({ json: data.results }));
 
   await page.goto('/?lang=en');
-  const ahead = page.locator('.home-section.ahead .date-rows');
-  await expect(ahead.locator('a[href$="date=2026-12-07"]')).toContainText(c.supportive);
+  const week = page.locator('#home-week');
+  await expect(week.locator('a[href*="date=2026-12-07"]')).toHaveAccessibleName(new RegExp(c.supportive));
   await page.goto('/planning?lang=en');
   await expect(page.locator('.plan-date').nth(6)).toHaveAccessibleName(/7 December, Supportive/);
   await page.goto('/planning/decisions?lang=en');
