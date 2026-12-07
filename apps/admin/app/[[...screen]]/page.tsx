@@ -4,8 +4,9 @@ import { staffProxy } from '../../lib/staff-proxy';
 import { brandCatalogue } from '../../../api/src/consumer/brands-data';
 import { carNakshatraName, resolveCarNakshatra } from '../../../api/src/consumer/brand-sounds';
 import { Portal } from '../portal';
+import { operationScreens } from '../operations-view';
 
-const routes = ['dashboard', 'users', 'inspector', 'ask', 'kb', 'kb/KB-214', 'brands', 'flags', 'audit'];
+const routes = ['dashboard', 'users', 'inspector', 'ask', 'kb', 'kb/KB-214', 'brands', 'flags', 'audit', ...operationScreens];
 
 export default async function Page({ params }: { params: Promise<{ screen?: string[] }> }) {
   const screen = ((await params).screen ?? []).join('/');

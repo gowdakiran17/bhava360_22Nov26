@@ -10,6 +10,8 @@ import { HomeInspector } from './home-inspector';
 import { BulkApproval } from './bulk-approval';
 import { SignIn } from './sign-in';
 import { staffCopy } from './staff-copy';
+import { OperationView, operationLayouts, operationScreens } from './operations-view';
+import { operationSamples } from './operations-samples';
 
 type StaffSession = { role: string; csrf: string };
 
@@ -463,6 +465,7 @@ export function Portal({ screen, session, carTechnical }: { screen: string; sess
     }
   }
 
+  const operation = operationScreens.find(route => route === screen);
   const pages: Record<string, ReactNode> = {
     dashboard: <Dashboard />, users: <Users soon={soon} />, inspector: <Inspector soon={soon} session={session} />,
     ask: <Ask soon={soon} />, kb: <Knowledge session={session} />, 'kb/KB-214': <KnowledgeEntry soon={soon} />,
@@ -472,6 +475,10 @@ export function Portal({ screen, session, carTechnical }: { screen: string; sess
     {groups.map(([label, ...links]) => <div className="nav-group" key={label}><p className="eyebrow">{label}</p>{links.map(([route, title, symbol]) =>
       <a key={route} href={'/' + route} aria-current={screen.split('/')[0] === route ? 'page' : undefined}><NavIcon name={symbol} />{title}{route === 'kb' && <Pill tone="plum">3</Pill>}</a>
     )}</div>)}
+  <div className="nav-group">{operationScreens.map(route =>
+      <a href={'/' + route} key={route} aria-current={operation === route ? 'page' : undefined}><NavIcon name="audit" />
+        {copy[operationLayouts[route].title]}
+      </a>)}</div>
   </nav><div className="account"><button type="button" className="button" disabled={signingOut}
     onClick={() => void signOut(session.csrf)}>{staffCopy['admin.staffSignOut']}</button>
     {signOutError && <p role="alert">{signOutError}</p>}</div></aside>
@@ -479,7 +486,7 @@ export function Portal({ screen, session, carTechnical }: { screen: string; sess
       <button className="button search" onClick={soon}>⌕　Find users, KB, flags <kbd>⌘K</kbd></button>
       <Pill tone="gold">Staging</Pill><Pill tone="plum">{session.role}</Pill>
       <button className="button" aria-label="Notifications" onClick={soon}><Icon name="bell" size={15} /></button>
-    </header><main className="content">{pages[screen]}</main></div>
+    </header><main className="content">{operation ? <OperationView screen={operation} locale="en" rows={operationSamples[operation]} /> : pages[screen]}</main></div>
     {notice > 0 && <div className="notice" role="status">{copy['admin.comingSoon']}</div>}
   </div></NoticeContext.Provider>;
 }
