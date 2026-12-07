@@ -14,7 +14,7 @@ it.each(['en', 'kn', 'hi'] as const)('shows delivery windows with localized date
   const feed: DatesDTO = {
     profileId: 'asha', name: 'Asha', city: 'Bengaluru', timeZone: 'Asia/Kolkata', localDate: '2026-12-07',
     activity: 'vehicle-purchase', from: '2026-12-07', to: '2027-01-05', partnerId: null,
-    feed: { windows, aiLine: null },
+    feed: { windows, aiLine: null, dayTones: {} },
   };
   const rows = deliveryRows(feed, locale);
   expect(rows.map(({ date, tone }) => ({ date, tone }))).toEqual([
