@@ -72,7 +72,7 @@ function chartSigns(engine: VedicEngine, { natal }: ReportContext, locale: Local
 
 export async function buildReportsHub(profile: HomeProfile, options: Options) {
   const info = context(profile, options);
-  if (!options.enabled) return { ...info.meta, feed: null };
+  if (!options.enabled) return { ...info.meta, availabilityReason: 'disabled' as const, feed: null };
   const [port, natalEngine] = await Promise.all([
     getSwissEphemeris(),
     getVedicEngine(),
@@ -85,6 +85,7 @@ export async function buildReportsHub(profile: HomeProfile, options: Options) {
   const term = (sign?: string | null) => sign ? glossaryTerm(sign, locale) ?? null : null;
   return {
     ...info.meta,
+    availabilityReason: null,
     feed: {
       ...chartSigns(natalEngine, info, locale),
       numerologyEnabled: Boolean(metrics),

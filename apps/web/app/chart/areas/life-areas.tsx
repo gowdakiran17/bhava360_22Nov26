@@ -27,8 +27,8 @@ const areaKeys: Record<Area, string> = {
   health: 'health', family: 'family-home', study: 'learning',
 };
 
-function AreaReading({ c, area, askHref, data, locale }: {
-  c: Copy; area: Area; askHref: string; data: ChartAreasDTO; locale: Locale;
+function AreaReading({ c, area, askHref, chartHref, data, locale }: {
+  c: Copy; area: Area; askHref: string; chartHref: string; data: ChartAreasDTO; locale: Locale;
 }) {
   const reading = data.feed?.areas.find(row => row.area === areaKeys[area]);
   const periodLines = new Map<'today' | 'week' | 'month', string>();
@@ -51,6 +51,10 @@ function AreaReading({ c, area, askHref, data, locale }: {
       <h2 className="areas-kicker">{c.chartLiveReading}</h2>
       <p>{detail}</p>
     </section>}
+    {area === 'work' && <Section title={c.figWorkChart}>
+      <p>{c.comingSoon}</p>
+      <a href={chartHref}>{c.figOpenChart}</a>
+    </Section>}
     {(periodLines.has('today') || periodLines.has('week')) && <Section title={c.areasShapes}>
       <ul className="areas-card areas-list areas-shapes">
         {([['today', c.today], ['week', c.chartThisWeek], ['month', c.chartThisMonth]] as const)
@@ -70,7 +74,7 @@ function AreaReading({ c, area, askHref, data, locale }: {
           : <li className="areas-row">{c.chartNoDates}</li>}
       </ul>
     </Section>
-    <Section title={c.areasDates}>
+    <Section title={area === 'work' ? c.figWorkDates : c.areasDates}>
       <ul className="areas-card areas-list">
         {dates.length ? dates.map(({ day, lord }) => <li className="areas-row areas-date" key={day + lord}>
           <time dateTime={day}><b>{chartDate(locale, data.timeZone, day, { day: 'numeric' })}</b>
@@ -79,7 +83,7 @@ function AreaReading({ c, area, askHref, data, locale }: {
         </li>) : <li className="areas-row">{c.chartNoDates}</li>}
       </ul>
     </Section>
-    <Section title={c.areasTry}>
+    <Section title={area === 'work' ? c.figThingsHelp : c.areasTry}>
       <ul className="areas-note areas-tries">
         {(reading?.month.watch.length ? reading.month.watch : [c.chartNoAreaReading])
           .map(line => <li key={line}>{line}</li>)}
@@ -116,11 +120,12 @@ export function LifeAreas({ locale, preserveLocale = false, area }: {
       </header>
       <ChartProfile className="areas-sample" locale={locale} {...live} />
       <div className="areas-content">
-        {area ? (live.data?.feed ? <AreaReading c={c} area={area} askHref={href('/ask')} data={live.data} locale={locale} />
+        {area ? (live.data?.feed ? <AreaReading c={c} area={area} askHref={href('/ask')} chartHref={href('/chart')} data={live.data} locale={locale} />
           : <ChartFeedStatus locale={locale} title={c[`areas${areas[area]}`]} {...live} />) : <>
           {live.data?.feed ? <section className="areas-card areas-hero">
             <p className="areas-kicker">{chartDate(locale, live.data.timeZone, live.data.localDate, { month: 'long', year: 'numeric' })}</p>
             <h2>{c.chartAreasOutlook}</h2>
+            <p>{c.figLifeIntro}</p>
           </section> : <ChartFeedStatus locale={locale} title={c.areasTitle} {...live} />}
           <ul className="areas-grid">
             {ids.map(id => {
@@ -128,8 +133,8 @@ export function LifeAreas({ locale, preserveLocale = false, area }: {
               const summary = month?.support[0] ?? month?.watch[0];
               return <li key={id}><a href={href(`${root}/${id}`)} data-area={id}>
                 <span className="areas-icon"><GlyphIcon name={id} size={22} /></span>
-                <strong>{c[`areas${areas[id]}`]}</strong>
-                {summary && <small>{summary}</small>}
+                <strong>{id === 'study' ? c.figInnerLife : c[`areas${areas[id]}`]}</strong>
+                <small>{summary ?? c.comingSoon}</small>
               </a></li>;
             })}
           </ul>

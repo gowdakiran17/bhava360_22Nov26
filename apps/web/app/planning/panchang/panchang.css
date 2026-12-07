@@ -985,3 +985,17 @@
     height: 60px;
   }
 }
+
+.pan-date-form { display: grid; gap: 12px; }
+.pan-date-form label { display: grid; gap: 4px; }
+.pan-date-quick, .pan-date-week { display: flex; flex-wrap: wrap; gap: 4px; }
+.pan-date-week > button { flex: 1; }
+.pan-date-form :is(button, input), .pan-date-quick > span {
+  color: var(--ink); background: var(--card); border: 1px solid var(--line);
+  border-radius: 12px; padding: 8px;
+}
+.pan-date-form button[aria-pressed="true"] {
+  color: var(--onplum); background: var(--plumfill);
+}
+.pan-tithi-facts > div { display: flex; justify-content: space-between; gap: 8px; }
+.pan-tithi-facts dd { margin: 0; text-align: end; }

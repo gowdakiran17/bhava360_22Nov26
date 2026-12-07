@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { BottomNav, EmptyState } from '@bhava360/ui';
+import { BottomNav, EmptyState, GlyphIcon } from '@bhava360/ui';
 import type { PanchangPlusDTO } from '../../../../../api/src/consumer/panchang-plus';
 import type { PanchangDTO } from '../../../../../api/src/consumer/panchang';
 import { civilDate, PlanningFeedState, PlanningProfileSwitch, usePlanningProfile } from '../../live-profile';
@@ -10,6 +10,7 @@ import { localizedDateTime, timeRangeFormatter } from '../../../../lib/time-rang
 import { consumerFetch } from '../../../../lib/consumer-fetch';
 import { PlanningSegment } from '../planning-segment';
 import { panchangHref, PlusRow } from './block';
+import { HoraExplorer } from './explorer';
 import { rhythms, summary, views, type View } from './views';
 
 type Copy = ReturnType<typeof catalogue>;
@@ -35,7 +36,7 @@ function Schedule({ c, slots, at, range }: {
       return <li key={slot.startUtc} aria-current={current ? 'time' : undefined}>
         <b>{range(slot)}</b>
         <span><strong>{c[('plus' + key) as keyof Copy]}</strong>
-          <small>{c[('plusUse' + key) as keyof Copy]}</small></span>
+          <small>{'label' in slot ? c[('plusUse' + key) as keyof Copy] : c.panNoData}</small></span>
         {rhythm && <span className="plus-badge" data-rhythm={style}>{c[rhythm]}</span>}
       </li>;
     })}
@@ -77,6 +78,8 @@ type TravelDays = Extract<NonNullable<PanchangPlusDTO['feed']>, { view: 'travel'
 export function TravelWeek({ days, locale, timeZone }: { days: TravelDays; locale: Locale; timeZone: string }) {
   const c = catalogue(locale);
   const range = timeRangeFormatter(locale, timeZone);
+  const [direction, setDirection] = useState('');
+  const [date, setDate] = useState(days[0]?.date ?? '');
   const directionNames: Record<string, string> = {
     north: c.plusDirectionN, east: c.plusDirectionE, south: c.plusDirectionS, west: c.plusDirectionW,
   };
@@ -84,7 +87,23 @@ export function TravelWeek({ days, locale, timeZone }: { days: TravelDays; local
     <div className="plus-heading"><h2>{c.plusTravelWeek}</h2></div>
     <p>{c.panDishaMeaning}</p>
     <p>{c.panPauseMeaning}</p>
-    {days.map(day => <section key={day.date} className="plus-card plus-travel-day">
+    <div className="plus-switch" role="group" aria-label={c.figTravelDirection}>
+      {Object.entries(directionNames).map(([key, name]) => <button type="button" key={key}
+        aria-pressed={direction === key} onClick={() => setDirection(value => value === key ? '' : key)}>{name}</button>)}
+    </div>
+    {days.length > 0 && <label className="plus-travel-date">{c.dsDate}
+      <select value={date} onChange={event => setDate(event.target.value)}>
+        {days.map(day => <option value={day.date} key={day.date}>
+          {civilDate(locale, day.date, { weekday: 'short', month: 'short', day: 'numeric' })}
+        </option>)}
+      </select>
+    </label>}
+    {direction && <div className="plus-card plus-travel-day">
+      <h3>{c.figTravelNote}</h3>
+      <p>{days.find(day => day.date === date)?.direction === direction
+        ? c.panTravelDirection.replace('{direction}', directionNames[direction]) : c.panDishaMeaning}</p>
+    </div>}
+    {days.filter(day => !direction || (day.date >= date && day.direction !== direction)).map(day => <section key={day.date} className="plus-card plus-travel-day">
       <h3>{civilDate(locale, day.date, { weekday: 'long', month: 'short', day: 'numeric' })}</h3>
       {day.direction && <p>{c.panTravelDirection.replace('{direction}', directionNames[day.direction])}</p>}
       {day.windows.length ? <ul className="plus-week">
@@ -97,14 +116,24 @@ export function TravelWeek({ days, locale, timeZone }: { days: TravelDays; local
   </section>;
 }
 
-async function loadPlus(path: string, signal: AbortSignal): Promise<PanchangDTO | PanchangPlusDTO> {
+type PlusFeed = (PanchangDTO & { tomorrow?: PanchangDTO }) | PanchangPlusDTO;
+
+async function loadPlus(path: string, signal: AbortSignal, explorer: boolean): Promise<PlusFeed> {
   async function fetchFeed(endpoint: string) {
     const response = await consumerFetch(endpoint, { signal, cache: 'no-store' });
     if (!response.ok) throw response.status;
     return response.json();
   }
   const result: PanchangDTO | PanchangPlusDTO = await fetchFeed(path);
-  if ('instantUtc' in result || result.feed?.view !== 'travel') return result;
+  if ('instantUtc' in result) {
+    if (!explorer || !result.feed) return result;
+    const date = new Date(result.localDate + 'T12:00:00Z');
+    date.setUTCDate(date.getUTCDate() + 1);
+    const tomorrow: PanchangDTO = await fetchFeed(path + '&date=' + date.toISOString().slice(0, 10));
+    if (tomorrow.profileId !== result.profileId) throw 503;
+    return { ...result, tomorrow };
+  }
+  if (result.feed?.view !== 'travel') return result;
   const days = [...result.feed.days];
   let next = result.feed.next;
   for (let batch = 0; next && batch < 3; batch++) {
@@ -118,7 +147,8 @@ async function loadPlus(path: string, signal: AbortSignal): Promise<PanchangDTO 
   return { ...result, feed: { ...result.feed, days, next } };
 }
 
-export function PanchangPlus({ locale, keepLocale = false, view }: {
+export function PanchangPlus({ locale, keepLocale = false, view, explorer = false }: {
+  explorer?: boolean;
   locale: Locale;
   keepLocale?: boolean;
   view: View;
@@ -128,7 +158,8 @@ export function PanchangPlus({ locale, keepLocale = false, view }: {
   const [at, setAt] = useState(() => Date.now());
   const endpoint = useCallback(() => view === 'travel' || view === 'yogas'
     ? 'panchang-plus?view=' + view + '&lang=' + locale : 'panchang?shape=2&lang=' + locale, [view, locale]);
-  const live = usePlanningProfile<PanchangDTO | PanchangPlusDTO>(locale, endpoint, null, loadPlus);
+  const loader = useCallback((path: string, signal: AbortSignal) => loadPlus(path, signal, explorer), [explorer]);
+  const live = usePlanningProfile<PlusFeed>(locale, endpoint, 'panchang-plus:' + (explorer ? 'explorer' : view), loader);
   const href = (path: string) => panchangHref(path, locale, keepLocale);
   useEffect(() => {
     const timer = window.setInterval(() => setAt(Date.now()), 15_000);
@@ -141,7 +172,8 @@ export function PanchangPlus({ locale, keepLocale = false, view }: {
   });
   return <main className="phone-shell plus plus-shell" lang={locale}>
     <header className="plus-header">
-      <h1>{c.navPlanning}</h1>
+      <a href={href('/planning/panchang')} aria-label={c.panTitle}><GlyphIcon name="back" size={18} /></a>
+      <h1>{explorer ? c.figHoraExplorer : view === 'travel' ? c.figTravelCheck : c[summary[view][0]]}</h1>
       <button type="button" className="plus-orb" aria-label={c.dsSwitch} onClick={() => openProfiles(true)} />
     </header>
     <div className="plus-content">
@@ -153,14 +185,15 @@ export function PanchangPlus({ locale, keepLocale = false, view }: {
       </nav>
       <PlanningFeedState locale={locale} live={live} />
       {live.status === 'empty' && live.active && <EmptyState title={c.panNoSchedule} />}
-      {data && format && <div className="plus-clock">
+      {!explorer && data && format && <div className="plus-clock">
         <h2>{civilDate(locale, data.localDate, { dateStyle: 'full' })} · {data.city}</h2>
         <p>{c.panLiveNow.replace('{time}', format(at))}</p>
       </div>}
       {data && 'instantUtc' in data && (view === 'hora' || view === 'choghadiya') &&
-        <ScheduleTabs key={data.profileId} data={data} locale={locale} view={view} at={at} />}
+        (explorer ? <HoraExplorer key={data.profileId} locale={locale} days={data.tomorrow ? [data, data.tomorrow] : [data]} />
+          : <ScheduleTabs key={data.profileId} data={data} locale={locale} view={view} at={at} />)}
       {data && plus?.view === 'travel' && <>
-        {plus.hasBirthTime ? <TravelWeek days={plus.days} locale={locale} timeZone={data.timeZone} />
+        {plus.hasBirthTime ? <TravelWeek key={data.profileId} days={plus.days} locale={locale} timeZone={data.timeZone} />
           : <EmptyState title={c.panTravelBirthTime} />}
         <div className="plus-custom">
           <span className="plus-tag">{c.plusOptional}</span>

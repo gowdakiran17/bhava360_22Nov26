@@ -7,7 +7,12 @@ import { civilDate } from '../../live-profile';
 const planets = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'] as const;
 type Planet = (typeof planets)[number];
 
-export function horaRows(data: PanchangDTO, planet?: Planet) {
+type Windows = NonNullable<NonNullable<PanchangDTO['feed']>['windows']>;
+type ExplorerDay = Pick<PanchangDTO, 'city' | 'localDate' | 'timeZone'> & {
+  feed: { windows: Pick<Windows, 'hora' | 'choghadiya'> | null } | null;
+};
+
+export function horaRows(data: ExplorerDay, planet?: Planet) {
   const windows = data.feed?.windows;
   const choghadiya = [...(windows?.choghadiya?.day ?? []), ...(windows?.choghadiya?.night ?? [])];
   return (windows?.hora ?? []).flatMap(slot => {
@@ -18,11 +23,10 @@ export function horaRows(data: PanchangDTO, planet?: Planet) {
   });
 }
 
-export function HoraExplorer({ locale, days }: { locale: Locale; days: PanchangDTO[] }) {
+export function HoraExplorer({ locale, days }: { locale: Locale; days: ExplorerDay[] }) {
   const c = catalogue(locale);
   const [planet, select] = useState<Planet>();
   return <section className="plus-group">
-    <h2>{c.figHoraExplorer}</h2>
     <div className="plus-switch" role="group" aria-label={c.plusHora}>
       {planets.map(name => <button key={name} type="button" aria-pressed={planet === name}
         onClick={() => select(current => current === name ? undefined : name)}>{c[`plus${name}`]}</button>)}
@@ -42,7 +46,7 @@ export function HoraExplorer({ locale, days }: { locale: Locale; days: PanchangD
         </table> : <p>{c.panNoSchedule}</p>}
       </section>;
     })}
-    <p>{c.panNoData}</p>
+    <p>{c.comingSoon}</p>
     <p>{c.figHoraMoreSystems}</p>
   </section>;
 }

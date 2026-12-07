@@ -102,7 +102,7 @@ export function ReportsHub({
         {!status && <>
         <p className="reports-intro">{c.figReportIntro}</p>
         <button className="reports-control" type="button" aria-expanded={showStatus} onClick={() => setShowStatus(open => !open)}>{c.figReportStatus}</button>
-        {showStatus && <ReportStatus c={c} localized={localized} availability={sample ? 'preparing' : 'later'}
+        {showStatus && <ReportStatus c={c} localized={localized} availability={sample ? 'preparing' : display.availability ?? 'later'}
           careerReady={sample || Boolean(teasers?.career?.ready)} year={display.year ?? '2027'} />}
         <div className="reports-filters">
           {filters.map((filter, index) => (
@@ -125,7 +125,7 @@ export function ReportsHub({
                 <span className="reports-kicker">{c.reportsNewForYou}</span>
                 <Badge tone="new">{c.reportsNew}</Badge>
               </div>
-              <h2>{c.reportsFeatured}</h2>
+              <h2>{c.figReportYear.replace('{year}', display.year ?? '2027')}</h2>
             </div>
             <span className="reports-calendar" aria-hidden="true">
               <svg viewBox="0 0 80 80" width="80" height="80">
@@ -152,7 +152,7 @@ export function ReportsHub({
               </svg>
             </span>
           </div>
-          <p>{c.reportsTeaser}</p>
+          <p>{c.figMonthByMonth}</p>
           <div className="reports-badges">
             <Badge>{c.reportsVedic}</Badge>
             {sample && <AiBadge label={c.aiBadge} />}

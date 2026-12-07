@@ -283,3 +283,5 @@ button.plus-orb::after { content: ''; position: absolute; inset: -6px; }
 .plus-explorer-table { width: 100%; border-collapse: collapse; text-align: start; }
 .plus-explorer-table :is(th, td) { padding: 8px; text-align: start; border-bottom: 1px solid var(--hair); }
 .plus-switch:has(> button:nth-child(3)) { flex-wrap: wrap; }
+
+.plus-travel-date { display: flex; gap: 8px; align-items: center; margin-block: 8px; }

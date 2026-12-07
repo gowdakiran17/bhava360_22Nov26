@@ -4,6 +4,7 @@ import type { ReportsHubDTO, YearAheadDTO } from '../../../../api/src/consumer/r
 type Strings = ReturnType<typeof catalogue>;
 export type HubDisplay = {
   year?: string;
+  availability?: 'ready' | 'later';
   name: string;
   date: string;
   intro: string;
@@ -87,6 +88,8 @@ export function hubDisplay(c: Strings, locale: Locale, name: string, data: Repor
     ...signs(c, first?.western.rising, first?.western.moon).reverse(),
   ].filter(Boolean).join(' · ');
   return {
+    year: number(2027),
+    availability: data && !data.availabilityReason && first ? 'ready' : 'later',
     name: name || c.appName,
     date: data && name ? fill(c.reportsLiveDate, { date: date(data.instantUtc), name }) : '',
     intro: chart,

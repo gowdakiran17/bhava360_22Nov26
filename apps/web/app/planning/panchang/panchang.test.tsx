@@ -89,20 +89,15 @@ it('keeps the same section headings for a profile without fixture data', () => {
 });
 
 it('renders the approved Tithi details and hides technical content', () => {
-  const html = renderToStaticMarkup(<TithiDetails c={c} open={vi.fn()} display={sampleDisplay(c)} />);
+  const html = renderToStaticMarkup(<TithiDetails c={c} display={sampleDisplay(c)} />);
   for (const value of [
-    c.panBegan,
-    '10:53 PM',
+    c.figTithiMeaning,
+    c.homeV14KickTough,
     c.panEnds,
     '11:04 PM',
-    c.panDuration,
-    c.panMeaning,
-    c.panTraditionally,
-    c.panKeep,
-    c.panInside,
-    c.panForAsha,
-    c.panRemind,
-    c.panAskTithi,
+    c.chartLiveNext,
+    c.panNextTithiName,
+    c.figTithiBasis,
   ])
     expect(html).toContain(value);
   expect(html).not.toContain(c.chartAdmin);
