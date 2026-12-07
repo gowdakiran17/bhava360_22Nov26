@@ -22,7 +22,7 @@ export function toolsMenu(locale: Locale, count?: number) {
       [c.meReports, c.toolsLonger, '/more/reports'],
       [c.toolsFamily, count === undefined ? '' : c.toolsProfiles.replace('{count}', new Intl.NumberFormat(locale).format(count)), '/more/me/family'],
       [c.toolsNameCheck, c.toolsNameSubtitle, '/more/name-check'],
-      [c.moreLearn, c.toolsPlainWords, '/more/learn'],
+      [c.toolsLearn, c.toolsPlainWords, '/more/learn'],
       [decisionsPremiumCatalogue(locale).dpPremium, c.toolsSamplePlans, '/more/premium'],
       [c.toolsSettings, c.toolsSettingsSubtitle, '/more/me'],
     ],

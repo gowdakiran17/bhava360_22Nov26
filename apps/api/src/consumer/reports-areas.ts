@@ -4,6 +4,7 @@ import { numerology, projectNumerology } from '@bhava360/engine-numerology';
 import { natalChart, projectWestern } from '@bhava360/engine-western';
 import { catalogue } from '@bhava360/i18n';
 import { fromVedicDashaWindow, fromVedicTransitAreas, glossaryTerm } from '@bhava360/interpretation';
+import { numerologyNameNumber } from './name-decision';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import {
@@ -125,7 +126,13 @@ async function buildNumbers(profile: HomeProfile, options: Options) {
     const copy = projectNumerology(facts, locale, approved);
     return { key, value: metric.value, lines: plainLines(copy?.user_text ?? [], locale) };
   });
-  return { ...meta, kind: 'numerology' as const, reason: null, feed };
+  let nameNumber: number | null = null;
+  try {
+    nameNumber = numerologyNameNumber(profile.name);
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+  }
+  return { ...meta, kind: 'numerology' as const, reason: null, feed, birthDate, nameNumber };
 }
 
 async function buildWestern(profile: HomeProfile, options: Options) {
@@ -165,7 +172,7 @@ export async function buildAreaReport(profile: HomeProfile, kind: ReportKind, op
   ]);
   if (kind === 'numerology') {
     if (!options.numerologyEnabled) return buildNumbers(profile, options);
-    return cached(key + kind, () => buildNumbers(profile, options));
+    return cached(JSON.stringify([key, kind, profile.name]), () => buildNumbers(profile, options));
   }
   if (kind === 'western') return cached(key + kind, () => buildWestern(profile, options));
   if (!options.enabled || profile.timePrecision === 'unknown') {

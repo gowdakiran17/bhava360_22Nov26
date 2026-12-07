@@ -9,6 +9,6 @@ export function learnTopics(locale: Locale) {
     { title: c.toolsRahuKalam, subtitle: duration(2), body: glossaryMeaning('rahu-kalam', locale) },
     { title: c.toolsDasha, subtitle: duration(4), body: c.moreLearnDasha },
     { title: c.toolsZodiacDifference, subtitle: duration(3), body: c.toolsTropical },
-    { title: c.toolsMethod, subtitle: c.toolsOurMethod, body: c.moreLearnLagna },
+    { title: c.toolsMethod, subtitle: c.toolsOurMethod, body: c.toolsBirthMethod },
   ];
 }

@@ -48,3 +48,15 @@
   display: grid;
   gap: 8px;
 }
+
+.tools-hero {
+  background: linear-gradient(135deg, var(--hero1), var(--hero2));
+}
+
+.tools-info {
+  background: var(--highlight);
+}
+
+.more-support-card dd {
+  margin-inline-start: auto;
+}

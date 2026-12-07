@@ -39,6 +39,7 @@ import { buildDates } from './dates';
 import { isBrandCategory } from './brands-data';
 import { buildBrands } from './brands';
 import { buildDecisions } from './decisions';
+import { buildNameDecision } from './name-decision';
 import { prepareReport } from './reports-areas';
 import { consents, profiles } from './profiles';
 
@@ -227,6 +228,12 @@ export async function consumer(
           [env, chartAreas || Boolean(pair) || (preview && !babyNames) || route === 'decisions'],
         );
         const moduleEnabled = (key: string) => flag.rows.some(row => row.key === key && row.value === true);
+        if (route === 'decisions' && req.method === 'POST' && body.kind === 'name')
+          return async () => json(await buildNameDecision(
+            { ...profile, birthInstantUtc: profile.birth_instant.toISOString(), timeZone: profile.birthZone,
+              latitude: Number(profile.latitude), longitude: Number(profile.longitude) },
+            body, lang, moduleEnabled('module.vedic'),
+          ));
         if (route === 'decisions') return json(buildDecisions(
           { ...profile, birthInstantUtc: profile.birth_instant.toISOString() },
           moduleEnabled('module.numerology'), settings.environment, req.method === 'POST' ? body : undefined, lang,

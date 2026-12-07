@@ -98,7 +98,7 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
       once(child, 'exit').then(() => { throw new Error('Local fixture exited before login'); }),
     ]);
     await page.goto('/more?lang=en');
-    const entry = page.getByRole('link', { name: c.compatOpen });
+    const entry = page.getByRole('link', { name: new RegExp(c.moreCompatibility) });
     await expect(entry).toHaveAttribute('href', '/more/compatibility?lang=en');
     await entry.click();
     await expect(page.getByRole('link', { name: c.signIn })).toBeVisible();

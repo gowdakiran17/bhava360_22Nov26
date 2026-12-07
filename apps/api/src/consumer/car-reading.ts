@@ -7,7 +7,12 @@ export const carSigns = [
 export type CarSign = (typeof carSigns)[number];
 export type CarPlanet = 'Sun' | 'Moon' | 'Mars' | 'Mercury' | 'Jupiter' | 'Venus' | 'Saturn' | 'Rahu' | 'Ketu';
 export type CarPlacement = { planet: CarPlanet; sign: CarSign };
-export type CarRow = { name: string; slug: string; band: CarBand | null };
+export type CarRow = {
+  name: string;
+  slug: string;
+  band: CarBand | null;
+  placement?: { star: string; pada: number; sign: CarSign; house: number | null };
+};
 export type CarChart = {
   lagna: CarSign;
   placements: readonly CarPlacement[];

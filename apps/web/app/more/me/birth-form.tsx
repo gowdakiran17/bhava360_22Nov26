@@ -10,7 +10,12 @@ import { PlacePicker, type PlaceSelection } from './place-picker';
 import type { EditableBirth } from './profile';
 import './me.css';
 
-type Preview = { endpoint: 'baby-names' | 'compatibility'; onResult: (result: unknown) => void };
+type Preview = {
+  endpoint: 'baby-names' | 'compatibility';
+  onResult: (result: unknown) => void;
+  labels?: { date: string; time: string; place: string; submit: string };
+  offline?: boolean;
+};
 
 export function birthPreviewRequest(endpoint: Preview['endpoint'], locale: Locale, input: {
   date: string | undefined;
@@ -68,7 +73,7 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
   const submission = preview
     ? birthPreviewRequest(preview.endpoint, locale, { date, time, precision, permission, place })
     : editRequest;
-  const blocked = pending || needsPlace || (chooseTime && !choice);
+  const blocked = preview?.offline || pending || needsPlace || (chooseTime && !choice);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -103,9 +108,9 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
   }
   return (
     <form className="me-sheet-form" onSubmit={save} onChange={() => { setChoice(''); setChooseTime(false); }}>
-      <BirthDateFields locale={locale} fields={fields} update={update} />
-      <BirthTimeFields locale={locale} fields={fields} update={update} preview={preview?.endpoint} />
-      <PlacePicker locale={locale} value={city} selection={place} savedCity={savedCity}
+      <BirthDateFields locale={locale} fields={fields} update={update} label={preview?.labels?.date} />
+      <BirthTimeFields locale={locale} fields={fields} update={update} preview={preview?.endpoint} label={preview?.labels?.time} />
+      <PlacePicker locale={locale} value={city} selection={place} savedCity={savedCity} fieldLabel={preview?.labels?.place}
         onChange={(value, selection) => { setCity(value); setPlace(selection); }} />
       {chooseTime && <label>{c.peopleTimeChoice}
         <select value={choice} onChange={event => { event.stopPropagation(); setChoice(event.target.value); }} required>
@@ -116,7 +121,7 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
       </label>}
       {preview && <BirthConsent label={c.birthPreviewPermission} checked={permission} onChange={setPermission} />}
       {error && <p role="alert">{error}</p>}
-      <Button type="submit" disabled={blocked || !submission}>{preview ? c.birthPreviewSubmit : c.meLaneSave}</Button>
+      <Button type="submit" disabled={blocked || !submission}>{preview ? preview.labels?.submit ?? c.birthPreviewSubmit : c.meLaneSave}</Button>
     </form>
   );
 }

@@ -1,10 +1,10 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { brandsNamesCopy, type Locale } from '@bhava360/i18n';
+import { brandsNamesCopy, catalogue, type Locale } from '@bhava360/i18n';
 import { GlyphIcon } from '@bhava360/ui';
 import { brandsCatalogue, type BrandsKey } from '../../../../../packages/i18n/src/brands';
-import { carHouse, type CarBand, type CarChart, type CarReading, type CarRow } from '../../../../api/src/consumer/car-reading';
+import { carHouse, type CarBand, type CarChart, type CarReading, type CarRow, type CarSign } from '../../../../api/src/consumer/car-reading';
 import { cells, ordinal } from '../../chart/model';
 import { northHouses } from '../../chart/kundali';
 import './car-brands.css';
@@ -34,11 +34,21 @@ function Pill({ band, children }: { band: CarBand; children: ReactNode }) {
   return <span className="car-pill" data-band={band}>{children}</span>;
 }
 
-export function CarList({ locale, name, rows, base, href, sample }: {
-  locale: Locale; name: string; rows: readonly CarRow[]; base: string; href: (path: string) => string; sample?: boolean;
+export function CarList({ locale, name, rows, base, href, sample, rising }: {
+  locale: Locale; name: string; rising?: CarSign | null; rows: readonly CarRow[]; base: string; href: (path: string) => string; sample?: boolean;
 }) {
   const copy = brandsCatalogue(locale);
   const t = carText(copy);
+  const c = catalogue(locale);
+  const number = new Intl.NumberFormat(locale);
+  const subtitle = (row: CarRow) => {
+    const p = row.placement;
+    if (!p) return undefined;
+    const intro = [p.star, t('brandsPadaN', { n: number.format(p.pada) }), c[`chart${p.sign}`]].join(' · ');
+    return p.house ? intro + ' → ' + t('brandsHouseWithAreas', {
+      n: ordinal(c, p.house), areas: t(areaKeys[p.house - 1]),
+    }) : intro;
+  };
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<CarBand | 'all'>('all');
   const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
@@ -51,13 +61,14 @@ export function CarList({ locale, name, rows, base, href, sample }: {
       <input type="search" maxLength={50} value={query} onChange={event => setQuery(event.target.value)}
         aria-label={t('brandsSearch')} placeholder={t('brandsSearch')} />
     </label>
-    {hasBands && <div className="car-filters">
+    {(hasBands || !sample) && <div className="car-filters">
       {(['all', ...bands] as const).map(band => <button key={band} type="button"
         aria-pressed={filter === band} onClick={() => setFilter(band)}>
-        {band === 'all' ? t('brandsAll') + ' ' + rows.length : t(bandLabels[band])}
+        {band === 'all' ? sample ? t('brandsAll') + ' ' + rows.length : c.namesAll : t(bandLabels[band])}
       </button>)}
     </div>}
-    <p className="car-safety">{t('brandsCarSafety')}</p>
+    {sample ? <p className="car-safety">{t('brandsCarSafety')}</p>
+      : rising && <p>{c.toolsCarIntro.replace('{name}', name).replace('{sign}', c[`chart${rising}`])}</p>}
     {!hasBands && <a href={href('/more/me/family')}>{t('brandsAddTimeTitle')}</a>}
     <div className="car-results" aria-live="polite">
       {!filtered.length && <p>{filter === 'all' ? t('brandsMissing') : brandsNamesCopy(locale).brandsTrySearch}</p>}
@@ -68,7 +79,7 @@ export function CarList({ locale, name, rows, base, href, sample }: {
           {entries.map(row => {
             const content = <>
               <span className="car-icon"><GlyphIcon name="car" size={15} /></span>
-              <strong>{row.name}</strong>
+              <span className="car-row-copy"><strong>{row.name}</strong>{!sample && subtitle(row) && <small>{subtitle(row)}</small>}</span>
               {band && <Pill band={band}>{t(bandLabels[band])}</Pill>}
             </>;
             return sample && row.slug !== 'toyota' && row.slug !== 'maruti'
@@ -78,6 +89,7 @@ export function CarList({ locale, name, rows, base, href, sample }: {
         </section>;
       })}
     </div>
+    {!sample && <p>{c.toolsCarCount.replace('{count}', number.format(rows.length))}</p>}
   </div>;
 }
 
@@ -131,6 +143,7 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain }: 
   sample?: boolean; ruleChain?: readonly string[];
 }) {
   const copy = brandsCatalogue(locale);
+  const toolCopy = catalogue(locale);
   const { common: c } = copy;
   const t = carText(copy);
   const { name, star, lord, pada, sign, activation } = reading;
@@ -143,14 +156,14 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain }: 
   return <article className="car-detail">
     <section className="car-hero">
       {activation ? <Pill band={activation.band}>{t(bandLabels[activation.band])}</Pill>
-        : <span className="car-time-prompt">{t('brandsAddTimeTitle')}</span>}
+        : <span className="car-time-prompt">{sample ? t('brandsAddTimeTitle') : toolCopy.toolsStarOnly}</span>}
       <h2>{t('brandsActivateTitle')}</h2>
-      <p>{t(activation ? 'brandsActivateLead' : 'brandsUnknownLead')}</p>
+      <p>{t(activation || !sample ? 'brandsActivateLead' : 'brandsUnknownLead')}</p>
     </section>
     <Card label={t('brandsStarLabel')}>
       <h4>{star} · {t('brandsPadaN', { n: pada })}</h4>
       <p>{t('brandsInSign', { sign: c[`chart${sign}`] })}.</p>
-      <p title={reading.sound}>{t('brandsFromSound', { name })}{!sample && <> ({reading.sound})</>}</p>
+      <p title={reading.sound}>{t('brandsFromSound', { name })}{!sample && <> (“{reading.sound}”)</>}</p>
     </Card>
     {activation && house ? <>
       <Card label={t('brandsWhereLands')}>
@@ -181,12 +194,15 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain }: 
       </div>
       <a className="car-planner" href={href('/planning/dates/results?activity=vehicle-purchase')}>{t('brandsPlannerLink')} ›</a>
     </> : <>
+      <Card label={t('brandsAddTimeTitle')}>
+        <p>{t(sample ? 'brandsUnknownHouse' : 'brandsUnknownLead')}</p>
+        <a className="car-add-time" href={href('/more/me/family')}>{t('brandsAddTimeButton')}</a>
+      </Card>
       <Card label={t('brandsStarLord')}><p>{lordLine}</p></Card>
-      <Card label={t('brandsWhereLands')}><p>{t('brandsUnknownHouse')}</p></Card>
-      <a className="car-add-time" href={href('/more/me/family')}>{t('brandsAddTimeButton')}</a>
+      <a className="car-planner" href={href('/planning/dates/results?activity=vehicle-purchase')}>{t('brandsPlannerLink')} ›</a>
     </>}
     <p className="car-note">{t('brandsModernNote')}</p>
-    <p className="car-safety">{t('brandsCarSafety')}</p>
+    <p className="car-safety">{!sample && <><strong>{toolCopy.toolsSafetyFirst}</strong><br /></>}{t('brandsCarSafety')}</p>
     {ruleChain && <details className="car-rules">
       <summary><strong>{t('brandsAdminOnly')}</strong> · {t('brandsHowWorked')}</summary>
       <ul>{ruleChain.map(rule => <li key={rule}>{rule}</li>)}</ul>

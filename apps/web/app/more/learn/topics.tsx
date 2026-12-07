@@ -10,7 +10,7 @@ export function LearnTopics({ locale, topics }: { locale: Locale; topics: Return
   const c = catalogue(locale);
   const [active, setActive] = useState<number | null>(null);
   const showing = active === null ? undefined : topics[active];
-  return <ToolsShell title={c.moreLearn} locale={locale} back="/more">
+  return <ToolsShell title={c.toolsLearn} locale={locale} back="/more">
     <div className="more-support-card">
       {topics.map(({ title, subtitle }, index) => <button className="more-support-row" type="button" key={title}
         onClick={() => setActive(index)}>

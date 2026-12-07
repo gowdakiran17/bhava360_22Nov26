@@ -20,7 +20,6 @@ export function NameCheck({ locale, entry, result, onCheck, busy, offline, error
     if (name.trim()) onCheck(name.trim(), type);
   }
   return <ToolsShell title={c.toolsNameCheck} locale={locale} back="/more" action={action}>
-    {offline && <p role="status">{c.offlineTitle}</p>}
     <form className="tools-result" onSubmit={submit}>
       <SegmentedControl label={c.toolsNameCheck} value={type} onChange={setType}
         options={[{ key: 'person', label: c.toolsPerson }, { key: 'business', label: c.homeV14ChipBusiness }]} />
@@ -37,7 +36,7 @@ export function NameCheck({ locale, entry, result, onCheck, busy, offline, error
       {result?.soundLine && <p>{result.soundLine}</p>}
       {result?.numberLine && <p>{result.numberLine}</p>}
       {result?.needsBirthTime && <a href={toolsHref('/more/me', locale)}>{c.homeV13AddTime}</a>}
-      {!result && !error && <p>{c.comingSoon}</p>}
+      {!result && !error && <p>{busy ? c.loadingContent : c.comingSoon}</p>}
     </section>
     <p className="more-description">{c.toolsNameFooter}</p>
   </ToolsShell>;

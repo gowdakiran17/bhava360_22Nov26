@@ -1,6 +1,7 @@
 import { cookies, headers } from 'next/headers';
 import { resolveLocale } from '../../../lib/locale';
-import { Learn } from './learn';
+import { LearnTopics } from './topics';
+import { learnTopics } from './topic-data';
 
 export default async function LearnPage({ searchParams }: {
   searchParams: Promise<{ lang?: string | string[] }>;
@@ -11,5 +12,5 @@ export default async function LearnPage({ searchParams }: {
     preferences.get('bhava-lang')?.value,
     requestHeaders.get('accept-language') ?? '',
   );
-  return <Learn locale={locale} />;
+  return <LearnTopics locale={locale} topics={learnTopics(locale)} />;
 }
