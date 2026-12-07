@@ -22,14 +22,11 @@ type Remedy = {
   cost: string;
   user_text: Record<string, string>;
 };
-let entries: Map<string, Rule> | undefined;
-export function knowledge() {
-  if (entries) return entries;
+function* knowledgeEntries() {
   const root = [resolve('kb'), resolve('../../kb')].find((p) =>
     existsSync(resolve(p, 'SCHEMA.yaml')),
   );
   demand(root, 503, 'KB unavailable');
-  const result = new Map<string, Rule>();
   const systems = [
     'vedic',
     'jaimini',
@@ -48,10 +45,25 @@ export function knowledge() {
       const row = parse(
         readFileSync(resolve(root, file), 'utf8'),
       ) as Rule | null;
-      if (row?.id && (row.user_text || row.remedy))
-        result.set(row.id, { ...row, path: file });
+      if (row?.id) yield { ...row, path: file };
     }
+}
+let entries: Map<string, Rule> | undefined;
+export function knowledge() {
+  if (entries) return entries;
+  const result = new Map<string, Rule>();
+  for (const row of knowledgeEntries()) {
+    if (row.user_text || row.remedy) result.set(row.id, row);
+  }
   return (entries = result);
+}
+
+let approvalEntries: Map<string, { path: string }> | undefined;
+export function knowledgeForApprovalJob() {
+  if (approvalEntries) return approvalEntries;
+  const result = new Map<string, { path: string }>();
+  for (const { id, path } of knowledgeEntries()) result.set(id, { path });
+  return (approvalEntries = result);
 }
 export function lintCopy(value: unknown) {
   const copy = string(value, 3000);
