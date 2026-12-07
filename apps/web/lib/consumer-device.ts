@@ -26,6 +26,7 @@ export function endpointKey(endpoint: string) {
 
 function currentChart(entry: Entry) {
   if (entry.endpoint !== 'view:chart' && entry.endpoint.split('?')[0] !== 'chart') return true;
+  if (entry.endpoint.startsWith('chart?') && new URLSearchParams(entry.endpoint.split('?')[1]).has('view')) return true;
   type ChartResponse = { chart?: object | null };
   const response = entry.endpoint === 'view:chart'
     ? (entry.value as { data?: ChartResponse | null } | null)?.data

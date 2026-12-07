@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { catalogue, chartToolsCatalogue, type Locale } from '@bhava360/i18n';
 import { AreaTile, BottomNav, Card, GlyphIcon } from '@bhava360/ui';
 import type { ToolData, ToolView } from '../../../../api/src/consumer/chart-tool-types';
+import { ChartOffline } from '../offline';
 import { GradePill } from '../grade';
 import { chartHref } from '../live-display';
 import { chartToolDisplay, chartToolLinks, toolTitle } from './model';
@@ -15,7 +16,7 @@ export type ChartToolScreenProps = { locale: Locale; preserveLocale?: boolean; d
 export function ToolShell({ title, children, profile, back = '/chart/tools', ...props }: ChartToolScreenProps & {
   title: string; children: ReactNode; profile?: ReactNode; back?: string;
 }) {
-  const { locale, preserveLocale, date } = props;
+  const { locale, preserveLocale = false, date } = props;
   const c = catalogue(locale);
   const href = (path: string) => chartHref(path, locale, preserveLocale, date);
   return <main className="phone-shell chart-feed chart-tool-shell" lang={locale}>
@@ -28,7 +29,7 @@ export function ToolShell({ title, children, profile, back = '/chart/tools', ...
       <h1>{title}</h1>
     </header>
     {profile}
-    <div className="chart-content chart-tool-content">{children}</div>
+    <div className="chart-content chart-tool-content"><ChartOffline locale={locale} />{children}</div>
     <BottomNav floating active="chart" label={c.navigation}
       labels={{ home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore }}
       hrefs={{ home: href('/'), chart: href('/chart'), planning: href('/planning'), ask: href('/ask'), more: href('/more') }} />
@@ -38,7 +39,7 @@ export function ToolShell({ title, children, profile, back = '/chart/tools', ...
 export function ToolHub({ period, profile, status, ...props }: ChartToolScreenProps & {
   period?: string; profile?: ReactNode; status?: ReactNode;
 }) {
-  const { locale, preserveLocale, date } = props;
+  const { locale, preserveLocale = false, date } = props;
   const t = chartToolsCatalogue(locale);
   const c = catalogue(locale);
   const [query, setQuery] = useState('');
@@ -74,7 +75,7 @@ const grades = { supported: 'chartStrong', steady: 'steady', lighter: 'takeCare'
 export function ToolScreen({ view, rows, missingBirthTime, profile, status, ...props }: ChartToolScreenProps & {
   view: ToolView; rows?: ToolData[ToolView]; missingBirthTime?: boolean; profile?: ReactNode; status?: ReactNode;
 }) {
-  const { locale, preserveLocale, date } = props;
+  const { locale, preserveLocale = false, date } = props;
   const c = catalogue(locale);
   const t = chartToolsCatalogue(locale);
   const display = chartToolDisplay(view, rows ?? [], locale);

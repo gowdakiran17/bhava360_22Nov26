@@ -31,3 +31,16 @@
 .chart-tool-list p { margin: 4px 0 0; }
 .chart-tool-reading li { display: block; padding: 0; }
 .chart-tool-reading li + li { border: 0; margin-top: 12px; }
+.chart-tool-profile { padding-inline: 16px; margin-block: 0; }
+.chart-tool-profile button { min-height: 44px; color: var(--plum); cursor: pointer; }
+.chart-key-signs { margin: 8px 0 0; }
+.chart-key-signs div { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; }
+.chart-key-signs div + div { border-top: 1px solid var(--line); }
+.chart-key-signs dd { margin: 0; font-weight: 600; text-align: end; }
+.chart-offline {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--calmbg);
+  color: var(--ink);
+}

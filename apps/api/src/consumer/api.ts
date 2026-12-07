@@ -24,6 +24,7 @@ import { parseHomeInterests } from './home-life-areas';
 import { buildChartAreas } from './chart-areas';
 import { buildChart } from './chart';
 import { buildChartDetails } from './chart-details';
+import { buildChartTool, isChartToolView } from './chart-tools';
 import { buildCompatibility } from './compatibility';
 import { buildPlanner, buildPlannerDates } from './planner';
 import { buildNewClothes } from './new-clothes';
@@ -338,6 +339,8 @@ export async function consumer(
             }));
           if (route === 'chart' && requestedView === 'details')
             return json(await buildChartDetails(input, lang, approvedRules, enabled, settings.environment, pin, now));
+          if (route === 'chart' && isChartToolView(requestedView))
+            return json(await buildChartTool(requestedView, input, lang, approvedRules, enabled, settings.environment, pin, now));
           if (route === 'chart') return json(await buildChart(input, ...args));
           if (route === 'dasha') return json(await buildDasha(input, ...args, url.searchParams.get('system')));
           if (chartAreas) return json(await buildChartAreas(input, lang, approvedRules, enabled, settings.environment, pin, now, {
