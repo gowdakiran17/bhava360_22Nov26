@@ -1,6 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import type { PhrasingPort } from '@bhava360/ai';
-import { brandCategories } from './brands-data';
+import { brandCatalogue, brandCategories, carBrand } from './brands-data';
+import { resolveCarNakshatra, starForSound } from './brand-sounds';
+import { carBrandNakshatras } from './car-brand-nakshatra';
 import { buildBrands, brandsReadingId, type BrandsDTO } from './brands';
 
 const civil = { timeZone: 'Asia/Kolkata', timePrecision: 'known' } as const;
@@ -61,4 +63,70 @@ it('only phrases approved public copy through the provided port', async () => {
   const unsafe = await buildBrands(asha, 'mobiles', 'en', new Set(), true, 'test', date, undefined, unsafePort);
   expect(unsafe.feed?.aiLine).toBeNull();
   expect(unsafe.feed?.intro).toBe('A name match can be a light guide alongside price, reviews and what you need.');
+});
+
+it('uses the authoritative car placements and changes detail guidance with the active chart', async () => {
+  const detail = (profile: typeof asha) =>
+    buildBrands(profile, 'cars', 'en', new Set(), true, 'test', date, undefined, undefined, { brand: 'toyota' });
+  const [a, m] = await Promise.all([detail(asha), detail(meera)]);
+  const expected = {
+    'Toyota': 'skip', 'Hyundai': 'skip', 'Audi': 'skip', 'Jeep': 'good', 'Kia': 'good',
+    'Maruti': 'skip', 'Citroën': 'neutral', 'Suzuki': 'neutral', 'Renault': 'neutral',
+  };
+  expect(Object.fromEntries(a.feed!.rows.filter(({ row }) => Object.hasOwn(expected, row[0]))
+    .map(({ row, group }) => [row[0], group]))).toEqual(expected);
+  expect(a.feed!.rows.every(({ group }) => group !== null)).toBe(true);
+  expect(a.feed?.rows.map(row => row.group)).not.toEqual(m.feed?.rows.map(row => row.group));
+  expect(a.feed?.detail?.why).toMatch(/“To”.*Toyota.*may/);
+  expect(m.feed?.detail?.why).not.toEqual(a.feed?.detail?.why);
+  expect(a.feed?.detail?.brandNakshatra).toEqual({ name: 'Uttara Phalguni', pada: 2 });
+  expect(a.feed).toMatchObject({ rising: 'Taurus', moon: 'Aquarius' });
+  expect(a.feed?.detail?.colours?.rising).toContain('Venus');
+  expect(a.feed?.detail?.colours?.moon).toContain('Saturn');
+  expect(a.feed?.detail?.colours).not.toEqual(m.feed?.detail?.colours);
+  expect(a.feed?.detail?.day).toBeTruthy();
+  for (const windows of [a.feed?.detail?.day, m.feed?.detail?.day]) {
+    for (const { start, end } of [...(windows?.windows ?? []), ...(windows?.alternatives ?? [])]) {
+      expect(Date.parse(start)).toBeLessThan(Date.parse(end));
+      expect(start.slice(0, 10) >= date).toBe(true);
+    }
+  }
+  for (const data of [a, m]) {
+    const slugs = data.feed!.rows.map(({ row }) => row[3]);
+    expect(new Set(slugs).size).toBe(68);
+    expect(slugs.every(slug => slug && carBrand(slug))).toBe(true);
+    for (const models of Object.values(data.feed!.models!)) {
+      expect(models.every(([, , , group]) => group)).toBe(true);
+    }
+    expect(JSON.stringify(data.feed?.detail)).not.toMatch(/%|\b(?:scores?|percentages?|fear|danger|doomed|gems?|gemstones?|remedies|tara|nakshatra)\b/i);
+  }
+});
+
+it('keeps name sounds when a missing birth time makes the Moon star uncertain', async () => {
+  const result = await buildBrands({ ...asha, timePrecision: 'unknown' }, 'cars', 'en', new Set(), true, 'test', date);
+  expect(result.feed?.birthStar).toBeNull();
+  expect(result.feed?.rows).toHaveLength(68);
+  expect(result.feed?.rows.every(({ row, group }) => row[1] && group === null)).toBe(true);
+});
+
+it('resolves every car to its product-owner placement or the name-sound fallback', () => {
+  expect(Object.keys(carBrandNakshatras)).toHaveLength(66);
+  expect(brandCatalogue.cars).toHaveLength(68);
+  for (const { row } of brandCatalogue.cars) {
+    expect(resolveCarNakshatra(row)).toMatchObject({ star: expect.any(String), pada: expect.any(Number) });
+    expect(resolveCarNakshatra(row)!.pada).toBeGreaterThanOrEqual(1);
+    expect(resolveCarNakshatra(row)!.pada).toBeLessThanOrEqual(4);
+  }
+  const expected = [
+    ['toyota', 'uttara-phalguni', 2], ['hyundai', 'pushya', 1], ['audi', 'krittika', 1],
+    ['jeep', 'shravana', 2], ['kia', 'dhanishta', 2],
+  ] as const;
+  for (const [slug, star, pada] of expected) {
+    expect(resolveCarNakshatra(carBrand(slug)!)).toEqual({ star, pada });
+  }
+  for (const slug of ['mg', 'byd']) {
+    const row = carBrand(slug)!;
+    expect(Object.hasOwn(carBrandNakshatras, slug)).toBe(false);
+    expect(resolveCarNakshatra(row)).toEqual(starForSound(row[1]));
+  }
 });

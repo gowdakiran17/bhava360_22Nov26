@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { brandsCatalogue } from '../../../packages/i18n/src/brands';
 import { catalogue } from '../../../packages/i18n/src';
 import { Icon } from '../../../packages/ui/src/icons';
 import * as data from './fixtures';
@@ -138,18 +139,25 @@ function Users({ soon }: { soon: () => void }) {
   </>;
 }
 
-function Brands({ soon }: { soon: () => void }) {
+type CarTechnical = { name: string; nakshatra: string; pada: number };
+
+function Brands({ soon, carTechnical }: { soon: () => void; carTechnical?: readonly CarTechnical[] }) {
+  const { text } = brandsCatalogue('en');
   const [selected, setSelected] = useState<string[]>();
   const [filter, setFilter] = useState('All');
   const onePlus = selected?.[1] === 'OnePlus';
   return <>
     <Heading title={copy['admin.brands']} aside={<Button onClick={soon}><Icon name="plus" /> Add brand</Button>}>Category, brand, starting syllable, star, pada and sign. Edit a row to change the mapping.</Heading>
-    <Filters options={['All', 'Cars', 'Mobiles', 'Bikes', 'Laptops', 'TVs & appliances', 'Banks', 'Clothing & shoes', 'Fuel']} selected={filter} select={setFilter} />
-    <Table headers={['Category', 'Brand', 'Starting syllable', 'Star', 'Pada', 'Sign']} rows={data.brands.filter(([category]) => filter === 'All' || filter === category || (category === 'Clothing' && filter === 'Clothing & shoes')).map(row => {
+    <Filters options={['All', ...(carTechnical ? ['Cars'] : []), 'Mobiles', 'Bikes', 'Laptops', 'TVs & appliances', 'Banks', 'Clothing & shoes', 'Fuel']} selected={filter} select={setFilter} />
+    {carTechnical && (filter === 'All' || filter === 'Cars') && <details>
+      <summary>{text('brandsCars')} · {text('brandsTechnical')}</summary>
+      <Table headers={[text('brandsBrand'), text('brandsNakshatra'), text('brandsPada')]}
+        rows={carTechnical.map(({ name, nakshatra, pada }) => [name, nakshatra, pada])} />
+    </details>}
+    {filter !== 'Cars' && <Table headers={['Category', 'Brand', 'Starting syllable', 'Star', 'Pada', 'Sign']} rows={data.brands.filter(([category]) => category !== 'Cars' && (filter === 'All' || filter === category || (category === 'Clothing' && filter === 'Clothing & shoes'))).map(row => {
       const [category, name, syllable, star, pada, sign] = row;
       return [category, <><button className="row-button" onClick={() => setSelected(row)}>{name}</button>{name === 'OnePlus' && <> <Pill tone="plum">Ambiguous sound</Pill></>}{name === 'Tata' && <> <Pill tone="gold">Retroflex Ṭa</Pill></>}</>, <code>{syllable}</code>, star, pada, sign];
-    })} />
-    <p className="footnote">Catalogue has 105 brands across eight categories. This table is a sample for review. Mapping follows the product syllable policy (panchang tabulation), not a classical source claim. “Brands for you” in the app uses this table; it never names a score.</p>
+    })} />}
     {selected && <Drawer title={selected[1]} subtitle={selected[0]} close={() => setSelected(undefined)}>
       {onePlus && <p className="warning">⚠　The sounded name can be read as “Wan” (Rohini) or “One / O” (Rohini / Krittika). Pick the policy row before this goes live.</p>}
       {[
@@ -403,7 +411,7 @@ function Inspector({ soon }: { soon: () => void }) {
   </>;
 }
 
-export function Portal({ screen, session }: { screen: string; session?: StaffSession }) {
+export function Portal({ screen, session, carTechnical }: { screen: string; session?: StaffSession; carTechnical?: readonly CarTechnical[] }) {
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
   const [notice, setNotice] = useState(0);
@@ -454,7 +462,7 @@ export function Portal({ screen, session }: { screen: string; session?: StaffSes
   const pages: Record<string, ReactNode> = {
     dashboard: <Dashboard />, users: <Users soon={soon} />, inspector: <Inspector soon={soon} />,
     ask: <Ask soon={soon} />, kb: <Knowledge session={session} />, 'kb/KB-214': <KnowledgeEntry soon={soon} />,
-    brands: <Brands soon={soon} />, flags: <Flags />, audit: <Audit />,
+    brands: <Brands soon={soon} carTechnical={carTechnical} />, flags: <Flags />, audit: <Audit />,
   };
   return <NoticeContext.Provider value={notice}><div className="shell"><aside className="sidebar"><Brand /><nav aria-label="Admin portal">
     {groups.map(([label, ...links]) => <div className="nav-group" key={label}><p className="eyebrow">{label}</p>{links.map(([route, title, symbol]) =>

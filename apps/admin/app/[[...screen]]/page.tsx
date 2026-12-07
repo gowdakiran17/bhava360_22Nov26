@@ -1,6 +1,8 @@
 import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { staffProxy } from '../../lib/staff-proxy';
+import { brandCatalogue } from '../../../api/src/consumer/brands-data';
+import { carNakshatraName, resolveCarNakshatra } from '../../../api/src/consumer/brand-sounds';
 import { Portal } from '../portal';
 
 const routes = ['dashboard', 'users', 'inspector', 'ask', 'kb', 'kb/KB-214', 'brands', 'flags', 'audit'];
@@ -19,5 +21,11 @@ export default async function Page({ params }: { params: Promise<{ screen?: stri
   const csrf = reply.headers.get('X-Staff-CSRF');
   await reply.body?.cancel();
   if (!reply.ok || !role || !csrf) redirect('/');
-  return <Portal screen={screen} session={{ role, csrf }} />;
+  const carTechnical = screen === 'brands' && (role === 'owner' || role === 'admin')
+    ? brandCatalogue.cars.flatMap(({ row }) => {
+        const origin = resolveCarNakshatra(row);
+        return origin ? [{ name: row[0], nakshatra: carNakshatraName(origin.star, 'en'), pada: origin.pada }] : [];
+      })
+    : undefined;
+  return <Portal screen={screen} session={{ role, csrf }} carTechnical={carTechnical} />;
 }

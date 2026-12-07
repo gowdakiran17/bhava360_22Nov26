@@ -2,12 +2,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse } from 'yaml';
 import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
-import { kbJson } from '@bhava360/core/kb-json';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { PhrasingPort } from '@bhava360/ai';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { getVedicEngine } from './runtime';
+import { namingSounds } from './naming-sounds';
 
 const readingIds = {
   sounds: 'vedic.padas.check-personal-baby-name-pada',
@@ -31,15 +31,6 @@ const signs = [
 ] as const;
 
 type Lexicon = Record<string, Partial<Record<Locale, string>>>;
-type VedicExport = {
-  resources: {
-    'vedic/padas/namakshar.yaml': { syllables: Record<string, string[]> };
-  };
-};
-export function namingSounds() {
-  return kbJson<VedicExport>('admin/vedic').resources['vedic/padas/namakshar.yaml'].syllables;
-}
-
 function loadLexicon(): Lexicon {
   const root = [resolve('kb'), resolve('../../kb')].find((dir) =>
     existsSync(resolve(dir, 'SCHEMA.yaml')),

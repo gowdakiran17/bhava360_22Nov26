@@ -135,6 +135,20 @@ for (const theme of ['light', 'dark'] as const) {
   }
 }
 
+test('car placement technical details require an owner or admin', async ({ page }) => {
+  const technical = page.getByText('Cars · Technical details', { exact: true });
+  await staffSession(page, 'tester');
+  await page.goto('/brands');
+  await expect(technical).toHaveCount(0);
+  await expect(page.getByText('Uttara Phalguni', { exact: true })).toHaveCount(0);
+  await staffSession(page, 'admin');
+  await page.goto('/brands');
+  await technical.click();
+  const toyota = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Toyota', exact: true }) });
+  await expect(toyota).toContainText('Uttara Phalguni');
+  await expect(toyota.getByRole('cell', { name: '2', exact: true })).toBeVisible();
+});
+
 test('guards operational routes on the server and rejects a stale cookie', async ({ page }) => {
   for (const route of ['/dashboard', '/users', '/inspector', '/ask', '/kb', '/kb/KB-214', '/flags', '/brands', '/audit']) {
     await page.goto(route);

@@ -5,7 +5,7 @@ import { consumerFetch } from '../../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '@bhava360/i18n';
 import type { BrandsDTO } from '../../../../api/src/consumer/brands';
-import { isBrandCategory } from '../../../../api/src/consumer/brands-data';
+import { isBrandCategory } from '../../../../api/src/consumer/brand-categories';
 import { Brands } from './brands';
 import { liveDisplay, type Screen } from './display';
 
@@ -25,9 +25,10 @@ async function get<T>(path: string, signal: AbortSignal, refreshDevice = false):
   return response.json();
 }
 
-export function LiveBrands({ locale, screen, explicitLocale, date }: {
+export function LiveBrands({ locale, screen, brandName, explicitLocale, date }: {
   locale: Locale;
   screen: Screen;
+  brandName?: string;
   explicitLocale?: boolean;
   date?: string;
 }) {
@@ -36,6 +37,7 @@ export function LiveBrands({ locale, screen, explicitLocale, date }: {
   const request = useRef<AbortController | null>(null);
   const switching = useRef<AbortController | null>(null);
   const category = isBrandCategory(screen) ? screen : 'cars';
+  const detail = brandName ? screen : null;
   const retry = () => refresh(value => value + 1);
 
   function failure(error: unknown) {
@@ -53,6 +55,7 @@ export function LiveBrands({ locale, screen, explicitLocale, date }: {
       try {
         const params = new URLSearchParams({ category, lang: locale });
         if (date) params.set('date', date);
+        if (detail) params.set('brand', detail);
         // The active profile can change between the session and Brands requests.
         for (let attempt = 0; attempt < 2; attempt++) {
           const session = await get<{ active_profile_id: string | null }>('session', signal);
@@ -78,7 +81,7 @@ export function LiveBrands({ locale, screen, explicitLocale, date }: {
     }
     if (!switching.current) void load();
     return () => controller.abort();
-  }, [category, date, locale, revision]);
+  }, [category, date, detail, locale, revision]);
 
   useEffect(() => () => switching.current?.abort(), []);
 
@@ -101,7 +104,7 @@ export function LiveBrands({ locale, screen, explicitLocale, date }: {
     }
   }
 
-  return <Brands locale={locale} screen={screen} explicitLocale={explicitLocale}
+  return <Brands locale={locale} screen={screen} brandName={brandName} explicitLocale={explicitLocale}
     date={date} data={view.data?.category === category ? liveDisplay(view.data, locale) : null}
     state={view.state} signedOut={view.signedOut} profiles={view.profiles} active={view.active}
     select={select} retry={retry} />;

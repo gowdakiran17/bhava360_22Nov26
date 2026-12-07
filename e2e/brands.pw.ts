@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { brandCategories, isBrandCategory } from '../apps/api/src/consumer/brands-data';
+import { brandCatalogue, brandCategories, isBrandCategory } from '../apps/api/src/consumer/brands-data';
 import type { BrandsDTO } from '../apps/api/src/consumer/brands';
 import { consumerStorageKey } from '../apps/web/lib/consumer-device';
 import { brandsNamesCopy, catalogue, legalNotice } from '../packages/i18n/src';
@@ -28,7 +28,7 @@ const stateText = {
 
 test.beforeAll(() => mkdir(dir, { recursive: true }).then(() => {}));
 
-for (const locale of ['en', 'kn'] as const) {
+for (const locale of ['en', 'kn', 'hi'] as const) {
   for (const theme of ['light', 'dark'] as const) {
     for (const [state, path, query] of states) {
       test(`Brands ${state} ${locale} ${theme}`, async ({ page }) => {
@@ -81,13 +81,13 @@ test('search, navigation, and unapproved actions stay in the local Brands flow',
   expect(fetches).toEqual([]);
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: common.dsBack }).click();
-  await expect(page).toHaveURL(/\/more$/);
+  await expect(page).toHaveURL(/\/dev\/gallery\/brands\/cars$/);
 });
 
 const liveDir = 'artifacts/screens/LIVE-12';
-const date = '2026-12-03';
+const date = '2026-12-04';
 type Category = BrandsDTO['category'];
-type ProfileData = Record<Category, BrandsDTO>;
+type ProfileData = Record<Category | 'toyota' | 'hyundai' | 'kia', BrandsDTO>;
 const buildFixtures = promisify(execFile);
 const locales = ['en', 'kn', 'hi'] as const;
 
@@ -117,12 +117,14 @@ async function signIn(page: Page, locale: (typeof locales)[number]) {
       if (!isBrandCategory(cat)) throw new Error('Invalid fixture request');
       expect(url.searchParams.get('date')).toBe(date);
       expect(url.searchParams.get('lang')).toBe(locale);
+      const brand = url.searchParams.get('brand');
+      const key = brand && Object.hasOwn(active, brand) ? brand as keyof ProfileData : cat;
       if (switches.length && !sentStaleProfile) {
         sentStaleProfile = true;
-        const old = profiles[0][cat];
+        const old = profiles[0][key];
         return route.fulfill({ json: { ...old, name: 'Stale profile' } });
       }
-      return route.fulfill({ json: active[cat] });
+      return route.fulfill({ json: active[key] });
     }
     return route.abort();
   });
@@ -134,24 +136,59 @@ for (const locale of locales) {
     test(`Brands live ${locale} ${theme} has all categories and real matches`, async ({ page }) => {
       test.setTimeout(120_000);
       const { profiles } = await signIn(page, locale);
-      const { common, text } = brandsCatalogue(locale);
+      const { text } = brandsCatalogue(locale);
       await mkdir(liveDir, { recursive: true });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
       const route = '/more/brands';
       const query = '?lang=' + locale + '&date=' + date;
       await page.goto(route + query);
       await expect(page.locator('.brands-tile[href]')).toHaveCount(8);
-      await page.screenshot({ path: `${liveDir}/hub-${locale}-${theme}-390x844.png` });
-      for (const screen of [...brandCategories, 'toyota', 'hyundai']) {
+      const capture = async (screen: string) => {
+        await page.evaluate(() => document.fonts.ready);
+        const prefix = `${liveDir}/${screen}-${locale}-${theme}`;
+        await page.screenshot({ path: prefix + '-390x844.png', animations: 'disabled' });
+        if (['hub', 'cars', 'toyota', 'hyundai', 'kia'].includes(screen)) {
+          await page.screenshot({ path: prefix + '-full.png', fullPage: true, animations: 'disabled',
+            style: '.brands-shell { position: relative; } .brands-shell .bottom-nav.floating { position: absolute; }' });
+        }
+      };
+      await capture('hub');
+      for (const screen of [...brandCategories, 'toyota', 'hyundai', 'kia'] as const) {
         await page.goto(route + '/' + screen + query);
         const isCategory = isBrandCategory(screen);
-        const expected = isCategory ? profiles[0][screen].feed!.rows.length : profiles[0].cars.feed!.models![screen as 'toyota' | 'hyundai'].length;
-        await expect(page.locator(isCategory ? '.brands-results .brands-row' : '.brands-model')).toHaveCount(expected);
-        await expect(page.locator('.brands-technical')).toHaveCount(0);
-        await expect(page.getByRole('link', { name: text('brandsDay') })).toHaveAttribute('href',
-          '/planning/dates/results?activity=' + (['cars', 'bikes', 'toyota', 'hyundai'].includes(screen) ? 'vehicle-purchase' : 'purchase') + '&lang=' + locale);
+        const expected = isCategory ? profiles[0][screen].feed!.rows.length : profiles[0][screen].feed!.models![screen].length;
+        await expect(page.locator(isCategory ? '.brands-content .brands-row' : '.brands-model')).toHaveCount(expected);
+        if (screen === 'cars') {
+          await expect(page.locator('a.brands-row')).toHaveCount(68);
+          for (const { row: [, , , slug] } of brandCatalogue.cars) {
+            await expect(page.locator(`a.brands-row[href="${route}/${slug}${query}"]`)).toHaveCount(1);
+          }
+          await expect(page.getByRole('link', { name: text('brandsDay') })).toHaveCount(0);
+        }
+        if (!isCategory) {
+          await expect(page.locator('.brands-model .brands-tag')).toHaveCount(expected);
+          const placement = profiles[0][screen].feed!.detail!.brandNakshatra!;
+          await expect(page.locator('.brands-detail-hero')).toContainText(text('brandsNakshatra') + ' ' + placement.name);
+          await expect(page.locator('.brands-detail-hero')).toContainText(text('brandsPada') + ' ' + placement.pada);
+          await expect(page.locator('.brands-technical')).toHaveText(text('brandsTechnical') + text('brandsAdmin'));
+          await expect(page.getByRole('link', { name: text('brandsPlanner') })).toHaveAttribute('href',
+            '/planning/dates/results?activity=vehicle-purchase&lang=' + locale);
+          await expect(page.locator('.brands-why')).toContainText(profiles[0][screen].feed!.detail!.why!);
+          await expect(page.locator('.brands-buy')).not.toContainText('6:33');
+        }
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-        await page.screenshot({ path: `${liveDir}/${screen}-${locale}-${theme}-390x844.png` });
+        await capture(screen);
+        if (screen === 'cars' && locale === 'en') {
+          const search = page.getByRole('textbox', { name: text('brandsSearch') });
+          await search.fill('Tata Motors');
+          await expect(page.locator('a.brands-row')).toHaveText(/Tata Motors/);
+          await search.fill('Citroen');
+          await expect(page.locator('a.brands-row')).toHaveText(/Citroën/);
+          await page.getByRole('button', { name: /^Good match/ }).click();
+          await expect(page.locator('a.brands-row')).toHaveCount(0);
+          await page.getByRole('button', { name: /^Neutral/ }).click();
+          await expect(page.locator('a.brands-row')).toHaveText(/Citroën/);
+        }
       }
     });
   }
@@ -168,7 +205,7 @@ for (const locale of locales) {
     const samsung = page.locator('.brands-row').filter({ hasText: 'Samsung' });
     const group = (tone: string) => page.locator(`.brands-mobile-group[data-tone=${tone}]`);
     const [asha, meera] = profiles.map(({ mobiles }) => mobiles);
-    const ashaStar = text('brandsLiveBirthStar').replace('{star}', asha.feed!.birthStar);
+    const ashaStar = text('brandsLiveBirthStar').replace('{star}', asha.feed!.birthStar!);
     await expect(star).toHaveText(ashaStar);
     await expect(group(asha.feed!.rows.find(({ row }) => row[0] === 'Samsung')!.group!).getByText('Samsung')).toBeVisible();
     const formatted = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
@@ -177,7 +214,7 @@ for (const locale of locales) {
     await page.getByRole('button', { name: text('brandsSwitch'), exact: true }).click();
     await page.getByRole('dialog').getByRole('button', { name: meera.name, exact: true }).click();
     await expect(profileTitle).toHaveText(text('brandsLiveProfile').replace('{name}', meera.name));
-    await expect(star).toHaveText(text('brandsLiveBirthStar').replace('{star}', meera.feed!.birthStar));
+    await expect(star).toHaveText(text('brandsLiveBirthStar').replace('{star}', meera.feed!.birthStar!));
     await expect(star).not.toHaveText(ashaStar);
     await expect(group(meera.feed!.rows.find(({ row }) => row[0] === 'Samsung')!.group!).getByText('Samsung')).toBeVisible();
     await expect(samsung).toHaveCount(1);
@@ -186,6 +223,25 @@ for (const locale of locales) {
     await expect(page.locator('.brands-ai')).toHaveCount(0);
   });
 }
+
+test('a car detail refreshes the copy and chart colours after a profile switch', async ({ page }) => {
+  const { profiles } = await signIn(page, 'en');
+  const { text } = brandsCatalogue('en');
+  await page.goto('/more/brands/toyota?lang=en&date=' + date);
+  const profile = page.locator('.brands-person');
+  const why = page.locator('.brands-why');
+  const colours = page.locator('.brands-colours');
+  const [asha, meera] = profiles.map(person => person.toyota.feed!.detail!);
+  await expect(why).toContainText(asha.why!);
+  await expect(colours).toContainText(asha.colours!.rising!);
+  await expect(page.locator('.brands-windows [data-tone=good]').first()).toBeVisible();
+  await page.getByRole('button', { name: text('brandsSwitchProfile'), exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Meera', exact: true }).click();
+  await expect(profile).toContainText('For Meera');
+  await expect(why).toContainText(meera.why!);
+  await expect(colours).toContainText(meera.colours!.rising!);
+  await expect(why).not.toContainText(asha.why!);
+});
 
 test('Brands shows the sign-in card for a 401', async ({ page }) => {
   await page.route('**/consumer/session', route => route.fulfill({ status: 401 }));

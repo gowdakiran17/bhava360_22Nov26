@@ -2,12 +2,31 @@ import { catalogue, type Locale } from '../index';
 
 // Kannada and Hindi copy are drafts pending native review.
 const copy = {
+  brandsNakshatra: ["Nakshatra", "ನಕ್ಷತ್ರ", "नक्षत्र"],
+  brandsPada: ["Pada", "ಪಾದ", "पद"],
+  brandsDhanishtha: ["Dhanishtha", "ಧನಿಷ್ಠಾ", "धनिष्ठा"],
+
+  brandsCount: ["{count} brands", "{count} ಬ್ರ್ಯಾಂಡ್‌ಗಳು", "{count} ब्रांड"],
+  brandsAddBirthTime: ["Add your birth time to see name matches.", "ಹೆಸರಿನ ಹೊಂದಾಣಿಕೆ ನೋಡಲು ಜನ್ಮ ಸಮಯ ಸೇರಿಸಿ.", "नाम का मेल देखने के लिए जन्म समय जोड़ें।"],
+  brandsNoWindows: ["No supportive times are available today. You can check other dates in Planner.", "ಇಂದು ಪೂರಕ ಸಮಯಗಳು ಲಭ್ಯವಿಲ್ಲ. ಪ್ಲ್ಯಾನರ್‌ನಲ್ಲಿ ಬೇರೆ ದಿನಗಳನ್ನು ನೋಡಬಹುದು.", "आज अनुकूल समय उपलब्ध नहीं हैं। आप प्लैनर में दूसरी तारीखें देख सकते हैं।"],
+  brandsTodayWindows: ["Today’s supportive times", "ಇಂದಿನ ಪೂರಕ ಸಮಯಗಳು", "आज के अनुकूल समय"],
+  brandsWhyGood: ["The “{sound}” sound in {name} may suit you. You can take the name as a small plus when comparing cars.", "{name} ಹೆಸರಿನ “{sound}” ಧ್ವನಿ ನಿಮಗೆ ಹೊಂದಬಹುದು. ಕಾರುಗಳನ್ನು ಹೋಲಿಸುವಾಗ ಇದನ್ನು ಸಣ್ಣ ಅನುಕೂಲವಾಗಿ ನೋಡಬಹುದು.", "{name} की “{sound}” ध्वनि आपको रास आ सकती है। कारों की तुलना में नाम को एक छोटा लाभ मान सकते हैं।"],
+  brandsWhyNeutral: ["The “{sound}” sound in {name} may feel neutral for you. You can let budget and everyday needs guide you.", "{name} ಹೆಸರಿನ “{sound}” ಧ್ವನಿ ನಿಮಗೆ ತಟಸ್ಥವಾಗಿರಬಹುದು. ಬಜೆಟ್ ಮತ್ತು ದಿನನಿತ್ಯದ ಅಗತ್ಯಗಳನ್ನು ಆಧರಿಸಿ ಆಯ್ಕೆ ಮಾಡಬಹುದು.", "{name} की “{sound}” ध्वनि का मेल आपके लिए तटस्थ हो सकता है। आप बजट और रोज़मर्रा की ज़रूरतों से तय कर सकते हैं।"],
+  brandsWhySkip: ["The “{sound}” sound in {name} may be a less easy fit. The car can still be a good choice on safety, budget and reviews.", "{name} ಹೆಸರಿನ “{sound}” ಧ್ವನಿ ನಿಮಗೆ ಕಡಿಮೆ ಹೊಂದಬಹುದು. ಸುರಕ್ಷತೆ, ಬಜೆಟ್ ಮತ್ತು ವಿಮರ್ಶೆಗಳ ಆಧಾರದಲ್ಲಿ ಕಾರು ಉತ್ತಮ ಆಯ್ಕೆಯಾಗಬಹುದು.", "{name} की “{sound}” ध्वनि का मेल थोड़ा कम सहज हो सकता है। सुरक्षा, बजट और समीक्षाओं के आधार पर कार अच्छी पसंद हो सकती है।"],
+  brandsLiveRisingColour: ["Your {sign} rising can be a light guide when comparing colours.", "ಬಣ್ಣಗಳನ್ನು ಹೋಲಿಸಲು ನಿಮ್ಮ {sign} ಲಗ್ನ ಲಘು ಸುಳಿವಾಗಬಹುದು.", "रंगों की तुलना में आपका {sign} लग्न एक हल्का संकेत हो सकता है।"],
+  brandsLiveMoonColour: ["Your {sign} Moon can be a light guide when comparing colours.", "ಬಣ್ಣಗಳನ್ನು ಹೋಲಿಸಲು ನಿಮ್ಮ {sign} ಚಂದ್ರ ರಾಶಿ ಲಘು ಸುಳಿವಾಗಬಹುದು.", "रंगों की तुलना में आपकी {sign} चंद्र राशि एक हल्का संकेत हो सकती है।"],
+  brandsVenusColour: ["Pearl white can be a light guide from {planet}, the lord of your {sign} rising.", "ನಿಮ್ಮ {sign} ಲಗ್ನದ ಅಧಿಪತಿ {planet}ಗೆ ಸಂಬಂಧಿಸಿದ ಮುತ್ತಿನ ಬಿಳಿ ಲಘು ಸುಳಿವಾಗಬಹುದು.", "आपके {sign} लग्न के स्वामी {planet} से जुड़ा मोती जैसा सफ़ेद एक हल्का संकेत हो सकता है।"],
+  brandsSaturnColour: ["Deep blue can be a light guide from {planet}, the lord of your {sign} Moon.", "ನಿಮ್ಮ {sign} ಚಂದ್ರ ರಾಶಿಯ ಅಧಿಪತಿ {planet}ಗೆ ಸಂಬಂಧಿಸಿದ ಗಾಢ ನೀಲಿ ಲಘು ಸುಳಿವಾಗಬಹುದು.", "आपकी {sign} चंद्र राशि के स्वामी {planet} से जुड़ा गहरा नीला एक हल्का संकेत हो सकता है।"],
+  brandsPickColour: ["You can pick the colour you enjoy most.", "ನಿಮಗೆ ಹೆಚ್ಚು ಇಷ್ಟವಾದ ಬಣ್ಣವನ್ನು ನೀವು ಆರಿಸಬಹುದು.", "आप अपना सबसे पसंदीदा रंग चुन सकते हैं।"],
+  brandsSaved: ["Saved on this device.", "ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.", "इस डिवाइस पर सहेजा गया।"],
+  brandsShareCopied: ["Link copied.", "ಲಿಂಕ್ ನಕಲಿಸಲಾಗಿದೆ.", "लिंक कॉपी हो गया।"],
+
   brandsLiveProfile: ["For {name}", "{name} ಅವರಿಗಾಗಿ", "{name} के लिए"],
   brandsBirthStarHelp: ["Your birth star is the Moon’s nakshatra at birth.", "ಜನ್ಮ ನಕ್ಷತ್ರ ಎಂದರೆ ನೀವು ಹುಟ್ಟಿದಾಗ ಚಂದ್ರನಿದ್ದ ನಕ್ಷತ್ರ.", "जन्म नक्षत्र वह नक्षत्र है जिसमें चंद्रमा आपके जन्म के समय था।"],
   brandsSwitchHelp: ["You can view suggestions for another profile.", "ನೀವು ಮತ್ತೊಂದು ಪ್ರೊಫೈಲ್‌ನ ಸಲಹೆಗಳನ್ನು ನೋಡಬಹುದು.", "आप किसी अन्य प्रोफ़ाइल के सुझाव देख सकते हैं।"],
   brandsLiveBirthStar: ["Birth star {star}", "ಜನ್ಮ ನಕ್ಷತ್ರ {star}", "जन्म नक्षत्र {star}"],
   brandsLiveIntro: ["A name match can be a light guide alongside price, reviews and what you need.", "ಬೆಲೆ, ವಿಮರ್ಶೆಗಳು ಮತ್ತು ನಿಮ್ಮ ಅಗತ್ಯಗಳ ಜೊತೆಗೆ ಹೆಸರಿನ ಹೊಂದಾಣಿಕೆ ಒಂದು ಲಘು ಸುಳಿವಾಗಬಹುದು.", "कीमत, समीक्षाओं और आपकी ज़रूरतों के साथ नाम का मेल एक हल्का संकेत हो सकता है।"],
-  brandsLiveSafetyCars: ["The name match can be a light extra guide for {name}.", "ಹೆಸರಿನ ಹೊಂದಾಣಿಕೆ {name} ಅವರಿಗೆ ಒಂದು ಲಘು ಸುಳಿವಾಗಬಹುದು.", "नाम का मेल {name} के लिए एक हल्का अतिरिक्त संकेत हो सकता है।"],
+  brandsLiveSafetyCars: ["The name match is a light extra guide for {name}.", "ಹೆಸರಿನ ಹೊಂದಾಣಿಕೆ {name} ಅವರಿಗೆ ಒಂದು ಲಘು ಸುಳಿವಾಗಬಹುದು.", "नाम का मेल {name} के लिए एक हल्का अतिरिक्त संकेत हो सकता है।"],
   brandsLiveFooter: ["Brand names are shown as text only.", "ಬ್ರ್ಯಾಂಡ್ ಹೆಸರುಗಳನ್ನು ಪಠ್ಯವಾಗಿ ತೋರಿಸಲಾಗಿದೆ.", "ब्रांड नाम केवल टेक्स्ट में हैं।"],
   brandsLiveChart: ["Rising {rising} · Moon {moon}", "ಲಗ್ನ {rising} · ಚಂದ್ರ {moon}", "लग्न {rising} · चंद्र {moon}"],
   brandsHub: ['Brands for you', 'ನಿಮಗಾಗಿ ಬ್ರ್ಯಾಂಡ್‌ಗಳು', 'आपके लिए ब्रांड'],

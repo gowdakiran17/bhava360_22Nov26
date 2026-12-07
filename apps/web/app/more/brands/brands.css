@@ -413,3 +413,6 @@
   margin-block: 8px 12px;
 }
 .brands-person-help p { margin: 4px 0; }
+
+.brands-list-profile { padding: 0 14px; }
+.brands-list-profile p { margin-block: 8px; color: var(--ink2); font-size: 13px; }

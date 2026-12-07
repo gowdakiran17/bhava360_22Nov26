@@ -1,39 +1,31 @@
+import { carBrandNakshatras } from './car-brand-nakshatra';
 import type { BrandsKey } from '../../../../packages/i18n/src/brands';
 
-export const brandCategories = ['cars', 'mobiles', 'bikes', 'laptops', 'tvs', 'banks', 'clothing', 'fuel'] as const;
-export type BrandCategory = (typeof brandCategories)[number];
+import type { BrandCategory } from './brand-categories';
+export { brandCategories, isBrandCategory, type BrandCategory } from './brand-categories';
 
-export function isBrandCategory(value: string | null): value is BrandCategory {
-  return brandCategories.some(category => category === value);
-}
-export type BrandDetail = 'toyota' | 'hyundai';
+export type BrandDetail = string;
 export type BrandGroup = 'good' | 'neutral' | 'skip';
 export type BrandRow = readonly [name: string, sound: string, models?: string, detail?: BrandDetail];
 export type BrandModel = readonly [name: string, sound: string, style: BrandsKey, sampleGroup?: BrandGroup];
 
 type BrandEntry = { row: BrandRow };
+const carModelNames: Partial<Record<keyof typeof carBrandNakshatras, string>> = {
+  'tata-motors': 'Nexon, Punch, Harrier',
+  'kia': 'Seltos, Sonet, Carens',
+  'toyota': 'Glanza, Hyryder, Innova Hycross',
+  'skoda': 'Kushaq, Slavia, Kylaq',
+  'hyundai': 'Creta, Venue, Exter',
+};
 
 export const brandCatalogue: Record<BrandCategory, readonly BrandEntry[]> = {
   cars: [
-    { row: ['Tata Motors', 'Ta', 'Nexon, Punch, Harrier'] },
-    { row: ['Kia', 'Ki', 'Seltos, Sonet, Carens'] },
-    { row: ['Toyota', 'To', 'Glanza, Hyryder, Innova Hycross', 'toyota'] },
-    { row: ['Skoda', 'Sko', 'Kushaq, Slavia, Kylaq'] },
-    { row: ['Volkswagen', 'Vo'] },
-    { row: ['Jeep', 'Jee'] },
-    { row: ['Suzuki', 'Su'] },
-    { row: ['Renault', 'Re'] },
-    { row: ['Citroën', 'Si'] },
-    { row: ['Maruti', 'Ma'] },
-    { row: ['Hyundai', 'Hyun', 'Creta, Venue, Exter', 'hyundai'] },
-    { row: ['Mahindra', 'Ma'] },
-    { row: ['Honda', 'Ho'] },
-    { row: ['MG', 'Em'] },
-    { row: ['Nissan', 'Ni'] },
-    { row: ['BYD', 'Bi'] },
-    { row: ['BMW', 'Bi'] },
-    { row: ['Mercedes-Benz', 'Mer'] },
-    { row: ['Audi', 'Au'] },
+    ...(Object.keys(carBrandNakshatras) as (keyof typeof carBrandNakshatras)[]).map(slug => {
+      const { name, sound } = carBrandNakshatras[slug];
+      return { row: [name, sound, carModelNames[slug], slug] as const };
+    }),
+    { row: ['MG', 'Em', undefined, 'mg'] },
+    { row: ['BYD', 'Bi', undefined, 'byd'] },
   ],
   mobiles: [
     { row: ['OnePlus', 'Wan'] },
@@ -84,7 +76,11 @@ export const brandCatalogue: Record<BrandCategory, readonly BrandEntry[]> = {
   ],
 };
 
-export const brandModels: Record<BrandDetail | 'tata', readonly BrandModel[]> = {
+export function carBrand(slug: string) {
+  return brandCatalogue.cars.find(({ row }) => row[3] === slug)?.row;
+}
+
+export const brandModels: Readonly<Partial<Record<string, readonly BrandModel[]>>> = {
   toyota: [
     ['Glanza', 'Ga', 'brandsHatchback'],
     ['Hyryder', 'Hai', 'brandsMidSize'],
@@ -93,13 +89,24 @@ export const brandModels: Record<BrandDetail | 'tata', readonly BrandModel[]> = 
     ['Rumion', 'Ru', 'brandsCompactMpv'],
     ['Camry', 'Ca', 'brandsSedan'],
   ],
+  kia: [
+    ['Seltos', 'Se', 'brandsMidSize'],
+    ['Sonet', 'So', 'brandsCompactSuv'],
+    ['Carens', 'Ca', 'brandsMpv'],
+  ],
+  skoda: [
+    ['Kushaq', 'Ku', 'brandsMidSize'],
+    ['Slavia', 'Sla', 'brandsSedan'],
+    ['Kylaq', 'Ky', 'brandsCompactSuv'],
+  ],
   hyundai: [
     ['Creta', 'Cre', 'brandsMidSize'],
     ['Venue', 'Ve', 'brandsCompactSuv'],
     ['Exter', 'Ex', 'brandsMicro'],
     ['Verna', 'Ve', 'brandsSedan'],
   ],
-  tata: [
+  'tata-motors': [
+    ['Nexon', 'Ne', 'brandsCompactSuv'],
     ['Punch', 'Pu', 'brandsMicro'],
     ['Harrier', 'Ha', 'brandsMidSize'],
     ['Safari', 'Sa', 'brandsFullSize'],
