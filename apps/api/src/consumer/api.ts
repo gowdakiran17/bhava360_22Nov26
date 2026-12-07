@@ -327,7 +327,7 @@ export async function consumer(
           if (route === 'chart' && requestedView === 'details')
             return json(await buildChartDetails(input, lang, approvedRules, enabled, settings.environment, pin, now));
           if (route === 'chart') return json(await buildChart(input, ...args));
-          if (route === 'dasha') return json(await buildDasha(input, ...args));
+          if (route === 'dasha') return json(await buildDasha(input, ...args, url.searchParams.get('system')));
           if (chartAreas) return json(await buildChartAreas(input, lang, approvedRules, enabled, settings.environment, pin, now, {
             western: moduleEnabled('module.western'), numerology: moduleEnabled('module.numerology'),
           }));

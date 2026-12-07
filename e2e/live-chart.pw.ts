@@ -14,7 +14,7 @@ const date = '2026-12-03';
 type Fixture = { chart: ChartDTO; areas: ChartAreasDTO; dasha: DashaDTO; transits: TransitsDTO[] };
 const run = promisify(execFile);
 const fixtures = new Map<Locale, Promise<Fixture[]>>();
-const method = /Vimshottari|Lahiri|\bkakshya\b|vedic\.(?:dashas|transits)|\d+°|Best months/i;
+const technicalDetails = /Lahiri|\bkakshya\b|vedic\.(?:dashas|transits)|\d+°|Best months/i;
 
 test.beforeAll(() => mkdir(dir, { recursive: true }));
 
@@ -71,7 +71,12 @@ for (const theme of ['light', 'dark'] as const) {
       const hero = page.locator(route === 'dasha' ? '.dasha-hero' : '.transits-hero');
       await expect(hero).toBeVisible();
       await expect(page.getByRole('main')).toHaveAttribute('lang', 'en');
-      expect(await page.getByRole('main').innerHTML()).not.toMatch(method);
+      expect(await page.getByRole('main').innerHTML()).not.toMatch(technicalDetails);
+      if (route === 'dasha') {
+        await expect(page.getByRole('radio', { name: dashaCatalogue('en').dashaSystemVimshottari })).toBeChecked();
+      } else {
+        await expect(page.getByRole('main')).not.toContainText(/Vimshottari/i);
+      }
       await expect(page.getByRole('main')).not.toContainText('✦');
       await page.evaluate(() => document.fonts.ready);
       const prefix = `${dir}/${route.replaceAll('/', '-')}-en-${theme}`;
@@ -104,11 +109,11 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     expect(stale()).toBe(true);
     await page.locator('.dasha-list a[data-active=true]').click();
     await expect(page.getByRole('main')).not.toContainText(d.admin);
-    expect(await page.getByRole('main').innerHTML()).not.toMatch(method);
+    expect(await page.getByRole('main').innerHTML()).not.toMatch(technicalDetails);
     await page.locator('.dasha-list button[data-active=true]').click();
     await expect(page.getByRole('dialog').locator('.dasha-finer li')).toHaveCount(9);
     await expect(page.getByRole('dialog')).not.toContainText(d.admin);
-    await expect(page.getByRole('dialog')).not.toContainText(method);
+    await expect(page.getByRole('dialog')).not.toContainText(technicalDetails);
 
     await page.goto(path('transits/sade-sati', locale));
     const phase = page.locator('.transits-hero h2');
@@ -251,7 +256,15 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     ]) {
       await page.goto(path(route, locale));
       await expect(page.locator(ready).first()).toBeVisible();
-      expect(await page.getByRole('main').innerText()).not.toMatch(placeholders);
+      let content = await page.getByRole('main').innerText();
+      if (route === 'dasha') {
+        const copy = dashaCatalogue(locale);
+        const label = copy.dashaSystemAshtottariComingSoon
+          .replace('{system}', copy.dashaSystemAshtottari).replace('{status}', c.comingSoon);
+        await expect(page.getByRole('button', { name: label, exact: true })).toBeDisabled();
+        content = content.replace(label, '');
+      }
+      expect(content).not.toMatch(placeholders);
       if (route === 'transits') {
         const ketu = page.locator('[data-movers="slow"] .transits-row').last();
         await expect(ketu).not.toContainText(c.chartReadingUnavailable);

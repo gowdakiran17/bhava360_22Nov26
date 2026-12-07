@@ -3,6 +3,7 @@ import { catalogue, dashaCatalogue, type Locale } from '@bhava360/i18n';
 import { optionalDate } from '../../../lib/optional-date';
 import { chartCivilDate, chartDate, chartPosition } from '../live-display';
 
+export type DashaSystem = 'vimshottari' | 'yogini' | 'chara';
 export type Segment = { start: number; end: number; active?: boolean };
 type Period = {
   id: string; lord: string; caption: string; title: string; note: string;
@@ -24,6 +25,7 @@ export type DashaDisplay = {
   changes?: { name: string; date: string }[];
   compare?: { label: string; title: string; text?: string }[];
   empty?: string;
+  junction?: string;
   eventBar: { title: string; caption: string };
 };
 type Stamp = string | { month: string } | null;
@@ -60,12 +62,24 @@ export function liveDasha(data: DashaDTO, locale: Locale): DashaDisplay | null {
     return Math.max(0, Number(civil.slice(0, 4)) - birthYear - Number(civil.slice(4) < start.slice(4)));
   };
   const contains = (a: string, b: string) => Date.parse(a) <= time && time < Date.parse(b);
+  const boundaryWindow = 180 * 86400000;
+  const start = Date.parse(stamp(feed.main?.start ?? null) ?? '');
+  const end = Date.parse(stamp(feed.main?.end ?? null) ?? '');
+  const junction = start <= time && time < end
+    ? end - time <= boundaryWindow ? c.dashaSystemJunction
+      : time - start <= boundaryWindow ? c.dashaSystemJunctionRecent : undefined
+    : undefined;
+  const duration = new Intl.NumberFormat(locale, { style: 'unit', unit: 'year' });
   const main: Period[] = feed.mainPeriods
-    .map(({ lord, startUtc, endUtc, text }) => {
+    .map(period => {
+      const { lord, startUtc, endUtc, text } = period;
       const current = contains(startUtc, endUtc);
       return {
         id: startUtc, lord: lord ?? empty, title: (lord ?? empty) + ' · ' + year(startUtc) + '–' + year(endUtc),
-        note: range(startUtc, endUtc), wording: text,
+        note: 'years' in period && typeof period.years === 'number'
+          ? range(startUtc, endUtc) + ' · ' + duration.format(period.years)
+          : range(startUtc, endUtc),
+        wording: text,
         dates: { start: chartCivilDate(startUtc, timeZone), end: chartCivilDate(endUtc, timeZone) },
         caption: axisStart ? c.ageRange.replace('{range}', new Intl.NumberFormat(locale).format(age(startUtc, axisStart)) + '–' +
           new Intl.NumberFormat(locale).format(age(endUtc, axisStart))) : '',
@@ -108,7 +122,7 @@ export function liveDasha(data: DashaDTO, locale: Locale): DashaDisplay | null {
       title: p.lord + ' · ' + range(p.startUtc, p.endUtc), text: p.text ?? undefined,
     }] : []);
   return {
-    empty, compare,
+    empty, compare, junction,
     changes: changes.map(([p, template]) => ({ name: next(p, template), date: p.startUtc })),
     today, timeZone, headline: [major && c.liveMain.replace('{planet}', major), minor && c.liveSub.replace('{planet}', minor)]
       .filter(Boolean).join(' · ') || empty,
