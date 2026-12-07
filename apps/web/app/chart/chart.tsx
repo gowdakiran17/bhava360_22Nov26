@@ -1,7 +1,7 @@
 'use client';
 import { useNotifications } from '../notifications/sheet';
 import { Fragment, useState } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { chartToolsCatalogue, catalogue, type Locale } from '@bhava360/i18n';
 import {
   Hero,
   HomeSky,
@@ -269,6 +269,7 @@ export function Chart({
           </section>
         ))}
         {data && data.details !== 'sample' && <Card>
+          <a className="chart-link" href={'/chart/tools?lang=' + locale}>{chartToolsCatalogue(locale).allTools}</a>
           <a className="chart-link" href={'/chart/areas?lang=' + locale}>{c.areasTitle}</a>
           <a className="chart-link" href={'/chart/transits?lang=' + locale}>{c.transitsTitle}</a>
           <a className="chart-link" href={'/chart/planets?lang=' + locale}>{c.chartPlanetTableLink}</a>
