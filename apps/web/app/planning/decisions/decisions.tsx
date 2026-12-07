@@ -8,13 +8,14 @@ import type { DecisionResponse } from '../../../../api/src/consumer/decisions';
 import { PlanningFeedState, PlanningProfileSwitch, usePlanningProfile } from '../live-profile';
 import { Hub, NumberCheck, Orb } from './screens';
 import { LiveCity } from './city/live';
+import { HouseCheck, HouseResult } from './house/view';
 
 const root = '/planning/decisions';
 const titles = {
   hub: 'planningDecisions',
   city: 'planningCityCheck',
-  house: 'decisionsHouseTitle',
-  result: 'decisionsHouseTitle',
+  house: 'planningHouseCheck',
+  result: 'planningHouseResult',
   vehicle: 'planningVehicleCheck',
   mobile: 'decisionsMobileTitle',
 } as const;
@@ -34,11 +35,12 @@ export function Decisions({ locale, screen }: { locale: Locale; screen: keyof ty
   }
   const datesHref = (activity: string) => href('/planning/dates/range', new URLSearchParams({ activity }));
   const access = live.data?.feed.access;
+  const back = screen === 'hub' || screen === 'city' ? '/planning' : screen === 'result' ? root + '/house' : root;
 
   return (
     <main className="phone-shell decisions-shell" lang={locale}>
       <header className="decisions-header">
-        <a href={href(screen === 'hub' || screen === 'city' ? '/planning' : root)} aria-label={c.dsBack}>
+        <a href={href(back)} aria-label={c.dsBack}>
           <GlyphIcon name="back" size={24} />
         </a>
         <h1>{c[titles[screen]]}</h1>
@@ -54,9 +56,8 @@ export function Decisions({ locale, screen }: { locale: Locale; screen: keyof ty
           profileId={live.active} datesHref={href('/planning/dates')}
           selection={citySelection} setSelection={setCitySelection} />}
         {screen === 'hub' && <Hub key={live.active} locale={locale} href={href} datesHref={datesHref} access={access} profileId={live.active} />}
-        {(screen === 'house' || screen === 'result') && <section className="decisions-panel">
-          <p>{copy.dpHouseEmpty}</p><a className="decisions-action" href={datesHref('griha-pravesha')}>{c.decisionsFind}</a>
-        </section>}
+        {screen === 'house' && <HouseCheck key={live.active} locale={locale} resultHref={href(root + '/house/result')} />}
+        {screen === 'result' && <HouseResult locale={locale} datesHref={datesHref('griha-pravesha')} />}
         {screen === 'vehicle' && <div className="decisions-cards">
           <Card title={c.planningVehicleBrand}>
             <p>{c.planningVehicleBrandDetail}</p>

@@ -51,7 +51,7 @@ test('City check reads the active synthetic profile in three languages', async (
       if (locale === 'en') {
         for (const colorScheme of ['light', 'dark'] as const) {
           await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-          await page.screenshot({ path: info.outputPath('city-' + colorScheme + '-390x844.png') });
+          await page.screenshot({ scale: "css", path: info.outputPath('city-' + colorScheme + '-390x844.png') });
         }
         await context.setOffline(true);
         await expect(page.getByText(c.offlineTitle, { exact: true })).toBeVisible();

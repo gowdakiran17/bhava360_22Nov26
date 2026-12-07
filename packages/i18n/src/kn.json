@@ -2314,5 +2314,12 @@
   "planningVehicleBrandLink": "ಕಾರಿನ ತಯಾರಕರನ್ನು ನೋಡಿ ›",
   "planningVehicleDay": "ಯಾವ ದಿನ ಖರೀದಿಸಬೇಕು?",
   "planningVehicleDayDetail": "ಮುಂದಿನ 30 ದಿನಗಳಲ್ಲಿ ವಾಹನ ಪಡೆಯಲು ಒಳ್ಳೆಯ ದಿನಗಳು.",
-  "planningMobileNote": "ಸಂಖ್ಯೆ ಒಂದು ಸಣ್ಣ ವಿಷಯ. ನಿಮಗೆ ಅನುಕೂಲವಾದ ಸಂಖ್ಯೆಯನ್ನು ಇಟ್ಟುಕೊಳ್ಳಿ."
+  "planningMobileNote": "ಸಂಖ್ಯೆ ಒಂದು ಸಣ್ಣ ವಿಷಯ. ನಿಮಗೆ ಅನುಕೂಲವಾದ ಸಂಖ್ಯೆಯನ್ನು ಇಟ್ಟುಕೊಳ್ಳಿ.",
+  "planningHouseCheck": "ಮನೆ ಪರಿಶೀಲನೆ",
+  "planningHouseResult": "ನಿಮ್ಮ ಮನೆ ಪರಿಶೀಲನೆ",
+  "planningHouseDoor": "ಮುಖ್ಯ ಬಾಗಿಲಿನ ದಿಕ್ಕು",
+  "planningHouseMonth": "ಗೃಹ ಪ್ರವೇಶಕ್ಕೆ ಯೋಜಿಸಿದ ತಿಂಗಳು",
+  "planningHouseSubmit": "ಈ ಮನೆಯನ್ನು ಪರಿಶೀಲಿಸಿ",
+  "planningHouseDates": "ಗೃಹ ಪ್ರವೇಶದ ದಿನಗಳು",
+  "planningHouseNote": "ಇದು ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ. ಮೊದಲು ಕಟ್ಟಡ, ದಾಖಲೆಗಳು ಮತ್ತು ಬಜೆಟ್ ಪರಿಶೀಲಿಸಿ."
 }

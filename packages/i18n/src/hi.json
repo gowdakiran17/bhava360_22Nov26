@@ -2314,5 +2314,12 @@
   "planningVehicleBrandLink": "कार निर्माता देखें ›",
   "planningVehicleDay": "किस दिन खरीदें?",
   "planningVehicleDayDetail": "अगले 30 दिनों में वाहन लेने के शुभ दिन।",
-  "planningMobileNote": "नंबर एक छोटी-सी बात है। वही रखें जो आपके काम आए।"
+  "planningMobileNote": "नंबर एक छोटी-सी बात है। वही रखें जो आपके काम आए।",
+  "planningHouseCheck": "घर की जाँच",
+  "planningHouseResult": "आपके घर की जाँच",
+  "planningHouseDoor": "मुख्य द्वार की दिशा",
+  "planningHouseMonth": "गृह प्रवेश का नियोजित महीना",
+  "planningHouseSubmit": "इस घर की जाँच करें",
+  "planningHouseDates": "गृह प्रवेश के दिन",
+  "planningHouseNote": "यह केवल मार्गदर्शन है। पहले इमारत, दस्तावेज़ और बजट जाँचें।"
 }

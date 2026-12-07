@@ -2314,5 +2314,12 @@
   "planningVehicleBrandLink": "Browse car brands ›",
   "planningVehicleDay": "Which day to buy?",
   "planningVehicleDayDetail": "Good days to take delivery in the next 30 days.",
-  "planningMobileNote": "A number is a small thing. Keep the one that works for you."
+  "planningMobileNote": "A number is a small thing. Keep the one that works for you.",
+  "planningHouseCheck": "House check",
+  "planningHouseResult": "Your house check",
+  "planningHouseDoor": "Main door faces",
+  "planningHouseMonth": "Planned move-in month",
+  "planningHouseSubmit": "Check this house",
+  "planningHouseDates": "Move-in days",
+  "planningHouseNote": "Guidance only. Check the building, papers and budget first."
 }
