@@ -16,7 +16,10 @@ export type BrandsDisplay = {
   models: Record<BrandDetail | 'tata', readonly Model[]> | null;
   intro: string | null;
   aiLine: string | null;
-  chart?: string;
+  counts?: NonNullable<BrandsDTO['feed']>['counts'];
+  detail?: NonNullable<BrandsDTO['feed']>['detail'];
+  needsBirthTime?: boolean;
+  timeZone?: string;
   sampleDay?: {
     windows: readonly string[];
     avoid: string;
@@ -37,7 +40,7 @@ export function liveDisplay(data: BrandsDTO, locale: Locale): BrandsDisplay | nu
     person: {
       name: data.name,
       profileLabel: text('brandsLiveProfile').replace('{name}', () => data.name),
-      birthStar: text('brandsLiveBirthStar').replace('{star}', feed.birthStar),
+      birthStar: feed.birthStar ? text('brandsLiveBirthStar').replace('{star}', feed.birthStar) : '',
       city: data.city,
       localBirth,
     },
@@ -45,5 +48,9 @@ export function liveDisplay(data: BrandsDTO, locale: Locale): BrandsDisplay | nu
     models: feed.models,
     intro: feed.intro,
     aiLine: feed.aiLine,
+    counts: feed.counts,
+    detail: feed.detail,
+    needsBirthTime: feed.timePrecision === 'unknown' && !feed.birthStar,
+    timeZone: data.timeZone,
   };
 }
