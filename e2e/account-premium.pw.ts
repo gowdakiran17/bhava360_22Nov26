@@ -43,6 +43,11 @@ test('reviews Account, Premium and Legal in both themes on a synthetic account',
       headers, data: { channel: 'phone', identifier: '9000000005', code, locale: 'en' },
     });
     expect(login.ok()).toBe(true);
+    const seeded = await (await context.request.get('/consumer/profiles')).json() as { id: string }[];
+    for (const { id } of seeded) {
+      const removed = await context.request.delete('/consumer/profiles/' + id, { headers });
+      expect(removed.ok(), 'clear the seeded profile from the local fixture').toBe(true);
+    }
     const places = await (await context.request.get('/consumer/places?q=Bengaluru')).json();
     const chennai = await (await context.request.get('/consumer/places?q=Chennai')).json();
     const asha = await context.request.post('/consumer/profiles', {
@@ -54,7 +59,7 @@ test('reviews Account, Premium and Legal in both themes on a synthetic account',
       headers, data: { display_name: 'Dev', relation: 'friend', adult_permission: true,
         time_precision: 'unknown', local_date: '1995-01-05', place_id: chennai[0].id },
     });
-    expect(dev.ok()).toBe(true);
+    expect(dev.ok(), 'create the unknown-time fixture (' + dev.status() + ')').toBe(true);
     const ashaId = (await asha.json()).id;
     const devId = (await dev.json()).id;
     const switched = await context.request.post('/consumer/profiles/' + ashaId + '/switch', { headers, data: {} });
@@ -65,6 +70,8 @@ test('reviews Account, Premium and Legal in both themes on a synthetic account',
       for (const [index, [route, heading]] of routes.entries()) {
         await page.goto(route + (route.includes('?') ? '&' : '?') + 'lang=en');
         await expect(page.getByRole('heading', { name: heading, exact: true }).first()).toBeVisible();
+        await expect(page.getByTestId('Skeleton')).toHaveCount(0);
+        await page.evaluate(() => document.fonts.ready);
         await page.screenshot({ path: info.outputPath(theme + '-' + index + '.png'), scale: 'css' });
       }
       for (const [route, trigger, dialog] of [
