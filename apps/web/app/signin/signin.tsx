@@ -101,8 +101,8 @@ export function SignIn({
         failure instanceof ConsumerError &&
         failure.status === 429
       ) {
-        setOtpFailure({ locked: true });
-        setError('');
+        setSeconds(30);
+        setDeadline(Date.now() + 30000);
       }
     } finally {
       setPending(null);
@@ -340,7 +340,7 @@ export function SignIn({
               onClick={requestCode}
               disabled={busy || !!seconds}
             >
-              {seconds
+              {seconds && !otpFailure
                 ? c.loginResendWait.replace(
                     '{time}',
                     '0:' + String(seconds).padStart(2, '0'),

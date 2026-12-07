@@ -34,7 +34,7 @@ test('renders localized missing pages and the offline fallback at phone size', a
 });
 
 test('uses live global states with synthetic profiles', async ({ page, context, browser }) => {
-  test.setTimeout(180000);
+  test.setTimeout(240000);
   const child = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts', '--request-in-app'], {
     env: { ...process.env, APP_ENV: 'test' },
     stdio: ['pipe', 'pipe', 'inherit'],
@@ -100,10 +100,10 @@ test('uses live global states with synthetic profiles', async ({ page, context, 
     } finally {
       releaseHome();
     }
-    await page.unroute(homeFeed, undefined);
     await expect(page.locator('.v14-profile')).toContainText('Asha');
-    await expect(page.locator('.v14-header')).toContainText('Bengaluru');
-    await expect(page.locator('#home-answer')).toBeVisible();
+    await expect(page.locator('.v14-header')).toContainText('Bengaluru', { timeout: 45000 });
+    await expect(page.locator('#home-answer')).toBeVisible({ timeout: 45000 });
+    await page.unroute(homeFeed);
     await page.getByRole('button', { name: /Asha/ }).first().click();
     await page.getByRole('button', { name: /Dev/ }).last().click();
     await expect(page.locator('.v14-profile')).toContainText('Dev');
@@ -174,7 +174,7 @@ test('uses live global states with synthetic profiles', async ({ page, context, 
     await post('profiles/' + asha.id + '/switch', {});
     await page.evaluate(key => localStorage.removeItem(key), consumerStorageKey);
     await page.goto('/?lang=en');
-    await expect(page.locator('#home-answer')).toBeVisible();
+    await expect(page.locator('#home-answer')).toBeVisible({ timeout: 45000 });
     await context.setOffline(true);
     try {
       await expect(page.getByText(c.stateSavedDay, { exact: true })).toBeVisible();

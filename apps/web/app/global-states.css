@@ -11,7 +11,6 @@
 }
 .global-state h2 {
   color: var(--ink);
-  font-family: var(--font-display, Georgia, serif);
   margin: 16px 0 8px;
 }
 .global-state p, .state-loading p {
@@ -29,8 +28,8 @@
 }
 .global-state[data-tone="warn"] .global-state-icon,
 .state-warning {
-  background: var(--warnbg);
-  color: var(--warn);
+  background: var(--warnbg, var(--carebg));
+  color: var(--warn, var(--care));
 }
 .global-state-actions {
   display: grid;
@@ -47,7 +46,7 @@
 }
 .global-state-link {
   background: var(--plum);
-  color: var(--onplum);
+  color: var(--onplum, var(--accent-on));
   text-decoration: none;
 }
 .global-state-secondary {
@@ -90,7 +89,7 @@
 }
 .state-segments span:first-child {
   background: var(--plum);
-  color: var(--onplum);
+  color: var(--onplum, var(--accent-on));
   border-radius: inherit;
 }
 .state-warning {
