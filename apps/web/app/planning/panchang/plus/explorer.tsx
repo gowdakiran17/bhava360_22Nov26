@@ -27,14 +27,14 @@ export function HoraExplorer({ locale, days }: { locale: Locale; days: ExplorerD
   const c = catalogue(locale);
   const [planet, select] = useState<Planet>();
   return <section className="plus-group">
-    <div className="plus-switch" role="group" aria-label={c.plusHora}>
+    <div className="plus-switch plus-explorer-planets" role="group" aria-label={c.plusHora}>
       {planets.map(name => <button key={name} type="button" aria-pressed={planet === name}
         onClick={() => select(current => current === name ? undefined : name)}>{c[`plus${name}`]}</button>)}
     </div>
     {days.map(data => {
       const time = localizedDateTime(locale, { timeZone: data.timeZone, hour: 'numeric', minute: '2-digit' });
       const rows = horaRows(data, planet);
-      return <section key={data.localDate} className="plus-card">
+      return <section key={data.localDate} className="plus-card plus-explorer-day">
         <h3>{civilDate(locale, data.localDate, { weekday: 'short', day: 'numeric', month: 'short' })} · {data.city}</h3>
         {rows.length ? <table className="plus-explorer-table">
           <thead><tr><th scope="col">{c.figHoraTime}</th><th scope="col">{c.plusHora}</th><th scope="col">{c.plusChoghadiya}</th></tr></thead>

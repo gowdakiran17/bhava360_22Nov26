@@ -177,12 +177,14 @@ export function PanchangPlus({ locale, keepLocale = false, view, explorer = fals
       <button type="button" className="plus-orb" aria-label={c.dsSwitch} onClick={() => openProfiles(true)} />
     </header>
     <div className="plus-content">
+      {!explorer && <>
       <PlanningSegment active="panchang" plannerHref={href('/planning')}
         panchangHref={href('/planning/panchang')} locale={locale} />
       <nav className="plus-tabs" aria-label={c.panTitle}>
         {views.map(id => <a key={id} href={href('/planning/panchang/' + id)}
           aria-current={id === view ? 'page' : undefined}>{c[summary[id][0]]}</a>)}
       </nav>
+      </>}
       <PlanningFeedState locale={locale} live={live} />
       {live.status === 'empty' && live.active && <EmptyState title={c.panNoSchedule} />}
       {!explorer && data && format && <div className="plus-clock">
