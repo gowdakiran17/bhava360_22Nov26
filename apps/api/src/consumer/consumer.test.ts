@@ -232,6 +232,8 @@ it('limits both operations by identifier and by IP', async () => {
     expect((await call('otp/' + action, 'POST', body)).status).toBe(429);
   }
   await pool.query('DELETE FROM otp_rate_limits');
+  // Advance the fixture challenges beyond the lock created by this rate-limit test.
+  await pool.query('UPDATE otp_challenges SET expires_at=now() WHERE attempts>=5 AND consumed_at IS NULL');
 });
 it('persists scoped sessions, profiles and consent decisions', async () => {
   cookie = await login('phone', '+919000000001');
