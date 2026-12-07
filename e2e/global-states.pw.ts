@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createInterface } from 'node:readline';
 import { expect, test, type Page } from '@playwright/test';
-import { catalogue } from '../packages/i18n/src';
+import { catalogue, legalNotice } from '../packages/i18n/src';
 import { consumerStorageKey } from '../apps/web/lib/consumer-device';
 import { pickWork, seedWorkChoices } from './fixtures/home-preferences';
 
@@ -33,7 +33,7 @@ test('renders localized missing pages and the offline fallback at phone size', a
   await capture(page, 'offline');
 });
 
-test('uses live global states with synthetic profiles', async ({ page, context }) => {
+test('uses live global states with synthetic profiles', async ({ page, context, browser }) => {
   test.setTimeout(180000);
   const child = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts', '--request-in-app'], {
     env: { ...process.env, APP_ENV: 'test' },
@@ -57,6 +57,7 @@ test('uses live global states with synthetic profiles', async ({ page, context }
       expect(await post('otp/verify', { ...otp, code: wrong }, 401)).toMatchObject({ error: 'invalidCode', remaining });
     }
     await post('otp/verify', { ...otp, code });
+    await post('consents', { adult: true, terms: true, birthDetails: true, ai: true, consent_version: legalNotice.version });
     const [self] = await (await context.request.get('/consumer/profiles')).json();
     await post('profiles/' + self.id + '/switch', {});
 
@@ -131,6 +132,15 @@ test('uses live global states with synthetic profiles', async ({ page, context }
     await page.getByRole('button', { name: c.askMenu }).click();
     await expect(page.getByRole('heading', { name: c.stateQuestionsTitle })).toBeVisible();
     await capture(page, 'questions-empty');
+    await page.getByRole('button', { name: c.homeAskQuestion }).click();
+    const askRequest = (url: URL) => url.pathname === '/consumer/ask';
+    await page.route(askRequest, route => route.fulfill({ status: 503, json: { error: 'unavailable' } }));
+    const composer = page.getByRole('textbox', { name: c.askPlaceholder });
+    await composer.fill('What may help me plan my work?');
+    await composer.press('Enter');
+    await expect(page.getByRole('heading', { name: c.stateAskTitle })).toBeVisible();
+    await capture(page, 'ask-unavailable');
+    await page.unroute(askRequest);
 
     await page.goto('/more/me/family?lang=en');
     const ashaRow = page.locator('.people-profiles li').filter({ has: page.getByText('Asha', { exact: true }) });
@@ -140,6 +150,20 @@ test('uses live global states with synthetic profiles', async ({ page, context }
     await editor.getByRole('button', { name: c.meLaneSave }).click();
     await expect(editor.getByRole('status').filter({ hasText: c.stateSaved })).toBeVisible();
     await capture(page, 'saved-toast');
+    await editor.getByRole('button', { name: c.closeSheet }).click();
+    const addProfile = page.getByRole('form', { name: c.meAddProfile });
+    await addProfile.getByLabel(c.dsName, { exact: true }).fill('Meera');
+    await addProfile.getByText(c.peopleFriend, { exact: true }).click();
+    await addProfile.getByRole('combobox', { name: c.peopleDay, exact: true }).selectOption('21');
+    await addProfile.getByRole('combobox', { name: c.peopleMonth, exact: true }).selectOption('12');
+    await addProfile.getByRole('combobox', { name: c.peopleYear, exact: true }).selectOption('2001');
+    await addProfile.getByText(c.peopleUnknown, { exact: true }).click();
+    await addProfile.getByRole('searchbox').fill('Delhi');
+    await addProfile.getByRole('button', { name: /^Delhi/ }).first().click();
+    await addProfile.getByRole('checkbox').check();
+    await addProfile.getByRole('button', { name: c.addProfile }).click();
+    await expect(page.getByRole('heading', { name: c.stateLimitTitle.replace('{count}', '3') })).toBeVisible();
+    await capture(page, 'profile-limit');
 
     await page.goto('/more/brands/cars?lang=en');
     await page.getByRole('searchbox').fill('Zxy');
@@ -160,10 +184,53 @@ test('uses live global states with synthetic profiles', async ({ page, context }
       await context.setOffline(false);
     }
 
+    const noticeFeed = (url: URL) => ['/consumer/dasha', '/consumer/festivals'].includes(url.pathname) ||
+      (url.pathname === '/consumer/home' && !url.searchParams.has('areas'));
+    await page.route(noticeFeed, route => route.fulfill({ status: 200, json: {} }));
+    await page.addInitScript(() => {
+      if (typeof Notification !== 'undefined') Object.defineProperty(Notification, 'permission', { configurable: true, value: 'default' });
+    });
+    await page.evaluate(key => localStorage.removeItem(key), consumerStorageKey);
+    await page.goto('/?lang=en');
+    const bell = page.getByRole('button', { name: c.settingsNotifications, exact: true });
+    await bell.click();
+    await expect(page.getByRole('heading', { name: c.stateNoticeTitle })).toBeVisible();
+    await capture(page, 'notifications-empty');
+    await page.getByRole('dialog').getByRole('button', { name: c.closeSheet }).click();
+    await page.evaluate(() => Object.defineProperty(Notification, 'permission', { configurable: true, value: 'denied' }));
+    await bell.click();
+    await expect(page.getByText(c.stateRemindTitle)).toBeVisible();
+    await capture(page, 'reminders-off');
+    await page.unroute(noticeFeed);
+
     await page.route('**/consumer/profiles?details=1', route => route.fulfill({ status: 401, json: {} }));
     await page.goto('/more/me/family?lang=en');
     await expect(page.getByRole('dialog', { name: c.stateSessionTitle })).toBeVisible();
     await capture(page, 'session-expired');
+
+    const otpContext = await browser.newContext({ baseURL: origin, viewport: { width: 390, height: 844 } });
+    try {
+      const signIn = await otpContext.newPage();
+      await signIn.goto('/signin?lang=en');
+      await signIn.getByRole('textbox', { name: c.loginNumberAccent }).fill('9000000003');
+      await signIn.getByRole('checkbox').nth(0).check();
+      await signIn.getByRole('checkbox').nth(1).check();
+      await signIn.getByRole('button', { name: c.loginSend }).click();
+      const issued = await signIn.locator('.signin-test-code strong').textContent();
+      const incorrect = issued === '000000' ? '000001' : '000000';
+      for (const remaining of [4, 3, 2, 1, 0]) {
+        await signIn.getByRole('textbox', { name: c.loginDigit.replace('{n}', '1') }).fill(incorrect);
+        await signIn.getByRole('button', { name: c.loginVerify }).click();
+        if (!remaining) break;
+        const detail = remaining === 1 ? c.stateOneTryLeft : c.stateTriesLeft.replace('{count}', String(remaining));
+        await expect(signIn.getByRole('alert')).toContainText(detail);
+        if (remaining === 2) await capture(signIn, 'otp-wrong');
+      }
+      await expect(signIn.getByRole('heading', { name: c.stateLockedTitle })).toBeVisible();
+      await capture(signIn, 'otp-locked');
+    } finally {
+      await otpContext.close();
+    }
   } finally {
     lines.close();
     if (child.exitCode === null) {
