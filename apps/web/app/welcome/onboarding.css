@@ -1,0 +1,70 @@
+.onboarding-flow {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 100svh;
+  max-width: 390px;
+  margin-inline: auto;
+  padding: 24px 20px;
+  color: var(--ink);
+  background: var(--bg, var(--page));
+}
+
+.onboarding-flow .onboarding-flow {
+  width: 100%;
+  min-height: auto;
+  padding: 0;
+  flex: 1;
+}
+
+.onboarding-flow :where(h1, p) { margin: 0; }
+.onboarding-flow :where(p, small) { color: var(--ink2); }
+.onboarding-flow .onboarding-small { font-size: 13px; }
+.onboarding-flow .card { margin: 0; }
+
+.onboarding-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.onboarding-header a {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--plum);
+}
+
+.onboarding-header h1 { font-size: 27px; }
+
+.onboarding-actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+  padding-block: 12px;
+  background: var(--bg, var(--page));
+}
+
+.onboarding-actions a { text-decoration: none; }
+
+.onboarding-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 0;
+}
+
+.onboarding-option + .onboarding-option { border-top: 1px solid var(--line); }
+.onboarding-option input { accent-color: var(--plum); }
+.onboarding-option small { display: block; }
+
+.onboarding-orb {
+  width: 112px;
+  height: 112px;
+  margin: 16px auto;
+}
