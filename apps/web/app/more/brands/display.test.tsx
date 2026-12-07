@@ -22,7 +22,7 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals());
 
-it.each(brandCategories)('renders cached %s without the birth instant', category => {
+it.each(brandCategories.filter(category => category !== 'cars'))('renders cached %s without the birth instant', category => {
   const data = {
     profileId: 'asha', name: 'Asha', city: 'Bengaluru', timeZone: 'Asia/Kolkata',
     instantUtc: '2026-12-03T06:30:00Z', localDate: '2026-12-03', category,
@@ -30,7 +30,7 @@ it.each(brandCategories)('renders cached %s without the birth instant', category
       birthStar: 'Shatabhisha', rising: null, moon: undefined,
       birthInstantUtc: '1999-01-20T08:30:00Z', timePrecision: 'known',
       rows: brandCatalogue[category].map(({ row }) => ({ row, group: null })),
-      models: null, intro: null, aiLine: null, counts: { cars: 19, mobiles: 15 }, detail: null,
+      intro: null, aiLine: null, counts: { cars: 19, mobiles: 15 }, detail: null,
     },
   } satisfies BrandsDTO;
   const endpoint = 'view:brands:' + category + ':';
@@ -49,4 +49,25 @@ it.each(brandCategories)('renders cached %s without the birth instant', category
   const invalid = { ...data, feed: { ...data.feed, birthInstantUtc: 'invalid' } };
   expect(liveDisplay(invalid, 'en')?.person.localBirth).toBeUndefined();
   expect(liveDisplay(data, 'en')?.person.localBirth).toContain('1999');
+});
+
+it('renders cached manufacturer bands without profile birth data', () => {
+  const data: BrandsDTO = {
+    profileId: 'asha', name: 'Asha', city: 'Bengaluru', timeZone: 'Asia/Kolkata',
+    instantUtc: '2026-12-03T06:30:00Z', localDate: '2026-12-03', category: 'cars',
+    feed: {
+      birthStar: null, rising: null, moon: null, birthInstantUtc: undefined, timePrecision: 'known',
+      rows: [{ row: ['Toyota', 'To', 'toyota'], group: 'supportive' }],
+      intro: null, aiLine: null, counts: { cars: 68, mobiles: 15 }, detail: null,
+    },
+  };
+  const endpoint = 'view:car-brands-v2:cars:';
+  saveConsumer(deviceKey(endpoint, 'en')!, { state: 'ready', data });
+  const cached = savedConsumer<{ state: 'ready'; data: BrandsDTO }>(endpoint, 'en')!;
+  const display = liveDisplay(cached.data, 'en');
+  const markup = renderToStaticMarkup(<Brands locale="en" screen="cars" state={cached.state}
+    data={display} carV2={display?.carV2} />);
+  expect(markup).toContain('Supportive · for Asha');
+  expect(markup).toContain('/more/brands/toyota');
+  expect(markup).not.toContain('birthInstantUtc');
 });

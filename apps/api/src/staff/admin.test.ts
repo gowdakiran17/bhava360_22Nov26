@@ -504,6 +504,12 @@ it('requires an audited reason for sensitive access and scopes inspections and e
   expect(preview.ask_preview.text).toEqual(expect.any(String));
   expect(preview.staff_evidence.rule_chains.length).toBeGreaterThan(0);
   const { rows: [asha] } = await pool.query("SELECT id FROM profiles WHERE display_name='Asha'");
+  const car = { id: asha.id, carBrand: 'toyota' };
+  expect((await call(jars.tester, 'inspector', car)).status).toBe(403);
+  expect((await call(jars.support, 'inspector', car)).status).toBe(403);
+  const carPreview = await (await call(jars.admin, 'inspector', car)).json();
+  expect(carPreview.trace).toContain('First sound To → Uttara Phalguni, pada 2, Virgo. Star lord: Sun.');
+  expect(carPreview.trace).toContainEqual(expect.stringMatching(/^Whole-sign fallback: house \d+\./));
   const boundary = await (await call(jars.tester, 'inspector', {
     ...ask, id: asha.id, askQuestion: 'Can you diagnose my symptoms?',
   })).json();

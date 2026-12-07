@@ -3,6 +3,8 @@ import type { PhrasingPort } from '@bhava360/ai';
 import { brandCatalogue, brandCategories, carBrand } from './brands-data';
 import { resolveCarNakshatra, starForSound } from './brand-sounds';
 import { carBrandNakshatras } from './car-brand-nakshatra';
+import { carRuleChain } from './car-activation';
+import { getVedicEngine } from './runtime';
 import { buildBrands, brandsReadingId, type BrandsDTO } from './brands';
 
 const civil = { timeZone: 'Asia/Kolkata', timePrecision: 'known' } as const;
@@ -12,13 +14,13 @@ const meera = { ...civil, id: 'meera', name: 'Meera', city: 'Delhi', latitude: 2
 const date = '2026-12-03';
 const group = (data: BrandsDTO) => data.feed?.rows.find(({ row }) => row[0] === 'Samsung')?.group;
 
-it('groups every brand across all eight categories using the active birth star', async () => {
+it('groups cars by chart activation and keeps birth-star matching in the other categories', async () => {
   const build = (profile: typeof asha) => Promise.all(brandCategories.map(category =>
     buildBrands(profile, category, 'en', new Set(), true, 'test', date)));
   const [a, m] = await Promise.all([build(asha), build(meera)]);
   expect(a[0]).toMatchObject({ profileId: 'asha', localDate: date, instantUtc: date + 'T06:30:00Z' });
-  expect(a[0].feed?.birthStar).toBe('Shatabhisha');
-  expect(m[0].feed?.birthStar).toBe('Purva Bhadrapada');
+  expect(a[1].feed?.birthStar).toBe('Shatabhisha');
+  expect(m[1].feed?.birthStar).toBe('Purva Bhadrapada');
   for (const results of [a, m]) {
     for (const result of results) {
       expect(result.feed?.rows.length).toBeGreaterThan(0);
@@ -65,48 +67,64 @@ it('only phrases approved public copy through the provided port', async () => {
   expect(unsafe.feed?.intro).toBe('A name match can be a light guide alongside price, reviews and what you need.');
 });
 
-it('uses the authoritative car placements and changes detail guidance with the active chart', async () => {
-  const detail = (profile: typeof asha) =>
-    buildBrands(profile, 'cars', 'en', new Set(), true, 'test', date, undefined, undefined, { brand: 'toyota' });
-  const [a, m] = await Promise.all([detail(asha), detail(meera)]);
-  const expected = {
-    'Toyota': 'skip', 'Hyundai': 'skip', 'Audi': 'skip', 'Jeep': 'good', 'Kia': 'good',
-    'Maruti': 'skip', 'Citroën': 'neutral', 'Suzuki': 'neutral', 'Renault': 'neutral',
-  };
-  expect(Object.fromEntries(a.feed!.rows.filter(({ row }) => Object.hasOwn(expected, row[0]))
+it('recomputes Asha’s chart and activates Toyota’s 5th and Maruti’s 4th cusp', async () => {
+  const detail = (brand: string) =>
+    buildBrands(asha, 'cars', 'en', new Set(), true, 'test', date, undefined, undefined, { brand });
+  const [toyota, maruti, kia, audi] = await Promise.all(['toyota', 'maruti', 'kia', 'audi'].map(detail));
+  const natal = (await getVedicEngine()).computeFacts(asha);
+  expect(natal.lagna?.longitude).toBeCloseTo(37.58, 2);
+  expect(natal.lagna).toMatchObject({ nakshatra: { name: 'Krittika' }, pada: 4 });
+  expect(natal.grahas.moon).toMatchObject({ sign: 11, nakshatra: { name: 'Shatabhisha' }, pada: 1 });
+  expect(toyota.feed?.detail).toMatchObject({
+    name: 'Toyota', sound: 'To', star: 'Uttara Phalguni', pada: 2, sign: 'Virgo', lord: 'Sun',
+    activation: { hit: 'cusp', house: 5, band: 'supportive', planets: [], lordHouses: [4],
+      gate: 'comfortable', venusHouse: 9, careHouses: [], chart: { lagna: 'Taurus' } },
+  });
+  expect(carRuleChain(carBrand('toyota')!, natal)).toContain(
+    'Equal cusp from the rising degree: house 5, 7.58°, Uttara Phalguni pada 4 (same star).',
+  );
+  expect(maruti.feed?.detail).toMatchObject({
+    name: 'Maruti', sound: 'Ma', star: 'Magha', pada: 1, sign: 'Leo', lord: 'Ketu',
+    activation: { hit: 'cusp', house: 4, band: 'supportive', planets: [], lordHouses: [] },
+  });
+  expect(kia.feed?.detail?.activation).toMatchObject({
+    hit: 'planet', house: 9, band: 'steady', planets: [{ planet: 'Ketu', house: 9 }, { planet: 'Venus', house: 9 }],
+  });
+  expect(audi.feed?.detail?.activation).toMatchObject({ hit: 'lagna', house: 1, band: 'supportive' });
+  const rows = toyota.feed!.rows;
+  const expected = { Toyota: 'supportive', Maruti: 'supportive', Mahindra: 'supportive', Audi: 'supportive',
+    Suzuki: 'supportive', Hyundai: 'steady', Jeep: 'steady', Kia: 'steady' };
+  expect(Object.fromEntries(rows.filter(({ row }) => Object.hasOwn(expected, row[0]))
     .map(({ row, group }) => [row[0], group]))).toEqual(expected);
-  expect(a.feed!.rows.every(({ group }) => group !== null)).toBe(true);
-  expect(a.feed?.rows.map(row => row.group)).not.toEqual(m.feed?.rows.map(row => row.group));
-  expect(a.feed?.detail?.why).toMatch(/“To”.*Toyota.*may/);
-  expect(m.feed?.detail?.why).not.toEqual(a.feed?.detail?.why);
-  expect(a.feed?.detail?.brandNakshatra).toEqual({ name: 'Uttara Phalguni', pada: 2 });
-  expect(a.feed).toMatchObject({ rising: 'Taurus', moon: 'Aquarius' });
-  expect(a.feed?.detail?.colours?.rising).toContain('Venus');
-  expect(a.feed?.detail?.colours?.moon).toContain('Saturn');
-  expect(a.feed?.detail?.colours).not.toEqual(m.feed?.detail?.colours);
-  expect(a.feed?.detail?.day).toBeTruthy();
-  for (const windows of [a.feed?.detail?.day, m.feed?.detail?.day]) {
-    for (const { start, end } of [...(windows?.windows ?? []), ...(windows?.alternatives ?? [])]) {
-      expect(Date.parse(start)).toBeLessThan(Date.parse(end));
-      expect(start.slice(0, 10) >= date).toBe(true);
-    }
-  }
-  for (const data of [a, m]) {
-    const slugs = data.feed!.rows.map(({ row }) => row[3]);
-    expect(new Set(slugs).size).toBe(68);
-    expect(slugs.every(slug => slug && carBrand(slug))).toBe(true);
-    for (const models of Object.values(data.feed!.models!)) {
-      expect(models.every(([, , , group]) => group)).toBe(true);
-    }
-    expect(JSON.stringify(data.feed?.detail)).not.toMatch(/%|\b(?:scores?|percentages?|fear|danger|doomed|gems?|gemstones?|remedies|tara|nakshatra)\b/i);
-  }
+  expect(new Set(rows.map(({ row }) => row[2])).size).toBe(68);
+  expect(rows.every(({ row, group }) => row.length === 3 && carBrand(row[2]!) && group)).toBe(true);
+  expect(JSON.stringify(toyota.feed)).not.toMatch(/longitude|ruleChain|go_gently|vedic\.|birthInstantUtc/i);
 });
 
-it('keeps name sounds when a missing birth time makes the Moon star uncertain', async () => {
-  const result = await buildBrands({ ...asha, timePrecision: 'unknown' }, 'cars', 'en', new Set(), true, 'test', date);
+it('uses Take care only when a difficult activated house contains a strong malefic', async () => {
+  const cars = await buildBrands(asha, 'cars', 'en', new Set(), true, 'test', date);
+  expect(cars.feed!.rows.some(row => row.group === 'take_care')).toBe(false);
+  expect(cars.feed!.rows.find(({ row }) => row[2] === 'hyundai')?.group).toBe('steady');
+  const kabir = {
+    ...civil, id: 'kabir', name: 'Kabir', city: 'Mumbai', latitude: 19.076, longitude: 72.8777,
+    birthInstantUtc: '1978-06-09T01:45:00Z',
+  };
+  const result = await buildBrands(kabir, 'cars', 'en', new Set(), true, 'test', date, undefined, undefined, { brand: 'maruti' });
+  expect(result.feed?.detail?.activation).toMatchObject({ house: 3, band: 'take_care', careHouses: [3] });
+  expect(result.feed?.rows.find(({ row }) => row[2] === 'maruti')?.group).toBe('take_care');
+  const other = await buildBrands(meera, 'cars', 'en', new Set(), true, 'test', date);
+  expect(cars.feed!.rows.map(({ group }) => group)).not.toEqual(other.feed!.rows.map(({ group }) => group));
+});
+
+it('keeps only the name placement and lord when birth time is unknown', async () => {
+  const result = await buildBrands({ ...asha, timePrecision: 'unknown' }, 'cars', 'en', new Set(), true,
+    'test', date, undefined, undefined, { brand: 'toyota' });
   expect(result.feed?.birthStar).toBeNull();
   expect(result.feed?.rows).toHaveLength(68);
   expect(result.feed?.rows.every(({ row, group }) => row[1] && group === null)).toBe(true);
+  expect(result.feed?.detail).toEqual({
+    name: 'Toyota', sound: 'To', star: 'Uttara Phalguni', pada: 2, sign: 'Virgo', lord: 'Sun', activation: null,
+  });
 });
 
 it('resolves every car to its product-owner placement or the name-sound fallback', () => {

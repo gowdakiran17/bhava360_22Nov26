@@ -651,3 +651,28 @@
     --plus-header: #1C162C;
   }
 }
+
+/* Manufacturer car screens. */
+.brands-shell[data-car-v2] {
+  --car-bg: light-dark(#fdf6e5, #131022);
+  --car-card: light-dark(#fefefd, #1d1732);
+  --car-soft: light-dark(#fdf9ef, #241d40);
+  --car-border: light-dark(#ebdbb8, #3b305a);
+  --car-strong-border: light-dark(#e7ce99, #4c3e72);
+  --car-title: light-dark(#211b17, #f3ecf7);
+  --car-text: light-dark(#4a4036, #d8cde4);
+  --car-muted: light-dark(#6e6254, #b3a5c1);
+  --car-label: light-dark(#7b5917, #e5c478);
+  --car-accent: light-dark(#552b5c, #e0bce9);
+  --car-icon: light-dark(#eee0f3, #392450);
+  --car-hero: light-dark(#fcf2d5, #2a2053);
+  --car-highlight: light-dark(#faf0d5, #382a15);
+  --car-highlight-edge: light-dark(#cfa44a, #e2bd66);
+  --car-support: light-dark(#d9eee0, #173b31);
+  --car-support-ink: light-dark(#286946, #a1e0bd);
+  --car-steady: light-dark(#dce7f6, #283c61);
+  --car-steady-ink: light-dark(#36527d, #c2d6ff);
+  --car-care: light-dark(#f5e4ce, #493320);
+  --car-care-ink: light-dark(#79491d, #f2cb9b);
+  --car-nav-active: light-dark(#faf0d5, #30254f);
+}

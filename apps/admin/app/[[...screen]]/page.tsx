@@ -24,7 +24,7 @@ export default async function Page({ params }: { params: Promise<{ screen?: stri
   const carTechnical = screen === 'brands' && (role === 'owner' || role === 'admin')
     ? brandCatalogue.cars.flatMap(({ row }) => {
         const origin = resolveCarNakshatra(row);
-        return origin ? [{ name: row[0], nakshatra: carNakshatraName(origin.star, 'en'), pada: origin.pada }] : [];
+        return origin ? [{ name: row[0], slug: row[2]!, nakshatra: carNakshatraName(origin.star, 'en'), pada: origin.pada }] : [];
       })
     : undefined;
   return <Portal screen={screen} session={{ role, csrf }} carTechnical={carTechnical} />;

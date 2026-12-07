@@ -9,6 +9,8 @@ import { isBrandCategory } from '../../../../api/src/consumer/brand-categories';
 import { Brands } from './brands';
 import { liveDisplay, type Screen } from './display';
 
+const categoryIsCar = (screen: Screen) => screen !== 'hub' && (screen === 'cars' || !isBrandCategory(screen));
+
 type Profile = { id: string; name: string };
 type View = {
   state: 'loading' | 'empty' | 'error' | 'ready';
@@ -32,11 +34,11 @@ export function LiveBrands({ locale, screen, brandName, explicitLocale, date }: 
   explicitLocale?: boolean;
   date?: string;
 }) {
-  const [view, setView] = useDailyView<View>(initial, 'brands:' + screen + ':' + (date ?? ''), locale);
+  const [view, setView] = useDailyView<View>(initial, (categoryIsCar(screen) ? 'car-brands-v2:' : 'brands:') + screen + ':' + (date ?? ''), locale);
   const [revision, refresh] = useState(0);
   const request = useRef<AbortController | null>(null);
   const switching = useRef<AbortController | null>(null);
-  const category = isBrandCategory(screen) ? screen : 'cars';
+  const category = isBrandCategory(screen) ? screen : screen === 'hub' ? 'mobiles' : 'cars';
   const detail = brandName ? screen : null;
   const retry = () => refresh(value => value + 1);
 
@@ -104,8 +106,9 @@ export function LiveBrands({ locale, screen, brandName, explicitLocale, date }: 
     }
   }
 
+  const display = view.data?.category === category ? liveDisplay(view.data, locale) : null;
   return <Brands locale={locale} screen={screen} brandName={brandName} explicitLocale={explicitLocale}
-    date={date} data={view.data?.category === category ? liveDisplay(view.data, locale) : null}
+    date={date} data={display} carV2={categoryIsCar(screen) ? display?.carV2 : undefined}
     state={view.state} signedOut={view.signedOut} profiles={view.profiles} active={view.active}
     select={select} retry={retry} />;
 }
