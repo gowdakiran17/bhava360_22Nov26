@@ -1,16 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { catalogue, decisionsPremiumCatalogue, type Locale } from '@bhava360/i18n';
 import { BottomNav, GlyphIcon } from '@bhava360/ui';
 import type { DecisionResponse } from '../../../../api/src/consumer/decisions';
 import { PlanningFeedState, PlanningProfileSwitch, usePlanningProfile } from '../live-profile';
 import { Hub, NumberCheck, Orb } from './screens';
+import { LiveCity } from './city/live';
 
 const root = '/planning/decisions';
 const titles = {
-  hub: 'decisionsTitle',
+  hub: 'planningDecisions',
+  city: 'planningCityCheck',
   house: 'decisionsHouseTitle',
   result: 'decisionsHouseTitle',
   vehicle: 'decisionsVehicleTitle',
@@ -22,7 +24,8 @@ export function Decisions({ locale, screen }: { locale: Locale; screen: keyof ty
   const c = catalogue(locale);
   const copy = decisionsPremiumCatalogue(locale);
   const params = useSearchParams();
-  const live = usePlanningProfile<DecisionResponse>(locale, endpoint);
+  const live = usePlanningProfile<DecisionResponse>(locale, endpoint, screen === 'city' ? 'city-profile' : null);
+  const [citySelection, setCitySelection] = useState<ComponentProps<typeof LiveCity>['selection']>();
   const [switchOpen, setSwitchOpen] = useState(false);
   const profile = live.profiles.find(person => person.id === live.active);
   function href(path: string, query = new URLSearchParams()) {
@@ -35,7 +38,7 @@ export function Decisions({ locale, screen }: { locale: Locale; screen: keyof ty
   return (
     <main className="phone-shell decisions-shell" lang={locale}>
       <header className="decisions-header">
-        <a href={href(screen === 'hub' ? '/planning' : root)} aria-label={c.dsBack}>
+        <a href={href(screen === 'hub' || screen === 'city' ? '/planning' : root)} aria-label={c.dsBack}>
           <GlyphIcon name="back" size={24} />
         </a>
         <h1>{c[titles[screen]]}</h1>
@@ -47,6 +50,9 @@ export function Decisions({ locale, screen }: { locale: Locale; screen: keyof ty
           <GlyphIcon name="chart" size={19} /><strong>{profile.name}</strong><GlyphIcon name="down" size={16} />
         </button>}
         <PlanningFeedState locale={locale} live={live} />
+        {screen === 'city' && live.active && <LiveCity key={live.active} locale={locale}
+          profileId={live.active} datesHref={href('/planning/dates')}
+          selection={citySelection} setSelection={setCitySelection} />}
         {screen === 'hub' && <Hub key={live.active} locale={locale} href={href} datesHref={datesHref} access={access} profileId={live.active} />}
         {(screen === 'house' || screen === 'result') && <section className="decisions-panel">
           <p>{copy.dpHouseEmpty}</p><a className="decisions-action" href={datesHref('griha-pravesha')}>{c.decisionsFind}</a>

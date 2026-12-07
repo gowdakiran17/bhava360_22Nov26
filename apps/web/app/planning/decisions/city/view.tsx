@@ -7,6 +7,7 @@ export type CityReading = {
   name: string;
   withholdBirthTime: boolean;
   sameSign?: string;
+  steadyWork?: boolean;
   reading: readonly string[];
 };
 
@@ -24,13 +25,11 @@ export function CityView({ locale, input, result, datesHref }: {
     <Card>
       <h2>{title ?? c.planningCityCheck}</h2>
       {result?.withholdBirthTime
-        ? <a href={'/more/me/birth?lang=' + locale}>{c.homeV13AddTime}</a>
+        ? <a href={'/more/me?lang=' + locale}>{c.homeV13AddTime}</a>
         : result && (result.sameSign || result.reading.length)
           ? <>
-            {result.sameSign && <>
-              <p>{c.planningCitySteady}</p>
-              <p>{c.planningCitySameSign.replace('{sign}', result.sameSign)}</p>
-            </>}
+            {result.steadyWork && <p>{c.planningCitySteady}</p>}
+            {result.sameSign && <p>{c.planningCitySameSign.replace('{sign}', result.sameSign)}</p>}
             {result.reading.map(line => <p key={line}>{line}</p>)}
           </>
           : <p>{c.comingSoon}</p>}

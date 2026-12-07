@@ -8,7 +8,7 @@ it.each(['en', 'kn', 'hi'] as const)('renders the synthetic city reading in %s',
   const html = renderToStaticMarkup(<CityView locale={locale} datesHref="/planning/dates"
     input={<label>{c.planningCityLabel}<input defaultValue={c.planningCityExample} /></label>}
     result={{ city: c.planningCityExample, name: 'Asha', withholdBirthTime: false,
-      sameSign: 'Taurus', reading: [c.planningCitySampleReading] }} />);
+      sameSign: c.chartTaurus, steadyWork: true, reading: [c.planningCitySampleReading] }} />);
   expect(html.indexOf(c.planningCityLabel)).toBeLessThan(html.indexOf(c.planningCitySteady));
   expect(html).toContain(c.planningCitySampleReading);
   expect(html).toContain(c.planningCityMovingDate);

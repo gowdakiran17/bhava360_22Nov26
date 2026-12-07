@@ -39,6 +39,7 @@ import { buildDates } from './dates';
 import { isBrandCategory } from './brands-data';
 import { buildBrands } from './brands';
 import { buildDecisions } from './decisions';
+import { buildCityCheck } from './city-check';
 import { prepareReport } from './reports-areas';
 import { consents, profiles } from './profiles';
 
@@ -227,6 +228,26 @@ export async function consumer(
           [env, chartAreas || Boolean(pair) || (preview && !babyNames) || route === 'decisions'],
         );
         const moduleEnabled = (key: string) => flag.rows.some(row => row.key === key && row.value === true);
+        if (route === 'decisions' && req.method === 'POST' && body.kind === 'city') {
+          if (body.profileId !== undefined && body.profileId !== profile.id) return invalid();
+          const selection = body.selection;
+          if (!selection || typeof selection !== 'object' || Array.isArray(selection)) return invalid();
+          const destination = await readPlace(db, undefined, selection as Record<string, unknown>);
+          const approved = await db.query("SELECT rule_key FROM rule_catalogue WHERE state='approved' AND rule_key LIKE 'vedic.relocation.%'");
+          return async () => json(await buildCityCheck({
+            ...profile,
+            timeZone: profile.birthZone ?? profile.timeZone,
+            birthInstantUtc: profile.birth_instant.toISOString(),
+            latitude: Number(profile.latitude),
+            longitude: Number(profile.longitude),
+          }, {
+            id: destination.id,
+            city: (lang === 'en' ? destination.city : lang === 'kn' ? destination.name_kn : destination.name_hi) || destination.city,
+            latitude: Number(destination.latitude),
+            longitude: Number(destination.longitude),
+            timeZone: destination.iana_zone,
+          }, lang, new Set<string>(approved.rows.map(row => row.rule_key)), moduleEnabled('module.vedic')));
+        }
         if (route === 'decisions') return json(buildDecisions(
           { ...profile, birthInstantUtc: profile.birth_instant.toISOString() },
           moduleEnabled('module.numerology'), settings.environment, req.method === 'POST' ? body : undefined, lang,
