@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { Button, Card } from '@bhava360/ui';
+import { Button, Card, Skeleton } from '@bhava360/ui';
 import { SignInMoon } from '../signin/moon';
 
 type CopyKey = Extract<keyof ReturnType<typeof catalogue>, `fig.onboarding.${string}`>;
@@ -14,11 +14,12 @@ export function onboardingCopy(locale: Locale) {
 
 export function OnboardingHeader({ title, back, backLabel }: {
   title: string;
-  back?: string;
+  back?: string | (() => void);
   backLabel: string;
 }) {
   return <header className="onboarding-header">
-    {back && <a href={back} aria-label={backLabel}>←</a>}
+    {typeof back === 'function' ? <button type="button" onClick={back} aria-label={backLabel}>←</button> :
+      back && <a href={back} aria-label={backLabel}>←</a>}
     <h1>{title}</h1>
   </header>;
 }
@@ -34,12 +35,13 @@ export type FirstLookData = {
   unknownTime: boolean;
 };
 
-export function FirstLook({ locale, data, back, next, save }: {
+export function FirstLook({ locale, data, back, next, save, loading = false }: {
   locale: Locale;
   data?: FirstLookData;
   back: string;
   next: string;
   save: boolean;
+  loading?: boolean;
 }) {
   const c = catalogue(locale), t = onboardingCopy(locale);
   const cards = [
@@ -53,7 +55,8 @@ export function FirstLook({ locale, data, back, next, save }: {
     {cards.map(({ title, value, note }, index) => <Card key={title} title={title}>
       {value && <strong>{value}</strong>}
       {note && <p>{note}</p>}
-      {!value && <p>{index === 0 && data?.unknownTime ? c.homeV13AddTime : c.comingSoon}</p>}
+      {loading && <Skeleton locale={locale} label={c.loadingContent} />}
+      {!loading && !value && <p>{index === 0 && data?.unknownTime ? c.homeV13AddTime : c.comingSoon}</p>}
     </Card>)}
     <p className="onboarding-small">{c.footer}</p>
     <footer className="onboarding-actions">
@@ -67,10 +70,11 @@ const optionalConsentKeys = ['ai', 'updates', 'analytics'] as const;
 export type ConsentSelections = { adult: boolean; terms: boolean; birthDetails: boolean } &
   Record<typeof optionalConsentKeys[number], boolean>;
 
-export function OnboardingConsent({ locale, pending, error, back, onSubmit, legalLinks }: {
+export function OnboardingConsent({ locale, pending, error, back, onSubmit, legalLinks, offline }: {
   locale: Locale;
   pending: boolean;
   error?: string;
+  offline?: boolean;
   back: string;
   legalLinks?: ReactNode;
   onSubmit: (selection: ConsentSelections) => void;
@@ -86,7 +90,7 @@ export function OnboardingConsent({ locale, pending, error, back, onSubmit, lega
   ];
   return <form className="onboarding-flow" onSubmit={(event) => {
     event.preventDefault();
-    if (adult && birthDetails && !pending) onSubmit({ adult, terms: adult, birthDetails, ...optional });
+    if (adult && birthDetails && !pending && !offline) onSubmit({ adult, terms: adult, birthDetails, ...optional });
   }}>
     <OnboardingHeader title={t('consent.title')} back={back} backLabel={c.dsBack} />
     <p>{t('consent.1')}</p>
@@ -105,26 +109,30 @@ export function OnboardingConsent({ locale, pending, error, back, onSubmit, lega
       </label>)}
     </Card>
     <p className="onboarding-small">{t('consent.11')}</p>
+    {offline && <p role="status">{c.offlineBody}</p>}
     {error && <p role="alert">{error}</p>}
     <footer className="onboarding-actions">
-      <Button type="submit" loading={pending} disabled={!adult || !birthDetails}>{t('consent.12')}</Button>
+      <Button type="submit" loading={pending} disabled={!adult || !birthDetails || offline}>{t('consent.12')}</Button>
     </footer>
   </form>;
 }
 
-export function Reminders({ locale, onAllow, onSkip }: {
+export function Reminders({ locale, onAllow, onSkip, disabled }: {
   locale: Locale;
+  disabled?: boolean;
   onAllow: () => void;
   onSkip: () => void;
 }) {
   const t = onboardingCopy(locale);
+  const [interactive, setInteractive] = useState(false);
+  useEffect(() => setInteractive(true), []);
   return <>
     <SignInMoon className="onboarding-orb" />
     <h1>{t('allow-reminders.1')}</h1>
     <p>{t('allow-reminders.2')}</p>
     <footer className="onboarding-actions">
-      <Button onClick={onAllow}>{t('allow-reminders.3')}</Button>
-      <Button variant="ghost" onClick={onSkip}>{t('allow-reminders.4')}</Button>
+      <Button disabled={disabled || !interactive} onClick={onAllow}>{t('allow-reminders.3')}</Button>
+      <Button variant="ghost" disabled={disabled || !interactive} onClick={onSkip}>{t('allow-reminders.4')}</Button>
     </footer>
   </>;
 }

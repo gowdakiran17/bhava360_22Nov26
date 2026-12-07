@@ -2,6 +2,7 @@ import { cookies, headers } from 'next/headers';
 import { resolveLocale } from '../../../../lib/locale';
 import { Family } from './family';
 import './family.css';
+import '../../../welcome/onboarding.css';
 
 export default async function FamilyPage({
   searchParams,

@@ -16,8 +16,8 @@ describe('onboarding links', () => {
     });
   });
 
-  it('sends newly signed-in people to Welcome only if the profile list is empty', () => {
-    expect(afterSignIn('en', [])).toBe('/welcome?lang=en');
+  it('sends newly signed-in people to birth details only if the profile list is empty', () => {
+    expect(afterSignIn('en', [])).toBe('/welcome?step=birth&lang=en');
     expect(afterSignIn('hi', [{ id: 'fixture' }])).toBe('/?lang=hi');
   });
 });

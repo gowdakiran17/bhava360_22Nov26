@@ -1,9 +1,21 @@
 import { createElement } from 'react';
+import { catalogue } from '@bhava360/i18n';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { FirstLook, OnboardingConsent, onboardingCopy } from './onboarding-views';
 
 describe('onboarding views', () => {
+  it.each(['en', 'kn', 'hi'] as const)('has onboarding copy for %s', locale => {
+    const en = catalogue('en');
+    const localized = catalogue(locale);
+    const keys = Object.keys(en).filter(key => key.startsWith('fig.onboarding.')) as (keyof typeof en)[];
+    expect(keys.length).toBeGreaterThan(50);
+    for (const key of keys) {
+      expect(localized[key]).toBeTruthy();
+      expect(localized[key]).not.toMatch(/TODO-native-review|%|✦|\b(?:score|gemstone|lucky)\b/i);
+    }
+  });
+
   it('shows the synthetic first-look sections in order', () => {
     const t = onboardingCopy('en');
     const html = renderToStaticMarkup(createElement(FirstLook, {

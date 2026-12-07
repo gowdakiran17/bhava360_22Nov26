@@ -305,13 +305,15 @@ test('Brands restores Asha’s cached categories before refreshing the birth lin
     })),
   }));
   await page.goto('/signin?lang=en');
-  await page.getByRole('textbox', { name: c.loginNumberAccent }).fill(number);
-  await page.getByRole('checkbox').nth(0).check();
-  await page.getByRole('checkbox').nth(1).check();
+  await page.getByRole('textbox', { name: c.decisionsMobile }).fill(number);
   await page.getByRole('button', { name: c.loginSend }).click();
   await page.getByRole('button', { name: c.loginFill }).click();
-  await page.getByRole('button', { name: c.loginVerify }).click();
-  await page.waitForURL(url => url.pathname !== '/signin');
+  await page.getByRole('button', { name: c['fig.onboarding.verify-code.2'] }).click();
+  await page.getByRole('checkbox', { name: c['fig.onboarding.consent.3'] }).check();
+  await page.getByRole('checkbox', { name: c['fig.onboarding.consent.4'] }).check();
+  await page.getByRole('button', { name: c['fig.onboarding.consent.12'] }).click();
+  await page.getByRole('button', { name: c['fig.onboarding.allow-reminders.4'] }).click();
+  await page.waitForURL(url => url.pathname === '/');
 
   const query = '?lang=en&date=' + date;
   const hub = '/more/brands';

@@ -9,13 +9,13 @@ const c = catalogue('en');
 
 it('only prefills Asha and offers fixtures when the server enables test mode', () => {
   const test = renderToStaticMarkup(<SignIn locale="en" testMode />);
-  expect(test).toContain(c.loginTestNote);
+  expect(test).toContain(c['fig.onboarding.sign-in-phone.5']);
   expect(test).toContain('value="9000000001"');
   const ordinary = renderToStaticMarkup(
     <SignIn locale="en" testMode={false} />,
   );
   expect(ordinary).toContain('value=""');
-  expect(ordinary).not.toContain(c.loginTestNote);
+  expect(ordinary).not.toContain(c['fig.onboarding.sign-in-phone.5']);
   expect(ordinary).not.toContain('9000000001');
 });
 

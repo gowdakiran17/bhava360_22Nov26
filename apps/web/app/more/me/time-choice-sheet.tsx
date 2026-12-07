@@ -7,10 +7,11 @@ import { onboardingCopy } from '../../welcome/onboarding-views';
 
 export type TimeChoice = 'earlier' | 'later';
 
-export function TimeChoiceSheet({ locale, time, pending, onClose, onConfirm }: {
+export function TimeChoiceSheet({ locale, time, pending, disabled, onClose, onConfirm }: {
   locale: Locale;
   time: string;
   pending: boolean;
+  disabled?: boolean;
   onClose: () => void;
   onConfirm: (choice: TimeChoice) => void;
 }) {
@@ -28,7 +29,7 @@ export function TimeChoiceSheet({ locale, time, pending, onClose, onConfirm }: {
         <small>{t(index === 0 ? 'which-time-did-you-mean.2' : 'which-time-did-you-mean.3')}</small>
       </span>
     </label>)}
-    <Button disabled={!choice} loading={pending} onClick={() => { if (choice) onConfirm(choice); }}>
+    <Button disabled={!choice || disabled} loading={pending} onClick={() => { if (choice) onConfirm(choice); }}>
       {t('which-time-did-you-mean.4')}
     </Button>
   </Sheet>;

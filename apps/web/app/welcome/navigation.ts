@@ -13,7 +13,7 @@ export function onboardingLinks(locale: Locale) {
 
 export function afterSignIn(locale: Locale, profiles: readonly unknown[]) {
   const { home, welcome } = onboardingLinks(locale);
-  return profiles.length ? home : welcome;
+  return profiles.length ? home : welcome.replace('?', '?step=birth&');
 }
 
 export async function welcomeRedirect(locale: Locale, signal?: AbortSignal) {

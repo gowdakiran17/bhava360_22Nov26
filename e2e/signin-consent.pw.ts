@@ -6,6 +6,9 @@ const required = {
   adult: true,
   terms: true,
   birthDetails: true,
+  ai: false,
+  updates: false,
+  analytics: false,
   consent_version: legalNotice.version,
 };
 
@@ -48,13 +51,11 @@ test('saves required consent, retries failed requests, and skips saving on the n
     return route.fulfill({ json: [] });
   });
 
-  await page.route('**/welcome?lang=en', route => route.fulfill({ body: '' }));
+  await page.route('**/welcome?**', route => route.fulfill({ body: '' }));
 
-  const verify = page.getByRole('button', { name: c.loginVerify });
+  const verify = page.getByRole('button', { name: c['fig.onboarding.verify-code.2'] });
   async function signIn() {
     await page.goto('/signin?lang=en');
-    await page.getByRole('checkbox').nth(0).check();
-    await page.getByRole('checkbox').nth(1).check();
     await page.getByRole('button', { name: c.loginSend }).click();
     await page.getByRole('button', { name: c.loginFill }).click();
     await verify.click();
@@ -67,17 +68,22 @@ test('saves required consent, retries failed requests, and skips saving on the n
   expect(requests).toEqual(['request', 'verify', 'read']);
 
   await verify.click();
-  await expect(page.locator('.signin-error')).toHaveText(c.unavailable);
-  await expect(page).toHaveURL(/\/signin/);
-  await expect(verify).toBeEnabled();
+  await expect(page.getByRole('heading', { name: c['fig.onboarding.consent.title'] })).toBeVisible();
+  const agree = page.getByRole('button', { name: c['fig.onboarding.consent.12'] });
+  await expect(agree).toBeDisabled();
+  await page.getByRole('checkbox', { name: c['fig.onboarding.consent.3'] }).check();
+  await expect(agree).toBeDisabled();
+  await page.getByRole('checkbox', { name: c['fig.onboarding.consent.4'] }).check();
+
+  await agree.click();
+  await expect(page.getByRole('main').getByRole('alert')).toHaveText(c.unavailable);
+  await expect(agree).toBeEnabled();
   expect(requests).toEqual(['request', 'verify', 'read', 'read', 'save']);
   expect(saves).toEqual([required]);
 
-  await verify.click();
-  await expect(page).not.toHaveURL(/\/signin/);
-  expect(requests.splice(0)).toEqual([
-    'request', 'verify', 'read', 'read', 'save', 'read', 'save', 'profiles',
-  ]);
+  await agree.click();
+  await expect(page).toHaveURL(/step=reminders/);
+  expect(requests.splice(0)).toEqual(['request', 'verify', 'read', 'read', 'save', 'save']);
   expect(saves.splice(0)).toEqual([required, required]);
 
   await signIn();
