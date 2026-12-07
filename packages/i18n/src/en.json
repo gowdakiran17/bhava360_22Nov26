@@ -2348,5 +2348,9 @@
   "toolsSafetyFirst": "Safety first",
   "toolsLearn": "Learn",
   "toolsFindNameSounds": "Find name sounds",
-  "toolsBirthMethod": "We use the local date, time and place of birth to find the chart positions. If the time is unknown, some parts of the chart stay open."
+  "toolsBirthMethod": "We use the local date, time and place of birth to find the chart positions. If the time is unknown, some parts of the chart stay open.",
+  "toolsCategoryBikes": "Bikes",
+  "toolsCategoryTvs": "TVs",
+  "toolsCategoryClothing": "Clothing",
+  "toolsCategoryFuel": "Fuel"
 }

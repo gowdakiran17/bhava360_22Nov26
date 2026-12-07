@@ -56,7 +56,7 @@ test('views Tools with synthetically created profiles and keeps private results 
 
     const routes = [
       ['more', '/more', c.navMore, [c.moreCompatibility, c.toolsBrands, c.namesTitle, c.meReports, c.toolsNameCheck, c.toolsLearn]],
-      ['categories', '/more/brands', c.toolsBrands, [c.toolsBrandIntro, 'Cars', 'Mobiles', c.toolsManufacturers]],
+      ['categories', '/more/brands', c.toolsBrands, [c.toolsBrandIntro, 'Cars', 'Mobiles', c.toolsCategoryBikes, 'Laptops', c.toolsCategoryTvs, 'Banks', c.toolsCategoryClothing, c.toolsCategoryFuel, c.toolsManufacturers]],
       ['cars', '/more/brands/cars', c.toolsCarBrands, ['Taurus rising', 'Toyota', 'manufacturers']],
       ['toyota', '/more/brands/toyota', 'Toyota', ['What this car activates in your life', 'Where it lands in your chart', 'The lord of this star', 'Safety first']],
       ['maruti', '/more/brands/maruti', 'Maruti', ['The star this name lights up', 'Your planets in this star', 'Safety first']],

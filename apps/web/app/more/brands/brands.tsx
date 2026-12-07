@@ -186,6 +186,12 @@ function Hub({ t, act, href, base, data, soon }: LinkedProps) {
 
 function CategoryGrid({ t, href, base, locale }: Pick<LinkedProps, 't' | 'href' | 'base'> & { locale: Locale }) {
   const c = catalogue(locale);
+  const labels = {
+    brandsBikes: c.toolsCategoryBikes,
+    brandsTvs: c.toolsCategoryTvs,
+    brandsClothing: c.toolsCategoryClothing,
+    brandsFuel: c.toolsCategoryFuel,
+  } as Partial<Record<BrandsKey, string>>;
   return <>
     <p>{c.toolsBrandIntro}</p>
     <div className="brands-grid">
@@ -194,7 +200,7 @@ function CategoryGrid({ t, href, base, locale }: Pick<LinkedProps, 't' | 'href' 
           <span className="brands-tile-top">
             <span className="brands-icon"><CategoryIcon icon={icon} /></span><GlyphIcon name="chev" />
           </span>
-          <strong>{t(key)}</strong>
+          <strong>{labels[key] ?? t(key)}</strong>
         </a>
       ))}
     </div>
