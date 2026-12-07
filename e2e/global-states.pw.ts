@@ -223,7 +223,7 @@ test('uses live global states with synthetic profiles', async ({ page, context, 
         await signIn.getByRole('button', { name: c.loginVerify }).click();
         if (!remaining) break;
         const detail = remaining === 1 ? c.stateOneTryLeft : c.stateTriesLeft.replace('{count}', String(remaining));
-        await expect(signIn.getByRole('alert')).toContainText(detail);
+        await expect(signIn.getByRole('alert').filter({ hasText: c.stateWrongTitle })).toContainText(detail);
         if (remaining === 2) await capture(signIn, 'otp-wrong');
       }
       await expect(signIn.getByRole('heading', { name: c.stateLockedTitle })).toBeVisible();
