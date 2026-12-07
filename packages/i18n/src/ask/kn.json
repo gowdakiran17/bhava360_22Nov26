@@ -110,5 +110,7 @@
   "practiceUpcoming": "{day}ದ ಆಚರಣೆಗಳು ಶೀಘ್ರದಲ್ಲೇ",
   "practiceTuesday": "ಮಂಗಳವಾರ",
   "practiceReview": "ಸಾಂಪ್ರದಾಯಿಕ ಪರಿಣತರೊಂದಿಗೆ ಇವುಗಳನ್ನು ಸಿದ್ಧಪಡಿಸಿ ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇವೆ. ಸೋಮವಾರದ ಆಚರಣೆಗಳು ಸಿದ್ಧವಾಗಿವೆ.",
-  "practiceSeeMonday": "ಸೋಮವಾರ ನೋಡಿ"
+  "practiceSeeMonday": "ಸೋಮವಾರ ನೋಡಿ",
+  "askFrameConsentTitle": "ಕೇಳುವ ಮೊದಲು",
+  "askFrameAgree": "ನಾನು ಒಪ್ಪುತ್ತೇನೆ"
 }

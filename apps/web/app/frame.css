@@ -61,7 +61,7 @@
 .ask-page[data-live-frame] .bottom-nav { position: static; transform: none; width: 100%; flex: none; }
 .ask-page[data-live-frame] .ask-dock { padding-bottom: 8px; }
 .ask-page[data-live-frame] .ask-hero { padding: 24px 16px 0; }
-.ask-page[data-live-frame] .ask-user-message { background: var(--plumfill); }
+.ask-page[data-live-frame] .ask-user-message p { background: var(--plum); color: var(--onplum); }
 .ask-frame-option { display: grid; gap: 4px; padding: 8px 0; }
-[lang="kn"] { font-family: 'Noto Sans Kannada', sans-serif; }
-[lang="hi"] { font-family: 'Noto Sans Devanagari', sans-serif; }
+.practice-page p[lang="kn"] { font-family: 'Noto Sans Kannada', sans-serif; }
+.practice-page p[lang="hi"] { font-family: 'Noto Sans Devanagari', sans-serif; }

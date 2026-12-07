@@ -110,5 +110,7 @@
   "practiceUpcoming": "{day} के अभ्यास जल्द आएँगे",
   "practiceTuesday": "मंगलवार",
   "practiceReview": "हम इन्हें एक पारंपरिक जानकार के साथ तैयार कर रहे हैं। सोमवार के अभ्यास उपलब्ध हैं।",
-  "practiceSeeMonday": "सोमवार देखें"
+  "practiceSeeMonday": "सोमवार देखें",
+  "askFrameConsentTitle": "पूछने से पहले",
+  "askFrameAgree": "मैं सहमत हूँ"
 }

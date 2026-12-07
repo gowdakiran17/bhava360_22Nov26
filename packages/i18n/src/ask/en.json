@@ -110,5 +110,7 @@
   "practiceUpcoming": "{day} practices are coming soon",
   "practiceTuesday": "Tuesday",
   "practiceReview": "We are writing and reviewing these with a traditional reader. Monday’s set is ready now.",
-  "practiceSeeMonday": "See Monday"
+  "practiceSeeMonday": "See Monday",
+  "askFrameConsentTitle": "Before you ask",
+  "askFrameAgree": "I agree"
 }

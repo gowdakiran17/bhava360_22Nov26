@@ -3,7 +3,7 @@ import type { PhrasingPort } from '@bhava360/ai';
 import type { Locale } from '@bhava360/i18n';
 import { calendarDate, calendarWindow } from '@bhava360/core';
 import { askInstant, buildAsk } from './ask';
-import { ApiError, text, transaction, uuid, type Body } from './common';
+import { ApiError, invalid, text, transaction, uuid, type Body } from './common';
 import type { HomeProfile } from './home';
 
 export const dailyLimit = 5;
@@ -50,7 +50,9 @@ export async function prepareAsk(
   },
 ) {
   const question = text(body.question, 1000);
-  const threadId = body.threadId === undefined ? undefined : uuid(body.threadId);
+  if (body.save !== undefined && typeof body.save !== 'boolean') return invalid();
+  const save = body.save !== false;
+  const threadId = !save || body.threadId === undefined ? undefined : uuid(body.threadId);
   const now = new Date();
   askInstant(pin, environment, profile.timeZone, now);
   if (!enabled) return async () => ({
@@ -75,7 +77,7 @@ export async function prepareAsk(
   if (daily.used >= daily.limit || recent.length >= burstLimit) throw new AskRateLimitError(daily);
   const context = threadId
     ? (await db.query<{ body: string }>(
-      `SELECT body FROM ask_messages WHERE thread_id=$1 AND speaker='user'
+      `SELECT body FROM ask_messages WHERE thread_id=$1 AND speaker='user' AND body<>''
       ORDER BY created_at DESC, id DESC LIMIT $2`,
       [threadId, dailyLimit],
     )).rows.map(row => row.body)
@@ -85,7 +87,7 @@ export async function prepareAsk(
   )).rows[0].id;
   const reservation = (await db.query<{ id: string }>(
     "INSERT INTO ask_messages(thread_id,speaker,body,created_at) VALUES ($1,'user',$2,$3) RETURNING id",
-    [thread, question, now],
+    [thread, save ? question : '', now],
   )).rows[0].id;
   sessions.set(session.id, [...recent, stamp]);
 
@@ -93,12 +95,13 @@ export async function prepareAsk(
   return async () => {
     try {
       const reply = await buildAsk(profile, question, locale, approved, enabled, environment, pin, now, phrasingPort, context);
-      const answer = reply.feed?.text ? await pool.query<{ id: string }>(
+      const answer = save && reply.feed?.text ? await pool.query<{ id: string }>(
         `INSERT INTO ask_messages(thread_id,speaker,body)
-         SELECT id,'assistant',$2 FROM ask_threads WHERE id=$1 FOR KEY SHARE RETURNING id`,
-        [thread, reply.feed.text],
+         SELECT t.id,'assistant',$2 FROM ask_threads t JOIN ask_messages m ON m.thread_id=t.id
+         WHERE t.id=$1 AND m.id=$3 AND m.body<>'' FOR UPDATE OF m RETURNING id`,
+        [thread, reply.feed.text, reservation],
       ) : null;
-      return { ...reply, threadId: thread, answerId: answer?.rows[0]?.id ?? null, remaining: daily.limit - daily.used - 1, daily: { ...daily, used: daily.used + 1 } };
+      return { ...reply, threadId: save ? thread : null, answerId: answer?.rows[0]?.id ?? null, remaining: daily.limit - daily.used - 1, daily: { ...daily, used: daily.used + 1 } };
     } catch (error) {
       await transaction(pool, async client => {
         await client.query('DELETE FROM ask_messages WHERE id=$1', [reservation]);

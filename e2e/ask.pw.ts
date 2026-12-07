@@ -35,7 +35,7 @@ for (const locale of ['en', 'kn'] as const) {
           await expect(page.getByText(copy.askDeliveryMessage, { exact: true })).toBeInViewport();
           await expect(page.getByText(copy.askWhy, { exact: true })).toBeInViewport();
         }
-        await page.screenshot({ path: prefix + '-390x844.png' });
+        await page.screenshot({ scale: 'css', path: prefix + '-390x844.png' });
         const { violations } = await new AxeBuilder({ page }).analyze();
         expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
         expect(consumerRequests).toEqual([]);
@@ -132,6 +132,11 @@ async function liveFixture(page: Page, {
       active = path.split('/')[3];
       return route.fulfill({ json: { active_profile_id: active } });
     }
+    if (path === '/consumer/home') {
+      const c = catalogue(new URL(request.url()).searchParams.get('lang') ?? 'en');
+      return route.fulfill({ json: { profileId: active, localDate: '2026-12-07',
+        feed: { askSuggestions: [c.askCar, c.askFrameRaise, c.askFrameCalm] } } });
+    }
     if (path === '/consumer/panchang') return route.fulfill({ json: {
       profileId: active, localDate: '2026-12-03', timeZone: 'Asia/Kolkata', instantUtc,
       feed: { suits: catalogue('en').askTodayLead, aiLine: null },
@@ -154,7 +159,8 @@ async function liveFixture(page: Page, {
       const row = { id: 'history-fixture', body: catalogue('en').askCar, createdAt: instantUtc };
       return route.fulfill({ json: new URL(request.url()).searchParams.has('thread')
         ? { profileId: active, messages: [{ ...row, speaker: 'user' }] }
-        : { profileId: active, questions: [{ ...row, threadId: 'thread-fixture' }] } });
+        : { profileId: active, daily: { used: 0, limit: 5, resetAt: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString() },
+          questions: [{ ...row, threadId: 'thread-fixture' }] } });
     }
     if (path === '/consumer/feedback') {
       writes.push({ path, body: request.postDataJSON() });
@@ -197,19 +203,19 @@ for (const theme of ['light', 'dark'] as const) {
     await page.goto('/ask?lang=en');
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('main')).toHaveAttribute('data-view', 'empty');
-    await expect(page.getByText('Hi Asha,', { exact: false })).toBeVisible();
-    await expect(page.getByText(c.askChartProfile.replace('{name}', 'Asha'))).toBeVisible();
-    await page.screenshot({ path: liveDir + '/' + theme + '-empty-390x844.png' });
+    await expect(page.getByText(/^Answers are written from Asha/)).toBeVisible();
+    await expect(page.getByText(c.askChartProfile.replace('{name}', 'Asha'), { exact: true })).toBeVisible();
+    await page.screenshot({ scale: 'css', path: liveDir + '/' + theme + '-empty-390x844.png' });
     await page.getByRole('button', { name: c.askCar, exact: true }).click();
-    const consent = page.getByRole('dialog', { name: c.askConsentTitle });
+    const consent = page.getByRole('dialog', { name: c.askFrameConsentTitle });
     await expect(consent).toBeVisible();
     expect(writes).toEqual([]);
-    await page.screenshot({ path: liveDir + '/' + theme + '-consent-390x844.png' });
-    await consent.getByRole('button', { name: c.askConsentNo }).click();
+    await page.screenshot({ scale: 'css', path: liveDir + '/' + theme + '-consent-390x844.png' });
+    await consent.getByRole('button', { name: c.askFrameNotNow }).click();
     await expect(page.locator('main')).toHaveAttribute('data-view', 'chat');
     await expect(page.locator('.ask-answer .ask-sparkle')).toHaveCount(0);
     await expect(page.locator('.ask-answer h2')).toBeInViewport();
-    await page.screenshot({ path: liveDir + '/' + theme + '-chat-390x844.png' });
+    await page.screenshot({ scale: 'css', path: liveDir + '/' + theme + '-chat-390x844.png' });
     await page.getByRole('button', { name: c.askShowOtherDates }).click();
     const dateChip = page.locator('.ask-other-dates button');
     await expect(dateChip).toHaveCSS('border-radius', '999px');
@@ -220,7 +226,7 @@ for (const theme of ['light', 'dark'] as const) {
     expect(writes).toEqual([{ path: '/consumer/ask', body: { question: c.askCar } }]);
     await page.getByRole('button', { name: /Asha’s chart/ }).click();
     await page.getByRole('button', { name: 'Ravi', exact: true }).click();
-    await expect(page.getByText('Hi Ravi,', { exact: false })).toBeVisible();
+    await expect(page.getByText(/^Answers are written from Ravi/)).toBeVisible();
     await expect(page.locator('.ask-user-message')).toHaveCount(0);
   });
 }
@@ -233,7 +239,7 @@ for (const hasTerms of [false, true]) {
     const writes = await liveFixture(page, { hasTerms, waitForAnswer });
     await page.goto('/ask?lang=en');
     await page.getByRole('button', { name: c.askCar, exact: true }).click();
-    await page.getByRole('button', { name: c.askConsentYes }).click();
+    await page.getByRole('button', { name: c.askFrameAgree }).click();
     try {
       await expect(page.locator('main')).toHaveAttribute('data-view', 'stream');
       await expect(page.locator('.ask-partial')).toHaveAttribute('aria-busy', 'true');
@@ -259,7 +265,7 @@ test('live Ask shows sign-in after a 401 and ignores a response for another prof
   await liveFixture(page, { ai: true, mismatch: true });
   await page.goto('/ask?lang=en');
   await page.getByRole('button', { name: catalogue('en').askCar, exact: true }).click();
-  await expect(page.getByText('Hi Ravi,', { exact: false })).toBeVisible();
+  await expect(page.getByText(/^Answers are written from Ravi/)).toBeVisible();
   await expect(page.locator('.ask-answer')).toHaveCount(0);
 });
 
@@ -274,7 +280,6 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     const writes = await liveFixture(page, { ai: true });
     await page.goto('/ask?lang=' + locale);
     const main = page.locator('main');
-    await expect(page.getByText(copy.askVoiceUnavailable)).toBeVisible();
     await expect(main).not.toContainText(releasePlaceholder);
     await page.getByRole('button', { name: copy.askCar, exact: true }).click();
     await expect(main).toHaveAttribute('data-view', 'chat');
@@ -285,7 +290,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     await expect(card.locator('.ask-other-dates li')).toHaveCount(1);
     await expect(main).not.toContainText(releasePlaceholder);
     const downloading = page.waitForEvent('download');
-    await card.getByRole('button', { name: copy.askAddCalendar }).click();
+    await card.locator('.ask-calendar').click();
     expect((await downloading).suggestedFilename()).toBe('bhava360.ics');
     await card.getByRole('button', { name: copy.askSaveAnswer }).click();
     await expect(card.getByRole('status')).toHaveText(copy.askSaved);
@@ -309,11 +314,19 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     expect(writes).toContainEqual({ path: '/consumer/feedback',
       body: { threadId: 'thread-fixture', answerId: 'answer-fixture', category: 'ask-useful' } });
     await page.getByRole('button', { name: copy.askMenu }).click();
-    await page.getByRole('dialog', { name: copy.askHistory }).locator('.ask-history button').click();
+    const history = page.getByRole('dialog', { name: copy.askFrameHistory });
+    await expect(history.getByText(copy.askFrameSaved)).toBeVisible();
+    if (locale === 'en') {
+      for (const theme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme: theme });
+        await page.screenshot({ scale: 'css', path: liveDir + '/' + theme + '-history-390x844.png' });
+      }
+    }
+    await history.locator('.ask-history button').click();
     await expect(page.getByRole('dialog', { name: copy.askHistoryReadOnly })).not.toContainText(releasePlaceholder);
     await page.getByRole('dialog').getByRole('button', { name: copy.askHistory, exact: true }).click();
     page.once('dialog', dialog => dialog.accept());
-    await page.getByRole('button', { name: copy.askHistoryDelete }).click();
+    await page.getByRole('button', { name: copy.askFrameDelete }).click();
     await expect(page.getByText(copy.askHistoryEmpty)).toBeVisible();
   });
 }
@@ -334,6 +347,11 @@ test('live Ask restores a cached conversation and other dates until New chat', a
 
   await page.reload();
   await expect(answer.locator('.ask-other-dates button')).toHaveCount(1);
+  await page.context().setOffline(true);
+  await expect(page.getByRole('status').filter({ hasText: c.offlineTitle })).toBeVisible();
+  await expect(answer).toBeVisible();
+  await expect(page.getByRole('textbox')).toBeDisabled();
+  await page.context().setOffline(false);
   expect(writes.filter(({ path }) => path === '/consumer/ask')).toHaveLength(1);
   await page.getByRole('button', { name: c.askNewChat }).click();
   await page.reload();
@@ -390,26 +408,77 @@ test('the seeded profile renders real area timing through the API in all three l
     ]);
     const request = context.request;
     const write = async (path: string, data: object, method = 'POST') => {
-      const res = await request.fetch(origin + '/consumer/' + path, { method, data, headers: { origin } });
+      const res = await request.fetch(origin + '/consumer/' + path, {
+        method, data: method === 'DELETE' ? undefined : data, headers: { origin },
+      });
       expect(res.ok(), path + ' returned ' + res.status()).toBe(true);
       return res.json();
     };
     const login = { channel: 'phone', identifier: '9000000001', locale: 'en' };
     const { test_code: code } = await write('otp/request', login);
     await write('otp/verify', { ...login, code });
-    const [asha] = await (await request.get(origin + '/consumer/profiles')).json();
+    // This account and all its profiles belong to the disposable loopback fixture.
+    const [seeded] = await (await request.get(origin + '/consumer/profiles')).json();
+    await write('profiles/' + seeded.id, {}, 'DELETE');
     const [place] = await (await request.get(origin + '/consumer/places?q=Bengaluru')).json();
-    await write('profiles/' + asha.id, {
+    const asha = await write('profiles', {
       display_name: 'Asha', local_date: '1999-01-20', local_time: '14:00',
-      place_id: place.id, time_precision: 'known', relation: 'self', adult_permission: true,
-    }, 'PATCH');
+      place_id: place.id, time_precision: 'known', relation: 'other', adult_permission: true,
+    });
     await write('profiles/' + asha.id + '/switch', {});
     const [mysuru] = await (await request.get(origin + '/consumer/places?q=Mysuru')).json();
     const ravi = await write('profiles', {
       display_name: 'Ravi', local_date: '1985-08-03', local_time: '14:10',
       place_id: mysuru.id, time_precision: 'known', relation: 'other', adult_permission: true,
     });
+    const [chennai] = await (await request.get(origin + '/consumer/places?q=Chennai')).json();
+    const dev = await write('profiles', {
+      display_name: 'Dev', local_date: '1995-01-05',
+      place_id: chennai.id, time_precision: 'unknown', relation: 'other', adult_permission: true,
+    });
     const c = catalogue('en');
+
+    await page.goto('/practices?lang=en&date=2026-12-07');
+    await expect(page.getByRole('heading', { name: c.practiceTitle })).toBeVisible();
+    await expect(page.getByRole('heading', { name: c.practiceMonday })).toBeVisible();
+    await expect(page.locator('.practice-content .frame-rows > *')).toHaveCount(5);
+    const chant = page.locator('.practice-content .frame-rows button').filter({ hasText: c.practiceMantra });
+    await expect(chant).toBeVisible();
+    for (const theme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.screenshot({ scale: 'css', path: liveDir + '/' + theme + '-practices-390x844.png' });
+      await chant.click();
+      await expect(page.getByRole('heading', { name: c.practiceMantra, level: 1, exact: true })).toBeVisible();
+      await expect(page.getByText(c.festivalsWhen, { exact: true })).toBeVisible();
+      await page.screenshot({ scale: 'css', path: liveDir + '/' + theme + '-practice-detail-390x844.png' });
+      await page.getByRole('button', { name: c.askBack }).click();
+      await page.getByRole('button', { name: c.panTue }).click();
+      await expect(page.getByText(c.practiceUpcoming.replace('{day}', c.practiceTuesday))).toBeVisible();
+      await page.screenshot({ scale: 'css', path: liveDir + '/' + theme + '-practices-tuesday-390x844.png' });
+      await page.getByRole('button', { name: c.practiceSeeMonday }).click();
+    }
+    await context.setOffline(true);
+    await expect(page.getByRole('status')).toContainText(c.offlineTitle);
+    await expect(chant).toBeVisible();
+    await context.setOffline(false);
+    await write('profiles/' + dev.id + '/switch', {});
+    // A full navigation after the out-of-band fixture switch loads the new device state.
+    await page.evaluate(() => localStorage.clear());
+    const unknown = await context.newPage();
+    await unknown.goto('/practices?lang=en&date=2026-12-07');
+    await expect(unknown.getByRole('link', { name: c.homeV13AddTime })).toBeVisible();
+    await unknown.goto('/ask?lang=en&date=2026-12-07');
+    await expect(unknown.getByRole('link', { name: c.homeV13AddTime })).toBeVisible();
+    await expect(unknown.getByText(/^Answers are written from Dev/)).toBeVisible();
+    await unknown.close();
+    await write('profiles/' + asha.id + '/switch', {});
+    await page.evaluate(() => localStorage.clear());
+    for (const locale of ['kn', 'hi'] as const) {
+      const copy = catalogue(locale);
+      await page.goto('/practices?date=2026-12-07&lang=' + locale);
+      await expect(page.getByRole('heading', { name: copy.practiceMonday })).toBeVisible();
+    }
+
     const input = page.getByRole('textbox', { name: c.askPlaceholder });
     const asks: string[] = [];
     page.on('request', request => {
@@ -455,11 +524,12 @@ test('the seeded profile renders real area timing through the API in all three l
       const copy = catalogue(locale);
       await page.goto('/ask?date=2026-12-14&lang=' + locale);
       await expect(page.locator('.ask-hero')).not.toContainText(releasePlaceholder);
-      await page.getByRole('button', { name: copy.askCareer, exact: true }).click();
-      await page.getByRole('button', { name: copy.homeAskSend }).click();
-      const consent = page.getByRole('dialog', { name: copy.askConsentTitle });
+      await expect(page.getByRole('heading', { name: copy.askFrameHeadline })).toBeVisible();
+      await input.fill(copy.askStarterCareer);
+      await input.press('Enter');
+      const consent = page.getByRole('dialog', { name: copy.askFrameConsentTitle });
       await expect(consent).not.toContainText(releasePlaceholder);
-      await consent.getByRole('button', { name: copy.askConsentNo }).click();
+      await consent.getByRole('button', { name: copy.askFrameNotNow }).click();
       await expect(page.locator('.ask-daylight span')).toHaveCount(2);
       await expect(page.locator('.ask-windows li').first()).toBeVisible();
       if (locale === 'en') {
@@ -469,7 +539,7 @@ test('the seeded profile renders real area timing through the API in all three l
       }
       await expect(page.locator('main')).not.toContainText(releasePlaceholder);
       await page.getByRole('button', { name: copy.askMenu }).click();
-      await expect(page.getByRole('dialog', { name: copy.askHistory }).locator('.ask-history li').first()).toBeVisible();
+      await expect(page.getByRole('dialog', { name: copy.askFrameHistory }).locator('.ask-history li').first()).toBeVisible();
       await expect(page.getByRole('dialog')).not.toContainText(releasePlaceholder);
     }
     // The local API allows three sends per two seconds. Let the language checks age
@@ -480,10 +550,10 @@ test('the seeded profile renders real area timing through the API in all three l
       ['Is this a good month to look for a new job?', c.askCareerMonth],
       ['How can I save more money this year?', c.askMoneyYear],
     ]) {
-      await input.fill(question);
-      await input.press('Enter');
-      const consent = page.getByRole('dialog', { name: c.askConsentTitle });
-      if (question.startsWith('Is')) await consent.getByRole('button', { name: c.askConsentNo }).click();
+      await page.getByRole('textbox').fill(question);
+      await page.getByRole('textbox').press('Enter');
+      const consent = page.getByRole('dialog', { name: c.askFrameConsentTitle });
+      if (question.startsWith('Is')) await consent.getByRole('button', { name: c.askFrameNotNow }).click();
       await expect(page.locator('.ask-answer').last()).toContainText(text);
       await expect(page.locator('.ask-answer').last().locator('.ask-windows li')).toHaveCount(0);
     }
@@ -498,31 +568,19 @@ test('the seeded profile renders real area timing through the API in all three l
 });
 
 for (const locale of ['en', 'kn', 'hi'] as const) {
-  test('topic chips wrap and fill editable drafts at 360 and 412 px in ' + locale, async ({ page }) => {
+  test('Ask suggestions fit at 360 and 412 px in ' + locale, async ({ page }) => {
     const c = catalogue(locale);
     const writes = await liveFixture(page, { ai: true });
-    const prompts = [
-      [c.askCareer, c.askStarterCareer], [c.askMoney, c.askStarterMoney],
-      [c.askLove, c.askStarterLove], [c.askHealth, c.askStarterHealth], [c.askTiming, c.askStarterTiming],
-    ];
     await page.goto('/ask?lang=' + locale);
-    const chips = page.getByRole('group', { name: c.askTopics });
-    const input = page.getByRole('textbox', { name: c.askPlaceholder });
+    const rows = page.locator('.ask-frame-sections .frame-rows');
     for (const width of [360, 412]) {
       await page.setViewportSize({ width, height: 844 });
-      await expect(chips).toBeVisible();
-      expect(await chips.evaluate(el => el.scrollWidth)).toBe(await chips.evaluate(el => el.clientWidth));
-      for (const [topic, prompt] of prompts) {
-        await chips.getByRole('button', { name: topic, exact: true }).click();
-        await expect(input).toBeFocused();
-        await expect(input).toHaveValue(prompt);
-      }
-      expect(writes).toEqual([]);
+      await expect(rows.getByRole('button')).toHaveCount(3);
+      expect(await rows.evaluate(el => el.scrollWidth)).toBe(await rows.evaluate(el => el.clientWidth));
     }
-    await input.fill(c.askStarterCareer);
-    await page.getByRole('button', { name: c.homeAskSend }).click();
+    await rows.getByRole('button', { name: c.askFrameRaise }).click();
     await expect(page.locator('.ask-answer:not(.ask-partial)')).toBeVisible();
-    expect(writes).toEqual([{ path: '/consumer/ask', body: { question: c.askStarterCareer } }]);
+    expect(writes).toEqual([{ path: '/consumer/ask', body: { question: c.askFrameRaise } }]);
   });
 }
 
@@ -535,18 +593,46 @@ test.describe('daily Ask quota', () => {
       // IST midnight is 6:30 p.m. in this browser's UTC time zone.
       await page.clock.setFixedTime(new Date('2026-12-06T12:00:00Z'));
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.setViewportSize({ width: 360, height: 844 });
+      await page.setViewportSize({ width: 390, height: 844 });
       await liveFixture(page, { ai: true, limit: true });
       await page.goto('/ask?lang=en');
-      await page.getByRole('button', { name: c.askCareer }).click();
+      await page.getByRole('textbox').fill(c.askStarterCareer);
       await expect(page.getByRole('textbox')).toHaveValue(c.askStarterCareer);
       await page.screenshot({ path: liveDir + '/audit-' + theme + '-draft.png' });
       await page.getByRole('button', { name: c.homeAskSend }).click();
       const sheet = page.getByRole('dialog', { name: c.askDailyLimitTitle.replace('{count}', '5') });
       await expect(sheet).toContainText(/December 6.*6:30.*PM UTC/);
-      await page.screenshot({ path: liveDir + '/audit-' + theme + '-limit.png' });
+      await page.screenshot({ scale: 'css', path: liveDir + '/audit-' + theme + '-limit.png' });
       await sheet.getByRole('button', { name: c.closeSheet }).click();
       await expect(page.locator('.ask-footer')).toHaveText(c.askDailyRemaining.replace('{count}', '0'));
     });
+  }
+});
+
+test('native-language Ask renders sensitive topics without an AI badge', async ({ page }) => {
+  for (const locale of ['en', 'kn', 'hi'] as const) {
+    const c = catalogue(locale);
+    await liveFixture(page, { ai: true });
+    await page.route('**/consumer/ask?*', route => route.fulfill({ json: {
+      profileId: 'asha', instantUtc: '2026-12-07T03:22:00Z', timeZone: 'Asia/Kolkata',
+      threadId: null, answerId: null, remaining: 4,
+      feed: { boundary: 'health', text: c.askFrameHealth },
+    } }));
+    await page.goto('/ask?lang=' + locale);
+    await page.getByRole('textbox').fill('Will my health problem go away?');
+    await page.getByRole('textbox').press('Enter');
+    const title = page.getByRole('heading', { name: c.askFrameBoundary });
+    await expect(title).toBeVisible();
+    await expect(page.getByRole('button', { name: c.askFrameAppointment })).toBeVisible();
+    await expect(page.getByRole('button', { name: c.askFrameCalmTimes })).toBeVisible();
+    await expect(page.getByText(c.askFrameTeleManas)).toBeVisible();
+    await expect(page.locator('.ask-sparkle')).toHaveCount(0);
+    if (locale === 'en') {
+      for (const theme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme: theme });
+        await page.screenshot({ scale: 'css', path: liveDir + '/' + theme + '-boundary-390x844.png' });
+      }
+    }
+    await page.unrouteAll();
   }
 });

@@ -6,7 +6,7 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import { Button } from '@bhava360/ui';
 import { consumerScope, invalidateDevice, setBackNavigation } from '../lib/consumer-device';
 
-const screens = /^(?:\/|\/(?:ask|chart|planning|more(?:\/(?:brands|reports|compatibility|me))?)(?:\/[^/]+)*)$/;
+const screens = /^(?:\/|\/(?:ask|chart|planning|practices|more(?:\/(?:brands|reports|compatibility|me))?)(?:\/[^/]+)*)$/;
 
 export function ConsumerNavigation({ locale }: { locale: Locale }) {
   const router = useRouter();

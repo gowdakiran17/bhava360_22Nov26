@@ -12,15 +12,16 @@ const slots = [
   ['pause', 'practicePause', 'practiceSleep'],
   ['elder', 'practiceElder', 'datesAny'],
 ] as const;
-export type PracticeRow = { id: string; title?: string; detail?: string; when?: string; mantra?: boolean };
+export type PracticeRow = { id: string; title?: string; detail?: string; when?: string; mantra?: boolean; sample?: boolean };
 
 export function practiceRows(locale: Locale, feed: readonly ({ title: string; detail?: string } | null | undefined)[] | 'sample'): PracticeRow[] {
   const c = catalogue(locale);
   return slots.map(([id, title, when], index) => {
-    if (feed === 'sample') return { id, title: c[title], when: c[when], mantra: id === 'chant' };
+    if (feed === 'sample') return { id, title: c[title], when: c[when], mantra: id === 'chant', sample: true };
     // Home orders the approved entries as deity, mantra, service, food, and habit.
     const entry = feed[[0, 1, 3, 4, 2][index]];
-    return { id, title: entry?.title, detail: entry?.detail };
+    const mantra = id === 'chant' && entry?.title.includes(c.practiceMantra);
+    return { id, title: entry?.title, detail: entry?.detail, mantra };
   });
 }
 
@@ -57,13 +58,13 @@ export function PracticesView({ locale, rows, notice, unavailable, offline }: {
         <div className="practice-hero">
           <small>{c.practiceMondayOptional}</small>
           <Chip>{c.practiceFree}</Chip>
-          <h2>{practice.mantra ? c.practiceChantSlow : practice.title}</h2>
-          <p>{practice.mantra ? c.practiceChantBody : practice.detail ?? c.comingSoon}</p>
+          <h2>{practice.mantra && practice.sample ? c.practiceChantSlow : practice.title}</h2>
+          <p>{practice.mantra && practice.sample ? c.practiceChantBody : practice.detail ?? c.comingSoon}</p>
         </div>
         <Card><dl className="practice-facts">
-          <div><dt>{c.festivalsWhen}</dt><dd>{practice.mantra ? c.practiceQuietToday : practice.when ?? c.comingSoon}</dd></div>
-          <div><dt>{c.practiceDuration}</dt><dd>{practice.mantra ? c.practiceThreeMinutes : c.comingSoon}</dd></div>
-          {practice.mantra && <div><dt>{c.practiceCount}</dt><dd>{c.practiceChantCount}</dd></div>}
+          <div><dt>{c.festivalsWhen}</dt><dd>{practice.mantra && practice.sample ? c.practiceQuietToday : practice.when ?? c.comingSoon}</dd></div>
+          <div><dt>{c.practiceDuration}</dt><dd>{practice.mantra && practice.sample ? c.practiceThreeMinutes : c.comingSoon}</dd></div>
+          {practice.mantra && <div><dt>{c.practiceCount}</dt><dd>{practice.sample ? c.practiceChantCount : practice.title}</dd></div>}
         </dl></Card>
         {practice.mantra && <Card title={c.practiceScripts}>
           <p lang="kn">{c.practiceMantraKn}</p><p lang="hi">{c.practiceMantraHi}</p>

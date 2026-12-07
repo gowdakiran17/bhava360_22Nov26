@@ -76,7 +76,7 @@ export function AskScreen({
   changeProfile, newChat, stop, menu, unavailable, initialWhy, gallery, children, landing, offline, notice,
 }: {
   locale: Locale;
-  empty: EmptyContent;
+  empty?: EmptyContent;
   turns: readonly AskTurn[];
   pending?: PendingTurn;
   date: string;
@@ -218,7 +218,7 @@ export function AskScreen({
         {notice}
         {unavailable ?? (view === 'empty' ? (landing ?
           <AskLanding locale={locale} {...landing} onAsk={send} onHistory={menu} /> :
-          <EmptyAsk copy={copy} content={empty} send={send} prefill={text => {
+          empty && <EmptyAsk copy={copy} content={empty} send={send} prefill={text => {
             setQuestion(text);
             input.current?.focus();
           }} />
