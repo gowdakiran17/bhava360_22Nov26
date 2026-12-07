@@ -10,7 +10,7 @@ test('synthetic profiles can open the Panchang and reports views', async ({ page
   test.setTimeout(180_000);
   const child = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts', '--request-in-app'], {
     env: { ...process.env, APP_ENV: 'test', AI_API_KEY: '', ANTHROPIC_API_KEY: '', GEMINI_API_KEY: '' },
-    stdio: ['ignore', 'pipe', 'inherit'],
+    stdio: ['pipe', 'pipe', 'inherit'],
   });
   try {
     await Promise.race([
@@ -74,6 +74,9 @@ test('synthetic profiles can open the Panchang and reports views', async ({ page
       await page.screenshot({ path: testInfo.outputPath('reports-status-' + colorScheme + '-390x844.png') });
     }
   } finally {
-    child.kill('SIGTERM');
+    if (child.exitCode === null) {
+      child.stdin.end();
+      await once(child, 'exit');
+    }
   }
 });
