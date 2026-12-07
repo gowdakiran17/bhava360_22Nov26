@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import type { Locale } from '@bhava360/i18n';
 import { brandsCatalogue } from '../../../../../packages/i18n/src/brands';
 import { SampleBrands } from './sample-view';
-import { bestDay, profile } from './sample';
+import { profile } from './sample';
 
 function render(screen: Parameters<typeof SampleBrands>[0]['screen'], locale: Locale = 'en') {
   return renderToStaticMarkup(<SampleBrands screen={screen} locale={locale} />);
@@ -11,7 +11,7 @@ function render(screen: Parameters<typeof SampleBrands>[0]['screen'], locale: Lo
 
 it('shows the hub categories and keeps the shipped More destination', () => {
   const html = render('hub');
-  expect(html).toContain('18 brands');
+  expect(html).toContain('68 brands');
   expect(html).toContain('15 brands');
   expect(html).toContain('href="/more/brands/cars"');
   expect(html).toContain('href="/more/brands/mobiles"');
@@ -22,14 +22,16 @@ it('shows the hub categories and keeps the shipped More destination', () => {
   expect(profile.birthDate).toBe('1999-01-20');
 });
 
-it('keeps Maruti and Suzuki separate in the 19-row local list', () => {
+it('keeps Maruti and Suzuki separate in the 68-manufacturer sample list', () => {
   const html = render('cars');
-  expect(html.match(/class="brands-row"/g)).toHaveLength(19);
+  expect(html.match(/class="car-row"/g)).toHaveLength(68);
   expect(html).toContain('>Suzuki<');
   expect(html).toContain('>Maruti<');
   expect(html).toContain('href="/more/brands/toyota"');
-  expect(html).toContain('href="/more/brands/hyundai"');
-  expect(html).toContain('Search a car brand or model');
+  expect(html).toContain('href="/more/brands/maruti"');
+  expect(html).toContain('Search a car brand');
+  expect(html).toContain('Supportive · for Asha');
+  expect(html).toContain('Steady · for Asha');
 });
 
 it('shows all 15 mobile brands and keeps the Planner action local', () => {
@@ -39,16 +41,29 @@ it('shows all 15 mobile brands and keeps the Planner action local', () => {
   expect(html).not.toContain('/planning?');
 });
 
-it.each(['toyota', 'hyundai'] as const)('renders every approved buying window and model for %s', screen => {
-  const html = render(screen);
-  for (const time of [...bestDay.windows, bestDay.avoid, ...bestDay.alternatives.map(([, times]) => times)]) {
-    expect(html).toContain(time);
-  }
-  expect(html.match(/class="brands-panel brands-model"/g)).toHaveLength(screen === 'toyota' ? 6 : 4);
-  const { text } = brandsCatalogue('en');
-  for (const key of ['brandsPearl', 'brandsSilver', 'brandsBlue'] as const) {
-    expect(html).toContain(text(key));
-  }
+it.each([['toyota', '5th', 'Uttara Phalguni'], ['maruti', '4th', 'Magha']] as const)(
+  'shows %s activation, chart and Planner', (screen, house, star) => {
+    const html = render(screen);
+    expect(html).toContain('What this car activates in your life');
+    expect(html).toContain('Your ' + house + ' house');
+    expect(html).toContain(star);
+    expect(html).toContain('data-activated="true"');
+    expect(html).toContain('How vehicles sit in your chart');
+    expect(html).toContain('Where to take care');
+    expect(html).toContain('href="/planning/dates/results?activity=vehicle-purchase"');
+    expect(html).toContain('<details class="car-rules">');
+    expect(html).not.toContain('<details open');
+  },
+);
+
+it('withholds chart-dependent sections from the unknown-time sample', () => {
+  const html = render('unknown-time');
+  expect(html).toContain('Add your birth time');
+  expect(html).toContain('Uttara Phalguni');
+  expect(html).toContain('The lord of this star');
+  expect(html).not.toContain('class="car-pill"');
+  expect(html).not.toContain('class="car-chart"');
+  expect(html).not.toContain('How vehicles sit in your chart');
 });
 
 it.each(['kn', 'hi'] as const)('renders the draft %s catalogue and propagates locale', locale => {

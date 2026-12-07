@@ -4,7 +4,7 @@ import { Card, Chip, SegmentedControl, EmptyState } from '@bhava360/ui';
 import { cells, houseLabel, houseTitle, ordinal, type ChartData, type Copy } from './model';
 
 // The North chart fixes house one at the top and counts counterclockwise.
-const northHouses = [
+export const northHouses = [
   ['50% 0%,75% 25%,50% 50%,25% 25%', 50, 23],
   ['0% 0%,50% 0%,25% 25%', 25, 10],
   ['0% 0%,25% 25%,0% 50%', 8, 25],

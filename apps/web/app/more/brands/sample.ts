@@ -79,3 +79,19 @@ export const bestDay = {
     ['brandsFriday', '6:39–7:35 AM · 1:16–3:10 PM · 5:04–6:01 PM'],
   ],
 } as const;
+
+export const sampleChart = {
+  lagna: 'Taurus',
+  placements: [
+    { planet: 'Sun', sign: 'Capricorn' }, { planet: 'Moon', sign: 'Aquarius' },
+    { planet: 'Mars', sign: 'Libra' }, { planet: 'Mercury', sign: 'Sagittarius' },
+    { planet: 'Jupiter', sign: 'Pisces' }, { planet: 'Venus', sign: 'Capricorn' },
+    { planet: 'Saturn', sign: 'Aries' }, { planet: 'Rahu', sign: 'Cancer' },
+    { planet: 'Ketu', sign: 'Capricorn' },
+  ],
+} as const satisfies import('../../../../api/src/consumer/car-reading').CarChart;
+
+export const sampleActivation = {
+  band: 'supportive', hit: 'cusp', chart: sampleChart, planets: [], venusHouse: 9,
+  gate: 'comfortable', careHouses: [],
+} as const;
