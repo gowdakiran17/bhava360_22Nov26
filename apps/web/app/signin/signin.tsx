@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, legalNotice, type Locale } from '@bhava360/i18n';
 import { GlyphIcon } from '@bhava360/ui';
 import { ConsumerError, consumer } from './consumer';
 
@@ -27,6 +27,7 @@ export function SignIn({
   const consentReady = adultConsent && birthConsent;
   const [phone, setPhone] = useState(testMode ? fixturePhone(0) : '');
   const [codeStep, setCodeStep] = useState(false);
+  const [verified, setVerified] = useState(false);
   const [digits, setDigits] = useState(emptyCode);
   const [testCode, setTestCode] = useState('');
   const [deadline, setDeadline] = useState(0);
@@ -54,6 +55,7 @@ export function SignIn({
 
   function changeNumber() {
     setCodeStep(false);
+    setVerified(false);
     setTestCode('');
     setDigits(emptyCode());
     setError('');
@@ -79,6 +81,7 @@ export function SignIn({
         setError(c.loginFixturesOnly);
         return;
       }
+      setVerified(false);
       setTestCode(visibleCode);
       setDigits(emptyCode());
       setSeconds(30);
@@ -123,9 +126,34 @@ export function SignIn({
     setPending('verify');
     setError('');
     try {
-      await consumer(locale, 'otp/verify', {
-        body: { channel: 'phone', identifier, code, locale },
-      });
+      if (!verified) {
+        await consumer(locale, 'otp/verify', {
+          body: { channel: 'phone', identifier, code, locale },
+        });
+        setVerified(true);
+      }
+      try {
+        const records = await consumer<{ purpose: string; version: string; granted: boolean }[]>(
+          locale,
+          'consents',
+        );
+        // The API lists records oldest first.
+        const latest = new Map(records.map((record) => [record.purpose, record]));
+        const version = legalNotice.version;
+        const hasConsent = ['adult', 'terms', 'birthDetails'].every((purpose) => {
+          const record = latest.get(purpose);
+          return record?.granted === true && record.version === version;
+        });
+        if (!hasConsent) {
+          await consumer(locale, 'consents', {
+            body: { adult: true, terms: true, birthDetails: true, consent_version: version },
+          });
+        }
+      } catch {
+        setError(c.unavailable);
+        setPending(null);
+        return;
+      }
       // New consumer sessions have no active profile. Use the existing switch endpoint.
       try {
         const profiles = await consumer<{ id: string; relation: string }[]>(

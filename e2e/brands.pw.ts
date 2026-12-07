@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { brandCategories, isBrandCategory } from '../apps/api/src/consumer/brands-data';
 import type { BrandsDTO } from '../apps/api/src/consumer/brands';
 import { consumerStorageKey } from '../apps/web/lib/consumer-device';
-import { brandsNamesCopy, catalogue } from '../packages/i18n/src';
+import { brandsNamesCopy, catalogue, legalNotice } from '../packages/i18n/src';
 import { brandsCatalogue } from '../packages/i18n/src/brands';
 
 const dir = 'artifacts/screens/S08';
@@ -215,6 +215,11 @@ test('Brands restores Asha’s cached categories before refreshing the birth lin
     }]);
     await route.fulfill({ json: {} });
   });
+  await page.route('**/consumer/consents', route => route.fulfill({
+    json: ['adult', 'terms', 'birthDetails'].map(purpose => ({
+      purpose, granted: true, version: legalNotice.version,
+    })),
+  }));
   await page.goto('/signin?lang=en');
   await page.getByRole('textbox', { name: c.loginNumberAccent }).fill(number);
   await page.getByRole('checkbox').nth(0).check();
