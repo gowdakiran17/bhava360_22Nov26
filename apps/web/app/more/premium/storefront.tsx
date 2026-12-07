@@ -11,9 +11,9 @@ export function premiumPrices(locale: Locale) {
   return { yearly: format.format(1499), monthly: format.format(199), equivalent: format.format(125) };
 }
 
-export function Storefront({ screen, locale, monthly = false, reading, live }: {
+export function Storefront({ screen, locale, monthly = false, reading, live, account }: {
   screen: 'hub' | 'preview' | 'success'; locale: Locale; monthly?: boolean;
-  reading?: ReactNode; live?: boolean;
+  reading?: ReactNode; live?: boolean; account?: ReactNode;
 }) {
   const t = accountPremiumCopy[locale];
   const c = catalogue(locale);
@@ -31,6 +31,7 @@ export function Storefront({ screen, locale, monthly = false, reading, live }: {
   const [lead, emphasis, tail] = t['premium.3'].split('*');
 
   return <AccountScreen title={title} locale={locale} back={screen === 'hub' ? '/more' : root}>
+    {account}
     {screen === 'hub' && <>
       <section className="account-hero">
         <small>{t['premium.1']} · {t['premium.2']}</small>

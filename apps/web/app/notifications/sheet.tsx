@@ -193,8 +193,8 @@ export function useNotifications(locale: Locale, active: string | null | undefin
         <div><Button variant="secondary" onClick={() => record(items, true)}>{copy.clear}</Button></div>
       </> : profile && !calendarReady ? <Skeleton label={c.settingsNotifications} /> : <div className="notice-empty">
         <p>{copy.empty}</p>
-        <a href={'/more/me?lang=' + locale + '#me-reminders'} onClick={close}>{c.meReminders}</a>
       </div>}
+      <a href={'/more/me?view=notifications&lang=' + locale} onClick={close}>{c.settingsNotifications} ›</a>
     </Sheet>,
   };
 }

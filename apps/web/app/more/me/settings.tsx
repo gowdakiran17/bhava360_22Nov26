@@ -2,7 +2,7 @@
 
 import { accountPremiumCopy, catalogue, decisionsPremiumCatalogue, type Locale } from '@bhava360/i18n';
 import { Button, Card, Sheet, useTheme } from '@bhava360/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AccountActions, AccountNotice, AccountRow, AccountScreen } from '../account-screen';
 import { AccountStatus } from '../account-status';
 import { useAccount } from '../account';
@@ -17,7 +17,7 @@ type SheetName = 'language' | 'theme' | 'signout';
 
 export function AccountSettings({ locale, view, submit, consentSettings }: {
   locale: Locale; view: SettingsView; submit?: (locale: Locale, kind: Parameters<AccountAction>[0]) => Promise<void>;
-  consentSettings?: (props: { locale: Locale; view: SettingsView; active: string; offline: boolean }) => React.ReactNode;
+  consentSettings?: (props: { locale: Locale; view: SettingsView; active: string; offline: boolean }) => ReactNode;
 }) {
   const account = useAccount(locale, true);
   const c = catalogue(account.locale);
@@ -116,6 +116,7 @@ export function AccountSettings({ locale, view, submit, consentSettings }: {
     {view === 'edit' && active && <fieldset disabled={offline}>
       <BirthForm key={active.id} profile={active} locale={account.locale} savedCity={account.city}
         onSave={() => window.location.assign(href('/more/me'))} />
+      <AccountRow title={t['edit-profile.9']} href={href('/more/me/family')} />
     </fieldset>}
     {(view === 'privacy' || view === 'notifications') && (active && consentSettings
       ? consentSettings({ locale: account.locale, view, active: active.id, offline })

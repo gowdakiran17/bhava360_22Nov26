@@ -1,6 +1,6 @@
-import { Storefront } from './storefront';
+import { LiveStorefront } from './storefront-live';
 import { premiumPreferences, type PremiumQuery } from './request';
 
 export default async function PremiumPage({ searchParams }: { searchParams: PremiumQuery }) {
-  return <Storefront screen="hub" {...await premiumPreferences(searchParams)} />;
+  return <LiveStorefront screen="hub" {...await premiumPreferences(searchParams)} />;
 }

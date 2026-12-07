@@ -1,3 +1,4 @@
+import { submitAccountRequest } from './account-requests';
 import { resolveFlagEnvironment } from '../flag-environment';
 import { readPlace, searchPlaces } from './places';
 import type { PhrasingPort } from '@bhava360/ai';
@@ -407,6 +408,12 @@ export async function consumer(
         return json({}, 200, {
           'set-cookie': cookie + '=' + attributes + '; Max-Age=0',
         });
+      }
+      if (route === 'requests' && req.method === 'POST') {
+        const result = await submitAccountRequest(db, session.user_id, body);
+        return json(result, 202, body.kind === 'delete' ? {
+          'set-cookie': cookie + '=' + attributes + '; Max-Age=0',
+        } : undefined);
       }
       if (route === 'consents')
         return json(await consents(db, session.user_id, req.method, body));

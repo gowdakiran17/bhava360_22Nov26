@@ -1,6 +1,7 @@
 import { cookies, headers } from 'next/headers';
 import { resolveLocale } from '../../../lib/locale';
-import { AccountSettings, type SettingsView } from './settings';
+import type { SettingsView } from './settings';
+import { LiveAccountSettings } from './settings-live';
 import { LiveMe } from './live';
 import './me.css';
 
@@ -23,5 +24,5 @@ export default async function MePage({
   if (view === 'details') return <LiveMe locale={locale} />;
   const selected = view && ['privacy', 'notifications', 'edit', 'devices', 'export', 'delete', 'deleted'].includes(view)
     ? view as SettingsView : 'home';
-  return <AccountSettings locale={locale} view={selected} />;
+  return <LiveAccountSettings locale={locale} view={selected} />;
 }
