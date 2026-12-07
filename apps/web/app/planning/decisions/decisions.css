@@ -314,3 +314,6 @@
 .decisions-profile > strong { flex: 1; }
 .decisions-shell .decisions-number .decisions-action { flex: 0 0 44px; width: 44px; padding: 0; }
 .decisions-shell .decisions-number { gap: 8px; }
+
+.city-check { display: grid; gap: 12px; margin-block: 16px; }
+.city-check :is(h2, p, a) + p { margin-top: 8px; }
