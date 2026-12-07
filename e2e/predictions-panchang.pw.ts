@@ -56,6 +56,12 @@ test('synthetic profiles can open the Panchang and reports views', async ({ page
     await page.getByRole('button', { name: /Dev/ }).click();
     await expect(page.getByRole('heading', { name: /Chennai/ }).first()).toBeVisible();
     await page.goto('/planning/panchang?lang=en');
+    await page.locator('.pan-part[data-part=Tithi]').click();
+    await expect(page.getByRole('dialog')).toContainText(c.figTithiMeaning);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: c.figHowCalculate, exact: true }).click();
+    await expect(page.getByRole('dialog')).toContainText(c.figHowSunrise);
+    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: c.panPickDate, exact: true }).click();
     await page.getByRole('button', { name: c.figDateTomorrow, exact: true }).click();
     await page.getByRole('button', { name: c.figDateShow, exact: true }).click();
@@ -63,6 +69,10 @@ test('synthetic profiles can open the Panchang and reports views', async ({ page
     await page.goto('/more/reports?lang=en');
     await page.getByRole('button', { name: c.figReportStatus, exact: true }).click();
     await expect(page.getByRole('region', { name: c.figReportStatus })).toContainText(c.figReportMarriage);
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await page.screenshot({ path: testInfo.outputPath('reports-status-' + colorScheme + '-390x844.png') });
+    }
   } finally {
     child.kill('SIGTERM');
   }
