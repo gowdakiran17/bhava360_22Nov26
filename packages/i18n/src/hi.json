@@ -2276,5 +2276,21 @@
   "homeV14TraditionalPractice": "पारंपरिक अभ्यास",
   "homeV14MoonSignTwo": "जन्म समय के बिना आपकी चंद्र राशि दो में से एक हो सकती है।",
   "homeV14NamesSheetLink": "चौघड़िया के नाम",
-  "homeV14DishaNote": "सोमवार का पारंपरिक संकेत: {direction} की ओर निकलने से बचें। उसके बदले क्या लेना है, इस पर सूचियाँ अलग हैं: कुछ दूध, कुछ दर्पण या दही बताते हैं।"
+  "homeV14DishaNote": "सोमवार का पारंपरिक संकेत: {direction} की ओर निकलने से बचें। उसके बदले क्या लेना है, इस पर सूचियाँ अलग हैं: कुछ दूध, कुछ दर्पण या दही बताते हैं।",
+  "figDateTomorrow": "कल",
+  "figDateSunday": "इस रविवार",
+  "figDateShow": "यह दिन दिखाएँ",
+  "figTithiMeaning": "तिथि चंद्र दिवस है, जिसे सूर्य और चंद्रमा के बीच के अंतर से गिना जाता है।",
+  "figTithiBasis": "आधार: सूर्य और चंद्रमा की स्थितियाँ",
+  "figCitySunrise": "{city} में सूर्योदय",
+  "figHoraExplorer": "होरा खोजें",
+  "figHoraTime": "समय",
+  "figHoraMoreSystems": "और समय प्रणालियाँ (पंच पक्षी, गौरी) जल्द उपलब्ध होंगी।",
+  "figReportStatus": "रिपोर्ट की स्थिति",
+  "figReportReady": "पढ़ने के लिए तैयार",
+  "figReportPreparing": "तैयार हो रही है",
+  "figReportLater": "बाद में उपलब्ध",
+  "figReportMarriage": "विवाह और साझेदारी",
+  "figReportYear": "आपका साल {year}",
+  "figReportIntro": "विस्तृत रिपोर्ट जिन्हें आप सहेजकर फिर पढ़ सकते हैं।"
 }

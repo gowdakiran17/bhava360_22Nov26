@@ -279,3 +279,7 @@ button.plus-orb::after { content: ''; position: absolute; inset: -6px; }
 .plus footer { text-align: center; }
 .plus-compass .plus-needle { min-height: 0; background: transparent; border: 0; }
 .plus a:focus-visible, .plus button:focus-visible { outline: 2px solid var(--plus-accent); outline-offset: -2px; }
+
+.plus-explorer-table { width: 100%; border-collapse: collapse; text-align: start; }
+.plus-explorer-table :is(th, td) { padding: 8px; text-align: start; border-bottom: 1px solid var(--hair); }
+.plus-switch:has(> button:nth-child(3)) { flex-wrap: wrap; }

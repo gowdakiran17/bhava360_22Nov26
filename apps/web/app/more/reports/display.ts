@@ -3,6 +3,7 @@ import type { ReportsHubDTO, YearAheadDTO } from '../../../../api/src/consumer/r
 
 type Strings = ReturnType<typeof catalogue>;
 export type HubDisplay = {
+  year?: string;
   name: string;
   date: string;
   intro: string;

@@ -2,6 +2,7 @@ import { GlyphIcon, HomeSky, Skeleton } from '@bhava360/ui';
 import { AiBadge, Badge } from './badges';
 import { ReportAreaArt } from './area-art';
 import { useState, type ReactNode } from 'react';
+import { ReportStatus } from './preparing';
 import { SavedReports } from './saved';
 import type { ReportArea } from '../../../../api/src/consumer/reports-areas';
 import { hubAreas, type HubDisplay, type ReportProps } from './display';
@@ -21,6 +22,7 @@ export function ReportsHub({
   bellDescription,
 }: ReportProps & { display: HubDisplay; status?: ReactNode; profileId?: string; teasers?: Partial<Record<ReportArea, { text: string; ready: boolean }>>; onProfile: () => void; onAdd: () => void; onBell: () => void; bellDescription?: string }) {
   const [system, setSystem] = useState(0);
+  const [showStatus, setShowStatus] = useState(false);
   const filters = [
     c.reportsAll,
     c.reportsVedic,
@@ -98,7 +100,10 @@ export function ReportsHub({
         </a>
         {status}
         {!status && <>
-        <p className="reports-intro">{display.intro}</p>
+        <p className="reports-intro">{c.figReportIntro}</p>
+        <button className="reports-control" type="button" aria-expanded={showStatus} onClick={() => setShowStatus(open => !open)}>{c.figReportStatus}</button>
+        {showStatus && <ReportStatus c={c} localized={localized} availability={sample ? 'preparing' : 'later'}
+          careerReady={sample || Boolean(teasers?.career?.ready)} year={display.year ?? '2027'} />}
         <div className="reports-filters">
           {filters.map((filter, index) => (
             <button
