@@ -133,20 +133,28 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     await page.getByRole('button', { name: c.birthPreview, exact: true }).click();
     const preview = page.getByRole('dialog', { name: c.birthPreview });
     const partner = compatibilityPeople[1];
-    const birthDate = preview.getByLabel(c.peopleBirthDate);
-    const birthTime = preview.getByLabel(c.peopleBirthTime, { exact: true });
-    await birthDate.fill('31/02/1985');
-    await birthTime.fill('24:00');
+    async function selectDate(date: string) {
+      const [year, month, day] = date.split('-');
+      await preview.getByRole('combobox', { name: c.peopleYear, exact: true }).selectOption(year);
+      await preview.getByRole('combobox', { name: c.peopleMonth, exact: true }).selectOption(String(Number(month)));
+      await preview.getByRole('combobox', { name: c.peopleDay, exact: true }).selectOption(String(Number(day)));
+    }
+
+    await selectDate(partner.date);
     await preview.getByLabel(c.peopleBirthPlace).fill(partner.city);
     await preview.getByRole('button', { name: new RegExp('^' + partner.city) }).click();
     await preview.getByLabel(c.birthPreviewPermission).check();
     const submitPreview = preview.getByRole('button', { name: c.birthPreviewSubmit });
-    await submitPreview.click();
+    await expect(submitPreview).toBeDisabled();
+    const [hour, minute] = partner.time.split(':').map(Number);
+    await preview.getByRole('combobox', { name: c.peopleHour, exact: true }).selectOption(String(hour % 12 || 12));
+    await preview.getByRole('combobox', { name: c.peopleMinute, exact: true }).selectOption(String(minute));
+    await preview.getByRole('combobox', { name: c.peopleMeridiem, exact: true }).selectOption(hour < 12 ? 'AM' : 'PM');
+    await preview.getByRole('combobox', { name: c.peopleMonth, exact: true }).selectOption('2');
+    await preview.getByRole('combobox', { name: c.peopleDay, exact: true }).selectOption('31');
     await expect(preview.getByRole('alert')).toHaveText(c.peopleInvalidDate);
-    await birthDate.fill(partner.date.split('-').reverse().join('/'));
-    await submitPreview.click();
-    await expect(preview.getByRole('alert')).toHaveText(c.meBirthClockError);
-    await birthTime.fill(partner.time);
+    await expect(submitPreview).toBeDisabled();
+    await selectDate(partner.date);
     const previewRequest = page.waitForResponse(response => response.request().method() === 'POST' &&
       new URL(response.url()).pathname === '/consumer/compatibility');
     await submitPreview.click();
@@ -165,7 +173,8 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     await page.goto('/more/baby-names?lang=en');
     await page.getByRole('button', { name: c.birthPreview, exact: true }).click();
     const childFixture = compatibilityPeople[2];
-    await preview.getByLabel(c.peopleBirthDate).fill(childFixture.date.split('-').reverse().join('/'));
+    await selectDate(childFixture.date);
+    await preview.getByText(c.peopleUnknown, { exact: true }).click();
     await preview.getByLabel(c.peopleBirthPlace).fill(childFixture.city);
     await preview.getByRole('button', { name: new RegExp('^' + childFixture.city) }).click();
     await preview.getByLabel(c.birthPreviewPermission).check();

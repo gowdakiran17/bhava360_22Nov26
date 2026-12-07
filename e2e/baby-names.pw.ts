@@ -385,6 +385,91 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
   }
 }
 
+for (const locale of ['en', 'kn', 'hi'] as const) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`Baby names ${locale} ${theme} child gate and opt-in Try once sheet`, async ({ page }) => {
+      const c = catalogue(locale);
+      const prefix = `${dir}/${locale}-${theme}`;
+      const requests: string[] = [];
+      const place = { place_id: 'bengaluru' };
+      await page.route('**/consumer/**', async route => {
+        const request = route.request();
+        const { pathname } = new URL(request.url());
+        if (request.method() !== 'GET') requests.push(request.method() + ' ' + pathname);
+        if (pathname.endsWith('/session')) return route.fulfill({ json: { active_profile_id: 'asha' } });
+        if (pathname.endsWith('/profiles') && request.method() === 'GET') {
+          return route.fulfill({ json: [{ id: 'asha', display_name: 'Asha', relation: 'self' }] });
+        }
+        if (pathname.endsWith('/places')) {
+          return route.fulfill({ json: [{
+            id: place.place_id, city: 'Bengaluru', label: 'Bengaluru',
+            name_kn: 'ಬೆಂಗಳೂರು', name_hi: 'बेंगलुरु',
+            iana_zone: 'Asia/Kolkata', selection: place,
+          }] });
+        }
+        if (pathname.endsWith('/baby-names') && request.method() === 'POST') {
+          expect(request.postDataJSON()).toEqual({ local_date: '1999-01-20', local_time: '14:00', permission: true, ...place });
+          return route.fulfill({ json: { feed: null } });
+        }
+        return route.fulfill({ status: 404 });
+      });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.goto(liveRoute + '?lang=' + locale);
+      await expect(page.getByText(c.namesChildExplanation)).toBeVisible();
+      await expect(page.getByRole('button', { name: c.namesLiveAddChild })).toBeVisible();
+      const sheet = page.getByRole('dialog', { name: c.birthPreview });
+      await expect(sheet).toHaveCount(0);
+      await capture(page, prefix, 'live-child-gate');
+
+      await page.getByRole('button', { name: c.birthPreview, exact: true }).click();
+      await expect(sheet).toBeVisible();
+      await expect(sheet.getByRole('link', { name: /GeoNames/ }).first()).toBeVisible();
+      const time = sheet.locator('fieldset').filter({ has: page.getByRole('combobox', { name: c.peopleHour, exact: true }) });
+      await expect(time).toHaveCSS('border-top-width', '0px');
+      await expect(time).toHaveCSS('padding-top', '0px');
+      const consent = sheet.locator('label.people-consent');
+      const checkbox = consent.getByRole('checkbox', { name: c.birthPreviewPermission });
+      const label = consent.locator('span');
+      await expect(consent).toHaveCSS('display', 'grid');
+      expect((await checkbox.boundingBox())!.x).toBeLessThan((await label.boundingBox())!.x);
+      await capture(page, prefix, 'live-try-once', true);
+
+      const submit = sheet.getByRole('button', { name: c.birthPreviewSubmit });
+      await expect(submit).toBeDisabled();
+      await sheet.getByRole('combobox', { name: c.peopleDay, exact: true }).selectOption('20');
+      await sheet.getByRole('combobox', { name: c.peopleMonth, exact: true }).selectOption('1');
+      await sheet.getByRole('combobox', { name: c.peopleYear, exact: true }).selectOption('1999');
+      const hour = sheet.getByRole('combobox', { name: c.peopleHour, exact: true });
+      const minute = sheet.getByRole('combobox', { name: c.peopleMinute, exact: true });
+      const meridiem = sheet.getByRole('combobox', { name: c.peopleMeridiem, exact: true });
+      await expect(hour).toBeEnabled();
+      await sheet.getByLabel(c.peopleBirthPlace).fill('Bengaluru');
+      await checkbox.check();
+      await expect(submit).toBeDisabled();
+      await sheet.getByRole('button', { name: /Bengaluru|ಬೆಂಗಳೂರು|बेंगलुरु/ }).click();
+      await expect(submit).toBeDisabled();
+
+      await sheet.getByText(c.peopleUnknown, { exact: true }).click();
+      for (const picker of [hour, minute, meridiem]) await expect(picker).toBeDisabled();
+      await expect(submit).toBeEnabled();
+      await sheet.getByText(c.peopleExact, { exact: true }).click();
+      await expect(submit).toBeDisabled();
+      await hour.selectOption('2');
+      await minute.selectOption('0');
+      await meridiem.selectOption('PM');
+      await checkbox.uncheck();
+      await expect(submit).toBeDisabled();
+      await checkbox.check();
+      await expect(submit).toBeEnabled();
+      await submit.click();
+      await expect(sheet.getByText(c.dsEmpty)).toBeVisible();
+      expect(requests).toEqual(['POST /consumer/baby-names']);
+      await page.keyboard.press('Escape');
+      await expect(sheet).toHaveCount(0);
+    });
+  }
+}
+
 test('LIVE-09 Baby names shows sign-in, empty, and retry states without sample data', async ({ page }) => {
   const c = catalogue('en');
   let state = 'signed-out';

@@ -5,6 +5,7 @@ import { BabyNamesSample } from './sample-screen';
 import { GalleryData } from './gallery-data';
 import * as sample from './sample';
 import type { ReactNode } from 'react';
+import { LiveBabyNames } from './live';
 import { Inputs } from './inputs';
 import { Compare, Results } from './results';
 import { resultsFor, sharePreview, shortlist, stars } from './sample';
@@ -208,4 +209,12 @@ it('renders each entry point without making a request', () => {
   } finally {
     fetch.mockRestore();
   }
+});
+
+it('keeps the Try once sheet closed on the first render', () => {
+  const html = renderToStaticMarkup(<LiveBabyNames locale="en" view="input" />);
+  expect(html).toContain(c.namesTitle);
+  expect(html).not.toContain(c.birthPreviewCopy);
+  expect(html).toContain('<dialog');
+  expect(html).not.toMatch(/<dialog[^>]*\sopen(?:[=\s>])/);
 });

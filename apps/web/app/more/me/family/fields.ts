@@ -25,7 +25,9 @@ export const initialFields = {
   consent: false,
 };
 
-export function birthDate({ year, month, day }: typeof initialFields) {
+export type BirthDetails = Pick<typeof initialFields, 'day' | 'month' | 'year' | 'hour' | 'minute' | 'meridiem' | 'precision'>;
+
+export function birthDate({ year, month, day }: Pick<BirthDetails, 'year' | 'month' | 'day'>) {
   if (!year || !month || !day) return;
   const date = [year, month.padStart(2, '0'), day.padStart(2, '0')].join('-');
   const parsed = new Date(date + 'T00:00:00Z');
@@ -33,22 +35,27 @@ export function birthDate({ year, month, day }: typeof initialFields) {
     return date;
 }
 
-export function birthPayload(fields: typeof initialFields, place?: string | PlaceSelection) {
-  const { hour, minute, meridiem, precision, consent, relation } = fields;
-  const name = fields.name.trim();
-  const date = birthDate(fields);
-  if (!name || !relation || !place || !consent || !precision || !date) return;
-  if (precision !== 'unknown' && (!hour || !minute || !meridiem)) return;
+export function birthTime({ hour, minute, meridiem, precision }: Pick<BirthDetails, 'hour' | 'minute' | 'meridiem' | 'precision'>) {
+  if (precision === 'unknown' || !hour || !minute || !meridiem) return;
   const hours = String(
     (Number(hour) % 12) + (meridiem === 'PM' ? 12 : 0),
   ).padStart(2, '0');
+  return hours + ':' + minute.padStart(2, '0');
+}
+
+export function birthPayload(fields: typeof initialFields, place?: string | PlaceSelection) {
+  const { precision, consent, relation } = fields;
+  const name = fields.name.trim();
+  const date = birthDate(fields);
+  if (!name || !relation || !place || !consent || !precision || !date) return;
+  const time = birthTime(fields);
+  if (precision !== 'unknown' && !time) return;
   return {
     display_name: name,
     relation,
     adult_permission: consent,
     local_date: date,
-    local_time:
-      precision === 'unknown' ? '12:00' : hours + ':' + minute.padStart(2, '0'),
+    local_time: time ?? '12:00',
     time_precision: precision,
     ...(typeof place === 'string' ? { place_id: place } : place),
   };
