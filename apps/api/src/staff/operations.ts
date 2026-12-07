@@ -1,4 +1,3 @@
-import { bulkApproval } from './bulk-approval';
 import { inspectAsk } from './ask-inspector';
 import { issueFixtureCode, FixtureMailbox } from '../consumer/otp';
 import type { PoolClient } from 'pg';
@@ -204,8 +203,6 @@ export async function operate(
         [tester],
       );
     }
-    case 'kb/bulk-approve':
-      return bulkApproval(db, b);
     case 'kb':
     case 'kb/edit':
     case 'kb/transition':

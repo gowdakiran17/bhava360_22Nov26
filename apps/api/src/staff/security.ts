@@ -149,16 +149,16 @@ export async function audit(
   db: PoolClient,
   c: Context,
   r: Request,
-  s: Staff,
+  s: Pick<Staff, 'id' | 'role'>,
   action: string,
   target = s.id,
   note = 'Staff operation',
   details: Input = {},
 ) {
-  await db.query(
+  const { rows: [event] } = await db.query<{ id: string }>(
     `INSERT INTO audit_log(actor_id,role,action,target_type,opaque_target_id,reason,ip_digest,user_agent,new_value,created_at)
    VALUES($1,$2,$3,'staff-operation',$4,$5,$6,$7,$8,
-     CASE WHEN $3 IN ('kb/bulk-approve','kb/bulk-approve.undo') THEN clock_timestamp() ELSE now() END)`,
+     CASE WHEN $3 IN ('kb/bulk-approve','kb/bulk-approve.undo') THEN clock_timestamp() ELSE now() END) RETURNING id`,
     [
       s.id,
       s.role,
@@ -170,4 +170,5 @@ export async function audit(
       JSON.stringify(details),
     ],
   );
+  return event.id;
 }
