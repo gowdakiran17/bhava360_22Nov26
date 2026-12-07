@@ -6,14 +6,13 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import { Avatar, BottomNav, Sheet } from '@bhava360/ui';
 import { ConsumerError, consumer } from '../../../signin/consumer';
 import { optionalDate } from '../../../../lib/optional-date';
+import { BirthConsent, BirthDateFields, BirthTimeFields, precisionLabels, SelectField } from '../birth-fields';
 import { BirthForm } from '../birth-form';
 import { PlacePicker, type PlaceSelection } from '../place-picker';
 import { SignInCard } from '../../../signin/sign-in-card';
 import {
-  birthDate,
   birthPayload,
   initialFields,
-  precisions,
   relations,
   type Precision,
 } from './fields';
@@ -28,12 +27,6 @@ type Profile = {
   city?: string;
 };
 type Session = { active_profile_id: string | null };
-const range = (start: number, end: number) =>
-  Array.from({ length: end - start + 1 }, (_, index) => String(start + index));
-const days = range(1, 31),
-  months = range(1, 12),
-  hours = range(1, 12),
-  minutes = range(0, 59);
 const relationLabels = {
   partner: 'peoplePartner',
   parent: 'peopleParent',
@@ -43,51 +36,7 @@ const relationLabels = {
   other: 'peopleOther',
   self: 'peopleSelf',
 } as const;
-const precisionLabels = {
-  known: 'peopleExact',
-  approximate: 'peopleApproximate',
-  unknown: 'peopleUnknown',
-} as const;
-const precisionHints = {
-  known: 'peopleExactHint',
-  approximate: 'peopleApproximateHint',
-  unknown: 'peopleUnknownHint',
-} as const;
 type SheetKey = 'meEditBirth' | 'peopleInvite' | 'peopleRemove';
-
-function SelectField({
-  label,
-  value,
-  values,
-  onChange,
-  display = (item) => item,
-  disabled = false,
-}: {
-  label: string;
-  value: string;
-  values: string[];
-  onChange: (value: string) => void;
-  display?: (item: string) => string;
-  disabled?: boolean;
-}) {
-  return (
-    <label className="people-select">
-      <span>{label}</span>
-      <select
-        value={value}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <option value="">—</option>
-        {values.map((item) => (
-          <option key={item} value={item}>
-            {display(item)}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 export function Family({ locale }: { locale: Locale }) {
   const c = catalogue(locale);
@@ -108,13 +57,7 @@ export function Family({ locale }: { locale: Locale }) {
   const [choiceRequired, setChoiceRequired] = useState(false);
   const [choice, setChoice] = useState('');
   const [revision, refresh] = useState(0);
-  const years = range(1900, new Date().getUTCFullYear()).reverse();
   const href = (path: string) => path + '?lang=' + locale;
-  const monthName = (month: string) =>
-    localizedDateTime(locale, {
-      month: 'long',
-      timeZone: 'UTC',
-    })(new Date(Date.UTC(2000, Number(month) - 1, 1)));
   const payload = birthPayload(fields, place);
 
   useEffect(() => {
@@ -216,7 +159,6 @@ export function Family({ locale }: { locale: Locale }) {
 
   const switchProfile = (id: string) =>
     profileAction('profiles/' + encodeURIComponent(id) + '/switch', '/');
-  const unknown = fields.precision === 'unknown';
   return (
     <main className="phone-shell people" lang={locale}>
       <header className="people-bar">
@@ -387,85 +329,8 @@ export function Family({ locale }: { locale: Locale }) {
                   </div>
                   <p>{c.peopleChildHelp}</p>
                 </fieldset>
-                <fieldset>
-                  <legend>{c.peopleBirthDate}</legend>
-                  <div className="people-three">
-                    <SelectField
-                      label={c.peopleDay}
-                      value={fields.day}
-                      values={days}
-                      onChange={(value) => update('day', value)}
-                    />
-                    <SelectField
-                      label={c.peopleMonth}
-                      value={fields.month}
-                      values={months}
-                      display={monthName}
-                      onChange={(value) => update('month', value)}
-                    />
-                    <SelectField
-                      label={c.peopleYear}
-                      value={fields.year}
-                      values={years}
-                      onChange={(value) => update('year', value)}
-                    />
-                  </div>
-                  {fields.year &&
-                    fields.month &&
-                    fields.day &&
-                    !birthDate(fields) && (
-                      <p role="alert">{c.peopleInvalidDate}</p>
-                    )}
-                </fieldset>
-                <fieldset>
-                  <legend>
-                    {c.peopleBirthTime} <small>{c.peopleIfKnown}</small>
-                  </legend>
-                  <div className="people-three">
-                    <SelectField
-                      disabled={unknown}
-                      label={c.peopleHour}
-                      value={unknown ? '' : fields.hour}
-                      values={hours}
-                      onChange={(value) => update('hour', value)}
-                    />
-                    <SelectField
-                      disabled={unknown}
-                      label={c.peopleMinute}
-                      value={unknown ? '' : fields.minute}
-                      values={minutes}
-                      display={(item) => item.padStart(2, '0')}
-                      onChange={(value) => update('minute', value)}
-                    />
-                    <SelectField
-                      disabled={unknown}
-                      label={c.peopleMeridiem}
-                      value={unknown ? '' : fields.meridiem}
-                      values={['AM', 'PM']}
-                      onChange={(value) => update('meridiem', value)}
-                    />
-                  </div>
-                </fieldset>
-                <fieldset>
-                  <legend>{c.peopleAccuracy}</legend>
-                  <div className="people-accuracy">
-                    {precisions.map((precision) => (
-                      <label key={precision}>
-                        <input
-                          type="radio"
-                          name="precision"
-                          value={precision}
-                          checked={fields.precision === precision}
-                          onChange={() => update('precision', precision)}
-                        />
-                        <span>
-                          <strong>{c[precisionLabels[precision]]}</strong>
-                          <small>{c[precisionHints[precision]]}</small>
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
+                <BirthDateFields locale={locale} fields={fields} update={update} />
+                <BirthTimeFields locale={locale} fields={fields} update={update} />
                 <PlacePicker locale={locale} value={query} selection={place}
                   onChange={(value, selection) => {
                     setQuery(value);
@@ -484,16 +349,8 @@ export function Family({ locale }: { locale: Locale }) {
                     onChange={setChoice}
                   />
                 )}
-                <label className="people-consent">
-                  <input
-                    type="checkbox"
-                    checked={fields.consent}
-                    onChange={(event) =>
-                      update('consent', event.target.checked)
-                    }
-                  />
-                  <span>{c.peopleConsent}</span>
-                </label>
+                <BirthConsent label={c.peopleConsent} checked={fields.consent}
+                  onChange={(checked) => update('consent', checked)} />
               </fieldset>
               {error && (
                 <p role="alert" className="people-error">

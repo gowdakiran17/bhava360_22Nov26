@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { ThemeProvider } from '@bhava360/ui';
 import { describe, expect, it, vi } from 'vitest';
-import { BirthForm } from './birth-form';
+import { BirthForm, birthPreviewRequest } from './birth-form';
 import { Me } from './me';
 import { SampleMe } from '../../dev/gallery/account-samples';
 
@@ -93,13 +94,51 @@ describe('Me', () => {
   });
 });
 
-it.each(['en', 'kn', 'hi'] as const)('prefills saved birth details and localized hints in %s', locale => {
+it.each(['en', 'kn', 'hi'] as const)('prefills saved birth pickers in %s', locale => {
   const c = catalogue(locale);
   const city = { en: 'Bengaluru', kn: 'ಬೆಂಗಳೂರು', hi: 'बेंगलुरु' }[locale];
   const html = renderToStaticMarkup(<BirthForm profile={{
     id: 'asha', local_date: '1999-01-20', local_time: '14:00:00', time_precision: 'known',
   }} savedCity={city} locale={locale} onSave={() => {}} />);
-  for (const text of ['20/01/1999', '14:00', city, c.meBirthDateHint, c.meBirthClockHint]) {
+  for (const text of [city, c.peopleDay, c.peopleMonth, c.peopleYear, c.peopleHour, c.peopleMinute, c.peopleMeridiem]) {
     expect(html).toContain(text);
+  }
+  expect([...html.matchAll(/<option value="([^"]*)" selected=""/g)].map(match => match[1]))
+    .toEqual(['20', '1', '1999', '2', '0', 'PM']);
+});
+
+it.each(['baby-names', 'compatibility'] as const)('renders shared %s preview controls and starts blocked', endpoint => {
+  const c = catalogue('en');
+  const html = renderToStaticMarkup(<BirthForm locale="en" preview={{ endpoint, onResult: vi.fn() }} />);
+  for (const label of [c.peopleDay, c.peopleMonth, c.peopleYear, c.peopleHour, c.peopleMinute, c.peopleMeridiem]) {
+    expect(html).toContain('<label class="people-select"><span>' + label + '</span><select>');
+  }
+  expect(html).toContain('<fieldset class="people-birth-fieldset">');
+  expect(html).toContain('<label class="people-consent"><input type="checkbox"/><span>' + c.birthPreviewPermission);
+  expect(html).toMatch(/<button[^>]*type="submit"[^>]*disabled=""/);
+  expect(html).toContain(c.birthPreviewSubmit);
+  expect(html).not.toContain(c.meLaneSave);
+  expect(html.includes('value="unknown"')).toBe(endpoint === 'baby-names');
+
+  const css = readFileSync(new URL('./birth-fields.css', import.meta.url), 'utf8');
+  expect(css.match(/\.people-birth-fieldset\s*\{([^}]*)\}/)?.[1]).toMatch(/border:\s*0/);
+  expect(css.match(/\.people-consent\s*\{([^}]*)\}/)?.[1]).toMatch(/grid-template-columns:\s*44px 1fr/);
+});
+
+it.each(['baby-names', 'compatibility'] as const)('requires place, permission and time for a known-time %s preview', endpoint => {
+  const place = { place_id: 'bengaluru' };
+  const input = { date: '1999-01-20', time: '14:00', precision: 'known' as const, place, permission: true };
+
+  expect(birthPreviewRequest(endpoint, 'en', { ...input, place: undefined })).toBeUndefined();
+  expect(birthPreviewRequest(endpoint, 'en', { ...input, permission: false })).toBeUndefined();
+  expect(birthPreviewRequest(endpoint, 'en', { ...input, time: undefined })).toBeUndefined();
+  expect(birthPreviewRequest(endpoint, 'en', input)).toEqual({
+    path: endpoint + '?lang=en',
+    method: 'POST',
+    body: { local_date: input.date, local_time: input.time, permission: true, ...place },
+  });
+  if (endpoint === 'baby-names') {
+    expect(birthPreviewRequest(endpoint, 'en', { ...input, precision: 'unknown', time: undefined })?.body)
+      .toEqual({ local_date: input.date, permission: true, ...place });
   }
 });

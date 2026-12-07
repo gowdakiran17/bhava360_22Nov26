@@ -136,10 +136,12 @@ test('Me and More follow the request language and support reminder, consent, sav
 
   await page.getByRole('button', { name: hi.meEditBirth }).click();
   const birth = page.getByRole('dialog', { name: hi.meEditBirth });
-  await expect(birth.getByLabel(hi.peopleBirthDate)).toHaveValue('20/01/1999');
-  await expect(birth.getByRole('textbox', { name: hi.peopleBirthTime })).toHaveValue('14:00');
-  await expect(birth.getByText(hi.meBirthClockHint)).toBeVisible();
-  await birth.getByRole('textbox', { name: hi.peopleBirthTime }).fill('14:01');
+  await expect(birth.getByRole('combobox', { name: hi.peopleDay, exact: true })).toHaveValue('20');
+  await expect(birth.getByRole('combobox', { name: hi.peopleMonth, exact: true })).toHaveValue('1');
+  await expect(birth.getByRole('combobox', { name: hi.peopleYear, exact: true })).toHaveValue('1999');
+  await expect(birth.getByRole('combobox', { name: hi.peopleHour, exact: true })).toHaveValue('2');
+  await expect(birth.getByRole('combobox', { name: hi.peopleMinute, exact: true })).toHaveValue('0');
+  await expect(birth.getByRole('combobox', { name: hi.peopleMeridiem, exact: true })).toHaveValue('PM');
   await page.getByRole('button', { name: hi.meLaneSave }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   expect(requests.some(request => request.startsWith('PATCH /consumer/profiles/'))).toBe(true);

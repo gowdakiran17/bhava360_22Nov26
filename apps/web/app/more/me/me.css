@@ -670,7 +670,7 @@
 }
 
 .me-sheet-form,
-.me-sheet-form label,
+.me-sheet-form label:not(.people-select, .people-consent),
 .me-sheet-form fieldset,
 .me-saved-list li {
   display: grid;
@@ -681,8 +681,13 @@
   gap: 1rem;
 }
 
-.me-sheet-form input,
-.me-sheet-form select {
+.me-sheet-form legend {
+  margin-block-end: 7px;
+  font-weight: 800;
+}
+
+.me-sheet-form input:not([type="radio"], [type="checkbox"]),
+.me-sheet-form select:not(.people-select select) {
   font: inherit;
   color: inherit;
   background: transparent;
