@@ -9,6 +9,7 @@ import { PlanningFeedState, PlanningProfileSwitch, usePlanningProfile } from '..
 import { Hub, NumberCheck, Orb } from './screens';
 import { LiveCity } from './city/live';
 import { HouseCheck, HouseResult } from './house/view';
+import { DeliveryDays } from './vehicle/delivery';
 
 const root = '/planning/decisions';
 const titles = {
@@ -65,6 +66,7 @@ export function Decisions({ locale, screen }: { locale: Locale; screen: keyof ty
           </Card>
           <Card title={c.planningVehicleDay}>
             <p>{c.planningVehicleDayDetail}</p>
+            {profile ? <DeliveryDays key={profile.id} profileId={profile.id} locale={locale} /> : <p>{c.comingSoon}</p>}
             <a className="decisions-action" href={datesHref('vehicle-purchase')}>{c.datesTitle}</a>
           </Card>
         </div>}

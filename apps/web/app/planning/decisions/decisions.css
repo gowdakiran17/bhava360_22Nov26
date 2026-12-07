@@ -331,3 +331,8 @@
   font: inherit;
 }
 .city-check .city-moving-link { color: var(--goldtext); padding-block: 12px; }
+
+.vehicle-delivery { padding: 0; list-style: none; }
+.vehicle-delivery li { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding-block: 8px; }
+.vehicle-delivery li + li { border-top: 1px solid var(--line); }
+.vehicle-delivery li span { grid-row: 2; color: var(--muted); }
