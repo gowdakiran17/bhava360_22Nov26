@@ -5,6 +5,7 @@ import { brandsCatalogue } from '../../../packages/i18n/src/brands';
 import { catalogue } from '../../../packages/i18n/src';
 import { Icon } from '../../../packages/ui/src/icons';
 import * as data from './fixtures';
+import { CarInspector } from './car-inspector';
 import { HomeInspector } from './home-inspector';
 import { BulkApproval } from './bulk-approval';
 import { SignIn } from './sign-in';
@@ -140,9 +141,9 @@ function Users({ soon }: { soon: () => void }) {
   </>;
 }
 
-type CarTechnical = { name: string; nakshatra: string; pada: number };
+type CarTechnical = { slug: string; name: string; nakshatra: string; pada: number };
 
-function Brands({ soon, carTechnical }: { soon: () => void; carTechnical?: readonly CarTechnical[] }) {
+function Brands({ soon, carTechnical, csrf }: { soon: () => void; carTechnical?: readonly CarTechnical[]; csrf?: string }) {
   const { text } = brandsCatalogue('en');
   const [selected, setSelected] = useState<string[]>();
   const [filter, setFilter] = useState('All');
@@ -155,6 +156,7 @@ function Brands({ soon, carTechnical }: { soon: () => void; carTechnical?: reado
       <Table headers={[text('brandsBrand'), text('brandsNakshatra'), text('brandsPada')]}
         rows={carTechnical.map(({ name, nakshatra, pada }) => [name, nakshatra, pada])} />
     </details>}
+    {carTechnical && csrf && (filter === 'All' || filter === 'Cars') && <CarInspector csrf={csrf} brands={carTechnical} />}
     {filter !== 'Cars' && <Table headers={['Category', 'Brand', 'Starting syllable', 'Star', 'Pada', 'Sign']} rows={data.brands.filter(([category]) => category !== 'Cars' && (filter === 'All' || filter === category || (category === 'Clothing' && filter === 'Clothing & shoes'))).map(row => {
       const [category, name, syllable, star, pada, sign] = row;
       return [category, <><button className="row-button" onClick={() => setSelected(row)}>{name}</button>{name === 'OnePlus' && <> <Pill tone="plum">Ambiguous sound</Pill></>}{name === 'Tata' && <> <Pill tone="gold">Retroflex Ṭa</Pill></>}</>, <code>{syllable}</code>, star, pada, sign];
@@ -464,7 +466,7 @@ export function Portal({ screen, session, carTechnical }: { screen: string; sess
   const pages: Record<string, ReactNode> = {
     dashboard: <Dashboard />, users: <Users soon={soon} />, inspector: <Inspector soon={soon} session={session} />,
     ask: <Ask soon={soon} />, kb: <Knowledge session={session} />, 'kb/KB-214': <KnowledgeEntry soon={soon} />,
-    brands: <Brands soon={soon} carTechnical={carTechnical} />, flags: <Flags />, audit: <Audit />,
+    brands: <Brands soon={soon} carTechnical={carTechnical} csrf={session?.csrf} />, flags: <Flags />, audit: <Audit />,
   };
   return <NoticeContext.Provider value={notice}><div className="shell"><aside className="sidebar"><Brand /><nav aria-label="Admin portal">
     {groups.map(([label, ...links]) => <div className="nav-group" key={label}><p className="eyebrow">{label}</p>{links.map(([route, title, symbol]) =>

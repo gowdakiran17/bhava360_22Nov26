@@ -14,16 +14,16 @@ const states = [
   ['hub', '', ''],
   ['cars', '/cars', ''],
   ['typing', '/cars', 'to'],
-  ['model', '/cars', 'Nexon'],
   ['no-result', '/cars', 'Lucid'],
   ['mobiles', '/mobiles', ''],
   ['toyota', '/toyota', ''],
-  ['hyundai', '/hyundai', ''],
+  ['maruti', '/maruti', ''],
+  ['unknown-time', '/unknown-time', ''],
 ] as const;
 const stateText = {
-  hub: 'brandsHub', cars: 'brandsCarTitle', typing: 'brandsToyotaModels',
-  model: 'brandsModelFound', 'no-result': 'brandsMissing', mobiles: 'brandsMobiles',
-  toyota: 'brandsWhyToyota', hyundai: 'brandsWhyHyundai',
+  hub: 'brandsHub', cars: 'brandsCarsTitle', typing: 'brandsCarsTitle',
+  'no-result': 'brandsMissing', mobiles: 'brandsMobiles',
+  toyota: 'brandsActivateTitle', maruti: 'brandsActivateTitle', 'unknown-time': 'brandsAddTimeButton',
 } as const;
 
 test.beforeAll(() => mkdir(dir, { recursive: true }).then(() => {}));
@@ -36,8 +36,15 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
         await page.goto('/dev/gallery/brands' + path + '?lang=' + locale);
         await page.evaluate(() => document.fonts.ready);
-        if (query) await page.getByRole('textbox', { name: text('brandsSearch') }).fill(query);
-        await expect(page.getByRole('heading', { name: text(stateText[state]), exact: true })).toBeVisible();
+        if (path === '/cars' || state === 'toyota' || state === 'maruti' || state === 'unknown-time') {
+          await expect(page.locator('.brands-shell')).toHaveCSS('background-color',
+            theme === 'dark' ? 'rgb(19, 16, 34)' : 'rgb(253, 246, 229)');
+        }
+        if (query) await page.getByRole('searchbox', { name: text('brandsSearch') }).fill(query);
+        const label = text(stateText[state]);
+        await expect(state === 'unknown-time' ? page.getByRole('link', { name: label, exact: true })
+          : state === 'no-result' ? page.getByText(label, { exact: true })
+          : page.getByRole('heading', { name: label, exact: true })).toBeVisible();
         await expect(page.getByRole('navigation').getByRole('link', { name: common.navMore }))
           .toHaveAttribute('aria-current', 'page');
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
@@ -56,30 +63,34 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
   }
 }
 
-test('search, navigation, and unapproved actions stay in the local Brands flow', async ({ page }) => {
+test('the sample navigates manufacturers and toggles the activated chart without the API', async ({ page }) => {
   const { common, text } = brandsCatalogue('en');
-  const fetches: string[] = [];
-  await page.goto('/dev/gallery/brands/cars');
-  page.on('request', req => {
-    if (['fetch', 'xhr'].includes(req.resourceType())) fetches.push(req.url());
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname.startsWith('/consumer/')) requests.push(request.url());
   });
-  const search = page.getByRole('textbox', { name: text('brandsSearch') });
-  await search.fill('Creta');
-  await expect(page.locator('.brands-results').getByText(brandsNamesCopy('en').brandsTrySearch, { exact: true })).toBeVisible();
-  await search.fill('Lucid');
-  await page.getByRole('button', { name: text('brandsSuggest') }).click();
-  const sheet = page.getByRole('dialog');
-  await expect(sheet.getByText(brandsNamesCopy('en').demoContinue)).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(sheet).toBeHidden();
-  await page.getByRole('button', { name: text('brandsClear') }).click();
-  await expect(search).toBeFocused();
+  await page.goto('/dev/gallery/brands/cars');
+  const search = page.getByRole('searchbox', { name: text('brandsSearch') });
+  await search.fill('Toyota');
+  await expect(page.locator('.car-row')).toHaveCount(1);
+  await page.getByRole('button', { name: text('brandsSteady'), exact: true }).click();
+  await expect(page.locator('.car-row')).toHaveCount(0);
+  await page.getByRole('button', { name: text('brandsSupportive'), exact: true }).click();
   await page.getByRole('link', { name: /Toyota/ }).click();
   await expect(page).toHaveURL(/\/dev\/gallery\/brands\/toyota$/);
-  await page.getByRole('button', { name: text('brandsPlanner') }).click();
-  await expect(sheet.getByText(brandsNamesCopy('en').demoContinue)).toBeVisible();
-  expect(fetches).toEqual([]);
-  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', { name: 'Your 5th house' })).toBeVisible();
+  const activated = page.locator('.car-cell[data-activated=true]');
+  await expect(activated).toHaveAttribute('aria-label', 'Your 5th house · Virgo');
+  await expect(page.locator('.car-cell[data-lagna=true]')).toHaveAttribute('aria-label', 'Your 1st house · Taurus');
+  await page.getByRole('button', { name: text('brandsChartNorth'), exact: true }).click();
+  await expect(page.locator('.car-chart')).toHaveAttribute('data-north', 'true');
+  await expect(activated).toHaveAttribute('aria-label', 'Your 5th house · Virgo');
+  await expect(page.locator('.car-rules')).not.toHaveAttribute('open', '');
+  await page.getByText(text('brandsHowWorked'), { exact: false }).click();
+  await expect(page.locator('.car-rules')).toHaveAttribute('open', '');
+  await expect(page.getByRole('link', { name: /vehicle purchase in Planner/ })).toHaveAttribute('href',
+    '/planning/dates/results?activity=vehicle-purchase');
+  expect(requests).toEqual([]);
   await page.getByRole('link', { name: common.dsBack }).click();
   await expect(page).toHaveURL(/\/dev\/gallery\/brands\/cars$/);
 });
@@ -87,7 +98,7 @@ test('search, navigation, and unapproved actions stay in the local Brands flow',
 const liveDir = 'artifacts/screens/LIVE-12';
 const date = '2026-12-04';
 type Category = BrandsDTO['category'];
-type ProfileData = Record<Category | 'toyota' | 'hyundai' | 'kia', BrandsDTO>;
+type ProfileData = Record<Category | 'toyota' | 'maruti' | 'kia', BrandsDTO>;
 const buildFixtures = promisify(execFile);
 const locales = ['en', 'kn', 'hi'] as const;
 
@@ -147,47 +158,50 @@ for (const locale of locales) {
         await page.evaluate(() => document.fonts.ready);
         const prefix = `${liveDir}/${screen}-${locale}-${theme}`;
         await page.screenshot({ path: prefix + '-390x844.png', animations: 'disabled' });
-        if (['hub', 'cars', 'toyota', 'hyundai', 'kia'].includes(screen)) {
+        if (['hub', 'cars', 'toyota', 'maruti', 'kia'].includes(screen)) {
           await page.screenshot({ path: prefix + '-full.png', fullPage: true, animations: 'disabled',
             style: '.brands-shell { position: relative; } .brands-shell .bottom-nav.floating { position: absolute; }' });
         }
       };
       await capture('hub');
-      for (const screen of [...brandCategories, 'toyota', 'hyundai', 'kia'] as const) {
+      for (const screen of [...brandCategories, 'toyota', 'maruti', 'kia'] as const) {
         await page.goto(route + '/' + screen + query);
         const isCategory = isBrandCategory(screen);
-        const expected = isCategory ? profiles[0][screen].feed!.rows.length : profiles[0][screen].feed!.models![screen].length;
-        await expect(page.locator(isCategory ? '.brands-content .brands-row' : '.brands-model')).toHaveCount(expected);
+        if (isCategory && screen !== 'cars') {
+          await expect(page.locator('.brands-content .brands-row')).toHaveCount(profiles[0][screen].feed!.rows.length);
+        }
         if (screen === 'cars') {
-          await expect(page.locator('a.brands-row')).toHaveCount(68);
-          for (const { row: [, , , slug] } of brandCatalogue.cars) {
-            await expect(page.locator(`a.brands-row[href="${route}/${slug}${query}"]`)).toHaveCount(1);
+          await expect(page.locator('a.car-row')).toHaveCount(68);
+          for (const { row: [, , slug] } of brandCatalogue.cars) {
+            await expect(page.locator(`a.car-row[href="${route}/${slug}${query}"]`)).toHaveCount(1);
           }
-          await expect(page.getByRole('link', { name: text('brandsDay') })).toHaveCount(0);
+          const toyota = page.locator('a.car-row').filter({ hasText: 'Toyota' });
+          await expect(toyota.locator('.car-pill')).toHaveText(text('brandsSupportive'));
+          await expect(page.locator('a.car-row').filter({ hasText: 'Kia' }).locator('.car-pill')).toHaveText(text('brandsSteady'));
         }
         if (!isCategory) {
-          await expect(page.locator('.brands-model .brands-tag')).toHaveCount(expected);
-          const placement = profiles[0][screen].feed!.detail!.brandNakshatra!;
-          await expect(page.locator('.brands-detail-hero')).toContainText(text('brandsNakshatra') + ' ' + placement.name);
-          await expect(page.locator('.brands-detail-hero')).toContainText(text('brandsPada') + ' ' + placement.pada);
-          await expect(page.locator('.brands-technical')).toHaveText(text('brandsTechnical') + text('brandsAdmin'));
-          await expect(page.getByRole('link', { name: text('brandsPlanner') })).toHaveAttribute('href',
+          const reading = profiles[0][screen].feed!.detail!;
+          await expect(page.getByRole('heading', { name: text('brandsActivateTitle') })).toBeVisible();
+          await expect(page.getByRole('heading', { name: reading.star + ' · ' + text('brandsPadaN').replace('{n}', String(reading.pada)) })).toBeVisible();
+          await expect(page.getByRole('heading', { name: text('brandsPlanetsInStar') })).toBeVisible();
+          await expect(page.getByRole('heading', { name: text('brandsVehicleGate') })).toBeVisible();
+          await expect(page.locator('.car-cell[data-activated=true]')).toHaveCount(1);
+          await expect(page.locator('.car-rules')).toHaveCount(0);
+          await expect(page.getByRole('link', { name: text('brandsPlannerLink'), exact: false })).toHaveAttribute('href',
             '/planning/dates/results?activity=vehicle-purchase&lang=' + locale);
-          await expect(page.locator('.brands-why')).toContainText(profiles[0][screen].feed!.detail!.why!);
-          await expect(page.locator('.brands-buy')).not.toContainText('6:33');
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
         await capture(screen);
         if (screen === 'cars' && locale === 'en') {
-          const search = page.getByRole('textbox', { name: text('brandsSearch') });
+          const search = page.getByRole('searchbox', { name: text('brandsSearch') });
           await search.fill('Tata Motors');
-          await expect(page.locator('a.brands-row')).toHaveText(/Tata Motors/);
+          await expect(page.locator('a.car-row')).toHaveText(/Tata Motors/);
           await search.fill('Citroen');
-          await expect(page.locator('a.brands-row')).toHaveText(/Citroën/);
-          await page.getByRole('button', { name: /^Good match/ }).click();
-          await expect(page.locator('a.brands-row')).toHaveCount(0);
-          await page.getByRole('button', { name: /^Neutral/ }).click();
-          await expect(page.locator('a.brands-row')).toHaveText(/Citroën/);
+          await expect(page.locator('a.car-row')).toHaveText(/Citroën/);
+          await page.getByRole('button', { name: text('brandsTakeCarePill'), exact: true }).click();
+          await expect(page.locator('a.car-row')).toHaveCount(0);
+          await search.fill('');
+          await expect(page.getByText(brandsNamesCopy(locale).brandsTrySearch, { exact: true })).toBeVisible();
         }
       }
     });
@@ -209,7 +223,7 @@ for (const locale of locales) {
     await expect(star).toHaveText(ashaStar);
     await expect(group(asha.feed!.rows.find(({ row }) => row[0] === 'Samsung')!.group!).getByText('Samsung')).toBeVisible();
     const formatted = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
-      .format(new Date(asha.feed!.birthInstantUtc));
+      .format(new Date(asha.feed!.birthInstantUtc!));
     await expect(person).toHaveAttribute('title', formatted + ' · ' + asha.city);
     await page.getByRole('button', { name: text('brandsSwitch'), exact: true }).click();
     await page.getByRole('dialog').getByRole('button', { name: meera.name, exact: true }).click();
@@ -224,23 +238,37 @@ for (const locale of locales) {
   });
 }
 
-test('a car detail refreshes the copy and chart colours after a profile switch', async ({ page }) => {
+test('a car detail refreshes its activated house after a profile switch', async ({ page }) => {
   const { profiles } = await signIn(page, 'en');
-  const { text } = brandsCatalogue('en');
+  const { common, text } = brandsCatalogue('en');
   await page.goto('/more/brands/toyota?lang=en&date=' + date);
-  const profile = page.locator('.brands-person');
-  const why = page.locator('.brands-why');
-  const colours = page.locator('.brands-colours');
-  const [asha, meera] = profiles.map(person => person.toyota.feed!.detail!);
-  await expect(why).toContainText(asha.why!);
-  await expect(colours).toContainText(asha.colours!.rising!);
-  await expect(page.locator('.brands-windows [data-tone=good]').first()).toBeVisible();
+  const [asha, other] = profiles.map(person => person.toyota.feed!.detail!.activation!);
+  const cell = page.locator('.car-cell[data-activated=true]');
+  const caption = page.locator('.car-chart-center');
+  await expect(caption).toContainText('Asha');
+  await expect(cell).toHaveAttribute('aria-label', /5th house/);
+  const firstHouse = (await cell.getAttribute('aria-label'))!;
+  expect(other.house).not.toBe(asha.house);
   await page.getByRole('button', { name: text('brandsSwitchProfile'), exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Meera', exact: true }).click();
-  await expect(profile).toContainText('For Meera');
-  await expect(why).toContainText(meera.why!);
-  await expect(colours).toContainText(meera.colours!.rising!);
-  await expect(why).not.toContainText(asha.why!);
+  await expect(caption).toContainText('Meera');
+  await expect(cell).not.toHaveAttribute('aria-label', firstHouse);
+  await expect(page.getByRole('link', { name: common.dsBack })).toHaveAttribute('href', '/more/brands/cars?lang=en&date=' + date);
+});
+
+test('unknown birth time shows the star and withholds chart-dependent details', async ({ page }) => {
+  await signIn(page, 'en');
+  await page.route(url => url.pathname === '/consumer/brands', async route => {
+    const { stdout } = await buildFixtures(process.execPath, ['--import', 'tsx', 'e2e/brands-fixtures.mts', 'en', 'unknown']);
+    const data = JSON.parse(stdout);
+    await route.fulfill({ json: data[0].toyota });
+  });
+  await page.goto('/more/brands/toyota?lang=en&date=' + date);
+  await expect(page.getByRole('heading', { name: 'Uttara Phalguni · pada 2' })).toBeVisible();
+  await expect(page.getByText('The Sun lords this star.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Add birth time' })).toHaveAttribute('href', '/more/me/family?lang=en');
+  await expect(page.locator('.car-chart, .car-pill, .car-planner')).toHaveCount(0);
+  await expect(page.getByText('How vehicles sit in your chart')).toHaveCount(0);
 });
 
 test('Brands shows the sign-in card for a 401', async ({ page }) => {
@@ -288,8 +316,9 @@ test('Brands restores Asha’s cached categories before refreshing the birth lin
   const query = '?lang=en&date=' + date;
   const hub = '/more/brands';
   const categories = ['cars', 'mobiles'] as const;
-  const assertAsha = async () => {
-    await expect(page.getByText('For Asha', { exact: true })).toBeVisible();
+  const assertAsha = async (category?: typeof categories[number]) => {
+    await expect(category === 'cars' ? page.getByText('Supportive · for Asha', { exact: true })
+      : page.getByText('For Asha', { exact: true })).toBeVisible();
     await expect(page.getByText('Application error')).toHaveCount(0);
     await expect(page.getByText(c.screenErrorMessage)).toHaveCount(0);
   };
@@ -297,18 +326,19 @@ test('Brands restores Asha’s cached categories before refreshing the birth lin
   const birthTitle = (category: typeof categories[number]) => {
     const { city, feed, timeZone } = profiles[0][category];
     return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone })
-      .format(new Date(feed!.birthInstantUtc)) + ' · ' + city;
+      .format(new Date(feed!.birthInstantUtc!)) + ' · ' + city;
   };
 
   await page.goto(hub + query);
   await assertAsha();
   for (const category of categories) {
     await page.goto(hub + '/' + category + query);
-    await assertAsha();
-    await expect(title).toHaveAttribute('title', birthTitle(category));
+    await assertAsha(category);
+    if (category === 'mobiles') await expect(title).toHaveAttribute('title', birthTitle(category));
   }
   const snapshot = await page.evaluate(key => localStorage.getItem(key), consumerStorageKey);
-  for (const category of categories) expect(snapshot).toContain('view:brands:' + category + ':' + date);
+  expect(snapshot).toContain('view:brands:mobiles:' + date);
+  expect(snapshot).toContain('view:car-brands-v2:cars:' + date);
   expect(snapshot).not.toContain('birthInstantUtc');
 
   for (const category of categories) {
@@ -320,13 +350,13 @@ test('Brands restores Asha’s cached categories before refreshing the birth lin
     }, { times: 1 });
     try {
       await page.goto(hub + '/' + category + query);
-      await assertAsha();
-      await expect(title).toHaveAttribute('title', profiles[0][category].city);
+      await assertAsha(category);
+      if (category === 'mobiles') await expect(title).toHaveAttribute('title', profiles[0][category].city);
     } finally {
       release();
     }
-    await expect(title).toHaveAttribute('title', birthTitle(category));
-    await assertAsha();
+    if (category === 'mobiles') await expect(title).toHaveAttribute('title', birthTitle(category));
+    await assertAsha(category);
   }
   expect(errors).toEqual([]);
 });

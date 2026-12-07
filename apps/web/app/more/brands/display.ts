@@ -1,5 +1,6 @@
 import type { BrandsDTO } from '../../../../api/src/consumer/brands';
-import type { BrandCategory, BrandDetail, BrandGroup, BrandModel, BrandRow } from '../../../../api/src/consumer/brands-data';
+import type { BrandCategory, BrandDetail, BrandGroup, BrandRow } from '../../../../api/src/consumer/brands-data';
+import type { CarReading, CarRow } from '../../../../api/src/consumer/car-reading';
 import { optionalDate } from '../../../lib/optional-date';
 import type { Locale } from '@bhava360/i18n';
 import { brandsCatalogue, type BrandsKey } from '../../../../../packages/i18n/src/brands';
@@ -8,23 +9,16 @@ export const groups = ['good', 'neutral', 'skip'] as const satisfies readonly Br
 export type Tone = BrandGroup;
 export type Screen = 'hub' | BrandCategory | BrandDetail;
 export type Brand = BrandRow;
-export type Model = BrandModel;
 export type RowData = { row: Brand; group: Tone | null; note?: BrandsKey };
 export type BrandsDisplay = {
   person: { name: string; profileLabel: string; birthStar: string; city?: string; localBirth?: string };
   rows: readonly RowData[];
-  models: Record<BrandDetail | 'tata', readonly Model[]> | null;
+  carV2?: { person: string; rows?: readonly CarRow[]; reading?: CarReading };
   intro: string | null;
   aiLine: string | null;
   counts?: NonNullable<BrandsDTO['feed']>['counts'];
-  detail?: NonNullable<BrandsDTO['feed']>['detail'];
   needsBirthTime?: boolean;
-  timeZone?: string;
-  sampleDay?: {
-    windows: readonly string[];
-    avoid: string;
-    alternatives: readonly (readonly [BrandsKey, string])[];
-  };
+  sample?: boolean;
 };
 
 export function liveDisplay(data: BrandsDTO, locale: Locale): BrandsDisplay | null {
@@ -44,13 +38,21 @@ export function liveDisplay(data: BrandsDTO, locale: Locale): BrandsDisplay | nu
       city: data.city,
       localBirth,
     },
-    rows: feed.rows,
-    models: feed.models,
+    rows: feed.rows.map(({ row, group }) => ({
+      row,
+      group: group === 'good' || group === 'neutral' || group === 'skip' ? group : null,
+    })),
+    carV2: data.category === 'cars' ? {
+      person: data.name,
+      ...(feed.detail ? { reading: feed.detail } : {
+        rows: feed.rows.flatMap(({ row: [name, , slug], group }) => slug ? [{
+          name, slug, band: group === 'supportive' || group === 'steady' || group === 'take_care' ? group : null,
+        }] : []),
+      }),
+    } : undefined,
     intro: feed.intro,
     aiLine: feed.aiLine,
     counts: feed.counts,
-    detail: feed.detail,
     needsBirthTime: feed.timePrecision === 'unknown' && !feed.birthStar,
-    timeZone: data.timeZone,
   };
 }

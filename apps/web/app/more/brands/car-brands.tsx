@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import type { Locale } from '@bhava360/i18n';
+import { brandsNamesCopy, type Locale } from '@bhava360/i18n';
 import { GlyphIcon } from '@bhava360/ui';
 import { brandsCatalogue, type BrandsKey } from '../../../../../packages/i18n/src/brands';
 import { carHouse, type CarBand, type CarChart, type CarReading, type CarRow } from '../../../../api/src/consumer/car-reading';
@@ -34,8 +34,8 @@ function Pill({ band, children }: { band: CarBand; children: ReactNode }) {
   return <span className="car-pill" data-band={band}>{children}</span>;
 }
 
-export function CarList({ locale, name, rows, base, href }: {
-  locale: Locale; name: string; rows: readonly CarRow[]; base: string; href: (path: string) => string;
+export function CarList({ locale, name, rows, base, href, sample }: {
+  locale: Locale; name: string; rows: readonly CarRow[]; base: string; href: (path: string) => string; sample?: boolean;
 }) {
   const copy = brandsCatalogue(locale);
   const t = carText(copy);
@@ -60,16 +60,21 @@ export function CarList({ locale, name, rows, base, href }: {
     <p className="car-safety">{t('brandsCarSafety')}</p>
     {!hasBands && <a href={href('/more/me/family')}>{t('brandsAddTimeTitle')}</a>}
     <div className="car-results" aria-live="polite">
-      {!filtered.length && <p>{t('brandsMissing')}</p>}
+      {!filtered.length && <p>{filter === 'all' ? t('brandsMissing') : brandsNamesCopy(locale).brandsTrySearch}</p>}
       {[...bands, null].map(band => {
         const entries = filtered.filter(row => row.band === band);
         return entries.length > 0 && <section key={band ?? 'all'}>
           {band && <h2>{t('brandsBandFor', { band: t(bandLabels[band]), name })}</h2>}
-          {entries.map(row => <a className="car-row" key={row.slug} href={href(base + '/' + row.slug)}>
-            <span className="car-icon"><GlyphIcon name="car" size={15} /></span>
-            <strong>{row.name}</strong>
-            {band && <Pill band={band}>{t(bandLabels[band])}</Pill>}
-          </a>)}
+          {entries.map(row => {
+            const content = <>
+              <span className="car-icon"><GlyphIcon name="car" size={15} /></span>
+              <strong>{row.name}</strong>
+              {band && <Pill band={band}>{t(bandLabels[band])}</Pill>}
+            </>;
+            return sample && row.slug !== 'toyota' && row.slug !== 'maruti'
+              ? <div className="car-row" key={row.slug}>{content}</div>
+              : <a className="car-row" key={row.slug} href={href(base + '/' + row.slug)}>{content}</a>;
+          })}
         </section>;
       })}
     </div>
@@ -145,7 +150,7 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain }: 
     <Card label={t('brandsStarLabel')}>
       <h4>{star} · {t('brandsPadaN', { n: pada })}</h4>
       <p>{t('brandsInSign', { sign: c[`chart${sign}`] })}.</p>
-      <p title={reading.sound}>{t('brandsFromSound', { name })}</p>
+      <p title={reading.sound}>{t('brandsFromSound', { name })}{!sample && <> ({reading.sound})</>}</p>
     </Card>
     {activation && house ? <>
       <Card label={t('brandsWhereLands')}>
@@ -168,7 +173,7 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain }: 
       </Card>
       <Card label={t('brandsVehicleGate')}><p>{t(gateLabels[activation.gate], { n: ord(activation.venusHouse) })}</p></Card>
       <div className="car-balance">
-        <Card label={t('brandsMayBring')}><p>{star === 'Uttara Phalguni' && house === 5 || lord === 'Sun' && pada === 2 && sign === 'Virgo' && house === 5
+        <Card label={t('brandsMayBring')}><p>{lord === 'Sun' && pada === 2 && sign === 'Virgo' && house === 5
           ? t('brandsToyotaBring') : lord === 'Ketu' && sign === 'Leo' && house === 4
             ? t('brandsMarutiBring') : t('brandsGeneralBring', { areas: areas(house) })}</p></Card>
         <Card label={t('brandsTakeCare')}><p>{activation.careHouses.length

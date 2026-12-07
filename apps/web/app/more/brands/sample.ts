@@ -12,25 +12,6 @@ export const profile = {
 export const groups = ['good', 'neutral', 'skip'] as const;
 export type Tone = (typeof groups)[number];
 
-export const cars = {
-  good: [
-    ['Tata Motors', 'Ta', 'Nexon, Punch, Harrier'],
-    ['Kia', 'Ki', 'Seltos, Sonet, Carens'],
-    ['Toyota', 'To', 'Glanza, Hyryder, Innova Hycross', 'toyota'],
-    ['Skoda', 'Sko', 'Kushaq, Slavia, Kylaq'],
-    ['Volkswagen', 'Vo'],
-    ['Jeep', 'Jee'],
-  ],
-  neutral: [
-    ['Suzuki', 'Su'], ['Renault', 'Re'], ['Citroën', 'Si'],
-  ],
-  skip: [
-    ['Maruti', 'Ma'], ['Hyundai', 'Hyun', 'Creta, Venue, Exter', 'hyundai'],
-    ['Mahindra', 'Ma'], ['Honda', 'Ho'], ['MG', 'Em'], ['Nissan', 'Ni'],
-    ['BYD', 'Bi'], ['BMW', 'Bi'], ['Mercedes-Benz', 'Mer'], ['Audi', 'Au'],
-  ],
-} as const;
-
 export const mobiles = {
   good: [
     ['OnePlus', 'Wan', 'brandsFriendly'], ['Vivo', 'Vi', 'brandsFriendly'],
@@ -46,37 +27,6 @@ export const mobiles = {
   skip: [
     ['Apple', 'A', 'brandsNewStarts'], ['iQOO', 'I', 'brandsNewStarts'],
     ['Lava', 'La', 'brandsLessEasy'],
-  ],
-} as const;
-
-export const models = {
-  toyota: [
-    ['Glanza', 'Ga', 'brandsHatchback', 'good'],
-    ['Hyryder', 'Hai', 'brandsMidSize', 'good'],
-    ['Innova Hycross', 'I', 'brandsMpv', 'skip'],
-    ['Fortuner', 'Pha', 'brandsFullSize', 'good'],
-    ['Rumion', 'Ru', 'brandsCompactMpv', 'neutral'],
-    ['Camry', 'Ca', 'brandsSedan', 'good'],
-  ],
-  hyundai: [
-    ['Creta', 'Cre', 'brandsMidSize', 'good'],
-    ['Venue', 'Ve', 'brandsCompactSuv', 'good'],
-    ['Exter', 'Ex', 'brandsMicro', 'skip'],
-    ['Verna', 'Ve', 'brandsSedan', 'good'],
-  ],
-  tata: [
-    ['Punch', 'Pu', 'brandsMicro', 'good'],
-    ['Harrier', 'Ha', 'brandsMidSize', 'good'],
-    ['Safari', 'Sa', 'brandsFullSize', 'neutral'],
-  ],
-} as const;
-
-export const bestDay = {
-  windows: ['6:33–7:30 AM', '12:14–1:11 PM', '3:05–4:02 PM'],
-  avoid: '7:58–9:24 AM',
-  alternatives: [
-    ['brandsWednesday', '2:12–3:09 PM · 4:06–5:03 PM'],
-    ['brandsFriday', '6:39–7:35 AM · 1:16–3:10 PM · 5:04–6:01 PM'],
   ],
 } as const;
 

@@ -10,8 +10,7 @@ import { carBrandNakshatras } from './car-brand-nakshatra';
 const soundAliases: Readonly<Record<string, string>> = {
   Sko: 'Ko', Jee: 'Ji', Hyun: 'Hi', Em: 'E', Bi: 'Bhi', Mer: 'Me', Au: 'O',
   Wan: 'Va', Shao: 'Sha', Goo: 'Gu', Ba: 'Bha', Blu: 'Lu', Kro: 'Ro',
-  El: 'E', Ste: 'Te', Ai: 'A', Fa: 'Pha', She: 'Sha', Hai: 'Ha',
-  Sla: 'La', Ky: 'Ka', Cre: 'Re', Ex: 'E', Ca: 'Ka',
+  El: 'E', Ste: 'Te', Ai: 'A', Fa: 'Pha', She: 'Sha',
 };
 
 export function starForSound(sound: string) {
@@ -23,7 +22,7 @@ export function starForSound(sound: string) {
   return null;
 }
 
-export function resolveCarNakshatra([, sound, , slug]: BrandRow) {
+export function resolveCarNakshatra([, sound, slug]: BrandRow) {
   if (slug && Object.hasOwn(carBrandNakshatras, slug)) {
     const { star, pada } = carBrandNakshatras[slug as keyof typeof carBrandNakshatras];
     return { star, pada };

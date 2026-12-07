@@ -37,7 +37,7 @@ it('keeps Maruti and Suzuki separate in the 68-manufacturer sample list', () => 
 it('shows all 15 mobile brands and keeps the Planner action local', () => {
   const html = render('mobiles');
   expect(html.match(/class="brands-row"/g)).toHaveLength(15);
-  expect(html).toContain('Mon 14 Dec can be a good day · Open Planner');
+  expect(html).toContain('/planning/dates/results?activity=purchase');
   expect(html).not.toContain('/planning?');
 });
 

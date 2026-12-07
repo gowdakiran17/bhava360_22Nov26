@@ -1,11 +1,11 @@
 import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
-import { glossaryTerm, label } from '@bhava360/interpretation';
+import { glossaryTerm } from '@bhava360/interpretation';
 import type { Locale } from '@bhava360/i18n';
 import type { PhrasingPort } from '@bhava360/ai';
 import { brandsCatalogue } from '../../../../packages/i18n/src/brands';
-import { brandCatalogue, brandModels, carBrand, type BrandCategory, type BrandGroup } from './brands-data';
-import { carNakshatraName, resolveCarNakshatra, starForSound } from './brand-sounds';
-import { buildDates } from './dates';
+import { brandCatalogue, carBrand, type BrandCategory, type BrandGroup } from './brands-data';
+import { starForSound } from './brand-sounds';
+import { activateCar, carActivationContext } from './car-activation';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
@@ -50,10 +50,32 @@ export async function buildBrands(
   const meta = { profileId: profile.id, name: profile.name, city: profile.city, timeZone, instantUtc, localDate, category };
   if (!enabled) return { ...meta, feed: null };
 
-  const vedic = await getVedicEngine();
   const { latitude, longitude, birthInstantUtc, timePrecision } = profile;
   const natal = { latitude, longitude, birthInstantUtc, timePrecision, timeZone: options?.birthZone ?? timeZone };
-  const { grahas, lagna } = await natalFacts([profile.id, natal], () => vedic.computeFacts(natal));
+  // Unknown-time car readings only need the manufacturer's static placement.
+  const facts = category === 'cars' && timePrecision === 'unknown' ? null
+    : await natalFacts([profile.id, natal], async () => (await getVedicEngine()).computeFacts(natal));
+  if (category === 'cars') {
+    const context = carActivationContext(facts);
+    const cars = brandCatalogue.cars.map(({ row }) => {
+      const { reading } = activateCar(row, context, locale);
+      return { row, group: reading.activation?.band ?? null, reading };
+    });
+    return {
+      ...meta,
+      feed: {
+        birthStar: null, rising: null, moon: null, timePrecision,
+        birthInstantUtc: undefined,
+        rows: cars.map(({ row, group }) => ({ row, group })),
+        counts: { cars: brandCatalogue.cars.length, mobiles: brandCatalogue.mobiles.length },
+        detail: cars.find(({ row }) => row[2] === slug)?.reading ?? null,
+        intro: null, aiLine: null,
+      },
+    };
+  }
+
+  const vedic = await getVedicEngine();
+  const { grahas, lagna } = facts!;
   let birthStar: typeof grahas.moon.nakshatra | null = grahas.moon.nakshatra;
   if (timePrecision === 'unknown') {
     const birthZone = options?.birthZone ?? timeZone;
@@ -77,10 +99,10 @@ export async function buildBrands(
     return group;
   }
   const rows = brandCatalogue[category].map(({ row }) => {
-    const origin = category === 'cars' ? resolveCarNakshatra(row) : starForSound(row[1]);
+    const origin = starForSound(row[1]);
     return { row, group: groupForStar(origin?.star) };
   });
-  const { common, text } = brandsCatalogue(locale);
+  const { text } = brandsCatalogue(locale);
   const introCopy = rows.some(row => row.group !== null) ? text('brandsLiveIntro') : null;
   const intro = await homePhrasing(phrasingPort, profile.id, localDate, 'brands', locale, 'plain-home')(
     'intro', introCopy ? [introCopy] : [],
@@ -90,53 +112,6 @@ export async function buildBrands(
   const sign = (number: number) => glossaryTerm(signs[number - 1], locale);
   const rising = lagna ? sign(lagna.sign) : null;
   const moon = sign(grahas.moon.sign);
-  const models = category === 'cars' ? Object.fromEntries(Object.entries(brandModels).map(([key, list]) =>
-    [key, list?.map(([name, sound, style]) => [name, sound, style, groupForStar(starForSound(sound)?.star) ?? undefined] as const) ?? []])) : null;
-  const selected = slug ? rows.find(({ row }) => row[3] === slug) : undefined;
-  const origin = selected && resolveCarNakshatra(selected.row);
-  const brandNakshatra = origin ? { name: carNakshatraName(origin.star, locale), pada: origin.pada } : null;
-  const whyKeys = { good: 'brandsWhyGood', neutral: 'brandsWhyNeutral', skip: 'brandsWhySkip' } as const;
-  const whyCopy = selected?.group ? text(whyKeys[selected.group])
-    .replace('{sound}', selected.row[1]).replace('{name}', selected.row[0]) : null;
-  const whyResult = whyCopy ? await homePhrasing(phrasingPort, profile.id, localDate, 'brands', locale, 'plain-home')(
-    'detail-' + slug, [whyCopy], { areaLabels: [] },
-  ) : null;
-  const whyAi = whyResult?.aiLine && !unsupportedProse.test(whyResult.aiLine) ? whyResult.aiLine : null;
-  const colours = selected ? {
-    rising: rising ? text(lagna?.sign === 2 || lagna?.sign === 7 ? 'brandsVenusColour' : 'brandsLiveRisingColour')
-      .replace('{sign}', rising).replace('{planet}', common.chartVenus) : null,
-    moon: timePrecision !== 'unknown' && moon
-      ? text(grahas.moon.sign === 10 || grahas.moon.sign === 11 ? 'brandsSaturnColour' : 'brandsLiveMoonColour')
-        .replace('{sign}', moon).replace('{planet}', common.chartSaturn)
-      : null,
-  } : null;
-  const day = selected && birthStar ? await brandBuyingDay() : null;
-  async function brandBuyingDay() {
-    const through = new Date(localDate + 'T00:00:00Z');
-    through.setUTCDate(through.getUTCDate() + 4);
-    const dates = await buildDates(profile, {
-      activity: 'vehicle-purchase', from: localDate, to: through.toISOString().slice(0, 10),
-    }, locale, approvedRules, enabled, environment, pin, now);
-    const supportive = label('tone/Supportive', locale);
-    const care = label('tone/Take care', locale);
-    const cutoff = pin ? Date.parse(calendarWindow(localDate, 'day', timeZone).startUtc) : now.getTime();
-    const windows = dates.feed?.windows.filter(window => Date.parse(window.startLocal) >= cutoff) ?? [];
-    const isToday = (window: typeof windows[number]) => window.startLocal.startsWith(localDate);
-    const range = ({ startLocal, endLocal }: typeof windows[number]) => ({ start: startLocal, end: endLocal });
-    const avoid = windows.find(window => isToday(window) && window.localized_tone === care);
-    const alternatives = new Map<string, ReturnType<typeof range>>();
-    for (const window of windows) {
-      const date = window.startLocal.slice(0, 10);
-      if (!isToday(window) && window.localized_tone === supportive && !alternatives.has(date)) {
-        alternatives.set(date, range(window));
-      }
-    }
-    return {
-      windows: windows.filter(window => isToday(window) && window.localized_tone === supportive).slice(0, 3).map(range),
-      avoid: avoid ? range(avoid) : null,
-      alternatives: [...alternatives.values()].slice(0, 2),
-    };
-  }
   return {
     ...meta,
     feed: {
@@ -146,9 +121,8 @@ export async function buildBrands(
       birthInstantUtc: profile.birthInstantUtc,
       timePrecision: profile.timePrecision,
       rows,
-      models,
       counts: { cars: brandCatalogue.cars.length, mobiles: brandCatalogue.mobiles.length },
-      detail: selected ? { why: whyAi ?? whyCopy, ai: Boolean(whyAi), brandNakshatra, colours, day } : null,
+      detail: null,
       intro: aiLine ?? introCopy,
       aiLine,
     },

@@ -1,31 +1,20 @@
 import { carBrandNakshatras } from './car-brand-nakshatra';
-import type { BrandsKey } from '../../../../packages/i18n/src/brands';
 
 import type { BrandCategory } from './brand-categories';
 export { brandCategories, isBrandCategory, type BrandCategory } from './brand-categories';
 
 export type BrandDetail = string;
 export type BrandGroup = 'good' | 'neutral' | 'skip';
-export type BrandRow = readonly [name: string, sound: string, models?: string, detail?: BrandDetail];
-export type BrandModel = readonly [name: string, sound: string, style: BrandsKey, sampleGroup?: BrandGroup];
-
+export type BrandRow = readonly [name: string, sound: string, detail?: BrandDetail];
 type BrandEntry = { row: BrandRow };
-const carModelNames: Partial<Record<keyof typeof carBrandNakshatras, string>> = {
-  'tata-motors': 'Nexon, Punch, Harrier',
-  'kia': 'Seltos, Sonet, Carens',
-  'toyota': 'Glanza, Hyryder, Innova Hycross',
-  'skoda': 'Kushaq, Slavia, Kylaq',
-  'hyundai': 'Creta, Venue, Exter',
-};
-
 export const brandCatalogue: Record<BrandCategory, readonly BrandEntry[]> = {
   cars: [
     ...(Object.keys(carBrandNakshatras) as (keyof typeof carBrandNakshatras)[]).map(slug => {
       const { name, sound } = carBrandNakshatras[slug];
-      return { row: [name, sound, carModelNames[slug], slug] as const };
+      return { row: [name, sound, slug] as const };
     }),
-    { row: ['MG', 'Em', undefined, 'mg'] },
-    { row: ['BYD', 'Bi', undefined, 'byd'] },
+    { row: ['MG', 'Em', 'mg'] },
+    { row: ['BYD', 'Bi', 'byd'] },
   ],
   mobiles: [
     { row: ['OnePlus', 'Wan'] },
@@ -77,38 +66,5 @@ export const brandCatalogue: Record<BrandCategory, readonly BrandEntry[]> = {
 };
 
 export function carBrand(slug: string) {
-  return brandCatalogue.cars.find(({ row }) => row[3] === slug)?.row;
+  return brandCatalogue.cars.find(({ row }) => row[2] === slug)?.row;
 }
-
-export const brandModels: Readonly<Partial<Record<string, readonly BrandModel[]>>> = {
-  toyota: [
-    ['Glanza', 'Ga', 'brandsHatchback'],
-    ['Hyryder', 'Hai', 'brandsMidSize'],
-    ['Innova Hycross', 'I', 'brandsMpv'],
-    ['Fortuner', 'Pha', 'brandsFullSize'],
-    ['Rumion', 'Ru', 'brandsCompactMpv'],
-    ['Camry', 'Ca', 'brandsSedan'],
-  ],
-  kia: [
-    ['Seltos', 'Se', 'brandsMidSize'],
-    ['Sonet', 'So', 'brandsCompactSuv'],
-    ['Carens', 'Ca', 'brandsMpv'],
-  ],
-  skoda: [
-    ['Kushaq', 'Ku', 'brandsMidSize'],
-    ['Slavia', 'Sla', 'brandsSedan'],
-    ['Kylaq', 'Ky', 'brandsCompactSuv'],
-  ],
-  hyundai: [
-    ['Creta', 'Cre', 'brandsMidSize'],
-    ['Venue', 'Ve', 'brandsCompactSuv'],
-    ['Exter', 'Ex', 'brandsMicro'],
-    ['Verna', 'Ve', 'brandsSedan'],
-  ],
-  'tata-motors': [
-    ['Nexon', 'Ne', 'brandsCompactSuv'],
-    ['Punch', 'Pu', 'brandsMicro'],
-    ['Harrier', 'Ha', 'brandsMidSize'],
-    ['Safari', 'Sa', 'brandsFullSize'],
-  ],
-};
