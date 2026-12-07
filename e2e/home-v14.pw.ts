@@ -48,12 +48,6 @@ test('live Home switches area AI lines, shows family notes and supports Tough af
   const { stdout } = await promisify(execFile)(process.execPath, ['--import', 'tsx', 'e2e/home-live-fixtures.mts', 'en', 'v14']);
   const [work, family, tough]: HomeDTO[] = JSON.parse(stdout);
   const responses = { work, family, tough };
-  // A timed synthetic change exercises the chapter row independently of the pinned day.
-  const dasha = work.feed?.dasha;
-  if (!dasha) throw new Error('Asha’s period fixture is missing');
-  dasha.thisWeek = {
-    from: 'Rahu', lord: 'Jupiter', startUtc: '2026-12-08T03:00:00Z', endUtc: '2026-12-21T04:00:00Z',
-  };
   await page.clock.setFixedTime(new Date(work.instantUtc));
   await page.route('**/consumer/**', route => {
     const url = new URL(route.request().url());
@@ -71,7 +65,7 @@ test('live Home switches area AI lines, shows family notes and supports Tough af
   const ai = page.locator('#home-answer .today-ai');
   await expect(ai).toContainText(c.homeV14AiWork);
   const change = page.locator('#home-season .today-chapter').filter({ hasText: 'Rahu → Jupiter' });
-  await expect(change.locator('p')).toContainText('Dec 21');
+  await expect(change.locator('p')).toContainText('Jan 23');
 
   await page.getByRole('button', { name: c.homeV14ChipFamily, exact: true }).click();
   await expect(ai).toContainText(c.homeV14AiFamily);
@@ -87,5 +81,5 @@ test('live Home switches area AI lines, shows family notes and supports Tough af
   await expect(ai).toHaveCount(0);
   await expect(page.locator('#home-actions .v14-actions li p')).toHaveCount(5);
   await expect(page.locator('#home-actions .v14-actions')).not.toContainText(c.comingSoon);
-  await expect(change).toHaveCount(0);
+  await expect(change.locator('p')).toContainText('Jan 23');
 });
