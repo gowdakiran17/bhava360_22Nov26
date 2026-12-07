@@ -2321,5 +2321,8 @@
   "planningHouseMonth": "ಗೃಹ ಪ್ರವೇಶಕ್ಕೆ ಯೋಜಿಸಿದ ತಿಂಗಳು",
   "planningHouseSubmit": "ಈ ಮನೆಯನ್ನು ಪರಿಶೀಲಿಸಿ",
   "planningHouseDates": "ಗೃಹ ಪ್ರವೇಶದ ದಿನಗಳು",
-  "planningHouseNote": "ಇದು ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ. ಮೊದಲು ಕಟ್ಟಡ, ದಾಖಲೆಗಳು ಮತ್ತು ಬಜೆಟ್ ಪರಿಶೀಲಿಸಿ."
+  "planningHouseNote": "ಇದು ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ. ಮೊದಲು ಕಟ್ಟಡ, ದಾಖಲೆಗಳು ಮತ್ತು ಬಜೆಟ್ ಪರಿಶೀಲಿಸಿ.",
+  "planningClothesIntro": "ಹೊಸದನ್ನು ಧರಿಸಲು ಅನೇಕ ಕುಟುಂಬಗಳು ಇಷ್ಟಪಡುವ ದಿನಗಳು.",
+  "planningClothesPanchangLink": "ಇದರ ಹಿಂದಿನ ಪಂಚಾಂಗ ನೋಡಿ ›",
+  "planningClothesWhyDays": "ಈ ದಿನಗಳು ಏಕೆ?"
 }

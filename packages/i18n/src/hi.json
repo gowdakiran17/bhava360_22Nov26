@@ -2321,5 +2321,8 @@
   "planningHouseMonth": "गृह प्रवेश का नियोजित महीना",
   "planningHouseSubmit": "इस घर की जाँच करें",
   "planningHouseDates": "गृह प्रवेश के दिन",
-  "planningHouseNote": "यह केवल मार्गदर्शन है। पहले इमारत, दस्तावेज़ और बजट जाँचें।"
+  "planningHouseNote": "यह केवल मार्गदर्शन है। पहले इमारत, दस्तावेज़ और बजट जाँचें।",
+  "planningClothesIntro": "नया पहनने के लिए कई परिवार ये दिन पसंद करते हैं।",
+  "planningClothesPanchangLink": "इसके पीछे का पंचांग देखें ›",
+  "planningClothesWhyDays": "ये दिन क्यों?"
 }

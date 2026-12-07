@@ -2321,5 +2321,8 @@
   "planningHouseMonth": "Planned move-in month",
   "planningHouseSubmit": "Check this house",
   "planningHouseDates": "Move-in days",
-  "planningHouseNote": "Guidance only. Check the building, papers and budget first."
+  "planningHouseNote": "Guidance only. Check the building, papers and budget first.",
+  "planningClothesIntro": "Days many families like for wearing something new.",
+  "planningClothesPanchangLink": "See the panchang behind this ›",
+  "planningClothesWhyDays": "Why these days"
 }
