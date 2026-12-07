@@ -7,6 +7,8 @@ import { EmptyState, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
 import type { BabyNamesDTO } from '../../../../api/src/consumer/baby-names';
 import { SignInCard } from '../../signin/sign-in-card';
 import type { View } from './baby-names';
+import { useDailyView } from '../../../lib/use-daily-view';
+import { BabySounds } from './sounds';
 import { LiveNamesView } from './live-view';
 import './names.css';
 import { Action } from './chrome';
@@ -35,12 +37,14 @@ const initial: Load = {
 export function LiveBabyNames({
   locale,
   view,
+  sounds = false,
 }: {
   locale: Locale;
   view: View;
+  sounds?: boolean;
 }) {
   const c = catalogue(locale);
-  const [load, setLoad] = useState(initial);
+  const [load, setLoad] = useDailyView(initial, 'baby-names', locale);
   const [revision, refresh] = useState(0);
   const [preview, setPreview] = useState<{ feed?: BabyNamesDTO['feed'] }>();
   const [switcher, setSwitcher] = useState(false);
@@ -100,7 +104,7 @@ export function LiveBabyNames({
       ++current.current;
       abort.abort();
     };
-  }, [locale, revision]);
+  }, [locale, revision, setLoad]);
 
   async function select(id: string) {
     if (pending.current || id === load.active) return;
@@ -159,7 +163,7 @@ export function LiveBabyNames({
 
   return (
     <>
-      <LiveNamesView
+      {sounds ? <BabySounds key={load.data?.profileId ?? ''} locale={locale} saved={load.data ?? undefined} fallback={unavailable} /> : <LiveNamesView
         key={load.data?.profileId ?? ''}
         locale={locale}
         initial={view}
@@ -167,7 +171,7 @@ export function LiveBabyNames({
         unavailable={load.data ? null : unavailable}
         openProfiles={openProfiles}
         openPreview={() => setPreview({})}
-      />
+      />}
       <Sheet open={Boolean(preview)} title={c.birthPreview} closeLabel={c.closeSheet}
         onClose={() => setPreview(undefined)}>
         {preview && <>

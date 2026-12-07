@@ -7,6 +7,7 @@ export default async function BabyNamesProfile({
 }: {
   searchParams: NamesQuery;
 }) {
-  const locale = await namesLocale((await searchParams).lang);
-  return <LiveBabyNames locale={locale} view="profile" />;
+  const { lang, view } = await searchParams;
+  const locale = await namesLocale(lang);
+  return <LiveBabyNames locale={locale} view="profile" sounds={view !== 'saved'} />;
 }

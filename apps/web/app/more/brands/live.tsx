@@ -1,6 +1,7 @@
 'use client';
 
 import { useDailyView } from '../../../lib/use-daily-view';
+import { consumerStorageKey, deviceSession, invalidateDevice } from '../../../lib/consumer-device';
 import { consumerFetch } from '../../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '@bhava360/i18n';
@@ -27,18 +28,19 @@ async function get<T>(path: string, signal: AbortSignal, refreshDevice = false):
   return response.json();
 }
 
-export function LiveBrands({ locale, screen, brandName, explicitLocale, date }: {
+export function LiveBrands({ locale, screen, brandName, mobileDetail = false, explicitLocale, date }: {
   locale: Locale;
   screen: Screen;
   brandName?: string;
+  mobileDetail?: boolean;
   explicitLocale?: boolean;
   date?: string;
 }) {
-  const [view, setView] = useDailyView<View>(initial, (categoryIsCar(screen) ? 'car-brands-v2:' : 'brands:') + screen + ':' + (date ?? ''), locale);
+  const [view, setView] = useDailyView<View>(initial, (categoryIsCar(screen) && !mobileDetail ? 'car-brands-v2:' : 'brands:') + screen + ':' + (date ?? ''), locale);
   const [revision, refresh] = useState(0);
   const request = useRef<AbortController | null>(null);
   const switching = useRef<AbortController | null>(null);
-  const category = isBrandCategory(screen) ? screen : screen === 'hub' ? 'mobiles' : 'cars';
+  const category = isBrandCategory(screen) ? screen : screen === 'hub' || mobileDetail ? 'mobiles' : 'cars';
   const detail = brandName ? screen : null;
   const retry = () => refresh(value => value + 1);
 
@@ -72,7 +74,10 @@ export function LiveBrands({ locale, screen, brandName, explicitLocale, date }: 
           // The saved view can render immediately, but only the network response has the birth instant.
           const data = await get<BrandsDTO>('brands?' + params, signal, true);
           if (signal.aborted) return;
-          if (data.profileId !== base.active) continue;
+          if (data.profileId !== base.active) {
+            invalidateDevice();
+            continue;
+          }
           setView({ ...base, data, state: data.feed ? 'ready' : 'empty' });
           return;
         }
@@ -87,11 +92,23 @@ export function LiveBrands({ locale, screen, brandName, explicitLocale, date }: 
 
   useEffect(() => () => switching.current?.abort(), []);
 
+  useEffect(() => {
+    function sync(event: StorageEvent) {
+      if ((event.key === consumerStorageKey || event.key === null) && deviceSession()?.active_profile_id !== view.active) {
+        request.current?.abort();
+        refresh(value => value + 1);
+      }
+    }
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, [view.active]);
+
   async function select(id: string) {
     if (switching.current || id === view.active) return;
     request.current?.abort();
     const controller = new AbortController();
     switching.current = controller;
+    invalidateDevice();
     setView(previous => ({ ...previous, active: null, data: null, state: 'loading' }));
     try {
       const response = await consumerFetch('profiles/' + encodeURIComponent(id) + '/switch', {
@@ -107,8 +124,8 @@ export function LiveBrands({ locale, screen, brandName, explicitLocale, date }: 
   }
 
   const display = view.data?.category === category ? liveDisplay(view.data, locale) : null;
-  return <Brands locale={locale} screen={screen} brandName={brandName} explicitLocale={explicitLocale}
-    date={date} data={display} carV2={categoryIsCar(screen) ? display?.carV2 : undefined}
+  return <Brands locale={locale} screen={screen} brandName={brandName} mobileDetail={mobileDetail} explicitLocale={explicitLocale}
+    date={date} data={display} carV2={categoryIsCar(screen) && !mobileDetail ? display?.carV2 : undefined}
     state={view.state} signedOut={view.signedOut} profiles={view.profiles} active={view.active}
     select={select} retry={retry} />;
 }

@@ -3,7 +3,8 @@ import { glossaryTerm } from '@bhava360/interpretation';
 import type { Locale } from '@bhava360/i18n';
 import type { PhrasingPort } from '@bhava360/ai';
 import { brandsCatalogue } from '../../../../packages/i18n/src/brands';
-import { brandCatalogue, carBrand, type BrandCategory, type BrandGroup } from './brands-data';
+import { brandCatalogue, carBrand, mobileBrand, mobileSlug, type BrandCategory, type BrandGroup } from './brands-data';
+import { mobilePlacement } from './mobile-brand';
 import { starForSound } from './brand-sounds';
 import { activateCar, carActivationContext } from './car-activation';
 import { invalid } from './common';
@@ -36,7 +37,8 @@ export async function buildBrands(
 ) {
   const { timeZone } = profile;
   const slug = options?.brand;
-  if (slug && (category !== 'cars' || !carBrand(slug))) return invalid();
+  if (slug && !(category === 'cars' ? carBrand(slug) : category === 'mobiles' && mobileBrand(slug)))
+    return invalid();
   let instantUtc = now.toISOString();
   if (pin !== null) {
     if (environment !== 'test' || !/^\d{4}-\d{2}-\d{2}$/.test(pin)) return invalid();
@@ -66,7 +68,11 @@ export async function buildBrands(
       feed: {
         birthStar: null, rising: null, moon: null, timePrecision,
         birthInstantUtc: undefined,
-        rows: cars.map(({ row, group }) => ({ row, group })),
+        rows: cars.map(({ row, group, reading }) => ({
+          row, group,
+          placement: { star: reading.star, pada: reading.pada, sign: reading.sign, house: reading.activation?.house ?? null },
+        })),
+        carRising: context.natal?.chart.lagna ?? null,
         counts: { cars: brandCatalogue.cars.length, mobiles: brandCatalogue.mobiles.length },
         detail: cars.find(({ row }) => row[2] === slug)?.reading ?? null,
         intro: null, aiLine: null,
@@ -102,6 +108,11 @@ export async function buildBrands(
     const origin = starForSound(row[1]);
     return { row, group: groupForStar(origin?.star) };
   });
+  const mobile = category === 'mobiles' ? rows.map(({ row: [name, sound], group }) => {
+    const slug = mobileSlug(name);
+    const placement = mobilePlacement(sound, lagna?.sign ?? null, locale);
+    return { name, slug, sound, group, placement };
+  }) : undefined;
   const { text } = brandsCatalogue(locale);
   const introCopy = rows.some(row => row.group !== null) ? text('brandsLiveIntro') : null;
   const intro = await homePhrasing(phrasingPort, profile.id, localDate, 'brands', locale, 'plain-home')(
@@ -118,6 +129,7 @@ export async function buildBrands(
       birthStar: birthStar ? glossaryTerm(birthStar.id.replace('vedic.nakshatras.', ''), locale) ?? birthStar.name : null,
       rising,
       moon,
+      ...(mobile ? { mobile, mobileDetail: mobile.find(row => row.slug === slug) ?? null } : {}),
       birthInstantUtc: profile.birthInstantUtc,
       timePrecision: profile.timePrecision,
       rows,

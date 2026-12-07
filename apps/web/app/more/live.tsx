@@ -2,13 +2,10 @@
 
 import type { Locale } from '@bhava360/i18n';
 import { useAccount } from './account';
-import { MoreHub } from './more';
+import { ToolsHub } from './tools-hub';
 
 export function LiveMore({ locale }: { locale: Locale }) {
   const account = useAccount(locale);
-  const name = account.profiles.find(({ id }) => id === account.active)?.display_name;
-  return (
-    <MoreHub locale={account.locale} name={name} status={account.status}
-      pendingLocale={account.pendingLocale} retry={account.refresh} changeLocale={account.changeLocale} />
-  );
+  return <ToolsHub locale={account.locale} status={account.status} retry={account.refresh}
+    count={account.status === 'ready' || account.status === 'empty' ? account.profiles.length : undefined} />;
 }

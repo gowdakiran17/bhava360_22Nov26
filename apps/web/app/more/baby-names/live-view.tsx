@@ -205,7 +205,7 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
             <h2>{c.namesProfile}</h2>
             <div className="names-panel">
               <Row icon="baby" tone="rose" title={data.name} detail={birth.summary}
-                href={localize('/more/baby-names/profile')} />
+                href={localize('/more/baby-names/profile') + '&view=saved'} />
               <Row icon="swap" title={c.namesLiveChooseChild} detail="" onClick={openProfiles} />
               <Row icon="baby" title={c.birthPreview} detail="" onClick={openPreview} />
             </div>

@@ -123,3 +123,12 @@
 .car-detail .car-card h4 { font-family: Fraunces, serif; font-weight: 600; }
 .car-detail .car-card h4:is(:lang(kn), :lang(hi)) { font-family: inherit; font-weight: 700; }
 .car-detail > .car-card:nth-child(2) { padding-bottom: 8px; }
+
+.car-row-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.car-row-copy small {
+  color: var(--ink2);
+}

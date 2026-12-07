@@ -91,3 +91,32 @@ it('routes private comparisons through the session profile and bypasses AI', asy
   expect(response.headers.get('cache-control')).toBe('no-store');
   expect(await response.json()).toEqual(buildDecisions(asha, true, 'test', { profileId: asha.id, kind: 'mobile', entries }, 'hi'));
 });
+
+it('routes name decisions through the session without exposing calculation evidence', async () => {
+  const apiOrigin = 'https://api.example.test';
+  const webOrigin = 'https://consumer.example.test';
+  const token = randomBytes(32).toString('base64url');
+  const query = vi.fn(async (sql: string) => {
+    if (sql.includes('FROM users u JOIN sessions')) {
+      return { rows: [{ active_profile_id: asha.id, user_id: 'fixture', locale: 'en' }] };
+    }
+    if (sql.includes('FROM profiles p JOIN places')) {
+      return { rows: [{ id: asha.id, birth_instant: new Date(asha.birthInstantUtc), birthZone: asha.timeZone,
+        timePrecision: 'unknown', latitude: 12.9716, longitude: 77.5946 }] };
+    }
+    if (sql.includes('FROM feature_flags')) return { rows: [{ key: 'module.vedic', value: true }] };
+    if (['BEGIN', 'COMMIT', 'ROLLBACK'].includes(sql)) return { rows: [] };
+    throw new Error('Unexpected database operation');
+  });
+  const pool = { connect: async () => ({ query, release() {} }) } as unknown as Pool;
+  const response = await consumer(new Request(apiOrigin + '/consumer/decisions?lang=hi', {
+    method: 'POST',
+    headers: { host: new URL(apiOrigin).host, origin: webOrigin, cookie: '__Host-bhava-consumer=' + token },
+    body: JSON.stringify({ profileId: asha.id, kind: 'name', nameType: 'business', name: 'Asha' }),
+  }), pool, { apiOrigin, webOrigin, environment: 'test', secret: randomBytes(32).toString('hex'), delivery: new FixtureMailbox() });
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  const data = await response.json();
+  expect(data).toMatchObject({ profileId: asha.id, result: { needsBirthTime: true, origin: { house: null } } });
+  expect(data.result).not.toHaveProperty('ruleIds');
+});
