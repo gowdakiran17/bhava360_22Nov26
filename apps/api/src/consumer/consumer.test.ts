@@ -1585,9 +1585,13 @@ it('queues consumer export once, schedules account deletion, and revokes every s
   expect(deleted.headers.get('set-cookie')).toContain('Max-Age=0');
   const request = await deleted.json();
   const queue = await pool.query(
-    'SELECT kind,status FROM data_requests WHERE id=ANY($1::uuid[]) ORDER BY kind',
+    'SELECT id,kind,status FROM data_requests WHERE id=ANY($1::uuid[])',
     [[first.id, request.id]],
   );
-  expect(queue.rows).toEqual([{ kind: 'delete', status: 'pending' }, { kind: 'export', status: 'pending' }]);
+  expect(queue.rows).toHaveLength(2);
+  expect(queue.rows).toEqual(expect.arrayContaining([
+    { id: first.id, kind: 'export', status: 'pending' },
+    { id: request.id, kind: 'delete', status: 'pending' },
+  ]));
   expect((await call('session', 'GET', undefined, second)).status).toBe(401);
 });
