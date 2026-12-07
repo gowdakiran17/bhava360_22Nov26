@@ -1,0 +1,175 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createInterface } from 'node:readline';
+import { expect, test, type Page } from '@playwright/test';
+import { catalogue } from '../packages/i18n/src';
+import { consumerStorageKey } from '../apps/web/lib/consumer-device';
+import { pickWork, seedWorkChoices } from './fixtures/home-preferences';
+
+const c = catalogue('en');
+const origin = 'http://127.0.0.1:3215';
+const fixturePhone = '9000000002';
+
+async function capture(page: Page, state: string) {
+  for (const theme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: test.info().outputPath(`${state}-${theme}.png`), animations: 'disabled', scale: 'css' });
+  }
+}
+
+test('renders localized missing pages and the offline fallback at phone size', async ({ page }) => {
+  for (const locale of ['en', 'kn', 'hi']) {
+    const copy = catalogue(locale);
+    const response = await page.goto('/this-page-has-moved?lang=' + locale);
+    expect(response?.status()).toBe(404);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(page.getByRole('heading', { name: copy.stateNotFoundTitle })).toBeVisible();
+    await expect(page.getByRole('link', { name: copy.screenErrorHome })).toHaveAttribute('href', '/?lang=' + locale);
+    if (locale === 'en') await capture(page, 'not-found');
+  }
+  await page.goto('/offline?lang=en');
+  await expect(page.getByRole('heading', { name: c.stateOfflineTitle })).toBeVisible();
+  await capture(page, 'offline');
+});
+
+test('uses live global states with synthetic profiles', async ({ page, context }) => {
+  test.setTimeout(180000);
+  const child = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts', '--request-in-app'], {
+    env: { ...process.env, APP_ENV: 'test' },
+    stdio: ['pipe', 'pipe', 'inherit'],
+  });
+  const lines = createInterface({ input: child.stdout });
+  try {
+    await Promise.race([once(lines, 'line'), once(child, 'exit').then(() => {
+      throw new Error('Loopback API exited before sign-in');
+    })]);
+    async function post(path: string, data: object, status = 200) {
+      const response = await context.request.post('/consumer/' + path, { data, headers: { origin } });
+      if (status === 200) expect(response.ok(), path + ' returned ' + response.status()).toBe(true);
+      else expect(response.status()).toBe(status);
+      return response.json();
+    }
+    const { test_code: code } = await post('otp/request', { channel: 'phone', identifier: fixturePhone });
+    const otp = { channel: 'phone', identifier: fixturePhone, locale: 'en' };
+    const wrong = code === '000000' ? '000001' : '000000';
+    for (const remaining of [4, 3, 2]) {
+      expect(await post('otp/verify', { ...otp, code: wrong }, 401)).toMatchObject({ error: 'invalidCode', remaining });
+    }
+    await post('otp/verify', { ...otp, code });
+    const [self] = await (await context.request.get('/consumer/profiles')).json();
+    await post('profiles/' + self.id + '/switch', {});
+
+    await page.goto('/more/me/family?lang=en');
+    await expect(page.getByRole('heading', { name: c.stateFamilyTitle })).toBeVisible();
+    await capture(page, 'family-empty');
+    await page.getByRole('searchbox', { name: c.peopleBirthPlace }).fill('Xyztown');
+    await expect(page.getByRole('heading', { name: c.statePlaceTitle })).toBeVisible();
+    await capture(page, 'place-not-found');
+
+    async function add(name: string, city: string, date: string, time?: string) {
+      const [place] = await (await context.request.get('/consumer/places?q=' + city)).json();
+      return post('profiles', {
+        display_name: name, relation: 'other', adult_permission: true, local_date: date,
+        ...(time && { local_time: time }), time_precision: time ? 'known' : 'unknown', place_id: place.id,
+      });
+    }
+    const asha = await add('Asha', 'Bengaluru', '1999-01-20', '14:00');
+    const dev = await add('Dev', 'Chennai', '1995-01-05');
+    await post('profiles/' + asha.id + '/switch', {});
+    await page.evaluate(key => localStorage.removeItem(key), consumerStorageKey);
+    await seedWorkChoices(page, asha.id, dev.id);
+    const homeFeed = (url: URL) => url.pathname === '/consumer/home' && url.searchParams.has('areas');
+    await page.route(homeFeed, route => route.fulfill({ status: 500, json: { error: 'unavailable' } }));
+    await page.goto('/?lang=en');
+    const homeEntry = page.getByText(c.homeV14PickSkip, { exact: true }).or(page.getByRole('heading', { name: c.stateErrorTitle }));
+    await expect(homeEntry.first()).toBeVisible();
+    if (await page.getByText(c.homeV14PickSkip, { exact: true }).isVisible()) await pickWork(page);
+    await expect(page.getByRole('heading', { name: c.stateErrorTitle })).toBeVisible();
+    await capture(page, 'could-not-load');
+    await page.unroute(homeFeed);
+
+    let releaseHome!: () => void;
+    const holdHome = new Promise<void>(resolve => { releaseHome = resolve; });
+    await page.route(homeFeed, async route => { await holdHome; await route.continue(); });
+    await page.getByRole('button', { name: c.homeLiveRetry }).click();
+    try {
+      await expect(page.locator('.state-loading-home .state-loading-block')).toHaveCount(3);
+      await capture(page, 'home-loading');
+    } finally {
+      releaseHome();
+    }
+    await page.unroute(homeFeed, undefined);
+    await expect(page.locator('.v14-profile')).toContainText('Asha');
+    await expect(page.locator('.v14-header')).toContainText('Bengaluru');
+    await expect(page.locator('#home-answer')).toBeVisible();
+    await page.getByRole('button', { name: /Asha/ }).first().click();
+    await page.getByRole('button', { name: /Dev/ }).last().click();
+    await expect(page.locator('.v14-profile')).toContainText('Dev');
+    let releaseChart!: () => void;
+    const holdChart = new Promise<void>(resolve => { releaseChart = resolve; });
+    const chartFeed = (url: URL) => url.pathname === '/consumer/chart';
+    await page.route(chartFeed, async route => { await holdChart; await route.continue(); });
+    await page.goto('/chart?lang=en');
+    try {
+      await expect(page.getByText(c.statePlacing)).toBeVisible();
+      const chartLoading = page.locator('.state-loading-chart');
+      await expect(chartLoading.locator('.state-segments')).toHaveText(c.chartSouth + c.chartNorth);
+      await capture(page, 'chart-loading');
+    } finally {
+      releaseChart();
+    }
+    await expect(page.getByText(c.chartAddBirthTime).first()).toBeVisible({ timeout: 30000 });
+
+    await page.unroute(chartFeed);
+    await page.goto('/chart/dasha?lang=en');
+    await page.getByRole('radio', { name: 'Ashtottari', exact: true }).check();
+    await expect(page.getByRole('heading', { name: c.statePeriodTitle })).toBeVisible();
+    await capture(page, 'coming-soon');
+
+    await page.goto('/ask?lang=en');
+    await page.getByRole('button', { name: c.askMenu }).click();
+    await expect(page.getByRole('heading', { name: c.stateQuestionsTitle })).toBeVisible();
+    await capture(page, 'questions-empty');
+
+    await page.goto('/more/me/family?lang=en');
+    const ashaRow = page.locator('.people-profiles li').filter({ has: page.getByText('Asha', { exact: true }) });
+    await ashaRow.getByRole('button', { name: c.meEditBirth }).click();
+    const editor = page.getByRole('dialog', { name: 'Edit Asha' });
+    await expect(editor.getByLabel(c.dsName)).toHaveValue('Asha');
+    await editor.getByRole('button', { name: c.meLaneSave }).click();
+    await expect(editor.getByRole('status').filter({ hasText: c.stateSaved })).toBeVisible();
+    await capture(page, 'saved-toast');
+
+    await page.goto('/more/brands/cars?lang=en');
+    await page.getByRole('searchbox').fill('Zxy');
+    await expect(page.getByRole('heading', { name: 'No brand called “Zxy”' })).toBeVisible();
+    await capture(page, 'brand-not-found');
+
+    // The existing page can render a locally saved day while its connection is lost.
+    await post('profiles/' + asha.id + '/switch', {});
+    await page.evaluate(key => localStorage.removeItem(key), consumerStorageKey);
+    await page.goto('/?lang=en');
+    await expect(page.locator('#home-answer')).toBeVisible();
+    await context.setOffline(true);
+    try {
+      await expect(page.getByText(c.stateSavedDay, { exact: true })).toBeVisible();
+      await expect(page.locator('.v14-profile')).toContainText('Asha');
+      await capture(page, 'saved-day');
+    } finally {
+      await context.setOffline(false);
+    }
+
+    await page.route('**/consumer/profiles?details=1', route => route.fulfill({ status: 401, json: {} }));
+    await page.goto('/more/me/family?lang=en');
+    await expect(page.getByRole('dialog', { name: c.stateSessionTitle })).toBeVisible();
+    await capture(page, 'session-expired');
+  } finally {
+    lines.close();
+    if (child.exitCode === null) {
+      const exited = once(child, 'exit');
+      child.kill('SIGTERM');
+      await exited;
+    }
+  }
+});

@@ -1,5 +1,6 @@
 'use client';
 
+import { StateMessage } from '../global-states';
 import { localizedDateTime } from '../../lib/time-range';
 import { deviceEpoch, deviceKey, saveConsumer, savedConsumer } from '../../lib/consumer-device';
 import { useDailyView } from '../../lib/use-daily-view';
@@ -147,6 +148,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   const [consentError, setConsentError] = useState(false);
   const [savingConsent, setSavingConsent] = useState(false);
   const [error, setError] = useState('');
+  const [aiUnavailable, setAiUnavailable] = useState(false);
   const [retryQuestion, setRetryQuestion] = useState<string>();
   const [historyOpen, setHistoryOpen] = useState(false);
   const [history, setHistory] = useState<AskHistory['questions']>();
@@ -416,11 +418,20 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
         if (remaining === 0) setLimited(daily);
         else setError(c.askBurstLimit);
       } else {
+        setAiUnavailable(e === 503);
         setError(e === 429 ? c.askBurstLimit : c.askLiveError);
         setRetryQuestion(e === 429 ? undefined : question);
       }
     } finally {
       if (!signal.aborted) setPending(undefined);
+    }
+  }
+
+  function retryFailedQuestion(question: string) {
+    if (submit(question)) {
+      setError('');
+      setAiUnavailable(false);
+      setRetryQuestion(undefined);
     }
   }
 
@@ -575,7 +586,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
       <Button disabled={savingConsent} onClick={() => void decide(true)}>{c.askConsentYes}</Button>
       <Button variant="ghost" disabled={savingConsent} onClick={() => void decide(false)}>{c.askConsentNo}</Button>
     </Sheet>
-    <Sheet open={historyOpen} title={historyThread ? c.askHistoryReadOnly : c.askHistory} closeLabel={c.closeSheet} onClose={closeHistory}>
+    <Sheet open={historyOpen} title={historyThread ? c.askHistoryReadOnly : c.stateQuestions} closeLabel={c.closeSheet} onClose={closeHistory}>
       {historyPending ? <Skeleton label={c.askHistory} /> : historyError ? <>
         <p role="alert">{c.askLiveError}</p>
         <Button onClick={() => { setHistoryThread(undefined); void loadHistory(); }}>{c.homeLiveRetry}</Button>
@@ -596,7 +607,9 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
           <Button variant="ghost" onClick={() => {
             if (window.confirm(c.askHistoryConfirm)) void loadHistory(undefined, true);
           }}>{c.askHistoryDelete}</Button>
-        </> : <p>{c.askHistoryEmpty}</p>}
+        </> : <StateMessage icon="chat" title={c.stateQuestionsTitle} body={c.stateQuestionsBody}>
+          <Button onClick={closeHistory}>{c.homeAskQuestion}</Button>
+        </StateMessage>}
       </>}
     </Sheet>
     <Sheet open={Boolean(limited)} title={limited
@@ -606,13 +619,10 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
         month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
       }).format(new Date(limited.resetAt)))}</p>}
     </Sheet>
-    <Sheet open={Boolean(error)} title={error} closeLabel={c.closeSheet} onClose={() => setError('')}>
-      {retryQuestion && <Button onClick={() => {
-        if (submit(retryQuestion)) {
-          setError('');
-          setRetryQuestion(undefined);
-        }
-      }}>{c.homeLiveRetry}</Button>}
+    <Sheet open={Boolean(error)} title={aiUnavailable ? c.navAsk : error} closeLabel={c.closeSheet} onClose={() => { setError(''); setAiUnavailable(false); }}>
+      {aiUnavailable ? <StateMessage icon="pause" tone="warn" title={c.stateAskTitle} body={c.stateAskBody}>
+        {retryQuestion && <Button onClick={() => retryFailedQuestion(retryQuestion)}>{c.homeLiveRetry}</Button>}
+      </StateMessage> : retryQuestion && <Button onClick={() => retryFailedQuestion(retryQuestion)}>{c.homeLiveRetry}</Button>}
     </Sheet>
   </AskScreen>;
 }

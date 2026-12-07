@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { Button, Card, EmptyState, GlyphIcon, Pill, Toast } from '@bhava360/ui';
+import { Button, Card, EmptyState, GlyphIcon, Chip, Toast } from '@bhava360/ui';
 import './global-states.css';
 
 type Icon = Parameters<typeof GlyphIcon>[0]['name'];
@@ -41,7 +41,7 @@ export function CouldNotLoad({ locale, retry }: { locale: Locale; retry?: () => 
   const c = catalogue(locale);
   return <StateMessage tone="warn" icon="info" title={c.stateErrorTitle} body={c.stateErrorBody}>
     {retry && <Button onClick={retry}>{c.homeLiveRetry}</Button>}
-    <StateLink secondary href={`/more?lang=${locale}#support`}>{c.stateHelp}</StateLink>
+    <StateLink secondary href={`/more?lang=${locale}#more-support`}>{c.stateHelp}</StateLink>
   </StateMessage>;
 }
 
@@ -53,10 +53,19 @@ export function ComingSoonState({ locale }: { locale: Locale }) {
   const c = catalogue(locale);
   return <div className="state-coming-soon">
     <Card>
-      <Pill>{c.comingSoon}</Pill>
+      <Chip>{c.comingSoon}</Chip>
       <h2>{c.statePeriodTitle}</h2>
       <p>{c.statePeriodBody}</p>
     </Card>
     <div className="state-loading-block" aria-hidden="true" />
   </div>;
+}
+
+export function RemindersOff({ locale }: { locale: Locale }) {
+  const c = catalogue(locale);
+  return <aside className="state-warning">
+    <strong>{c.stateRemindTitle}</strong>
+    <p>{c.stateRemindBody}</p>
+    <Button disabled>{c.statePhoneSettings}</Button>
+  </aside>;
 }

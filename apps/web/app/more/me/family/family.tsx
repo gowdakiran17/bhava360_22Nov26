@@ -1,5 +1,6 @@
 'use client';
 
+import { StateLink, StateMessage } from '../../../global-states';
 import { localizedDateTime } from '../../../../lib/time-range';
 import { useEffect, useState, type FormEvent } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
@@ -7,6 +8,7 @@ import { Avatar, BottomNav, Sheet } from '@bhava360/ui';
 import { ConsumerError, consumer } from '../../../signin/consumer';
 import { optionalDate } from '../../../../lib/optional-date';
 import { BirthConsent, BirthDateFields, BirthTimeFields, precisionLabels, SelectField } from '../birth-fields';
+import { profileLimit } from '../profile';
 import { BirthForm } from '../birth-form';
 import { PlacePicker, type PlaceSelection } from '../place-picker';
 import { SignInCard } from '../../../signin/sign-in-card';
@@ -49,6 +51,7 @@ export function Family({ locale }: { locale: Locale }) {
   const [query, setQuery] = useState('');
   const [place, setPlace] = useState<PlaceSelection>();
   const [error, setError] = useState('');
+  const [capReached, setCapReached] = useState(false);
   const [actionError, setActionError] = useState('');
   const [pending, setPending] = useState(false);
   const [saved, setSaved] = useState<Profile>();
@@ -132,6 +135,10 @@ export function Family({ locale }: { locale: Locale }) {
       setChoice('');
       setSaved(profile);
     } catch (failure) {
+      if (failure instanceof ConsumerError && failure.key === 'profileCap') {
+        setCapReached(true);
+        return;
+      }
       if (failure instanceof ConsumerError && failure.key === 'chooseTime')
         setChoiceRequired(true);
       setError(
@@ -162,7 +169,7 @@ export function Family({ locale }: { locale: Locale }) {
   return (
     <main className="phone-shell people" lang={locale}>
       <header className="people-bar">
-        <a href={href('/more/me')}>‹ {c.meTitle}</a>
+        <a href={href('/more/me')} aria-label={c.dsBack}>‹ {c.meTitle}</a>
         <span className="people-brand">
           Bhava<em>360</em>
         </span>
@@ -183,9 +190,8 @@ export function Family({ locale }: { locale: Locale }) {
         <header className="people-hero">
           <p>{c.peopleTitle}</p>
           <h1>
-            {c.peopleHeading}
-            <br />
-            <em>{c.peopleHeadingAccent}</em>
+            {profiles.length === 1 && profiles[0]?.relation === 'self' ? c.stateFamily : c.peopleHeading}
+            {!(profiles.length === 1 && profiles[0]?.relation === 'self') && <><br /><em>{c.peopleHeadingAccent}</em></>}
           </h1>
           {auth === 'in' && (
             <span>{c.peopleCount.replace('{n}', String(profiles.length))}</span>
@@ -203,7 +209,11 @@ export function Family({ locale }: { locale: Locale }) {
         )}
         {auth === 'in' && (
           <>
-            <ul className="people-profiles people-card">
+            {profiles.length === 1 && profiles[0]?.relation === 'self' &&
+              <StateMessage icon="family" title={c.stateFamilyTitle} body={c.stateFamilyBody}>
+                <StateLink href="#family-profile-form">{c.stateAdd}</StateLink>
+              </StateMessage>}
+            <ul id="manage-profiles" className="people-profiles people-card">
               {profiles.map((row) => {
                 const relation =
                   relationLabels[row.relation as keyof typeof relationLabels];
@@ -406,16 +416,25 @@ export function Family({ locale }: { locale: Locale }) {
       />
       <Sheet
         open={!!sheet}
-        title={sheet ? c[sheet] : ''}
+        title={sheet === 'meEditBirth' && editing ? c.stateEdit.replace('{name}', () => editing.display_name) : sheet ? c[sheet] : ''}
         closeLabel={c.closeSheet}
         onClose={() => setSheet(undefined)}
       >
         {sheet === 'meEditBirth' && editing ? <BirthForm key={editing.id} profile={editing} locale={locale} savedCity={editing.city}
-          onSave={() => { setSheet(undefined); refresh(value => value + 1); }} />
+          onSave={() => { refresh(value => value + 1); }} />
           : sheet === 'peopleInvite' ? <>
             <p>{c.meLaneFamilyInvite}</p>
             <a href="#family-profile-form" onClick={() => setSheet(undefined)}>{c.addProfile}</a>
           </> : <p>{c.meLaneFamilyRemove}</p>}
+      </Sheet>
+      <Sheet open={capReached} title={c.settingsProfiles} closeLabel={c.closeSheet} onClose={() => setCapReached(false)}>
+        <StateMessage icon="family" title={c.stateLimitTitle.replace('{count}', new Intl.NumberFormat(locale).format(profileLimit))}
+          body={c.stateLimitBody.replace('{count}', new Intl.NumberFormat(locale).format(profileLimit))}>
+          <button type="button" className="global-state-link" onClick={() => {
+            setCapReached(false);
+            document.getElementById('manage-profiles')?.scrollIntoView();
+          }}>{c.stateManage}</button>
+        </StateMessage>
       </Sheet>
     </main>
   );

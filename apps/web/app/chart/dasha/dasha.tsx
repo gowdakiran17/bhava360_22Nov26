@@ -1,9 +1,10 @@
 'use client';
 
+import { ComingSoonState } from '../../global-states';
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react';
 import { catalogue, chartDivisionCatalogue, dashaCatalogue, type Locale } from '@bhava360/i18n';
 import { useRouter } from 'next/navigation';
-import { BottomNav, Chip, GlyphIcon, SegmentedControl, Sheet } from '@bhava360/ui';
+import { BottomNav, GlyphIcon, SegmentedControl, Sheet } from '@bhava360/ui';
 import { addSaved, listSaved, removeSaved, savedChangeEvent, type SavedItems } from '../../saved/store';
 import type { DashaDTO } from '../../../../api/src/consumer/dasha';
 import { ChartFeedStatus, ChartProfile, useChartFeed } from '../live-feed';
@@ -182,6 +183,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
   }}><GlyphIcon name="plus" size={17} />{sample ? c.add : division.chartAddOwnEvent}</button>;
   const lifeEvents = [...upcoming, ...personal].sort((a, b) => a.date.localeCompare(b.date));
 
+  const [comingSoon, setComingSoon] = useState(false);
   return <main className="phone-shell dasha-shell" lang={locale}>
     <header className="dasha-header">
       <a href={href(view === 'timeline' ? '/chart' : root)} aria-label={c.back}><GlyphIcon name="back" size={23} /></a>
@@ -192,19 +194,22 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
     <ChartProfile className="dasha-sample" locale={locale} {...live} caption={sample && c.sample} />
     <div className="dasha-content">
       {view === 'timeline' && !sample && <div className="dasha-systems">
-        <SegmentedControl<DashaSystem> label={c.dashaSystemLabel} value={system}
+        <SegmentedControl<DashaSystem | 'ashtottari'> label={c.dashaSystemLabel} value={comingSoon ? 'ashtottari' : system}
           options={[
             { key: 'vimshottari', label: c.dashaSystemVimshottari },
+            { key: 'ashtottari', label: c.dashaSystemAshtottari },
             { key: 'yogini', label: c.dashaSystemYogini },
             { key: 'chara', label: c.dashaSystemChara },
           ]}
-          onChange={selected => router.push(href(root, selected), { scroll: false })} />
-        <Chip disabled>{c.dashaSystemAshtottariComingSoon
-          .replace('{system}', c.dashaSystemAshtottari).replace('{status}', nav.comingSoon)}</Chip>
+          onChange={selected => {
+            setComingSoon(selected === 'ashtottari');
+            if (selected !== 'ashtottari') router.push(href(root, selected), { scroll: false });
+          }} />
       </div>}
-      {display && !sample && !alternate && <p className="dasha-intro">{nav.learnDashaMeaning}</p>}
-      {(!display || emptySystem) && <ChartFeedStatus locale={locale} title={title} {...live} emptyLabel={display?.empty} />}
-      {display && !emptySystem && view === 'timeline' && <>
+      {comingSoon && <ComingSoonState locale={locale} />}
+      {!comingSoon && display && !sample && !alternate && <p className="dasha-intro">{nav.learnDashaMeaning}</p>}
+      {!comingSoon && (!display || emptySystem) && <ChartFeedStatus locale={locale} title={title} {...live} emptyLabel={display?.empty} />}
+      {!comingSoon && display && !emptySystem && view === 'timeline' && <>
         {alternate ? (currentMain ? <section className="dasha-panel dasha-hero">
           <p className="dasha-label">{c.now} · {format(display.today, { day: 'numeric', month: 'short', year: 'numeric' })}</p>
           <h2>{currentMain.lord}</h2>

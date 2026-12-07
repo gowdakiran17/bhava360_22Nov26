@@ -1,5 +1,6 @@
 'use client';
 
+import { RemindersOff, StateMessage } from '../global-states';
 import { useEffect, useState } from 'react';
 import { catalogue, notificationsCatalogue, type Locale } from '@bhava360/i18n';
 import { Button, GlyphIcon, Sheet, Skeleton } from '@bhava360/ui';
@@ -176,7 +177,8 @@ export function useNotifications(locale: Locale, active: string | null | undefin
     bellLabel: c.settingsNotifications,
     bellDescription: unseen.length ? copy.unread : undefined,
     onBell: () => setOpened({ profile, ids: new Set() }),
-    sheet: <Sheet open={open} onClose={close} title={c.settingsNotifications} closeLabel={c.closeSheet}>
+    sheet: <Sheet open={open} onClose={close} title={c.devGalleryAlerts} closeLabel={c.closeSheet}>
+      {typeof Notification !== 'undefined' && Notification.permission === 'denied' && <RemindersOff locale={locale} />}
       {visible.length ? <>
         <ul className="notice-list">
           {visible.map(item => <li key={item.id}>
@@ -191,10 +193,7 @@ export function useNotifications(locale: Locale, active: string | null | undefin
           </li>)}
         </ul>
         <div><Button variant="secondary" onClick={() => record(items, true)}>{copy.clear}</Button></div>
-      </> : profile && !calendarReady ? <Skeleton label={c.settingsNotifications} /> : <div className="notice-empty">
-        <p>{copy.empty}</p>
-        <a href={'/more/me?lang=' + locale + '#me-reminders'} onClick={close}>{c.meReminders}</a>
-      </div>}
+      </> : profile && !calendarReady ? <Skeleton label={c.settingsNotifications} /> : <StateMessage icon="bell" title={c.stateNoticeTitle} body={c.stateNoticeBody} />}
     </Sheet>,
   };
 }

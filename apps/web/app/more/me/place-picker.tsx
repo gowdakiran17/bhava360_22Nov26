@@ -1,5 +1,6 @@
 'use client';
 
+import { StateMessage } from '../../global-states';
 import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { consumer } from '../../signin/consumer';
@@ -107,7 +108,7 @@ export function PlacePicker({ locale, value, selection, savedCity, onChange }: {
     <div className="people-place-picker">
       <label className="people-place">
         <span>{c.peopleBirthPlace}</span>
-        <input type="search" maxLength={120} autoComplete="off" value={value} placeholder={c.peopleCity}
+        <input type="search" maxLength={120} autoComplete="off" value={value} placeholder={c.statePlaceSearch}
           onChange={event => {
             setResult(undefined);
             setManual(false);
@@ -120,7 +121,7 @@ export function PlacePicker({ locale, value, selection, savedCity, onChange }: {
       </label>
       {selection && <p>{value} ✓</p>}
       {current?.rows === null && <p role="alert">{c.unavailable}</p>}
-      {current?.rows?.length === 0 && <p role="status">{c.peopleNoPlace}</p>}
+      {current?.rows?.length === 0 && <div role="status"><StateMessage icon="pin" title={c.statePlaceTitle} body={c.statePlaceBody} /></div>}
       {!!current?.rows?.length && (
         <ul className="people-matches">
           {current.rows.map(row => (

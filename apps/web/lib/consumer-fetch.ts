@@ -13,10 +13,16 @@ const pending = new Map<string, Promise<Response>>();
 
 function network(path: string, init: RequestInit) {
   const timeout = AbortSignal.timeout(consumerTimeoutMs);
+  const signedIn = consumerScope();
   return fetch('/consumer/' + path, {
     cache: 'no-store',
     ...init,
     signal: init.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
+  }).then(response => {
+    if (response.status === 401 && signedIn && !path.startsWith('otp/')) {
+      window.dispatchEvent(new Event('bhava360:session-expired'));
+    }
+    return response;
   });
 }
 

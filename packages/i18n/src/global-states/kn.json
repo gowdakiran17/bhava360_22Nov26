@@ -26,6 +26,7 @@
   "stateWrongTitle": "ಆ ಕೋಡ್ ಹೊಂದಿಕೆಯಾಗಲಿಲ್ಲ",
   "stateWrongBody": "ಕೋಡ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "stateTriesLeft": "ಇನ್ನೂ {count} ಪ್ರಯತ್ನಗಳು ಉಳಿದಿವೆ.",
+  "stateOneTryLeft": "ಇನ್ನೂ 1 ಪ್ರಯತ್ನ ಉಳಿದಿದೆ.",
   "stateLockedTitle": "ಹಲವು ಬಾರಿ ಪ್ರಯತ್ನಿಸಲಾಗಿದೆ",
   "stateLockedBody": "ನಿಮ್ಮ ಸುರಕ್ಷತೆಗಾಗಿ, ಹೊಸ ಕೋಡ್ ಕೇಳುವ ಮೊದಲು 10 ನಿಮಿಷ ಕಾಯಿರಿ.",
   "statePeriodTitle": "ಅಷ್ಟೋತ್ತರಿ ಅವಧಿಗಳು",

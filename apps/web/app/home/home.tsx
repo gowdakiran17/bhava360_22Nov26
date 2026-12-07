@@ -1,4 +1,5 @@
 'use client';
+import { LoadState, CouldNotLoad } from '../global-states';
 import { useNotifications } from '../notifications/sheet';
 import { useDailyView } from '../../lib/use-daily-view';
 import { localizedDateTime } from '../../lib/time-range';
@@ -11,7 +12,6 @@ import {
   GlyphIcon,
   Card,
   ProfileSwitcher,
-  Skeleton,
 } from '@bhava360/ui';
 import type { HomeDTO } from '../../../api/src/consumer/home';
 import { fill } from './chrome';
@@ -21,7 +21,7 @@ import { areaOptions, homeQuery, readHomeChoice, visitProfile, writeHomeChoice, 
 import { liveDayView } from './day-live';
 import { homeShareText, remindHomeDay, shareHomeDay } from './day-actions';
 import { Sheet } from '@bhava360/ui';
-import { savedConsumer } from '../../lib/consumer-device';
+import { deviceKey, deviceSession, saveConsumer, savedConsumer } from '../../lib/consumer-device';
 import type { PanchangDTO } from '../../../api/src/consumer/panchang';
 import { SignInCard } from '../signin/sign-in-card';
 import { onboardingLinks } from '../welcome/navigation';
@@ -38,6 +38,8 @@ interface View {
   area?: Area;
   cached?: PanchangDTO;
   recent?: string[];
+  savedAt?: string;
+  offline?: boolean;
   auth?: 'signed-in' | 'signed-out';
 }
 const initial: View = {
@@ -75,7 +77,15 @@ export function Home(props: Props) {
         if (id === current.current && cached.profileId === profileId) setView(view => ({ ...view, cached }));
       }).catch(() => {});
     }
+    function restoreSaved() {
+      if (navigator.onLine || !deviceSession()?.active_profile_id) return false;
+      const cached = savedConsumer<View>('view:home-day', props.locale, true);
+      if (!cached?.data?.feed || cached.active !== deviceSession()?.active_profile_id) return false;
+      setView({ ...cached, offline: true });
+      return true;
+    }
     async function load() {
+      if (restoreSaved()) return;
       setView(v => v.state === 'ready' ? v : { ...v, state: 'loading', data: null });
       let profileId: string | null = null;
       try {
@@ -109,23 +119,32 @@ export function Home(props: Props) {
             throw 503;
           }
           setChanging(false);
-          setView({ ...base, data, state: data.feed ? 'ready' : 'empty' });
+          const next: View = { ...base, data, state: data.feed ? 'ready' : 'empty', savedAt: new Date().toISOString() };
+          const key = deviceKey('view:home-day', props.locale);
+          if (data.feed && key?.profile === data.profileId) saveConsumer(key, next);
+          setView(next);
           if ((!area || !data.feed) && !base.cached) loadPanchang(base.active);
         }
       } catch (e) {
         if (id === current.current) {
           setChanging(false);
+          if (restoreSaved()) return;
           setView((v) =>
             e === 401
               ? { ...initial, state: 'empty', auth: 'signed-out' }
-              : { ...v, data: null, state: e === 409 ? 'empty' : 'error' },
+              : { ...v, data: e === 409 ? null : v.data, state: e === 409 ? 'empty' : 'error' },
           );
           if (profileId && e !== 401 && e !== 409) loadPanchang(profileId);
         }
       }
     }
     void load();
+    const reconnect = () => refresh(value => value + 1);
+    window.addEventListener('offline', reconnect);
+    window.addEventListener('online', reconnect);
     return () => {
+      window.removeEventListener('offline', reconnect);
+      window.removeEventListener('online', reconnect);
       ++current.current;
       abort.abort();
     };
@@ -204,7 +223,7 @@ export function HomeView({
   const model = liveDayView(data, view.cached, locale, view.area, instant);
   const refetched = useRef({ key: '', at: 0 });
   useEffect(() => {
-    if (!data?.feed) return;
+    if (!data?.feed || view.offline) return;
     const tick = () => setNowUtc(new Date().toISOString());
     const visible = () => { if (!document.hidden) tick(); };
     tick();
@@ -214,9 +233,9 @@ export function HomeView({
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', visible);
     };
-  }, [data?.feed]);
+  }, [data?.feed, view.offline]);
   useEffect(() => {
-    if (!data?.feed?.panchang || !instant) return;
+    if (!data?.feed?.panchang || !instant || view.offline) return;
     const p = data.feed.panchang;
     const expiry = [p.tithi.until, p.nakshatra.until, p.yoga.until, p.karana?.until, data.feed.lifeArea?.headlineUntil]
       .filter((utc): utc is string => Boolean(utc))
@@ -228,7 +247,7 @@ export function HomeView({
     if (day === originalDay && !(at >= expiry) || refetched.current.key === key && at - refetched.current.at < 300000) return;
     refetched.current = { key, at };
     retry();
-  }, [data, instant, retry]);
+  }, [data, instant, retry, view.offline]);
   const addHref = onboardingLinks(locale).add;
   const addFirst = state === 'empty' && view.auth === 'signed-in' && !view.profiles.length;
   const name = view.profiles.find(profile => profile.id === view.active)?.name;
@@ -273,8 +292,8 @@ export function HomeView({
           <b>{Array.from(name)[0]}</b> {name} <GlyphIcon name="down" size={14} />
         </button>
         {recent.map(profile => <button type="button" className="v14-avatar" key={profile.id}
-          aria-label={fill(c.homeV14SwitchTo, { name: profile.name })} onClick={() => select(profile.id)}>{Array.from(profile.name)[0]}</button>)}
-        <button type="button" className="v14-add" aria-label={c.peopleAdd} onClick={add}><GlyphIcon name="plus" size={16} /></button>
+          aria-label={fill(c.homeV14SwitchTo, { name: profile.name })} disabled={view.offline} onClick={() => select(profile.id)}>{Array.from(profile.name)[0]}</button>)}
+        <button type="button" className="v14-add" aria-label={c.peopleAdd} disabled={view.offline} onClick={add}><GlyphIcon name="plus" size={16} /></button>
         <button type="button" className="v14-bell" aria-label={c.settingsNotifications} onClick={notices.onBell}
           aria-description={notices.bellDescription} data-unread={notices.bellDescription ? true : undefined}><GlyphIcon name="bell" size={18} /></button>
       </div>
@@ -285,19 +304,26 @@ export function HomeView({
       {data?.feed?.lifeArea?.festival && <span className="v14-chip v14-festival">{data.feed.lifeArea.festival}</span>}
       <div className="v14-area-chips" role="group" aria-label={c.homeV14ChipsAria}>
         {view.choice?.areas.map(area => <button type="button" className="v14-chip" key={area}
-          aria-pressed={view.area === area} onClick={() => selectArea?.(area)}>{c[`homeV14Chip${areaOptions[area].label}`]}</button>)}
-        <button type="button" className="v14-chip v14-change" onClick={() => setEditing(true)}>{c.homeV14Change}</button>
+          aria-pressed={view.area === area} disabled={view.offline} onClick={() => selectArea?.(area)}>{c[`homeV14Chip${areaOptions[area].label}`]}</button>)}
+        <button type="button" className="v14-chip v14-change" disabled={view.offline} onClick={() => setEditing(true)}>{c.homeV14Change}</button>
       </div>
     </header> : <Hero greeting={c.appName} detail={null} art={<span className="today-sun" aria-hidden="true" />}
       bar={<AppBar {...bar} appName={c.appName} />} />}
+    {view.offline && <aside className="state-warning" role="status">
+      <strong>{c.stateSavedDay}</strong>
+      {view.savedAt && <p>{fill(c.stateSavedAt, { time: localizedDateTime(locale, {
+        hour: 'numeric', minute: '2-digit', timeZone: data?.timeZone,
+      })(new Date(view.savedAt)) })}</p>}
+    </aside>}
     {view.auth === 'signed-out' ? <SignInCard locale={locale} /> : addFirst ?
       <div className="home-add-first"><Card>
         <span className="home-add-first-icon"><GlyphIcon name="plus" size={24} /></span>
         <h2>{c.homeAddFirstTitle}</h2><p>{c.welcomeAddHint}</p><a href={addHref}>{c.welcomeAdd}</a>
-      </Card></div> : state === 'loading' ? <div className="today-content"><Skeleton label={c.homeV13Day} /></div>
+      </Card></div> : state === 'loading' ? <LoadState locale={locale} kind="home" />
+        : state === 'error' && !data && !view.cached ? <CouldNotLoad locale={locale} retry={retry} />
         : <DayView key={view.active ?? ''} locale={locale} model={model} retry={state === 'error' || model.lowData ? retry : undefined}
-          onChoose={choose && (() => setEditing(true))} remind={remind}
-          share={shareLine ? () => { setShareName(false); setShareOpen(true); } : undefined} />}
+          onChoose={!view.offline && choose ? (() => setEditing(true)) : undefined} remind={view.offline ? undefined : remind}
+          share={!view.offline && shareLine ? () => { setShareName(false); setShareOpen(true); } : undefined} />}
     {status && <p role="status">{status}</p>}
     <Sheet open={shareOpen} title={c.homeV14Share} closeLabel={c.homeV13Done} onClose={() => setShareOpen(false)}>
       <p>{c.homeV14ShareHint}</p>
@@ -310,7 +336,7 @@ export function HomeView({
     </Sheet>
     <footer>{c.footer}{data?.city && <><br />{fill(c.homeTimesPlaceFor, { place: data.city })}</>}</footer>
     <ProfileSwitcher locale={locale} selected={view.active ?? ''} open={switching} onClose={() => setSwitching(false)}
-      onSelect={select} profiles={view.profiles} onAdd={add} addLabel={c.peopleAdd} />
+      onSelect={view.offline ? () => setSwitching(false) : select} profiles={view.profiles} onAdd={view.offline ? undefined : add} addLabel={c.peopleAdd} />
     {notices.sheet}
   </div>;
 }

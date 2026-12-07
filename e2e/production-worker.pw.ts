@@ -43,7 +43,7 @@ test('first visit installs offline styles and serves styled navigation without c
   await page.goto('/planning');
   await expect(page.getByRole('heading', { name: 'Offline' })).toBeVisible();
   await expect(page.locator('main')).toHaveCSS('max-width', '390px');
-  await expect(page.locator('main')).toContainText('You appear to be offline.');
+  await expect(page.locator('main')).toContainText('Connect to see today’s panchang.');
 });
 
 test('published install and Apple icons decode at their declared sizes offline', async ({

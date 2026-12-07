@@ -108,3 +108,25 @@
 .state-saved-toast .ds-toast {
   z-index: 100;
 }
+.state-session {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  z-index: 110;
+  background: var(--bg);
+}
+.state-offline-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.state-offline-rows dd {
+  margin: 0;
+  text-align: end;
+}

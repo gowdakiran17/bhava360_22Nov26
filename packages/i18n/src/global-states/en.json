@@ -26,6 +26,7 @@
   "stateWrongTitle": "That code didn’t match",
   "stateWrongBody": "Check the code and try again.",
   "stateTriesLeft": "{count} tries left.",
+  "stateOneTryLeft": "1 try left.",
   "stateLockedTitle": "Too many tries",
   "stateLockedBody": "For your safety, please wait 10 minutes before asking for a new code.",
   "statePeriodTitle": "Ashtottari periods",

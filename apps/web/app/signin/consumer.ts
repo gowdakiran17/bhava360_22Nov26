@@ -6,6 +6,7 @@ export class ConsumerError extends Error {
     readonly status: number,
     readonly key?: string,
     message?: string,
+    readonly remaining?: number,
   ) {
     super(message);
   }
@@ -28,6 +29,7 @@ export async function consumer<T>(
   }, locale);
   const data = await response.json().catch(() => null);
   if (!response.ok)
-    throw new ConsumerError(response.status, data?.error, data?.message);
+    throw new ConsumerError(response.status, data?.error, data?.message,
+      typeof data?.remaining === 'number' ? data.remaining : undefined);
   return data;
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { StateLink, StateMessage } from './global-states';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { catalogue, type Locale } from '@bhava360/i18n';
@@ -12,9 +13,17 @@ export function ConsumerNavigation({ locale }: { locale: Locale }) {
   const router = useRouter();
   const path = usePathname();
   const search = useSearchParams()?.toString();
+  const sessionDialog = useRef<HTMLDialogElement>(null);
+  const [expired, setExpired] = useState(false);
   const [loading, setLoading] = useState<{ href: string; phase: number }>();
   const tapped = useRef<HTMLAnchorElement>(null);
   const c = catalogue(locale);
+
+  useEffect(() => {
+    const expire = () => setExpired(true);
+    window.addEventListener('bhava360:session-expired', expire);
+    return () => window.removeEventListener('bhava360:session-expired', expire);
+  }, []);
 
   useEffect(() => {
     if (!consumerScope()) invalidateDevice();
@@ -64,6 +73,16 @@ export function ConsumerNavigation({ locale }: { locale: Locale }) {
     };
   }, [href]);
 
+  useEffect(() => {
+    if (expired && !sessionDialog.current?.open) sessionDialog.current?.showModal();
+  }, [expired]);
+
+  if (expired) return <dialog ref={sessionDialog} onCancel={event => event.preventDefault()} className="state-fullpage state-session" aria-modal="true"
+    aria-label={c.stateSessionTitle}>
+    <StateMessage icon="lockx" title={c.stateSessionTitle} body={c.stateSessionBody}>
+      <StateLink href={`/signin?lang=${locale}`}>{c['admin.signIn']}</StateLink>
+    </StateMessage>
+  </dialog>;
   if (!loading) return null;
   return (
     <div className="route-loading">

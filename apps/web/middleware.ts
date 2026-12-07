@@ -21,17 +21,6 @@ export function middleware(request: NextRequest) {
   return NextResponse.next({ request: { headers } });
 }
 export const config = {
-  matcher: [
-    '/',
-    '/chart',
-    '/planning',
-    '/ask',
-    '/more',
-    '/offline',
-    '/dev/gallery',
-    '/dev/gallery/home',
-    '/dev/gallery/ask',
-    '/dev/gallery/chart',
-    '/design-system',
-  ],
+  // Give unknown consumer routes the same locale as known pages.
+  matcher: ['/((?!consumer|api|_next|.*\\..*).*)'],
 };

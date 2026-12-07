@@ -26,6 +26,7 @@
   "stateWrongTitle": "वह कोड मेल नहीं खाता",
   "stateWrongBody": "कोड जाँचकर फिर कोशिश करें।",
   "stateTriesLeft": "{count} कोशिशें बाकी हैं।",
+  "stateOneTryLeft": "1 कोशिश बाकी है।",
   "stateLockedTitle": "बहुत बार कोशिश की गई",
   "stateLockedBody": "अपनी सुरक्षा के लिए, नया कोड माँगने से पहले 10 मिनट इंतज़ार करें।",
   "statePeriodTitle": "अष्टोत्तरी दशाएँ",
