@@ -66,3 +66,5 @@ export { brandsNamesCopy } from './brands-names';
 export { decisionsPremiumCatalogue, type DecisionsPremiumKey } from './decisions-premium';
 export { notificationsCatalogue } from './notifications';
 export { chartDetailsCatalogue } from './chart-details';
+
+export { homeAreaTopics, isHomeArea, validHomeInterests, type HomeArea, type HomeInterests } from './home-areas';

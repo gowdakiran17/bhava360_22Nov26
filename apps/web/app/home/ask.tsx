@@ -4,12 +4,13 @@ import { SendIcon } from './illustrations';
 export function Ask({
   locale,
   href,
-  prompts, compact = false,
+  prompts, compact = false, hint,
 }: {
   locale: Locale;
   href: string;
   prompts: string[];
   compact?: boolean;
+  hint?: string;
 }) {
   const c = catalogue(locale);
   return (
@@ -22,7 +23,7 @@ export function Ask({
         {href.includes('?') && (
           <input type="hidden" name="lang" value={locale} />
         )}
-        <input id="home-question" name="question" maxLength={1000} placeholder={c.homeAskHint} />
+        <input id="home-question" name="question" maxLength={1000} placeholder={hint ?? c.homeAskHint} />
         <button aria-label={c.homeAskSend}>
           <SendIcon />
         </button>

@@ -1,5 +1,8 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { TodayModel, WindowRow } from './today';
+import type { DayAction, DayViewModel } from './day-view';
+import type { Area } from './choice';
+import { fill } from './chrome';
 export const profiles = ['Asha', 'Ravi', 'Meera', 'Kabir', 'Dev'].map(
   (name) => ({ id: name, name }),
 );
@@ -138,5 +141,140 @@ export function sampleToday(locale: Locale, unknown: boolean): TodayModel {
       local('What does my Mars phase mean for work?', 'ಮಂಗಳದ ಹಂತ ಕೆಲಸಕ್ಕೆ ಏನು ಸೂಚಿಸುತ್ತದೆ?', 'मंगल का दौर काम के लिए क्या बताता है?'),
       local('How can I handle Saturn’s last phase with money?', 'ಶನಿಯ ಕೊನೆಯ ಹಂತದಲ್ಲಿ ಹಣವನ್ನು ಹೇಗೆ ನಿಭಾಯಿಸಬಹುದು?', 'शनि के अंतिम चरण में धन कैसे संभालूँ?'),
     ],
+  };
+}
+
+// These scenarios exist only on the gated gallery route. Live Home never imports them.
+export function sampleAreaDay(
+  locale: Locale,
+  area: Area | undefined,
+  unknown: boolean,
+  copy: (key: string) => string,
+): DayViewModel {
+  const c = catalogue(locale);
+  const at = (hour: number, minute: number) => clock(locale, hour * 60 + minute);
+  const range = (h: number, m: number, endHour: number, endMinute: number) =>
+    at(h, m) + ' – ' + at(endHour, endMinute);
+  const date = (day: number) => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+    timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric',
+  }).format(new Date(Date.UTC(2026, 11, day)));
+  const business = area === 'business';
+  const family = area === 'family';
+  const tough = area === 'tough';
+  const suffix = business ? 'business' : family ? 'family' : tough ? 'tough' : 'work';
+  const tithi = { en: 'Krishna Chaturdashi', kn: 'ಕೃಷ್ಣ ಚತುರ್ದಶಿ', hi: 'कृष्ण चतुर्दशी' }[locale];
+  const moonStar = { en: 'Vishakha', kn: 'ವಿಶಾಖಾ', hi: 'विशाखा' }[locale];
+  const nextStar = { en: 'Anuradha', kn: 'ಅನುರಾಧಾ', hi: 'अनुराधा' }[locale];
+  const starChange = at(15, 48);
+  const nextDay = date(family ? 10 : 9);
+  const window = unknown ? range(15, 35, 17, 52) : family ? range(11, 3, 13, 36) : range(9, 20, 10, 46);
+  const todayWindow = range(9, 20, 10, 45);
+  const params = {
+    nextDay, window, day: nextDay, days: date(9) + ', ' + date(11),
+    gentleDays: date(8) + ', ' + date(10) + ', ' + date(12),
+    until: starChange, time: starChange, afterTime: at(15, 35), sunset: at(17, 52),
+    tithi, star: nextStar, child: 'Kabir', grownChild: 'Meera', steadyNames: 'Kabir, Meera',
+    quietNames: 'Ravi', others: 'Kabir, Meera', direction: c.homeV14DirEast,
+    weekday: c.homeV14WeekdayMon, rahuEnd: at(9, 20), yamaStart: at(10, 45),
+    vishtiEnd: at(15, 15), satiPhase: copy('v14-sati-phase-closing'),
+    counter: copy('v14-disha-counter-mon'), date: date(13),
+    yama: range(10, 45, 12, 10), gulika: range(13, 36, 15, 1),
+  };
+  const m = (key: string, overrides: Record<string, string> = {}) =>
+    fill(copy('v14-' + key), { ...params, ...overrides });
+  const routine = (key: string, text: string, tone: DayAction['tone'], overrides?: Record<string, string>): DayAction => ({
+    title: m('act-' + key + '-title'), detail: m('act-' + key + '-text' + text, overrides), tone,
+  });
+  const actions = !area ? undefined : family ? [
+    { title: fill(c.homeV14FamilyRow, { name: 'Kabir', relation: c.namesSon }), detail: m('fam-child-study'), tone: 'Steady' as const },
+    { title: fill(c.homeV14FamilyRow, { name: 'Meera', relation: c.meSister }), detail: m('fam-grown-marriage'), tone: 'Steady' as const },
+    { title: fill(c.homeV14FamilyRow, { name: 'Ravi', relation: c.mePartner }), detail: m('fam-quiet'), tone: 'Take care' as const },
+    { title: c.homeV14FamilySelf, detail: m('fam-self'), tone: 'Steady' as const },
+  ] : business ? [
+    routine('biz-client', '-later', 'another'), routine('biz-collect', '', 'Steady'),
+    routine('biz-trip', '', 'another'), routine('biz-sign', '', 'another'), routine('biz-purchase', '', 'another'),
+  ] : tough ? [
+    routine('tough-doctor', '', 'Steady', { window: todayWindow, afterTime: at(10, 45) }),
+    routine('tough-followup', '', 'Steady', { window: todayWindow }), routine('tough-hard', '', 'Steady'),
+    routine('tough-rest', '', 'Steady'), routine('tough-big', '', 'another'),
+  ] : [
+    routine('work-talk', unknown ? '-nostar' : '-later', unknown ? 'Steady' : 'another'),
+    routine('work-interview', unknown ? '-nostar' : '-later', unknown ? 'Steady' : 'another'),
+    routine('work-finish', unknown ? '-nostar' : '', 'Steady'),
+    routine('work-bigstep', unknown ? '-nostar' : '', 'another'),
+  ];
+  const general = unknown || !area;
+  const practiceArea = general ? 'generic' : suffix;
+  const deityKey = general || suffix === 'work' || tough ? 'shiva' : business ? 'ganesha-shiva' : 'family';
+  const mantra = m('mantra-shiva');
+  const practices = [
+    { title: m('rem-deity-' + deityKey), detail: m('rem-deity-' + deityKey + '-body' + (deityKey === 'shiva' ? '-' + practiceArea : '')) },
+    { title: m('rem-mantra-title' + (!general && family ? '-together' : ''), { mantra, count: '11' }),
+      detail: m('rem-mantra-body-sunrise-before') },
+    { title: m('rem-kind-' + practiceArea), detail: m('rem-kind-' + practiceArea + '-body') },
+    { title: m('rem-food-' + practiceArea), detail: m('rem-food-' + practiceArea + '-body') },
+    { title: m('rem-habit-' + (!general && (business || tough) ? suffix : 'lamp')),
+      detail: m('rem-habit-' + (!general && (business || tough || family) ? suffix + '-body' : 'lamp-body-' + (general ? 'plain' : 'birds'))) },
+  ];
+  const timeRow = (id: string, key: string, time: string, tone: NonNullable<WindowRow['tone']>, current = false): WindowRow =>
+    ({ id, title: m('time-' + key + '-title'), detail: m('time-' + key + '-text'), time, tone, current });
+  const rows = [
+    timeRow('now', family ? 'fam-school' : tough ? 'tough-slow' : business ? 'biz-hold' : 'wait',
+      range(7, 54, 9, 20), 'Take care', true),
+    timeRow('routine', family ? 'fam-doctor' : tough ? 'tough-easy' : business ? 'biz-back' : 'routine',
+      family || tough ? todayWindow : range(9, 20, 15, 15), 'Steady'),
+    timeRow('later', unknown ? 'better' : family ? 'fam-light' : tough ? 'tough-light' : 'gentle',
+      range(15, unknown ? 35 : 48, 17, 52), unknown || family ? 'Steady' : 'Take care'),
+  ];
+  const choghadiya = [
+    ['Amrit', 'VeryGood', 6, 29], ['Kaal', 'Care', 7, 54], ['Shubh', 'Good', 9, 20], ['Rog', 'Care', 10, 45],
+    ['Udveg', 'Care', 12, 10], ['Chal', 'Moving', 13, 36], ['Labh', 'Trade', 15, 1], ['Amrit', 'VeryGood', 16, 27],
+  ] as const;
+  const questionKeys = business ? ['biz-launch', 'biz-sign', 'biz-cash'] : family ? ['fam-marriage', 'fam-exams', 'fam-naming']
+    : tough ? ['tough-ease', 'tough-delay', 'tough-steady'] : area ? ['work-change', 'work-appraisal', 'work-pressure']
+      : ['low-moon', 'low-start', 'low-amavasya'];
+  const model = sampleToday(locale, unknown);
+  return {
+    ...model,
+    area, unknown, lowData: !area, city: { en: 'Bengaluru', kn: 'ಬೆಂಗಳೂರು', hi: 'बेंगलुरु' }[locale],
+    chips: [tithi],
+    day: {
+      tone: 'Steady',
+      verdict: m(!area ? 'low-answer' : unknown ? 'work-answer-steady' : area === 'work' ? 'work-answer-later' : suffix + '-answer',
+        tough ? { window: todayWindow } : undefined),
+      why: m(!area ? 'low-why' : unknown ? 'work-why-nostar' : area === 'work' ? 'work-why-later' : suffix + '-why',
+        { unknownLine: c.homeV14NextWindowGeneral }),
+    },
+    hold: m(!area ? 'low-hold' : area === 'work' && !unknown ? 'work-sub-later' : suffix + '-hold'),
+    actions, practices, practiceWhy: m('rem-why-' + (!area ? 'low' : unknown ? 'unknown' : suffix)),
+    times: area ? { rise: at(6, 29), set: at(17, 52), now: 19, rows, full: rows,
+      note: family ? m('time-foot-amavasya') : fill(c.homeV14NextWindow, params) } : undefined,
+    hora: area ? { line: tough ? fill(c.homeV14HoraLeftOut, { planet: c.chartMoon, range: range(13, 7, 14, 4) })
+      : fill(c.homeV14HoraLine, { planet: family ? c.chartVenus : business ? c.chartMercury : c.chartSun,
+        range: family ? range(11, 13, 12, 10) : range(10, 17, 11, 13),
+        use: m('hora-' + (family ? 'venus-family' : business ? 'mercury-trade' : 'sun-routine')) }), leftOut: tough } : undefined,
+    keepClear: area && !tough ? fill(family ? c.homeV14KeepClearCeremony : c.homeV14KeepClear,
+      { first: range(12, 33, 13, 19), second: range(14, 50, 15, 35) }) : undefined,
+    choghadiya: choghadiya.map(([name, label, hour, minute]) => ({ name, label, time: at(hour, minute) })),
+    sky: { tiles: [
+      { label: c.homeV14PanchangTithi, title: tithi, detail: fill(c.homeV14PanchangTill, { time: at(4, 13) }) },
+      { label: c.homeV14PanchangStar, title: fill(c.homeV14PanchangStarChange, { star: moonStar, next: nextStar }), detail: starChange },
+      { label: c.homeV14PanchangYoga, title: { en: 'Sukarma', kn: 'ಸುಕರ್ಮ', hi: 'सुकर्मा' }[locale], detail: at(8, 6) },
+      { label: c.homeV14PanchangKarana, title: { en: 'Vishti → Shakuni', kn: 'ವಿಷ್ಟಿ → ಶಕುನಿ', hi: 'विष्टि → शकुनि' }[locale], detail: at(15, 15) },
+      { label: c.homeV14PanchangWeekday, title: fill(c.homeV14PanchangWeekdayLord, { weekday: c.homeV14WeekdayMon, planet: c.chartMoon }) },
+      { label: c.homeV14PanchangDirection, title: fill(c.homeV14PanchangAvoidDir, { direction: c.homeV14DirEast }),
+        detail: fill(c.homeV14PanchangTradRule, { weekday: c.homeV14WeekdayMon }) },
+    ] },
+    weekNote: area ? m('week-note-' + (unknown ? 'work-nostar' : suffix)) : undefined,
+    week: area ? Array.from({ length: 7 }, (_, i) => ({
+      date: '2026-12-' + String(i + 7).padStart(2, '0'),
+      day: new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2026, 11, i + 7)),
+      number: new Intl.NumberFormat(locale).format(i + 7), today: i === 0,
+      tone: i === 1 ? 'Take care' : i === 2 || i === 4 ? 'Supportive' : 'Steady',
+    })) : undefined,
+    periods: general ? undefined : model.periods,
+    shifts: area ? model.shifts : undefined,
+    prompts: questionKeys.map(key => m('ask-q-' + key)),
+    askHint: m('ask-hint-' + (area ?? 'low')),
   };
 }
