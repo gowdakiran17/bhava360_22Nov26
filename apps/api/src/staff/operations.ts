@@ -243,38 +243,6 @@ export async function operate(
       );
       return { requested: b.key, status: 'recorded' };
     }
-    case 'flags/change': {
-      const env = string(b.environment),
-        key = string(b.key);
-      const flag = await first(
-        'SELECT value FROM feature_flags WHERE environment=$1 AND key=$2 FOR UPDATE',
-        [env, key],
-      );
-      demand(
-        typeof flag.value === typeof b.value &&
-          (typeof b.value === 'boolean' || typeof b.value === 'string'),
-      );
-      if (typeof b.value === 'string') {
-        const values: Record<string, string[]> = {
-          'matching.default': ['Ashtakoota', 'Porutham'],
-          'vedic.houses': ['whole-sign'],
-          'western.houses': ['Placidus'],
-        };
-        demand(values[key]?.includes(b.value));
-      }
-      if (env === 'production')
-        await consumeApproval(
-          db,
-          op,
-          { environment: env, key, value: b.value },
-          b.approval,
-        );
-      await db.query(
-        'UPDATE feature_flags SET value=$3::jsonb WHERE environment=$1 AND key=$2',
-        [env, key, JSON.stringify(b.value)],
-      );
-      return { key, environment: env, value: b.value };
-    }
     case 'approvals': {
       const operation = string(b.operation);
       demand(
