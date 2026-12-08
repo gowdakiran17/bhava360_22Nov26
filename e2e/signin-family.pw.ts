@@ -288,7 +288,9 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     await expect(page.getByText('3 of 3 profiles')).toBeVisible();
     const capped = await fillPerson(page);
     await capped.getByRole('button', { name: c.addProfile }).click();
-    await expect(page.getByRole('heading', { name: c.stateLimitTitle.replace('{count}', '3') })).toBeVisible();
+    const limit = page.getByRole('dialog', { name: c.settingsProfiles });
+    await expect(limit.getByRole('heading', { name: c.stateLimitTitle.replace('{count}', '3') })).toBeVisible();
+    await limit.getByRole('button', { name: c.closeSheet }).click();
     await expect(capped.getByLabel(c.dsName, { exact: true })).toHaveValue(
       'Test Ravi',
     );
