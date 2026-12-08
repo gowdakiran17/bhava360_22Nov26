@@ -13,6 +13,7 @@ import { Action } from './chrome';
 import { BirthForm } from '../me/birth-form';
 
 export type LiveNames = BabyNamesDTO;
+export type GenderChoice = '' | 'boy' | 'girl';
 export type LiveEntry = NonNullable<
   NonNullable<BabyNamesDTO['feed']>['names']
 >[number];
@@ -44,6 +45,8 @@ export function LiveBabyNames({
   const [revision, refresh] = useState(0);
   const [preview, setPreview] = useState<{ feed?: BabyNamesDTO['feed'] }>();
   const [switcher, setSwitcher] = useState(false);
+  const [genderByChild, setGenderByChild] = useState<Record<string, GenderChoice>>({});
+  const childId = load.data?.profileId;
   const current = useRef(0);
   const pending = useRef(false);
 
@@ -164,6 +167,10 @@ export function LiveBabyNames({
         locale={locale}
         initial={view}
         data={load.data}
+        gender={childId ? genderByChild[childId] ?? '' : ''}
+        onGenderChange={gender => {
+          if (childId) setGenderByChild(previous => ({ ...previous, [childId]: gender }));
+        }}
         unavailable={load.data ? null : unavailable}
         openProfiles={openProfiles}
         openPreview={() => setPreview({})}
@@ -177,7 +184,7 @@ export function LiveBabyNames({
               current && { feed: (result as Pick<BabyNamesDTO, 'feed'>).feed }),
           }} /> : preview.feed?.names?.length ? <>
             <ul>{preview.feed.names.filter(name => name.opening).slice(0, 12).map(name =>
-              <li key={name.spelling}><strong>{name.spelling}</strong> · {name.meanings[locale]}</li>)}</ul>
+              <li key={name.spelling}><strong>{name.spelling}</strong> · {name.meanings[locale] ?? name.meanings.en}</li>)}</ul>
           </> : <EmptyState title={c.dsEmpty} />}
         </>}
       </Sheet>

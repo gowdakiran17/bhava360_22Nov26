@@ -8,6 +8,7 @@ import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { getVedicEngine } from './runtime';
 import { namingSounds } from './naming-sounds';
+import { loadNameSuggestions } from './baby-names-data';
 
 const readingIds = {
   sounds: 'vedic.padas.check-personal-baby-name-pada',
@@ -131,20 +132,34 @@ export async function buildBabyNames(
     }
   }
   const range = dueDate === null ? sounds : Array.from(dueStars.values()).flatMap(row => row.sounds);
-  const names = approved.has(readingIds.meanings)
-    ? Object.entries((lexicon ??= loadLexicon())).map(([spelling, { en, kn, hi }]) => {
-        const normalized = spelling.toLowerCase();
-        const matches = (sound: string) => normalized.startsWith(sound.toLowerCase());
-        const opening = range?.find(matches) ?? null;
-        return {
-          spelling,
-          meanings: { en, kn, hi },
-          opening,
-          exact: exactSound !== null && matches(exactSound),
-          different: dueDate === null && approved.has(readingIds.different) && exactSound !== null && !matches(exactSound),
-        };
-      })
-    : null;
+  function projectNames() {
+    const definitions = Object.entries((lexicon ??= loadLexicon()));
+    const suggestions = new Map(loadNameSuggestions().map(row => [row.name.toLowerCase(), row]));
+    const rows = new Map(definitions.map(([name, meanings]) => [
+      name.toLowerCase(), { name, meanings },
+    ]));
+    for (const [key, { name, meaning }] of suggestions) {
+      if (!rows.has(key)) rows.set(key, { name, meanings: { en: meaning } });
+    }
+    return Array.from(rows, ([key, { name: spelling, meanings: { en, kn, hi } }]) => {
+      const suggestion = suggestions.get(key);
+      const startsWith = (sound: string) => key.startsWith(sound.toLowerCase());
+      const sounds = table && suggestion ? suggestion.sounds : [];
+      const matches = (sound: string) => suggestion ? sounds.includes(sound) : startsWith(sound);
+      return {
+        spelling,
+        meanings: { en, kn, hi },
+        sounds,
+        gender: suggestion?.gender,
+        origin: suggestion?.origin,
+        // Due-date browsing retains the existing Roman spelling lookup.
+        opening: range?.find(dueDate === null ? matches : startsWith) ?? null,
+        exact: exactSound !== null && matches(exactSound),
+        different: dueDate === null && approved.has(readingIds.different) && exactSound !== null && !matches(exactSound),
+      };
+    });
+  }
+  const names = approved.has(readingIds.meanings) ? projectNames() : null;
 
   return {
     ...meta,

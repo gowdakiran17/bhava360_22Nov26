@@ -1,0 +1,14 @@
+# Baby names v1
+
+The JSON combines names from the repository's checked lexicon with a manually
+curated supplement. For the lexicon entries, spellings and English glosses
+retain the original dictionary source. Gender usage was cross-referenced with
+the first-name lists in `random-indian-name@1.0.0`. The supplement includes
+established given names from several Indian naming traditions. Omitted origins
+indicate that no origin label was assigned.
+
+Sounds are explicit tokens from `kb/vedic/padas/namakshar.yaml`. Where a
+shorter token and a longer token share a Roman prefix, the lexicon import
+selects the longer token. The same Roman token can appear in multiple padas.
+Some tokens have sparse coverage, and a Roman spelling cannot capture all
+regional pronunciation differences.
