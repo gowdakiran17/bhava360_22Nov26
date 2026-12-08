@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { AIBadge, Card, GlyphIcon, Sheet, Skeleton } from '@bhava360/ui';
+import { WhyAnswer } from './home-sheets';
 import { Ask } from './ask';
 import { areaOptions, type Area } from './choice';
 import type { TodayModel, WindowRow } from './today';
@@ -31,6 +32,7 @@ export type DayViewModel = TodayModel & {
   moonUncertain?: boolean;
   lowData?: boolean;
   city?: string;
+  panchangRows?: { label: string; value: string }[];
   askHint?: string;
 };
 
@@ -39,15 +41,18 @@ const practiceRows = [
   ['Deity', '♧'], ['Mantra', '📿'], ['Kind', '🤲'], ['Food', '🥣'], ['Habit', '🪔'],
 ] as const;
 
-export function DayView({ locale, model, retry, onChoose, share, remind }: {
+export function DayView({ locale, model, retry, onChoose, share, remind, onNow, onLocation }: {
   locale: Locale;
   model: DayViewModel;
   retry?: () => void;
   onChoose?: () => void;
   share?: () => void;
+  onNow?: () => void;
+  onLocation?: () => void;
   remind?: { label: string; onClick: () => void };
 }) {
   const c = catalogue(locale);
+  const [why, setWhy] = useState(false);
   const [sheet, setSheet] = useState<'day' | 'names'>();
   const { area, day, times, actions, practices, prompts, week, periods, shifts, upcoming, sky } = model;
   const suffix = area && areaSections.find(item => item === area);
@@ -100,6 +105,23 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
     );
   }
   const addTime = link(c.homeV13AddTime, '/more/me/family');
+  if (model.lowData && !area && onChoose) return <div className="today-content v14-day">
+    <Card>
+      <small>{c.homeV14PickPrompt}</small>
+      <h2>{c.homeFigLowTitle}</h2>
+      <p>{c.homeFigLowLead}</p>
+      {button(c.homeFigPickAreas, onChoose)}
+    </Card>
+    {retry && <aside className="v14-dashed" role="status">
+      <strong>{c.homeFigLowError}</strong>
+      {!!model.panchangRows?.length && <p>{c.homeFigLowSaved}</p>}
+      {button(c.homeLiveRetry, retry)}
+    </aside>}
+    {section('sky', model.city ? c.homeFigLowSky.replace('{city}', model.city) : c.homeTodayPanchang,
+      model.panchangRows?.length ? <dl className="v14-kv">{model.panchangRows.map(row =>
+        <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl> : undefined)}
+    <section className="v14-dashed"><Skeleton label={c.homeV14LowTimes} /></section>
+  </div>;
   return <div className="today-content v14-day">
     {model.unknown && <aside className="v14-dashed">
       <strong>{c.homeV14BannerUnknownTitle}</strong><p>{model.moonUncertain ? c.homeV14MoonSignTwo : c.homeV14BannerUnknownBody}</p>{addTime}
@@ -121,7 +143,8 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
           {remind && <button type="button" className="v14-chip" onClick={remind.onClick}>{remind.label}</button>}
           {share && <button type="button" className="v14-chip" onClick={share}>{c.homeV14Share}</button>}
         </div>}
-        <details><summary>{c.homeV14Why}</summary><p>{day?.why ?? c.comingSoon}</p></details>
+        {button(c.homeV14Why, () => setWhy(true))}
+        <WhyAnswer locale={locale} reasons={day?.why ? [day.why] : undefined} open={why} close={() => setWhy(false)} />
         {!day?.verdict && retry && button(c.homeLiveRetry, retry)}
       </Card>
     </section>
@@ -155,7 +178,8 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
       </div>
       {model.keepClear && <p className="today-start">{model.keepClear}</p>}
       {times?.note && <p className="today-start">{times.note}</p>}
-    </>, button(c.homeFullDay, () => setSheet('day')))}
+    </>, onNow ? button(c.homeFigNowLink, onNow) : button(c.homeFullDay, () => setSheet('day')))}
+    {onLocation && model.city && <button type="button" className="today-action" onClick={onLocation}>📍 {model.city}</button>}
     {section('practices', c.homeV14Remedies, <>
       <p>{c.homeV14RemSub}</p>
       <ul className="v14-practices">{practiceRows.map(([key, icon], index) => <li key={key}>
