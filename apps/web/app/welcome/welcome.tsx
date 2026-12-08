@@ -10,7 +10,7 @@ import { BirthDetails } from './birth-details';
 import { firstLookData, type LookChart, type LookDasha, type LookProfile } from './first-look-data';
 import { FirstLook, OnboardingHeader, Reminders, onboardingCopy, type FirstLookData } from './onboarding-views';
 import { useOffline } from './use-offline';
-import { onboardingLinks } from './navigation';
+import { onboardingLinks, welcomeRedirect } from './navigation';
 
 type Session = { active_profile_id: string | null };
 const cacheRoute = 'view:first-look';
@@ -27,6 +27,17 @@ export function Welcome({ locale, step, signedIn }: {
   const [pending, setPending] = useState(false);
   const { home, signIn, welcome } = onboardingLinks(locale);
   const link = (destination: string, language = locale) => '/welcome?step=' + destination + '&lang=' + language;
+
+  useEffect(() => {
+    if (step || !signedIn) return;
+    const request = new AbortController();
+    void welcomeRedirect(locale, request.signal).then(destination => {
+      if (destination && !request.signal.aborted) location.replace(destination);
+    }).catch(() => {
+      // A temporary service failure leaves the Welcome actions available.
+    });
+    return () => request.abort();
+  }, [locale, signedIn, step]);
 
   async function reminders(allow: boolean) {
     if (pending || offline) return;

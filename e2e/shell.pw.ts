@@ -95,13 +95,16 @@ test('tab history, settings, signed-out language persistence and sheets', async 
     route.fulfill({ status: 401, body: '{}' }),
   );
   await page.goto('/');
+  await page.getByRole('link', { name: /Tap anywhere to begin/ }).click();
+  await expect(page.getByRole('heading', { name: 'Clear guidance for your day' })).toBeVisible();
+  await page.goto('/?lang=en');
   const nav = page.getByRole('navigation');
   await nav.getByRole('link', { name: 'Your Chart' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/chart$/);
+  await expect(page).toHaveURL(/\/chart\?lang=en$/);
   await nav.getByRole('link', { name: 'More' }).click();
   await page.goBack();
-  await expect(page).toHaveURL(/\/chart$/);
+  await expect(page).toHaveURL(/\/chart\?lang=en$/);
   await page.goto('/more?lang=en');
   for (const [name, code] of [
     ['ಕನ್ನಡ', 'kn'],

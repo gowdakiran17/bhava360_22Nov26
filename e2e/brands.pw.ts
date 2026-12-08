@@ -309,10 +309,6 @@ test('Brands restores Asha’s cached categories before refreshing the birth lin
   await page.getByRole('button', { name: c.loginSend }).click();
   await page.getByRole('button', { name: c.loginFill }).click();
   await page.getByRole('button', { name: c['fig.onboarding.verify-code.2'] }).click();
-  await page.getByRole('checkbox', { name: c['fig.onboarding.consent.3'] }).check();
-  await page.getByRole('checkbox', { name: c['fig.onboarding.consent.4'] }).check();
-  await page.getByRole('button', { name: c['fig.onboarding.consent.12'] }).click();
-  await page.getByRole('button', { name: c['fig.onboarding.allow-reminders.4'] }).click();
   await page.waitForURL(url => url.pathname === '/');
 
   const query = '?lang=en&date=' + date;

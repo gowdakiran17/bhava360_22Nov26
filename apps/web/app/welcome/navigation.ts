@@ -19,8 +19,8 @@ export function afterSignIn(locale: Locale, profiles: readonly unknown[]) {
 export async function welcomeRedirect(locale: Locale, signal?: AbortSignal) {
   const { home, signIn } = onboardingLinks(locale);
   try {
-    await consumer(locale, 'session', { signal });
-    const profiles = await consumer<unknown[]>(locale, 'profiles', { signal });
+    await consumer(locale, 'session', { signal, refreshDevice: true });
+    const profiles = await consumer<unknown[]>(locale, 'profiles', { signal, refreshDevice: true });
     return profiles.length ? home : null;
   } catch (error) {
     if (error instanceof ConsumerError && error.status === 401) return signIn;
