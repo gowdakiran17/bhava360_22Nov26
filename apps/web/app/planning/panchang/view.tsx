@@ -199,7 +199,7 @@ export function PanchangView({
         <footer>
           {c.footer}
           {ready && <p>{c.panConvention}</p>}
-          <button type="button" onClick={() => open(c.figHowCalculate)}>{c.figHowCalculate}</button>
+          <button className="pan-method-button" type="button" onClick={() => open(c.figHowCalculate)}>{c.figHowCalculate}</button>
         </footer>
       </div>
       <BottomNav

@@ -797,6 +797,13 @@
   font-size: 11px;
   color: var(--muted);
 }
+.pan-method-button {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
 .pan-shell .bottom-nav.floating {
   width: min(calc(100% - 18px), 372px);
   bottom: max(10px, env(safe-area-inset-bottom));

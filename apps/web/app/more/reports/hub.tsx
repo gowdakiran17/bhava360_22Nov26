@@ -100,7 +100,8 @@ export function ReportsHub({
         </a>
         {status}
         {!status && <>
-        <p className="reports-intro">{c.figReportIntro}</p>
+        {display.intro && <p className="reports-intro">{display.intro}</p>}
+        <p>{c.figReportIntro}</p>
         <button className="reports-control" type="button" aria-expanded={showStatus} onClick={() => setShowStatus(open => !open)}>{c.figReportStatus}</button>
         {showStatus && <ReportStatus c={c} localized={localized} availability={sample ? 'preparing' : display.availability ?? 'later'}
           careerReady={sample || Boolean(teasers?.career?.ready)} year={display.year ?? '2027'} />}
