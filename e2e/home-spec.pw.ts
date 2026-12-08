@@ -89,6 +89,10 @@ test('Home uses fresh synthetic profiles, local overlays, timing feeds and the i
     await page.goto('/notifications?lang=en');
     await expect(page.getByRole('heading', { name: c.devGalleryAlerts })).toBeVisible();
     await expect(page.getByRole('button', { name: c.festivalsTab })).toBeVisible();
+    for (const theme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.screenshot({ path: info.outputPath('notifications-' + theme + '.png') });
+    }
   } finally {
     lines.close();
     server.stdin.end();
