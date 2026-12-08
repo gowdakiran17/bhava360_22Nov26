@@ -4,6 +4,8 @@ import { promisify } from 'node:util';
 import type { HomeDTO } from '../apps/api/src/consumer/home';
 import { catalogue } from '../packages/i18n/src';
 
+test.use({ deviceScaleFactor: 1 });
+
 const gallery = '/dev/gallery/home?version=14';
 const scenarios = [
   ['picker', '&state=picker', 'homeV14PickTitle'],

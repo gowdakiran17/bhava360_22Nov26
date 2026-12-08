@@ -24,7 +24,7 @@ test('Home uses fresh synthetic profiles, local overlays, timing feeds and the i
       expect(result.ok(), path).toBe(true);
       return result.json();
     };
-    const identifier = '9000000001';
+    const identifier = '9000000002';
     const { test_code: code } = await post('otp/request', { identifier, channel: 'phone' });
     await post('otp/verify', { identifier, channel: 'phone', code, locale: 'en' });
     const create = async (display_name: string, city: string, local_date: string, local_time?: string) => {
