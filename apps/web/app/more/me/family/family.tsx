@@ -169,7 +169,7 @@ export function Family({ locale }: { locale: Locale }) {
   return (
     <main className="phone-shell people" lang={locale}>
       <header className="people-bar">
-        <a href={href('/more/me')} aria-label={c.dsBack}>‹ {c.meTitle}</a>
+        <a href={href('/more/me')}><span aria-hidden="true">‹ </span>{c.meTitle}</a>
         <span className="people-brand">
           Bhava<em>360</em>
         </span>
