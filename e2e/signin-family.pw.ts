@@ -174,7 +174,8 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
       );
     }, wrong);
     await page.getByRole('button', { name: c.loginVerify }).click();
-    await expect(page.locator('.signin-error')).toHaveText(c.invalidCode);
+    const wrongCode = page.getByRole('alert').filter({ hasText: c.stateWrongTitle });
+    await expect(wrongCode).toContainText(c.stateTriesLeft.replace('{count}', '4'));
     await capture(page, 'otp-error-dark');
     await page.getByRole('button', { name: c.loginFill }).click();
     await page.getByRole('button', { name: c.loginVerify }).click();
