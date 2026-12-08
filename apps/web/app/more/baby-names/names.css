@@ -504,11 +504,15 @@
 }
 
 .names-page
-  :is(.names-pada-grid, .names-star-grid, .names-chip-list)
+  :is(.names-pada-grid, .names-star-grid, .names-chip-list, .names-sound, .names-live-filters)
   button[aria-pressed='true'] {
   border-color: var(--selline);
   color: var(--plum);
   background: var(--names-selection);
+}
+
+.names-sound .names-chip[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--selline);
 }
 
 .names-hero {
@@ -1206,4 +1210,33 @@
   .names-table :is(th, td) {
     padding-inline: 8px;
   }
+}
+
+.names-suggestions {
+  display: grid;
+  gap: 12px;
+}
+
+.names-live-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.names-live-filters label {
+  display: grid;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.names-live-filters select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--orbline);
+  border-radius: 8px;
+  background: var(--card2);
+  color: var(--ink);
+  font: inherit;
 }

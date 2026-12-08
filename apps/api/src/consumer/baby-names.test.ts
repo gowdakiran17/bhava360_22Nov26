@@ -1,6 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import { resolveBirth } from '@bhava360/core';
 import { buildBabyNames } from './baby-names';
+import { loadNameSuggestions } from './baby-names-data';
+import { namingSounds } from './naming-sounds';
 
 const timeZone = 'Asia/Kolkata';
 const kabir = {
@@ -46,4 +48,53 @@ it('calculates due-date sounds and validates dates', async () => {
   expect(first.feed?.dueStars[0]).toMatchObject({ star: expect.stringMatching(/\p{Script=Devanagari}/u), sounds: expect.any(Array) });
   expect(first.feed?.dueStars).not.toEqual(later.feed?.dueStars);
   await expect(due('2027-02-30')).rejects.toMatchObject({ status: 400 });
+});
+
+it('validates the versioned dataset against all distinct pada sounds', () => {
+  const sounds = new Set(Object.values(namingSounds()).flat());
+  const entries = loadNameSuggestions();
+  const keys = new Set<string>();
+  for (const { name, sounds: tokens, gender, meaning } of entries) {
+    const key = name.toLowerCase();
+    expect(name).toMatch(/^[a-z][a-z '-]*$/i);
+    expect(name).toBe(name.trim());
+    expect(meaning.trim()).not.toBe('');
+    expect(keys.has(key), name).toBe(false);
+    keys.add(key);
+    expect(['boy', 'girl', 'unisex']).toContain(gender);
+    expect(tokens.length).toBeGreaterThan(0);
+    expect(new Set(tokens).size).toBe(tokens.length);
+    for (const token of tokens) expect(sounds.has(token), token).toBe(true);
+  }
+
+  // Some openings have sparse coverage in this release.
+  const allowedShort = {
+    Bhe: [1, 0], Bhi: [2, 0], Jha: [0, 2], Nga: [0, 0],
+    Tra: [2, 0], Vo: [0, 0], Vu: [0, 0], Yi: [0, 0],
+  };
+  const short = Object.fromEntries([...sounds].flatMap(sound => {
+    const counts = (['boy', 'girl'] as const).map(gender => entries.filter(row =>
+      row.sounds.includes(sound) && (row.gender === gender || row.gender === 'unisex'),
+    ).length);
+    return counts.includes(0) ? [[sound, counts]] : [];
+  }));
+  expect(short).toEqual(allowedShort);
+});
+
+it('returns suggestions for the exact sound and alternate padas without publishing sources', async () => {
+  const data = await buildBabyNames(kabir, 'en', new Set(), true, 'test', null);
+  expect(data.feed?.exactSound).toBe('Hi');
+  expect(data.feed?.names?.filter(row => row.exact)).toEqual(expect.arrayContaining([
+    expect.objectContaining({ spelling: 'Himanshu', gender: 'boy', sounds: ['Hi'] }),
+    expect.objectContaining({ spelling: 'Himanshi', gender: 'girl', sounds: ['Hi'] }),
+  ]));
+  expect(data.feed?.names?.find(row => row.spelling === 'Komal')).toMatchObject({
+    opening: 'Ko', exact: false, different: true,
+  });
+  expect(data.feed?.names?.some(row => 'source' in row)).toBe(false);
+  for (const sound of ['Tha', 'Ho']) {
+    for (const gender of ['boy', 'girl']) {
+      expect(data.feed?.names?.some(row => row.sounds.includes(sound) && row.gender === gender)).toBe(true);
+    }
+  }
 });

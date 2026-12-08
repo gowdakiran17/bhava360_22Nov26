@@ -1,3 +1,8 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
+import { LiveNamesView } from './live-view';
+import type { GenderChoice, LiveNames } from './live';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { catalogue } from '@bhava360/i18n';
@@ -217,4 +222,68 @@ it('keeps the Try once sheet closed on the first render', () => {
   expect(html).not.toContain(c.birthPreviewCopy);
   expect(html).toContain('<dialog');
   expect(html).not.toMatch(/<dialog[^>]*\sopen(?:[=\s>])/);
+});
+
+it('shows the selected pada and gender inline and keeps shortlist hearts active', () => {
+  const names = [
+    { spelling: 'Tharun', sounds: ['Tha'], gender: 'boy', meanings: { en: 'Young' } },
+    { spelling: 'Thamarai', sounds: ['Tha'], gender: 'girl', meanings: { en: 'Lotus' } },
+    { spelling: 'Thangamani', sounds: ['Tha'], gender: 'unisex', meanings: { en: 'Golden jewel' } },
+    { spelling: 'Punita', sounds: ['Pu'], gender: 'girl', meanings: { en: 'Pure' } },
+  ] as const;
+  const data: LiveNames = {
+    profileId: 'kabir', name: 'Kabir', city: 'Mumbai', timeZone: 'Asia/Kolkata',
+    timePrecision: 'known', birthInstantUtc: '1978-06-09T01:45:00Z',
+    instantUtc: '2026-01-01T00:00:00Z', localDate: '2026-01-01',
+    feed: {
+      star: 'Hasta', pada: 4, rashi: 'Virgo', exactSound: 'Tha',
+      sounds: ['Pu', 'Sha', 'Na', 'Tha'], dueStars: [],
+      names: names.map(row => ({
+        ...row, sounds: [...row.sounds], meanings: { en: row.meanings.en, kn: undefined, hi: undefined },
+        origin: undefined, opening: row.sounds[0], exact: row.sounds[0] === 'Tha',
+        different: row.sounds[0] !== 'Tha',
+      })),
+    },
+  };
+  function Screen() {
+    const [gender, onGenderChange] = useState<GenderChoice>('');
+    return <LiveNamesView locale="en" initial="input" data={data}
+      gender={gender} onGenderChange={onGenderChange} openProfiles={noop} openPreview={noop} />;
+  }
+
+  try {
+    const { container } = render(<Screen />);
+    expect(screen.queryByRole('button', { name: c.namesIdeas })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Tha' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByText('Tharun')).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: c.namesBoy }));
+    const list = within(container.querySelector('.names-name-list') as HTMLElement);
+    expect(list.getByText('Tharun')).toBeDefined();
+    expect(list.getByText('Thangamani')).toBeDefined();
+    expect(list.queryByText('Thamarai')).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: c.namesGirl }));
+    expect(list.getByText('Thamarai')).toBeDefined();
+    expect(list.getByText('Golden jewel')).toBeDefined();
+    expect(list.queryByText('Tharun')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Pu' }));
+    expect(screen.getByText('Another pada of Hasta · Pada 1')).toBeDefined();
+    expect(list.getByText('Punita')).toBeDefined();
+    const heart = list.getByRole('button', { name: c.namesSave.replace('{name}', 'Punita') });
+    fireEvent.click(heart);
+    expect(heart.getAttribute('aria-pressed')).toBe('true');
+
+    cleanup();
+    data.feed!.sounds = ['Tha', 'Sha', 'Na', 'Tha'];
+    render(<Screen />);
+    const firstPada = screen.getByRole('button', { name: 'Tha · Pada 1' });
+    const birthPada = screen.getByRole('button', { name: 'Tha · Pada 4' });
+    expect(birthPada.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(firstPada);
+    expect(firstPada.getAttribute('aria-pressed')).toBe('true');
+    expect(birthPada.getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByText('Another pada of Hasta · Pada 1')).toBeDefined();
+  } finally {
+    cleanup();
+    localStorage.clear();
+  }
 });
