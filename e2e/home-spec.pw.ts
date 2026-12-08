@@ -78,6 +78,14 @@ test('Home uses fresh synthetic profiles, local overlays, timing feeds and the i
       await page.goto('/?lang=' + locale);
       await expect(page.getByText(catalogue(locale).homeFigUnknownTitle)).toBeVisible({ timeout: 60_000 });
     }
+    await page.goto('/?lang=en');
+    await expect(page.getByText(c.homeFigUnknownTitle)).toBeVisible({ timeout: 60_000 });
+    await page.addInitScript(() => Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false }));
+    await page.route('**/consumer/home?**', route => route.abort('internetdisconnected'));
+    await page.reload();
+    await expect(page.getByRole('status').filter({ hasText: c.offlineTitle })).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText(c.homeFigUnknownTitle)).toBeVisible();
+    await page.unroute('**/consumer/home?**');
     await page.goto('/notifications?lang=en');
     await expect(page.getByRole('heading', { name: c.devGalleryAlerts })).toBeVisible();
     await expect(page.getByRole('button', { name: c.festivalsTab })).toBeVisible();

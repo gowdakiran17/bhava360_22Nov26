@@ -44,7 +44,7 @@ export function liveNow(home: HomeDTO | null, panchang: PanchangDTO | undefined,
     hora: hora && lord ? fill(c.homeFigTill, { name: c[lord], time: time(new Date(hora.endUtc)) }) : undefined,
     choghadiya: choghadiya && choghadiyaName
       ? fill(c.homeFigTill, { name: c[choghadiyaName], time: time(new Date(choghadiya.endUtc)) }) : undefined,
-    star: panchang?.feed?.nakshatra.name ?? home?.feed?.panchang?.nakshatra.name,
+    star: home?.feed?.panchang?.nakshatra.name ?? panchang?.feed?.nakshatra.name,
     rahu: rahu ? range(rahu) : undefined,
     next: upcoming ? range(upcoming, true) : undefined,
   };

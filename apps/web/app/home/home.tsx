@@ -253,6 +253,7 @@ export function HomeView({
   const [locationOpen, setLocationOpen] = useState(false);
   const [reminderOpen, setReminderOpen] = useState(false);
   const [lead, setLead] = useState<ReminderLead>(20);
+  const [, saveHomeReminder] = usePlanningPreference(view.active, 'home-reminder');
   const [selectedCity, setSelectedCity] = usePlanningPreference(view.active, 'timing-city');
   const reminders = useRef(new Map<string, () => void>());
   const [status, setStatus] = useState<string>();
@@ -383,10 +384,15 @@ export function HomeView({
         if (!next || !shareLine || !reminderKey) return;
         reminders.current.get(reminderKey)?.();
         void remindHomeDay(next, c.homeV14ReminderTitle, shareLine, Date.now(), lead, displayZone)
-          .then(cancel => { if (cancel) reminders.current.set(reminderKey, cancel); setReminderOpen(false); })
+          .then(cancel => {
+            if (cancel) reminders.current.set(reminderKey, cancel);
+            saveHomeReminder(JSON.stringify({ startUtc: next.startUtc, title: model.actions?.[0]?.title ?? c.homeV14ReminderTitle }));
+            setReminderOpen(false);
+          })
           .catch(() => setStatus(c.homeV14RemindError));
       }} remove={() => {
         if (reminderKey) { reminders.current.get(reminderKey)?.(); reminders.current.delete(reminderKey); }
+        saveHomeReminder('');
         setReminderOpen(false);
       }} />
     <footer>{c.footer}{data?.city && <><br />{fill(c.homeTimesPlaceFor, { place: data.city })}</>}</footer>

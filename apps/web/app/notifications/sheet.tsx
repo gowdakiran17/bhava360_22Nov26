@@ -146,7 +146,7 @@ export function useNotifications(locale: Locale, active: string | null | undefin
     me: readMeReminders(profile),
     dasha: readChartReminder(profile),
     planning: name => readPlanningPreference(profile, name, ''),
-  }, clock) : [];
+  }, clock, inbox) : [];
   const history = storedHistory?.profile === profile ? storedHistory?.value ?? noHistory : noHistory;
   const unseen = items.filter(({ id }) => !history[id]?.seenAt);
   const visible = items.filter(({ id }) =>
