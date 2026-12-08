@@ -152,9 +152,12 @@ async function liveFixture(page: Page, {
     if (path === '/consumer/ask/history') {
       if (request.method() === 'DELETE') return route.fulfill({ json: { profileId: active } });
       const row = { id: 'history-fixture', body: catalogue('en').askCar, createdAt: instantUtc };
-      return route.fulfill({ json: new URL(request.url()).searchParams.has('thread')
+      const query = new URL(request.url()).searchParams;
+      return route.fulfill({ json: query.has('thread')
         ? { profileId: active, messages: [{ ...row, speaker: 'user' }] }
-        : { profileId: active, questions: [{ ...row, threadId: 'thread-fixture' }] } });
+        : { profileId: active, questions: [{ ...row, threadId: 'thread-fixture' }],
+          ...(query.get('usage') === '1' && { daily: { used: 0, limit: 5, resetAt: '2026-12-03T18:30:00Z' } }),
+        } });
     }
     if (path === '/consumer/feedback') {
       writes.push({ path, body: request.postDataJSON() });
@@ -309,12 +312,13 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     expect(writes).toContainEqual({ path: '/consumer/feedback',
       body: { threadId: 'thread-fixture', answerId: 'answer-fixture', category: 'ask-useful' } });
     await page.getByRole('button', { name: copy.askMenu }).click();
-    await page.getByRole('dialog', { name: copy.askHistory }).locator('.ask-history button').click();
+    await page.getByRole('dialog', { name: copy.stateQuestions }).locator('.ask-history button').click();
     await expect(page.getByRole('dialog', { name: copy.askHistoryReadOnly })).not.toContainText(releasePlaceholder);
     await page.getByRole('dialog').getByRole('button', { name: copy.askHistory, exact: true }).click();
     page.once('dialog', dialog => dialog.accept());
     await page.getByRole('button', { name: copy.askHistoryDelete }).click();
-    await expect(page.getByText(copy.askHistoryEmpty)).toBeVisible();
+    await expect(page.getByRole('heading', { name: copy.stateQuestionsTitle })).toBeVisible();
+    await expect(page.getByText(copy.stateQuestionsBody.replace('{count}', new Intl.NumberFormat(locale).format(5)), { exact: true })).toBeVisible();
   });
 }
 
@@ -469,7 +473,7 @@ test('the seeded profile renders real area timing through the API in all three l
       }
       await expect(page.locator('main')).not.toContainText(releasePlaceholder);
       await page.getByRole('button', { name: copy.askMenu }).click();
-      await expect(page.getByRole('dialog', { name: copy.askHistory }).locator('.ask-history li').first()).toBeVisible();
+      await expect(page.getByRole('dialog', { name: copy.stateQuestions }).locator('.ask-history li').first()).toBeVisible();
       await expect(page.getByRole('dialog')).not.toContainText(releasePlaceholder);
     }
     // The local API allows three sends per two seconds. Let the language checks age
