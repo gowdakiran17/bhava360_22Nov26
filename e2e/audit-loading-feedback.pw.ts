@@ -93,7 +93,7 @@ for (const theme of ['light', 'dark'] as const) {
     sendChart();
     await expect(page).toHaveURL(/\/chart/);
     const card = page.getByTestId('Skeleton').first();
-    await expect(card.getByText(c.loadingContent, { exact: true })).toBeVisible();
+    await expect(card.getByText(c.statePlacing, { exact: true })).toBeVisible();
     await page.clock.fastForward(5_100);
     await expect(card.getByText(c.stillLoading, { exact: true })).toBeVisible();
     await capture(page, 'chart-loading-' + theme);

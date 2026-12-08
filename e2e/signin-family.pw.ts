@@ -221,7 +221,7 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
       await expect(placeInput).toHaveValue(label);
     }
     await placeInput.fill('Mawlynnong');
-    await expect(raviForm.getByText(c.peopleNoPlace)).toBeVisible();
+    await expect(raviForm.getByRole('heading', { name: c.statePlaceTitle })).toBeVisible();
     await raviForm.getByRole('button', { name: c.peopleManualPlace }).click();
     await expect(raviForm.getByRole('button', { name: c.peoplePinMap })).toBeVisible();
     await raviForm.getByLabel(c.peopleLatitude).fill('25.2');

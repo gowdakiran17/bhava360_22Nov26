@@ -246,7 +246,7 @@ export function Chart({
       <div className="chart-content">
         {view.auth === 'signed-out' && <SignInCard locale={locale} />}
         {view.auth !== 'signed-out' && (view.state === 'loading'
-          ? <LoadState locale={locale} kind="chart" />
+          ? <LoadState locale={locale} kind="chart" retry={retry} />
           : view.state === 'error' && !data
           ? <CouldNotLoad locale={locale} retry={retry} />
           : sections.map(([title, body]) => (

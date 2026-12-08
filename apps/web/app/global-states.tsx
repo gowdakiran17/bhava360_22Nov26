@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { Button, Card, EmptyState, GlyphIcon, Chip, Toast } from '@bhava360/ui';
+import { Button, Card, EmptyState, GlyphIcon, Chip, Skeleton, Toast } from '@bhava360/ui';
 import './global-states.css';
 
 type Icon = Parameters<typeof GlyphIcon>[0]['name'];
@@ -24,17 +24,22 @@ export function StateLink({ href, children, secondary }: { href: string; childre
   return <a className={secondary ? 'global-state-secondary' : 'global-state-link'} href={href}>{children}</a>;
 }
 
-export function LoadState({ locale, kind }: { locale: Locale; kind: 'home' | 'chart' }) {
+export function LoadState({ locale, kind, retry }: { locale: Locale; kind: 'home' | 'chart'; retry?: () => void }) {
   const c = catalogue(locale);
-  return <div className={`state-loading state-loading-${kind}`} role="status" aria-busy="true"
-    aria-label={kind === 'home' ? c.loadingContent : undefined}>
-    {kind === 'chart' && <div className="state-segments"><span>{c.chartSouth}</span><span>{c.chartNorth}</span></div>}
-    <div className="state-loading-block" aria-hidden="true" />
-    {kind === 'home' ? <>
+  return kind === 'chart' ? (
+    <div className="state-loading state-loading-chart">
+      <div className="state-segments"><span>{c.chartSouth}</span><span>{c.chartNorth}</span></div>
+      <Skeleton locale={locale} label={c.statePlacing} initialMessage={c.statePlacing} retry={retry}>
+        <div className="state-loading-block" aria-hidden="true" />
+      </Skeleton>
+    </div>
+  ) : (
+    <div className="state-loading state-loading-home" role="status" aria-busy="true" aria-label={c.loadingContent}>
       <div className="state-loading-block" aria-hidden="true" />
       <div className="state-loading-block" aria-hidden="true" />
-    </> : <p>{c.statePlacing}</p>}
-  </div>;
+      <div className="state-loading-block" aria-hidden="true" />
+    </div>
+  );
 }
 
 export function CouldNotLoad({ locale, retry }: { locale: Locale; retry?: () => void }) {
