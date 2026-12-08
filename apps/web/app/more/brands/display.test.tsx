@@ -56,6 +56,7 @@ it('renders cached manufacturer bands without profile birth data', () => {
     profileId: 'asha', name: 'Asha', city: 'Bengaluru', timeZone: 'Asia/Kolkata',
     instantUtc: '2026-12-03T06:30:00Z', localDate: '2026-12-03', category: 'cars',
     feed: {
+      comfort: null,
       birthStar: null, rising: null, moon: null, birthInstantUtc: undefined, timePrecision: 'known',
       rows: [{ row: ['Toyota', 'To', 'toyota'], group: 'supportive', star: 'Uttara Phalguni', house: 5, hit: 'cusp' }],
       intro: null, aiLine: null, counts: { cars: 68, mobiles: 15 }, detail: null,

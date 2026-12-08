@@ -1,3 +1,4 @@
+import type { VehicleComfort } from '../../../../api/src/consumer/car-d16';
 import type { BrandsDTO } from '../../../../api/src/consumer/brands';
 import type { BrandCategory, BrandDetail, BrandGroup, BrandRow } from '../../../../api/src/consumer/brands-data';
 import type { CarReading, CarRow, CarSign } from '../../../../api/src/consumer/car-reading';
@@ -13,7 +14,7 @@ export type RowData = { row: Brand; group: Tone | null; note?: BrandsKey };
 export type BrandsDisplay = {
   person: { name: string; profileLabel: string; birthStar: string; city?: string; localBirth?: string };
   rows: readonly RowData[];
-  carV3?: { person: string; rising?: CarSign | null; rows?: readonly CarRow[]; reading?: CarReading };
+  carV3?: { comfort?: VehicleComfort | null; person: string; rising?: CarSign | null; rows?: readonly CarRow[]; reading?: CarReading };
   intro: string | null;
   aiLine: string | null;
   counts?: NonNullable<BrandsDTO['feed']>['counts'];
@@ -45,6 +46,7 @@ export function liveDisplay(data: BrandsDTO, locale: Locale): BrandsDisplay | nu
     })),
     carV3: data.category === 'cars' ? {
       person: data.name,
+      comfort: 'comfort' in feed ? feed.comfort : null,
       ...(feed.detail ? { reading: feed.detail } : {
         rising: feed.rising as CarSign | null,
         rows: cars.flatMap(({ row: [name, , slug], group, star, hit, house }) => slug ? [{

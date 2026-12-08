@@ -11,7 +11,8 @@ import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
 import { factsCache } from './facts-cache';
-import { getVedicEngine } from './runtime';
+import { getSwissEphemeris, getVedicEngine } from './runtime';
+import { evaluateCarD16 } from './car-d16';
 
 const natalFacts = factsCache<ReturnType<Awaited<ReturnType<typeof getVedicEngine>>['computeFacts']>>(128);
 
@@ -57,6 +58,7 @@ export async function buildBrands(
     : await natalFacts([profile.id, natal], async () => (await getVedicEngine()).computeFacts(natal));
   if (category === 'cars') {
     const context = carActivationContext(facts);
+    const { comfort } = evaluateCarD16(facts, natal, timePrecision === 'known' ? await getSwissEphemeris() : null);
     const cars = brandCatalogue.cars.map(({ row }) => {
       const { reading } = activateCar(row, context, locale);
       return { row, group: reading.activation?.band ?? null, reading };
@@ -64,7 +66,7 @@ export async function buildBrands(
     return {
       ...meta,
       feed: {
-        birthStar: null, rising: context.natal?.chart.lagna ?? null, moon: null, timePrecision,
+        comfort, birthStar: null, rising: context.natal?.chart.lagna ?? null, moon: null, timePrecision,
         birthInstantUtc: undefined,
         rows: cars.map(({ row, group, reading }) => ({
           row, group, star: reading.star, house: reading.activation?.house ?? null, hit: reading.activation?.hit ?? null,

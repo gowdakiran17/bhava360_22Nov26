@@ -10,6 +10,7 @@ import { isBrandCategory } from '../../../../api/src/consumer/brand-categories';
 import { MonitorIcon } from '../me/illustrations';
 import { groups, type BrandsDisplay, type RowData, type Screen, type Tone } from './display';
 import './brands.css';
+import type { VehicleComfort } from '../../../../api/src/consumer/car-d16';
 import { CarDetail, CarList, CarLoadState } from './car-brands';
 import type { CarReading, CarRow, CarSign } from '../../../../api/src/consumer/car-reading';
 
@@ -310,7 +311,7 @@ function LiveList({ t, act, data, href, base, screen, empty, searchLabel, guide 
 }
 
 export function Brands({ locale, screen, brandName, data, state = 'ready', signedOut, profiles = [], active, select, retry,
-  explicitLocale = false, base = root, date, carV3, sampleLink }: {
+  explicitLocale = false, base = root, date, carV3, sampleLink, galleryContent }: {
   locale: Locale;
   screen: Screen;
   brandName?: string;
@@ -325,7 +326,8 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
   base?: string;
   date?: string;
   sampleLink?: boolean;
-  carV3?: { person: string; rows?: readonly CarRow[]; reading?: CarReading; rising?: CarSign | null; sample?: boolean; ruleChain?: readonly string[] };
+  galleryContent?: ReactNode;
+  carV3?: { comfort?: VehicleComfort | null; comfortTrace?: readonly string[]; person: string; rows?: readonly CarRow[]; reading?: CarReading; rising?: CarSign | null; sample?: boolean; ruleChain?: readonly string[] };
 }) {
   const { common: c, text: t } = brandsCatalogue(locale);
   const [sheet, setSheet] = useState('');
@@ -360,6 +362,7 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
           : !isCar && <Orb />}
       </header>
       <div className="brands-content">
+        {galleryContent}
         {signedOut && <SignInCard locale={locale} />}
         {state === 'loading' && (isCar ? <CarLoadState locale={locale} /> : <Skeleton locale={locale} label={brand ?? titles[screen]} retry={retry} />)}
         {isCar && state === 'error' && <CarLoadState locale={locale} retry={retry} />}
@@ -378,9 +381,10 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
         {state === 'ready' && data && !data.sample && isBrandCategory(screen) && screen !== 'cars' && screen !== 'mobiles' &&
           <LiveList t={t} act={act} href={href} base={base} screen={screen} data={data} soon="" empty={copy.brandsTrySearch} searchLabel={copy.brandsSearchCategory}
             guide={screen === 'bikes' ? t('brandsPracticalExtra') : copy.brandsPurchaseGuide} />}
-        {carV3?.rows && <CarList locale={locale} name={carV3.person} rows={carV3.rows} base={base} href={href} rising={carV3.rising} sample={carV3.sample} />}
+        {carV3?.rows && <CarList locale={locale} name={carV3.person} rows={carV3.rows} base={base} href={href} rising={carV3.rising} sample={carV3.sample} comfort={carV3.comfort} comfortTrace={carV3.sample ? carV3.comfortTrace : undefined} />}
         {carV3?.reading && <CarDetail locale={locale} person={carV3.person} reading={carV3.reading}
-          href={href} sample={carV3.sample} ruleChain={carV3.ruleChain} aiLine={data?.aiLine} />}
+          href={href} sample={carV3.sample} ruleChain={carV3.ruleChain} aiLine={data?.aiLine}
+          comfort={carV3.comfort} comfortTrace={carV3.sample ? carV3.comfortTrace : undefined} comfortHref={href(base + '/cars') + '#vehicle-comfort'} />}
       </div>
       <BottomNav floating active="more"
         hrefs={{ home: href('/'), chart: href('/chart'), planning: href('/planning'), ask: href('/ask'), more: href('/more') }}

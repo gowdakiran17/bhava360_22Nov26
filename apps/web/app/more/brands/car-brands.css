@@ -167,3 +167,26 @@
 .car-avatar { align-self: center; }
 .brands-shell[data-car-v3] { padding-top: max(34px, env(safe-area-inset-top)); }
 .car-cell[data-lagna=true][data-lord=true] { border-color: var(--car-accent); }
+
+.car-comfort { display: grid; gap: 12px; background: var(--card2); border-color: var(--line); scroll-margin-top: 16px; }
+.car-comfort-header, .car-comfort summary, .car-comfort-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.brands-shell .car-comfort .car-comfort-lead { font-size: 15px; font-weight: 600; line-height: 21px; color: var(--car-title); }
+.car-comfort-checks { display: grid; gap: 12px; list-style: none; padding: 0; margin: 0; }
+.car-comfort-checks li { display: flex; align-items: flex-start; gap: 10px; color: var(--car-text); line-height: 21px; }
+.car-comfort-mark { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--calmbg); color: var(--ink2); }
+.car-comfort-mark[data-tone=good] { background: var(--goodbg); }
+.brands-shell .car-comfort .car-comfort-note, .brands-shell .car-comfort .car-comfort-foot {
+  margin: 0; color: var(--car-muted); font-size: 11.5px; line-height: 16px;
+}
+.brands-shell .car-comfort .car-comfort-foot { border-top: 1px solid var(--hair); padding-top: 12px; }
+.car-comfort summary { cursor: pointer; list-style: none; font-size: 13.5px; color: var(--car-accent); font-weight: 600; }
+.car-comfort summary::-webkit-details-marker { display: none; }
+.car-comfort details[open] summary svg { transform: rotate(180deg); }
+.car-comfort details ol { padding-inline-start: 24px; }
+.car-comfort-link { background: var(--car-soft); font-size: 13.5px; line-height: 18px; }
+.car-comfort-link > span:first-of-type { flex: 1; }
+.car-comfort-link small { display: block; color: var(--car-muted); font-size: 12.5px; }
+.brands-shell .car-comfort-time-link { display: block; padding: 10px; text-align: center; border: 1px solid var(--car-strong-border); border-radius: 999px; background: var(--car-card); color: var(--car-accent); font-weight: 600; }
+.car-comfort-gallery > section > .car-eyebrow { margin: 6px 2px 10px; }
+.car-comfort .car-eyebrow { color: var(--goldtext); line-height: 15px; }
+.car-comfort .car-pill, .car-comfort-link .car-pill { font-size: 11.5px; }

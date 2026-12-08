@@ -5,7 +5,8 @@ import { brandsCatalogue, brandsV3Keys } from '../../../../../packages/i18n/src/
 import { unsupportedBrandWording } from '../../../../api/src/consumer/brand-prose';
 import { buildBrands } from '../../../../api/src/consumer/brands';
 import type { CarReading, CarRow } from '../../../../api/src/consumer/car-reading';
-import { CarDetail, CarList, CarLoadState } from './car-brands';
+import type { VehicleComfort } from '../../../../api/src/consumer/car-d16';
+import { CarDetail, CarList, CarLoadState, ComfortCard } from './car-brands';
 import { liveDisplay } from './display';
 import { sampleBirth } from './sample-view';
 
@@ -136,4 +137,43 @@ it('has a localized draft for every new copy key and passes the wording check', 
     expect(values[1], key).toMatch(/\p{Script=Kannada}/u);
     expect(values[2], key).toMatch(/\p{Script=Devanagari}/u);
   }
+});
+
+
+it('keeps Vehicle comfort distinct from the brand list and uses the real computed Asha result', async () => {
+  const { feed: cars } = await feed();
+  const comfort = cars && 'comfort' in cars ? cars.comfort : null;
+  const { container } = render(<CarList locale="en" name="Asha" rows={rows} base="/more/brands" href={href} comfort={comfort} />);
+  const card = container.querySelector('#vehicle-comfort')!;
+  const search = screen.getByRole('searchbox');
+  expect(container.querySelector('.car-hero')?.nextElementSibling).toBe(card);
+  expect(card.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(within(card as HTMLElement).getByText('Supportive')).toBeTruthy();
+  expect(card.querySelectorAll('.car-comfort-mark[data-tone=good]')).toHaveLength(2);
+  expect(card.textContent).toContain('Mars and Saturn share Venus’s sign in your D16.');
+  fireEvent.click(within(card as HTMLElement).getByText('How this works'));
+  expect(card.querySelector('details')?.open).toBe(true);
+});
+
+it('renders the compact detail link for a shown reading and hides it for approximate time', async () => {
+  const link = '/more/brands/cars#vehicle-comfort';
+  const { feed: cars } = await feed();
+  const comfort = cars && 'comfort' in cars ? cars.comfort : null;
+  const hidden = { state: 'hidden', band: null, checks: [], venusIsFourthLord: false,
+    modifier: [], hiddenReason: 'approximate_time' } satisfies VehicleComfort;
+  const props = { reading: readings.maruti, locale: 'en', person: 'Asha', href } as const;
+  const { rerender } = render(<CarDetail {...props} comfort={comfort} comfortHref={link} />);
+  expect(screen.getByRole('link', { name: /Vehicle comfort for you/ }).getAttribute('href')).toBe(link);
+  rerender(<CarDetail {...props} comfort={hidden} />);
+  expect(screen.queryByText('Vehicle comfort for you')).toBeNull();
+  expect(screen.queryByText('How Vehicle comfort was worked out')).toBeNull();
+});
+
+it('shows an exact-time prompt with an edit link when comfort is withheld', () => {
+  render(<ComfortCard locale="en" timeHref="/more/me/family" comfort={{
+    state: 'hidden', band: null, checks: [], venusIsFourthLord: false, modifier: [], hiddenReason: 'unstable_core',
+  }} />);
+  expect(screen.getByText('Needs an exact birth time')).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Add or check birth time' }).getAttribute('href')).toBe('/more/me/family');
+  expect(screen.queryByText('Supportive')).toBeNull();
 });

@@ -2,9 +2,10 @@
 
 import { useLayoutEffect, useState, type ReactNode } from 'react';
 import type { Locale } from '@bhava360/i18n';
-import { GlyphIcon } from '@bhava360/ui';
+import { GlyphIcon, Icon } from '@bhava360/ui';
 import { brandsCatalogue, type BrandsKey } from '../../../../../packages/i18n/src/brands';
 import { carHouse, type CarBand, type CarReading, type CarRow, type CarSign } from '../../../../api/src/consumer/car-reading';
+import type { ComfortCheck, VehicleComfort } from '../../../../api/src/consumer/car-d16';
 import { filteredBrandAiLine } from '../../../../api/src/consumer/brand-prose';
 import { cells, ordinal } from '../../chart/model';
 import './car-brands.css';
@@ -25,6 +26,102 @@ export function carText(copy: Copy): Text {
 
 function Pill({ band, children }: { band: CarBand; children: ReactNode }) {
   return <span className="car-pill" data-band={band}>{children}</span>;
+}
+
+const comfortHeadlines = {
+  supportive: 'brandsV3ComfortSupportive', steady: 'brandsV3ComfortSteady', take_care: 'brandsV3ComfortCare',
+} as const;
+const comfortCompact = {
+  supportive: 'brandsV3ComfortCompactGood', steady: 'brandsV3ComfortCompactSteady', take_care: 'brandsV3ComfortCompactCare',
+} as const;
+
+function comfortCheckText(check: ComfortCheck): BrandsKey {
+  if (check.factor === 3) {
+    return { good: 'brandsV3ComfortGoodSupport', neutral: 'brandsV3ComfortNeutralSupport', strained: 'brandsV3ComfortStrainedSupport' }[check.tone] as BrandsKey;
+  }
+  if (check.factor === 1) {
+    if (check.tone === 'strained') return 'brandsV3ComfortStrainedVenus';
+    return ({
+      own: 'brandsV3ComfortOwnVenus', exalted: 'brandsV3ComfortExaltedVenus', friendly: 'brandsV3ComfortFriendlyVenus',
+      relieved: 'brandsV3ComfortRelievedVenus',
+    } as const)[check.dignity as 'own' | 'exalted' | 'friendly' | 'relieved'] ?? 'brandsV3ComfortNeutralVenus';
+  }
+  if (check.tone === 'strained') return 'brandsV3ComfortStrainedLord';
+  if (check.dignity === 'relieved') return 'brandsV3ComfortRelievedLord';
+  if (check.dignity === 'friendly') return 'brandsV3ComfortFriendlyLord';
+  return check.tone === 'good' ? 'brandsV3ComfortGoodLord' : 'brandsV3ComfortNeutralLord';
+}
+
+export function ComfortTrace({ trace, locale }: { trace: readonly string[]; locale: Locale }) {
+  const t = carText(brandsCatalogue(locale));
+  return <details className="car-card car-rules">
+    <summary><GlyphIcon name="lockx" size={16} /> {t('brandsV3ComfortAdmin')} <span>{t('brandsV3AdminsOnly')}</span></summary>
+    <ul>{trace.map((line, index) => <li key={index}>{line}</li>)}</ul>
+  </details>;
+}
+
+export function ComfortCard({ comfort, locale, timeHref, id = 'vehicle-comfort' }: {
+  comfort: VehicleComfort; locale: Locale; timeHref: string; id?: string;
+}) {
+  const copy = brandsCatalogue(locale);
+  const t = carText(copy);
+  if (comfort.state === 'hidden') return <section className="car-card car-comfort" id={id}>
+    <h3 className="car-eyebrow"><Icon name="clock" /> {t('brandsV3ComfortTitle')}</h3>
+    <strong className="car-comfort-lead">{t('brandsV3ComfortHidden')}</strong>
+    <p>{t('brandsV3ComfortHiddenBody')}</p>
+    <a className="car-comfort-time-link" href={timeHref}>{t('brandsV3ComfortTimeLink')}</a>
+  </section>;
+  type Planet = Extract<ComfortCheck, { planet: string }>['planet'];
+  const planetName = (planet: Planet) => {
+    const titleCase = (planet[0].toUpperCase() + planet.slice(1)) as Capitalize<Planet>;
+    return copy.common[`chart${titleCase}`];
+  };
+  const targets = { venus: 'brandsV3ComfortContactVenus', fourth: 'brandsV3ComfortContactFourth', both: 'brandsV3ComfortContactBoth' } as const;
+  const list = new Intl.ListFormat(locale);
+  const notes = (['venus', 'fourth', 'both'] as const).flatMap(contact => {
+    const matching = comfort.modifier.filter(entry => entry.contact === contact);
+    return matching.length ? [t(matching.length === 1 ? 'brandsV3ComfortModifierOne' : 'brandsV3ComfortModifierBoth', {
+      planet: list.format(matching.map(({ planet }) => planetName(planet))), target: t(targets[contact]),
+    })] : [];
+  });
+  return <section className="car-card car-comfort" id={id}>
+    <header className="car-comfort-header">
+      <h3 className="car-eyebrow">{t('brandsV3ComfortTitle')}</h3>
+      <Pill band={comfort.band}>{t(bandLabels[comfort.band])}</Pill>
+    </header>
+    <p className="car-comfort-lead">{t(comfortHeadlines[comfort.band])}</p>
+    <ul className="car-comfort-checks">{comfort.checks.map(check => <li key={check.factor}>
+      <span aria-hidden="true" className="car-comfort-mark" data-tone={check.tone}>
+        {check.tone === 'good' ? <GlyphIcon name="check2" size={14} /> : <GlyphIcon name="info" size={14} />}
+      </span>
+      <span>{t(comfortCheckText(check), { planet: 'planet' in check ? planetName(check.planet) : '' })}</span>
+    </li>)}</ul>
+    {comfort.venusIsFourthLord && <p className="car-comfort-note">{t('brandsV3ComfortDoubleVenus')}</p>}
+    {notes.length > 0 && <p className="car-comfort-note">{notes.join(' ')}{comfort.band !== 'take_care' && ' ' + t('brandsV3ComfortModifierAside')}</p>}
+    <p className="car-comfort-foot">{t('brandsV3ComfortFoot')}</p>
+    <ComfortExplainer locale={locale} />
+  </section>;
+}
+
+export function ComfortExplainer({ locale, open }: { locale: Locale; open?: boolean }) {
+  const t = carText(brandsCatalogue(locale));
+  return <details open={open}>
+    <summary>{t('brandsV3ComfortHow')} <GlyphIcon name="down" size={16} /></summary>
+    <ol>{(['Chart', 'Factors', 'Time', 'Brands'] as const).map(item =>
+      <li key={item}>{t(`brandsV3ComfortHow${item}`)}</li>)}</ol>
+  </details>;
+}
+
+export function ComfortCompactRow({ comfort, locale, href }: {
+  comfort?: VehicleComfort | null; locale: Locale; href: string;
+}) {
+  const t = carText(brandsCatalogue(locale));
+  if (comfort?.state !== 'shown') return null;
+  return <a className="car-card car-comfort-link" href={href}>
+    <GlyphIcon name="car" size={18} />
+    <span><strong>{t('brandsV3ComfortCompact')}</strong><small>{t(comfortCompact[comfort.band])}</small></span>
+    <Pill band={comfort.band}>{t(bandLabels[comfort.band])}</Pill>
+  </a>;
 }
 
 function RowGroup({ title, sub, count, entries, limit, row, t }: {
@@ -51,9 +148,10 @@ function RowGroup({ title, sub, count, entries, limit, row, t }: {
   </section>;
 }
 
-export function CarList({ locale, name, rows, base, href, rising, sample }: {
+export function CarList({ locale, name, rows, base, href, rising, sample, comfort, comfortTrace }: {
   locale: Locale; name: string; rows: readonly CarRow[]; base: string;
   href: (path: string) => string; rising?: CarSign | null; sample?: boolean;
+  comfort?: VehicleComfort | null; comfortTrace?: readonly string[];
 }) {
   const copy = brandsCatalogue(locale);
   const t = carText(copy);
@@ -109,6 +207,7 @@ export function CarList({ locale, name, rows, base, href, rising, sample }: {
       {hasBands && <div className="car-pills">{bands.map((band, index) => grouped[index].length > 0 &&
         <Pill key={band} band={band}>{grouped[index].length} {t(bandLabels[band])}</Pill>)}</div>}
     </section>
+    {comfort && <ComfortCard comfort={comfort} locale={locale} timeHref={href('/more/me/family')} />}
     {!hasBands && <a className="car-add-time" href={href('/more/me/family')}>{t('brandsAddTimeButton')}</a>}
     <label className="car-search">
       <GlyphIcon name="search" size={19} />
@@ -141,6 +240,7 @@ export function CarList({ locale, name, rows, base, href, rising, sample }: {
             count entries={grouped[index]} limit={selected === 'all' ? 4 - index : undefined} row={row} t={t} />)}
         </>}
     </div>
+    {comfortTrace && <ComfortTrace trace={comfortTrace} locale={locale} />}
     <footer className="car-note">{t('brandsV3ListFooter')}{sample && <p>{t('brandsCarSample')}</p>}</footer>
   </div>;
 }
@@ -182,9 +282,10 @@ function Bring({ icon, title, children }: { icon: Parameters<typeof GlyphIcon>[0
 
 const whereKeys = { lagna: 'Lagna', same_pada_cusp: 'Cusp', cusp: 'Cusp', planet: 'Planet', sign: 'Sign' } as const;
 
-export function CarDetail({ reading, person, locale, href, sample, ruleChain, aiLine }: {
+export function CarDetail({ reading, person, locale, href, sample, ruleChain, aiLine, comfort, comfortTrace, comfortHref }: {
   reading: CarReading; person: string; locale: Locale; href: (path: string) => string;
   sample?: boolean; ruleChain?: readonly string[]; aiLine?: string | null;
+  comfort?: VehicleComfort | null; comfortTrace?: readonly string[]; comfortHref?: string;
 }) {
   const copy = brandsCatalogue(locale);
   const { common: c } = copy;
@@ -235,6 +336,7 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain, ai
         <span key={index}><b>{chip}</b>{index < 3 && ' → '}</span>)}</div>
         {lordHouse > 0 && <div className="car-guide"><i /> {t('brandsV3Guide', { star, lord, n: ord(lordHouse) })}</div>}</>}
     </section>
+    <ComfortCompactRow comfort={comfort} locale={locale} href={comfortHref ?? href('/more/brands/cars') + '#vehicle-comfort'} />
     <section>
       {activation && <header className="car-section-header"><div><h2>{t('brandsV3LinkTitle', { name })}</h2><p>{t('brandsV3LinkSub')}</p></div></header>}
       <ol className="car-card car-steps">
@@ -293,6 +395,7 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain, ai
         <p>{t('brandsV3HowNote')}</p>
       </details>
     </> : <a className="car-add-time" href={href('/more/me/family')}>{t('brandsAddTimeButton')}</a>}
+    {comfortTrace && <ComfortTrace trace={comfortTrace} locale={locale} />}
     {sample && ruleChain && <details className="car-card car-rules">
       <summary><GlyphIcon name="lockx" size={16} /> {t('brandsHowWorked')} <span>{t('brandsV3AdminsOnly')}</span></summary>
       <ul>{ruleChain.map(rule => <li key={rule}>{rule}</li>)}</ul>

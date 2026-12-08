@@ -410,3 +410,31 @@ test('an API-only fixture profile switch refreshes the car band counts and cache
   await expect(hero).toContainText(support + ' Supportive');
   await expect(hero).toContainText(/For Meera/i);
 });
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`D16 ${theme} shows the separate list and compact detail readings`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+    await page.goto('/dev/gallery/brands/cars?lang=en');
+    await page.evaluate(() => document.fonts.ready);
+    const comfort = page.locator('#vehicle-comfort');
+    await expect(comfort.getByText('Supportive', { exact: true })).toBeVisible();
+    await expect(comfort.locator('.car-comfort-mark[data-tone=good]')).toHaveCount(2);
+    await page.screenshot({ path: `${dir}/d16-list-en-${theme}-390x844.png`, animations: 'disabled', scale: 'css' });
+
+    await page.goto('/dev/gallery/brands/maruti?lang=en');
+    await page.evaluate(() => document.fonts.ready);
+    const compact = page.getByRole('link', { name: /Vehicle comfort for you/ });
+    await expect(compact).toHaveAttribute('href', /\/dev\/gallery\/brands\/cars\?lang=en#vehicle-comfort$/);
+    await expect(compact).toBeVisible();
+    await page.screenshot({ path: `${dir}/d16-maruti-en-${theme}-390x844.png`, animations: 'disabled', scale: 'css' });
+
+    await page.goto('/dev/gallery/brands/comfort-states?lang=en');
+    const neutral = page.locator('#vehicle-comfort-state-1 .car-comfort-mark[data-tone=neutral]');
+    const strained = page.locator('#vehicle-comfort-state-2 .car-comfort-mark[data-tone=strained]');
+    await expect(neutral.locator('svg circle')).toHaveCount(1);
+    await expect(strained.locator('svg circle')).toHaveCount(2);
+    await expect(page.getByText('Needs an exact birth time', { exact: true })).toBeVisible();
+    await page.getByText('How Vehicle comfort was worked out').click();
+    await expect(page.getByText('D16 lagna is unstable. Factor 3 omitted.')).toBeVisible();
+  });
+}

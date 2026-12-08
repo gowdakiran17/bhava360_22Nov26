@@ -15,6 +15,6 @@ export default async function Page({ params, searchParams }: {
   const { screen: segments = [] } = await params;
   const [screen = 'hub'] = segments;
   if (segments.length > 1) notFound();
-  if (screen !== 'hub' && screen !== 'cars' && screen !== 'mobiles' && screen !== 'unknown-time' && !carBrand(screen)) notFound();
+  if (screen !== 'hub' && screen !== 'cars' && screen !== 'mobiles' && screen !== 'unknown-time' && screen !== 'comfort-states' && !carBrand(screen)) notFound();
   return <SampleBrands screen={screen} base="/dev/gallery/brands" {...await brandsPreferences(searchParams)} />;
 }
