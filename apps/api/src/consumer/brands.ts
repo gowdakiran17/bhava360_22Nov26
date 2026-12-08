@@ -4,6 +4,7 @@ import type { Locale } from '@bhava360/i18n';
 import type { PhrasingPort } from '@bhava360/ai';
 import { brandsCatalogue } from '../../../../packages/i18n/src/brands';
 import { brandCatalogue, carBrand, type BrandCategory, type BrandGroup } from './brands-data';
+import { filteredBrandAiLine } from './brand-prose';
 import { starForSound } from './brand-sounds';
 import { activateCar, carActivationContext } from './car-activation';
 import { invalid } from './common';
@@ -16,7 +17,6 @@ const natalFacts = factsCache<ReturnType<Awaited<ReturnType<typeof getVedicEngin
 
 export const brandsReadingId = 'vedic.muhurta.check-big-decision-muhurta-tara-support';
 const groups = { support: 'good', neutral: 'neutral', caution: 'skip' } as const;
-const unsupportedProse = /\b(?:could|might|will|unlucky|bad|inauspicious|scores?|percentages?|percent|count(?:s|ed|ing)?|formula|tara|stars?|nakshatras?|gems?|gemstones?|crystals?|remed(?:y|ies)|danger|doom(?:ed)?|fear|risk|guaranteed|destined)\b|ಎಣಿಕೆ|%|ಗಣನೆ|ಅಶುಭ|ನಕ್ಷತ್ರ|ಗಣಕ|ರತ್ನ|ಪರಿಹಾರ|गणना|गिनती|अशुभ|रत्न|नक्षत्र|उपाय/iu;
 const signs = [
   'aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo',
   'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces',
@@ -64,9 +64,11 @@ export async function buildBrands(
     return {
       ...meta,
       feed: {
-        birthStar: null, rising: null, moon: null, timePrecision,
+        birthStar: null, rising: context.natal?.chart.lagna ?? null, moon: null, timePrecision,
         birthInstantUtc: undefined,
-        rows: cars.map(({ row, group }) => ({ row, group })),
+        rows: cars.map(({ row, group, reading }) => ({
+          row, group, star: reading.star, house: reading.activation?.house ?? null, hit: reading.activation?.hit ?? null,
+        })),
         counts: { cars: brandCatalogue.cars.length, mobiles: brandCatalogue.mobiles.length },
         detail: cars.find(({ row }) => row[2] === slug)?.reading ?? null,
         intro: null, aiLine: null,
@@ -108,7 +110,7 @@ export async function buildBrands(
     'intro', introCopy ? [introCopy] : [],
     { areaLabels: [] },
   );
-  const aiLine = intro.aiLine && !unsupportedProse.test(intro.aiLine) ? intro.aiLine : null;
+  const aiLine = filteredBrandAiLine(intro.aiLine);
   const sign = (number: number) => glossaryTerm(signs[number - 1], locale);
   const rising = lagna ? sign(lagna.sign) : null;
   const moon = sign(grahas.moon.sign);

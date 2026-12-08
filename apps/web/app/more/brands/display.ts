@@ -1,6 +1,6 @@
 import type { BrandsDTO } from '../../../../api/src/consumer/brands';
 import type { BrandCategory, BrandDetail, BrandGroup, BrandRow } from '../../../../api/src/consumer/brands-data';
-import type { CarReading, CarRow } from '../../../../api/src/consumer/car-reading';
+import type { CarReading, CarRow, CarSign } from '../../../../api/src/consumer/car-reading';
 import { optionalDate } from '../../../lib/optional-date';
 import type { Locale } from '@bhava360/i18n';
 import { brandsCatalogue, type BrandsKey } from '../../../../../packages/i18n/src/brands';
@@ -13,7 +13,7 @@ export type RowData = { row: Brand; group: Tone | null; note?: BrandsKey };
 export type BrandsDisplay = {
   person: { name: string; profileLabel: string; birthStar: string; city?: string; localBirth?: string };
   rows: readonly RowData[];
-  carV2?: { person: string; rows?: readonly CarRow[]; reading?: CarReading };
+  carV3?: { person: string; rising?: CarSign | null; rows?: readonly CarRow[]; reading?: CarReading };
   intro: string | null;
   aiLine: string | null;
   counts?: NonNullable<BrandsDTO['feed']>['counts'];
@@ -24,6 +24,7 @@ export type BrandsDisplay = {
 export function liveDisplay(data: BrandsDTO, locale: Locale): BrandsDisplay | null {
   if (!data.feed) return null;
   const { feed } = data;
+  const cars = feed.rows.flatMap(entry => 'hit' in entry ? [entry] : []);
   const { text } = brandsCatalogue(locale);
   const at = optionalDate(feed.birthInstantUtc);
   const localBirth = at && new Intl.DateTimeFormat(locale, {
@@ -42,11 +43,12 @@ export function liveDisplay(data: BrandsDTO, locale: Locale): BrandsDisplay | nu
       row,
       group: group === 'good' || group === 'neutral' || group === 'skip' ? group : null,
     })),
-    carV2: data.category === 'cars' ? {
+    carV3: data.category === 'cars' ? {
       person: data.name,
       ...(feed.detail ? { reading: feed.detail } : {
-        rows: feed.rows.flatMap(({ row: [name, , slug], group }) => slug ? [{
-          name, slug, band: group === 'supportive' || group === 'steady' || group === 'take_care' ? group : null,
+        rising: feed.rising as CarSign | null,
+        rows: cars.flatMap(({ row: [name, , slug], group, star, hit, house }) => slug ? [{
+          name, slug, star, hit, house, band: group === 'supportive' || group === 'steady' || group === 'take_care' ? group : null,
         }] : []),
       }),
     } : undefined,

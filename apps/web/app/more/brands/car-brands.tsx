@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useState, type ReactNode } from 'react';
 import type { Locale } from '@bhava360/i18n';
 import { GlyphIcon } from '@bhava360/ui';
 import { brandsCatalogue, type BrandsKey } from '../../../../../packages/i18n/src/brands';
-import { carHouse, type CarBand, type CarHit, type CarPlanet, type CarReading, type CarRow, type CarSign } from '../../../../api/src/consumer/car-reading';
+import { carHouse, type CarBand, type CarReading, type CarRow, type CarSign } from '../../../../api/src/consumer/car-reading';
+import { filteredBrandAiLine } from '../../../../api/src/consumer/brand-prose';
 import { cells, ordinal } from '../../chart/model';
 import './car-brands.css';
 
@@ -17,18 +18,6 @@ const popular = new Set(['maruti', 'tata-motors', 'mahindra', 'hyundai', 'toyota
 const toggleKey = 'car-brands-v3:view';
 const area = (t: Text, n: number) => t(('brandsV3Area' + n) as BrandsKey);
 
-export type CarViewRow = CarRow & { house?: number | null; hit?: CarHit | null; star?: string };
-export type CarViewReading = Omit<CarReading, 'activation'> & {
-  alias?: string | null;
-  flavourText?: string;
-  activation: Omit<NonNullable<CarReading['activation']>, 'planets'> & {
-    lord?: { planet: CarPlanet; house: number; rules: readonly number[]; via: { planet: CarPlanet; rules: readonly number[] } | null };
-    gateDetail?: { venus: { house: number }; fourthLord: { planet: CarPlanet; house: number }; near: CarPlanet | null };
-    care?: readonly { planet: CarPlanet; house: number; why: string }[];
-    planets: readonly { planet: CarPlanet; house: number; samePada?: boolean }[];
-  } | null;
-};
-
 export function carText(copy: Copy): Text {
   return (key, fields = {}) => copy.text(key).replace(/\{(\w+)\}/g, (source, field: string) =>
     Object.hasOwn(fields, field) ? String(fields[field]) : source);
@@ -39,8 +28,8 @@ function Pill({ band, children }: { band: CarBand; children: ReactNode }) {
 }
 
 function RowGroup({ title, sub, count, entries, limit, row, t }: {
-  title?: string; sub?: string; count?: boolean; entries: readonly CarViewRow[]; limit?: number;
-  row: (row: CarViewRow) => ReactNode; t: Text;
+  title?: string; sub?: string; count?: boolean; entries: readonly CarRow[]; limit?: number;
+  row: (row: CarRow) => ReactNode; t: Text;
 }) {
   const [expanded, expand] = useState(false);
   const [focus, setFocus] = useState(false);
@@ -62,37 +51,52 @@ function RowGroup({ title, sub, count, entries, limit, row, t }: {
   </section>;
 }
 
-export function CarList({ locale, name, rows, base, href, rising }: {
-  locale: Locale; name: string; rows: readonly CarViewRow[]; base: string;
-  href: (path: string) => string; rising?: CarSign | null;
+export function CarList({ locale, name, rows, base, href, rising, sample }: {
+  locale: Locale; name: string; rows: readonly CarRow[]; base: string;
+  href: (path: string) => string; rising?: CarSign | null; sample?: boolean;
 }) {
   const copy = brandsCatalogue(locale);
   const t = carText(copy);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<CarBand | 'all'>('all');
   const [byArea, setByArea] = useState(false);
-  useEffect(() => { setByArea(localStorage.getItem(toggleKey) === 'area'); }, []);
+  const scrollKey = 'car-brands-v3:scroll:' + base;
+  useLayoutEffect(() => {
+    try {
+      setByArea(localStorage.getItem(toggleKey) === 'area');
+      const saved = sessionStorage.getItem(scrollKey);
+      if (saved === null) return;
+      sessionStorage.removeItem(scrollKey);
+      const frame = requestAnimationFrame(() => window.scrollTo(0, Number(saved)));
+      return () => cancelAnimationFrame(frame);
+    } catch {
+      return;
+    }
+  }, [scrollKey]);
   function chooseView(value: boolean) {
     setByArea(value);
-    localStorage.setItem(toggleKey, value ? 'area' : 'result');
+    try { localStorage.setItem(toggleKey, value ? 'area' : 'result'); } catch { /* Device storage is optional. */ }
   }
   const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
   const search = normalize(query);
-  const sorted = [...rows].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  const sorted = [...rows].sort((a, b) => a.name < b.name ? -1 : Number(a.name > b.name));
   const grouped = bands.map(band => sorted.filter(row => row.band === band));
   const hasBands = grouped.some(entries => entries.length);
+  const selected = filter !== 'all' && grouped[bands.indexOf(filter)].length > 0 ? filter : 'all';
   const filtered = sorted.filter(row => normalize(row.name).includes(search));
   const houses = Array.from({ length: 12 }, (_, index) => index + 1).map(house => {
     const entries = sorted.filter(row => row.house === house);
     return { house, entries, supportive: entries.filter(row => row.band === 'supportive').length };
   }).sort((a, b) => b.supportive - a.supportive || a.house - b.house);
   const houseTitle = (n: number) => t('brandsYourHouse', { n: ordinal(copy.common, n) });
-  const row = ({ name, slug, band, house, hit, star }: CarViewRow) => {
+  const row = ({ name, slug, band, house, hit, star }: CarRow) => {
     const subtitle = house ? t(hit === 'sign' ? 'brandsV3RowTouches' : 'brandsV3RowLights', {
       area: byArea && !search ? t('brandsV3ThisArea') : area(t, house),
     }) : '';
     const showStar = star && (!house || byArea && !search);
-    return <a className="car-row" href={href(base + '/' + slug)}>
+    return <a className="car-row" href={href(base + '/' + slug)} onClick={() => {
+      try { sessionStorage.setItem(scrollKey, String(window.scrollY)); } catch { /* Device storage is optional. */ }
+    }}>
       <span><strong>{name}</strong><small>{subtitle}{showStar && subtitle && ' · '}{showStar && t('brandsV3StarWord', { star })}</small></span>
       {band && <Pill band={band}>{t(bandLabels[band])}</Pill>}
       <GlyphIcon name="chev" />
@@ -117,9 +121,9 @@ export function CarList({ locale, name, rows, base, href, rising }: {
         <button type="button" aria-pressed={byArea} onClick={() => chooseView(true)}>{t('brandsV3ByArea')}</button>
       </div>
       {!byArea && <div className="car-filters">
-        <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>{t('brandsAll')} {rows.length}</button>
+        <button type="button" aria-pressed={selected === 'all'} onClick={() => setFilter('all')}>{t('brandsAll')} {rows.length}</button>
         {bands.map((band, index) => grouped[index].length > 0 && <button key={band} type="button"
-          aria-pressed={filter === band} onClick={() => setFilter(band)}>{t(bandLabels[band])}</button>)}
+          aria-pressed={selected === band} onClick={() => setFilter(band)}>{t(bandLabels[band])}</button>)}
       </div>}
     </>}
     <div className="car-results" aria-live="polite">
@@ -130,19 +134,19 @@ export function CarList({ locale, name, rows, base, href, rising }: {
         : byArea ? houses.map(({ house, entries }) => <RowGroup key={house}
           title={area(t, house)} sub={houseTitle(house)} count entries={entries} limit={3} row={row} t={t} />)
         : <>
-          {filter === 'all' && <RowGroup title={t('brandsV3Popular')} sub={t('brandsV3PopularSub')}
+          {selected === 'all' && <RowGroup title={t('brandsV3Popular')} sub={t('brandsV3PopularSub')}
             entries={grouped.flat().filter(entry => popular.has(entry.slug))} row={row} t={t} />}
-          {bands.map((band, index) => (filter === 'all' || filter === band) && <RowGroup key={band}
+          {bands.map((band, index) => (selected === 'all' || selected === band) && <RowGroup key={band}
             title={t(band === 'supportive' ? longLabels[band] : bandLabels[band])} sub={band === 'take_care' ? t('brandsV3CareSub') : undefined}
-            count entries={grouped[index]} limit={filter === 'all' ? 4 - index : undefined} row={row} t={t} />)}
+            count entries={grouped[index]} limit={selected === 'all' ? 4 - index : undefined} row={row} t={t} />)}
         </>}
     </div>
-    <footer className="car-note">{t('brandsV3ListFooter')}</footer>
+    <footer className="car-note">{t('brandsV3ListFooter')}{sample && <p>{t('brandsCarSample')}</p>}</footer>
   </div>;
 }
 
 function CarKundali({ activation, name, person, lord, lordHouse, copy, t }: {
-  activation: NonNullable<CarViewReading['activation']>; name: string; person: string;
+  activation: NonNullable<CarReading['activation']>; name: string; person: string;
   lord: string; lordHouse: number; copy: Copy; t: Text;
 }) {
   const { chart, house } = activation;
@@ -171,11 +175,16 @@ function CarKundali({ activation, name, person, lord, lordHouse, copy, t }: {
   </>;
 }
 
+function Bring({ icon, title, children }: { icon: Parameters<typeof GlyphIcon>[0]['name']; title: string; children: string }) {
+  return <div className="car-bring"><span><GlyphIcon name={icon} size={16} /></span>
+    <div><strong>{title}</strong><p>{children}</p></div></div>;
+}
+
 const whereKeys = { lagna: 'Lagna', same_pada_cusp: 'Cusp', cusp: 'Cusp', planet: 'Planet', sign: 'Sign' } as const;
 
-export function CarDetail({ reading, person, locale, href, sample, ruleChain }: {
-  reading: CarViewReading; person: string; locale: Locale; href: (path: string) => string;
-  sample?: boolean; ruleChain?: readonly string[];
+export function CarDetail({ reading, person, locale, href, sample, ruleChain, aiLine }: {
+  reading: CarReading; person: string; locale: Locale; href: (path: string) => string;
+  sample?: boolean; ruleChain?: readonly string[]; aiLine?: string | null;
 }) {
   const copy = brandsCatalogue(locale);
   const { common: c } = copy;
@@ -184,24 +193,30 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain }: 
   const lord = c[`chart${reading.lord}`];
   const ord = (house: number) => ordinal(c, house);
   const houseTitle = (house: number) => t('brandsYourHouse', { n: ord(house) });
-  const lordPlacement = activation?.chart.placements.find(p => p.planet === reading.lord);
-  const lordHouse = activation?.lord?.house ?? (activation && lordPlacement ? carHouse(lordPlacement.sign, activation.chart.lagna) : 0);
-  const rules = activation?.lord?.via?.rules ?? activation?.lordHouses ?? [];
-  const via = activation?.lord?.via?.planet;
+  const lordHouse = activation?.lord.house ?? 0;
+  const rules = activation?.lord.via?.rules ?? activation?.lord.rules ?? [];
+  const via = activation?.lord.via?.planet;
   const rulesClause = rules.length ? t(via ? 'brandsV3Via' : 'brandsV3Rules', {
-    list: new Intl.ListFormat(locale).format(rules.map(houseTitle)), via: via ? c[`chart${via}`] : '',
+    list: new Intl.ListFormat(locale).format(rules.map(n => t('brandsV3HouseOrder', { n: ord(n) }))), via: via ? c[`chart${via}`] : '',
   }) : '';
   const house = activation?.house ?? 0;
   const care = activation?.care?.[0];
   const fields = { name, sound, star, lord, n: ord(house), sign: c[`chart${sign}`],
     planet: activation?.planets[0] ? c[`chart${activation.planets[0].planet}`] : lord };
-  const flavour = reading.flavourText ?? star;
+  const flavourNumber = reading.flavour.slice('vb.nk.'.length);
+  const flavour = t(`brandsV3Flavour.${flavourNumber}` as BrandsKey);
+  const titleKey = `brandsV3FlavourTitle.${flavourNumber}` as BrandsKey;
+  const lineKey = `brandsV3FlavourBring.${flavourNumber}` as BrandsKey;
+  const fullArea = (n: number) => n === 3 || n === 4 || n === 9 ? t(`brandsV3Area${n}Full`) : area(t, n);
+  const support = (n: number) => t(`brandsV3Support.${n}` as BrandsKey);
+  const ai = filteredBrandAiLine(aiLine ?? null);
+  const careOccupies = care && care.why !== 'aspect' && care.why !== 'lord_debilitated';
   const step = (label: BrandsKey, title: string, body: string) => <li>
     <span className="car-eyebrow">{t(label)}</span><strong>{title}</strong><p>{body}</p>
   </li>;
   const gate = activation?.gateDetail;
   const meaning = (n: number, body: string) => <div className="car-meaning" key={n + body}>
-    <b>{n}</b><div><strong>{area(t, n)}</strong><p>{body}</p></div>
+    <b>{n}</b><div><strong>{fullArea(n)}</strong><p>{body}</p></div>
   </div>;
   return <article className="car-detail">
     <section className="car-hero">
@@ -211,8 +226,11 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain }: 
       <h2>{activation ? t(activation.hit === 'sign' && !care ? 'brandsV3HeadSign'
         : (care ? `brandsV3HeadCare.${house}` : `brandsV3Head.${house}`) as BrandsKey, { name, area: area(t, house) })
         : t('brandsV3NoTimeHead', fields)}</h2>
-      <p>{activation ? t('brandsV3Lead', { ...fields, where: t(`brandsV3Where${whereKeys[activation.hit]}`, fields), areas: area(t, house) })
-        : t('brandsV3NoTimeLead', fields)}{care && ' ' + t('brandsV3LeadCare', { planet: c[`chart${care.planet}`] })}</p>
+      <p>{activation ? t(care ? 'brandsV3CarePlace' : 'brandsV3Lead', {
+        ...fields, where: t(`brandsV3Where${whereKeys[activation.hit]}`, fields),
+        areas: house === 4 ? t('brandsV3Area4Lead') : fullArea(house),
+      })
+        : t('brandsV3NoTimeLead', fields)}{care && ' ' + t(careOccupies ? 'brandsV3LeadCare' : 'brandsV3CareAspectLead', { planet: c[`chart${care.planet}`] })}</p>
       {activation && <><div className="car-chain">{[name, '“' + sound + '”', star, houseTitle(house)].map((chip, index) =>
         <span key={index}><b>{chip}</b>{index < 3 && ' → '}</span>)}</div>
         {lordHouse > 0 && <div className="car-guide"><i /> {t('brandsV3Guide', { star, lord, n: ord(lordHouse) })}</div>}</>}
@@ -222,30 +240,29 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain }: 
       <ol className="car-card car-steps">
         {step('brandsV3StepName', t('brandsV3StepNameTitle', fields), reading.alias
           ? t('brandsV3StepAlias', { ...fields, alias: reading.alias }) : t('brandsV3StepNameBody'))}
-        {step('brandsV3StepStar', t('brandsV3StepStarTitle', { star, ord: ord(pada), pada }), t('brandsV3StepStarBody', { star, flavour }))}
+        {step('brandsV3StepStar', t('brandsV3StepStarTitle', { star, ord: ord(pada), pada }), t(activation ? 'brandsV3StepStarBody' : 'brandsV3StarOnlyBody', { ...fields, flavour }))}
         {activation ? step('brandsV3StepWhere', houseTitle(house), t(`brandsV3Land${whereKeys[activation.hit]}`, fields))
           : step('brandsV3StepWhere', t('brandsV3NoTimeStep3'), t('brandsV3NoTimeStep3Body'))}
         {activation && lordHouse > 0 && step('brandsV3StepGuide', t('brandsV3StepGuideTitle', { lord, n: ord(lordHouse) }),
-          t('brandsV3StepGuideBody', { star, lord, n: ord(lordHouse), rules: rulesClause, areas: area(t, lordHouse) }))}
+          t('brandsV3StepGuideBody', { star, lord, n: ord(lordHouse), rules: rulesClause, areas: fullArea(lordHouse) }))}
       </ol>
     </section>
     {activation ? <>
       <section><h2>{t('brandsV3ChartTitle')}</h2><div className="car-card">
         <CarKundali activation={activation} person={person} name={name} lord={lord} lordHouse={lordHouse} copy={copy} t={t} />
-        {meaning(house, t('brandsV3MeaningMain', { name }))}
-        {lordHouse > 0 && meaning(lordHouse, t('brandsV3MeaningLord', { lord, star }))}
-        {activation.planets.filter((p, index, all) => p.house !== house && p.house !== lordHouse &&
-          all.findIndex(other => other.house === p.house) === index).slice(0, 2).map(p =>
-          meaning(p.house, t('brandsV3MeaningPlanet', { planet: c[`chart${p.planet}`], star })))}
+        {activation.areas.map(({ house, role }) => meaning(house, role === 'main' ? t('brandsV3MeaningMain', { name })
+          : role === 'lord' ? t('brandsV3MeaningLord', { lord, star })
+            : t('brandsV3MeaningPlanet', { planet: c[`chart${activation.planets.find(p => p.house === house)!.planet}`], star })))}
       </div></section>
       <section><h2>{t('brandsV3GateTitle')}</h2><div className="car-card">
         <p>{t('brandsV3GateLead')}</p>
         <ul className="car-checks">
           <li data-pass={activation.gate === 'comfortable'}>{t(activation.gate === 'comfortable' ? 'brandsV3GateVenusOk' : 'brandsV3GateVenusSoft', { n: ord(activation.venusHouse) })}</li>
           {gate && <li data-pass="true">{t(gate.fourthLord.house === activation.venusHouse ? 'brandsV3Gate4Same' : 'brandsV3Gate4Other', {
-            planet: c[`chart${gate.fourthLord.planet}`], n: houseTitle(gate.fourthLord.house).replace(/^Your /, ''),
+            planet: c[`chart${gate.fourthLord.planet}`], n: ord(gate.fourthLord.house),
           })}</li>}
-          <li data-pass={!gate?.near}>{gate?.near ? t('brandsV3GateNear', { planet: c[`chart${gate.near}`] }) : t('brandsV3GateClear')}</li>
+          <li data-pass={!gate?.near}>{gate?.near ? t(activation.chart.placements.some(p => p.planet === gate.near && carHouse(p.sign, activation.chart.lagna) === 4)
+            ? 'brandsV3NearFourth' : 'brandsV3GateNear', { planet: c[`chart${gate.near}`] }) : t('brandsV3GateClear')}</li>
         </ul>
         <Pill band={{ comfortable: 'supportive', steady: 'steady', gentle: 'take_care' }[activation.gate] as CarBand}>
           {t(({ comfortable: 'brandsV3GateResultComfortable', steady: 'brandsV3GateResultSteady', gentle: 'brandsV3GateResultGentle' } as const)[activation.gate])}
@@ -254,17 +271,20 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain }: 
       <section className="car-card"><h3 className="car-eyebrow">{t('brandsV3InStar', { star })}</h3>
         {activation.planets.length ? activation.planets.map(p => <p key={p.planet}>{t('brandsV3PlanetLine', {
           planet: p.samePada ? t('brandsV3SameQuarter', { planet: c[`chart${p.planet}`] }) : c[`chart${p.planet}`], n: ord(p.house),
-        })}</p>) : <p>{t('brandsV3None', fields)}</p>}
+        })} · {t(`brandsV3Planet${p.planet}`)}</p>) : <p>{t('brandsV3None', fields)}</p>}
       </section>
       <section><h2>{t('brandsV3MayBring', { name })}</h2><div className="car-card">
-        <div className="car-bring"><strong>{area(t, house)}</strong><p>{t('brandsGeneralBring', { areas: area(t, house) })}</p></div>
-        <div className="car-bring"><strong>{flavour}</strong><p>{t('brandsV3StepStarBody', { star, flavour })}</p></div>
-        {lordHouse > 0 && <div className="car-bring"><strong>{area(t, lordHouse)}</strong><p>{t('brandsGeneralBring', { areas: area(t, lordHouse) })}</p></div>}
-        <p className="car-timing">{t('brandsV3Timing')}</p>
+        <Bring icon="home2" title={area(t, house)}>{support(house)}</Bring>
+        <Bring icon="family" title={copy.has(titleKey) ? t(titleKey) : flavour}>
+          {copy.has(lineKey) ? t(lineKey) : t('brandsV3FlavourBring', { flavour })}
+        </Bring>
+        <Bring icon="study" title={lordHouse === 9 ? t('brandsV3MentorsJourneys') : area(t, lordHouse)}>{support(lordHouse)}</Bring>
+        <p className="car-timing"><GlyphIcon name="clock" size={15} /> {t('brandsV3Timing')}</p>
+        {ai && <p className="car-ai"><span className="brands-ai">✦ {t('brandsAi')}</span> {ai}</p>}
       </div></section>
       {care && activation.band === 'take_care' && <section className="car-card car-care">
-        <h2>{t('brandsV3CareTitle')}</h2><p>{t('brandsV3CareLine', {
-          planet: c[`chart${care.planet}`], n: ord(care.house), careLine: t('brandsCareAreas', { areas: area(t, care.house) }),
+        <h2><GlyphIcon name="shield" size={18} /> {t('brandsV3CareTitle')}</h2><p>{t(!careOccupies ? 'brandsV3CareAspect' : care.why === 'two_malefics' ? 'brandsV3CarePair' : 'brandsV3CareLine', {
+          planet: c[`chart${care.planet}`], n: ord(care.house), careLine: t(`brandsV3Care${care.house}` as BrandsKey),
         })}</p><p>{t('brandsV3CareKeep', { name })}</p>
       </section>}
       <a className="car-planner" href={href('/planning/dates/results?activity=vehicle-purchase')}>{t('brandsV3Planner')}</a>
@@ -274,10 +294,10 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain }: 
       </details>
     </> : <a className="car-add-time" href={href('/more/me/family')}>{t('brandsAddTimeButton')}</a>}
     {sample && ruleChain && <details className="car-card car-rules">
-      <summary>{t('brandsHowWorked')} <span>{t('brandsAdminOnly')}</span></summary>
+      <summary><GlyphIcon name="lockx" size={16} /> {t('brandsHowWorked')} <span>{t('brandsV3AdminsOnly')}</span></summary>
       <ul>{ruleChain.map(rule => <li key={rule}>{rule}</li>)}</ul>
     </details>}
-    <aside className="car-safety"><strong>{t('brandsV3SafetyTitle')}</strong><p>{t('brandsV3SafetyBody')}</p></aside>
+    <aside className="car-safety"><GlyphIcon name="info" size={18} /><div><strong>{t('brandsV3SafetyTitle')}</strong><p>{t('brandsV3SafetyBody')}</p></div></aside>
     {sample && <p className="car-note">{t('brandsCarSample')}</p>}
   </article>;
 }

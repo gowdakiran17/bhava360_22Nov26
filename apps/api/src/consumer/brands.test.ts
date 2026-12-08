@@ -3,7 +3,7 @@ import type { PhrasingPort } from '@bhava360/ai';
 import { brandCatalogue, brandCategories, carBrand } from './brands-data';
 import { resolveCarNakshatra, starForSound } from './brand-sounds';
 import { carBrandNakshatras } from './car-brand-nakshatra';
-import { carRuleChain } from './car-activation';
+import { activateCar, carActivationContext, carRuleChain } from './car-activation';
 import { getVedicEngine } from './runtime';
 import { buildBrands, brandsReadingId, type BrandsDTO } from './brands';
 
@@ -93,7 +93,7 @@ it('recomputes Asha’s chart and activates Toyota’s 5th and Maruti’s 4th cu
   expect(audi.feed?.detail?.activation).toMatchObject({ hit: 'lagna', house: 1, band: 'supportive' });
   const rows = toyota.feed!.rows;
   const expected = { Toyota: 'supportive', Maruti: 'supportive', Mahindra: 'supportive', Audi: 'supportive',
-    Suzuki: 'supportive', Hyundai: 'steady', Jeep: 'steady', Kia: 'steady' };
+    Suzuki: 'supportive', Hyundai: 'take_care', Jeep: 'steady', Kia: 'steady' };
   expect(Object.fromEntries(rows.filter(({ row }) => Object.hasOwn(expected, row[0]))
     .map(({ row, group }) => [row[0], group]))).toEqual(expected);
   expect(new Set(rows.map(({ row }) => row[2])).size).toBe(68);
@@ -101,19 +101,83 @@ it('recomputes Asha’s chart and activates Toyota’s 5th and Maruti’s 4th cu
   expect(JSON.stringify(toyota.feed)).not.toMatch(/longitude|ruleChain|go_gently|vedic\.|birthInstantUtc/i);
 });
 
-it('uses Take care only when a difficult activated house contains a strong malefic', async () => {
+it('keeps Take care on the primary 3rd, 6th or 8th house and recomputes the fit for each profile', async () => {
   const cars = await buildBrands(asha, 'cars', 'en', new Set(), true, 'test', date);
-  expect(cars.feed!.rows.some(row => row.group === 'take_care')).toBe(false);
-  expect(cars.feed!.rows.find(({ row }) => row[2] === 'hyundai')?.group).toBe('steady');
-  const kabir = {
-    ...civil, id: 'kabir', name: 'Kabir', city: 'Mumbai', latitude: 19.076, longitude: 72.8777,
-    birthInstantUtc: '1978-06-09T01:45:00Z',
-  };
-  const result = await buildBrands(kabir, 'cars', 'en', new Set(), true, 'test', date, undefined, undefined, { brand: 'maruti' });
-  expect(result.feed?.detail?.activation).toMatchObject({ house: 3, band: 'take_care', careHouses: [3] });
-  expect(result.feed?.rows.find(({ row }) => row[2] === 'maruti')?.group).toBe('take_care');
   const other = await buildBrands(meera, 'cars', 'en', new Set(), true, 'test', date);
-  expect(cars.feed!.rows.map(({ group }) => group)).not.toEqual(other.feed!.rows.map(({ group }) => group));
+  const rows = cars.feed!.rows;
+  const grouped = (band: string) => rows.filter(row => row.group === band);
+  expect(grouped('supportive')).toHaveLength(30);
+  expect(grouped('steady')).toHaveLength(32);
+  expect(grouped('take_care').map(({ row }) => row[0]).sort()).toEqual(['DC', 'DS', 'Daewoo', 'Dodge', 'Honda', 'Hyundai']);
+  for (const row of rows) {
+    if (!('house' in row)) throw new Error('Expected car row');
+    if (row.house === 12) expect(row.group).toBe('steady');
+    if (row.group === 'take_care') expect([3, 6, 8]).toContain(row.house);
+    expect(row.hit).toBeTruthy();
+  }
+  expect(rows.filter((row, index) => row.group !== other.feed!.rows[index].group).length).toBeGreaterThanOrEqual(10);
+});
+
+const ashaPlacements = [
+  ['maruti', 'Magha', 1, 'Leo', 'cusp', 4, 3, 'supportive', 'Ketu', 9, 'Capricorn', [], { planet: 'Saturn', rules: [9, 10] }],
+  ['tata-motors', 'Purva Phalguni', 2, 'Leo', 'sign', 4, null, 'steady', 'Venus', 9, 'Capricorn', [1, 6], null],
+  ['toyota', 'Uttara Phalguni', 2, 'Virgo', 'cusp', 5, 4, 'supportive', 'Sun', 9, 'Capricorn', [4], null],
+  ['hyundai', 'Pushya', 1, 'Cancer', 'cusp', 3, 2, 'take_care', 'Saturn', 12, 'Aries', [9, 10], null],
+  ['kia', 'Dhanishtha', 2, 'Capricorn', 'planet', 9, null, 'steady', 'Mars', 6, 'Libra', [7, 12], null],
+  ['skoda', 'Purva Bhadrapada', 2, 'Aquarius', 'planet', 11, null, 'supportive', 'Jupiter', 11, 'Pisces', [8, 11], null],
+  ['chevrolet', 'Ashwini', 2, 'Aries', 'cusp', 12, 3, 'steady', 'Ketu', 9, 'Capricorn', [], { planet: 'Saturn', rules: [9, 10] }],
+  ['renault', 'Swati', 2, 'Libra', 'cusp', 6, 1, 'steady', 'Rahu', 3, 'Cancer', [], { planet: 'Moon', rules: [3] }],
+  ['audi', 'Krittika', 1, 'Aries', 'lagna', 1, 4, 'supportive', 'Sun', 9, 'Capricorn', [4], null],
+] as const;
+
+it.each(ashaPlacements)('places Asha’s %s by VB-06 to VB-08', async (
+  slug, star, pada, sign, hit, house, cuspPada, band, planet, lordHouse, lordSign, rules, via,
+) => {
+  const { feed } = await buildBrands(asha, 'cars', 'en', new Set(), true, 'test', date, undefined, undefined, { brand: String(slug) });
+  const occupants = {
+    kia: [{ planet: 'Ketu', house: 9, pada: 2, samePada: true }, { planet: 'Venus', house: 9, pada: 1, samePada: false }],
+    skoda: [{ planet: 'Jupiter', house: 11, pada: 4, samePada: false }],
+    chevrolet: [{ planet: 'Saturn', house: 12, pada: 2, samePada: true }],
+  };
+  expect(feed?.detail).toMatchObject({
+    star, pada, sign, activation: {
+      hit, house, cusp: cuspPada ? { house, pada: cuspPada, samePada: false } : null, band,
+      lord: { planet, house: lordHouse, sign: lordSign, rules, via },
+      planets: occupants[slug as keyof typeof occupants] ?? [],
+      gate: 'comfortable', gateDetail: { venus: { house: 9, sign: 'Capricorn' }, fourthLord: { planet: 'Sun', house: 9 }, near: null },
+      care: band === 'take_care' ? [{ planet: 'Rahu', house: 3, why: 'enemy_sign' }] : [],
+    },
+  });
+  expect(JSON.stringify(feed)).not.toMatch(/"(?:longitude|ruleChain|score|tara)"|vedic\./i);
+});
+
+it('records all 12 cusps, nodal disposition and the VB-06 and VB-07 components for staff', async () => {
+  const facts = (await getVedicEngine()).computeFacts(asha);
+  const chain = carRuleChain(carBrand('maruti')!, facts);
+  expect(chain.filter(line => /^Cusp \d+:/.test(line))).toHaveLength(12);
+  expect(chain).toContain('Dispositor: Saturn; rules 9, 10. Sits in house 12 (Aries).');
+  expect(chain.some(line => line.startsWith('VB-06:') && line.includes('combust false'))).toBe(true);
+  expect(carRuleChain(carBrand('hyundai')!, facts)).toContain('VB-07: Rahu, house 3, enemy_sign.');
+});
+
+it('requires all three VB-06 conditions and applies Venus’s retrograde combustion orb', async () => {
+  const facts = (await getVedicEngine()).computeFacts(asha);
+  const venus = facts.grahas.venus;
+  const sun = facts.grahas.sun;
+  const build = (v: Partial<typeof venus>, s: Partial<typeof sun>) => carActivationContext({
+    ...facts, grahas: { ...facts.grahas, venus: { ...venus, ...v }, sun: { ...sun, ...s } },
+  });
+  const inTwelfth = { house: 12, sign: 1, longitude: 5, retrograde: false };
+  expect(build(inTwelfth, { sign: 5, house: 4, longitude: 130 }).natal?.gate).toBe('steady');
+  const weakSun = { sign: 7, house: 6, longitude: 181 };
+  const debilitatedVenus = { house: 5, sign: 6, longitude: 158 };
+  expect(build(debilitatedVenus, weakSun).natal?.gate).toBe('steady');
+  const weakInSixth = { house: 6, sign: 7, longitude: 190 };
+  expect(build({ ...weakInSixth, retrograde: true }, weakSun).natal?.gate).toBe('steady');
+  const gentle = build({ ...weakInSixth, retrograde: false }, weakSun);
+  expect(gentle.natal?.gate).toBe('gentle');
+  expect(activateCar(carBrand('maruti')!, gentle, 'en').reading.activation?.band).toBe('steady');
+  expect(brandCatalogue.cars.every(({ row }) => activateCar(row, gentle, 'en').reading.activation?.band !== 'supportive')).toBe(true);
 });
 
 it('keeps only the name placement and lord when birth time is unknown', async () => {
@@ -121,9 +185,9 @@ it('keeps only the name placement and lord when birth time is unknown', async ()
     'test', date, undefined, undefined, { brand: 'toyota' });
   expect(result.feed?.birthStar).toBeNull();
   expect(result.feed?.rows).toHaveLength(68);
-  expect(result.feed?.rows.every(({ row, group }) => row[1] && group === null)).toBe(true);
+  expect(result.feed?.rows.every(entry => 'house' in entry && entry.group === null && entry.house === null && entry.hit === null)).toBe(true);
   expect(result.feed?.detail).toEqual({
-    name: 'Toyota', sound: 'To', star: 'Uttara Phalguni', pada: 2, sign: 'Virgo', lord: 'Sun', activation: null,
+    name: 'Toyota', sound: 'To', alias: null, flavour: 'vb.nk.12', star: 'Uttara Phalguni', pada: 2, sign: 'Virgo', lord: 'Sun', activation: null,
   });
 });
 
@@ -147,4 +211,39 @@ it('resolves every car to its product-owner placement or the name-sound fallback
     expect(Object.hasOwn(carBrandNakshatras, slug)).toBe(false);
     expect(resolveCarNakshatra(row)).toEqual(starForSound(row[1]));
   }
+});
+
+
+it('locks the sounds, stars and padas of the current 68 manufacturers', () => {
+  expect(brandCatalogue.cars.map(({ row }) => [row[2], row[1], resolveCarNakshatra(row)])).toMatchSnapshot();
+});
+
+it.todo('M1 Kia: Ki versus Dhanishta Gi');
+it.todo('M1 Jeep and GMC: Jee versus Uttara Ashadha Ji');
+it.todo('M1 Land Rover: La versus Ashwini');
+it.todo('M1 Rolls-Royce: Swati pada for Ro');
+it.todo('M1 Vauxhall: Vo versus Mrigashira');
+it.todo('M1 Pontiac: Po versus Chitra');
+it.todo('M1 Dodge: Do versus Ashlesha');
+it.todo('M1 Dacia: Da versus De in Revati');
+it.todo('M1 Buick: Bu versus Purva Ashadha');
+it.todo('M1 Hudson: Hu versus Pushya');
+it.todo('M1 Premier: Pre versus Chitra Pe');
+
+it('checks a natural malefic pair against the primary house lord and tests the 12th-house exception', async () => {
+  const natal = (await getVedicEngine()).computeFacts(asha);
+  const { grahas } = natal;
+  const mars = { ...grahas.mars, sign: 7, house: 6, longitude: 183 };
+  const saturn = { ...grahas.saturn, sign: 7, house: 6, longitude: 196 };
+  const pair = { ...natal, grahas: { ...grahas, mars, saturn } };
+  const activate = (slug: string, facts: typeof natal) =>
+    activateCar(carBrand(slug)!, carActivationContext(facts), 'en').reading.activation;
+  expect(activate('renault', pair)?.care).toEqual([
+    { planet: 'Mars', house: 6, why: 'two_malefics' }, { planet: 'Saturn', house: 6, why: 'two_malefics' },
+  ]);
+  const protectedPair = { ...pair, grahas: { ...pair.grahas, venus: { ...grahas.venus, sign: 7, house: 6, longitude: 203 } } };
+  expect(activate('renault', protectedPair)?.care).toEqual([]);
+  const jupiter = { ...grahas.jupiter, sign: 1, house: 12, longitude: 15 };
+  expect(activate('chevrolet', { ...natal, grahas: { ...grahas, jupiter } })?.band).toBe('steady');
+  expect(activate('chevrolet', { ...pair, grahas: { ...pair.grahas, jupiter } })?.band).toBe('supportive');
 });

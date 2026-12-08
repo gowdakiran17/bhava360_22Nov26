@@ -57,7 +57,7 @@ it('renders cached manufacturer bands without profile birth data', () => {
     instantUtc: '2026-12-03T06:30:00Z', localDate: '2026-12-03', category: 'cars',
     feed: {
       birthStar: null, rising: null, moon: null, birthInstantUtc: undefined, timePrecision: 'known',
-      rows: [{ row: ['Toyota', 'To', 'toyota'], group: 'supportive' }],
+      rows: [{ row: ['Toyota', 'To', 'toyota'], group: 'supportive', star: 'Uttara Phalguni', house: 5, hit: 'cusp' }],
       intro: null, aiLine: null, counts: { cars: 68, mobiles: 15 }, detail: null,
     },
   };
@@ -66,8 +66,8 @@ it('renders cached manufacturer bands without profile birth data', () => {
   const cached = savedConsumer<{ state: 'ready'; data: BrandsDTO }>(endpoint, 'en')!;
   const display = liveDisplay(cached.data, 'en');
   const markup = renderToStaticMarkup(<Brands locale="en" screen="cars" state={cached.state}
-    data={display} carV2={display?.carV2} />);
-  expect(markup).toContain('Supportive · for Asha');
+    data={display} carV3={display?.carV3} />);
+  expect(markup).toContain('Supportive for you');
   expect(markup).toContain('/more/brands/toyota');
   expect(markup).not.toContain('birthInstantUtc');
 });

@@ -1,6 +1,15 @@
 import { readFileSync } from 'node:fs';
 export default {
   experimental: { cpus: 2 },
+  serverExternalPackages: ['@fusionstrings/swisseph-wasi'],
+  webpack(config) {
+    // The synthetic car gallery runs the same server-side ephemeris as the API.
+    config.module.rules.push({
+      test: /packages[\\/](?:engine-[^/]+|interpretation|ephemeris-swiss)[\\/]src[\\/].*\.ts$/,
+      parser: { url: false, createRequire: false },
+    });
+    return config;
+  },
   transpilePackages: [
     '@bhava360/i18n',
     '@bhava360/ui',
