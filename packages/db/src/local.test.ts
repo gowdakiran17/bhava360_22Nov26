@@ -44,7 +44,7 @@ it('round trips the schema, protects sensitive fields and cascades deletes', asy
     expect(await count('SELECT id FROM staff_users')).toBe(6);
     expect(await count("SELECT id FROM places WHERE 'Mysore'=ANY(aliases) AND city='Mysuru'")).toBe(1);
     const fixture = (await db.query("SELECT * FROM profiles WHERE display_name='Asha'")).rows[0];
-    expect(fixture.birth_instant.toISOString()).toBe('1992-03-12T00:10:00.000Z');
+    expect(fixture.birth_instant.toISOString()).toBe('1999-01-20T08:30:00.000Z');
     const { user_id, id } = fixture;
     await db.query("INSERT INTO sessions(user_id,token_hash,expires_at) VALUES ($1,'synthetic-hash',now())", [user_id]);
     await db.query("INSERT INTO consents(user_id,purpose,version,required,granted) VALUES ($1,'profile','v1',true,true)", [user_id]);

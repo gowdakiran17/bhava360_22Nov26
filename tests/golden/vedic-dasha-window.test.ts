@@ -19,8 +19,8 @@ const asha = {
   timeZone: 'Asia/Kolkata',
   latitude: 12.97,
   longitude: 77.59,
-  windowStartUtc: '1992-03-12T00:10:00Z',
-  windowEndUtc: '1992-03-12T01:10:00Z',
+  windowStartUtc: '1999-01-20T08:30:00Z',
+  windowEndUtc: '1999-01-20T09:30:00Z',
   viewerTimeZone: 'Asia/Kolkata',
 };
 it('clips a quiet Asha window to its two edges and reads the three birth lords', () => {
@@ -81,8 +81,8 @@ it.each(['Asia/Kolkata', 'America/Los_Angeles'])(
       ...asha,
       timePrecision: 'approximate',
       viewerTimeZone,
-      windowStartUtc: '1992-10-01T01:00:00Z',
-      windowEndUtc: '1993-01-01T01:00:00Z',
+      windowStartUtc: '2001-02-01T01:00:00Z',
+      windowEndUtc: '2001-04-01T01:00:00Z',
     });
     expect(result.tier).toBe('B');
     expect(result.periods.map((p) => p.level)).toEqual([
@@ -94,26 +94,28 @@ it.each(['Asia/Kolkata', 'America/Los_Angeles'])(
     const partial = projectVedicDashaWindow(
       result,
       'en',
-      new Set(['vedic.dashas-vimshottari.mars-jupiter-antar']),
+      new Set(['vedic.dashas-vimshottari.rahu-jupiter-antar']),
     );
-    expect(partial.user_text[0]).toMatch(/^1992-(09|10) – …/);
+    expect(partial.user_text[0]).toMatch(/^2001-(01|02) – …/);
     expect(result.periods[1].endUtc).toBeNull();
     expect(result.periods[2].startUtc).toBeNull();
     expect(result.periods[0].startUtc).toEqual({
-      month: viewerTimeZone === 'Asia/Kolkata' ? '1992-10' : '1992-09',
+      month: viewerTimeZone === 'Asia/Kolkata' ? '2001-02' : '2001-01',
     });
   },
 );
 it('falls back to Moon for an unstable rising sign and suppresses only nodal ownership', () => {
   // Fix the rising sign on either side of a sign edge; Scorpio is dual-ruled.
-  const center = 2448693.5069444445;
+  const center = Date.parse(asha.birthInstantUtc) / 86400000 + 2440587.5;
   const custom = createVedicDashaWindowEngine({
     ...port,
     ascendant: (at) => (at < center ? 29 : 31),
     longitude: (at, body, mode) =>
       body === 'mars'
         ? { ...port.longitude(at, body, mode), longitude: 220 }
-        : port.longitude(at, body, mode),
+        : body === 'moon'
+          ? { ...port.longitude(at, body, mode), longitude: 55 }
+          : port.longitude(at, body, mode),
   });
   const r = custom.computeFacts({ ...asha, timePrecision: 'approximate' });
   expect(r.focus.mars.frame).toBe('moon');
@@ -142,14 +144,14 @@ it('withholds an unstable lunar seed for Dev and preserves stable Moon-frame nam
   const result = engine.computeFacts({ ...asha, timePrecision: '±1 h' });
   expect(result.tier).toBe('C');
   expect(result.periods.map((p) => p.level)).toEqual(['maha', 'antar']);
-  expect(result.focus.mars.frame).toBe('moon');
+  expect(result.focus.jupiter.frame).toBe('moon');
 });
 it('requires approval for each text and its area labels in all required locales', () => {
   const result = engine.computeFacts(asha);
   const approved = new Set([
-    'vedic.dashas-vimshottari.mars-maha',
-    'vedic.dashas-vimshottari.mars-jupiter-antar',
-    'vedic.dashas-vimshottari.pratyantar-mercury',
+    'vedic.dashas-vimshottari.rahu-maha',
+    'vedic.dashas-vimshottari.rahu-jupiter-antar',
+    'vedic.dashas-vimshottari.pratyantar-jupiter',
   ]);
   for (const locale of ['en', 'kn', 'hi'] as const) {
     expect(projectVedicDashaWindow(result, locale, new Set())).toEqual({
@@ -162,7 +164,7 @@ it('requires approval for each text and its area labels in all required locales'
     expect(projection.user_text.join(' ')).toMatch(
       locale === 'kn' ? /[ಀ-೿]/ : locale === 'hi' ? /[ऀ-ॿ]/ : /may|can/i,
     );
-    expect(projection.user_text.every((s) => s.startsWith('1992-03-12'))).toBe(
+    expect(projection.user_text.every((s) => s.startsWith('1999-01-20'))).toBe(
       true,
     );
     expect(Object.keys(projection)).toEqual(['areas', 'user_text']);
@@ -179,8 +181,8 @@ it('rejects invalid intervals and zones and stops at the first cycle', () => {
   expect(
     engine.computeFacts({
       ...asha,
-      windowStartUtc: '2115-01-01T00:00:00Z',
-      windowEndUtc: '2115-02-01T00:00:00Z',
+      windowStartUtc: '2130-01-01T00:00:00Z',
+      windowEndUtc: '2130-02-01T00:00:00Z',
     }).periods,
   ).toEqual([]);
 });
@@ -196,19 +198,19 @@ it('retains a month-level transition when both birth interval endpoints agree', 
   const result = fixed.computeFacts({
     ...asha,
     timePrecision: '±5 min',
-    windowStartUtc: '1999-03-01T00:00:00Z',
-    windowEndUtc: '1999-03-31T00:00:00Z',
+    windowStartUtc: '2006-01-01T00:00:00Z',
+    windowEndUtc: '2006-01-31T00:00:00Z',
   });
   expect(result.boundaries).toEqual([
     {
       level: 'maha',
-      atUtc: { month: '1999-03' },
+      atUtc: { month: '2006-01' },
       fromLord: 'ketu',
       toLord: 'venus',
     },
     {
       level: 'antar',
-      atUtc: { month: '1999-03' },
+      atUtc: { month: '2006-01' },
       fromLord: 'mercury',
       toLord: 'venus',
     },

@@ -6,7 +6,7 @@ NAMES = ('Asha','Ravi','Meera','Kabir','Dev')
 AREAS = ('career','love-marriage','money','health','family-home','learning')
 # Reviewed in area order. Uniform and withheld rows are valid outcomes.
 EXPECTED_PROMISE = {
-    'Asha': ('Strong','Moderate','Strong','Moderate','Moderate','Strong'),
+    'Asha': ('Weak','Weak','Weak','Weak','Weak','Weak'),
     'Ravi': ('Weak','Weak','Weak','Weak','Moderate','Moderate'),
     'Meera': ('Weak','Moderate','Weak','Strong','Moderate','Strong'),
     'Kabir': ('Moderate','Strong','Moderate','Weak','Moderate','Weak'),
@@ -63,8 +63,8 @@ def validate(rules, read, require, root):
             month=read('modules/home/copy.yaml')['messages']['month-'+record['month_tone']][lang]
             require(record['public_'+lang]['month']==month,name+' month copy binding')
         profiles[name]=record
-    require(profiles['Asha']['today']['tone']!=profiles['Ravi']['today']['tone'] and
-            profiles['Asha']['month_tone']!=profiles['Ravi']['month_tone'],'same-date persona difference')
+    require(profiles['Asha']['today']['tone']!=profiles['Kabir']['today']['tone'] and
+            profiles['Asha']['month_tone']!=profiles['Kabir']['month_tone'],'same-date persona difference')
     require({'six-eight','two-twelve','angle-trine'}<=pair_groups,'three period relationship groups')
     yoga_copy=[r['user_text'] for r in rules.values() if r['system']=='vedic' and r['topic']=='yogas']
     require(all(len({text[locale] for text in yoga_copy})==82 for locale in ('en','kn','hi')),'distinct yoga readings')

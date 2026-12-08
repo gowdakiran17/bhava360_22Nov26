@@ -269,13 +269,13 @@ it('persists scoped sessions, profiles and consent decisions', async () => {
   const asha = {
     display_name: 'Asha',
     relation: 'self',
-    local_date: '1992-03-12',
-    local_time: '05:40',
+    local_date: '1999-01-20',
+    local_time: '14:00',
     time_precision: 'known',
     place_id: (await places('Bengaluru')).id,
   };
   const created = await (await call('profiles', 'POST', asha)).json();
-  expect(created.birth_instant).toBe('1992-03-12T00:10:00.000Z');
+  expect(created.birth_instant).toBe('1999-01-20T08:30:00.000Z');
   const updated = await (
     await call('profiles/' + created.id, 'PATCH', {
       time_precision: 'approximate',

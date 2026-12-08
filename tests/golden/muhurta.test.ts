@@ -109,7 +109,7 @@ for (const [i, d] of ref.days.entries())
   );
 it('applies personal relief only to its owner and keeps correlated evidence from satisfying the minimum', () => {
   const policy = kb.resources['vedic/muhurta/ranking-policy.yaml'];
-  const birth = { chartId: 'Asha', star: 0, sign: 0, birthDate: '1992-03-12' };
+  const birth = { chartId: 'Asha', star: 0, sign: 0, birthDate: '1999-01-20' };
   expect(personalElection(1, 7, birth, ['chandra'], policy)).toMatchObject({
     chandraDirection: 'neutral',
     reliefs: ['chandra'],

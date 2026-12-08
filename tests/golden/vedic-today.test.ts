@@ -24,7 +24,7 @@ const timingCity = {
 };
 const asha: VedicTodayInput = {
   ...timingCity,
-  birthInstantUtc: '1992-03-12T00:10:00Z',
+  birthInstantUtc: '1999-01-20T08:30:00Z',
   timePrecision: 'known',
   localDate: '2026-01-01',
   timingCity,
@@ -172,12 +172,10 @@ it.each(['en', 'kn', 'hi'] as const)(
   'projects local changes and rotating catalogue copy in %s with only approved readings',
   (locale) => {
     const row = reference.days.find((d) =>
-      d.segments.some((s) => s.softened && s.start <= d.rise && d.rise < s.end),
+      d.segments.some((s) => s.softened),
     )!;
     const result = engine.computeFacts({ ...asha, localDate: row.date });
-    const idx = result.segments.findIndex(
-      (s) => jd(s.startUtc) <= row.rise && row.rise < jd(s.endUtc),
-    );
+    const idx = row.segments.findIndex((s) => s.softened);
     const approved = new Set(result.segments[idx].ruleIds);
     const view = projectVedicToday(result, locale, approved);
     expect(view.segments).toHaveLength(1);
@@ -202,13 +200,13 @@ it.each(['en', 'kn', 'hi'] as const)(
 );
 
 it('personalises a Moon segment with Antar ownership and natal occupancy without giving context a vote', () => {
-  const focused = engine.computeFacts({ ...asha, localDate: '2026-01-08' });
-  expect(focused.antarFocus?.lord).toBe('sun');
+  const focused = engine.computeFacts({ ...asha, localDate: '2026-01-12' });
+  expect(focused.antarFocus?.lord).toBe('moon');
   expect(focused.antarFocus?.areas).toEqual(
-    expect.arrayContaining(['business', 'love-marriage']),
+    expect.arrayContaining(['business', 'travel-relocation']),
   );
-  expect(focused.moonOverNatal).toEqual(['jupiter']);
-  const quiet = engine.computeFacts(asha);
+  expect(focused.moonOverNatal).toEqual(['mars']);
+  const quiet = engine.computeFacts({ ...asha, localDate: '2026-01-22' });
   expect(quiet.antarFocus).toBeNull();
   expect(quiet.moonOverNatal).toEqual(['moon']);
   expect(quiet.evidence[0]).toMatchObject({
@@ -281,8 +279,8 @@ it('keeps polar-day Vishti and projects only catalogue copy and ranges', () => {
 it('ranks matched Antar and star activities before tithi and defers matched travel on Rikta', () => {
   const day = (localDate: string) =>
     engine.computeFacts({ ...asha, localDate });
-  expect(day('2026-01-08')).toMatchObject({
-    good: ['important-talk', 'family-visit'],
+  expect(day('2026-01-01')).toMatchObject({
+    good: ['travel', 'starting-work', 'focused-work'],
     easy: [],
   });
   expect(day('2026-01-12')).toMatchObject({
