@@ -100,7 +100,7 @@ for (const theme of ['light', 'dark'] as const) {
     };
     await sheet(c.homeV14Why, c.homeFigWhyTitle, 'why');
     await sheet(c.homeV14Change, c.homeFigChangeTitle, 'change');
-    await sheet(/Asha/, c.dsSwitch, 'profiles');
+    await sheet(/Asha/, c.homeFigWhoseDay, 'profiles');
     await sheet(/Remind me/, c.homeFigReminderSet, 'reminder');
     await sheet(c.homeV14Share, c.homeV14Share, 'share');
     await sheet(/Bengaluru/, c.homeFigLocation, 'location');

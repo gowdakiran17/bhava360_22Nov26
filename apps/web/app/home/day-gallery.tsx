@@ -42,6 +42,14 @@ export function DayGallery({ locale, models, state, initialArea }: {
     weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata',
   }).format(date);
   const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: 'numeric', timeZone: 'Asia/Kolkata' }).format(date);
+  const galleryProfiles = profiles.map((profile, index) => ({
+    ...profile,
+    relation: [c.peopleSelf, c.peoplePartner, c.peopleSibling, c.peopleChild, c.peopleFriend][index],
+    detail: index === 0
+      ? new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, { dateStyle: 'medium', timeZone: 'UTC' })
+        .format(new Date('1999-01-20T12:00:00Z')) + ' · ' + c.meBengaluru
+      : [undefined, c.meMysuru, c.homeFigDelhi, c.homeFigMumbai, c.homeFigChennai][index],
+  }));
   const add = () => window.location.assign(onboardingLinks(locale).add);
   if (overlay === 'now') {
     return <NowTimes locale={locale} model={{ ...model.nowTimes,
@@ -99,7 +107,7 @@ export function DayGallery({ locale, models, state, initialArea }: {
         when={formattedDay + ' · ' + time} window={model.times?.rows[0]?.time}
         lead={lead} setLead={setLead} save={close} remove={close} />
       <footer>{c.footer}<br />{c.homeTimesPlace}</footer>
-      <ProfileSwitcher locale={locale} profiles={profiles} selected={name} open={switching} onSelect={setName}
+      <ProfileSwitcher locale={locale} profiles={galleryProfiles} showDetails manageHref={'/more/me/family?lang=' + locale} selected={name} open={switching} onSelect={setName}
         onClose={() => setSwitching(false)} onAdd={add} addLabel={c.peopleAdd} />
       {notices.sheet}
     </>}

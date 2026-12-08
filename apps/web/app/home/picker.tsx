@@ -19,7 +19,7 @@ export function HomePicker({ locale, initial, onSave, editing = false }: {
   const first = choice.areas[0];
   const focus = first && areaOptions[first];
   const toggleArea = (area: Area) => setChoice(previous => {
-    if (editing && previous.areas.length >= 3 && !previous.areas.includes(area)) return previous;
+    if (previous.areas.length >= 3 && !previous.areas.includes(area)) return previous;
     const chosen = previous.areas.includes(area)
       ? previous.areas.filter(item => item !== area)
       : [...previous.areas, area];
