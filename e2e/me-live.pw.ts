@@ -124,15 +124,17 @@ test('Me and More follow the request language and support reminder, consent, sav
   expect(requests).toContain('POST /consumer/consents');
 
   await page.getByRole('button', { name: hi.meEditBirth }).click();
-  const birth = page.getByRole('dialog', { name: hi.meEditBirth });
+  const birth = page.getByRole('dialog', { name: hi.stateEdit.replace('{name}', 'Asha') });
   await expect(birth.getByRole('combobox', { name: hi.peopleDay, exact: true })).toHaveValue('20');
   await expect(birth.getByRole('combobox', { name: hi.peopleMonth, exact: true })).toHaveValue('1');
   await expect(birth.getByRole('combobox', { name: hi.peopleYear, exact: true })).toHaveValue('1999');
   await expect(birth.getByRole('combobox', { name: hi.peopleHour, exact: true })).toHaveValue('2');
   await expect(birth.getByRole('combobox', { name: hi.peopleMinute, exact: true })).toHaveValue('0');
   await expect(birth.getByRole('combobox', { name: hi.peopleMeridiem, exact: true })).toHaveValue('PM');
-  await page.getByRole('button', { name: hi.meLaneSave }).click();
-  await expect(page.getByRole('dialog')).toBeHidden();
+  await birth.getByRole('button', { name: hi.meLaneSave }).click();
+  await expect(birth.getByRole('status').filter({ hasText: hi.stateSaved })).toBeVisible();
+  await birth.getByRole('button', { name: hi.closeSheet }).click();
+  await expect(birth).toBeHidden();
   expect(requests.some(request => request.startsWith('PATCH /consumer/profiles/'))).toBe(true);
 
   await page.evaluate(({ text, reportTitle }) => {
