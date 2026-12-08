@@ -136,11 +136,12 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         ? route.fulfill({ status: 503 }) : route.fulfill({ json: today }));
       await page.goto('/?lang=' + locale);
       const retries = page.getByRole('button', { name: c.homeLiveRetry, exact: true });
-      await expect(page.locator('#home-times').getByRole('button', { name: c.homeLiveRetry })).toBeVisible({ timeout: 25000 });
-      expect(await retries.count()).toBeGreaterThan(1);
+      await expect(page.getByRole('heading', { name: c.stateErrorTitle })).toBeVisible({ timeout: 25000 });
+      await expect(retries).toHaveCount(1);
       fail = false;
-      await page.locator('#home-times').getByRole('button', { name: c.homeLiveRetry }).click();
+      await retries.click();
       await expect(page.locator('#home-answer h3')).toHaveText(today.feed!.lifeArea!.headline!);
+      await expect(page.locator('#home-times')).toBeVisible();
       await expect(retries).toHaveCount(0);
     });
   }
