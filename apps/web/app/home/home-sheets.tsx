@@ -28,6 +28,7 @@ export function TimingLocation({ locale, city, open, close, onSave, savedCity }:
       <p>{c.homeFigLocationLead}</p>
       <Card>
         <strong>{city ?? c.comingSoon}</strong>
+        {savedCity && city && <p>{c.homeTimesPlaceFor.replace('{place}', city)}</p>}
         <p>{c.homeFigCurrentCity}{savedCity && ' · ' + savedCity}</p>
         <button type="button" disabled className="v14-chip">{c.homeFigUseLocation} · {c.comingSoon}</button>
         <p>{c.homeFigCityLocal}</p>

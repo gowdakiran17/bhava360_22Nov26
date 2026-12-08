@@ -11,8 +11,8 @@ const scenarios = [
   ['business', '&area=business', 'homeV14ActionsBusiness'],
   ['family', '&area=family', 'homeV14ActionsFamily'],
   ['tough', '&area=tough', 'homeV14ActionsTough'],
-  ['unknown-time', '&state=unknown-time', 'homeV14BannerUnknownTitle'],
-  ['low-data', '&state=low-data', 'homeV14LowTitle'],
+  ['unknown-time', '&state=unknown-time', 'homeFigUnknownTitle'],
+  ['low-data', '&state=low-data', 'homeFigLowTitle'],
 ] as const;
 
 for (const locale of ['en', 'kn', 'hi'] as const) {

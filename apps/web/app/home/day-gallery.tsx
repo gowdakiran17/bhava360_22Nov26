@@ -21,7 +21,7 @@ export function DayGallery({ locale, models, state, initialArea }: {
 }) {
   const c = catalogue(locale);
   const notices = useNotifications(locale, null);
-  const [overlay, setOverlay] = useState<'now' | 'change' | 'location' | 'share' | 'reminder'>(() => state === 'now' ? 'now' : undefined);
+  const [overlay, setOverlay] = useState<'now' | 'change' | 'location' | 'share' | 'reminder' | undefined>(() => state === 'now' ? 'now' : undefined);
   const [lead, setLead] = useState<ReminderLead>(20);
   const close = () => setOverlay(undefined);
   const [name, setName] = useState('Asha');
@@ -44,12 +44,8 @@ export function DayGallery({ locale, models, state, initialArea }: {
   const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: 'numeric', timeZone: 'Asia/Kolkata' }).format(date);
   const add = () => window.location.assign(onboardingLinks(locale).add);
   if (overlay === 'now') {
-    return <NowTimes locale={locale} model={{
+    return <NowTimes locale={locale} model={{ ...model.nowTimes,
       meta: [formattedDay, time, model.city].filter(Boolean).join(' · '),
-      hora: fill(c.homeFigTill, { name: c.chartJupiter, time }),
-      choghadiya: fill(c.homeFigTill, { name: c.homeV14ChogKaal, time }),
-      star: c.namesVishakha,
-      rising: c.chartCapricorn,
     }} back={close} />;
   }
   return <div className="home-feed today-home v14-home" data-picker={firstRun || undefined}>

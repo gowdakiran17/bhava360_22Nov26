@@ -12,6 +12,7 @@ export type Display = {
   copy: Copy;
   date: string;
   profileId?: string;
+  city?: string;
   parts?: Record<string, { name: string; times: string | null; meaning?: string }>;
   tithiGuidance?: string[];
   times: readonly [string, string, string, string];
@@ -149,7 +150,7 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
     }
   }
   return {
-    profileId: data.profileId,
+    profileId: data.profileId, city: data.city,
     tithiGuidance: p.tithiGuidance,
     parts: {
       [c.panNakshatra]: details(p.nakshatra, p.meanings?.nakshatra),

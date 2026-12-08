@@ -86,9 +86,32 @@ export async function consumerFetch(
   const locale = language ?? deviceLocale(params.get('lang'));
   if (route === 'home' && params.has('areas')) {
     params.set('lang', locale);
-    const response = await retryRead(() => network(route + '?' + params, init), init.signal);
-    if (response.status === 401 && scope) invalidateDevice();
-    return response;
+    const endpoint = route + '?' + params;
+    const key = deviceKey(endpoint, locale);
+    const epoch = deviceEpoch();
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      const cached = savedConsumer<object>(endpoint, locale);
+      if (cached) return Response.json(cached, { headers: { 'x-bhava-offline': '1' } });
+    }
+    try {
+      const response = await retryRead(() => network(endpoint, init), init.signal);
+      if (response.status === 401 && scope) invalidateDevice();
+      if (retryStatuses.has(response.status) && epoch === deviceEpoch()) {
+        const cached = savedConsumer<object>(endpoint, locale);
+        if (cached) return Response.json(cached, { headers: { 'x-bhava-offline': '1' } });
+      }
+      if (response.ok && key && epoch === deviceEpoch()) {
+        const value = await response.clone().json();
+        if (value?.profileId === key.profile) saveConsumer(key, value);
+      }
+      return response;
+    } catch (error) {
+      init.signal?.throwIfAborted();
+      if (epoch !== deviceEpoch()) throw error;
+      const cached = savedConsumer<object>(endpoint, locale);
+      if (!cached) throw error;
+      return Response.json(cached, { headers: { 'x-bhava-offline': '1' } });
+    }
   }
   // These reads also originate from notices and Me, including before device bootstrap.
   if (route === 'chart' || route === 'dasha') {

@@ -2318,5 +2318,22 @@
   "homeFigNoTime": "समय मालूम नहीं",
   "homeFigEarlier": "पहले",
   "homeFigDayReady": "आपके दिन का मार्गदर्शन तैयार है",
-  "homeFigRahuSoon": "राहु काल जल्द शुरू होगा"
+  "homeFigRahuSoon": "राहु काल जल्द शुरू होगा",
+  "homeFigWhoseDay": "किसका दिन?",
+  "homeFigWeekWork": "इस सप्ताह आपका काम",
+  "homeFigWeekFamily": "इस सप्ताह आपका परिवार",
+  "homeFigWeekTough": "इस सप्ताह आपका दिन",
+  "homeFigSeason": "आपका समय",
+  "homeFigTimesNow": "{section} · अभी {time}",
+  "homeFigPracticesAll": "सभी अभ्यास देखें",
+  "homeFigAskDay": "अपने दिन के बारे में पूछें",
+  "homeFigPlanetPeriods": "आपकी ग्रह दशाएँ",
+  "homeFigExploreDates": "बड़े कदम की योजना बनाएँ",
+  "homeFigExploreMatch": "मेल के 8 पहलू",
+  "homeFigExploreBrands": "ब्रांड किस पहलू को सक्रिय करता है",
+  "homeFigExploreChart": "ग्रह और दशाएँ",
+  "homeFigUnknownTitle": "अधिक सटीक समय के लिए जन्म का समय जोड़ें",
+  "homeFigUnknownBody": "इसके बिना दिन का मार्गदर्शन चंद्र राशि से मिलता है। व्यक्तिगत समय जल्द आएँगे।",
+  "homeFigReadMore": "और पढ़ें",
+  "homeFigCarBrands": "कार ब्रांड"
 }

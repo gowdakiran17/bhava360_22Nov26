@@ -4,6 +4,8 @@ import { useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { AIBadge, Card, GlyphIcon, Sheet, Skeleton } from '@bhava360/ui';
 import { WhyAnswer } from './home-sheets';
+import type { NowModel } from './now';
+import { fill } from './chrome';
 import { Ask } from './ask';
 import { areaOptions, type Area } from './choice';
 import type { TodayModel, WindowRow } from './today';
@@ -11,7 +13,7 @@ import './today.css';
 import './v14.css';
 
 type Tone = NonNullable<WindowRow['tone']> | 'another';
-export type DayAction = { title: string; detail?: string; tone?: Tone };
+export type DayAction = { title: string; detail?: string; tone?: Tone; profileId?: string };
 export type Practice = { title: string; detail?: string };
 type Choghadiya = {
   name: 'Amrit' | 'Shubh' | 'Labh' | 'Chal' | 'Kaal' | 'Rog' | 'Udveg';
@@ -32,6 +34,9 @@ export type DayViewModel = TodayModel & {
   moonUncertain?: boolean;
   lowData?: boolean;
   city?: string;
+  moment?: string;
+  nowTimes?: NowModel;
+  sadeSati?: { title: string; detail?: string };
   panchangRows?: { label: string; value: string }[];
   askHint?: string;
 };
@@ -41,7 +46,7 @@ const practiceRows = [
   ['Deity', '♧'], ['Mantra', '📿'], ['Kind', '🤲'], ['Food', '🥣'], ['Habit', '🪔'],
 ] as const;
 
-export function DayView({ locale, model, retry, onChoose, share, remind, onNow, onLocation }: {
+export function DayView({ locale, model, retry, onChoose, share, remind, onNow, onLocation, onSwitch }: {
   locale: Locale;
   model: DayViewModel;
   retry?: () => void;
@@ -49,9 +54,12 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
   share?: () => void;
   onNow?: () => void;
   onLocation?: () => void;
+  onSwitch?: (id: string) => void;
   remind?: { label: string; onClick: () => void };
 }) {
   const c = catalogue(locale);
+  const [activity, setActivity] = useState<DayAction>();
+  const [practicesOpen, setPracticesOpen] = useState(false);
   const [why, setWhy] = useState(false);
   const [sheet, setSheet] = useState<'day' | 'names'>();
   const { area, day, times, actions, practices, prompts, week, periods, shifts, upcoming, sky } = model;
@@ -64,6 +72,10 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
   const link = (label: string, path: string) => <a className="today-action" href={href(path)}>{label} <span aria-hidden="true">›</span></a>;
   const button = (label: string, onClick: () => void) => <button type="button" className="today-action" onClick={onClick}>{label} <span aria-hidden="true">›</span></button>;
   const missing = <p className="today-missing">{c.comingSoon}</p>;
+  const whyReasons = day?.why
+    ? [...new Set(Array.from(new Intl.Segmenter(locale, { granularity: 'sentence' }).segment(day.why),
+      ({ segment }) => segment.trim()).filter(Boolean))]
+    : undefined;
   const toneLabel = (tone: Tone) => ({
     Supportive: c.panLiveSupportive,
     Steady: c.panLiveSteady,
@@ -82,7 +94,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
   }
   function actionRows(items: DayAction[]) {
     return <ul className="v14-actions">{items.map(item => <li key={item.title}>
-      <div><strong>{item.title}</strong>{item.detail && <p>{item.detail}</p>}</div>
+      <div><button type="button" className="today-action v14-action-label" onClick={() => setActivity(item)}>{item.title}</button>{item.detail && <p>{item.detail}</p>}</div>
       {item.tone && pill(item.tone)}
     </li>)}</ul>;
   }
@@ -104,6 +116,9 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
         </div>
     );
   }
+  const timeSection = sectionArea ? c[`homeV14Times${sectionArea}`] : c.homeV14TimesGeneral;
+  const weekHeading = sectionArea === 'Business' ? c.homeV14WeekBusiness
+    : sectionArea ? c[`homeFigWeek${sectionArea}`] : c.homeTabWeek;
   const addTime = link(c.homeV13AddTime, '/more/me/family');
   if (model.lowData && !area && onChoose) return <div className="today-content v14-day">
     <Card>
@@ -124,7 +139,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
   </div>;
   return <div className="today-content v14-day">
     {model.unknown && <aside className="v14-dashed">
-      <strong>{c.homeV14BannerUnknownTitle}</strong><p>{model.moonUncertain ? c.homeV14MoonSignTwo : c.homeV14BannerUnknownBody}</p>{addTime}
+      <strong>{c.homeFigUnknownTitle}</strong><p>{model.moonUncertain ? c.homeV14MoonSignTwo : c.homeFigUnknownBody}</p>{addTime}
     </aside>}
     {model.lowData && <aside className="v14-dashed">
       <strong>{c.homeV14LowTitle}</strong>{model.city && <p>{c.homeV14LowBody.replace('{city}', model.city)}</p>}
@@ -144,7 +159,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
           {share && <button type="button" className="v14-chip" onClick={share}>{c.homeV14Share}</button>}
         </div>}
         {button(c.homeV14Why, () => setWhy(true))}
-        <WhyAnswer locale={locale} reasons={day?.why ? [day.why] : undefined} open={why} close={() => setWhy(false)} />
+        <WhyAnswer locale={locale} reasons={whyReasons} open={why} close={() => setWhy(false)} />
         {!day?.verdict && retry && button(c.homeLiveRetry, retry)}
       </Card>
     </section>
@@ -157,8 +172,12 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
         </div>}
       </> : undefined,
       area === 'family' ? link(c.homeV14AddFamily, '/more/me/family') : button(c.homeV14ActionsAll, () => setSheet('day')))}
+    {area === 'tough' && <aside className="v14-dashed">
+      {model.sadeSati ? <><strong>{model.sadeSati.title}</strong><p>{model.sadeSati.detail ?? c.comingSoon}</p></> : missing}
+      {link(c.homeFigReadMore, '/chart/transits/sade-sati')}
+    </aside>}
     {area === 'tough' && <aside className="v14-dashed"><strong>{c.homeV14HelplineTitle}</strong><p>{c.homeV14HelplineBody}</p></aside>}
-    {section('times', sectionArea ? c[`homeV14Times${sectionArea}`] : c.homeV14TimesGeneral, <>
+    {section('times', model.moment ? fill(c.homeFigTimesNow, { section: timeSection, time: model.moment }) : timeSection, <>
       {times ? <>
         {track(times)}
         {times.rows.length ? timeRows(times.rows) : missing}
@@ -166,6 +185,11 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
         {model.lowData && <Skeleton label={c.homeV14LowTimes} />}
         {missing}
       </>}
+      {(model.nowTimes || onNow) && <dl className="v14-kv">
+        <div><dt>{c.plusHora}</dt><dd>{model.nowTimes?.hora ?? c.comingSoon}</dd></div>
+        <div><dt>{c.plusChoghadiya}</dt><dd>{model.nowTimes?.choghadiya ?? c.comingSoon}</dd></div>
+        <div><dt>{c.homeFigNext}</dt><dd>{model.nowTimes?.next ?? c.comingSoon}</dd></div>
+      </dl>}
       {model.hora && <div className="v14-hora">
         {!model.hora.leftOut && <b>{c.homeV14HoraTitle}</b>}
         <p>{model.hora.line}</p>
@@ -191,11 +215,12 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
       {(!practices || practices.some(item => !item)) && <p>{c.homeV14RemInReview}</p>}
       <p>{c.homeV14RemFoot}</p>
       {model.unknown && <p className="today-start">{c.homeV14RemMoreTitle}</p>}
+      {button(c.homeFigPracticesAll, () => setPracticesOpen(true))}
       {model.practiceWhy && <details><summary>{c.homeV14RemWhy}</summary><p>{model.practiceWhy}</p></details>}
     </>)}
-    {section('ask', c.homeV14AskTitle, <><Ask locale={locale} href={href('/ask')} prompts={prompts ?? []} hint={model.askHint} compact />
+    {section('ask', c.homeV14AskTitle, <><strong>{c.homeFigAskDay}</strong><Ask locale={locale} href={href('/ask')} prompts={prompts ?? []} hint={model.askHint} compact />
       {!prompts?.length && missing}</>)}
-    {section('week', sectionArea ? c[`homeV14Week${sectionArea}`] : c.homeTabWeek, week?.length ? <>
+    {section('week', weekHeading, week?.length ? <>
       <div className="today-week-strip">{week.map(item => <a key={item.date} href={href('/planning?view=week&date=' + item.date)}
         aria-current={item.today ? 'date' : undefined}>
         {item.keyDate && <i className="today-key-date" />}
@@ -209,7 +234,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
       </div>
       {model.weekNote ? <p className="v14-hold">{model.weekNote}</p> : missing}
     </> : undefined, link(c.homeV13Planner, '/planning'))}
-    {section('season', sectionArea ? c[`homeV14Season${sectionArea}`] : c.homeV14LowPeriodsTitle, <>
+    {section('season', area ? c.homeFigSeason : c.homeV14LowPeriodsTitle, <>
       {model.unknown ? <div className="v14-dashed"><strong>{c.homeV14PeriodsNeedTitle}</strong>
         <p>{c.homeV14PeriodsNeedBody}</p>{addTime}</div> : periods?.length ? periods.map(item =>
           <div key={item.label} className="today-chapter"><strong>{item.title}</strong><p>{item.detail ?? c.comingSoon}</p>
@@ -219,22 +244,41 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
         <span aria-hidden="true">{item.icon}</span><div><strong>{item.title}</strong><p>{item.detail ?? c.comingSoon}</p>
           <div className="today-date-pills">{item.dates.map(date => <span key={date}>{date}</span>)}</div>
         </div></div>) : missing}
-    </>, link(c.homeV13Timeline, '/chart/dasha'))}
+    </>, link(c.homeFigPlanetPeriods, '/chart/dasha'))}
     {section('ahead', c.homeV13ComingUp, upcoming?.length ? upcoming.map(item => <div className="today-upcoming" key={item.date + item.title}>
       <time dateTime={item.date}><small>{new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(item.date))}</small>
         <b>{new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone: 'UTC' }).format(new Date(item.date))}</b></time>
       <div><strong>{item.title}</strong>{item.detail && <p>{item.detail}</p>}</div>
       {item.personal && <small className="today-pill" data-tone="Steady">{c.homeV13ForYou}</small>}
     </div>) : undefined, link(c.homeV13Planner, '/planning'))}
-    {section('sky', c.homeTodayPanchang, sky?.tiles.length ? <div className="today-tiles">
-      {sky.tiles.map(item => <div key={item.label}><small>{item.label}</small><strong>{item.title}</strong><span>{item.detail}</span></div>)}
-    </div> : undefined, link(c.homeV14PanchangFull, '/planning/panchang'))}
+    {section('sky', model.city ? fill(c.homeFigLowSky, { city: model.city }) : c.homeTodayPanchang,
+      model.panchangRows?.length ? <dl className="v14-kv">{model.panchangRows.map(row =>
+        <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>
+        : sky?.tiles.length ? <div className="today-tiles">
+          {sky.tiles.map(item => <div key={item.label}><small>{item.label}</small><strong>{item.title}</strong><span>{item.detail}</span></div>)}
+        </div> : undefined, link(c.homeV14PanchangFull, '/planning/panchang'))}
     <section id="home-explore"><header className="today-heading"><h2>{c.homeV14Explore}</h2></header>
       <div className="today-shortcuts">{([
-        ['chart', c.homeV13Chart, '/chart'], ['sun', c.panTitle, '/planning/panchang'],
-        ['calday', c.homeV14ExploreDates, '/planning'], ['heart', c.homeV13Match, '/more/compatibility'],
-      ] as const).map(([icon, label, path]) => <a key={path} href={href(path)}><GlyphIcon name={icon} size={20} />{label}</a>)}</div>
+        ['calday', c.homeV14ExploreDates, c.homeFigExploreDates, '/planning'],
+        ['heart', c.moreCompatibility, c.homeFigExploreMatch, '/more/compatibility'],
+        ['sun', c.homeFigCarBrands, c.homeFigExploreBrands, '/more/brands'],
+        ['chart', c.navChart, c.homeFigExploreChart, '/chart'],
+      ] as const).map(([icon, label, detail, path]) => <a key={path} href={href(path)}>
+        <GlyphIcon name={icon} size={20} /><strong>{label}</strong><small>{detail}</small></a>)}</div>
     </section>
+    <Sheet open={!!activity} title={activity?.title ?? ''} closeLabel={c.closeSheet} onClose={() => setActivity(undefined)}>
+      <p>{activity?.detail ?? c.comingSoon}</p>
+      {activity?.profileId && onSwitch && <button type="button" className="v14-picker-save" onClick={() => {
+        if (activity.profileId) onSwitch(activity.profileId);
+        setActivity(undefined);
+      }}>{c.peopleSwitch}</button>}
+    </Sheet>
+    <Sheet open={practicesOpen} title={c.homeV14Remedies} closeLabel={c.closeSheet} onClose={() => setPracticesOpen(false)}>
+      <ul className="v14-practices">{practiceRows.map(([key], index) => <li key={key}>
+        <div><small>{c[`homeV14Rem${key}`]}</small><strong>{practices?.[index]?.title ?? c.comingSoon}</strong>
+          {practices?.[index]?.detail && <p>{practices[index]?.detail}</p>}</div>
+      </li>)}</ul>
+    </Sheet>
     <div className="today-sheet">
       <Sheet open={!!sheet} title={sheet === 'names' ? c.homeV14ChogSheetTitle : c.homeV13FullDay}
         closeLabel={c.homeV13Done} onClose={() => setSheet(undefined)}>

@@ -2318,5 +2318,22 @@
   "homeFigNoTime": "Time not known",
   "homeFigEarlier": "Earlier",
   "homeFigDayReady": "Your day is ready",
-  "homeFigRahuSoon": "Rahu Kalam starts soon"
+  "homeFigRahuSoon": "Rahu Kalam starts soon",
+  "homeFigWhoseDay": "Whose day?",
+  "homeFigWeekWork": "Your work this week",
+  "homeFigWeekFamily": "Your family this week",
+  "homeFigWeekTough": "Your day this week",
+  "homeFigSeason": "Your season",
+  "homeFigTimesNow": "{section} · now {time}",
+  "homeFigPracticesAll": "See all practices",
+  "homeFigAskDay": "Ask about your day",
+  "homeFigPlanetPeriods": "Your planet periods",
+  "homeFigExploreDates": "Plan a big step",
+  "homeFigExploreMatch": "8 parts of a match",
+  "homeFigExploreBrands": "What a brand lights up",
+  "homeFigExploreChart": "Planets and periods",
+  "homeFigUnknownTitle": "Add your birth time for sharper times",
+  "homeFigUnknownBody": "Without it we read your day from your Moon sign. Personal windows are coming soon.",
+  "homeFigReadMore": "Read more",
+  "homeFigCarBrands": "Car brands"
 }

@@ -21,19 +21,19 @@ function fold(line: string) {
 
 type CalendarTime = SavedRange | { date: string };
 
-export function calendarFile(window: CalendarTime, title: string, uid: string, now: string, reminder = false) {
+export function calendarFile(window: CalendarTime, title: string, uid: string, now: string, reminder: boolean | number = false) {
   return [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bhava360//Ask//EN', 'BEGIN:VEVENT',
     'UID:' + escapeText(uid) + '@bhava360', 'DTSTAMP:' + stamp(now),
     ...('date' in window ? ['DTSTART;VALUE=DATE:' + window.date.replaceAll('-', '')]
       : ['DTSTART:' + stamp(window.startUtc), 'DTEND:' + stamp(window.endUtc)]),
     'SUMMARY:' + escapeText(title),
-    ...(reminder ? ['BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', 'DESCRIPTION:' + escapeText(title), 'END:VALARM'] : []),
+    ...(reminder !== false ? ['BEGIN:VALARM', 'TRIGGER:-PT' + (reminder === true ? 15 : reminder) + 'M', 'ACTION:DISPLAY', 'DESCRIPTION:' + escapeText(title), 'END:VALARM'] : []),
     'END:VEVENT', 'END:VCALENDAR',
   ].map(fold).join('\r\n') + '\r\n';
 }
 
-export function downloadCalendar(window: CalendarTime, title: string, id: string, reminder = false) {
+export function downloadCalendar(window: CalendarTime, title: string, id: string, reminder: boolean | number = false) {
   const blob = new Blob([calendarFile(window, title, id, new Date().toISOString(), reminder)], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

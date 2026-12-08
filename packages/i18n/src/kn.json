@@ -2318,5 +2318,22 @@
   "homeFigNoTime": "ಸಮಯ ತಿಳಿದಿಲ್ಲ",
   "homeFigEarlier": "ಮೊದಲು",
   "homeFigDayReady": "ನಿಮ್ಮ ದಿನದ ಓದು ಸಿದ್ಧ",
-  "homeFigRahuSoon": "ರಾಹುಕಾಲ ಶೀಘ್ರ ಆರಂಭವಾಗುತ್ತದೆ"
+  "homeFigRahuSoon": "ರಾಹುಕಾಲ ಶೀಘ್ರ ಆರಂಭವಾಗುತ್ತದೆ",
+  "homeFigWhoseDay": "ಯಾರ ದಿನ?",
+  "homeFigWeekWork": "ಈ ವಾರ ನಿಮ್ಮ ಕೆಲಸ",
+  "homeFigWeekFamily": "ಈ ವಾರ ನಿಮ್ಮ ಕುಟುಂಬ",
+  "homeFigWeekTough": "ಈ ವಾರ ನಿಮ್ಮ ದಿನ",
+  "homeFigSeason": "ನಿಮ್ಮ ಕಾಲಘಟ್ಟ",
+  "homeFigTimesNow": "{section} · ಈಗ {time}",
+  "homeFigPracticesAll": "ಎಲ್ಲ ಆಚರಣೆಗಳನ್ನು ನೋಡಿ",
+  "homeFigAskDay": "ನಿಮ್ಮ ದಿನದ ಬಗ್ಗೆ ಕೇಳಿ",
+  "homeFigPlanetPeriods": "ನಿಮ್ಮ ಗ್ರಹ ದಶೆಗಳು",
+  "homeFigExploreDates": "ದೊಡ್ಡ ಹೆಜ್ಜೆ ಯೋಜಿಸಿ",
+  "homeFigExploreMatch": "ಹೊಂದಾಣಿಕೆಯ 8 ಭಾಗಗಳು",
+  "homeFigExploreBrands": "ಬ್ರ್ಯಾಂಡ್ ಯಾವುದನ್ನು ಸಕ್ರಿಯಗೊಳಿಸುತ್ತದೆ",
+  "homeFigExploreChart": "ಗ್ರಹಗಳು ಮತ್ತು ದಶೆಗಳು",
+  "homeFigUnknownTitle": "ಹೆಚ್ಚು ನಿಖರ ಸಮಯಕ್ಕೆ ಜನ್ಮ ಸಮಯ ಸೇರಿಸಿ",
+  "homeFigUnknownBody": "ಅದು ಇಲ್ಲದಿದ್ದರೆ ಚಂದ್ರ ರಾಶಿಯಿಂದ ದಿನವನ್ನು ನೋಡುತ್ತೇವೆ. ವೈಯಕ್ತಿಕ ಸಮಯಗಳು ಶೀಘ್ರದಲ್ಲೇ.",
+  "homeFigReadMore": "ಇನ್ನಷ್ಟು ಓದಿ",
+  "homeFigCarBrands": "ಕಾರಿನ ಬ್ರ್ಯಾಂಡ್‌ಗಳು"
 }

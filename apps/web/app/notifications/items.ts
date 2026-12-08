@@ -13,7 +13,7 @@ export function addDays(date: string, days: number) {
 type Festival = NonNullable<FestivalsDTO['feed']>['festivals'][number];
 export type NoticeFeeds = {
   home?: Pick<HomeDTO, 'profileId' | 'timeZone' | 'localDate'> & {
-    feed: { times: Pick<NonNullable<HomeDTO['feed']>['times'], 'best'> } | null;
+    feed: { times: Pick<NonNullable<HomeDTO['feed']>['times'], 'best'> & Partial<Pick<NonNullable<HomeDTO['feed']>['times'], 'traditional'>>; headline?: string } | null;
   };
   dasha?: Pick<DashaDTO, 'profileId' | 'timeZone' | 'localDate'> & {
     feed: Pick<NonNullable<DashaDTO['feed']>, 'nextSub'> | null;
