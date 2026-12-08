@@ -190,7 +190,7 @@ for (const locale of locales) {
           await expect(page.locator('a.car-row')).toHaveText(/Citroën/);
           await search.fill('');
           await page.getByRole('button', { name: text('brandsTakeCarePill'), exact: true }).click();
-          await expect(page.locator('a.car-row')).toHaveCount(6);
+          await expect(page.locator('a.car-row')).toHaveCount(9);
         }
       }
     });

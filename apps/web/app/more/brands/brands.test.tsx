@@ -32,7 +32,7 @@ it('keeps Maruti and Suzuki separate in the 68-manufacturer sample list', async 
   expect(html).toContain('href="/more/brands/maruti"');
   expect(html).toContain('Search a car brand');
   expect(html).toContain('Supportive for you');
-  expect(html).toContain('Show all 32');
+  expect(html).toContain('Show all 29');
 });
 
 it('shows all 15 mobile brands and keeps the Planner action local', async () => {

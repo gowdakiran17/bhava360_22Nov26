@@ -20,7 +20,7 @@ let rows: readonly CarRow[];
 beforeAll(async () => {
   // Use the Node byte-array realm for the WASM file read by the ephemeris.
   vi.stubGlobal('Uint8Array', Object.getPrototypeOf(Buffer.prototype).constructor);
-  const brands = ['maruti', 'hyundai', 'kia'];
+  const brands = ['maruti', 'hyundai', 'kia', 'dodge'];
   readings = Object.fromEntries(await Promise.all(brands.map(async brand => [brand, (await feed(brand)).feed!.detail!])));
   readings.unknown = (await feed('toyota', true)).feed!.detail!;
   rows = liveDisplay(await feed(), 'en')?.carV3?.rows ?? [];
@@ -69,10 +69,15 @@ it('shows the Hyundai care reason and Saturn placement only when the rules fire'
   expect(screen.getByText('Pushya’s guide, Saturn, sits in your 12th house')).toBeTruthy();
 });
 
-it('lists both Kia occupants and identifies the same quarter', () => {
+it('shows Kia’s sign-only Mrigashira placement and no star occupants', () => {
   detail('kia');
-  expect(screen.getByText(/Ketu \(same quarter\) sits in your 9th house/)).toBeTruthy();
-  expect(screen.getByText(/Venus sits in your 9th house · comfort and relationships/)).toBeTruthy();
+  expect(screen.getByText('Mrigashira, 4th quarter (pada 4)')).toBeTruthy();
+  expect(screen.getByText('None of your planets sit in Mrigashira, so your 2nd house leads this reading.')).toBeTruthy();
+});
+
+it('identifies Rahu in Dodge’s matching Ashlesha quarter', () => {
+  detail('dodge');
+  expect(screen.getByText(/Rahu \(same quarter\) sits in your 3rd house/)).toBeTruthy();
 });
 
 it('shows the star, with no band, chart, buying check or house when time is unknown', () => {

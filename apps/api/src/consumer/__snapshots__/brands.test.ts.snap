@@ -14,8 +14,8 @@ exports[`locks the sounds, stars and padas of the current 68 manufacturers 1`] =
     "kia",
     "Ki",
     {
-      "pada": 2,
-      "star": "dhanishta",
+      "pada": 4,
+      "star": "mrigashira",
     },
   ],
   [
@@ -46,8 +46,8 @@ exports[`locks the sounds, stars and padas of the current 68 manufacturers 1`] =
     "jeep",
     "Jee",
     {
-      "pada": 2,
-      "star": "shravana",
+      "pada": 4,
+      "star": "uttara-ashadha",
     },
   ],
   [
@@ -182,8 +182,8 @@ exports[`locks the sounds, stars and padas of the current 68 manufacturers 1`] =
     "buick",
     "Bu",
     {
-      "pada": 4,
-      "star": "mula",
+      "pada": 1,
+      "star": "purva-ashadha",
     },
   ],
   [
@@ -214,8 +214,8 @@ exports[`locks the sounds, stars and padas of the current 68 manufacturers 1`] =
     "dacia",
     "Da",
     {
-      "pada": 1,
-      "star": "revati",
+      "pada": 4,
+      "star": "pushya",
     },
   ],
   [
@@ -230,8 +230,8 @@ exports[`locks the sounds, stars and padas of the current 68 manufacturers 1`] =
     "datsun",
     "Da",
     {
-      "pada": 2,
-      "star": "purva-ashadha",
+      "pada": 4,
+      "star": "pushya",
     },
   ],
   [
@@ -247,7 +247,7 @@ exports[`locks the sounds, stars and padas of the current 68 manufacturers 1`] =
     "Do",
     {
       "pada": 4,
-      "star": "pushya",
+      "star": "ashlesha",
     },
   ],
   [
@@ -302,8 +302,8 @@ exports[`locks the sounds, stars and padas of the current 68 manufacturers 1`] =
     "gmc",
     "Jee",
     {
-      "pada": 2,
-      "star": "shravana",
+      "pada": 4,
+      "star": "uttara-ashadha",
     },
   ],
   [
@@ -316,10 +316,10 @@ exports[`locks the sounds, stars and padas of the current 68 manufacturers 1`] =
   ],
   [
     "hudson",
-    "Hud",
+    "Hu",
     {
-      "pada": 3,
-      "star": "punarvasu",
+      "pada": 1,
+      "star": "pushya",
     },
   ],
   [
@@ -366,8 +366,8 @@ exports[`locks the sounds, stars and padas of the current 68 manufacturers 1`] =
     "land-rover",
     "La",
     {
-      "pada": 3,
-      "star": "bharani",
+      "pada": 4,
+      "star": "ashwini",
     },
   ],
   [
@@ -436,10 +436,10 @@ exports[`locks the sounds, stars and padas of the current 68 manufacturers 1`] =
   ],
   [
     "pontiac",
-    "Pon",
+    "Po",
     {
-      "pada": 3,
-      "star": "uttara-phalguni",
+      "pada": 2,
+      "star": "chitra",
     },
   ],
   [
@@ -454,8 +454,8 @@ exports[`locks the sounds, stars and padas of the current 68 manufacturers 1`] =
     "premier",
     "Pre",
     {
-      "pada": 4,
-      "star": "uttara-phalguni",
+      "pada": 1,
+      "star": "chitra",
     },
   ],
   [
@@ -470,7 +470,7 @@ exports[`locks the sounds, stars and padas of the current 68 manufacturers 1`] =
     "rolls-royce",
     "Ro",
     {
-      "pada": 1,
+      "pada": 3,
       "star": "swati",
     },
   ],
@@ -519,7 +519,7 @@ exports[`locks the sounds, stars and padas of the current 68 manufacturers 1`] =
     "Vo",
     {
       "pada": 2,
-      "star": "rohini",
+      "star": "mrigashira",
     },
   ],
   [

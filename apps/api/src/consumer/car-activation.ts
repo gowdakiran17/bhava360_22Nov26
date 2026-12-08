@@ -77,6 +77,7 @@ export function carActivationContext(facts: VedicFacts | null) {
     if (debilitated(g)) return 'debilitated';
     if (enemySign(g)) return 'enemy_sign';
     if (functional[signs[lagna.sign - 1].id][basis].polarity === 'Malefic') return 'functional_malefic';
+    // VB-07 uses a reviewer-confirmed 10° conjunction orb as an editorial choice.
     if (malefics.some(other => other !== g && separation(grahas[other].longitude, grahas[g].longitude) <= 10)) return 'two_malefics';
     return null;
   };

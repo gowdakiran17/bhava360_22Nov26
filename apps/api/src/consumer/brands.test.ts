@@ -88,12 +88,12 @@ it('recomputes Asha’s chart and activates Toyota’s 5th and Maruti’s 4th cu
     activation: { hit: 'cusp', house: 4, band: 'supportive', planets: [], lordHouses: [] },
   });
   expect(kia.feed?.detail?.activation).toMatchObject({
-    hit: 'planet', house: 9, band: 'steady', planets: [{ planet: 'Ketu', house: 9 }, { planet: 'Venus', house: 9 }],
+    hit: 'sign', house: 2, band: 'steady', planets: [],
   });
   expect(audi.feed?.detail?.activation).toMatchObject({ hit: 'lagna', house: 1, band: 'supportive' });
   const rows = toyota.feed!.rows;
   const expected = { Toyota: 'supportive', Maruti: 'supportive', Mahindra: 'supportive', Audi: 'supportive',
-    Suzuki: 'supportive', Hyundai: 'take_care', Jeep: 'steady', Kia: 'steady' };
+    Suzuki: 'supportive', Hyundai: 'take_care', Jeep: 'supportive', Kia: 'steady' };
   expect(Object.fromEntries(rows.filter(({ row }) => Object.hasOwn(expected, row[0]))
     .map(({ row, group }) => [row[0], group]))).toEqual(expected);
   expect(new Set(rows.map(({ row }) => row[2])).size).toBe(68);
@@ -107,8 +107,8 @@ it('keeps Take care on the primary 3rd, 6th or 8th house and recomputes the fit 
   const rows = cars.feed!.rows;
   const grouped = (band: string) => rows.filter(row => row.group === band);
   expect(grouped('supportive')).toHaveLength(30);
-  expect(grouped('steady')).toHaveLength(32);
-  expect(grouped('take_care').map(({ row }) => row[0]).sort()).toEqual(['DC', 'DS', 'Daewoo', 'Dodge', 'Honda', 'Hyundai']);
+  expect(grouped('steady')).toHaveLength(29);
+  expect(grouped('take_care').map(({ row }) => row[0]).sort()).toEqual(['DC', 'DS', 'Dacia', 'Daewoo', 'Datsun', 'Dodge', 'Honda', 'Hudson', 'Hyundai']);
   for (const row of rows) {
     if (!('house' in row)) throw new Error('Expected car row');
     if (row.house === 12) expect(row.group).toBe('steady');
@@ -123,7 +123,7 @@ const ashaPlacements = [
   ['tata-motors', 'Purva Phalguni', 2, 'Leo', 'sign', 4, null, 'steady', 'Venus', 9, 'Capricorn', [1, 6], null],
   ['toyota', 'Uttara Phalguni', 2, 'Virgo', 'cusp', 5, 4, 'supportive', 'Sun', 9, 'Capricorn', [4], null],
   ['hyundai', 'Pushya', 1, 'Cancer', 'cusp', 3, 2, 'take_care', 'Saturn', 12, 'Aries', [9, 10], null],
-  ['kia', 'Dhanishtha', 2, 'Capricorn', 'planet', 9, null, 'steady', 'Mars', 6, 'Libra', [7, 12], null],
+  ['kia', 'Mrigashira', 4, 'Gemini', 'sign', 2, null, 'steady', 'Mars', 6, 'Libra', [7, 12], null],
   ['skoda', 'Purva Bhadrapada', 2, 'Aquarius', 'planet', 11, null, 'supportive', 'Jupiter', 11, 'Pisces', [8, 11], null],
   ['chevrolet', 'Ashwini', 2, 'Aries', 'cusp', 12, 3, 'steady', 'Ketu', 9, 'Capricorn', [], { planet: 'Saturn', rules: [9, 10] }],
   ['renault', 'Swati', 2, 'Libra', 'cusp', 6, 1, 'steady', 'Rahu', 3, 'Cancer', [], { planet: 'Moon', rules: [3] }],
@@ -135,7 +135,6 @@ it.each(ashaPlacements)('places Asha’s %s by VB-06 to VB-08', async (
 ) => {
   const { feed } = await buildBrands(asha, 'cars', 'en', new Set(), true, 'test', date, undefined, undefined, { brand: String(slug) });
   const occupants = {
-    kia: [{ planet: 'Ketu', house: 9, pada: 2, samePada: true }, { planet: 'Venus', house: 9, pada: 1, samePada: false }],
     skoda: [{ planet: 'Jupiter', house: 11, pada: 4, samePada: false }],
     chevrolet: [{ planet: 'Saturn', house: 12, pada: 2, samePada: true }],
   };
@@ -201,7 +200,6 @@ it('resolves every car to its product-owner placement or the name-sound fallback
   }
   const expected = [
     ['toyota', 'uttara-phalguni', 2], ['hyundai', 'pushya', 1], ['audi', 'krittika', 1],
-    ['jeep', 'shravana', 2], ['kia', 'dhanishta', 2],
   ] as const;
   for (const [slug, star, pada] of expected) {
     expect(resolveCarNakshatra(carBrand(slug)!)).toEqual({ star, pada });
@@ -218,17 +216,33 @@ it('locks the sounds, stars and padas of the current 68 manufacturers', () => {
   expect(brandCatalogue.cars.map(({ row }) => [row[2], row[1], resolveCarNakshatra(row)])).toMatchSnapshot();
 });
 
-it.todo('M1 Kia: Ki versus Dhanishta Gi');
-it.todo('M1 Jeep and GMC: Jee versus Uttara Ashadha Ji');
-it.todo('M1 Land Rover: La versus Ashwini');
-it.todo('M1 Rolls-Royce: Swati pada for Ro');
-it.todo('M1 Vauxhall: Vo versus Mrigashira');
-it.todo('M1 Pontiac: Po versus Chitra');
-it.todo('M1 Dodge: Do versus Ashlesha');
-it.todo('M1 Dacia: Da versus De in Revati');
-it.todo('M1 Buick: Bu versus Purva Ashadha');
-it.todo('M1 Hudson: Hu versus Pushya');
-it.todo('M1 Premier: Pre versus Chitra Pe');
+it.each([
+  ['kia', 'Ki', 'mrigashira', 4, null],
+  ['jeep', 'Jee', 'uttara-ashadha', 4, 'Ji'],
+  ['gmc', 'Jee', 'uttara-ashadha', 4, 'Ji'],
+  ['land-rover', 'La', 'ashwini', 4, null],
+  ['rolls-royce', 'Ro', 'swati', 3, null],
+  ['vauxhall', 'Vo', 'mrigashira', 2, null],
+  ['pontiac', 'Po', 'chitra', 2, null],
+  ['dodge', 'Do', 'ashlesha', 4, null],
+  ['dacia', 'Da', 'pushya', 4, null],
+  ['datsun', 'Da', 'pushya', 4, null],
+  ['buick', 'Bu', 'purva-ashadha', 1, 'Bhu'],
+  ['hudson', 'Hu', 'pushya', 1, null],
+  ['premier', 'Pre', 'chitra', 1, 'Pe'],
+] as const)('resolves reviewer-approved %s to its Avakahada placement', (slug, sound, star, pada, alias) => {
+  const row = carBrand(slug)!;
+  expect(resolveCarNakshatra(row)).toEqual({ star, pada });
+  expect(activateCar(row, carActivationContext(null), 'en').reading).toMatchObject({ sound, pada, alias });
+});
+
+it('uses the retroflex series for every English D opening in the manufacturer catalogue', () => {
+  const rows = brandCatalogue.cars.map(({ row }) => row).filter(([name, sound]) => /^d/i.test(name) || /^d/i.test(sound));
+  expect(rows.map(([, , slug]) => slug).sort()).toEqual(['dacia', 'daewoo', 'datsun', 'dc', 'dodge', 'ds']);
+  for (const row of rows) {
+    expect(['pushya', 'ashlesha']).toContain(resolveCarNakshatra(row)?.star);
+  }
+});
 
 it('checks a natural malefic pair against the primary house lord and tests the 12th-house exception', async () => {
   const natal = (await getVedicEngine()).computeFacts(asha);
