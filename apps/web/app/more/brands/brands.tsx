@@ -10,8 +10,8 @@ import { isBrandCategory } from '../../../../api/src/consumer/brand-categories';
 import { MonitorIcon } from '../me/illustrations';
 import { groups, type BrandsDisplay, type RowData, type Screen, type Tone } from './display';
 import './brands.css';
-import { CarDetail, CarList } from './car-brands';
-import type { CarReading, CarRow } from '../../../../api/src/consumer/car-reading';
+import { CarDetail, CarList, CarLoadState, type CarViewReading, type CarViewRow } from './car-brands';
+import type { CarSign } from '../../../../api/src/consumer/car-reading';
 
 type Action = (label: string) => void;
 type Text = (key: BrandsKey) => string;
@@ -324,7 +324,7 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
   explicitLocale?: boolean;
   base?: string;
   date?: string;
-  carV2?: { person: string; rows?: readonly CarRow[]; reading?: CarReading; sample?: boolean; ruleChain?: readonly string[] };
+  carV2?: { person: string; rows?: readonly CarViewRow[]; reading?: CarViewReading; rising?: CarSign | null; sample?: boolean; ruleChain?: readonly string[] };
 }) {
   const { common: c, text: t } = brandsCatalogue(locale);
   const [sheet, setSheet] = useState('');
@@ -344,7 +344,7 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
   const brand = brandName;
   const isCar = screen === 'cars' || Boolean(brand);
   const back = screen === 'hub' ? '/more' : brand ? base + '/cars' : base;
-  const titles: Record<string, string> = { hub: t('brandsHub'), cars: t('brandsCarsTitle'), mobiles: t('brandsMobiles'), bikes: t('brandsBikes'), laptops: t('brandsLaptops'), tvs: t('brandsTvs'), banks: t('brandsBanks'), clothing: t('brandsClothing'), fuel: t('brandsFuel') };
+  const titles: Record<string, string> = { hub: t('brandsHub'), cars: t('brandsV3Cars'), mobiles: t('brandsMobiles'), bikes: t('brandsBikes'), laptops: t('brandsLaptops'), tvs: t('brandsTvs'), banks: t('brandsBanks'), clothing: t('brandsClothing'), fuel: t('brandsFuel') };
   return (
     <main className="phone-shell brands-shell" lang={locale} data-screen={screen} data-car-v2={isCar || undefined}>
       <header className="brands-header">
@@ -357,8 +357,9 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
       </header>
       <div className="brands-content">
         {signedOut && <SignInCard locale={locale} />}
-        {state === 'loading' && <Skeleton locale={locale} label={brand ?? titles[screen]} retry={retry} />}
-        {!signedOut && (state === 'empty' || state === 'error') && (
+        {state === 'loading' && (isCar ? <CarLoadState locale={locale} /> : <Skeleton locale={locale} label={brand ?? titles[screen]} retry={retry} />)}
+        {isCar && state === 'error' && <CarLoadState locale={locale} retry={retry} />}
+        {!signedOut && (state === 'empty' || state === 'error' && !isCar) && (
           <div className="brands-panel">
             <EmptyState title={state === 'error' ? c.homeLiveError : active ? copy.brandsTryProfile : c.dsEmpty} />
             {state === 'error' && <ActionButton label={c.homeLiveRetry} act={() => retry?.()} />}
@@ -373,7 +374,7 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
         {state === 'ready' && data && !data.sample && isBrandCategory(screen) && screen !== 'cars' && screen !== 'mobiles' &&
           <LiveList t={t} act={act} href={href} base={base} screen={screen} data={data} soon="" empty={copy.brandsTrySearch} searchLabel={copy.brandsSearchCategory}
             guide={screen === 'bikes' ? t('brandsPracticalExtra') : copy.brandsPurchaseGuide} />}
-        {carV2?.rows && <CarList locale={locale} name={carV2.person} rows={carV2.rows} base={base} href={href} sample={carV2.sample} />}
+        {carV2?.rows && <CarList locale={locale} name={carV2.person} rows={carV2.rows} base={base} href={href} rising={carV2.rising} />}
         {carV2?.reading && <CarDetail locale={locale} person={carV2.person} reading={carV2.reading}
           href={href} sample={carV2.sample} ruleChain={carV2.ruleChain} />}
       </div>

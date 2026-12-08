@@ -2,23 +2,18 @@ import type { Locale } from '@bhava360/i18n';
 import { brandsCatalogue } from '../../../../../packages/i18n/src/brands';
 import { Brands } from './brands';
 import { groups, type BrandsDisplay, type Screen } from './display';
-import { mobiles, profile, sampleActivation } from './sample';
+import { mobiles, profile, sampleActivation, sampleCarRows } from './sample';
 
 import { brandCatalogue, carBrand } from '../../../../api/src/consumer/brands-data';
 import { carNakshatraName, resolveCarNakshatra } from '../../../../api/src/consumer/brand-sounds';
-import type { CarReading, CarRow } from '../../../../api/src/consumer/car-reading';
+import type { CarViewReading, CarViewRow } from './car-brands';
 
-const supportive = ['toyota', 'maruti', 'mahindra', 'audi', 'suzuki'];
-const sampleOrder = [...supportive, 'hyundai', 'jeep', 'kia'];
-const sampleRows: CarRow[] = [...brandCatalogue.cars].sort((a, b) => {
-  const rank = (slug: string | undefined) => {
-    const index = sampleOrder.indexOf(slug ?? '');
-    return index < 0 ? sampleOrder.length : index;
-  };
-  return rank(a.row[2]) - rank(b.row[2]);
-}).map(({ row: [name, , slug] }) => ({
-  name, slug: slug!, band: supportive.includes(slug!) ? 'supportive' : 'steady',
-}));
+const sampleRows = (locale: Locale): CarViewRow[] => brandCatalogue.cars.map(({ row }) => {
+  const [name, , slug] = row;
+  const [band, house, hit] = sampleCarRows[slug as keyof typeof sampleCarRows];
+  const origin = resolveCarNakshatra(row)!;
+  return { name, slug: slug!, band, house, hit, star: carNakshatraName(origin.star, locale) };
+});
 
 export function SampleBrands({ locale, screen, explicitLocale, base }: {
   locale: Locale;
@@ -28,17 +23,24 @@ export function SampleBrands({ locale, screen, explicitLocale, base }: {
 }) {
   if (screen === 'cars') {
     return <Brands locale={locale} screen={screen} explicitLocale={explicitLocale} base={base}
-      data={null} carV2={{ person: profile.name, rows: sampleRows, sample: true }} />;
+      data={null} carV2={{ person: profile.name, rows: sampleRows(locale), rising: profile.rising, sample: true }} />;
   }
-  if (screen === 'toyota' || screen === 'maruti' || screen === 'unknown-time') {
+  if (screen === 'toyota' || screen === 'maruti' || screen === 'hyundai' || screen === 'unknown-time') {
     const unknown = screen === 'unknown-time';
     const maruti = screen === 'maruti';
-    const row = carBrand(maruti ? 'maruti' : 'toyota')!;
+    const hyundai = screen === 'hyundai';
+    const row = carBrand(hyundai ? 'hyundai' : maruti ? 'maruti' : 'toyota')!;
     const origin = resolveCarNakshatra(row)!;
-    const reading: CarReading = {
+    const reading: CarViewReading = {
       name: row[0], sound: row[1], star: carNakshatraName(origin.star, locale), pada: origin.pada,
-      sign: maruti ? 'Leo' : 'Virgo', lord: maruti ? 'Ketu' : 'Sun',
-      activation: unknown ? null : { ...sampleActivation, house: maruti ? 4 : 5, lordHouses: maruti ? [] : [4] },
+      sign: hyundai ? 'Cancer' : maruti ? 'Leo' : 'Virgo', lord: hyundai ? 'Saturn' : maruti ? 'Ketu' : 'Sun',
+      alias: hyundai ? 'Hu' : null,
+      activation: unknown ? null : {
+        ...sampleActivation, band: hyundai ? 'take_care' : 'supportive',
+        house: hyundai ? 3 : maruti ? 4 : 5, lordHouses: hyundai ? [9, 10] : maruti ? [] : [4],
+        care: hyundai ? [{ planet: 'Rahu', house: 3, why: 'enemy_sign' }] : [],
+        gateDetail: { venus: { house: 9 }, fourthLord: { planet: 'Sun', house: 9 }, near: null },
+      },
     };
     const ruleChain = [
       'Modern application (KRS brand-name method). Tara from the Moon, houses from the Moon and pada navamsa are not used.',

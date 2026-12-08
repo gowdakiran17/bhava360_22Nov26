@@ -24,14 +24,15 @@ it('shows the hub categories and keeps the shipped More destination', () => {
 
 it('keeps Maruti and Suzuki separate in the 68-manufacturer sample list', () => {
   const html = render('cars');
-  expect(html.match(/class="car-row"/g)).toHaveLength(68);
+  expect(html.match(/class="car-row"/g)).toHaveLength(19);
+  expect(html).toContain("All 68");
   expect(html).toContain('>Suzuki<');
   expect(html).toContain('>Maruti<');
   expect(html).toContain('href="/more/brands/toyota"');
   expect(html).toContain('href="/more/brands/maruti"');
   expect(html).toContain('Search a car brand');
-  expect(html).toContain('Supportive · for Asha');
-  expect(html).toContain('Steady · for Asha');
+  expect(html).toContain('Supportive for you');
+  expect(html).toContain('Show all 32');
 });
 
 it('shows all 15 mobile brands and keeps the Planner action local', () => {
@@ -44,23 +45,23 @@ it('shows all 15 mobile brands and keeps the Planner action local', () => {
 it.each([['toyota', '5th', 'Uttara Phalguni'], ['maruti', '4th', 'Magha']] as const)(
   'shows %s activation, chart and Planner', (screen, house, star) => {
     const html = render(screen);
-    expect(html).toContain('What this car activates in your life');
+    expect(html).toContain('Your link to');
     expect(html).toContain('Your ' + house + ' house');
     expect(html).toContain(star);
     expect(html).toContain('data-activated="true"');
-    expect(html).toContain('How vehicles sit in your chart');
-    expect(html).toContain('Where to take care');
+    expect(html).toContain('The car-buying check');
+    expect(html).not.toContain('Where to take care');
     expect(html).toContain('href="/planning/dates/results?activity=vehicle-purchase"');
-    expect(html).toContain('<details class="car-rules">');
+    expect(html).toContain('class="car-card car-rules"');
     expect(html).not.toContain('<details open');
   },
 );
 
 it('withholds chart-dependent sections from the unknown-time sample', () => {
   const html = render('unknown-time');
-  expect(html).toContain('Add your birth time');
+  expect(html).toContain('Add a birth time to see more');
   expect(html).toContain('Uttara Phalguni');
-  expect(html).toContain('The lord of this star');
+  expect(html).toContain('Needs your birth time');
   expect(html).not.toContain('class="car-pill"');
   expect(html).not.toContain('class="car-chart"');
   expect(html).not.toContain('How vehicles sit in your chart');
