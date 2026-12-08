@@ -100,7 +100,7 @@ export async function consumerFetch(
     try {
       const response = await retryRead(() => network(endpoint, init), init.signal);
       if (response.status === 401 && scope) invalidateDevice();
-      if (response.status !== 401 && epoch !== deviceEpoch())
+      if (response.status !== 401 && key && epoch !== deviceEpoch())
         throw new DOMException('The consumer session changed', 'AbortError');
       if (retryStatuses.has(response.status)) return offlineResponse() ?? response;
       if (response.ok && key) {

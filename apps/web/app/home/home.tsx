@@ -365,7 +365,7 @@ export function HomeView({
       {editing && choose && <HomePicker editing locale={locale} initial={view.choice ?? { areas: [], topics: [] }}
         onSave={choice => { setEditing(false); choose(choice); }} />}
     </Sheet>
-    <TimingLocation key={view.active} locale={locale} city={model.city} open={locationOpen}
+    <TimingLocation key={'timing:' + view.active} locale={locale} city={model.city} open={locationOpen}
       close={() => setLocationOpen(false)}
       savedCity={selectedCity} onSave={setSelectedCity} />
     <ShareToday locale={locale} open={shareOpen && !!shareLine} close={() => setShareOpen(false)}
