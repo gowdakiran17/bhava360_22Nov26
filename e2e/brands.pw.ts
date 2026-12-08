@@ -22,7 +22,7 @@ const states = [
 ] as const;
 const stateText = {
   hub: 'brandsHub', cars: 'brandsCarsTitle', typing: 'brandsCarsTitle',
-  'no-result': 'brandsMissing', mobiles: 'brandsMobiles',
+  mobiles: 'brandsMobiles',
   toyota: 'brandsActivateTitle', maruti: 'brandsActivateTitle', 'unknown-time': 'brandsAddTimeButton',
 } as const;
 
@@ -41,9 +41,10 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
             theme === 'dark' ? 'rgb(19, 16, 34)' : 'rgb(253, 246, 229)');
         }
         if (query) await page.getByRole('searchbox', { name: text('brandsSearch') }).fill(query);
-        const label = text(stateText[state]);
+        const label = state === 'no-result'
+          ? common.stateBrandTitle.replace('{query}', query)
+          : text(stateText[state]);
         await expect(state === 'unknown-time' ? page.getByRole('link', { name: label, exact: true })
-          : state === 'no-result' ? page.getByText(label, { exact: true })
           : page.getByRole('heading', { name: label, exact: true })).toBeVisible();
         await expect(page.getByRole('navigation').getByRole('link', { name: common.navMore }))
           .toHaveAttribute('aria-current', 'page');
