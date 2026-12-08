@@ -1106,7 +1106,8 @@ it('serves each signed-in chart for the active profile and only projects approve
   const date = '2026-12-03';
   const dasha = 'dasha?date=' + date;
   const transit = (view: string) => 'transits?view=' + view + '&date=' + date;
-  for (const route of [dasha, transit('sky')])
+  const tools = ['reading', 'yogas', 'doshas', 'strength', 'ashtakavarga'].map(view => 'chart?view=' + view + '&date=' + date);
+  for (const route of [dasha, transit('sky'), ...tools])
     expect((await call(route, 'GET', undefined, '')).status).toBe(401);
   await pool.query('DELETE FROM otp_rate_limits');
   await pool.query("UPDATE otp_challenges SET created_at=created_at-interval '31 seconds'");
@@ -1115,7 +1116,7 @@ it('serves each signed-in chart for the active profile and only projects approve
     ({ text: JSON.parse(input).sentences.join(' '), attribution: '✦ AI' }));
   const get = (route: string, env = 'test') =>
     call(route, 'GET', undefined, auth, env, origin, '127.0.0.1', { phrase });
-  for (const route of [dasha, transit('sky')]) expect((await get(route)).status).toBe(409);
+  for (const route of [dasha, transit('sky'), ...tools]) expect((await get(route)).status).toBe(409);
   expect((await get(transit('other'))).status).toBe(400);
   await call('session', 'PATCH', { locale: 'en' }, auth);
   const engine = createVedicEngine(await createSwissEphemeris());
@@ -1139,6 +1140,15 @@ it('serves each signed-in chart for the active profile and only projects approve
       for (const route of [dasha, transit('sky')])
         expect(await (await get(route)).json()).toMatchObject({ profileId: id, feed: null });
       await pool.query("UPDATE feature_flags SET value='true' WHERE key='module.vedic' AND environment='development'");
+    }
+
+    for (const route of tools) {
+      const response = await get(route);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('cache-control')).toBe('no-store');
+      const dto = await response.json();
+      expect(dto).toMatchObject({ profileId: id, feed: { missingBirthTime: false, rows: expect.any(Array) } });
+      expect(JSON.stringify(dto)).not.toMatch(/"admin"|"ruleId"|"witnesses"|"bindus?"|"scores?"|"total"|"degree"/i);
     }
 
     const res = await get(dasha);

@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react';
-import { catalogue, chartDivisionCatalogue, dashaCatalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, chartToolsCatalogue, chartDivisionCatalogue, dashaCatalogue, type Locale } from '@bhava360/i18n';
 import { useRouter } from 'next/navigation';
 import { BottomNav, Chip, GlyphIcon, SegmentedControl, Sheet } from '@bhava360/ui';
 import { addSaved, listSaved, removeSaved, savedChangeEvent, type SavedItems } from '../../saved/store';
+import type { TransitsDTO } from '../../../../api/src/consumer/transits';
 import type { DashaDTO } from '../../../../api/src/consumer/dasha';
+import { ChartOffline, useChartOffline } from '../offline';
 import { ChartFeedStatus, ChartProfile, useChartFeed } from '../live-feed';
 import { useChartReminder } from '../reminder';
 import { chartDate, chartHref } from '../live-display';
@@ -28,11 +30,11 @@ function Orb({ decorative = true }: { decorative?: boolean }) {
     style={decorative ? undefined : { '--more-orb-core': 'transparent' } as React.CSSProperties} />;
 }
 
-function Reading({ c, copy, empty }: { c: Copy; empty: string; copy?: { text: string | null; aiLine: string | null } }) {
+function Reading({ c, copy, empty, heading: Heading = 'h2' }: { c: Copy; empty: string; heading?: 'h2' | 'h3'; copy?: { text: string | null; aiLine: string | null } }) {
   return <section className="dasha-reading">
-    <h2><Orb decorative={Boolean(copy?.aiLine)} />
+    <Heading className="dasha-reading-heading"><Orb decorative={Boolean(copy?.aiLine)} />
       <span>{copy?.aiLine ? <>✦ {c.reading}</> : c.liveReading}</span>
-    </h2>
+    </Heading>
     <p>{copy?.text ?? empty}</p>
   </section>;
 }
@@ -75,14 +77,29 @@ function Track({ segments, markers = [] }: {
   </div>;
 }
 
+function SaturnChange({ profile, locale, date, href }: {
+  profile: string; locale: Locale; date?: string; href: string;
+}) {
+  const live = useChartFeed<TransitsDTO>('transits?' + new URLSearchParams({
+    view: 'saturn-ahead', lang: locale, ...(date && { date }),
+  }), locale);
+  const t = chartToolsCatalogue(locale);
+  const feed = live.data?.profileId === profile && live.data.feed?.view === 'saturn-ahead' ? live.data.feed : null;
+  if (!feed?.following || !live.data) return null;
+  const when = chartDate(locale, live.data.timeZone, feed.following.startUtc, { month: 'short', year: 'numeric' });
+  return <Row title={when + ' · ' + t.saturnMovesOn} note={t.phaseEases} status={t.easier} href={href} />;
+}
+
 export function Dasha({ locale, preserveLocale = false, view, date: pin, sample, system = 'vimshottari' }: {
   locale: Locale; preserveLocale?: boolean; view: 'timeline' | 'period' | 'events';
   date?: string; sample?: DashaSample; system?: DashaSystem;
 }) {
   const c = dashaCatalogue(locale);
   const router = useRouter();
+  const offline = useChartOffline();
   const alternate = system !== 'vimshottari';
   const nav = catalogue(locale);
+  const t = chartToolsCatalogue(locale);
   const division = chartDivisionCatalogue(locale);
   const live = useChartFeed<DashaDTO, DashaDisplay | null>(
     sample ? null : 'dasha?' + new URLSearchParams({ lang: locale, ...(pin && { date: pin }), ...(alternate && { system }) }),
@@ -106,7 +123,8 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
     window.addEventListener(savedChangeEvent, refresh);
     return () => window.removeEventListener(savedChangeEvent, refresh);
   }, [profileId]);
-  const title = view === 'timeline' ? c.title : view === 'period' ? display?.periodTitle ?? c.main : c.events;
+  const title = view === 'timeline' ? sample ? c.title : t.planetPeriods
+    : view === 'period' ? display?.periodTitle ?? c.main : sample ? c.events : t.periodChanges;
   const href = (path: string, explicitSystem?: DashaSystem) => {
     const link = chartHref(path, locale, preserveLocale, pin, Boolean(sample));
     const selected = explicitSystem ?? (sample ? undefined : system);
@@ -146,6 +164,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
     active && position !== undefined ? [{ at: position, current: true }] : [];
   function saveEvent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (offline) return;
     const data = new FormData(event.currentTarget);
     const name = String(data.get('name') ?? '').trim();
     if (!sample) {
@@ -176,7 +195,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
       </button>
     </div>;
   }
-  const addControl = (sample || profileId) && <button className="dasha-add" type="button" onClick={() => {
+  const addControl = (sample || profileId) && <button className="dasha-add" type="button" disabled={offline} onClick={() => {
     setSaveFailed(false);
     setAdding(profileId ?? 'demo');
   }}><GlyphIcon name="plus" size={17} />{sample ? c.add : division.chartAddOwnEvent}</button>;
@@ -186,11 +205,12 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
     <header className="dasha-header">
       <a href={href(view === 'timeline' ? '/chart' : root)} aria-label={c.back}><GlyphIcon name="back" size={23} /></a>
       <h1>{title}</h1>
-      {view === 'timeline' ? <a href={href(root + '/events')} aria-label={c.events}><Orb decorative={Boolean(sample)} /></a>
+      {view === 'timeline' ? <a href={href(root + '/events')} aria-label={sample ? c.events : t.periodChanges}><Orb decorative={Boolean(sample)} /></a>
         : <Orb decorative={Boolean(sample)} />}
     </header>
     <ChartProfile className="dasha-sample" locale={locale} {...live} caption={sample && c.sample} />
     <div className="dasha-content">
+      {!sample && <ChartOffline locale={locale} />}
       {view === 'timeline' && !sample && <div className="dasha-systems">
         <SegmentedControl<DashaSystem> label={c.dashaSystemLabel} value={system}
           options={[
@@ -202,7 +222,6 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
         <Chip disabled>{c.dashaSystemAshtottariComingSoon
           .replace('{system}', c.dashaSystemAshtottari).replace('{status}', nav.comingSoon)}</Chip>
       </div>}
-      {display && !sample && !alternate && <p className="dasha-intro">{nav.learnDashaMeaning}</p>}
       {(!display || emptySystem) && <ChartFeedStatus locale={locale} title={title} {...live} emptyLabel={display?.empty} />}
       {display && !emptySystem && view === 'timeline' && <>
         {alternate ? (currentMain ? <section className="dasha-panel dasha-hero">
@@ -215,8 +234,16 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
           </div>)}
           {display.overview.text && <p className="dasha-system-meaning">{display.overview.text}</p>}
         </section> : <ChartFeedStatus locale={locale} title={title} {...live} emptyLabel={empty} />) : <>
-          <Headline label={c.now + ' · ' + format(display.today, { day: 'numeric', month: 'short', year: 'numeric' })}>{context}</Headline>
-          <Reading c={c} empty={nav.chartReadingUnavailable} copy={display.overview} />
+          {sample ? <>
+            <Headline label={c.now + ' · ' + format(display.today, { day: 'numeric', month: 'short', year: 'numeric' })}>{context}</Headline>
+            <Reading c={c} empty={nav.chartReadingUnavailable} copy={display.overview} />
+          </> : <section className="dasha-panel dasha-hero">
+            <p className="dasha-label">{t.nowRunning}</p>
+            <h2>{[currentMain?.lord, sub.find(row => row.current)?.lord].filter(Boolean).join(' › ') || context}</h2>
+            {currentMain?.note && <p>{currentMain.note}</p>}
+            <Reading c={c} empty={nav.comingSoon} copy={display.overview} heading="h3" />
+            {currentMain && <a className="chart-link" href={href(root + '/period')}>{t.openPeriod}</a>}
+          </section>}
         </>}
         {display.junction && <p className="dasha-junction">{display.junction}</p>}
         {alternate && display.changes?.length ? <Section title={c.next}>
@@ -225,7 +252,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
               href={display.nextId ? href(root + '/period#' + display.nextId) : href(root + '/events')} />
           </div>
         </Section> : null}
-        {!alternate && <Section title={c.timeline} aside={c.age}>
+        {!alternate && sample && <Section title={c.timeline} aside={c.age}>
           <p className="dasha-intro">{sample ? c.timelineIntro : c.liveTimelineIntro}</p>
           <div className="dasha-panel dasha-bars">
             {chartPeriods.map(({ id, lord, caption, current, segment }) =>
@@ -237,12 +264,12 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
             <div className="dasha-axis">{display.axis.map(age => <span key={age}>{age}</span>)}</div>
           </div>
         </Section>}
-        <Section title={c.mainPeriods}>
+        <Section title={sample || alternate ? c.mainPeriods : nav.chartPeriods}>
           {!main.length && <p>{empty}</p>}
           <div className="dasha-panel dasha-list">
-            {main.map(({ id, title: label, lord, note, wording, current }) =>
+            {main.map(({ id, title: label, lord, note, wording, current, past }) =>
               <div key={id}>
-                <Row title={label} note={note} active={current}
+                <Row title={label} note={note} active={current} status={!sample && !alternate ? past ? c.past : current ? c.now : nav.chartLiveNext : undefined}
                   href={current ? href(root + '/period') : undefined}
                   action={current || alternate ? undefined : () => setDetail({ title: label, note: [note, wording].filter(Boolean).join(' · ') })} />
                 {wording && (!alternate || !current) && <p className="dasha-period-wording">{wording}</p>}
@@ -254,12 +281,13 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
           {!sample && addControl}
           {!sample && saveFailed && !adding && <p role="alert">{nav.chartEventSaveFailed}</p>}
         </Section>
+        {!alternate && !sample && <a className="chart-link" href={href(root + '/events')}>{t.periodChanges} ›</a>}
         {!alternate && <Section title={c.next}>
           <div className="dasha-panel">
             <Row icon="clock" title={display.nextTitle} note={display.nextNote}
               href={display.nextId ? href(root + '/period#' + display.nextId)
                 : display.changes?.length ? href(root + '/events') : undefined} />
-            <button className="dasha-reminder" type="button" role="switch" aria-checked={remind} onClick={toggleReminder}>
+            <button className="dasha-reminder" type="button" role="switch" aria-checked={remind} disabled={offline} onClick={toggleReminder}>
               {sample ? c.reminder : nav.chartReminderDevice}<span aria-hidden="true" />
             </button>
             {!sample && remind && <p>{display.changes?.length ? display.nextTitle : empty}</p>}
@@ -267,9 +295,10 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
         </Section>}
       </>}
       {display && !emptySystem && view === 'period' && <>
-        <Headline label={display.periodLabel}>{alternate ? currentMain?.lord ?? empty : display.periodHeadline}</Headline>
-        {currentWording && <Reading c={c} empty="" copy={{ text: currentWording, aiLine: null }} />}
-        {!alternate && <Section title={display.placementsTitle}>
+        {sample || alternate ? <Headline label={display.periodLabel}>{alternate ? currentMain?.lord ?? empty : display.periodHeadline}</Headline>
+          : <p>{display.periodIntro ?? display.periodLabel}</p>}
+        {(sample || alternate) && currentWording && <Reading c={c} empty="" copy={{ text: currentWording, aiLine: null }} />}
+        {!alternate && sample && <Section title={display.placementsTitle}>
           <div className="dasha-panel dasha-list dasha-placements">
             {display.placements.map((text, index) => <Row key={index} title={text}
               icon={sample && index === 1 ? 'spark' : undefined}
@@ -277,22 +306,27 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
           </div>
         </Section>}
         {(!alternate || sub.length > 0) && <Section title={c.subPeriods}>
-          <div className="dasha-panel dasha-bars">
+          {(sample || alternate) && <div className="dasha-panel dasha-bars">
             {sub.map(({ id, lord, caption, current, segment }) =>
               <div className="dasha-bar" key={id}>
                 <span><strong>{lord}</strong><small>{caption}</small></span>
                 <Track segments={segment ? [segment] : []} markers={marker(display.subMarker, current)} />
               </div>)}
-          </div>
+          </div>}
           <div className="dasha-panel dasha-list">
-            {sub.map(({ id, title: label, note, current, past }) =>
+            {sub.map(({ id, title: label, lord, note, current, past }) =>
               <div key={id} id={id} tabIndex={-1} data-target={target === id}>
-                <Row title={label} note={note} status={past ? c.past : current ? c.now : undefined}
+                <Row title={sample || alternate || !currentMain ? label : currentMain.lord + ' › ' + lord}
+                  note={note} status={past ? c.past : current ? c.now : !sample ? nav.chartLiveNext : undefined}
                   active={current} pill={current}
                   action={current && !alternate ? () => setSheet(true) : id === display.nextId ? () => setDetail({ title: label, note }) : undefined} />
               </div>)}
           </div>
         </Section>}
+        {!sample && !alternate && <section className="dasha-panel">
+          <h2>{display.finerLabel}</h2>
+          <Reading c={c} empty={nav.comingSoon} copy={display.subReading} />
+        </section>}
         {sheet && <div className="dasha-dialog dasha-mars">
           <Sheet open onClose={() => setSheet(false)} title={display.finerTitle} closeLabel={c.close}>
             <div className="dasha-sheet-body">
@@ -321,6 +355,13 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
         </div>}
       </>}
       {display && !emptySystem && view === 'events' && <>
+        {!sample && <div className="dasha-panel dasha-list">
+          {!alternate && live.active && <SaturnChange key={live.active} profile={live.active} locale={locale}
+            date={pin} href={href('/chart/transits/saturn-ahead')} />}
+          {display.changes?.length ? display.changes.map(change =>
+            <Row key={change.name + change.date} title={change.name} note={monthYear(change.date)} />)
+            : <p>{nav.comingSoon}</p>}
+        </div>}
         <p className="dasha-events-intro">{sample ? c.eventsIntro : nav.chartUpcomingPeriodChanges}</p>
         <div className="dasha-panel dasha-list">
           {(sample ? events : []).map(({ name, month }, index) => {

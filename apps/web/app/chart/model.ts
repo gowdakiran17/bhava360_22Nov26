@@ -41,7 +41,7 @@ export const ordinal = (c: Copy, n: number) => c[ordinals[n - 1]];
 export const houseLabel = (c: Copy, n: number | null) =>
   n === null ? c.chartAddBirthTime : c.chartHouseN.replace('{n}', ordinal(c, n));
 
-type HouseNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+export type HouseNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
 export function houseReflection(c: Copy, n: number) {
   return c[`chartHouseReflection${n as HouseNumber}`];
@@ -70,6 +70,7 @@ export type ChartData = Omit<KundaliData, 'planets' | 'houses'> & {
   identityNote?: string;
   missingBirthTime?: boolean;
   houses: Partial<Record<Sign, { n: number; label: string }>>;
+  careerDivision?: KundaliData;
   navamsa?: KundaliData & { text: string | null };
   planets: (KundaliData['planets'][number] & { text: string })[];
   strengths: {

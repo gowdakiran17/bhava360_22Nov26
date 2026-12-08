@@ -13,7 +13,7 @@ type LiveDetails = Exclude<ChartData['details'], 'sample'>;
 function ChartDetailsLink({ c, locale }: { c: Copy; locale?: Locale }) {
   // The planet sheet receives the shared catalogue from Chart.
   const language = locale ?? (['en', 'kn', 'hi'] as const).find(key => catalogue(key) === c) ?? 'en';
-  return <a className="chart-link" href={chartHref('/chart/details', language, true)}>
+  return <a className="chart-link" href={chartHref('/chart/reading', language, true)}>
     {chartDetailsCatalogue(language).entry}<GlyphIcon name="chev" size={18} />
   </a>;
 }

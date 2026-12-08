@@ -86,7 +86,7 @@
   padding: 17px 16px 22px;
   background: radial-gradient(ellipse at top, var(--dasha-glow), transparent 76%), var(--dasha-card);
 }
-.dasha-label, .dasha-reading h2 {
+.dasha-label, .dasha-reading .dasha-reading-heading {
   color: var(--dasha-gold);
   text-transform: uppercase;
   letter-spacing: .055em;
@@ -102,7 +102,7 @@
   border: 1px solid var(--dasha-outline);
   background: linear-gradient(145deg, var(--dasha-ai), var(--dasha-card) 83%);
 }
-.dasha-reading h2 { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+.dasha-reading .dasha-reading-heading { display: flex; align-items: center; gap: 7px; font-size: 12px; }
 .dasha-reading p { margin-top: 5px; font-size: 14.5px; line-height: 1.6; }
 .dasha-section { margin-top: 22px; }
 .dasha-section-heading {

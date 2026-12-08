@@ -1,5 +1,5 @@
 import type { DashaDTO } from '../../../../api/src/consumer/dasha';
-import { catalogue, dashaCatalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, chartToolsCatalogue, dashaCatalogue, type Locale } from '@bhava360/i18n';
 import { optionalDate } from '../../../lib/optional-date';
 import { chartCivilDate, chartDate, chartPosition } from '../live-display';
 
@@ -16,7 +16,7 @@ export type DashaDisplay = {
   headline: string; overview: Reading;
   main: Period[]; sub: Period[];
   axis: string[]; mainMarker?: number; subMarker?: number;
-  periodTitle: string; periodLabel: string; periodHeadline: string;
+  periodTitle: string; periodLabel: string; periodHeadline: string; periodIntro?: string;
   placementsTitle: string; placements: [string, string];
   nextTitle: string; nextNote: string; nextId?: string;
   finerTitle: string; finerLabel: string; finerHeadline: string;
@@ -34,6 +34,7 @@ export function liveDasha(data: DashaDTO, locale: Locale): DashaDisplay | null {
   if (!data.feed) return null;
   const c = dashaCatalogue(locale);
   const labels = catalogue(locale);
+  const t = chartToolsCatalogue(locale);
   const empty = data.feed.missingBirthTime ? labels.chartAddBirthTime : labels.chartNoDates;
   const noReading = labels.chartReadingUnavailable;
   const { instantUtc: today, timeZone, feed } = data;
@@ -83,7 +84,7 @@ export function liveDasha(data: DashaDTO, locale: Locale): DashaDisplay | null {
         dates: { start: chartCivilDate(startUtc, timeZone), end: chartCivilDate(endUtc, timeZone) },
         caption: axisStart ? c.ageRange.replace('{range}', new Intl.NumberFormat(locale).format(age(startUtc, axisStart)) + '–' +
           new Intl.NumberFormat(locale).format(age(endUtc, axisStart))) : '',
-        current, segment: axisStart && axisEnd ? {
+        current, past: Date.parse(endUtc) <= time, segment: axisStart && axisEnd ? {
           start: chartPosition(axisStart, axisEnd, startUtc), end: chartPosition(axisStart, axisEnd, endUtc), active: current,
         } : undefined,
       };
@@ -129,6 +130,8 @@ export function liveDasha(data: DashaDTO, locale: Locale): DashaDisplay | null {
     overview: feed.overview, subReading: feed.subReading,
     main, sub, axis, mainMarker: axisStart && axisEnd ? chartPosition(axisStart, axisEnd, today) : undefined,
     subMarker: a && b && sub.length ? chartPosition(a, b, today) : undefined,
+    periodIntro: major && a && b ? t.subPeriodsInside.replace('{planet}', major)
+      .replace('{start}', year(a)).replace('{end}', f(b, { month: 'short', year: 'numeric' })) : undefined,
     periodTitle: major ? c.liveMain.replace('{planet}', major) : c.main,
     periodLabel: c.main + ' · ' + range(feed.main?.start ?? null, feed.main?.end ?? null),
     periodHeadline: feed.areas.length ? feed.areas.slice(0, 2).join(' · ') : empty,

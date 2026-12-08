@@ -68,3 +68,5 @@ export { notificationsCatalogue } from './notifications';
 export { chartDetailsCatalogue } from './chart-details';
 
 export { homeAreaTopics, isHomeArea, validHomeInterests, type HomeArea, type HomeInterests } from './home-areas';
+
+export { chartToolsCatalogue } from './chart-tools';

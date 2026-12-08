@@ -6,6 +6,7 @@ import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { ProfileSwitcher, Skeleton } from '@bhava360/ui';
+import { useChartOffline } from './offline';
 import { SignInCard } from '../signin/sign-in-card';
 
 type Profile = { id: string; name: string };
@@ -107,10 +108,11 @@ export function ChartProfile({ className, locale, active, profiles, select, capt
 }) {
   const c = catalogue(locale);
   const [open, setOpen] = useState(false);
+  const offline = useChartOffline();
   const name = profiles.find(p => p.id === active)?.name;
   return <>
     <p className={className}>{caption ?? (signedOut ? c.appName :
-      <button type="button" aria-label={name ? name + ' · ' + c.dsSwitch : c.dsSwitch} aria-haspopup="dialog"
+      <button type="button" aria-label={name ? name + ' · ' + c.dsSwitch : c.dsSwitch} aria-haspopup="dialog" disabled={offline}
         style={{ border: 0, padding: 0, background: 'none', font: 'inherit', letterSpacing: 'inherit', textTransform: 'none' }}
         onClick={() => setOpen(true)}>{name ?? c.dsSwitch}</button>)}</p>
     {!caption && <ProfileSwitcher locale={locale} open={open} onClose={() => setOpen(false)}
