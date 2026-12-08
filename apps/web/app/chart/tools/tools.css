@@ -46,3 +46,4 @@
 }
 .chart-overview-header { display: block; }
 .chart-overview-header .appbar { margin-top: 8px; color: var(--ink); }
+.chart-birth-caption { margin: 8px 0 0; color: var(--ink2); }

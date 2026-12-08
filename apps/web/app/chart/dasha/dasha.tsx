@@ -30,11 +30,11 @@ function Orb({ decorative = true }: { decorative?: boolean }) {
     style={decorative ? undefined : { '--more-orb-core': 'transparent' } as React.CSSProperties} />;
 }
 
-function Reading({ c, copy, empty }: { c: Copy; empty: string; copy?: { text: string | null; aiLine: string | null } }) {
+function Reading({ c, copy, empty, heading: Heading = 'h2' }: { c: Copy; empty: string; heading?: 'h2' | 'h3'; copy?: { text: string | null; aiLine: string | null } }) {
   return <section className="dasha-reading">
-    <h2><Orb decorative={Boolean(copy?.aiLine)} />
+    <Heading className="dasha-reading-heading"><Orb decorative={Boolean(copy?.aiLine)} />
       <span>{copy?.aiLine ? <>✦ {c.reading}</> : c.liveReading}</span>
-    </h2>
+    </Heading>
     <p>{copy?.text ?? empty}</p>
   </section>;
 }
@@ -241,7 +241,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
             <p className="dasha-label">{t.nowRunning}</p>
             <h2>{[currentMain?.lord, sub.find(row => row.current)?.lord].filter(Boolean).join(' › ') || context}</h2>
             {currentMain?.note && <p>{currentMain.note}</p>}
-            <Reading c={c} empty={nav.comingSoon} copy={display.overview} />
+            <Reading c={c} empty={nav.comingSoon} copy={display.overview} heading="h3" />
             {currentMain && <a className="chart-link" href={href(root + '/period')}>{t.openPeriod}</a>}
           </section>}
         </>}

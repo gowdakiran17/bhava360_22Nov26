@@ -237,7 +237,7 @@ export function Chart({
     <div className="home-feed chart-feed">
       {overview ? <header className="chart-tool-header chart-overview-header"><h1>{c.navChart}</h1>{profile
         ? <AppBar {...bar} profile={profile} initial={Array.from(profile)[0]} onProfile={() => { if (!offline) open(c.dsSwitch); }} />
-        : <AppBar {...bar} appName={c.appName} />}</header> : <Hero
+        : <AppBar {...bar} appName={c.appName} />}{birth && <p className="chart-birth-caption">{birth}</p>}</header> : <Hero
         bar={
           profile ? (
             <AppBar

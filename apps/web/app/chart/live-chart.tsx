@@ -1,13 +1,14 @@
 'use client';
 
 import { useDailyView } from '../../lib/use-daily-view';
+import { optionalDate } from '../../lib/optional-date';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
-import { chartToolsCatalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, chartToolsCatalogue, type Locale } from '@bhava360/i18n';
 import type { ChartDTO } from '../../../api/src/consumer/chart';
 import { Chart, type ChartView } from './chart';
 import { chartDate } from './live-display';
-import { presentChart } from './presentation';
+import { chartBirth, presentChart } from './presentation';
 
 type State = ChartView & { data: ChartDTO | null };
 const initial: State = {
@@ -19,9 +20,36 @@ const initial: State = {
 const signedOut: State = { ...initial, state: 'empty', auth: 'signed-out' };
 
 export function LiveChart({ locale, north = false }: { locale: Locale; north?: boolean }) {
+  const c = catalogue(locale);
   const [view, setView] = useDailyView<State>(initial, 'chart', locale);
   const [revision, refresh] = useState(0);
+  const [birthCaption, setBirthCaption] = useState<{ profile: string; locale: Locale; label: string }>();
   const activeData = view.data?.profileId === view.active ? view.data : null;
+  const profile = activeData?.profileId;
+  const needsBirthCaption = Boolean(profile && view.data?.chart && !view.data.birthDate);
+
+  useEffect(() => {
+    if (!profile || !needsBirthCaption) return;
+    const signal = new AbortController();
+    void consumerFetch('profiles/' + encodeURIComponent(profile), { signal: signal.signal })
+      .then(async response => {
+        if (!response.ok) return;
+        const row: { birth_instant: string; iana_zone: string; time_precision: string } = await response.json();
+        const date = optionalDate(row.birth_instant);
+        if (!date) return;
+        const timeZone = row.iana_zone;
+        const birthDate = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+          day: 'numeric', month: locale === 'en' ? 'short' : 'long', year: 'numeric', timeZone,
+        }).format(date);
+        const birthTime = row.time_precision === 'unknown' ? null
+          : new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, {
+            hour: 'numeric', minute: '2-digit', hour12: locale === 'en', timeZone,
+          }).format(date);
+        // A restored chart omits raw birth details. Keep the caption in this view only.
+        if (!signal.signal.aborted) setBirthCaption({ profile, locale, label: chartBirth(c, { birthDate, birthTime }) });
+      }).catch(() => {});
+    return () => signal.abort();
+  }, [c, locale, needsBirthCaption, profile]);
 
   const generation = useRef(0);
   const switching = useRef(false);
@@ -138,6 +166,8 @@ export function LiveChart({ locale, north = false }: { locale: Locale; north?: b
       locale={locale}
       view={view}
       data={activeData && presentChart(locale, activeData)}
+      birth={activeData?.birthDate ? chartBirth(c, activeData)
+        : profile && birthCaption?.profile === profile && birthCaption.locale === locale ? birthCaption.label : undefined}
       select={select}
       retry={retry}
       add={() =>
