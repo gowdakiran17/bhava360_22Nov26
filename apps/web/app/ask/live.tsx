@@ -607,7 +607,9 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
           <Button variant="ghost" onClick={() => {
             if (window.confirm(c.askHistoryConfirm)) void loadHistory(undefined, true);
           }}>{c.askHistoryDelete}</Button>
-        </> : <StateMessage icon="chat" title={c.stateQuestionsTitle} body={c.stateQuestionsBody}>
+        </> : <StateMessage icon="chat" title={c.stateQuestionsTitle} body={daily
+          ? interpolate(c.stateQuestionsBody, 'count', new Intl.NumberFormat(locale).format(daily.limit))
+          : c.stateQuestionsIntro}>
           <Button onClick={closeHistory}>{c.homeAskQuestion}</Button>
         </StateMessage>}
       </>}

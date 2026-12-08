@@ -131,6 +131,7 @@ test('uses live global states with synthetic profiles', async ({ page, context, 
     await page.goto('/ask?lang=en');
     await page.getByRole('button', { name: c.askMenu }).click();
     await expect(page.getByRole('heading', { name: c.stateQuestionsTitle })).toBeVisible();
+    await expect(page.getByText('Ask about your day, work or family. You can ask up to 5 questions each day.', { exact: true })).toBeVisible();
     await capture(page, 'questions-empty');
     await page.getByRole('button', { name: c.homeAskQuestion }).click();
     const askRequest = (url: URL) => url.pathname === '/consumer/ask';
