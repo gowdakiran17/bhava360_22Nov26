@@ -173,6 +173,8 @@ export function Chart({
   const c = catalogue(locale);
   const notices = useNotifications(locale, view.auth === 'signed-in' ? view.active : null);
   const [sheet, open] = useState('');
+  const [layout, setLayout] = useState<'South' | 'North'>('South');
+  const [division, setDivision] = useState<'D1' | 'D9'>('D1');
   const profile = view.profiles.find(({ id }) => id === view.active)?.name;
   const bar = {
     addLabel: c.addProfile,
@@ -194,6 +196,10 @@ export function Chart({
         selected={sheet}
         open={open}
         placeholder={!data ? empty : undefined}
+        layout={layout}
+        setLayout={setLayout}
+        division={division}
+        setDivision={setDivision}
       />,
     ],
     [c.chartStrengths, data && <Strengths c={c} data={data} />],

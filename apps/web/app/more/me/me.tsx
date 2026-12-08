@@ -1,7 +1,7 @@
 'use client';
 
 import { localizedDateTime, timeRangeFormatter } from '../../../lib/time-range';
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import {
@@ -24,6 +24,7 @@ import { removeSaved } from '../../saved/store';
 import { savedHref, savedKinds, useMeDevice } from './data';
 import { legalHref } from '../../legal/links';
 import { BirthForm } from './birth-form';
+import { SavedToast } from '../../global-states';
 import type { MeLiveDetails } from './live';
 import { profileLimit, type MeProfile } from './profile';
 
@@ -225,6 +226,12 @@ export function Me({
   const { choice, choose } = useTheme();
   const profile = profiles.find(({ id }) => id === active);
   const [sheet, setSheet] = useState<SheetKey>();
+  const [birthSavedAt, setBirthSavedAt] = useState(0);
+  useEffect(() => {
+    if (!birthSavedAt) return;
+    const timeout = window.setTimeout(() => setBirthSavedAt(0), 4500);
+    return () => window.clearTimeout(timeout);
+  }, [birthSavedAt]);
   const [reminders, setReminders] = useState(() => sample?.reminderDefaults ?? []);
   const [consent, setConsent] = useState(false);
   const device = useMeDevice(sample ? null : active);
@@ -462,7 +469,7 @@ export function Me({
           : sample && !savedKind ? <p>{c.meLaneSavedEmpty}</p>
           : sheet === 'meAddProfile' ? <p>{c.profileCap}</p>
           : sheet === 'meEditBirth' && live?.raw ? <BirthForm key={live.raw.id} profile={live.raw} locale={locale} savedCity={live.city}
-              onSave={() => { retry(); }} />
+              onSave={() => { setBirthSavedAt(Date.now()); open(); retry(); }} />
           : sheet === 'meAccountDetails' ? (
             <>
               {live?.session?.method === 'otp' && <p>{c.meLaneSignIn}</p>}
@@ -503,6 +510,7 @@ export function Me({
           {actionError && sheet && <p role="alert">{c.meLaneRetry}</p>}
         </Sheet>
       </div>
+      <SavedToast locale={locale} visible={Boolean(birthSavedAt)} />
     </main>
   );
 }

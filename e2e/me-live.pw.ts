@@ -132,9 +132,8 @@ test('Me and More follow the request language and support reminder, consent, sav
   await expect(birth.getByRole('combobox', { name: hi.peopleMinute, exact: true })).toHaveValue('0');
   await expect(birth.getByRole('combobox', { name: hi.peopleMeridiem, exact: true })).toHaveValue('PM');
   await birth.getByRole('button', { name: hi.meLaneSave }).click();
-  await expect(birth.getByRole('status').filter({ hasText: hi.stateSaved })).toBeVisible();
-  await birth.getByRole('button', { name: hi.closeSheet }).click();
   await expect(birth).toBeHidden();
+  await expect(page.getByRole('status').filter({ hasText: hi.stateSaved })).toBeVisible();
   expect(requests.some(request => request.startsWith('PATCH /consumer/profiles/'))).toBe(true);
 
   await page.evaluate(({ text, reportTitle }) => {
