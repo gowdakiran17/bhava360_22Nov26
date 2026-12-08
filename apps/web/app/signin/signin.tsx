@@ -1,5 +1,6 @@
 'use client';
 
+import { StateMessage } from '../global-states';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { catalogue, legalNotice, type Locale } from '@bhava360/i18n';
 import { GlyphIcon } from '@bhava360/ui';
@@ -32,6 +33,7 @@ export function SignIn({
   const [testCode, setTestCode] = useState('');
   const [deadline, setDeadline] = useState(0);
   const [seconds, setSeconds] = useState(0);
+  const [otpFailure, setOtpFailure] = useState<{ locked: boolean; remaining?: number }>();
   const [error, setError] = useState('');
   const [pending, setPending] = useState<'send' | 'verify' | null>(null);
   const busy = pending !== null;
@@ -54,6 +56,7 @@ export function SignIn({
   }, [codeStep]);
 
   function changeNumber() {
+    setOtpFailure(undefined);
     setCodeStep(false);
     setVerified(false);
     setTestCode('');
@@ -63,6 +66,7 @@ export function SignIn({
 
   async function requestCode() {
     if (!validPhone || !consentReady || busy) return;
+    setOtpFailure(undefined);
     setPending('send');
     setError('');
     try {
@@ -174,9 +178,12 @@ export function SignIn({
         window.location.assign(onboardingLinks(locale).add);
       }
     } catch (failure) {
-      setError(
-        (failure instanceof ConsumerError && failure.message) || c.unavailable,
-      );
+      if (failure instanceof ConsumerError && (failure.status === 429 || failure.key === 'invalidCode')) {
+        setOtpFailure({ locked: failure.status === 429, remaining: failure.remaining });
+        setError('');
+      } else {
+        setError((failure instanceof ConsumerError && failure.message) || c.unavailable);
+      }
       inputs.current[5]?.blur();
       setPending(null);
     }
@@ -185,15 +192,17 @@ export function SignIn({
   return (
     <main className="signin" lang={locale}>
       <header className="signin-brand">
-        <a href={'/?lang=' + locale} aria-label={c.dsBack}>
-          <GlyphIcon name="chev" size={20} />
-        </a>
+        {codeStep ? <button type="button" onClick={changeNumber} aria-label={c.dsBack}>
+          <GlyphIcon name="back" size={20} />
+        </button> : <a href={'/?lang=' + locale} aria-label={c.dsBack}><GlyphIcon name="chev" size={20} /></a>}
         <span>
-          Bhava<em>360</em>
+          {codeStep ? c.stateVerify : <>Bhava<em>360</em></>}
         </span>
       </header>
       <SignInMoon className="signin-moon" />
-      <form onSubmit={submit} className="signin-card">
+      {otpFailure?.locked ? <StateMessage icon="lockx" tone="warn" title={c.stateLockedTitle} body={c.stateLockedBody}>
+        <button className="global-state-link" type="button" onClick={changeNumber}>{c.loginChangeNumber}</button>
+      </StateMessage> : <form onSubmit={submit} className="signin-card">
         <div className="signin-step">
           <span>{c.loginSaveChart}</span>
           <span>{codeStep ? c.loginStepTwo : c.loginStepOne}</span>
@@ -203,9 +212,7 @@ export function SignIn({
           <span />
         </div>
         <h1>
-          {codeStep ? c.loginEnter : c.loginNumberStart}
-          <br />
-          <em>{codeStep ? c.loginCodeAccent : c.loginNumberAccent}</em>
+          {codeStep ? c.stateCode : <>{c.loginNumberStart}<br /><em>{c.loginNumberAccent}</em></>}
         </h1>
         <p>
           {codeStep
@@ -313,6 +320,12 @@ export function SignIn({
             </div>
           </>
         )}
+        {otpFailure && <div className="state-warning" role="alert">
+          <strong>{c.stateWrongTitle}</strong>
+          <p>{c.stateWrongBody}{otpFailure.remaining !== undefined && ' ' + (otpFailure.remaining === 1 ? c.stateOneTryLeft : c.stateTriesLeft.replace(
+            '{count}', new Intl.NumberFormat(locale).format(otpFailure.remaining),
+          ))}</p>
+        </div>}
         {error && (
           <p className="signin-error" role="alert">
             {error}
@@ -327,7 +340,7 @@ export function SignIn({
               onClick={requestCode}
               disabled={busy || !!seconds}
             >
-              {seconds
+              {seconds && !otpFailure
                 ? c.loginResendWait.replace(
                     '{time}',
                     '0:' + String(seconds).padStart(2, '0'),
@@ -339,7 +352,7 @@ export function SignIn({
             </button>
           </div>
         )}
-      </form>
+      </form>}
       {!codeStep && (
         <>
           {testMode && (

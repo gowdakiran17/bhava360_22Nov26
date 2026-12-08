@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as React from 'react';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { SampleChart } from '../app/chart/sample-chart';
 import { houseLabel } from '../app/chart/model';
 import { Kundali } from '../app/chart/kundali';
@@ -10,7 +10,6 @@ import { buildChart } from '../../api/src/consumer/chart';
 import { resolveBirth } from '../../../packages/core/src';
 import { CareerHouse, Venus } from '../app/chart/detail';
 import { catalogue, chartDivisionCatalogue } from '@bhava360/i18n';
-vi.mock('react', { spy: true });
 
 const c = catalogue('en');
 describe('local Chart tab', () => {
@@ -119,13 +118,8 @@ describe('Navamsa chart', () => {
   };
 
   function renderD9(data: React.ComponentProps<typeof Kundali>['data'], layout: 'South' | 'North') {
-    const state = vi.mocked(React.useState)
-      .mockReturnValueOnce([layout, vi.fn()]).mockReturnValueOnce(['D9', vi.fn()]);
-    try {
-      return renderToStaticMarkup(<Kundali c={c} locale="en" data={data} open={() => {}} selected="" />);
-    } finally {
-      state.mockReset();
-    }
+    return renderToStaticMarkup(<Kundali c={c} locale="en" data={data} open={() => {}} selected=""
+      layout={layout} setLayout={() => {}} division="D9" setDivision={() => {}} />);
   }
 
   it.each(['South', 'North'] as const)('draws all D9 signs and planets with %s selected', async layout => {

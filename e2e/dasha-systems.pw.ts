@@ -57,7 +57,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await page.goto(path);
-    await expect(page.getByRole('button', { name: c.dashaSystemAshtottari + ' · ' + labels.comingSoon })).toBeDisabled();
+    await page.getByRole('radio', { name: c.dashaSystemAshtottari, exact: true }).check();
+    await expect(page.getByRole('heading', { name: labels.statePeriodTitle })).toBeVisible();
+    await page.reload();
+    await expect(page).toHaveURL(path);
     for (const [system, name] of systems) {
       const option = page.getByRole('radio', { name });
       if (system !== 'vimshottari') {

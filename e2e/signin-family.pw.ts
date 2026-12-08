@@ -174,7 +174,8 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
       );
     }, wrong);
     await page.getByRole('button', { name: c.loginVerify }).click();
-    await expect(page.locator('.signin-error')).toHaveText(c.invalidCode);
+    const wrongCode = page.getByRole('alert').filter({ hasText: c.stateWrongTitle });
+    await expect(wrongCode).toContainText(c.stateTriesLeft.replace('{count}', '4'));
     await capture(page, 'otp-error-dark');
     await page.getByRole('button', { name: c.loginFill }).click();
     await page.getByRole('button', { name: c.loginVerify }).click();
@@ -221,7 +222,7 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
       await expect(placeInput).toHaveValue(label);
     }
     await placeInput.fill('Mawlynnong');
-    await expect(raviForm.getByText(c.peopleNoPlace)).toBeVisible();
+    await expect(raviForm.getByRole('heading', { name: c.statePlaceTitle })).toBeVisible();
     await raviForm.getByRole('button', { name: c.peopleManualPlace }).click();
     await expect(raviForm.getByRole('button', { name: c.peoplePinMap })).toBeVisible();
     await raviForm.getByLabel(c.peopleLatitude).fill('25.2');
@@ -287,7 +288,9 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     await expect(page.getByText('3 of 3 profiles')).toBeVisible();
     const capped = await fillPerson(page);
     await capped.getByRole('button', { name: c.addProfile }).click();
-    await expect(capped.getByRole('alert')).toHaveText(c.profileCap);
+    const limit = page.getByRole('dialog', { name: c.settingsProfiles });
+    await expect(limit.getByRole('heading', { name: c.stateLimitTitle.replace('{count}', '3') })).toBeVisible();
+    await limit.getByRole('button', { name: c.closeSheet }).click();
     await expect(capped.getByLabel(c.dsName, { exact: true })).toHaveValue(
       'Test Ravi',
     );

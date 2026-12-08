@@ -191,19 +191,21 @@ it('enforces resend delay, hash rotation, expiry and five attempts', async () =>
   ).rows[0].code_hash;
   expect(after).not.toEqual(before);
   const code = mailbox.read('email', email)!;
-  for (let i = 0; i < 5; i++)
-    expect(
-      (await verify(code === '000000' ? '111111' : '000000', 'email', email))
-        .status,
-    ).toBe(401);
-  expect((await verify(code, 'email', email)).status).toBe(401);
+  const wrong = code === '000000' ? '111111' : '000000';
+  for (const remaining of [4, 3, 2, 1]) {
+    const response = await verify(wrong, 'email', email);
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({ error: 'invalidCode', remaining });
+  }
+  expect((await verify(wrong, 'email', email)).status).toBe(429);
+  expect((await verify(code, 'email', email)).status).toBe(429);
   await pool.query(
     "UPDATE otp_challenges SET created_at=created_at-interval '31 seconds'",
   );
-  await send('email', email);
-  await pool.query(
-    'UPDATE otp_challenges SET expires_at=now() WHERE consumed_at IS NULL',
-  );
+  expect((await send('email', email)).status).toBe(429);
+  await pool.query('UPDATE otp_challenges SET expires_at=now() WHERE consumed_at IS NULL');
+  expect((await send('email', email)).status).toBe(202);
+  await pool.query('UPDATE otp_challenges SET expires_at=now() WHERE consumed_at IS NULL');
   expect(
     (await verify(mailbox.read('email', email)!, 'email', email)).status,
   ).toBe(401);
@@ -230,6 +232,8 @@ it('limits both operations by identifier and by IP', async () => {
     expect((await call('otp/' + action, 'POST', body)).status).toBe(429);
   }
   await pool.query('DELETE FROM otp_rate_limits');
+  // Advance the fixture challenges beyond the lock created by this rate-limit test.
+  await pool.query('UPDATE otp_challenges SET expires_at=now() WHERE attempts>=5 AND consumed_at IS NULL');
 });
 it('persists scoped sessions, profiles and consent decisions', async () => {
   cookie = await login('phone', '+919000000001');

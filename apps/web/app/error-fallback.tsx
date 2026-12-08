@@ -1,7 +1,8 @@
 'use client';
 
+import { CouldNotLoad } from './global-states';
 import { useEffect, useState } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { type Locale } from '@bhava360/i18n';
 import { resolveLocale } from '../lib/locale';
 import '@bhava360/ui/tokens.css';
 import './error-fallback.css';
@@ -17,12 +18,9 @@ export function useErrorLocale() {
 }
 
 export function ErrorFallback({ locale, reset }: { locale: Locale; reset: () => void }) {
-  const c = catalogue(locale);
   return (
-    <main className="screen-error" data-theme="light" lang={locale}>
-      <p role="alert">{c.screenErrorMessage}</p>
-      <button type="button" onClick={reset}>{c.homeLiveRetry}</button>
-      <a href={'/?lang=' + locale}>{c.screenErrorHome}</a>
+    <main className="screen-error" lang={locale}>
+      <CouldNotLoad locale={locale} retry={reset} />
     </main>
   );
 }

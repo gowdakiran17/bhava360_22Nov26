@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
+import { SavedToast } from '../../global-states';
 import { Button } from '@bhava360/ui';
 import { consumerFetch } from '../../../lib/consumer-fetch';
 import { BirthConsent, BirthDateFields, BirthTimeFields } from './birth-fields';
@@ -56,6 +57,12 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
   const [chooseTime, setChooseTime] = useState(false);
   const [permission, setPermission] = useState(false);
   const [pending, setPending] = useState(false);
+  const [savedAt, setSavedAt] = useState(0);
+  useEffect(() => {
+    if (!savedAt) return;
+    const timeout = window.setTimeout(() => setSavedAt(0), 4500);
+    return () => window.clearTimeout(timeout);
+  }, [savedAt]);
   const [error, setError] = useState('');
   const date = birthDate(fields);
   const time = birthTime(fields);
@@ -94,7 +101,10 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
       if (preview) {
         const result = await response.json();
         if (!request.signal.aborted) preview.onResult(result);
-      } else if (!request.signal.aborted) onSave();
+      } else if (!request.signal.aborted) {
+        setSavedAt(Date.now());
+        onSave();
+      }
     } catch {
       if (!request.signal.aborted) setError(c.meLaneRetry);
     } finally {
@@ -103,6 +113,7 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
   }
   return (
     <form className="me-sheet-form" onSubmit={save} onChange={() => { setChoice(''); setChooseTime(false); }}>
+      {profile && <label>{c.dsName}<input value={profile.display_name} readOnly /></label>}
       <BirthDateFields locale={locale} fields={fields} update={update} />
       <BirthTimeFields locale={locale} fields={fields} update={update} preview={preview?.endpoint} />
       <PlacePicker locale={locale} value={city} selection={place} savedCity={savedCity}
@@ -117,6 +128,7 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
       {preview && <BirthConsent label={c.birthPreviewPermission} checked={permission} onChange={setPermission} />}
       {error && <p role="alert">{error}</p>}
       <Button type="submit" disabled={blocked || !submission}>{preview ? c.birthPreviewSubmit : c.meLaneSave}</Button>
+      {!preview && <SavedToast locale={locale} visible={Boolean(savedAt)} />}
     </form>
   );
 }

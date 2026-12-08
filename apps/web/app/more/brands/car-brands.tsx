@@ -1,7 +1,8 @@
 'use client';
 
+import { StateMessage } from '../../global-states';
 import { useState, type ReactNode } from 'react';
-import { brandsNamesCopy, type Locale } from '@bhava360/i18n';
+import { brandsNamesCopy, catalogue, type Locale } from '@bhava360/i18n';
 import { GlyphIcon } from '@bhava360/ui';
 import { brandsCatalogue, type BrandsKey } from '../../../../../packages/i18n/src/brands';
 import { carHouse, type CarBand, type CarChart, type CarReading, type CarRow } from '../../../../api/src/consumer/car-reading';
@@ -45,6 +46,7 @@ export function CarList({ locale, name, rows, base, href, sample }: {
   const search = normalize(query);
   const filtered = rows.filter(row => normalize(row.name).includes(search) && (filter === 'all' || row.band === filter));
   const hasBands = rows.some(row => row.band);
+  const c = catalogue(locale);
   return <div className="car-list">
     <label className="car-search">
       <GlyphIcon name="search" size={19} />
@@ -60,7 +62,9 @@ export function CarList({ locale, name, rows, base, href, sample }: {
     <p className="car-safety">{t('brandsCarSafety')}</p>
     {!hasBands && <a href={href('/more/me/family')}>{t('brandsAddTimeTitle')}</a>}
     <div className="car-results" aria-live="polite">
-      {!filtered.length && <p>{filter === 'all' ? t('brandsMissing') : brandsNamesCopy(locale).brandsTrySearch}</p>}
+      {!filtered.length && (search && !rows.some(row => normalize(row.name).includes(search))
+        ? <StateMessage icon="search" title={c.stateBrandTitle.replace('{query}', () => query.trim())} body={c.stateBrandBody} />
+        : <p>{filter === 'all' ? t('brandsMissing') : brandsNamesCopy(locale).brandsTrySearch}</p>)}
       {[...bands, null].map(band => {
         const entries = filtered.filter(row => row.band === band);
         return entries.length > 0 && <section key={band ?? 'all'}>

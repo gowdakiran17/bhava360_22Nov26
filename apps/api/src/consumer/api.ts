@@ -17,7 +17,7 @@ import {
   uuid,
   type Body,
 } from './common';
-import { otp, tokenHash, type Settings } from './otp';
+import { WrongOtpError, otp, tokenHash, type Settings } from './otp';
 import { buildBabyNames } from './baby-names';
 import { buildHome, type HomeProfile } from './home';
 import { parseHomeInterests } from './home-life-areas';
@@ -438,6 +438,7 @@ export async function consumer(
       {
         error: failure.key, message: catalogue(language)[failure.key],
         ...(failure instanceof AskRateLimitError ? { daily: failure.daily } : {}),
+        ...(failure instanceof WrongOtpError ? { remaining: failure.remaining } : {}),
       },
       failure.status,
     );
