@@ -110,7 +110,7 @@ test('Clear all survives navigation and a profile switch shows different unread 
   await page.keyboard.press('Escape');
   await expect(bell).not.toHaveAttribute('data-unread');
   await page.getByRole('button', { name: /Asha/ }).first().click();
-  await page.getByRole('dialog', { name: c.dsSwitch }).getByRole('button', { name: 'Ravi' }).click();
+  await page.getByRole('dialog', { name: c.homeFigWhoseDay }).getByRole('button', { name: /Ravi/ }).click();
   await expect(bell).toHaveAttribute('data-unread', 'true');
   await bell.click();
   await expect(sheet.getByRole('link', { name: new RegExp(c.festivalsPradosh) })).toBeVisible();

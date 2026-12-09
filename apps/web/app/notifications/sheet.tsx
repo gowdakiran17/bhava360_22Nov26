@@ -25,7 +25,7 @@ async function get<T>(path: string, locale: Locale, signal: AbortSignal): Promis
   }
 }
 
-export function useNotifications(locale: Locale, active: string | null | undefined, inbox = false) {
+export function useNotifications(locale: Locale, active: string | null | undefined, { inbox = false, showInboxLink = false } = {}) {
   const [sessionProfile, setSessionProfile] = useState<string | null>(null);
   const [opened, setOpened] = useState<{ profile: string | null; ids: ReadonlySet<string> }>();
   const open = Boolean(opened);
@@ -205,12 +205,13 @@ export function useNotifications(locale: Locale, active: string | null | undefin
         <p>{copy.empty}</p>
         <a href={'/more/me?lang=' + locale + '#me-reminders'} onClick={close}>{c.meReminders}</a>
       </div>}
+      {showInboxLink && <a href={'/notifications?lang=' + locale} onClick={close}>{c.homeFigOpenInbox}</a>}
     </Sheet>,
   };
 }
 
 export function NotificationsInbox({ locale }: { locale: Locale }) {
-  const { today, items, calendarReady } = useNotifications(locale, undefined, true);
+  const { today, items, calendarReady } = useNotifications(locale, undefined, { inbox: true });
   const c = catalogue(locale);
   const [filter, setFilter] = useState<'all' | 'reminders' | 'festivals'>('all');
   const tabs = [['all', c.namesAll], ['reminders', c.meReminders], ['festivals', c.festivalsTab]] as const;

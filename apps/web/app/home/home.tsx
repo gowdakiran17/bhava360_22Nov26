@@ -258,7 +258,7 @@ export function HomeView({
   const reminders = useRef(new Map<string, () => void>());
   const [status, setStatus] = useState<string>();
   const [nowUtc, setNowUtc] = useState<string>();
-  const notices = useNotifications(locale, view.active);
+  const notices = useNotifications(locale, view.active, { showInboxLink: true });
   const { data, state } = view;
   const instant = nowUtc && (!data || Date.parse(nowUtc) >= Date.parse(data.instantUtc)) ? nowUtc : data?.instantUtc;
   const model = liveDayView(data, view.cached, locale, view.area, instant);
@@ -335,7 +335,7 @@ export function HomeView({
         {recent.map(profile => <button type="button" className="v14-avatar" key={profile.id}
           aria-label={fill(c.homeV14SwitchTo, { name: profile.name })} onClick={() => select(profile.id)}>{Array.from(profile.name)[0]}</button>)}
         <button type="button" className="v14-add" aria-label={c.peopleAdd} onClick={add}><GlyphIcon name="plus" size={16} /></button>
-        <button type="button" className="v14-bell" aria-label={c.settingsNotifications} onClick={() => window.location.assign('/notifications?lang=' + locale)}
+        <button type="button" className="v14-bell" aria-label={c.settingsNotifications} onClick={notices.onBell}
           aria-description={notices.bellDescription} data-unread={notices.bellDescription ? true : undefined}><GlyphIcon name="bell" size={18} /></button>
       </div>
       {displayDate && <p>{new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {

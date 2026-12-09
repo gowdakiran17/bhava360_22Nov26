@@ -71,7 +71,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
       : suffix === 'tough' ? 'Tough' : undefined;
   const title = area ? c[`homeV14Kick${areaOptions[area].label}`] : c.homeV14KickGeneral;
   const href = (path: string) => path + (path.includes('?') ? '&' : '?') + 'lang=' + locale;
-  const link = (label: string, path: string) => <a className="today-action" href={href(path)}>{label} <span aria-hidden="true">›</span></a>;
+  const link = (label: string, path: string, accessibleLabel?: string) => <a className="today-action" href={href(path)} aria-label={accessibleLabel}>{label} <span aria-hidden="true">›</span></a>;
   const button = (label: string, onClick: () => void) => <button type="button" className="today-action" onClick={onClick}>{label} <span aria-hidden="true">›</span></button>;
   const missing = <p className="today-missing">{c.comingSoon}</p>;
   const whyReasons = day?.why
@@ -209,7 +209,10 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
       </div>
       {model.keepClear && <p className="today-start">{model.keepClear}</p>}
       {times?.note && <p className="today-start">{times.note}</p>}
-    </>, onNow ? button(c.homeFigNowLink, onNow) : button(c.homeFullDay, () => setSheet('day')))}
+    </>, <div className="v14-area-chips">
+      {onNow && button(c.homeFigNowLink, onNow)}
+      {button(c.homeFullDay, () => setSheet('day'))}
+    </div>)}
     {onLocation && model.city && <button type="button" className="today-action" onClick={onLocation}>📍 {model.city}</button>}
     {section('practices', c.homeV14Remedies, <>
       <p>{c.homeV14RemSub}</p>
@@ -251,7 +254,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
         <span aria-hidden="true">{item.icon}</span><div><strong>{item.title}</strong><p>{item.detail ?? c.comingSoon}</p>
           <div className="today-date-pills">{item.dates.map(date => <span key={date}>{date}</span>)}</div>
         </div></div>) : missing}
-    </>, link(c.homeFigPlanetPeriods, '/chart/dasha'))}
+    </>, link(c.homeFigPlanetPeriods, '/chart/dasha', c.homeFigPlanetPeriods + ' · ' + c.homeV13Timeline))}
     {section('ahead', c.homeV13ComingUp, upcoming?.length ? upcoming.map(item => <div className="today-upcoming" key={item.date + item.title}>
       <time dateTime={item.date}><small>{new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(item.date))}</small>
         <b>{new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone: 'UTC' }).format(new Date(item.date))}</b></time>
@@ -259,11 +262,15 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
       {item.personal && <small className="today-pill" data-tone="Steady">{c.homeV13ForYou}</small>}
     </div>) : undefined, link(c.homeV13Planner, '/planning'))}
     {section('sky', model.city ? fill(c.homeFigLowSky, { city: model.city }) : c.homeTodayPanchang,
-      model.panchangRows?.length ? <dl className="v14-kv">{model.panchangRows.map(row =>
-        <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>
-        : sky?.tiles.length ? <div className="today-tiles">
-          {sky.tiles.map(item => <div key={item.label}><small>{item.label}</small><strong>{item.title}</strong><span>{item.detail}</span></div>)}
-        </div> : undefined, link(c.homeV14PanchangFull, '/planning/panchang'))}
+      model.panchangRows?.length || sky?.tiles.length ? <>
+        {!!model.panchangRows?.length && <dl className="v14-kv">{model.panchangRows.map(row =>
+          <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>}
+        {!!sky?.tiles.length && <div className="today-tiles">
+          {sky.tiles.filter(item => !model.panchangRows?.length ||
+            ![c.homeV13Tithi, c.homeV14PanchangTithi, c.homeV14PanchangStar].includes(item.label)).map(item =>
+            <div key={item.label}><small>{item.label}</small><strong>{item.title}</strong><span>{item.detail}</span></div>)}
+        </div>}
+      </> : undefined, link(c.homeV14PanchangFull, '/planning/panchang'))}
     <section id="home-explore"><header className="today-heading"><h2>{c.homeV14Explore}</h2></header>
       <div className="today-shortcuts">{([
         ['calday', c.homeV14ExploreDates, c.homeFigExploreDates, '/planning'],

@@ -24,7 +24,7 @@ export function TimingLocation({ locale, city, open, close, onSave, savedCity }:
     close();
   };
   return <Sheet open={open} title={c.homeFigLocation} closeLabel={c.closeSheet} onClose={dismiss}>
-    <div className="v14-sheet">
+    {open && <div className="v14-sheet">
       <p>{c.homeFigLocationLead}</p>
       <Card>
         <strong>{city ?? c.comingSoon}</strong>
@@ -40,7 +40,7 @@ export function TimingLocation({ locale, city, open, close, onSave, savedCity }:
         if (selection) onSave?.(value);
         dismiss();
       }}>{c.homeV13Done}</button>
-    </div>
+    </div>}
   </Sheet>;
 }
 

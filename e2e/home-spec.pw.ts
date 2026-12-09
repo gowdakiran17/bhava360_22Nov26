@@ -46,6 +46,8 @@ test('Home uses fresh synthetic profiles, local overlays, timing feeds and the i
     await page.goto('/?lang=en');
     await expect(page.locator('#home-answer')).toBeVisible({ timeout: 60_000 });
     await expect(page.locator('.today-content > section[id]')).toHaveCount(10);
+    await expect(page.locator('#home-practices').getByRole('link', { name: c.practiceLink })).toHaveAttribute('href', '/practices?lang=en');
+    await expect(page.locator('#home-ask strong').first()).toHaveText(c.homeFigAskDay);
     expect(await page.locator('.today-content > section[id]').evaluateAll(sections => sections.map(section => section.id)))
       .toEqual(['home-answer', 'home-actions', 'home-times', 'home-practices', 'home-ask', 'home-week', 'home-season', 'home-ahead', 'home-sky', 'home-explore']);
     for (const theme of ['light', 'dark'] as const) {
