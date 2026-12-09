@@ -11,7 +11,7 @@ export function clock(locale: Locale, minutes: number, omitPeriod = false) {
   const parts = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, {
     hour: 'numeric',
     minute: '2-digit',
-    hour12: true,
+    hour12: locale === 'en',
     timeZone: 'UTC',
   }).formatToParts(Date.UTC(2026, 11, 3, 0, minutes));
   return parts
@@ -23,7 +23,7 @@ export function clock(locale: Locale, minutes: number, omitPeriod = false) {
 }
 export function weekday(locale: Locale, date: number) {
   return new Intl.DateTimeFormat(locale, {
-    weekday: 'short',
+    weekday: locale === 'hi' ? 'long' : 'short',
     timeZone: 'UTC',
   }).format(Date.UTC(2026, date === 30 ? 10 : 11, date));
 }
@@ -79,7 +79,7 @@ export function sampleToday(locale: Locale, unknown: boolean): TodayModel {
       verdict: local('A good working day; finish what’s open before starting fresh.', 'ಕೆಲಸಕ್ಕೆ ಒಳ್ಳೆಯ ದಿನ. ಹೊಸದನ್ನು ಆರಂಭಿಸುವ ಮೊದಲು ಬಾಕಿ ಕೆಲಸ ಮುಗಿಸಬಹುದು.', 'काम के लिए अच्छा दिन। नई शुरुआत से पहले खुले काम पूरे कर सकते हैं।'),
       ai: local('Asha, a work task you complete before mid-afternoon may feel rewarding. The evening may suit unhurried time with family.', 'ಆಶಾ, ಮಧ್ಯಾಹ್ನದ ಮೊದಲು ಮುಗಿಸುವ ಕೆಲಸ ತೃಪ್ತಿ ನೀಡಬಹುದು. ಸಂಜೆ ಕುಟುಂಬಕ್ಕೆ ಸಮಯ ಕೊಡಬಹುದು.', 'आशा, दोपहर से पहले पूरा किया हुआ काम संतोष दे सकता है। शाम परिवार के साथ बिता सकती हैं।'),
       moon: local('Good for work from 9:20 AM', 'ಬೆಳಿಗ್ಗೆ 9:20ರಿಂದ ಕೆಲಸಕ್ಕೆ ಒಳ್ಳೆಯದು', 'सुबह 9:20 से काम के लिए अच्छा'),
-      star: unknown ? c.homeV13NeedsTime : local('Good till 3:48 PM, then gentle', '3:48ರವರೆಗೆ ಒಳ್ಳೆಯದು, ನಂತರ ನಿಧಾನ', '3:48 तक अच्छा, फिर हल्की गति'),
+      star: unknown ? c.homeV13NeedsTime : local('Good till 3:48 PM, then gentle', '3:48ರವರೆಗೆ ಒಳ್ಳೆಯದು, ನಂತರ ನಿಧಾನ', '15:48 तक अच्छा, फिर हल्की गति'),
       areas: [
         { label: local('Work', 'ಕೆಲಸ', 'काम'), tone: 'Supportive' },
         { label: local('Money', 'ಹಣ', 'धन'), tone: 'Take care' },
@@ -90,14 +90,14 @@ export function sampleToday(locale: Locale, unknown: boolean): TodayModel {
     times: {
       rows: full.filter(row => ['focus', 'yama', 'gulika', 'evening'].includes(row.id)),
       full, rise: clock(locale, 389), set: clock(locale, 1072), now: (610 - 389) / 6.83,
-      detail: local('Mon 7 Dec · Bengaluru · sunrise 6:29 AM, sunset 5:52 PM', 'ಸೋಮ 7 ಡಿಸೆಂ · ಬೆಂಗಳೂರು · ಸೂರ್ಯೋದಯ 6:29, ಸೂರ್ಯಾಸ್ತ 5:52', 'सोम 7 दिसं · बेंगलुरु · सूर्योदय 6:29, सूर्यास्त 5:52'),
+      detail: local('Mon 7 Dec · Bengaluru · sunrise 6:29 AM, sunset 5:52 PM', 'ಸೋಮ 7 ಡಿಸೆಂ · ಬೆಂಗಳೂರು · ಸೂರ್ಯೋದಯ 6:29, ಸೂರ್ಯಾಸ್ತ 5:52', 'सोमवार 7 दिसं · बेंगलुरु · सूर्योदय 6:29, सूर्यास्त 17:52'),
       past: local('Rahu Kalam 7:54 – 9:20 AM has passed', 'ರಾಹು ಕಾಲ 7:54 – 9:20 ಮುಗಿದಿದೆ', 'राहु काल 7:54 – 9:20 बीत गया'),
       note: unknown
-        ? local('Fri 18 Dec, from 4:10 PM, may suit new starts. Add your birth time to see your own days.', 'ಶುಕ್ರ 18 ಡಿಸೆಂ 4:10ರಿಂದ ಹೊಸ ಆರಂಭಕ್ಕೆ ಹೊಂದಬಹುದು.', 'शुक्र 18 दिसं, 4:10 से नई शुरुआत के लिए अनुकूल हो सकता है।')
-        : local('Today may suit finishing. Your next good day for a fresh start may be Fri 18 Dec, from 4:20 PM.', 'ಇಂದು ಮುಗಿಸಲು ಹೊಂದಬಹುದು. ಹೊಸ ಆರಂಭಕ್ಕೆ ಶುಕ್ರ 18 ಡಿಸೆಂ 4:20ರಿಂದ ಹೊಂದಬಹುದು.', 'आज काम पूरा करना सहज हो सकता है। नई शुरुआत के लिए शुक्र 18 दिसं, 4:20 से अनुकूल हो सकता है।'),
+        ? local('Fri 18 Dec, from 4:10 PM, may suit new starts. Add your birth time to see your own days.', 'ಶುಕ್ರ 18 ಡಿಸೆಂ 4:10ರಿಂದ ಹೊಸ ಆರಂಭಕ್ಕೆ ಹೊಂದಬಹುದು.', 'शुक्रवार 18 दिसं, 16:10 से नई शुरुआत के लिए अनुकूल हो सकता है।')
+        : local('Today may suit finishing. Your next good day for a fresh start may be Fri 18 Dec, from 4:20 PM.', 'ಇಂದು ಮುಗಿಸಲು ಹೊಂದಬಹುದು. ಹೊಸ ಆರಂಭಕ್ಕೆ ಶುಕ್ರ 18 ಡಿಸೆಂ 4:20ರಿಂದ ಹೊಂದಬಹುದು.', 'आज काम पूरा करना सहज हो सकता है। नई शुरुआत के लिए शुक्रवार 18 दिसं, 16:20 से अनुकूल हो सकता है।'),
     },
     sky: {
-      star: local('Vishakha, then Anuradha at 3:48 PM', 'ವಿಶಾಖಾ, ನಂತರ 3:48ಕ್ಕೆ ಅನುರಾಧಾ', 'विशाखा, फिर 3:48 बजे अनुराधा'),
+      star: local('Vishakha, then Anuradha at 3:48 PM', 'ವಿಶಾಖಾ, ನಂತರ 3:48ಕ್ಕೆ ಅನುರಾಧಾ', 'विशाखा, फिर 15:48 बजे अनुराधा'),
       favour: local('Steady effort toward a goal, study and finishing work. Friendships and teamwork after 3:48 PM.', 'ಗುರಿ, ಅಧ್ಯಯನ ಮತ್ತು ಬಾಕಿ ಕೆಲಸ. ನಂತರ ಸ್ನೇಹ ಮತ್ತು ತಂಡದ ಕೆಲಸ.', 'लक्ष्य, पढ़ाई और अधूरे काम। बाद में मित्रता और टीम का काम।'),
       easy: local('Big launches and signings today may benefit from more time.', 'ದೊಡ್ಡ ಆರಂಭ ಮತ್ತು ಸಹಿಗಳಿಗೆ ಹೆಚ್ಚು ಸಮಯ ಕೊಡಬಹುದು.', 'बड़ी शुरुआत और हस्ताक्षर के लिए थोड़ा और समय दे सकते हैं।'),
       tiles: [
@@ -131,13 +131,13 @@ export function sampleToday(locale: Locale, unknown: boolean): TodayModel {
       { date: stamp(16), title: local('Dhanu Sankranti · Dhanurmasa begins', 'ಧನು ಸಂಕ್ರಾಂತಿ · ಧನುರ್ಮಾಸ ಆರಂಭ', 'धनु संक्रांति · धनुर्मास आरंभ') },
       { date: stamp(18), title: unknown ? local('Widely good day for new starts', 'ಹೊಸ ಆರಂಭಕ್ಕೆ ಸಾಮಾನ್ಯವಾಗಿ ಒಳ್ಳೆಯ ದಿನ', 'नई शुरुआत के लिए सामान्यतः अच्छा दिन')
         : local('Good day for a new start', 'ಹೊಸ ಆರಂಭಕ್ಕೆ ಒಳ್ಳೆಯ ದಿನ', 'नई शुरुआत के लिए अच्छा दिन'), personal: !unknown },
-      { date: stamp(20), title: local('Mokshada Ekadashi', 'ಮೋಕ್ಷದಾ ಏಕಾದಶಿ', 'मोक्षदा एकादशी'), detail: local('Parana on Mon 21 Dec, 6:36 – 10:23 AM.', 'ಸೋಮ 21 ಡಿಸೆಂ ಪಾರಣೆ 6:36 – 10:23.', 'सोम 21 दिसं पारण 6:36 – 10:23।') },
+      { date: stamp(20), title: local('Mokshada Ekadashi', 'ಮೋಕ್ಷದಾ ಏಕಾದಶಿ', 'मोक्षदा एकादशी'), detail: local('Parana on Mon 21 Dec, 6:36 – 10:23 AM.', 'ಸೋಮ 21 ಡಿಸೆಂ ಪಾರಣೆ 6:36 – 10:23.', 'सोमवार 21 दिसं पारण 6:36 – 10:23।') },
       { date: stamp(29), title: local('Go-gently days for you', 'ನಿಧಾನವಾಗಿ ಸಾಗಲು ದಿನಗಳು', 'हल्की गति वाले दिन'), personal: true },
       { date: '2027-02-21', title: local('Lunar eclipse', 'ಚಂದ್ರಗ್ರಹಣ', 'चंद्र ग्रहण'), detail: local('Visible from Bengaluru, peak 4:42 AM.', 'ಬೆಂಗಳೂರಿನಿಂದ ಕಾಣುತ್ತದೆ, ಗರಿಷ್ಠ 4:42.', 'बेंगलुरु से दिखाई देगा, चरम 4:42।') },
     ],
     prompts: [
       unknown ? local('How can I find my birth time?', 'ನನ್ನ ಜನ್ಮ ಸಮಯ ಹೇಗೆ ತಿಳಿಯಬಹುದು?', 'अपना जन्म समय कैसे जानूँ?')
-        : local('Is Fri 18 Dec good for my new start?', 'ಶುಕ್ರ 18 ಡಿಸೆಂ ಹೊಸ ಆರಂಭಕ್ಕೆ ಹೊಂದಬಹುದೇ?', 'क्या शुक्र 18 दिसं नई शुरुआत के लिए अच्छा है?'),
+        : local('Is Fri 18 Dec good for my new start?', 'ಶುಕ್ರ 18 ಡಿಸೆಂ ಹೊಸ ಆರಂಭಕ್ಕೆ ಹೊಂದಬಹುದೇ?', 'क्या शुक्रवार 18 दिसं नई शुरुआत के लिए अच्छा है?'),
       local('What does my Mars phase mean for work?', 'ಮಂಗಳದ ಹಂತ ಕೆಲಸಕ್ಕೆ ಏನು ಸೂಚಿಸುತ್ತದೆ?', 'मंगल का दौर काम के लिए क्या बताता है?'),
       local('How can I handle Saturn’s last phase with money?', 'ಶನಿಯ ಕೊನೆಯ ಹಂತದಲ್ಲಿ ಹಣವನ್ನು ಹೇಗೆ ನಿಭಾಯಿಸಬಹುದು?', 'शनि के अंतिम चरण में धन कैसे संभालूँ?'),
     ],
@@ -156,7 +156,7 @@ export function sampleAreaDay(
   const range = (h: number, m: number, endHour: number, endMinute: number) =>
     clock(locale, h * 60 + m, (h < 12) === (endHour < 12)) + ' – ' + at(endHour, endMinute);
   const date = (day: number) => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
-    timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric',
+    timeZone: 'UTC', weekday: locale === 'hi' ? 'long' : 'short', month: 'short', day: 'numeric',
   }).format(new Date(Date.UTC(2026, 11, day)));
   const business = area === 'business';
   const family = area === 'family';
@@ -282,7 +282,7 @@ export function sampleAreaDay(
     weekNote: area ? m('week-note-' + (unknown ? 'work-nostar' : suffix)) : undefined,
     week: area ? Array.from({ length: 7 }, (_, i) => ({
       date: '2026-12-' + String(i + 7).padStart(2, '0'),
-      day: new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2026, 11, i + 7)),
+      day: new Intl.DateTimeFormat(locale, { weekday: locale === 'hi' ? 'long' : 'short', timeZone: 'UTC' }).format(Date.UTC(2026, 11, i + 7)),
       number: new Intl.NumberFormat(locale).format(i + 7), today: i === 0,
       tone: i === 1 ? 'Take care' : i === 2 || i === 4 ? 'Supportive' : 'Steady',
     })) : undefined,

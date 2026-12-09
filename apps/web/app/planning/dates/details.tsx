@@ -4,6 +4,7 @@ import { addSaved } from '../../saved/store';
 import { GlyphIcon } from '@bhava360/ui';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { DatesDTO } from '../../../../api/src/consumer/dates';
+import { sampleClock } from '../../../lib/time-range';
 import { civilDate } from '../live-profile';
 import { dateTone, windowTime, type ResultDay } from './live-results';
 import type { Copy } from './sample';
@@ -12,7 +13,7 @@ export function Orb({ sample = true, initial }: { sample?: boolean; initial?: st
   return <span className="dates-orb" aria-hidden="true">{sample ? <GlyphIcon name="spark" size={20} /> : initial}</span>;
 }
 
-export function DateDetails({ c, onUnavailable }: { c: Copy; onUnavailable: (title: string) => void }) {
+export function DateDetails({ c, locale, onUnavailable }: { c: Copy; locale: Locale; onUnavailable: (title: string) => void }) {
   const reasons = [
     [c.datesMoonStar, c.datesGentle],
     [c.datesLunarDay, c.datesBright],
@@ -33,10 +34,10 @@ export function DateDetails({ c, onUnavailable }: { c: Copy; onUnavailable: (tit
     <section className="dates-detail-panel">
       <h3 className="dates-kicker">{c.datesTimeWindows}</h3>
       <div className="dates-panel">
-        {windows.map(([time, title, copy]) => <div className="dates-window" key={time}><b>{time}</b><span><strong>{title}</strong><small>{copy}</small></span></div>)}
+        {windows.map(([time, title, copy]) => <div className="dates-window" key={time}><b>{sampleClock(locale, time)}</b><span><strong>{title}</strong><small>{copy}</small></span></div>)}
       </div>
     </section>
-    {([[c.datesWhy, reasons], [c.datesKeepFree, keepFree]] as const).map(([title, items]) => (
+    {([[c.datesWhy, reasons], [c.datesKeepFree, keepFree.map(([label, time]) => [label, sampleClock(locale, time)])]] as const).map(([title, items]) => (
       <section className="dates-detail-panel" key={title}>
         <h3 className="dates-kicker">{title}</h3>
         <div className="dates-pair">

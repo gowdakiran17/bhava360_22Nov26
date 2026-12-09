@@ -315,7 +315,7 @@ export function Profile({
         <h2>{c.namesStarIdeas}</h2>
         <p>{c.namesStarIdeasBody}</p>
         <LotusPot />
-        <ScriptCards values={gallery!.sample.sound} />
+        <ScriptCards c={c} values={gallery!.sample.sound} />
         <a className="button names-action" href={resultsHref}>
           <GlyphIcon name="baby" size={17} />
           {c.namesFind}

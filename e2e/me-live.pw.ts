@@ -98,7 +98,7 @@ test('Me and More follow the request language and support reminder, consent, sav
   await expect(page.locator('main')).toHaveAttribute('lang', 'kn');
   await expect(page.getByRole('button', { name: kn.kannada })).toHaveAttribute('aria-pressed', 'true');
   const patch = page.waitForRequest((request) => request.method() === 'PATCH' && request.url().endsWith('/consumer/session'));
-  await page.getByRole('button', { name: hi.hindi }).click();
+  await page.getByRole('button', { name: kn.hindi }).click();
   expect((await patch).postDataJSON()).toEqual({ locale: 'hi' });
   await expect(page.locator('main')).toHaveAttribute('lang', 'hi');
   await expect(page).toHaveURL(/\/more$/);
@@ -106,7 +106,7 @@ test('Me and More follow the request language and support reminder, consent, sav
   await expect(page.locator('main')).toHaveAttribute('lang', 'hi');
   await expect(page.locator('#me-profile-name')).toHaveText('Asha');
   await expect(page.locator('.me-hero')).toContainText('बेंगलुरु');
-  await expect(page.getByRole('radio', { name: hi.meHindi })).toBeChecked();
+  await expect(page.getByRole('radio', { name: hi.hindi })).toBeChecked();
   await expect(page.getByText(/asha\.sample@example\.com/)).toHaveCount(0);
 
   const reminder = page.getByRole('switch', { name: hi.meToday });
@@ -128,9 +128,9 @@ test('Me and More follow the request language and support reminder, consent, sav
   await expect(birth.getByRole('combobox', { name: hi.peopleDay, exact: true })).toHaveValue('20');
   await expect(birth.getByRole('combobox', { name: hi.peopleMonth, exact: true })).toHaveValue('1');
   await expect(birth.getByRole('combobox', { name: hi.peopleYear, exact: true })).toHaveValue('1999');
-  await expect(birth.getByRole('combobox', { name: hi.peopleHour, exact: true })).toHaveValue('2');
+  await expect(birth.getByRole('combobox', { name: hi.peopleHour, exact: true })).toHaveValue('14');
   await expect(birth.getByRole('combobox', { name: hi.peopleMinute, exact: true })).toHaveValue('0');
-  await expect(birth.getByRole('combobox', { name: hi.peopleMeridiem, exact: true })).toHaveValue('PM');
+  await expect(birth.getByRole('combobox', { name: hi.peopleMeridiem, exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: hi.meLaneSave }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   expect(requests.some(request => request.startsWith('PATCH /consumer/profiles/'))).toBe(true);

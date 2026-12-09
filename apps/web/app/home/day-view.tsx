@@ -252,7 +252,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
         </div></div>) : missing}
     </>, link(c.homeFigPlanetPeriods, '/chart/dasha', c.homeFigPlanetPeriods + ' · ' + c.homeV13Timeline))}
     {section('ahead', c.homeV13ComingUp, upcoming?.length ? upcoming.map(item => <div className="today-upcoming" key={item.date + item.title}>
-      <time dateTime={item.date}><small>{new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(item.date))}</small>
+      <time dateTime={item.date}><small>{new Intl.DateTimeFormat(locale, { weekday: locale === 'hi' ? 'long' : 'short', timeZone: 'UTC' }).format(new Date(item.date))}</small>
         <b>{new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone: 'UTC' }).format(new Date(item.date))}</b></time>
       <div><strong>{item.title}</strong>{item.detail && <p>{item.detail}</p>}</div>
       {item.personal && <small className="today-pill" data-tone="Steady">{c.homeV13ForYou}</small>}

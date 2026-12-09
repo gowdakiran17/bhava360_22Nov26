@@ -145,7 +145,7 @@ export function Results({
         <Mandala />
         <div className="names-eyebrow">{c.namesStarting}</div>
         <h2>{c.namesResultStar}</h2>
-        <ScriptCards values={gallery!.sample.sound} />
+        <ScriptCards c={c} values={gallery!.sample.sound} />
         <p>{c.namesCustom}</p>
         <div className="names-other-sounds">
           <p>{c.namesOtherSounds}</p>

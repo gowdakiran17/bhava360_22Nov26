@@ -39,9 +39,9 @@ export function DayGallery({ locale, models, state, initialArea }: {
     dateStyle: 'full', timeZone: 'Asia/Kolkata',
   }).format(date);
   const formattedDay = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
-    weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata',
+    weekday: locale === 'hi' ? 'long' : 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata',
   }).format(date);
-  const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: 'numeric', timeZone: 'Asia/Kolkata' }).format(date);
+  const time = new Intl.DateTimeFormat(locale, { ...(locale === 'en' ? {} : { hourCycle: 'h23' as const }), hour: 'numeric', minute: 'numeric', timeZone: 'Asia/Kolkata' }).format(date);
   const galleryProfiles = profiles.map((profile, index) => ({
     ...profile,
     relation: [c.peopleSelf, c.peoplePartner, c.peopleSibling, c.peopleChild, c.peopleFriend][index],
@@ -90,8 +90,8 @@ export function DayGallery({ locale, models, state, initialArea }: {
         share={area ? () => setOverlay('share') : undefined}
         remind={area && model.day?.verdict ? {
           label: fill(c.homeV14RemindOn, {
-            day: new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date('2026-12-09T12:00:00Z')),
-            time: new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date('2026-12-09T03:30:00Z')),
+            day: new Intl.DateTimeFormat(locale, { weekday: locale === 'hi' ? 'long' : 'short', timeZone: 'UTC' }).format(new Date('2026-12-09T12:00:00Z')),
+            time: new Intl.DateTimeFormat(locale, { ...(locale === 'en' ? {} : { hourCycle: 'h23' as const }), hour: 'numeric', minute: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date('2026-12-09T03:30:00Z')),
           }),
           onClick: () => setOverlay('reminder'),
         } : undefined} />

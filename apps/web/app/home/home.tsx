@@ -314,7 +314,7 @@ export function HomeView({
   const next = data?.feed?.lifeArea?.nextStartDay;
   const shareLine = data?.feed?.lifeArea?.headline;
   const clock = localizedDateTime(locale, { hour: 'numeric', timeZone: displayZone });
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: displayZone });
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: locale === 'hi' ? 'long' : 'short', timeZone: displayZone });
   const shortDate = localizedDateTime(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: displayZone });
   const nextWindow = next && displayZone ? timeRangeFormatter(locale, displayZone)(next, true) : undefined;
   const reminderKey = view.active && next ? view.active + ':' + next.startUtc : undefined;
@@ -349,9 +349,11 @@ export function HomeView({
         <button type="button" className="v14-bell" aria-label={c.settingsNotifications} onClick={notices.onBell}
           aria-description={notices.bellDescription} data-unread={notices.bellDescription ? true : undefined}><GlyphIcon name="bell" size={18} /></button>
       </div>
-      {displayDate && <p>{new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
-        weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
-      }).format(new Date(displayDate + 'T12:00:00Z'))}
+      {displayDate && <p>{(locale === 'hi'
+        ? shortDate(new Date(displayDate + 'T12:00:00Z'))
+        : new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+          weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
+        }).format(new Date(displayDate + 'T12:00:00Z')))}
         {' · '}{model.city && <button type="button" className="today-action" onClick={() => setLocationOpen(true)} disabled={view.offline}>📍 {model.city}</button>}{moment && ' · ' + moment}{model.chips?.[0] && ' · 🌘 ' + model.chips[0]}</p>}
       {data?.feed?.lifeArea?.festival && <span className="v14-chip v14-festival">{data.feed.lifeArea.festival}</span>}
       <div className="v14-area-chips" role="group" aria-label={c.homeV14ChipsAria}>
@@ -397,7 +399,7 @@ export function HomeView({
         void remindHomeDay(next, c.homeV14ReminderTitle, shareLine, Date.now(), lead, displayZone)
           .then(cancel => {
             if (cancel) reminders.current.set(reminderKey, cancel);
-            saveHomeReminder(JSON.stringify({ startUtc: next.startUtc, title: model.actions?.[0]?.title ?? c.homeV14ReminderTitle }));
+            saveHomeReminder(JSON.stringify({ startUtc: next.startUtc }));
             setReminderOpen(false);
           })
           .catch(() => setStatus(c.homeV14RemindError));

@@ -1,3 +1,4 @@
+import { localizedDateTime } from '../../../lib/time-range';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { optionalDate } from '../../../lib/optional-date';
 import type { CompatibilityDTO } from '../../../../api/src/consumer/compatibility';
@@ -12,11 +13,11 @@ export function liveCompatibilityContent(
   const { feed } = data;
   const person = ({ id, name, city, timeZone, birthInstantUtc, timePrecision, birthStar }: CompatibilityDTO['partners'][number]) => {
     const date = optionalDate(birthInstantUtc) ?? optionalDate(birthInstants[id]);
-    const day = date && new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
-      day: 'numeric', month: 'short', year: 'numeric', timeZone,
-    }).format(date);
+    const fields = { day: 'numeric', month: 'short', year: 'numeric', timeZone } as const;
+    const day = date && (locale === 'hi' ? localizedDateTime(locale, fields)(date)
+      : new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, fields).format(date));
     const time = !date || timePrecision === 'unknown' ? null : new Intl.DateTimeFormat(locale, {
-      hour: 'numeric', minute: '2-digit', timeZone, hour12: true,
+      hour: 'numeric', minute: '2-digit', timeZone, hour12: locale === 'en',
     }).format(date);
     return {
       id, name, initial: Array.from(name)[0],

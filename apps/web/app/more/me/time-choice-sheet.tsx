@@ -17,7 +17,7 @@ export function TimeChoiceSheet({ locale, time, pending, disabled, onClose, onCo
 }) {
   const t = onboardingCopy(locale);
   const [choice, setChoice] = useState<TimeChoice>();
-  const timeLabel = new Intl.DateTimeFormat(locale, { timeStyle: 'short', timeZone: 'UTC' })
+  const timeLabel = new Intl.DateTimeFormat(locale, { ...(locale === 'en' ? {} : { hourCycle: 'h23' as const }), timeStyle: 'short', timeZone: 'UTC' })
     .format(new Date(`2000-01-01T${time}Z`));
   return <Sheet open title={t('which-time-did-you-mean.title')} closeLabel={catalogue(locale).closeSheet}
     onClose={() => { if (!pending) onClose(); }}>

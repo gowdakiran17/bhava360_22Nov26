@@ -389,9 +389,9 @@ export function Me({
         <Section title={c.settingsLanguage}>
           <Segments label={c.settingsLanguage} value={pendingLocale ?? locale} onChange={changeLocale}
             options={[
-              { key: 'en', lang: 'en', label: catalogue('en').english },
-              { key: 'kn', lang: 'kn', label: catalogue('kn').kannada },
-              { key: 'hi', lang: 'hi', label: c.meHindi },
+              { key: 'en', label: c.english },
+              { key: 'kn', label: c.kannada },
+              { key: 'hi', label: c.hindi },
             ]} />
           {pendingLocale && <p role="status">{c.changingLanguage}</p>}
         </Section>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { resolveLocale } from '../lib/locale';
+import { resolvePageLocale } from '../lib/locale';
 import '@bhava360/ui/tokens.css';
 import './error-fallback.css';
 
@@ -11,7 +11,7 @@ export function useErrorLocale() {
   useEffect(() => {
     const query = new URLSearchParams(window.location.search).get('lang');
     const preferred = document.cookie.match(/(?:^|;\s*)bhava-lang=([^;]*)/)?.[1];
-    setLocale(resolveLocale(query, preferred, navigator.languages.join(',')));
+    setLocale(resolvePageLocale(query, preferred, navigator.languages.join(',')));
   }, []);
   return locale;
 }

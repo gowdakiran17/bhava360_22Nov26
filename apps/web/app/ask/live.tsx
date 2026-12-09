@@ -80,11 +80,10 @@ export function display({ question, data, dates }: Turn, locale: Locale): AskTur
   const { feed, timeZone } = data;
   const time = (utc: string) => formatTime(locale, timeZone, utc);
   const headlineDate = data.timingDate && data.timingDate !== data.localDate
-    ? new Intl.DateTimeFormat(locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
-      .format(new Date(data.timingDate + 'T12:00:00Z'))
+    ? formatDate(locale, data.timingDate)
     : null;
   const range = ({ startUtc, endUtc }: Range) =>
-    new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone })
+    new Intl.DateTimeFormat(locale, { ...(locale === 'en' ? {} : { hourCycle: 'h23' as const }), hour: 'numeric', minute: '2-digit', timeZone })
       .formatRange(new Date(startUtc), new Date(endUtc));
   const start = Date.parse(feed?.sunriseUtc ?? '');
   const end = Date.parse(feed?.sunsetUtc ?? '');
@@ -660,7 +659,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
       ? interpolate(c.askDailyLimitTitle, 'count', new Intl.NumberFormat(locale).format(limited.limit)) : ''}
       closeLabel={c.closeSheet} onClose={() => setLimited(undefined)}>
       {limited && <p>{interpolate(c.askDailyLimitReset, 'time', new Intl.DateTimeFormat(locale, {
-        month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+        month: 'long', day: 'numeric', ...(locale === 'en' ? {} : { hourCycle: 'h23' as const }), hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
       }).format(new Date(limited.resetAt)))}</p>}
       {limited && <>
         <a href={'/more/premium?lang=' + locale}>{c.askFramePremium}</a>

@@ -23,11 +23,7 @@ const routes = {
   ask: '/ask',
   more: '/more',
 } as const;
-const languages = {
-  en: catalogue('en').english,
-  kn: catalogue('kn').kannada,
-  hi: catalogue('hi').hindi,
-};
+const languages = { en: 'english', kn: 'kannada', hi: 'hindi' } as const;
 
 export function Shell({
   locale,
@@ -100,11 +96,10 @@ export function Shell({
                   {(Object.keys(languages) as Locale[]).map((code) => (
                     <Chip
                       key={code}
-                      lang={code}
                       selected={code === (pendingLocale ?? locale)}
                       onClick={() => changeLocale(code)}
                     >
-                      {languages[code]}
+                      {c[languages[code]]}
                     </Chip>
                   ))}
                 </div>

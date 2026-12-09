@@ -29,7 +29,9 @@ export function groupDates<T extends TimedWindow>(windows: T[]) {
 export function windowTime(window: TimedWindow, locale: Locale, timeZone: string) {
   const start = new Date(window.startLocal);
   const end = new Date(window.endLocal);
-  const options = { timeZone, hour: 'numeric', minute: '2-digit' } as const;
+  const options: Intl.DateTimeFormatOptions = {
+    timeZone, hour: 'numeric', minute: '2-digit', hourCycle: locale === 'en' ? undefined : 'h23',
+  };
   const minutes = new Intl.DateTimeFormat(locale, options);
   const format = minutes.format(start) === minutes.format(end)
     ? new Intl.DateTimeFormat(locale, { ...options, second: '2-digit' }) : minutes;

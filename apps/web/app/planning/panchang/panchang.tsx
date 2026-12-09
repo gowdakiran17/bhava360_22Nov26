@@ -11,7 +11,7 @@ export function Panchang({ locale, keepLocale, initialProfile = asha.id }: {
   initialProfile?: string;
 }) {
   const [active, select] = useState(initialProfile);
-  const display = active === asha.id ? sampleDisplay(catalogue(locale)) : null;
+  const display = active === asha.id ? sampleDisplay(catalogue(locale), locale) : null;
   return <PanchangView locale={locale} keepLocale={keepLocale} display={display}
     profiles={profiles} active={active} select={select} sample />;
 }

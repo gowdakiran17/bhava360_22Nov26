@@ -1,4 +1,5 @@
-import type { catalogue } from '@bhava360/i18n';
+import { sampleClock } from '../../../lib/time-range';
+import type { Locale, catalogue } from '@bhava360/i18n';
 
 export type Copy = ReturnType<typeof catalogue>;
 export type OpenSheet = (title: string) => void;
@@ -17,10 +18,6 @@ export const asha = {
   tithiStart: '10:53 PM',
   tithiEnd: '11:04 PM',
 } as const;
-
-export function formatTime(time: string, c: Copy) {
-  return time.replace('AM', c.panAm).replace('PM', c.panPm);
-}
 
 export const profiles = [
   asha,
@@ -56,15 +53,15 @@ export const festivals = [
   ['Vivah', 'panMon', 14],
 ] as const;
 
-export function sampleDisplay(c: Copy): import('./display').Display {
+export function sampleDisplay(c: Copy, locale: Locale = 'en'): import('./display').Display {
   const dates = ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'];
   const rows = (windows: typeof goodWindows | typeof quietWindows) => windows.map(([name, time, text, tone]) =>
-    ({ label: c[`pan${name}`], time: formatTime(time, c), text: c[text], tone, earlier: tone === 'earlier' }));
+    ({ label: c[`pan${name}`], time: sampleClock(locale, time), text: c[text], tone, earlier: tone === 'earlier' }));
   return {
     copy: c, date: asha.date, sample: true, ai: true, partDay: c.panTh, tithiGlyph: '10',
-    times: [formatTime(asha.sunrise, c), formatTime(asha.sunset, c), formatTime(asha.moonset, c), formatTime(asha.moonrise, c)],
+    times: [sampleClock(locale, asha.sunrise), sampleClock(locale, asha.sunset), sampleClock(locale, asha.moonset), sampleClock(locale, asha.moonrise)],
     moonriseDay: c.panFri,
-    tithiTimes: [formatTime(asha.tithiStart, c), formatTime(asha.tithiEnd, c)],
+    tithiTimes: [sampleClock(locale, asha.tithiStart), sampleClock(locale, asha.tithiEnd)],
     tithiDates: [c.panWeDate, c.panThDate],
     week: week.map(([key, day, tone], index) => ({ date: dates[index], short: c[`pan${key}`], day: String(day), label: c[`pan${key}Date`], tone })),
     festivals: festivals.map(([id, day, date]) => ({ id, day: c[day], date: String(date), title: c[`pan${id}`], text: c[`pan${id}Text`], fast: id === 'Ekadashi' })),

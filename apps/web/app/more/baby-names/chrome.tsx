@@ -124,10 +124,12 @@ export function FilterChip({
 }
 
 export function ScriptCards({
+  c,
   values,
   compact = false,
   unavailable,
 }: {
+  c: Copy;
   values: Record<keyof typeof languages, string | null>;
   compact?: boolean;
   unavailable?: string;
@@ -137,10 +139,10 @@ export function ScriptCards({
       className={'names-scripts' + (compact ? ' names-scripts-compact' : '')}
     >
       {(['en', 'kn', 'hi'] as const).map((lang) => (
-        <div className="names-script" key={lang} lang={lang}>
-          <strong className="display">{values[lang] ?? '–'}</strong>
-          <span title={values[lang] === null ? languages[lang] : undefined}>
-            {values[lang] === null ? unavailable : languages[lang]}
+        <div className="names-script" key={lang}>
+          <strong className="display" lang={lang}>{values[lang] ?? '–'}</strong>
+          <span title={values[lang] === null ? c[languages[lang]] : undefined}>
+            {values[lang] === null ? unavailable : c[languages[lang]]}
           </span>
         </div>
       ))}

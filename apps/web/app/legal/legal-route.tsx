@@ -1,5 +1,5 @@
 import { cookies, headers } from 'next/headers';
-import { resolveLocale } from '../../lib/locale';
+import { resolvePageLocale } from '../../lib/locale';
 import { LegalPageContent } from './page-content';
 import type { LegalPageName } from './links';
 import { LegalPlaceholder } from './placeholder';
@@ -15,7 +15,7 @@ export async function LegalRoute({ name, searchParams }: LegalRouteProps & { nam
     cookies(),
     headers(),
   ]);
-  const locale = resolveLocale(
+  const locale = resolvePageLocale(
     typeof lang === 'string' ? lang : lang?.[0],
     preferences.get('bhava-lang')?.value,
     requestHeaders.get('accept-language') ?? '',

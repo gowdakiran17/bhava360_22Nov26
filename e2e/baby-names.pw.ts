@@ -245,7 +245,7 @@ test('Baby names keeps unsupported input, saving, filters and sharing on the sam
   await expect(dialog.getByRole('status')).toHaveText(c.namesCopied);
   const clipboard = await page.evaluate(() => navigator.clipboard.readText());
   expect(clipboard).toBe(sharePreview('en', true));
-  const kannada = catalogue('kn').kannada;
+  const kannada = c.kannada;
   await dialog.getByRole('button', { name: kannada, exact: true }).click();
   await expect(dialog.locator('.names-preview')).toHaveAttribute('lang', 'kn');
   await dialog.getByRole('switch', { name: c.namesIncludeMeanings }).click();
@@ -559,13 +559,13 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await expect(submit).toBeDisabled();
 
       await sheet.getByText(c.peopleUnknown, { exact: true }).click();
-      for (const picker of [hour, minute, meridiem]) await expect(picker).toBeDisabled();
+      for (const picker of locale === 'hi' ? [hour, minute] : [hour, minute, meridiem]) await expect(picker).toBeDisabled();
       await expect(submit).toBeEnabled();
       await sheet.getByText(c.peopleExact, { exact: true }).click();
       await expect(submit).toBeDisabled();
-      await hour.selectOption('2');
+      await hour.selectOption(locale === 'hi' ? '14' : '2');
       await minute.selectOption('0');
-      await meridiem.selectOption('PM');
+      if (locale !== 'hi') await meridiem.selectOption('PM');
       await checkbox.uncheck();
       await expect(submit).toBeDisabled();
       await checkbox.check();

@@ -1,5 +1,5 @@
 import { cookies, headers } from 'next/headers';
-import { resolveLocale } from '../../../lib/locale';
+import { resolvePageLocale } from '../../../lib/locale';
 
 export type NamesQuery = Promise<{
   lang?: string | string[];
@@ -11,7 +11,7 @@ export async function namesLocale(lang: string | string[] | undefined) {
     cookies(),
     headers(),
   ]);
-  return resolveLocale(
+  return resolvePageLocale(
     typeof lang === 'string' ? lang : lang?.[0],
     preferences.get('bhava-lang')?.value,
     requestHeaders.get('accept-language') ?? '',

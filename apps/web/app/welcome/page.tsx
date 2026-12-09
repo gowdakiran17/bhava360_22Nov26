@@ -1,5 +1,5 @@
 import { cookies, headers } from 'next/headers';
-import { resolveLocale } from '../../lib/locale';
+import { resolvePageLocale } from '../../lib/locale';
 import { Welcome } from './welcome';
 import './onboarding.css';
 import '../legal/legal.css';
@@ -14,7 +14,7 @@ export default async function WelcomePage({
     cookies(),
     headers(),
   ]);
-  const locale = resolveLocale(
+  const locale = resolvePageLocale(
     typeof lang === 'string' ? lang : lang?.[0],
     preferences.get('bhava-lang')?.value,
     requestHeaders.get('accept-language') ?? '',

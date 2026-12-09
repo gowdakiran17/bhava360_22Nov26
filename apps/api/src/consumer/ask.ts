@@ -200,7 +200,7 @@ export async function buildAsk(
     inspectRules([...new Set([...(segment?.ruleIds ?? []), ...readingRules])]);
   }
   const first = reply.windows[0];
-  const range = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone });
+  const range = new Intl.DateTimeFormat(locale, { ...(locale === 'en' ? {} : { hourCycle: 'h23' as const }), hour: 'numeric', minute: '2-digit', timeZone });
   const datedGuidance = requestedDate && !activity && (
     area === 'career' ? copy.askCareerDate : area === 'money' ? copy.askMoneyDate
       : area === 'love-marriage' ? copy.askLoveDate : copy.askDateGuidance

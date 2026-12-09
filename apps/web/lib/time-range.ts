@@ -1,26 +1,33 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
 
+const hindiMonths = ['जन', 'फ़र', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुल', 'अग', 'सितं', 'अक्टू', 'नव', 'दिसं'];
 type Interval = { startUtc: string; endUtc: string };
 
 export function localizedDateTime(locale: Locale, options: Intl.DateTimeFormatOptions) {
   const { dateStyle: style, timeStyle, hour12, hourCycle, ...rest } = options;
   const fields: Intl.DateTimeFormatOptions = style ? {
     weekday: style === 'full' ? 'long' : undefined,
-    day: 'numeric', month: style === 'medium' && locale === 'en' ? 'short' : 'long', year: 'numeric',
+    day: 'numeric', month: style === 'medium' && locale !== 'kn' ? 'short' : 'long', year: 'numeric',
   } : {};
   const clock: Intl.DateTimeFormatOptions = options.hour || timeStyle ? {
     hour: 'numeric', minute: '2-digit', hourCycle: locale === 'en' ? 'h12' : 'h23',
   } : {};
+  const abbreviated = locale === 'hi' && (fields.month ?? rest.month) === 'short';
+  const monthNumber = abbreviated
+    ? new Intl.DateTimeFormat('en', { month: 'numeric', timeZone: options.timeZone })
+    : undefined;
   const formatter = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
     ...rest, ...fields, ...clock,
     month: fields.month ?? (rest.month === 'short' && locale !== 'en' ? 'long' : rest.month),
+    weekday: locale === 'hi' && rest.weekday === 'short' ? 'long' : fields.weekday ?? rest.weekday,
     numberingSystem: 'latn',
   });
 
   return (instant: Date | number) => {
     const parts = formatter.formatToParts(instant);
     const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(item => item.type === type)?.value;
-    const date = [part('day'), part('month'), part('year')].filter(Boolean).join(' ');
+    const month = monthNumber ? hindiMonths[Number(monthNumber.format(instant)) - 1] : part('month');
+    const date = [part('day'), month, part('year')].filter(Boolean).join(' ');
     const weekday = part('weekday');
     const hour = part('hour');
     const minutes = part('minute');
@@ -31,6 +38,15 @@ export function localizedDateTime(locale: Locale, options: Intl.DateTimeFormatOp
     const calendar = [weekday, date].filter(Boolean).join(' ');
     return [calendar, time].filter(Boolean).join(', ');
   };
+}
+
+/** The galleries store clock labels with an optional shared period after a range. */
+export function sampleClock(locale: Locale, label: string) {
+  if (locale === 'en') return label;
+  const sharedPeriod = label.match(/\b(?:AM|PM)\b$/i)?.[0];
+  if (!sharedPeriod) return label;
+  return label.replace(/(\d{1,2}):(\d{2})(?:\s*(AM|PM)\b)?/gi, (_match, hour, minute, period) =>
+    String(Number(hour) % 12 + ((period ?? sharedPeriod).toUpperCase() === 'PM' ? 12 : 0)) + ':' + minute);
 }
 
 export function timeRangeFormatter(locale: Locale, timeZone: string) {

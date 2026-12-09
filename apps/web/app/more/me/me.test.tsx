@@ -100,11 +100,12 @@ it.each(['en', 'kn', 'hi'] as const)('prefills saved birth pickers in %s', local
   const html = renderToStaticMarkup(<BirthForm profile={{
     id: 'asha', local_date: '1999-01-20', local_time: '14:00:00', time_precision: 'known',
   }} savedCity={city} locale={locale} onSave={() => {}} />);
-  for (const text of [city, c.peopleDay, c.peopleMonth, c.peopleYear, c.peopleHour, c.peopleMinute, c.peopleMeridiem]) {
+  for (const text of [city, c.peopleDay, c.peopleMonth, c.peopleYear, c.peopleHour, c.peopleMinute]) {
     expect(html).toContain(text);
   }
   expect([...html.matchAll(/<option value="([^"]*)" selected=""/g)].map(match => match[1]))
-    .toEqual(['20', '1', '1999', '2', '0', 'PM']);
+    .toEqual(locale === 'hi' ? ['20', '1', '1999', '14', '0'] : ['20', '1', '1999', '2', '0', 'PM']);
+  expect(html.includes(c.peopleMeridiem)).toBe(locale !== 'hi');
 });
 
 it.each(['baby-names', 'compatibility'] as const)('renders shared %s preview controls and starts blocked', endpoint => {

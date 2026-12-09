@@ -78,11 +78,11 @@ export function Welcome({ locale, step, signedIn }: {
     <Card>
       {([
         ['en', c.english, t('choose-language.2')],
-        ['kn', t('choose-language.3'), c.kannada],
-        ['hi', c.namesHindi, c.hindi],
+        ['kn', c.kannada],
+        ['hi', c.hindi],
       ] as const).map(([code, title, detail]) => <label className="onboarding-option" key={code}>
         <input type="radio" name="onboarding-language" checked={selected === code} onChange={() => setSelected(code)} />
-        <span><strong lang={code}>{title}</strong><small>{detail}</small></span>
+        <span><strong>{title}</strong>{detail && <small>{detail}</small>}</span>
       </label>)}
     </Card>
     <p className="onboarding-small">{t('choose-language.4')}</p>

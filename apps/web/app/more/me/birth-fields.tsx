@@ -10,6 +10,7 @@ const range = (start: number, end: number) =>
 const days = range(1, 31),
   months = range(1, 12),
   hours = range(1, 12),
+  hours24 = range(0, 23),
   minutes = range(0, 59);
 export const precisionLabels = {
   known: 'peopleExact',
@@ -107,6 +108,10 @@ export function BirthDateFields({ locale, fields, update }: Props<'day' | 'month
 export function BirthTimeFields({ locale, fields, update, preview }: Props<'hour' | 'minute' | 'meridiem' | 'precision'> & { preview?: 'baby-names' | 'compatibility' }) {
   const c = catalogue(locale);
   const unknown = fields.precision === 'unknown';
+  const use24HourClock = locale === 'hi';
+  const hour24 = fields.hour && fields.meridiem
+    ? String(Number(fields.hour) % 12 + (fields.meridiem === 'PM' ? 12 : 0))
+    : '';
   const options = preview ? precisions.filter(precision => precision !== 'approximate') : precisions;
   return (
     <>
@@ -118,9 +123,14 @@ export function BirthTimeFields({ locale, fields, update, preview }: Props<'hour
           <SelectField
             disabled={unknown}
             label={c.peopleHour}
-            value={unknown ? '' : fields.hour}
-            values={hours}
-            onChange={(value) => update('hour', value)}
+            value={unknown ? '' : use24HourClock ? hour24 : fields.hour}
+            values={use24HourClock ? hours24 : hours}
+            onChange={(value) => {
+              if (!use24HourClock) return update('hour', value);
+              const hour = Number(value);
+              update('hour', value ? String(hour % 12 || 12) : '');
+              update('meridiem', value ? (hour < 12 ? 'AM' : 'PM') : '');
+            }}
           />
           <SelectField
             disabled={unknown}
@@ -130,13 +140,13 @@ export function BirthTimeFields({ locale, fields, update, preview }: Props<'hour
             display={(item) => item.padStart(2, '0')}
             onChange={(value) => update('minute', value)}
           />
-          <SelectField
+          {!use24HourClock && <SelectField
             disabled={unknown}
             label={c.peopleMeridiem}
             value={unknown ? '' : fields.meridiem}
             values={['AM', 'PM']}
             onChange={(value) => update('meridiem', value)}
-          />
+          />}
         </div>
       </fieldset>
       {preview !== 'compatibility' && <fieldset className="people-birth-fieldset">

@@ -36,12 +36,19 @@ export function reading(system: string, id: string, locale: Locale) {
   return key ? messages[locale][key] : undefined;
 }
 
+function glossaryCopy(key: string | undefined, locale: Locale) {
+  const text = key ? messages[locale][key] : undefined;
+  return locale === 'hi'
+    ? text?.replaceAll('शतभिषज्', 'शतभिषा').replaceAll('जन्मपत्री', 'कुंडली')
+    : text;
+}
+
 export function glossaryTerm(point: string, locale: Locale) {
   const key = entries[token('glossary/entries/' + point + '.yaml')]?.term;
-  return key ? messages[locale][key] : undefined;
+  return glossaryCopy(key, locale);
 }
 
 export function glossaryMeaning(point: string, locale: Locale) {
   const key = entries[token('glossary/entries/' + point + '.yaml')]?.meaning;
-  return key ? messages[locale][key] : undefined;
+  return glossaryCopy(key, locale);
 }

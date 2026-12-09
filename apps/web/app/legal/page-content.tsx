@@ -5,11 +5,7 @@ import { GlyphIcon } from '@bhava360/ui';
 import { useLocaleSwitch } from '../locale-switch';
 import { legalHref, type LegalPageName } from './links';
 
-const languages = {
-  en: catalogue('en').english,
-  kn: catalogue('kn').kannada,
-  hi: catalogue('hi').hindi,
-};
+const languages = { en: 'english', kn: 'kannada', hi: 'hindi' } as const;
 
 export function LegalPageContent({
   name, locale, from,
@@ -39,9 +35,9 @@ export function LegalPageContent({
         </a>
         <div className="legal-languages" role="group" aria-label={c.settingsLanguage}>
           {(Object.keys(languages) as Locale[]).map(code => (
-            <button key={code} type="button" lang={code}
+            <button key={code} type="button"
               aria-pressed={code === (pendingLocale ?? locale)} onClick={() => changeLocale(code)}>
-              {languages[code]}
+              {c[languages[code]]}
             </button>
           ))}
         </div>

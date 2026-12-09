@@ -37,7 +37,7 @@ it.each([
 it.each([
   ['en', '20 Jan 1999, 2:00 PM'],
   ['kn', '20 ಜನವರಿ 1999, 14:00'],
-  ['hi', '20 जनवरी 1999, 14:00'],
+  ['hi', '20 जन 1999, 14:00'],
 ] as const)('uses day-month-year and Latin digits in %s', (locale, expected) => {
   const format = localizedDateTime(locale, {
     day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit',

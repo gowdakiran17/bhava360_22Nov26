@@ -116,8 +116,8 @@ for (const theme of ['light', 'dark'] as const) {
     await page.evaluate(() => localStorage.clear());
     await page.goto('/more?lang=en');
     await expect(page.getByText(c.loadingContent, { exact: true })).toBeVisible();
-    const kannada = page.getByRole('button', { name: catalogue('kn').kannada });
-    const hindi = page.getByRole('button', { name: catalogue('hi').hindi });
+    const kannada = page.getByRole('button', { name: catalogue('en').kannada });
+    const hindi = page.getByRole('button', { name: c.hindi });
     await kannada.click();
     await expect(kannada).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText(c.changingLanguage, { exact: true })).toBeVisible();

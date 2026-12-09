@@ -3,6 +3,7 @@ import type { EclipsesDTO } from '../../../api/src/consumer/eclipses';
 import type { DashaDTO } from '../../../api/src/consumer/dasha';
 import type { FestivalsDTO } from '../../../api/src/consumer/festivals';
 import type { HomeDTO } from '../../../api/src/consumer/home';
+import { timeRangeFormatter } from '../../lib/time-range';
 import { civilDay } from '../../lib/consumer-device';
 
 const dayMs = 86_400_000;
@@ -56,7 +57,11 @@ export function noticeItems(
   const weekday = new Date(today + 'T00:00:00Z').getUTCDay();
   const monday = addDays(today, -((weekday + 6) % 7));
   const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: zone });
+  const time = new Intl.DateTimeFormat(locale, {
+    hour: 'numeric', minute: '2-digit', timeZone: zone,
+    hourCycle: locale === 'en' ? undefined : 'h23',
+  });
+  const timeRange = timeRangeFormatter(locale, zone);
   const dayLabel = (value: string) => date.format(new Date(value + 'T00:00:00Z'));
   const href = (path: string, query: Record<string, string> = {}, anchor = '') =>
     path + '?' + new URLSearchParams({ lang: locale, ...query }) + (anchor ? '#' + anchor : '');
@@ -71,7 +76,9 @@ export function noticeItems(
     if (best) {
       add({
         id: 'best:' + today, date: today, title: copy.best,
-        detail: time.formatRange(new Date(best.startUtc), new Date(best.endUtc)),
+        detail: locale === 'en'
+          ? time.formatRange(new Date(best.startUtc), new Date(best.endUtc))
+          : timeRange(best),
         href: href('/', {}, 'home-times'), reminder: preferences.me[1],
       });
     }
@@ -105,9 +112,9 @@ export function noticeItems(
   if (inbox) {
     try {
       const reminder = JSON.parse(preferences.planning('home-reminder') || 'null');
-      if (typeof reminder?.title === 'string' && typeof reminder?.startUtc === 'string' && Number.isFinite(Date.parse(reminder.startUtc))) {
+      if (typeof reminder?.startUtc === 'string' && Number.isFinite(Date.parse(reminder.startUtc))) {
         const start = new Date(reminder.startUtc);
-        add({ id: 'home-reminder:' + reminder.startUtc, date: civilDay(zone, start), title: reminder.title,
+        add({ id: 'home-reminder:' + reminder.startUtc, date: civilDay(zone, start), title: c.homeV14ReminderTitle,
           detail: dayLabel(civilDay(zone, start)) + ' · ' + time.format(start), href: href('/'), reminder: true });
       }
     } catch {

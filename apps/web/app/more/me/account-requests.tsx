@@ -55,7 +55,7 @@ export function AccountRequests({ view, locale, submit, offline }: {
         <input value={typed} onChange={event => setTyped(event.target.value)} placeholder={t['delete-account.6']} autoComplete="off" />
       </label>
       <AccountActions>
-        <Button disabled={offline || typed !== 'DELETE'} onClick={() => setConfirm(true)}>{t['delete-account.7']}</Button>
+        <Button disabled={offline || typed.trim() !== t['delete-account.6']} onClick={() => setConfirm(true)}>{t['delete-account.7']}</Button>
         <a className="button ghost account-link-button" href={back}>{t['delete-account.8']}</a>
       </AccountActions>
     </>}
