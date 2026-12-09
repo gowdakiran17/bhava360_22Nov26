@@ -18,7 +18,7 @@ import {
   uuid,
   type Body,
 } from './common';
-import { otp, tokenHash, type Settings } from './otp';
+import { OtpRateLimitError, otp, tokenHash, type Settings } from './otp';
 import { babyNameNumerologyRule, buildBabyNames, checkBabyName } from './baby-names';
 import { buildHome, type HomeProfile } from './home';
 import { parseHomeInterests } from './home-life-areas';
@@ -416,8 +416,8 @@ export async function consumer(
         return json({
           locale: session.locale,
           active_profile_id: session.active_profile_id,
-          ...(url.searchParams.get('device') === '1' ? { expires: session.expires_at } : {}),
-          ...(url.searchParams.get('details') === '1' ? { expires: session.expires_at, method: 'otp' } : {}),
+          ...(['device', 'details'].some(key => url.searchParams.get(key) === '1')
+            ? { expires: session.expires_at, method: 'otp' } : {}),
         });
       }
       if (req.method === 'POST' && ['logout', 'logout-all'].includes(route)) {
@@ -469,9 +469,11 @@ export async function consumer(
     return json(
       {
         error: failure.key, message: catalogue(language)[failure.key],
+        ...(failure instanceof OtpRateLimitError ? { retry_after_seconds: failure.retryAfterSeconds } : {}),
         ...(failure instanceof AskRateLimitError ? { daily: failure.daily } : {}),
       },
       failure.status,
+      failure instanceof OtpRateLimitError ? { 'retry-after': String(failure.retryAfterSeconds) } : {},
     );
   }
 }

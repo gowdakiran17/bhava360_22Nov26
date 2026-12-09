@@ -24,6 +24,7 @@ import { consumerDeviceBootstrap } from '../lib/consumer-device';
 import { requestLocale } from '../lib/request-locale';
 import { light, dark } from '../lib/palette';
 import { ConsumerNavigation } from './consumer-navigation';
+import { SessionFallback } from './signin/session-fallback';
 import { RegisterWorker } from './register-worker';
 import './shell.css';
 import './frame.css';
@@ -53,7 +54,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
       <body>
         <RegisterWorker />
         <Suspense><ConsumerNavigation locale={locale} /></Suspense>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider><Suspense fallback={children}><SessionFallback locale={locale}>{children}</SessionFallback></Suspense></ThemeProvider>
       </body>
     </html>
   );

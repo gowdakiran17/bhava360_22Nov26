@@ -39,6 +39,13 @@ export function SignIn({
   const [testCode, setTestCode] = useState('');
   const [deadline, setDeadline] = useState(0);
   const [seconds, setSeconds] = useState(0);
+  const [limited, setLimited] = useState(false);
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+  const waitDuration = limited ? new Intl.ListFormat(locale, { type: 'unit' }).format([
+    ...(minutes ? [new Intl.NumberFormat(locale, { style: 'unit', unit: 'minute', unitDisplay: 'long' }).format(minutes)] : []),
+    ...(remainingSeconds ? [new Intl.NumberFormat(locale, { style: 'unit', unit: 'second', unitDisplay: 'long' }).format(remainingSeconds)] : []),
+  ]) : '';
   const [error, setError] = useState('');
   const [pending, setPending] = useState<'send' | 'verify' | null>(null);
   const busy = pending !== null;
@@ -64,6 +71,10 @@ export function SignIn({
   }, [codeStep]);
 
   function changeNumber() {
+    if (!limited) {
+      setDeadline(0);
+      setSeconds(0);
+    }
     setCodeStep(false);
     setVerified(false);
     setTestCode('');
@@ -72,7 +83,7 @@ export function SignIn({
   }
 
   async function requestCode() {
-    if (!validIdentifier || busy || offline) return;
+    if (!validIdentifier || busy || offline || seconds) return;
     setPending('send');
     setError('');
     try {
@@ -94,21 +105,18 @@ export function SignIn({
       setVerified(false);
       setTestCode(visibleCode);
       setDigits(emptyCode());
+      setLimited(false);
       setSeconds(30);
       setDeadline(Date.now() + 30000);
       setCodeStep(true);
       inputs.current[0]?.focus();
     } catch (failure) {
-      setError(
-        (failure instanceof ConsumerError && failure.message) || c.unavailable,
-      );
-      if (
-        codeStep &&
-        failure instanceof ConsumerError &&
-        failure.status === 429
-      ) {
-        setSeconds(30);
-        setDeadline(Date.now() + 30000);
+      if (failure instanceof ConsumerError && failure.status === 429 && failure.retryAfterSeconds) {
+        setLimited(true);
+        setSeconds(failure.retryAfterSeconds);
+        setDeadline(Date.now() + failure.retryAfterSeconds * 1000);
+      } else {
+        setError((failure instanceof ConsumerError && failure.message) || c.unavailable);
       }
     } finally {
       setPending(null);
@@ -285,13 +293,16 @@ export function SignIn({
         )}
         {codeStep && <button className="onboarding-text-button" type="button" onClick={requestCode}
           disabled={busy || !!seconds || verified || offline}>
-          {seconds ? t('verify-code.resend').replace('{time}', '0:' + String(seconds).padStart(2, '0')) :
+          {seconds && !limited ? t('verify-code.resend').replace('{time}', '0:' + String(seconds).padStart(2, '0')) :
             pending === 'send' ? c.loginSending : c.loginResend}
         </button>}
+        {limited && seconds > 0 && <p className="signin-error" role="timer">
+          {c.otpWaitDuration.replace('{duration}', waitDuration)}
+        </p>}
         {error && <p className="signin-error" role="alert">{error}</p>}
         <footer className="onboarding-actions">
           <SignInSubmit locale={locale} codeStep={codeStep} pending={pending}
-            valid={!offline && (codeStep ? digits.join('').length === 6 : validIdentifier)} />
+            valid={!offline && (codeStep ? digits.join('').length === 6 : validIdentifier && !seconds)} />
           {!codeStep && channel === 'phone' && <div className="onboarding-small">
             {t('sign-in-phone.6')}
             <LegalLinks locale={locale} from="signin" />

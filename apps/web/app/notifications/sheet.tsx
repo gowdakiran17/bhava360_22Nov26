@@ -6,6 +6,7 @@ import { BottomNav, Button, Card, GlyphIcon, Sheet, Skeleton } from '@bhava360/u
 import { civilDay, consumerScope, consumerStorageKey } from '../../lib/consumer-device';
 import { timeRangeFormatter } from '../../lib/time-range';
 import { consumerFetch } from '../../lib/consumer-fetch';
+import { SignInCard } from '../signin/sign-in-card';
 import { homeQuery, readHomeChoice } from '../home/choice';
 import { chartReminderChange, migrateChartReminder, readChartReminder } from '../chart/reminder';
 import { meReminderChange, readMeReminders } from '../more/me/data';
@@ -27,7 +28,8 @@ async function get<T>(path: string, locale: Locale, signal: AbortSignal): Promis
 }
 
 export function useNotifications(locale: Locale, active: string | null | undefined, { inbox = false, showInboxLink = false } = {}) {
-  const [sessionProfile, setSessionProfile] = useState<string | null>(null);
+  const [session, setSession] = useState<{ profile: string | null; valid: boolean }>();
+  const sessionProfile = session?.profile ?? null;
   const [opened, setOpened] = useState<{ profile: string | null; ids: ReadonlySet<string> }>();
   const open = Boolean(opened);
   const [deviceRevision, refreshDevice] = useState(0);
@@ -50,8 +52,8 @@ export function useNotifications(locale: Locale, active: string | null | undefin
       request?.abort();
       const controller = new AbortController();
       request = controller;
-      void get<{ active_profile_id: string | null }>('session', locale, controller.signal).then(session => {
-        if (!controller.signal.aborted) setSessionProfile(session?.active_profile_id ?? null);
+      void get<{ active_profile_id: string | null }>('session', locale, controller.signal).then(result => {
+        if (!controller.signal.aborted) setSession({ profile: result?.active_profile_id ?? null, valid: Boolean(result) });
       });
     }
     function storage(event: StorageEvent) {
@@ -197,7 +199,7 @@ export function useNotifications(locale: Locale, active: string | null | undefin
       detail: timeRangeFormatter(locale, home.timeZone)(rahu), href: '/?view=now&lang=' + locale });
   }
   return {
-    today, day, items: items.filter(item => !history[item.id]?.cleared), calendarReady,
+    today, day, session, items: items.filter(item => !history[item.id]?.cleared), calendarReady,
     bellLabel: c.settingsNotifications,
     bellDescription: unseen.length ? copy.unread : undefined,
     onBell: () => setOpened({ profile, ids: new Set() }),
@@ -227,7 +229,7 @@ export function useNotifications(locale: Locale, active: string | null | undefin
 }
 
 export function NotificationsInbox({ locale }: { locale: Locale }) {
-  const { today, day, items, calendarReady } = useNotifications(locale, undefined, { inbox: true });
+  const { today, day, items, session, calendarReady } = useNotifications(locale, undefined, { inbox: true });
   const c = catalogue(locale);
   const [filter, setFilter] = useState<'all' | 'reminders' | 'festivals'>('all');
   const tabs = [['all', c.namesAll], ['reminders', c.meReminders], ['festivals', c.festivalsTab]] as const;
@@ -252,14 +254,16 @@ export function NotificationsInbox({ locale }: { locale: Locale }) {
         }}>‹</a>
         <h1>{c.devGalleryAlerts}</h1>
       </header>
-      <div className="cluster">{tabs.map(([key, label]) =>
-        <Button key={key} variant={filter === key ? 'primary' : 'secondary'} aria-pressed={filter === key}
-          onClick={() => setFilter(key)}>{label}</Button>)}</div>
-      {!calendarReady && !items.length && !today.length && <Skeleton label={c.devGalleryAlerts} />}
-      <Card title={c.today}>{list([...(filter === 'all' ? today : []), ...visible.filter(item => item.date === day)])}</Card>
-      <Card title={c.homeFigInboxUpcoming}>{list(day ? visible.filter(item => item.date > day) : [])}</Card>
-      <Card title={c.homeFigEarlier}>{list(day ? visible.filter(item => item.date < day) : [])}</Card>
-      <a href={'/more/me?lang=' + locale + '#me-reminders'}>{c.settingsNotifications} ›</a>
+      {!session ? <Skeleton label={c.devGalleryAlerts} /> : !session.valid ? <SignInCard locale={locale} /> : <>
+        <div className="cluster">{tabs.map(([key, label]) =>
+          <Button key={key} variant={filter === key ? 'primary' : 'secondary'} aria-pressed={filter === key}
+            onClick={() => setFilter(key)}>{label}</Button>)}</div>
+        {session.profile && !calendarReady && !items.length && !today.length && <Skeleton label={c.devGalleryAlerts} />}
+        <Card title={c.today}>{list([...(filter === 'all' ? today : []), ...visible.filter(item => item.date === day)])}</Card>
+        <Card title={c.homeFigInboxUpcoming}>{list(day ? visible.filter(item => item.date > day) : [])}</Card>
+        <Card title={c.homeFigEarlier}>{list(day ? visible.filter(item => item.date < day) : [])}</Card>
+        <a href={'/more/me?lang=' + locale + '#me-reminders'}>{c.settingsNotifications} ›</a>
+      </>}
     </div>
     <BottomNav label={c.navigation} floating labels={nav} hrefs={hrefs} />
   </main>;

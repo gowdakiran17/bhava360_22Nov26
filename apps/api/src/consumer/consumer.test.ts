@@ -174,7 +174,12 @@ it('rejects production dummy delivery and verification, even with a valid test c
 it('enforces resend delay, hash rotation, expiry and five attempts', async () => {
   const email = 'ravi@example.test';
   await send('email', email);
-  expect((await send('email', email)).status).toBe(429);
+  const throttled = await send('email', email);
+  expect(throttled.status).toBe(429);
+  const seconds = Number(throttled.headers.get('retry-after'));
+  expect(seconds).toBeGreaterThan(0);
+  expect(seconds).toBeLessThanOrEqual(30);
+  expect(await throttled.json()).toMatchObject({ retry_after_seconds: seconds });
   const before = (
     await pool.query(
       'SELECT code_hash FROM otp_challenges ORDER BY created_at DESC LIMIT 1',
@@ -1622,4 +1627,26 @@ it('queues consumer export once, schedules account deletion, and revokes every s
     { id: request.id, kind: 'delete', status: 'pending' },
   ]));
   expect((await call('session', 'GET', undefined, second)).status).toBe(401);
+});
+
+it('returns the fixture request bucket wait and allows sending after its window expires', async () => {
+  const request = () => call('otp/request', 'POST', { channel: 'phone', identifier: '9000000001' },
+    '', 'test', origin, '127.0.0.83');
+  await pool.query("UPDATE otp_rate_limits SET window_start=now()-interval '35 minutes'");
+  await pool.query("UPDATE otp_challenges SET created_at=now()-interval '31 seconds'");
+  expect((await request()).status).toBe(202);
+  for (let count = 1; count < 6; count++) {
+    await pool.query("UPDATE otp_challenges SET created_at=now()-interval '31 seconds'");
+    expect((await request()).status).toBe(202);
+  }
+  const blocked = await request();
+  expect(blocked.status).toBe(429);
+  const seconds = Number(blocked.headers.get('retry-after'));
+  expect(seconds).toBeGreaterThan(30);
+  expect(seconds).toBeLessThanOrEqual(600);
+  expect(await blocked.json()).toMatchObject({ retry_after_seconds: seconds });
+
+  await pool.query("UPDATE otp_rate_limits SET window_start=now()-interval '35 minutes'");
+  await pool.query("UPDATE otp_challenges SET created_at=now()-interval '31 seconds'");
+  expect((await request()).status).toBe(202);
 });
