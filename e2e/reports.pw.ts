@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { mkdir } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -79,7 +80,7 @@ test.beforeAll(async () => {
 for (const locale of ['en', 'kn'] as const) {
   for (const theme of ['light', 'dark'] as const) {
     for (const [screen, suffix] of [['hub', ''], ['year-2027', yearPath]] as const) {
-      for (const [mode, route] of [['frozen', gallery], ['live', hub]] as const) {
+      for (const [mode, route] of [['frozen', galleryOrigin + gallery], ['live', hub]] as const) {
         test(`Reports ${mode} ${screen} ${locale} ${theme}`, async ({ page }) => {
           const c = catalogue(locale);
           if (mode === 'live') {
@@ -284,9 +285,9 @@ test('saves, reopens and removes reports on this device for the active profile',
 });
 
 test('gallery report cards link to available pages', async ({ page, request }) => {
-  await page.goto(gallery + '?lang=en');
+  await page.goto(galleryOrigin + gallery + '?lang=en');
   for (const slug of ['career', 'love-marriage', 'money', 'health', 'numerology', 'western']) {
     const href = await page.locator(`a[href^="${gallery}/${slug}?"]`).getAttribute('href');
-    expect((await request.get(href!)).ok(), slug).toBe(true);
+    expect((await request.get(new URL(href!, galleryOrigin).href)).ok(), slug).toBe(true);
   }
 });

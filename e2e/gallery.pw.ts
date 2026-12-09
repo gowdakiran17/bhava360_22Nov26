@@ -1,9 +1,10 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { catalogue } from '../packages/i18n/src';
 import { mkdir } from 'node:fs/promises';
 const dir = 'artifacts/screens/F1';
-const gallery = '/dev/gallery';
+const gallery = galleryOrigin + '/dev/gallery';
 const components = [
   'AppBar',
   'Hero',
@@ -184,7 +185,7 @@ for (const lang of ['en', 'kn', 'hi'] as const)
         const c = catalogue(lang),
           dir = 'artifacts/screens/DS';
         await mkdir(dir, { recursive: true });
-        await page.goto('/design-system?lang=' + lang + '&theme=' + theme);
+        await page.goto(galleryOrigin + '/design-system?lang=' + lang + '&theme=' + theme);
         await page.evaluate(() => document.fonts.ready);
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         const shot = (name: string) =>

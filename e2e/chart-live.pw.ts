@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { consumerStorageKey } from '../apps/web/lib/consumer-device';
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
@@ -145,7 +146,7 @@ test('live Chart uses the engine through the proxy and rejects an older profile 
         colorScheme: theme,
         reducedMotion: 'reduce',
       });
-      await gallery.goto('/dev/gallery/chart?lang=en');
+      await gallery.goto(galleryOrigin + '/dev/gallery/chart?lang=en');
       await gallery.evaluate(() => document.fonts.ready);
       await expect(gallery.locator('.kundali-cell')).toHaveCount(12);
       expect((await geometry(page)).map(({ width }) => width)).toEqual((await geometry(gallery)).map(({ width }) => width));

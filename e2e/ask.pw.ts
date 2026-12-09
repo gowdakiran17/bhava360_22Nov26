@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { pickWork } from './fixtures/home-preferences';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -22,7 +23,7 @@ for (const locale of ['en', 'kn'] as const) {
           if (new URL(request.url()).pathname.startsWith('/consumer/')) consumerRequests.push(request.url());
         });
         await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-        await page.goto(`/dev/gallery/ask?lang=${locale}&view=${view}`);
+        await page.goto(galleryOrigin + `/dev/gallery/ask?lang=${locale}&view=${view}`);
         await page.evaluate(() => document.fonts.ready);
         await expect(page.locator('main')).toHaveAttribute('data-view', view);
         await expect(page.getByRole('navigation')).toHaveCount(0);
@@ -41,7 +42,7 @@ for (const locale of ['en', 'kn'] as const) {
         expect(consumerRequests).toEqual([]);
 
         if (view === 'chat') {
-          await page.goto(`/dev/gallery/ask?lang=${locale}&view=chat&why=1`);
+          await page.goto(galleryOrigin + `/dev/gallery/ask?lang=${locale}&view=chat&why=1`);
           await page.evaluate(() => document.fonts.ready);
           await expect(page.locator('details')).toHaveAttribute('open', '');
           // Give the scrollable thread enough room to show the expanded answer in one image.
@@ -60,7 +61,7 @@ for (const locale of ['en', 'kn'] as const) {
 
 test('only the two approved questions advance the local thread', async ({ page }) => {
   const copy = catalogue('en');
-  await page.goto('/dev/gallery/ask?lang=en');
+  await page.goto(galleryOrigin + '/dev/gallery/ask?lang=en');
   const main = page.locator('main');
   const input = page.getByRole('textbox', { name: copy.askPlaceholder });
   await input.fill('Can I ask another question?');
@@ -390,6 +391,7 @@ test('live Ask can dictate a draft and stop a pending reply', async ({ page }) =
     await expect(input).toHaveValue(copy.askCareer);
     await input.press('Enter');
     await expect(page.locator('.ask-partial')).toHaveAttribute('aria-busy', 'true');
+    await expect.poll(() => writes.length).toBe(1);
     await page.getByRole('button', { name: copy.askStop }).first().click();
     await expect(page.locator('main')).toHaveAttribute('data-view', 'empty');
   } finally {

@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { expect, test } from '@playwright/test';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -6,7 +7,7 @@ import { catalogue } from '../packages/i18n/src';
 
 test.use({ deviceScaleFactor: 1 });
 
-const gallery = '/dev/gallery/home?version=14';
+const gallery = galleryOrigin + '/dev/gallery/home?version=14';
 const scenarios = [
   ['picker', '&state=picker', 'homeV14PickTitle'],
   ['work', '&area=work', 'homeV14ActionsWork'],

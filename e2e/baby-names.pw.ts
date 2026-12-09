@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { execFile } from 'node:child_process';
@@ -7,7 +8,7 @@ import { mkdir } from 'node:fs/promises';
 import { brandsNamesCopy, catalogue } from '../packages/i18n/src';
 import { sharePreview } from '../apps/web/app/more/baby-names/sample';
 
-const route = '/dev/gallery/baby-names';
+const route = galleryOrigin + '/dev/gallery/baby-names';
 const liveRoute = '/more/baby-names';
 const dir = 'artifacts/screens/S11';
 const phone = { width: 390, height: 844 };

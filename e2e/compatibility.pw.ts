@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { consumerStorageKey } from '../apps/web/lib/consumer-device';
 import { mkdir } from 'node:fs/promises';
 import { execFile, spawn } from 'node:child_process';
@@ -38,7 +39,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const prefix = `${dir}/compat-${locale}-${theme}`;
       const requests = monitorRequests(page);
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.goto('/dev/gallery/compatibility?lang=' + locale);
+      await page.goto(galleryOrigin + '/dev/gallery/compatibility?lang=' + locale);
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator('main')).toHaveAttribute('lang', locale);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(c.compatTitle.replace('{pair}', c.compatPair));

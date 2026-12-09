@@ -1,10 +1,11 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { catalogue } from '../packages/i18n/src';
 
 const dir = 'artifacts/screens/S17';
-const root = '/dev/gallery/planning/dates';
+const root = galleryOrigin + '/dev/gallery/planning/dates';
 
 test.beforeAll(() => mkdir(dir, { recursive: true }).then(() => undefined));
 
@@ -59,7 +60,7 @@ test('approved navigation and unavailable actions stay on device', async ({ page
   await expect(page.getByRole('link', { name: c.datesBack })).toHaveAttribute('href', '/planning?lang=en');
   await page.getByRole('link', { name: /Griha pravesh Moving/ }).click();
   await expect(page).toHaveURL(root + '/range?lang=en');
-  await expect(page.getByRole('link', { name: c.datesBack })).toHaveAttribute('href', root + '?lang=en');
+  await expect(page.getByRole('link', { name: c.datesBack })).toHaveAttribute('href', new URL(root).pathname + '?lang=en');
   await page.getByRole('button', { name: c.datesThirty }).click();
   await expect(page.getByRole('dialog', { name: c.datesThirty })).toContainText(c.previewUnavailable);
   await page.keyboard.press('Escape');

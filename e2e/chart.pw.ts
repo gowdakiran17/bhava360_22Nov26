@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir } from 'node:fs/promises';
@@ -17,7 +18,7 @@ for (const locale of ['en', 'kn'] as const)
           consumer.push(r.url());
       });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.goto('/dev/gallery/chart?lang=' + locale);
+      await page.goto(galleryOrigin + '/dev/gallery/chart?lang=' + locale);
       await page.evaluate(() => document.fonts.ready);
       await expect(page.getByText(c.chartBorn)).toBeVisible();
       await expect(
