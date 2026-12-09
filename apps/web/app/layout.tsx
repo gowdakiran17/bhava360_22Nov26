@@ -54,7 +54,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
       <body>
         <RegisterWorker />
         <Suspense><ConsumerNavigation locale={locale} /></Suspense>
-        <ThemeProvider><Suspense fallback={children}><SessionFallback locale={locale}>{children}</SessionFallback></Suspense></ThemeProvider>
+        <ThemeProvider><SessionFallback locale={locale}>{children}</SessionFallback></ThemeProvider>
       </body>
     </html>
   );

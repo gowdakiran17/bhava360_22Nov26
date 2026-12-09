@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useState, type ReactNode } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import type { Locale } from '@bhava360/i18n';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { SignInCard, useSessionStatus } from './sign-in-card';
@@ -10,7 +10,6 @@ const gated = /^(?:\/$|\/(?:ask|chart|more|notifications|panchang|planning|pract
 
 export function SessionFallback({ locale, children }: { locale: Locale; children: ReactNode }) {
   const path = usePathname();
-  const search = useSearchParams();
   const status = useSessionStatus();
   const [retrying, setRetrying] = useState(false);
   const [revision, refresh] = useState(0);
@@ -27,6 +26,8 @@ export function SessionFallback({ locale, children }: { locale: Locale; children
     }
   }
 
+  // A session result only arrives in the browser, where the current URL has the view and language.
+  const search = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
   const view = search.get('view');
   const lang = search.get('lang');
   const language = lang === 'en' || lang === 'kn' || lang === 'hi' ? lang : locale;
