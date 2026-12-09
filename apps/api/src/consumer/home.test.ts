@@ -506,3 +506,13 @@ it('shows the same sunrise tara and chandra precedence in Today and the December
   expect(dto.feed?.weekDays).toEqual(['Steady', 'Steady', 'Supportive', 'Steady', 'Supportive', 'Steady', 'Steady']
     .map((tone, index) => ({ date: '2026-12-' + String(index + 7).padStart(2, '0'), tone })));
 }, 30_000);
+
+it('uses the Money area line in Asha’s Why sheet on December 9', async () => {
+  const dto = await buildHome(profile(0), 'today', 'en', new Set(), true, 'test', null,
+    new Date('2026-12-09T13:20:00Z'), undefined, { areas: ['money'], topics: [], area: 'money' });
+  const { liveDayView } = await import('../../../web/app/home/day-live');
+  const day = liveDayView(dto, undefined, 'en', 'money').day;
+  expect(day?.verdict).toBe('Steady day for money (your overall day: Supportive).');
+  expect(day?.why).toContain('You can review how incoming resources fit your savings plans.');
+  expect(day?.why).not.toContain('Visible work may earn recognition');
+}, 30_000);

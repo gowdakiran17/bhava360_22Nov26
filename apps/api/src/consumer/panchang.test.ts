@@ -97,6 +97,19 @@ it('keeps Wednesday Durmuhurta, clips Amrit kalam and starts the yoga at sunrise
   expect(Date.parse(feed.nextYoga!.endUtc)).toBeGreaterThan(Date.parse(feed.nextSunriseUtc!));
   const { liveDayView } = await import('../../../web/app/home/day-live');
   const display = liveDayView(home, panchang, 'en', 'work');
+  expect(display.hora?.line).toMatch(/Mercury.*earlier today.*next 7:59.*9:02/);
+  expect(display.times?.full.find(row => row.id === 'new-start-pause')).toMatchObject({
+    time: '11:49 AM-1:37 PM', title: 'Pause for new starts (Durmuhurta, Rahu kalam)',
+  });
+  expect(display.upcoming).toEqual(expect.arrayContaining([
+    expect.objectContaining({ title: 'A good window for a new start: Fri 25 Dec, 5:33-6:00 PM.' }),
+    expect.objectContaining({ date: '2026-12-26', title: expect.stringMatching(/Sankashti Chaturthi/), detail: expect.stringMatching(/moonrise 8:3[67] PM/) }),
+  ]));
+  expect(display.upcoming?.filter(row => ['2026-12-16', '2026-12-20'].includes(row.date))).toHaveLength(2);
+  expect(display.periods?.find(row => row.label === 'Sub-period')).toMatchObject({
+    title: 'Mars', detail: 'Mars: this shorter stretch may bring more energy for effort and practical steps.',
+  });
+  expect(feed.tithiGuidance.filter(line => line === 'You can compare times if you plan a journey today.')).toHaveLength(1);
   expect(display.moonIcon).toBe('🌒');
   expect(home.feed?.lifeArea?.choghadiya[0]?.startUtc).toBe(feed.sunsetUtc);
   expect(display.choghadiya?.[0]?.time).toBe('5:53 PM');

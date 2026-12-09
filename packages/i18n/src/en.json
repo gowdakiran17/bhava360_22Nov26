@@ -4,7 +4,7 @@
   "homeMoneySteady": "Steady day for money (your overall day: {tone}).",
   "homePenumbral": "Penumbral lunar eclipse, {date}, about {time}. It is faint, and traditionally not observed.",
   "homeSankashtiMoonrise": "{date} · moonrise {time}",
-  "homeFullMoonEnds": "The full moon tithi ends {time}, {date}.",
+  "homeFullMoonEnds": "The full moon tithi ends {time} on {date}.",
   "homeReviewStart": "A good window for a new start: {date}, {window}.",
   "homeMarsSubPeriod": "Mars: this shorter stretch may bring more energy for effort and practical steps.",
   "homeJourneyCompare": "You can compare times if you plan a journey today.",

@@ -51,7 +51,7 @@ export function liveToday(data: HomeDTO, locale: Locale, nowUtc: string): TodayM
       : nextVisible.kind === 'solar' ? c.homeV13Solar : c.homeV13Lunar, detail: nextVisible.penumbral ? undefined : on(nextVisible.maximumUtc) }] : []),
   ];
   const upcoming = [
-    ...(feed.upcomingFestivals ?? []).slice(0, 7 - personalDates.length).map(item => ({
+    ...(feed.upcomingFestivals ?? []).map(item => ({
       date: item.date, title: festival(item.id),
       detail: item.id === 'sankashti' ? fill(c.homeSankashtiMoonrise, {
         date: shortDate(item.startUtc), time: time(new Date(item.startUtc)),
