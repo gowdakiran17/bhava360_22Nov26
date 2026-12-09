@@ -6,7 +6,7 @@ import { BottomNav, Button, Card, GlyphIcon, Sheet, Skeleton } from '@bhava360/u
 import { civilDay, consumerScope, consumerStorageKey } from '../../lib/consumer-device';
 import { timeRangeFormatter } from '../../lib/time-range';
 import { consumerFetch } from '../../lib/consumer-fetch';
-import { SignInCard } from '../signin/sign-in-card';
+import { SignInCard, useSessionStatus } from '../signin/sign-in-card';
 import { homeQuery, readHomeChoice } from '../home/choice';
 import { chartReminderChange, migrateChartReminder, readChartReminder } from '../chart/reminder';
 import { meReminderChange, readMeReminders } from '../more/me/data';
@@ -229,6 +229,7 @@ export function useNotifications(locale: Locale, active: string | null | undefin
 }
 
 export function NotificationsInbox({ locale }: { locale: Locale }) {
+  const sessionStatus = useSessionStatus();
   const { today, day, items, session, calendarReady } = useNotifications(locale, undefined, { inbox: true });
   const c = catalogue(locale);
   const [filter, setFilter] = useState<'all' | 'reminders' | 'festivals'>('all');
@@ -254,7 +255,7 @@ export function NotificationsInbox({ locale }: { locale: Locale }) {
         }}>‹</a>
         <h1>{c.devGalleryAlerts}</h1>
       </header>
-      {!session ? <Skeleton label={c.devGalleryAlerts} /> : !session.valid ? <SignInCard locale={locale} /> : <>
+      {sessionStatus === 'failed' ? null : !session ? <Skeleton label={c.devGalleryAlerts} /> : !session.valid ? <SignInCard locale={locale} /> : <>
         <div className="cluster">{tabs.map(([key, label]) =>
           <Button key={key} variant={filter === key ? 'primary' : 'secondary'} aria-pressed={filter === key}
             onClick={() => setFilter(key)}>{label}</Button>)}</div>

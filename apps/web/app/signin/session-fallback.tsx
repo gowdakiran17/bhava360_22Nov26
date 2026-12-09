@@ -1,17 +1,17 @@
 'use client';
 
-import { Fragment, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import type { Locale } from '@bhava360/i18n';
-import { consumerFetch, readSessionStatus, subscribeSessionStatus } from '../../lib/consumer-fetch';
-import { SignInCard } from './sign-in-card';
+import { consumerFetch } from '../../lib/consumer-fetch';
+import { SignInCard, useSessionStatus } from './sign-in-card';
 
 const gated = /^(?:\/$|\/(?:ask|chart|more|notifications|panchang|planning|practices)(?:\/|$))/;
 
 export function SessionFallback({ locale, children }: { locale: Locale; children: ReactNode }) {
   const path = usePathname();
   const search = useSearchParams();
-  const status = useSyncExternalStore(subscribeSessionStatus, readSessionStatus, () => 'unknown');
+  const status = useSessionStatus();
   const [retrying, setRetrying] = useState(false);
   const [revision, refresh] = useState(0);
 
