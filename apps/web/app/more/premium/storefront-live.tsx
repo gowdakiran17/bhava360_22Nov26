@@ -10,7 +10,7 @@ import { Storefront } from './storefront';
 export function LiveStorefront({ screen, locale }: { screen: 'hub' | 'preview'; locale: Locale }) {
   const c = catalogue(locale);
   const path = useCallback(() => premiumEndpoint(screen, locale), [screen, locale]);
-  const live = usePlanningProfile<PremiumFeed>(locale, path, 'account-premium:' + screen);
+  const live = usePlanningProfile<PremiumFeed>(locale, path, screen === 'preview' ? 'premium:year-ahead:2027' : null);
   const display = premiumDisplay(live.data, locale);
   const summary = display?.kind === 'year' ? display.summary : undefined;
   const account = <>

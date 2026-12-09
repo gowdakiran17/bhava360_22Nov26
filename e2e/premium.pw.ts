@@ -70,6 +70,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await page.getByRole('button', { name: copy.dpKeepReport }).click();
         await expect(page.getByRole('button', { name: copy.dpSaved })).toBeDisabled();
         await page.getByRole('link', { name: t('premiumReports'), exact: true }).first().click();
+        await expect(page).toHaveURL(/\/more\/reports\?lang=/);
         const saved = page.locator('.reports-saved');
         await saved.locator('summary').click();
         await expect(saved.getByRole('heading', { name: c.reportsFeatured })).toBeVisible();
