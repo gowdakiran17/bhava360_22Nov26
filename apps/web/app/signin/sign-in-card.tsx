@@ -17,7 +17,7 @@ export function SignInCard({ locale, retry, retrying }: {
       <a className="login-card-link" href={'/signin?lang=' + locale}>
         {ended ? c.sessionSignInAgain : c.signIn}
       </a>
-      {retry && <Button variant="secondary" onClick={retry} loading={retrying}>{c.homeLiveRetry}</Button>}
+      {retry && <Button variant="secondary" onClick={retry} loading={retrying}>{c.sessionRetry}</Button>}
     </Card>
   );
 }
