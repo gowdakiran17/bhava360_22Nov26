@@ -318,7 +318,7 @@ export async function consumer(
         if (ask) {
           const answer = await prepareAsk(pool, db, session, input, body, {
             locale: lang, approved: approvedRules, enabled, environment: settings.environment,
-            pin, phrasingPort: phrasing,
+            pin, phrasingPort: phrasing, requestSecret: settings.secret,
           });
           return async () => json(await answer());
         }

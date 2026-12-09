@@ -115,6 +115,7 @@ async function liveFixture(page: Page, {
   let active = profiles[0].id;
   const writes: { path: string; body: unknown }[] = [];
   let answers = 0;
+  const daily = () => ({ used: answers, limit: 5, resetAt: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString() });
   const terms = hasTerms ? [
     { purpose: 'terms', granted: true, version: 'fixture-v0', recorded_at: '2026-12-02T03:00:00Z' },
     { purpose: 'terms', granted: true, version: 'fixture-v1', recorded_at: '2026-12-03T03:00:00Z' },
@@ -156,10 +157,11 @@ async function liveFixture(page: Page, {
     }] } });
     if (path === '/consumer/ask/history') {
       if (request.method() === 'DELETE') return route.fulfill({ json: { profileId: active } });
-      const row = { id: 'history-fixture', body: catalogue('en').askCar, createdAt: instantUtc };
+      const row = { id: 'history-fixture', body: catalogue('en').askCar + ' · Timing for 2026-12-07',
+        locale: 'en', createdAt: instantUtc };
       return route.fulfill({ json: new URL(request.url()).searchParams.has('thread')
         ? { profileId: active, messages: [{ ...row, speaker: 'user' }] }
-        : { profileId: active, daily: { used: 0, limit: 5, resetAt: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString() },
+        : { profileId: active, daily: daily(),
           questions: [{ ...row, threadId: 'thread-fixture' }] } });
     }
     if (path === '/consumer/feedback') {
@@ -176,7 +178,7 @@ async function liveFixture(page: Page, {
       const text = 'You can compare collection times that leave room for the handover checks.';
       return route.fulfill({ json: {
         profileId: active, localDate: '2026-12-03', timeZone: 'Asia/Kolkata', instantUtc,
-        threadId: 'thread-fixture', answerId: ++answers === 1 ? 'answer-fixture' : 'answer-fixture-' + answers, remaining: 4, timingDate: '2026-12-14',
+        threadId: 'thread-fixture', answerId: ++answers === 1 ? 'answer-fixture' : 'answer-fixture-' + answers, remaining: 5 - answers, daily: daily(), timingDate: '2026-12-14',
         feed: {
           title: catalogue('en').askTiming, text, aiLine: ai ? text : null,
           grounded: true, purchaseNote: true,
@@ -223,7 +225,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.screenshot({ path: liveDir + '/audit-' + theme + '-dates.png' });
     await expect(page.locator('.ask-basis')).toHaveText(c.askPlainBasis);
     await expect(page.locator('.ask-why')).toHaveCount(0);
-    expect(writes).toEqual([{ path: '/consumer/ask', body: { question: c.askCar } }]);
+    expect(writes).toEqual([{ path: '/consumer/ask', body: { question: c.askCar, requestId: expect.any(String) } }]);
     await page.getByRole('button', { name: /Asha’s chart/ }).click();
     await page.getByRole('button', { name: 'Ravi', exact: true }).click();
     await expect(page.getByText(/^Answers are written from Ravi/)).toBeVisible();
@@ -250,7 +252,7 @@ for (const hasTerms of [false, true]) {
     await expect(page.locator('.ask-answer .ask-sparkle')).toHaveText(c.aiBadge);
     expect(writes).toEqual([
       { path: '/consumer/consents', body: { consent_version: hasTerms ? 'fixture-v1' : 'ask-ai-v1', ai: true } },
-      { path: '/consumer/ask', body: { question: c.askCar } },
+      { path: '/consumer/ask', body: { question: c.askCar, requestId: expect.any(String) } },
     ]);
   });
 }
@@ -304,18 +306,21 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await card.getByRole('button', { name: copy.askRegenerate }).click();
       await expect(page.locator('.ask-answer:not(.ask-partial)')).toHaveCount(2);
       expect(writes.at(-1)).toEqual({ path: '/consumer/ask',
-        body: { question: copy.askCar, threadId: 'thread-fixture' } });
+        body: { question: copy.askCar, requestId: expect.any(String), threadId: 'thread-fixture' } });
       await card.locator('.ask-other-dates button').click();
       await expect(page.locator('.ask-answer:not(.ask-partial)')).toHaveCount(3);
       expect(writes.at(-1)).toEqual({ path: '/consumer/ask',
         body: { question: copy.askCar + '\n' + askDayQuestion(locale, '2026-12-04'),
-          threadId: 'thread-fixture' } });
+          threadId: 'thread-fixture', requestId: expect.any(String) } });
     }
     expect(writes).toContainEqual({ path: '/consumer/feedback',
       body: { threadId: 'thread-fixture', answerId: 'answer-fixture', category: 'ask-useful' } });
     await page.getByRole('button', { name: copy.askMenu }).click();
     const history = page.getByRole('dialog', { name: copy.askFrameHistory });
     await expect(history.getByText(copy.askFrameSaved)).toBeVisible();
+    await expect(history).toContainText('7 December 2026');
+    await expect(history).not.toContainText('2026-12-07');
+    if (locale !== 'en') await expect(history.getByText('English', { exact: true })).toBeVisible();
     if (locale === 'en') {
       for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme });
@@ -377,7 +382,7 @@ test('live Ask can dictate a draft and stop a pending reply', async ({ page }) =
     }
     Object.defineProperty(window, 'SpeechRecognition', { value: Recognition });
   }, copy.askCareer);
-  await liveFixture(page, { ai: true, waitForAnswer });
+  const writes = await liveFixture(page, { ai: true, waitForAnswer });
   try {
     await page.goto('/ask?lang=en');
     await page.getByRole('button', { name: copy.askSpeak }).click();
@@ -391,6 +396,12 @@ test('live Ask can dictate a draft and stop a pending reply', async ({ page }) =
     release();
   }
   await expect(page.locator('.ask-answer')).toHaveCount(0);
+  const input = page.getByRole('textbox', { name: copy.askPlaceholder });
+  await input.fill(copy.askCareer);
+  await input.press('Enter');
+  await expect(page.locator('.ask-answer:not(.ask-partial)')).toHaveCount(1);
+  expect(writes).toHaveLength(2);
+  expect(writes[1]).toEqual(writes[0]);
 });
 
 test('the seeded profile renders real area timing through the API in all three languages', async ({ page, context }) => {
@@ -581,7 +592,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     }
     await rows.getByRole('button', { name: c.askFrameRaise }).click();
     await expect(page.locator('.ask-answer:not(.ask-partial)')).toBeVisible();
-    expect(writes).toEqual([{ path: '/consumer/ask', body: { question: c.askFrameRaise } }]);
+    expect(writes).toEqual([{ path: '/consumer/ask', body: { question: c.askFrameRaise, requestId: expect.any(String) } }]);
   });
 }
 

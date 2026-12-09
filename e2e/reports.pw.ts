@@ -282,3 +282,11 @@ test('saves, reopens and removes reports on this device for the active profile',
   await saved.getByRole('button', { name: c.reportLiveRemove }).click();
   await expect(saved.getByText(c.reportLiveSavedEmpty)).toBeVisible();
 });
+
+test('gallery report cards link to available pages', async ({ page, request }) => {
+  await page.goto(gallery + '?lang=en');
+  for (const slug of ['career', 'love-marriage', 'money', 'health', 'numerology', 'western']) {
+    const href = await page.locator(`a[href^="${gallery}/${slug}?"]`).getAttribute('href');
+    expect((await request.get(href!)).ok(), slug).toBe(true);
+  }
+});

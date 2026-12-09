@@ -12,7 +12,7 @@ const routes = [
   ['/more/me?view=privacy', 'Privacy & data'],
   ['/more/premium', 'Premium'],
   ['/more/premium/preview', 'Preview'],
-  ['/more/premium/success', 'Welcome to Premium'],
+  ['/more/premium/success', accountPremiumCopy.en['premium-success.2']],
   ['/more/premium/manage', 'Your plan'],
   ['/support', 'Help & support'],
   ['/more/me?view=delete', 'Delete account'],

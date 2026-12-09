@@ -19,6 +19,7 @@ import type { OtherDate, Range } from '../../../api/src/consumer/ask-timing';
 import { addSaved } from '../saved/store';
 import { downloadCalendar } from './calendar';
 import { SignInCard } from '../signin/sign-in-card';
+import { historyText, savedLanguage } from './history';
 import { askDayQuestion } from './prefill';
 import { AskScreen } from './ask';
 import type { AskTurn } from './thread';
@@ -31,6 +32,7 @@ type State = {
   home?: HomeDTO;
 };
 type Response = AskDTO & { threadId: string | null; answerId: string | null; remaining: number | null; daily?: AskDailyUsage };
+type Submission = { id: string; question: string; profileId: string; threadId?: string; save?: boolean };
 type Turn = { question: string; data: Response; dates?: OtherDate[] | 'loading' | 'error' };
 type History = { turns: Turn[]; thread?: string };
 type Purpose = 'adult' | 'terms' | 'birthDetails' | 'ai' | 'updates' | 'analytics';
@@ -147,7 +149,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   const { turns, thread } = conversation;
   const [daily, setDaily] = useState<AskDailyUsage>();
   const [limited, setLimited] = useState<AskDailyUsage>();
-  const [remaining, setRemaining] = useState<number>();
+  const remaining = daily && Math.max(0, daily.limit - daily.used);
   const [whyOpen, setWhyOpen] = useState(false);
   const [limitHistory, setLimitHistory] = useState<AskHistory['questions']>([]);
   const [usageRevision, refreshUsage] = useState(0);
@@ -159,6 +161,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   const [savingConsent, setSavingConsent] = useState(false);
   const [error, setError] = useState('');
   const [retryQuestion, setRetryQuestion] = useState<string>();
+  const unresolved = useRef<Submission>(undefined);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [history, setHistory] = useState<AskHistory['questions']>();
   const [historyThread, setHistoryThread] = useState<AskHistoryThread['messages']>();
@@ -287,7 +290,6 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
       if (controller.signal.aborted || version !== usageVersion.current || usage.profileId !== profileId || !usage.daily) return;
       setLimitHistory(usage.questions);
       setDaily(usage.daily);
-      setRemaining(Math.max(0, usage.daily.limit - usage.daily.used));
     }).catch(() => {});
     return () => controller.abort();
   }, [profileId, usageRevision, offline]);
@@ -297,7 +299,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     if (!resetAt) return;
     const timer = window.setTimeout(() => {
       setLimited(undefined);
-      setRemaining(undefined);
+      setDaily(undefined);
       refreshUsage(v => v + 1);
     }, Math.max(0, Date.parse(resetAt) - Date.now()));
     return () => window.clearTimeout(timer);
@@ -381,6 +383,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   async function select(id: string) {
     if (switching.current || id === view.active?.id) return;
     closeHistory();
+    unresolved.current = undefined;
     switching.current = true;
     loadRequest.current?.abort();
     action.current?.abort();
@@ -390,7 +393,6 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     setDaily(undefined);
     setLimited(undefined);
     setLimitHistory([]);
-    setRemaining(undefined);
     setView(v => ({ ...v, active: null, status: 'loading' }));
     try {
       await consumer('profiles/' + encodeURIComponent(id) + '/switch', controller.signal, { method: 'POST' });
@@ -405,11 +407,12 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     }
   }
 
-  async function answer(question: string, signal: AbortSignal) {
+  async function answer(submission: Submission, signal: AbortSignal) {
+    const { id, question, threadId, save } = submission;
     const epoch = deviceEpoch();
     try {
       const data = await consumer<Response>(
-        'ask' + askPath, signal, post({ question, threadId: thread, save: saveChoice.current }),
+        'ask' + askPath, signal, post({ question, threadId, save, requestId: id }),
       );
       if (signal.aborted || epoch !== deviceEpoch()) return;
       if (data.profileId !== view.active?.id) {
@@ -417,23 +420,23 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
         refresh(v => v + 1);
         return;
       }
+      if (unresolved.current?.id === id) unresolved.current = undefined;
       const current = conversationRef.current;
       const updated = {
         turns: [...current.turns, { question, data }].slice(-20),
         thread: data.threadId ?? current.thread,
       };
-      if (data.daily) setDaily(data.daily);
-      if (data.remaining !== null) {
+      if (data.daily) {
         usageVersion.current++;
-        setRemaining(data.remaining);
-      }
-      if (data.threadId && !limitHistory.some(row => row.id === data.answerId)) {
-        setLimitHistory(rows => [{ id: data.answerId ?? data.instantUtc, body: question, threadId: data.threadId!, createdAt: data.instantUtc }, ...rows].slice(0, 2));
+        setDaily(data.daily);
+        refreshUsage(value => value + 1);
       }
       replaceHistory(updated);
       saveHistory(updated, epoch);
     } catch (e) {
       if (signal.aborted) return;
+      if (e === 400 || e === 401 || e === 404 || e === 409 || e instanceof AskRateLimit || e === 429)
+        unresolved.current = undefined;
       if (e === 401 || e === 409) {
         clearChat();
         if (e === 401) choice.current = undefined;
@@ -446,7 +449,6 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
         const { daily } = e;
         const remaining = Math.max(0, daily.limit - daily.used);
         setDaily(daily);
-        setRemaining(remaining);
         if (remaining === 0) setLimited(daily);
         else setError(c.askBurstLimit);
       } else {
@@ -460,13 +462,18 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
 
   function submit(text: string) {
     const question = text.trim();
-    if (offline || !question || action.current || consent || view.status !== 'ready') return false;
-    if (daily && remaining === 0) {
+    const profileId = view.active?.id;
+    if (offline || !question || !profileId || action.current || consent || view.status !== 'ready') return false;
+    const previous = unresolved.current;
+    const retry = previous?.question === question && previous.profileId === profileId ? previous : undefined;
+    if (!retry && daily && remaining === 0) {
       setLimited(daily);
       return false;
     }
     const controller = new AbortController();
     action.current = controller;
+    const submission = retry ?? { id: crypto.randomUUID(), question, profileId, threadId: thread, save: saveChoice.current };
+    unresolved.current = submission;
     setPending(question);
     void (async () => {
       try {
@@ -480,7 +487,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
           }
           choice.current = 'granted';
         }
-        await answer(question, controller.signal);
+        await answer(submission, controller.signal);
       } catch (e) {
         if (controller.signal.aborted) return;
         if (e === 401) setView({ ...initial, status: 'signed-out' });
@@ -499,7 +506,8 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   }
 
   async function decide(granted: boolean) {
-    if (offline || !consent || action.current) return;
+    const submission = unresolved.current;
+    if (offline || !consent || !submission || action.current) return;
     const controller = new AbortController(), question = consent;
     action.current = controller;
     const { signal } = controller;
@@ -524,7 +532,9 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
       choice.current = granted ? 'granted' : 'declined';
       setConsent(undefined);
       setPending(question);
-      await answer(question, signal);
+      const confirmed = { ...submission, save: saveChoice.current };
+      unresolved.current = confirmed;
+      await answer(confirmed, signal);
     } catch (e) {
       if (signal.aborted) return;
       if (e === 401) {
@@ -566,6 +576,13 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     });
     const date = civilDate.format(new Date(instant));
     return date === civilDate.format(new Date()) ? c.today + ' · ' + formatTime(locale, zone, instant) : formatDate(locale, date);
+  }
+  function historyQuestion(row: AskHistory['questions'][number]) {
+    const language = row.locale ?? locale;
+    return <span>
+      <span lang={language}>{historyText(row.body, language)}</span>
+      <small>{historyDate(row.createdAt)}{language !== locale && <> · <span lang={language}>{savedLanguage(language)}</span></>}</small>
+    </span>;
   }
   const pendingTime = pending ? formatTime(locale, zone, new Date().toISOString()) : undefined;
   const recent = turns.at(-1)?.data;
@@ -622,7 +639,12 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
       profiles={view.profiles.map(row => ({ id: row.id, name: row.display_name }))}
       onClose={() => setProfileSheet(false)} onSelect={select} onAdd={add} addLabel={c.peopleAdd} />
     <Sheet open={Boolean(consent)} title={c.askFrameConsentTitle} closeLabel={c.closeSheet}
-      onClose={() => { if (!savingConsent) setConsent(undefined); }}>
+      onClose={() => {
+        if (!savingConsent) {
+          unresolved.current = undefined;
+          setConsent(undefined);
+        }
+      }}>
       <p>{c.askFrameConsent}</p>
       <label className="ask-frame-option">
         <span><input type="checkbox" checked={saveQuestions} onChange={event => setSaveQuestions(event.target.checked)} /> {c.askFrameSave}</span>
@@ -640,19 +662,19 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
       </> : historyThread ? <>
         <Button variant="ghost" onClick={() => setHistoryThread(undefined)}>{c.askHistory}</Button>
         <ol className="ask-history">{historyThread.map(message => <li key={message.id}>
-          <p className={message.speaker === 'user' ? 'ask-user-message' : 'ask-answer'}>{message.body}</p>
+          <p lang={message.locale ?? locale} className={message.speaker === 'user' ? 'ask-user-message' : 'ask-answer'}>{historyText(message.body, message.locale ?? locale)}</p>
         </li>)}</ol>
       </> : <>
         {history?.length ? <>
           <ul className="ask-history frame-rows">{history.map(row => <li key={row.id}>
             <button type="button" className="ask-date-option" onClick={() => void loadHistory(row.threadId)}>
-              <span>{row.body}<small>{historyDate(row.createdAt)}</small></span>
+              {historyQuestion(row)}
             </button>
           </li>)}</ul>
           <Button variant="ghost" onClick={() => {
             if (window.confirm(c.askHistoryConfirm)) void loadHistory(undefined, true);
           }}>{c.askFrameDelete}</Button>
-          <small>{c.askFrameSaved}</small>
+          {saveQuestions && <small>{c.askFrameSaved}</small>}
         </> : <p>{c.askHistoryEmpty}</p>}
       </>}
     </Sheet>
@@ -670,7 +692,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
           <button type="button" key={row.id} disabled={offline} onClick={() => {
             setLimited(undefined);
             void loadHistory(row.threadId);
-          }}><span>{row.body}<small>{historyDate(row.createdAt)}</small></span></button>) : <p>{c.comingSoon}</p>}</div>
+          }}>{historyQuestion(row)}</button>) : <p>{c.comingSoon}</p>}</div>
       </>}
     </Sheet>
     <Sheet open={whyOpen} title={c.homeV13Why} closeLabel={c.closeSheet} onClose={() => setWhyOpen(false)}>

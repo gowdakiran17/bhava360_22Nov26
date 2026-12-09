@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs';
-export default {
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js';
+
+export default phase => ({
+  ...(phase === PHASE_DEVELOPMENT_SERVER && process.env.APP_ENV === 'test' ? { distDir: '.next-screens' } : {}),
   experimental: { cpus: 2 },
   serverExternalPackages: ['@fusionstrings/swisseph-wasi'],
   webpack(config) {
@@ -25,4 +28,4 @@ export default {
       'utf8',
     ),
   },
-};
+});

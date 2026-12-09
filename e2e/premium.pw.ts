@@ -56,12 +56,16 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await expect(dialog).toContainText(screen['premium-confirm.5']);
         await expect(dialog).toContainText(prices.monthly);
         await dialog.screenshot({ path: `artifacts/screens/S13/unlock-${frame}.png`, animations: 'disabled' });
-        await dialog.getByRole('link', { name: screen['premium-confirm.6'] }).click();
-        await expect(page.getByRole('heading', { name: screen['premium-success.2'] })).toBeVisible();
+        await dialog.getByRole('button', { name: screen['premium-confirm.6'] }).click();
+        await expect(page.getByRole('heading', { name: screen['premium-success.sample'] })).toBeVisible();
         await expect(page.getByText(screen['premium-confirm.5'])).toBeVisible();
         await capture('success');
-        await page.getByRole('link', { name: screen['premium-success.4'] }).click();
+        await page.goto(root + '/success?plan=monthly&lang=' + locale);
+        await expect(page.getByRole('heading', { name: screen['premium-success.2'] })).toBeVisible();
+        await expect(page.getByRole('heading', { name: screen['premium-success.sample'] })).toHaveCount(0);
+        await page.getByRole('link', { name: screen['premium-success.back'] }).click();
         await expect(profile).toHaveValue(person);
+        await preview().click();
         await expect(reading()).toHaveText(initialReading ?? '');
 
         await page.goto(root + '/year-2027?lang=' + locale);

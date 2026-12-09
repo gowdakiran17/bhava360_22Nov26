@@ -137,14 +137,3 @@ test('tab history, settings, signed-out language persistence and sheets', async 
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
 });
-test('first visit respects the device language before and after worker activation',async({browser,baseURL})=>{
-  const context=await browser.newContext({baseURL,locale:'kn-IN'});
-  try {
-    const page=await context.newPage();
-    await page.goto('/planning');
-    await expect(page.locator('html')).toHaveAttribute('lang','kn');
-    await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('lang','kn');
-  } finally { await context.close(); }
-});

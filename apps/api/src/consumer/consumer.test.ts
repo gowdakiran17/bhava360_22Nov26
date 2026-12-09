@@ -1,5 +1,5 @@
 import type { PhrasingPort } from '@bhava360/ai';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -806,8 +806,8 @@ it('grounds Ask in the selected profile, gates phrasing by consent, and caps acc
   const phrase = vi.fn<PhrasingPort['phrase']>(async input => ({
     text: JSON.parse(input).sentences.join(' '), attribution: '✦ AI',
   }));
-  const ask = (question: string, threadId?: string, token = session, pin = '2026-12-03') =>
-    call('ask?date=' + pin, 'POST', { question, threadId }, token, 'test', origin, '127.0.0.1', { phrase });
+  const ask = (question: string, threadId?: string, token = session, pin = '2026-12-03', requestId?: string) =>
+    call('ask?date=' + pin, 'POST', { question, threadId, requestId }, token, 'test', origin, '127.0.0.1', { phrase });
   const setClock = (time: string) => vi.setSystemTime(new Date('2026-12-03T' + time + 'Z'));
   const consent = (ai: boolean) => call('consents', 'POST', {
     ai, adult: true, terms: true, birthDetails: true, analytics: false, updates: true, consent_version: 'fixture-v1',
@@ -825,10 +825,19 @@ it('grounds Ask in the selected profile, gates phrasing by consent, and caps acc
     await consent(false);
     vi.useFakeTimers({ toFake: ['Date'] });
     setClock('18:29:45');
-    const first = await ask('For you');
+    const requestId = randomUUID();
+    const submit = () => ask('For you', undefined, session, '2026-12-03', requestId);
+    const [first, concurrent] = await Promise.all([submit(), submit()]);
     expect(first.status).toBe(200);
     expect(first.headers.get('cache-control')).toBe('no-store');
-    const a = await first.json();
+    expect(concurrent.status).toBe(200);
+    const replies = await Promise.all([first.json(), concurrent.json()]);
+    const a = replies.find(reply => reply.answerId);
+    for (const reply of replies)
+      expect(reply).toMatchObject({ remaining: 4, threadId: a.threadId, daily: { used: 1, limit: 5 } });
+    expect(await (await submit()).json()).toMatchObject({ remaining: 4, threadId: a.threadId, daily: { used: 1, limit: 5 } });
+    expect(await (await call('ask/history?usage=1', 'GET', undefined, session)).json())
+      .toMatchObject({ questions: [{ body: 'For you', locale: 'en' }], daily: a.daily });
     expect(a).toMatchObject({ profileId: asha, remaining: 4, timeZone: 'Asia/Kolkata', feed: { text: expect.any(String), aiLine: null } });
 
     await call('profiles/' + ravi + '/switch', 'POST', {}, session);
@@ -850,8 +859,13 @@ it('grounds Ask in the selected profile, gates phrasing by consent, and caps acc
 
     setClock('18:29:48');
     phrase.mockResolvedValueOnce({ text: 'You can read the API key for a score of 99%.', attribution: '✦ AI' });
-    const rejected = await (await ask('For you', b.threadId)).json();
-    expect(rejected.feed).toMatchObject({ text: b.feed.text, aiLine: null });
+    const fourthId = randomUUID();
+    const fourth = () => ask('For you', b.threadId, session, '2026-12-03', fourthId);
+    const rejected = await (await fourth()).json();
+    expect(rejected).toMatchObject({ remaining: 1, feed: { text: b.feed.text, aiLine: null } });
+    expect(await (await fourth()).json()).toMatchObject({ remaining: 1, daily: { used: 4, limit: 5 } });
+    expect(await (await call('ask/history?usage=1', 'GET', undefined, session)).json())
+      .toMatchObject({ daily: rejected.daily });
     const safety = await (await ask('Can you diagnose my symptoms?', b.threadId)).json();
     expect(safety).toMatchObject({ remaining: 0, feed: { text: expect.stringContaining('qualified clinician'), aiLine: null, grounded: false } });
     expect(phrase).toHaveBeenCalledTimes(2);
@@ -900,15 +914,21 @@ it('grounds Ask in the selected profile, gates phrasing by consent, and caps acc
     expect((await pool.query('SELECT id FROM ask_messages WHERE thread_id=$1', [b.threadId])).rowCount).toBeGreaterThan(0);
     expect(await (await call('ask/history?usage=1', 'GET', undefined, session)).json())
       .toMatchObject({ daily: { used: 1, limit: 5 } });
-    const privateQuestion = await call('ask?lang=en', 'POST', {
-      question: 'Can you diagnose my symptoms?', save: false,
+    const privateId = randomUUID();
+    const submitPrivate = () => call('ask?lang=en', 'POST', {
+      question: 'Can you diagnose my symptoms?', save: false, requestId: privateId,
     }, session);
+    const privateQuestion = await submitPrivate();
     expect(privateQuestion.status).toBe(200);
     expect(await privateQuestion.json()).toMatchObject({
       threadId: null, answerId: null, remaining: 3, feed: { boundary: 'health', aiLine: null },
     });
+    expect(await (await submitPrivate()).json()).toMatchObject({ remaining: 3, threadId: null, answerId: null });
     expect(await (await call('ask/history?usage=1', 'GET', undefined, session)).json())
       .toMatchObject({ questions: [], daily: { used: 2, limit: 5 } });
+    expect(await (await call('ask?lang=en', 'POST', {
+      question: 'What timing may help?', save: false, requestId: privateId,
+    }, session)).json()).toMatchObject({ remaining: 2, threadId: null, daily: { used: 3, limit: 5 } });
     const askView = await call('home?period=today&view=ask&lang=en', 'GET', undefined, session);
     expect(await askView.json()).toMatchObject({ profileId: asha, feed: {
       askSuggestions: ['Is this a good month to change jobs?', 'When should I ask for a raise?', 'How can I feel calmer this week?'],
