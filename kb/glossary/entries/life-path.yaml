@@ -19,6 +19,7 @@ aliases:
 reference_rules: []
 used_by:
 - numerology.ank-jyotish.check-mobile-number-distinct-destiny-match
+- numerology.ank-jyotish.check-personal-baby-name-ruler-compatibility
 - numerology.chaldean.life-path
 - numerology.pythagorean.check-personal-baby-name-name-root
 - numerology.pythagorean.life-path

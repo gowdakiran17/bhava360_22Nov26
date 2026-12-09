@@ -18,4 +18,5 @@ aliases:
 - name number
 reference_rules: []
 used_by:
+- numerology.ank-jyotish.check-personal-baby-name-ruler-compatibility
 - numerology.pythagorean.check-personal-baby-name-name-root
