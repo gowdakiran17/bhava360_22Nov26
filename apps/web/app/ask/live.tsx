@@ -674,7 +674,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
           <Button variant="ghost" onClick={() => {
             if (window.confirm(c.askHistoryConfirm)) void loadHistory(undefined, true);
           }}>{c.askFrameDelete}</Button>
-          {saveQuestions && <small>{c.askFrameSaved}</small>}
+          {saveChoice.current !== false && <small>{c.askFrameSaved}</small>}
         </> : <p>{c.askHistoryEmpty}</p>}
       </>}
     </Sheet>
