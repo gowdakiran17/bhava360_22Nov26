@@ -1,9 +1,10 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { catalogue } from '../packages/i18n/src';
 
-const root = '/chart/transits';
+const root = galleryOrigin + '/chart/transits';
 const dir = 'artifacts/screens/S21';
 
 test.beforeAll(async () => { await mkdir(dir, { recursive: true }); });

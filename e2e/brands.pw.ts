@@ -69,7 +69,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
 
 test('the sample keeps the life-area toggle and list scroll after opening a reading', async ({ page }) => {
   const { common, text } = brandsCatalogue('en');
-  await page.goto('/more/brands/cars?sample=1');
+  await page.goto(galleryOrigin + '/more/brands/cars?sample=1');
   const search = page.getByRole('searchbox', { name: text('brandsSearch') });
   await search.fill('Citroen');
   await expect(page.locator('.car-row')).toHaveText(/Citroën/);
