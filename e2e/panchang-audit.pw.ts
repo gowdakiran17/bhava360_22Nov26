@@ -108,8 +108,11 @@ for (const [locale, yoga] of [['kn', 'ಶೋಭನ'], ['hi', 'शोभन']] as
     const strip = page.locator('#home-sky');
     await expect(strip).toContainText(yoga, { timeout: 15000 });
     const clock = localizedDateTime(locale, { timeZone: home.timeZone, hour: 'numeric' });
-    await expect(strip.locator('.today-tiles').getByText(yoga, { exact: true }).locator('..'))
-      .toContainText(clock(new Date(home.feed!.panchang.yoga.until!)));
+    const sunriseYogaEnd = Date.parse(home.feed!.panchang.sunriseYoga.until);
+    const roundedEnd = Math.round(sunriseYogaEnd / 60_000) * 60_000;
+    const tile = strip.locator('.today-tiles').getByText(yoga, { exact: true }).locator('..');
+    await expect(tile).toContainText(clock(roundedEnd));
+    await expect(tile).toContainText(home.feed!.panchang.nextYoga!.name);
     await expect(strip).not.toContainText(/\b(?:am|pm|ist)\b/i);
 
     await page.goto('/panchang?lang=' + locale);
