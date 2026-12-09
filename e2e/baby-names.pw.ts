@@ -375,7 +375,11 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await expect(page.locator('.rpt-hero > p').nth(1)).toContainText(c.rptHeroSteady);
       await expect(page.locator('.rpt-spelling')).toHaveCount(1);
       await expect(page.locator('.rpt-spelling').locator('..')).not.toContainText(c.comingSoon);
-      await expect(page.locator('.rpt-components')).toContainText('09, 06, 1978 → 25 → 7; 9 + 6 + 7 = 22');
+      const calculation = page.locator('.rpt-components');
+      await expect(calculation).toHaveText('09 → 9, 06 → 6, 1978 → 25 → 7; 9 + 6 + 7 = 22');
+      expect(await calculation.evaluate(line => line.scrollWidth)).toBeLessThanOrEqual(
+        await calculation.evaluate(line => line.clientWidth),
+      );
       await expect(page.locator('.rpt-box[data-primary]').locator(':scope > :first-child')).toHaveText(c.rptNameLabel);
       await expect(page.locator('.rpt-padas [data-child][data-name]')).toContainText('Hi');
       const sections = await page.locator('.rpt-content > section > h2, .rpt-content > details > summary').allTextContents();

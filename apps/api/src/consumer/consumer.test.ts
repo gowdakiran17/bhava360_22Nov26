@@ -717,7 +717,7 @@ it('serves live Baby names for the session-owned active child without sending na
   const padas = ['Go', 'Sa', 'Si', 'Su'].map((sound, index) => ({
     starId: 'vedic.nakshatras.shatabhisha', star: shatabhisha, pada: index + 1, sound, sign: aquarius,
   }));
-  const jupiter = '3 is traditionally linked with the Jupiter and can point to expression, learning and sharing what one knows.';
+  const jupiter = '3 is traditionally linked with Jupiter and can point to expression, learning and sharing what one knows.';
   expect(checkedName).toEqual({
     profileId: outputs[1].profileId,
     check: {

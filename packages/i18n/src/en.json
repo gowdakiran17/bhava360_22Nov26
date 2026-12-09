@@ -1290,7 +1290,6 @@
   "rptChildNumbers": "Your child’s numbers",
   "rptLifePath": "Life-path (Western method)",
   "rptBirthDay": "Birth-day number",
-  "rptComponents": "{date}: {day}, {month}, {year}; {sum} = {total}",
   "rptRulerTradition": "Indian numerology gives each number a ruling planet. This report borrows those planets and their natural friendships to compare the name number with the birth numbers. It is a gentle tradition to reflect on, not a verdict.",
   "rptPairLife": "Name number with life-path",
   "rptPairDay": "Name number with birth-day number",

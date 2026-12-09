@@ -118,7 +118,6 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
         ...(item.weights.length > 1 ? [item.weights.join(' + ')] : []),
         shortSteps(item.steps),
       ].join(' = ');
-  const birthDate = dates(n.birthDate + 'T12:00:00Z', 'UTC');
   const heroTone = n.lifePathPairing?.tone;
   const heroText = heroTone && {
     supportive: c.rptHeroSupportive, steady: c.rptHeroSteady, care: c.rptHeroCare,
@@ -132,8 +131,6 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
     { sound: childSound },
   ) : null;
   const [year, month, day] = n.birthDate.split('-');
-  const component = (digits: string, chain: number[]) =>
-    [digits, ...chain.filter((_, index) => index > 0 || chain[0] !== Number(digits))].join(' → ');
   const [monthSteps, daySteps, yearSteps] = n.components;
   const componentSum = [daySteps, monthSteps, yearSteps].map(chain => chain.at(-1)).join(' + ');
   const reportName = (number: number, ruler: string) => `${number} ${planet(c, ruler)}`;
@@ -213,10 +210,12 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
         <NumberBox value={n.lifePath.value} label={c.rptLifePath} />
         <NumberBox value={n.birthday.value} label={c.rptBirthDay} />
       </div>
-      <p className="rpt-components">{format(c.rptComponents, {
-        date: birthDate, day: component(day, daySteps), month: component(month, monthSteps),
-        year: component(year, yearSteps), sum: componentSum, total: shortSteps(n.lifePath.steps),
-      })}</p>
+      <p className="rpt-components">
+        <span>{day} → {shortSteps(daySteps.length === 1 ? daySteps : daySteps.slice(1))},</span>{' '}
+        <span>{month} → {shortSteps(monthSteps.length === 1 ? monthSteps : monthSteps.slice(1))},</span>{' '}
+        <span>{[year, ...yearSteps.slice(1)].join(' → ')};</span>{' '}
+        <span>{componentSum} = {shortSteps(n.lifePath.steps)}</span>
+      </p>
       <p>{c.rptRulerTradition}</p>
       {pairings.map(({ label, value, pair }) => <div className="rpt-pair" key={label}>
         <div className="rpt-summary-row">

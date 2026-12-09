@@ -1407,6 +1407,8 @@
 .rpt-letters > div[data-vowel] { background: var(--names-selection); }
 .rpt-letters dd { color: var(--goldtext); font-weight: 750; }
 .rpt-legend { display: flex; gap: 4px; flex-wrap: wrap; }
+.rpt-components { text-wrap: balance; }
+.rpt-components > span { display: inline-block; white-space: nowrap; }
 .rpt-pair p { margin-top: 4px; }
 .rpt-theme { display: flex; gap: 8px; align-items: start; }
 .rpt-spelling small { display: block; }
