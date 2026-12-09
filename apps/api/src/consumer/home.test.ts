@@ -489,3 +489,14 @@ it('returns a Tough headline and five action details after all of today’s wind
     expect(life?.actions.every(action => action.detail && !action.detail.includes('Coming soon'))).toBe(true);
   }
 }, 180000);
+
+it('keeps the Work headline and major decision row aligned for a supportive window', async () => {
+  const result = await buildHome(profile(0), 'today', 'en', new Set(), true, 'test', null,
+    new Date('2026-12-09T07:00:00Z'), undefined, { areas: ['work'], topics: [], area: 'work' });
+  const work = result.feed?.lifeArea;
+  const decision = work?.actions.find(row => row.title === 'Resign, accept an offer, ask for a raise');
+  expect(decision).toMatchObject({ tone: 'Supportive', detail: expect.any(String) });
+  expect(work?.headline).toContain(decision!.detail);
+  const headlineCard = [work?.headline, work?.hold].join(' ');
+  expect(headlineCard).not.toMatch(/(?:resigning|signing an offer|asking for a raise).*another day/i);
+}, 180000);

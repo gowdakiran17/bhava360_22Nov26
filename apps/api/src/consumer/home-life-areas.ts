@@ -120,7 +120,8 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, environ
   const range = (window: HomeRange) => time.formatRange(new Date(window.startUtc), new Date(window.endUtc));
   const on = (instant: string) => time.format(new Date(instant));
   const routineWindow = routine.find(window => Date.parse(window.endUtc) > now);
-  const selected = newStarts[0] ?? (area === 'tough' ? routineWindow : undefined);
+  const startWindow = newStarts[0];
+  const selected = startWindow ?? (area === 'tough' ? routineWindow : undefined);
   const later = next && { nextDay: date.format(new Date(next.startUtc)), window: range(next) };
   const tithi = glossaryTerm(day.tithi.name.toLowerCase(), locale) ?? day.tithi.name;
   const params: Record<string, string> = {
@@ -144,19 +145,19 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, environ
   }
   const suffix = area === 'work' || area === 'business' || area === 'tough' || area === 'family' ? area : undefined;
   const toughHold = area === 'tough' ? copy('tough-hold') ?? c.homeV14ToughHold : undefined;
-  const headline = area === 'work' ? selected ? copy(selected.tone === 'Supportive' ? 'work-answer-good' : 'work-answer-steady',
-    { window: range(selected) }) : later ? copy('work-answer-later') : undefined
+  const headline = area === 'work' ? startWindow ? copy(startWindow.tone === 'Supportive' ? 'work-answer-good' : 'work-answer-steady',
+    { window: range(startWindow) }) : later ? copy('work-answer-later') : undefined
     : area === 'tough' ? selected ? fill(c.homeV14ToughWindow, { window: range(selected) })
       : later ? fill(c.homeV14ToughLater, later) : toughHold
     : area === 'business' || area === 'family' ? copy(area + '-answer') : !area ? copy('low-answer') : undefined;
-  const hold = area === 'work' && !selected && later ? copy('work-sub-later')
+  const hold = area === 'work' ? startWindow ? undefined : later ? copy('work-sub-later') : copy('work-hold')
     : suffix === 'tough' && selected && hasBirthTime ? toughHold
-    : suffix === 'work' || (suffix === 'business' && later) ? copy(suffix + '-hold') : undefined;
+    : suffix === 'business' && later ? copy('business-hold') : undefined;
   const laterAction = later ? fill(c.homeV14ActionLater, later) : c.homeV14ActionHold;
   function action(id: string, mode: 'start' | 'routine', variant = ''): Action | undefined {
     const title = copy('act-' + id + '-title');
     if (!title) return;
-    const window = mode === 'start' ? newStarts[0] : routineWindow;
+    const window = mode === 'start' ? startWindow : routineWindow;
     return window ? { title, detail: range(window), tone: window.tone } : {
       title, detail: (later && variant ? copy('act-' + id + '-text' + variant) : undefined) ?? laterAction,
       tone: later ? 'another' : undefined,
@@ -173,7 +174,6 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, environ
     const followup = window ? copy('act-tough-followup-text', { window }) : undefined;
     const hard = morning ? copy('act-tough-hard-text') : undefined;
     const rest = day.sunsetUtc && copy('act-tough-rest-text', { time: on(day.sunsetUtc) });
-    const newStart = newStarts[0];
     return [
       { title: c.homeV14ToughDoctor, detail: doctor ?? [c.homeV14ToughDoctorNote, window || later ? windowNote : undefined].filter(Boolean).join(' ') },
       { title: c.homeV14ToughFollowup, detail: followup ?? [windowNote, c.homeV14ToughFollowupNote].join(' '),
@@ -181,8 +181,8 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, environ
       { title: c.homeV14ToughHard, detail: [windowNote, hard ?? c.homeV14ToughHardNote].join(' '),
         tone: routineWindow?.tone ?? (later ? 'another' : undefined) },
       { title: c.homeV14ToughRest, detail: rest || c.homeV14ToughRestNote },
-      { title: c.homeV14ToughBig, detail: newStart ? range(newStart) : laterAction,
-        tone: newStart?.tone ?? (later ? 'another' : undefined) },
+      { title: c.homeV14ToughBig, detail: startWindow ? range(startWindow) : laterAction,
+        tone: startWindow?.tone ?? (later ? 'another' : undefined) },
     ];
   }
   function prompt(key: string) {

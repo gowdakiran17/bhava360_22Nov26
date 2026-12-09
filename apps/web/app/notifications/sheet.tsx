@@ -6,6 +6,7 @@ import { BottomNav, Button, Card, GlyphIcon, Sheet, Skeleton } from '@bhava360/u
 import { civilDay, consumerScope, consumerStorageKey } from '../../lib/consumer-device';
 import { timeRangeFormatter } from '../../lib/time-range';
 import { consumerFetch } from '../../lib/consumer-fetch';
+import { homeQuery, readHomeChoice } from '../home/choice';
 import { chartReminderChange, migrateChartReminder, readChartReminder } from '../chart/reminder';
 import { meReminderChange, readMeReminders } from '../more/me/data';
 import { planningPreferenceChange, readPlanningPreference, usePlanningPreference } from '../planning/reminders';
@@ -108,8 +109,17 @@ export function useNotifications(locale: Locale, active: string | null | undefin
         },
       }));
     };
-    const home = get<NoticeFeeds['home']>('home?period=today', locale, signal).then(value =>
-      update({ home: value?.profileId === profile ? value : undefined }));
+    const choice = inbox ? readHomeChoice(localStorage, profile) : null;
+    const area = choice?.areas[0];
+    const homePath = choice && area ? homeQuery(choice, area) : 'home?period=today';
+    const home = get<NoticeFeeds['home']>(homePath, locale, signal).then(value => {
+      const matching = value?.profileId === profile ? value : undefined;
+      if (inbox && matching?.feed && (!area || matching.feed.lifeArea?.area !== area)) {
+        update({ home: { ...matching, feed: { ...matching.feed, lifeArea: undefined } } });
+      } else {
+        update({ home: matching });
+      }
+    });
     const dasha = get<NoticeFeeds['dasha']>('dasha', locale, signal).then(value =>
       update({ dasha: value?.profileId === profile ? value : undefined }));
     const festivalPath = 'festivals?calendarProfile=' + encodeURIComponent(calendar);
@@ -117,14 +127,16 @@ export function useNotifications(locale: Locale, active: string | null | undefin
       type FestivalFeed = NoticeFeeds['festivals'][number];
       const first = await get<FestivalFeed>(festivalPath, locale, signal);
       if (signal.aborted || first?.profileId !== profile || !first.localDate) return update({ festivals: [] });
-      const tomorrow = addDays(first.localDate, 1).slice(0, 7);
-      const next = tomorrow === first.month ? undefined
-        : await get<FestivalFeed>(festivalPath + '&month=' + tomorrow, locale, signal);
-      update({ festivals: next?.profileId === profile ? [first, next] : [first] });
+      const offsets = inbox ? [-14, 14] : [1];
+      const months = new Set(offsets.map(offset => addDays(first.localDate, offset).slice(0, 7)));
+      months.delete(first.month);
+      const adjacent = await Promise.all([...months].map(month =>
+        get<FestivalFeed>(festivalPath + '&month=' + month, locale, signal)));
+      update({ festivals: [first, ...adjacent.filter((feed): feed is FestivalFeed => feed?.profileId === profile)] });
     })();
     void Promise.all([home, dasha, festivals]).then(() => update({}, true));
     return () => controller.abort();
-  }, [profile, locale, calendar, dayRevision]);
+  }, [profile, locale, calendar, dayRevision, inbox]);
 
   useEffect(() => {
     if (!profile || eclipseReminder !== 'on') return;
@@ -176,13 +188,16 @@ export function useNotifications(locale: Locale, active: string | null | undefin
   const home = feeds.home;
   const rahu = home?.feed?.times?.traditional?.rahuKaal;
   const today: Notice[] = [];
-  if (inbox && home?.feed?.headline) today.push({ id: 'day-ready', title: c.homeFigDayReady, detail: home.feed.headline, href: '/?lang=' + locale });
-  if (inbox && home && rahu && clock && Date.parse(rahu.startUtc) > clock.getTime()) {
-    today.push({ id: 'rahu-soon', title: c.homeFigRahuSoon,
+  if (inbox && day && home?.localDate === day && home.feed) {
+    today.push({ id: 'day-ready', date: day, title: c.homeFigDayReady,
+      detail: home.feed.lifeArea?.headline ?? c.homeFigInboxNeutral, href: '/?lang=' + locale });
+  }
+  if (inbox && day && home?.localDate === day && rahu && clock && Date.parse(rahu.startUtc) > clock.getTime()) {
+    today.push({ id: 'rahu-soon', date: day, title: c.homeFigRahuSoon,
       detail: timeRangeFormatter(locale, home.timeZone)(rahu), href: '/?view=now&lang=' + locale });
   }
   return {
-    today, items: items.filter(item => !history[item.id]?.cleared), calendarReady,
+    today, day, items: items.filter(item => !history[item.id]?.cleared), calendarReady,
     bellLabel: c.settingsNotifications,
     bellDescription: unseen.length ? copy.unread : undefined,
     onBell: () => setOpened({ profile, ids: new Set() }),
@@ -212,7 +227,7 @@ export function useNotifications(locale: Locale, active: string | null | undefin
 }
 
 export function NotificationsInbox({ locale }: { locale: Locale }) {
-  const { today, items, calendarReady } = useNotifications(locale, undefined, { inbox: true });
+  const { today, day, items, calendarReady } = useNotifications(locale, undefined, { inbox: true });
   const c = catalogue(locale);
   const [filter, setFilter] = useState<'all' | 'reminders' | 'festivals'>('all');
   const tabs = [['all', c.namesAll], ['reminders', c.meReminders], ['festivals', c.festivalsTab]] as const;
@@ -241,8 +256,9 @@ export function NotificationsInbox({ locale }: { locale: Locale }) {
         <Button key={key} variant={filter === key ? 'primary' : 'secondary'} aria-pressed={filter === key}
           onClick={() => setFilter(key)}>{label}</Button>)}</div>
       {!calendarReady && !items.length && !today.length && <Skeleton label={c.devGalleryAlerts} />}
-      <Card title={c.today}>{list(filter === 'all' ? today : [])}</Card>
-      <Card title={c.homeFigEarlier}>{list(visible)}</Card>
+      <Card title={c.today}>{list([...(filter === 'all' ? today : []), ...visible.filter(item => item.date === day)])}</Card>
+      <Card title={c.homeFigInboxUpcoming}>{list(day ? visible.filter(item => item.date > day) : [])}</Card>
+      <Card title={c.homeFigEarlier}>{list(day ? visible.filter(item => item.date < day) : [])}</Card>
       <a href={'/more/me?lang=' + locale + '#me-reminders'}>{c.settingsNotifications} ›</a>
     </div>
     <BottomNav label={c.navigation} active="home" labels={nav} hrefs={hrefs} />
