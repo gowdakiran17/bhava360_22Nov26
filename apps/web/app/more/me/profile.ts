@@ -59,4 +59,4 @@ export function formatProfile(
   };
 }
 
-export type EditableBirth = Pick<AccountProfile, 'id' | 'local_date' | 'local_time' | 'time_precision'>;
+export type EditableBirth = Pick<AccountProfile, 'id' | 'local_date' | 'local_time' | 'time_precision'> & Partial<Pick<AccountProfile, 'display_name' | 'gender'>>;

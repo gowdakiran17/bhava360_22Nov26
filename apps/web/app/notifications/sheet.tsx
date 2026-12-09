@@ -205,6 +205,7 @@ export function useNotifications(locale: Locale, active: string | null | undefin
         <p>{copy.empty}</p>
         <a href={'/more/me?lang=' + locale + '#me-reminders'} onClick={close}>{c.meReminders}</a>
       </div>}
+      <a href={'/more/me?view=notifications&lang=' + locale} onClick={close}>{c.settingsNotifications} ›</a>
       {showInboxLink && <a href={'/notifications?lang=' + locale} onClick={close}>{c.homeFigOpenInbox}</a>}
     </Sheet>,
   };

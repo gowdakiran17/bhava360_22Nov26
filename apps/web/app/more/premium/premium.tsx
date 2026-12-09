@@ -218,7 +218,7 @@ export function Premium({ screen, locale, explicitLocale = false }: { screen: Sc
       </div>
     </> : <div className="premium-content premium-report">
       <div className="premium-topbar">
-        <a className="premium-button" href={href(root)}><GlyphIcon name="back" size={16} />{t('premiumReports')}</a>
+        <a className="premium-button" href={href(full ? '/more/reports' : root)}><GlyphIcon name="back" size={16} />{t('premiumReports')}</a>
         {profileButton}
       </div>
       {screen === 'success' ? <>

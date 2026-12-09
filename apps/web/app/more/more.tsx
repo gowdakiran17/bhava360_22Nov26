@@ -331,11 +331,7 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
             {c.moreSupport}
           </h2>
           <div className="more-support-card">
-            <button
-              className="more-support-row"
-              type="button"
-              onClick={() => setSheet(c.moreHelp)}
-            >
+            <button type="button" className="more-support-row" onClick={() => setSheet(c.moreHelp)}>
               <span className="more-support-icon more-help-icon">
                 <GlyphIcon name="help" size={19} />
               </span>

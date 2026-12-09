@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { catalogue } from '../packages/i18n/src';
+import { accountPremiumCopy, catalogue } from '../packages/i18n/src';
 
 async function checkLayout(page: Page) {
   await page.evaluate(() => document.fonts.ready);
@@ -27,7 +27,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
           await expect(page.getByRole('checkbox')).toHaveCount(0);
           await expect(page.getByRole('link', { name: c['legal.privacy'] })).toBeVisible();
         } else {
-          await expect(page.getByRole('heading', { level: 1 })).toHaveText(c[`legal.${name}`]);
+          await expect(page.getByRole('heading', { level: 1 })).toHaveText(accountPremiumCopy[locale][name === 'privacy' ? 'privacy-policy.title' : 'terms.title']);
           await expect(page.getByRole('link', { name: c.dsBack })).toBeVisible();
           await expect(page.getByRole('button', { pressed: true })).toBeVisible();
           await expect(page.getByText(c.footer, { exact: true })).toBeVisible();
@@ -50,7 +50,7 @@ test('sign-in notice link opens in the same tab and can return to sign-in', asyn
   await expect(page).toHaveURL(/\/privacy\?lang=en&from=signin$/);
   await page.route('**/consumer/session', route => route.fulfill({ status: 401 }));
   await page.getByRole('button', { name: catalogue('hi').hindi }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(catalogue('hi')['legal.privacy']);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(accountPremiumCopy.hi['privacy-policy.title']);
   await page.getByRole('link', { name: catalogue('hi').dsBack }).click();
   await expect(page).toHaveURL(/\/signin\?lang=hi$/);
 });

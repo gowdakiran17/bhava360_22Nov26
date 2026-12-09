@@ -21,7 +21,6 @@ export async function warmPremium(locale: string) {
   for (const person of Object.keys(people)) {
     await report(person, locale, 'hub');
     await report(person, locale, 'year');
-    await report(person, locale, 'areas');
   }
 }
 

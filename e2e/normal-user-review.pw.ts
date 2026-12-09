@@ -2,7 +2,7 @@ import { seedWorkChoices } from './fixtures/home-preferences';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
-import { catalogue, dashaCatalogue, decisionsPremiumCatalogue } from '../packages/i18n/src';
+import { accountPremiumCopy, catalogue, dashaCatalogue, decisionsPremiumCatalogue } from '../packages/i18n/src';
 import { consumerStorageKey } from '../apps/web/lib/consumer-device';
 import { mockLane } from './fixtures/decisions-premium';
 
@@ -275,11 +275,13 @@ test('Year Ahead preview shows a skeleton and restores the daily profile view on
   await page.goto('/more/premium/preview?lang=en');
   await expect(page.getByLabel(c.planningLiveLoading)).toBeVisible();
   finish();
-  await expect(page.locator('.premium-short li').first()).toBeVisible();
+  const reading = page.getByRole('heading', { name: accountPremiumCopy.en['premium-preview.sample'] })
+    .locator('..').locator('p');
+  await expect(reading).toHaveText(year.feed.summary.lines.join(' '));
   const storedView = () => page.evaluate(key => localStorage.getItem(key), consumerStorageKey);
   await expect.poll(storedView).toContain('view:premium:year-ahead:2027');
   expect(await storedView()).not.toMatch(/birthDate|birthTime"|birthInstant/);
   await page.reload();
-  await expect(page.locator('.premium-short li').first()).toBeVisible();
+  await expect(reading).toHaveText(year.feed.summary.lines.join(' '));
   expect(requests).toBe(1);
 });

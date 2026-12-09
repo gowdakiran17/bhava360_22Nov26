@@ -97,3 +97,5 @@
   color: var(--plum);
   font-size: .85rem;
 }
+.legal-section { border: 1px solid var(--line); border-radius: 12px; margin-block: 12px; padding: 12px; }
+.legal-section h2 { margin: 0 0 4px; font-size: 16px; }
