@@ -248,7 +248,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
     {section('season', area ? c.homeFigSeason : c.homeV14LowPeriodsTitle, <>
       {model.unknown ? <div className="v14-dashed"><strong>{c.homeV14PeriodsNeedTitle}</strong>
         <p>{c.homeV14PeriodsNeedBody}</p>{addTime}</div> : periods?.length ? periods.map(item =>
-          <div key={item.label} className="today-chapter"><strong>{item.title}</strong><p>{item.detail ?? c.comingSoon}</p>
+          <div key={item.label} className="today-chapter">{item.label === c.homeV13Sub && <small>{item.label}</small>}<strong>{item.title}</strong><p>{item.detail ?? c.comingSoon}</p>
             {item.date && <div className="today-date-pills"><span>{item.date}</span></div>}
           </div>) : missing}
       {shifts?.length ? shifts.map(item => <div className="today-shift" key={item.icon}>

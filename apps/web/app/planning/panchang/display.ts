@@ -71,13 +71,21 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
   c.panDaylight = p.sunriseUtc && p.sunsetUtc
     ? c.panDaylightLive.replace('{duration}', duration(p.sunriseUtc, p.sunsetUtc, locale))
     : absent;
+  const endTime = limbEndFormatter(locale, data.timeZone, p.nextSunriseUtc);
+  const until = (end: string) => c.panUntilTime.replace('{time}', endTime(end));
+  const firstYoga = p.sunriseYoga ?? p.yoga;
+  const nextYoga = p.nextYoga;
+  const sunriseYoga = [until(firstYoga.endUtc),
+    nextYoga && c.panThenLimb.replace('{name}', nextYoga.name).replace('{time}', endTime(nextYoga.endUtc))]
+    .filter(Boolean).join(', ');
   c.panTithiTitle = p.tithi.name;
   c.panNakshatraTitle = p.nakshatra.name;
-  c.panYogaTitle = p.yoga.name;
+  c.panYogaTitle = firstYoga.name;
   c.panKaranaTitle = p.karana.name;
   c.panVaraTitle = p.vara ?? absent;
-  for (const [part, limb] of [['Tithi', p.tithi], ['Nakshatra', p.nakshatra], ['Yoga', p.yoga], ['Karana', p.karana]] as const)
-    c[`pan${part}Text`] = c.panUntilTime.replace('{time}', time(limb.endUtc));
+  for (const [part, limb] of [['Tithi', p.tithi], ['Nakshatra', p.nakshatra], ['Karana', p.karana]] as const)
+    c[`pan${part}Text`] = until(limb.endUtc);
+  c.panYogaText = sunriseYoga;
   const varaInterval = p.varaInterval && Date.parse(p.varaInterval.startUtc) < Date.parse(p.varaInterval.endUtc)
     ? p.varaInterval : null;
   const beforeSunrise = p.sunriseUtc && Date.parse(data.instantUtc) < Date.parse(p.sunriseUtc);
@@ -124,13 +132,6 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
   c.panWeek = civil(week[0].date, { day: 'numeric', month: 'short' }) + ' – '
     + civil(week[6].date, { day: 'numeric', month: 'short' });
   const windows = p.windows;
-  const endTime = limbEndFormatter(locale, data.timeZone, p.nextSunriseUtc);
-  const until = (end: string) => c.panUntilTime.replace('{time}', endTime(end));
-  const firstYoga = p.sunriseYoga ?? p.yoga;
-  const nextYoga = p.nextYoga;
-  const sunriseYoga = [until(firstYoga.endUtc),
-    nextYoga && c.panThenLimb.replace('{name}', nextYoga.name).replace('{time}', endTime(nextYoga.endUtc))]
-    .filter(Boolean).join(', ');
   const details = (limb: { name: string; startUtc: string; endUtc: string }, meaning?: string) => ({
     name: limb.name, times: [limb.startUtc, limb.endUtc]
       .map(instant => dateLabel(instantDate(instant)) + ', ' + time(instant)).join(' – '),

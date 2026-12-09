@@ -254,7 +254,7 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, environ
     ![windows.rahuKaal, ...day.durmuhurta, ...vishti].some(block => overlaps(item, block)));
   const hora = showHora?.hora ?? nextHora ?? leftOut;
   const planet = hora && (glossaryTerm(hora.lord, locale) ?? hora.lord);
-  const earlier = hora && windows?.hora.findLast(item => item.lord === hora.lord && Date.parse(item.endUtc) <= now);
+  const earlier = hora && windows?.hora.filter(item => item.lord === hora.lord && Date.parse(item.endUtc) <= now).at(-1);
   const displayHora = hora && planet && (earlier && (showHora || nextHora)
     ? fill(c.homeNextHora, { planet, earlier: range(earlier), next: range(hora) })
     : showHora || nextHora ? c.homeV14HoraLine
