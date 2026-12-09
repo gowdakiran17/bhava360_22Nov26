@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { createHash } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { execFile, spawn } from 'node:child_process';
@@ -37,7 +38,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       test(`Brands ${state} ${locale} ${theme}`, async ({ page }) => {
         const { common, text } = brandsCatalogue(locale);
         await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-        await page.goto('/dev/gallery/brands' + path + '?lang=' + locale);
+        await page.goto(galleryOrigin + '/dev/gallery/brands' + path + '?lang=' + locale);
         await page.evaluate(() => document.fonts.ready);
         if (path === '/cars' || state === 'toyota' || state === 'maruti' || state === 'unknown-time') {
           await expect(page.locator('.brands-shell')).toHaveCSS('background-color',
@@ -68,7 +69,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
 
 test('the sample keeps the life-area toggle and list scroll after opening a reading', async ({ page }) => {
   const { common, text } = brandsCatalogue('en');
-  await page.goto('/more/brands/cars?sample=1');
+  await page.goto(galleryOrigin + '/more/brands/cars?sample=1');
   const search = page.getByRole('searchbox', { name: text('brandsSearch') });
   await search.fill('Citroen');
   await expect(page.locator('.car-row')).toHaveText(/Citroën/);
@@ -412,21 +413,21 @@ test('an API-only fixture profile switch refreshes the car band counts and cache
 for (const theme of ['light', 'dark'] as const) {
   test(`D16 ${theme} shows the separate list and compact detail readings`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-    await page.goto('/dev/gallery/brands/cars?lang=en');
+    await page.goto(galleryOrigin + '/dev/gallery/brands/cars?lang=en');
     await page.evaluate(() => document.fonts.ready);
     const comfort = page.locator('#vehicle-comfort');
     await expect(comfort.getByText('Supportive', { exact: true })).toBeVisible();
     await expect(comfort.locator('.car-comfort-mark[data-tone=good]')).toHaveCount(2);
     await page.screenshot({ path: `${dir}/d16-list-en-${theme}-390x844.png`, animations: 'disabled', scale: 'css' });
 
-    await page.goto('/dev/gallery/brands/maruti?lang=en');
+    await page.goto(galleryOrigin + '/dev/gallery/brands/maruti?lang=en');
     await page.evaluate(() => document.fonts.ready);
     const compact = page.getByRole('link', { name: /Vehicle comfort for you/ });
     await expect(compact).toHaveAttribute('href', /\/dev\/gallery\/brands\/cars\?lang=en#vehicle-comfort$/);
     await expect(compact).toBeVisible();
     await page.screenshot({ path: `${dir}/d16-maruti-en-${theme}-390x844.png`, animations: 'disabled', scale: 'css' });
 
-    await page.goto('/dev/gallery/brands/comfort-states?lang=en');
+    await page.goto(galleryOrigin + '/dev/gallery/brands/comfort-states?lang=en');
     const neutral = page.locator('#vehicle-comfort-state-1 .car-comfort-mark[data-tone=neutral]');
     const strained = page.locator('#vehicle-comfort-state-2 .car-comfort-mark[data-tone=strained]');
     await expect(neutral.locator('svg circle')).toHaveCount(1);

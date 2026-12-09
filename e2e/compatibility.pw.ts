@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { consumerStorageKey } from '../apps/web/lib/consumer-device';
 import { mkdir } from 'node:fs/promises';
 import { execFile, spawn } from 'node:child_process';
@@ -38,7 +39,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const prefix = `${dir}/compat-${locale}-${theme}`;
       const requests = monitorRequests(page);
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.goto('/dev/gallery/compatibility?lang=' + locale);
+      await page.goto(galleryOrigin + '/dev/gallery/compatibility?lang=' + locale);
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator('main')).toHaveAttribute('lang', locale);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(c.compatTitle.replace('{pair}', c.compatPair));
@@ -130,8 +131,8 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     expect((await req.post('/consumer/profiles/' + asha + '/switch', { headers })).status()).toBe(200);
     await page.reload();
     await expect(page.getByText(c.compatPairEmpty)).toBeVisible();
-    await page.getByRole('button', { name: c.birthPreview, exact: true }).click();
-    const preview = page.getByRole('dialog', { name: c.birthPreview });
+    await page.getByRole('button', { name: c.compatCompareWithoutSaving, exact: true }).click();
+    const preview = page.getByRole('dialog', { name: c.compatCompareWithoutSaving });
     const partner = compatibilityPeople[1];
     async function selectDate(date: string) {
       const [year, month, day] = date.split('-');
@@ -171,7 +172,7 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     expect(await (await req.get('/consumer/profiles')).json()).toHaveLength(1);
 
     await page.goto('/more/baby-names?lang=en');
-    await page.getByRole('button', { name: c.birthPreview, exact: true }).click();
+    await page.getByRole('button', { name: c.compatCompareWithoutSaving, exact: true }).click();
     const childFixture = compatibilityPeople[2];
     await selectDate(childFixture.date);
     await preview.getByText(c.peopleUnknown, { exact: true }).click();
@@ -352,7 +353,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await page.evaluate(() => document.fonts.ready);
       await checkAccessibility(page);
       await page.screenshot({ path: `${dir}/compat-live-cards-${locale}-${theme}.png`, fullPage: true });
-      for (const title of [c.compatTemperament, c.compatMoon, c.compatAdditionalCheck, c.compatLifePair]) {
+      for (const title of [c.compatTemperament, c.compatMoon, c.compatMarsKuja, c.compatLifePair]) {
         const trigger = title === c.compatLifePair
           ? page.getByRole('region', { name: title }).getByRole('button')
           : page.getByRole('button', { name: title, exact: false });

@@ -1,4 +1,6 @@
 import { cookies, headers } from 'next/headers';
+import { notFound } from 'next/navigation';
+import { galleryEnabled } from '../../dev/gallery/access';
 import { resolveLocale } from '../../../lib/locale';
 
 export type BrandsQuery = Promise<{ lang?: string | string[]; date?: string | string[]; sample?: string | string[] }>;
@@ -9,11 +11,13 @@ export async function brandsPreferences(searchParams: BrandsQuery) {
     cookies(),
     headers(),
   ]);
+  const sampleLink = sample === '1';
+  if (sampleLink && !galleryEnabled(process.env.APP_ENV)) notFound();
   const query = typeof lang === 'string' ? lang : lang?.[0];
   return {
     locale: resolveLocale(query, preferences.get('bhava-lang')?.value, requestHeaders.get('accept-language') ?? ''),
     date: process.env.APP_ENV === 'test' && typeof date === 'string' ? date : undefined,
-    sampleLink: sample === '1' && ['development', 'test'].includes(process.env.APP_ENV ?? ''),
+    sampleLink,
     explicitLocale: query === 'en' || query === 'kn' || query === 'hi',
   };
 }

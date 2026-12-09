@@ -6,7 +6,7 @@ import { Badge } from './badges';
 import { formatters, hubAreas, type ReportProps } from './display';
 import type { Locale } from '@bhava360/i18n';
 
-export function ReportDetail({ c, localized, locale, kind, data, status }: ReportProps & {
+export function ReportDetail({ c, localized, locale, kind, data, status, sample }: ReportProps & {
   locale: Locale;
   kind: ReportKind;
   data: AreaReportDTO | null;
@@ -14,8 +14,10 @@ export function ReportDetail({ c, localized, locale, kind, data, status }: Repor
 }) {
   const content = useRef<HTMLElement>(null);
   const actions = useReportActions(c, content);
-  const title = kind === 'numerology' ? c.reportsProfile : kind === 'western' ? c.reportsWesternTitle
-    : c[hubAreas.find(area => area.slug === kind)!.title];
+  const area = hubAreas.find(area => area.slug === kind);
+  const title = area ? c[area.title] : kind === 'numerology' ? c.reportsProfile : c.reportsWesternTitle;
+  const sampleText = sample ? area ? c[area.teaser] : kind === 'numerology'
+    ? c.reportsProfileCopy : c.reportsWesternCopy : undefined;
   const system = kind === 'numerology' ? c.reportLivePythagorean : kind === 'western' ? c.reportLiveWesternSystem : c.reportsVedic;
   const { date, monthStamp, number } = formatters(locale, data?.timeZone ?? 'UTC');
   const dated = (value: string | { month: string } | null) => typeof value === 'string'
@@ -49,7 +51,7 @@ export function ReportDetail({ c, localized, locale, kind, data, status }: Repor
           </section>
           {!data?.feed ? (
             <div className="reports-panel reports-summary">
-              {data?.reason === 'time' ? birthTimeLink : <p>{unavailable}</p>}
+              {data?.reason === 'time' ? birthTimeLink : <p>{sampleText ?? unavailable}</p>}
             </div>
           ) : data.kind === 'numerology' || data.kind === 'western' ? (
             <section className="reports-section reports-stack">

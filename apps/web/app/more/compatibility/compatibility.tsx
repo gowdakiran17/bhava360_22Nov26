@@ -166,7 +166,7 @@ export function Compatibility({ locale, pair }: { locale: Locale; pair?: PairIds
         <Button className="compat-button" onClick={retry}>{c.homeLiveRetry}</Button>
       </> : <>
         <EmptyState title={c.compatPairEmpty} />
-        {view.active && <Button className="compat-button" onClick={() => setPreview({})}>{c.birthPreview}</Button>}
+        {view.active && <Button className="compat-button" onClick={() => setPreview({})}>{c.compatCompareWithoutSaving}</Button>}
       </>;
 
   return (
@@ -181,7 +181,7 @@ export function Compatibility({ locale, pair }: { locale: Locale; pair?: PairIds
       onAdd={add}
       unavailable={unavailable}
     >
-      <Sheet open={Boolean(preview)} title={c.birthPreview} closeLabel={c.closeSheet}
+      <Sheet open={Boolean(preview)} title={c.compatCompareWithoutSaving} closeLabel={c.closeSheet}
         onClose={() => setPreview(undefined)}>
         {preview && <>
           <p>{c.birthPreviewCopy}</p>
@@ -231,7 +231,7 @@ export function Compatibility({ locale, pair }: { locale: Locale; pair?: PairIds
         {view.active && <Button className="compat-button" onClick={() => {
           setSheet(undefined);
           setPreview({});
-        }}>{c.birthPreview}</Button>}
+        }}>{c.compatCompareWithoutSaving}</Button>}
       </Sheet>
     </CompatibilityView>
   );

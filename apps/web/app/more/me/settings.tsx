@@ -4,6 +4,7 @@ import { accountPremiumCopy, catalogue, decisionsPremiumCatalogue, type Locale }
 import { Button, Card, Sheet, useTheme } from '@bhava360/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AccountActions, AccountNotice, AccountRow, AccountScreen } from '../account-screen';
+import { versionLabel } from '../version';
 import { AccountStatus } from '../account-status';
 import { useAccount } from '../account';
 import { legalHref } from '../../legal/links';
@@ -111,7 +112,7 @@ export function AccountSettings({ locale, view, submit, consentSettings }: {
         <Button variant="ghost" disabled={offline || !active} onClick={() => setSheet('signout')}>{c.meSignOut}</Button>
         <a className="button ghost account-link-button" href={settingsHref('delete')}>{t['me.10']}</a>
       </AccountActions>
-      <small>{t['me.11']}</small>
+      <small>{versionLabel(account.locale)}</small>
     </>}
     {view === 'edit' && active && <fieldset disabled={offline}>
       <BirthForm key={active.id} profile={active} locale={account.locale} savedCity={account.city}

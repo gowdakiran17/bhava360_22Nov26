@@ -1,6 +1,6 @@
 'use client';
 
-import webPackage from '../../package.json';
+import { versionLabel } from './version';
 
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -354,7 +354,7 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
               <span className="more-support-copy">
                 <strong>{c.moreAbout}</strong>
                 <span className="more-description">
-                  {c.moreLaneVersion.replace('{version}', webPackage.version)}
+                  {versionLabel(locale)}
                 </span>
               </span>
               <GlyphIcon name="chev" size={16} />
@@ -379,7 +379,7 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
       >
         {sheet === c.moreAbout && <>
           <p>{c.moreLaneAbout}</p>
-          <p>{c.moreLaneVersion.replace('{version}', webPackage.version)}</p>
+          <p>{versionLabel(locale)}</p>
         </>}
         {sheet === c.moreHelp && <>
           <p>{c.moreLaneHelp}</p>

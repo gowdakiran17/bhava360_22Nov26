@@ -27,3 +27,4 @@ __pycache__/
 /apps/web/offline-assets.generated.json
 
 /scripts/geonames/cache/
+.next-screens/

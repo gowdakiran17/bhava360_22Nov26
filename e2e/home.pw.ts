@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { test, expect } from '@playwright/test';
 import { catalogue } from '../packages/i18n/src';
 
@@ -12,7 +13,7 @@ for (const lang of ['en', 'kn', 'hi'] as const) {
       });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
       for (const state of ['today', 'unknown-time']) {
-        await page.goto('/dev/gallery/home?lang=' + lang + '&state=' + state);
+        await page.goto(galleryOrigin + '/dev/gallery/home?lang=' + lang + '&state=' + state);
         await page.evaluate(() => document.fonts.ready);
         await expect(page.getByRole('heading', { name: c.homeV13Day, exact: true })).toBeVisible();
         await expect(page.locator('.today-week-strip a')).toHaveCount(7);
@@ -27,7 +28,7 @@ for (const lang of ['en', 'kn', 'hi'] as const) {
         await page.screenshot({ animations: 'disabled', path: filename + '-full.png' });
         await page.setViewportSize(phone);
       }
-      await page.goto('/dev/gallery/home?lang=' + lang);
+      await page.goto(galleryOrigin + '/dev/gallery/home?lang=' + lang);
       await page.evaluate(() => document.fonts.ready);
       await page.getByRole('button', { name: new RegExp(c.homeFullDay) }).click();
       const dialog = page.getByRole('dialog', { name: c.homeV13FullDay });
