@@ -46,10 +46,13 @@ export function EclipseDetails({ locale, profileId }: { locale: Locale; profileI
   return <>
     {!showNext && <p>{c.panEclipseNone}</p>}
     {rows.map(event => <section key={event.maximumUtc}>
-      <h3>{event.kind === 'solar' ? c.panEclipseSolar : c.panEclipseLunar}</h3>
+      <h3>{event.penumbral ? c.homePenumbral
+        .replace('{date}', localizedDateTime(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: data.timeZone })(new Date(event.maximumUtc)))
+        .replace('{time}', localizedDateTime(locale, { hour: 'numeric', timeZone: data.timeZone })(new Date(event.maximumUtc)))
+        : event.kind === 'solar' ? c.panEclipseSolar : c.panEclipseLunar}</h3>
       <p>{event.visible ? c.panEclipseVisible : c.panEclipseNotVisible}</p>
       <p>{range({ startUtc: event.firstContactUtc, endUtc: event.lastContactUtc }, 'always')}</p>
-      <p>{c.panEclipseMaximum.replace('{time}', format(new Date(event.maximumUtc)))}</p>
+      {!event.penumbral && <p>{c.panEclipseMaximum.replace('{time}', format(new Date(event.maximumUtc)))}</p>}
       {event.sutak && <p>{c.panEclipseSutak.replace('{times}', range(event.sutak, 'always'))}</p>}
     </section>)}
   </>;

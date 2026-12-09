@@ -196,3 +196,21 @@ it('restores the selected Home area offline and isolates the saved feed by profi
   await bootstrap();
   expect(savedConsumer(endpoint, 'kn')).toBeUndefined();
 });
+
+it('refreshes Asha’s Sky now timestamp during the same local day', async () => {
+  vi.setSystemTime(new Date('2026-12-09T12:45:00Z'));
+  await bootstrap();
+  const endpoint = 'transits?view=sky';
+  saveConsumer(deviceKey(endpoint, 'en')!, {
+    profileId: 'asha', instantUtc: '2026-12-09T12:45:00Z', feed: {},
+  });
+  vi.setSystemTime(new Date('2026-12-09T13:20:00Z'));
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({
+    profileId: 'asha', instantUtc: '2026-12-09T13:20:00Z', feed: {},
+  }));
+  const response = await consumerFetch(endpoint, { refreshDevice: true }, 'en');
+  expect(await response.json()).toMatchObject({ instantUtc: '2026-12-09T13:20:00Z' });
+  expect(requests).toHaveLength(2);
+  expect(vi.mocked(fetch)).toHaveBeenLastCalledWith('/consumer/transits?view=sky&lang=en',
+    expect.objectContaining({ cache: 'no-store' }));
+});

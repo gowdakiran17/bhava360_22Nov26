@@ -157,9 +157,10 @@ function festivalCalendar(kb: Catalogue, context: ReturnType<typeof panchangCont
     kb.rules['vedic.panchang.' + id].rule.conditions.all[0].value;
   return {
     calendar,
-    onDays: (day: SolarDay, previous: SolarDay, next: SolarDay) => festivals(
+    onDays: (day: SolarDay, previous: SolarDay, next: SolarDay, moonrise: number | null) => festivals(
       day, previous, next, sun, calendar,
       { ekadashi: labels('ekadashi'), purnima: labels('purnima'), amavasya: labels('amavasya') },
+      moonrise,
       instant => {
         const limb = limbInterval(instant, elongation, kb.widths.tithi);
         return { ...limb, number: limb.index + 1 };
@@ -195,6 +196,7 @@ export function computeFestivalDays(
   }
   return instants.flatMap(instant => onDays(
     solarDay(instant, 0), solarDay(instant, -1), solarDay(instant, 1),
+    context.onDay(localDayBounds(instant, place.timeZone), 'rise', 'moon'),
   ));
 }
 
@@ -267,12 +269,19 @@ export function computePanchang(port: EphemerisPort, kb: Catalogue, input: Panch
   const t = limbInterval(at, elongation, kb.widths.tithi);
   const k = limbInterval(at, elongation, kb.widths.karana);
   const n = limbInterval(at, moon, kb.widths.nakshatra);
-  const y = limbInterval(
-    at,
+  const yogaAt = (instant: number) => limbInterval(
+    instant,
     (t) => normalize(moon(t) + sun(t)),
     kb.widths.yoga,
   );
   const { day, previous, next, windows } = panchangSolarWindows(port, kb, input);
+  const y = yogaAt(at);
+  const sunriseYoga = yogaAt(day.sunrise ?? at);
+  const followingYoga = day.sunrise !== null && next.sunrise !== null && sunriseYoga.end < next.sunrise
+    ? yogaAt(sunriseYoga.end) : null;
+  const yogaLimb = (limb: typeof y) => ({
+    number: limb.index + 1, name: kb.tables.yoga[limb.index], ...interval(limb.start, limb.end),
+  });
   const { sunrise: rise, sunset: set } = day;
   const vara = sunriseWeekday(at, day, previous);
   const weekday = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][day.weekday];
@@ -306,9 +315,13 @@ export function computePanchang(port: EphemerisPort, kb: Catalogue, input: Panch
     masa: calendar.month(at),
     sunriseTithis: sunriseTithis(rise, next.sunrise, elongation),
     windows,
-    festivals: onDays(day, previous, next),
+    festivals: onDays(day, previous, next, onDay(today, 'rise', 'moon')),
     sunriseUtc: rise === null ? null : utcAtJulianDay(rise),
     sunsetUtc: set === null ? null : utcAtJulianDay(set),
+    nextSunriseUtc: next.sunrise === null ? null : utcAtJulianDay(next.sunrise),
+    civilWeekday: day.weekday,
+    sunriseYoga: yogaLimb(sunriseYoga),
+    nextYoga: followingYoga ? yogaLimb(followingYoga) : null,
     vara,
     varaInterval: vara !== null && varaStart !== null && varaEnd !== null && varaStart < varaEnd ? interval(varaStart, varaEnd) : null,
     durmuhurta: quietTimes,

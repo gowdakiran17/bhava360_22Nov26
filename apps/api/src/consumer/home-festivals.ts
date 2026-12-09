@@ -20,21 +20,8 @@ export function reviewedHomeFestival(
   approved: ReadonlySet<string>, locale: Locale,
 ) {
   const c = catalogue(locale);
-  // Masik Shivaratri uses the Karnataka amanta night of the Krishna Chaturdashi.
-  if (approved.has('vedic.panchang.masik-shivaratri') && day.vara === 1) {
-    const sunset = day.windows?.choghadiya.night[0]?.startUtc;
-    const sunrise = day.windows?.choghadiya.night.at(-1)?.endUtc;
-    if (sunset && sunrise) {
-      const start = Date.parse(sunset);
-      const part = (Date.parse(sunrise) - start) / 15;
-      const atNishita = engine.computePanchangTithi({
-        latitude: profile.latitude, longitude: profile.longitude, timeZone: profile.timeZone,
-        calendarProfile: 'amanta', instantUtc: new Date(start + 7 * part).toISOString(),
-      });
-      const matches = atNishita.number === 29 ||
-        (atNishita.number === 28 && Date.parse(atNishita.endUtc) < start + 8 * part);
-      if (matches) return c.homeV14Vrat.replace('{name}', c.homeV14VratMasikShivaratri).replace('{when}', c.homeV14Tonight);
-    }
+  if (approved.has('vedic.panchang.masik-shivaratri') && festivals.some(festival => festival.id === 'masik-shivaratri')) {
+    return c.homeV14Vrat.replace('{name}', c.homeV14VratMasikShivaratri).replace('{when}', c.homeV14Tonight);
   }
   const festival = festivals.find(({ id }) => {
     const rule = approvals[id];

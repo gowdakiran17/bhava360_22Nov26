@@ -131,7 +131,8 @@ export async function buildDasha(
   const detail = copyFor(active.filter(p => p.level !== 'maha'));
   const [overview, subReading] = await Promise.all([
     context.reading('chapter', chapter.user_text, chapter.areas),
-    context.reading('sub-period', detail.user_text, detail.areas),
+    antar?.lord === 'mars' ? { text: catalogue(locale).homeMarsSubPeriod, aiLine: null }
+      : context.reading('sub-period', detail.user_text, detail.areas),
   ]);
   const row = ({ lord, startUtc, endUtc }: Period) => ({
     lord: planet(lord), startUtc, endUtc,

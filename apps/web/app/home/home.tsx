@@ -280,7 +280,7 @@ export function HomeView({
   useEffect(() => {
     if (!data?.feed?.panchang || !instant) return;
     const p = data.feed.panchang;
-    const expiry = [p.tithi.until, p.nakshatra.until, p.yoga.until, p.karana?.until, data.feed.lifeArea?.headlineUntil]
+    const expiry = [p.tithi.until, p.nakshatra.until, p.yoga.until, p.karana?.until, p.set, data.feed.lifeArea?.headlineUntil]
       .filter((utc): utc is string => Boolean(utc))
       .map(Date.parse).filter(value => value > Date.parse(data.instantUtc)).sort((a, b) => a - b)[0];
     const day = new Intl.DateTimeFormat('en-CA', { timeZone: data.timeZone, dateStyle: 'short' }).format(new Date(instant));
@@ -347,7 +347,7 @@ export function HomeView({
       {displayDate && <p>{new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
         weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
       }).format(new Date(displayDate + 'T12:00:00Z'))}
-        {' · '}{model.city && <button type="button" className="today-action" onClick={() => setLocationOpen(true)} disabled={view.offline}>📍 {model.city}</button>}{moment && ' · ' + moment}{model.chips?.[0] && ' · 🌘 ' + model.chips[0]}</p>}
+        {' · '}{model.city && <button type="button" className="today-action" onClick={() => setLocationOpen(true)} disabled={view.offline}>📍 {model.city}</button>}{moment && ' · ' + moment}{model.chips?.[0] && ' · ' + [model.moonIcon, model.chips[0]].filter(Boolean).join(' ')}</p>}
       {data?.feed?.lifeArea?.festival && <span className="v14-chip v14-festival">{data.feed.lifeArea.festival}</span>}
       <div className="v14-area-chips" role="group" aria-label={c.homeV14ChipsAria}>
         {view.choice?.areas.map(area => <button type="button" className="v14-chip" key={area}

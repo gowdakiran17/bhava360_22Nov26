@@ -169,7 +169,7 @@ export function Transits({ locale, view, preserveLocale = false, sample = false,
   date?: string;
 }) {
   const state = useChartFeed<TransitsDTO>(sample ? null : 'transits?view=' + view +
-    (date ? '&date=' + encodeURIComponent(date) : ''), locale);
+    (date ? '&date=' + encodeURIComponent(date) : ''), locale, undefined, view === 'sky' && !date);
   const live = state.data?.feed ? liveTransits(state.data, locale) : null;
   const c = live?.copy ?? catalogue(locale);
   const [moveOpen, setMoveOpen] = useState(false);
