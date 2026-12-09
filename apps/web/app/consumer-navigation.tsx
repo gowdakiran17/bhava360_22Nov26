@@ -36,11 +36,26 @@ export function ConsumerNavigation({ locale }: { locale: Locale }) {
       setLoading({ href, phase: 0 });
       router.push(href);
     }
+    function revealFocus(event: FocusEvent) {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || target.closest('.bottom-nav, dialog')) return;
+      // Tab can leave a target in the viewport even when the fixed bar covers it.
+      requestAnimationFrame(() => {
+        if (document.activeElement !== target) return;
+        const nav = document.querySelector('.bottom-nav.floating');
+        if (!nav || getComputedStyle(nav).position !== 'fixed' || !nav.getClientRects().length) return;
+        if (target.getBoundingClientRect().bottom + 5 > nav.getBoundingClientRect().top) {
+          target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        }
+      });
+    }
     const back = () => setBackNavigation(true);
+    document.addEventListener('focusin', revealFocus);
     document.addEventListener('click', open);
     window.addEventListener('popstate', back);
     return () => {
       document.removeEventListener('click', open);
+      document.removeEventListener('focusin', revealFocus);
       window.removeEventListener('popstate', back);
     };
   }, [router]);
