@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { GlyphIcon, ProfileSwitcher } from '@bhava360/ui';
+import { GlyphIcon, ProfileSwitcher, Sheet } from '@bhava360/ui';
 import { useNotifications } from '../notifications/sheet';
 import { onboardingLinks } from '../welcome/navigation';
 import { profiles } from './sample';
@@ -10,7 +10,8 @@ import { DayView, type DayViewModel } from './day-view';
 import { HomePicker } from './picker';
 import { areaOptions, type Area, type HomeChoice } from './choice';
 import { fill } from './chrome';
-import { homeShareText, remindHomeDay, shareHomeDay } from './day-actions';
+import { ReminderSet, ShareToday, TimingLocation, type ReminderLead } from './home-sheets';
+import { NowTimes } from './now';
 
 export function DayGallery({ locale, models, state, initialArea }: {
   locale: Locale;
@@ -20,6 +21,9 @@ export function DayGallery({ locale, models, state, initialArea }: {
 }) {
   const c = catalogue(locale);
   const notices = useNotifications(locale, null);
+  const [overlay, setOverlay] = useState<'now' | 'change' | 'location' | 'share' | 'reminder' | undefined>(() => state === 'now' ? 'now' : undefined);
+  const [lead, setLead] = useState<ReminderLead>(20);
+  const close = () => setOverlay(undefined);
   const [name, setName] = useState('Asha');
   const [switching, setSwitching] = useState(false);
   const [firstRun, setFirstRun] = useState(state === 'picker');
@@ -38,7 +42,20 @@ export function DayGallery({ locale, models, state, initialArea }: {
     weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata',
   }).format(date);
   const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: 'numeric', timeZone: 'Asia/Kolkata' }).format(date);
+  const galleryProfiles = profiles.map((profile, index) => ({
+    ...profile,
+    relation: [c.peopleSelf, c.peoplePartner, c.peopleSibling, c.peopleChild, c.peopleFriend][index],
+    detail: index === 0
+      ? new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, { dateStyle: 'medium', timeZone: 'UTC' })
+        .format(new Date('1999-01-20T12:00:00Z')) + ' · ' + c.meBengaluru
+      : [undefined, c.meMysuru, c.homeFigDelhi, c.homeFigMumbai, c.homeFigChennai][index],
+  }));
   const add = () => window.location.assign(onboardingLinks(locale).add);
+  if (overlay === 'now') {
+    return <NowTimes locale={locale} model={{ ...model.nowTimes,
+      meta: [formattedDay, time, model.city].filter(Boolean).join(' · '),
+    }} back={close} />;
+  }
   return <div className="home-feed today-home v14-home" data-picker={firstRun || undefined}>
     <div className="today-sample">{c.homeV13Sample.replace('v13', 'v14')}</div>
     {firstRun ? <HomePicker locale={locale} initial={choice} onSave={next => {
@@ -65,23 +82,32 @@ export function DayGallery({ locale, models, state, initialArea }: {
         <div className="v14-area-chips" role="group" aria-label={c.homeV14ChipsAria}>
           {choice.areas.map(item => <button type="button" key={item} className="v14-chip" aria-pressed={area === item}
             onClick={() => setArea(item)}>{c[`homeV14Chip${areaOptions[item].label}`]}</button>)}
-          <button type="button" className="v14-chip v14-change" onClick={() => setFirstRun(true)}><span aria-hidden="true">✎ </span>{c.homeV14Change}</button>
+          <button type="button" className="v14-chip v14-change" onClick={() => setOverlay('change')}><span aria-hidden="true">✎ </span>{c.homeV14Change}</button>
         </div>
       </header>
       <DayView locale={locale} model={model} onChoose={() => setFirstRun(true)}
-        share={area && model.day?.verdict ? () => { void shareHomeDay(homeShareText(model.day?.verdict ?? '')); } : undefined}
+        onNow={() => setOverlay('now')} onLocation={() => setOverlay('location')}
+        share={area ? () => setOverlay('share') : undefined}
         remind={area && model.day?.verdict ? {
           label: fill(c.homeV14RemindOn, {
             day: new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date('2026-12-09T12:00:00Z')),
             time: new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date('2026-12-09T03:30:00Z')),
           }),
-          onClick: () => { void remindHomeDay(
-            { startUtc: '2026-12-09T03:45:00Z', endUtc: '2026-12-09T05:16:00Z' },
-            c.homeV14ReminderTitle, model.day?.verdict ?? '',
-          ); },
+          onClick: () => setOverlay('reminder'),
         } : undefined} />
+      <Sheet open={overlay === 'change'} title={c.homeFigChangeTitle} closeLabel={c.closeSheet} onClose={close}>
+        {overlay === 'change' && <HomePicker editing locale={locale} initial={choice} onSave={next => {
+          setChoice(next); setArea(next.areas[0]); close();
+        }} />}
+      </Sheet>
+      <TimingLocation open={overlay === 'location'} close={close} locale={locale} city={model.city} />
+      <ShareToday open={overlay === 'share'} close={close} locale={locale} heading={c.appName + ' · ' + formattedDay}
+        line={model.day?.verdict} next={model.hold} onShare={close} />
+      <ReminderSet open={overlay === 'reminder'} close={close} locale={locale} title={model.actions?.[0]?.title}
+        when={formattedDay + ' · ' + time} window={model.times?.rows[0]?.time}
+        lead={lead} setLead={setLead} save={close} remove={close} />
       <footer>{c.footer}<br />{c.homeTimesPlace}</footer>
-      <ProfileSwitcher locale={locale} profiles={profiles} selected={name} open={switching} onSelect={setName}
+      <ProfileSwitcher locale={locale} profiles={galleryProfiles} showDetails manageHref={'/more/me/family?lang=' + locale} selected={name} open={switching} onSelect={setName}
         onClose={() => setSwitching(false)} onAdd={add} addLabel={c.peopleAdd} />
       {notices.sheet}
     </>}

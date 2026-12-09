@@ -180,3 +180,19 @@ it('caches report details by kind, civil day and locale and clears them on accou
   await consumerFetch('logout', { method: 'POST' });
   expect(savedConsumer(western, 'en', true)).toBeUndefined();
 });
+
+it('restores the selected Home area offline and isolates the saved feed by profile and locale', async () => {
+  await bootstrap();
+  const endpoint = 'home?period=today&areas=work&area=work';
+  await consumerFetch(endpoint, {}, 'kn');
+  const count = requests.length;
+  vi.stubGlobal('navigator', { onLine: false });
+  const cached = await consumerFetch(endpoint, {}, 'kn');
+  expect(cached.headers.get('x-bhava-offline')).toBe('1');
+  expect(await cached.json()).toMatchObject({ profileId: 'asha', feed: { language: 'kn' } });
+  expect(requests).toHaveLength(count);
+  expect(savedConsumer(endpoint, 'en')).toBeUndefined();
+  await consumerFetch('profiles/ravi/switch', { method: 'POST' });
+  await bootstrap();
+  expect(savedConsumer(endpoint, 'kn')).toBeUndefined();
+});

@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { catalogue, notificationsCatalogue, type Locale } from '@bhava360/i18n';
-import { Button, GlyphIcon, Sheet, Skeleton } from '@bhava360/ui';
+import { BottomNav, Button, Card, GlyphIcon, Sheet, Skeleton } from '@bhava360/ui';
 import { civilDay, consumerScope, consumerStorageKey } from '../../lib/consumer-device';
+import { timeRangeFormatter } from '../../lib/time-range';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { chartReminderChange, migrateChartReminder, readChartReminder } from '../chart/reminder';
 import { meReminderChange, readMeReminders } from '../more/me/data';
 import { planningPreferenceChange, readPlanningPreference, usePlanningPreference } from '../planning/reminders';
-import { addDays, historyKey, noticeItems, readHistory, recordNotices, type NoticeFeeds, type NoticeHistory } from './items';
+import { addDays, historyKey, noticeItems, readHistory, recordNotices, type Notice, type NoticeFeeds, type NoticeHistory } from './items';
 import './notifications.css';
 
 const deviceEvents = ['storage', 'pageshow', chartReminderChange, meReminderChange, planningPreferenceChange];
@@ -24,7 +25,7 @@ async function get<T>(path: string, locale: Locale, signal: AbortSignal): Promis
   }
 }
 
-export function useNotifications(locale: Locale, active: string | null | undefined) {
+export function useNotifications(locale: Locale, active: string | null | undefined, { inbox = false, showInboxLink = false } = {}) {
   const [sessionProfile, setSessionProfile] = useState<string | null>(null);
   const [opened, setOpened] = useState<{ profile: string | null; ids: ReadonlySet<string> }>();
   const open = Boolean(opened);
@@ -42,7 +43,7 @@ export function useNotifications(locale: Locale, active: string | null | undefin
   const day = zone && clock ? civilDay(zone, clock) : undefined;
 
   useEffect(() => {
-    if (active !== undefined || !consumerScope()) return;
+    if (active !== undefined || !inbox && !consumerScope()) return;
     let request: AbortController | undefined;
     function sync() {
       request?.abort();
@@ -63,7 +64,7 @@ export function useNotifications(locale: Locale, active: string | null | undefin
       window.removeEventListener('storage', storage);
       window.removeEventListener('pageshow', sync);
     };
-  }, [active, locale]);
+  }, [active, locale, inbox]);
 
   useEffect(() => {
     if (!profile) return;
@@ -145,7 +146,7 @@ export function useNotifications(locale: Locale, active: string | null | undefin
     me: readMeReminders(profile),
     dasha: readChartReminder(profile),
     planning: name => readPlanningPreference(profile, name, ''),
-  }, clock) : [];
+  }, clock, inbox) : [];
   const history = storedHistory?.profile === profile ? storedHistory?.value ?? noHistory : noHistory;
   const unseen = items.filter(({ id }) => !history[id]?.seenAt);
   const visible = items.filter(({ id }) =>
@@ -172,7 +173,16 @@ export function useNotifications(locale: Locale, active: string | null | undefin
   const close = () => setOpened(undefined);
   const c = catalogue(locale);
   const copy = notificationsCatalogue(locale);
+  const home = feeds.home;
+  const rahu = home?.feed?.times?.traditional?.rahuKaal;
+  const today: Notice[] = [];
+  if (inbox && home?.feed?.headline) today.push({ id: 'day-ready', title: c.homeFigDayReady, detail: home.feed.headline, href: '/?lang=' + locale });
+  if (inbox && home && rahu && clock && Date.parse(rahu.startUtc) > clock.getTime()) {
+    today.push({ id: 'rahu-soon', title: c.homeFigRahuSoon,
+      detail: timeRangeFormatter(locale, home.timeZone)(rahu), href: '/?view=now&lang=' + locale });
+  }
   return {
+    today, items: items.filter(item => !history[item.id]?.cleared), calendarReady,
     bellLabel: c.settingsNotifications,
     bellDescription: unseen.length ? copy.unread : undefined,
     onBell: () => setOpened({ profile, ids: new Set() }),
@@ -196,6 +206,45 @@ export function useNotifications(locale: Locale, active: string | null | undefin
         <a href={'/more/me?lang=' + locale + '#me-reminders'} onClick={close}>{c.meReminders}</a>
       </div>}
       <a href={'/more/me?view=notifications&lang=' + locale} onClick={close}>{c.settingsNotifications} ›</a>
+      {showInboxLink && <a href={'/notifications?lang=' + locale} onClick={close}>{c.homeFigOpenInbox}</a>}
     </Sheet>,
   };
+}
+
+export function NotificationsInbox({ locale }: { locale: Locale }) {
+  const { today, items, calendarReady } = useNotifications(locale, undefined, { inbox: true });
+  const c = catalogue(locale);
+  const [filter, setFilter] = useState<'all' | 'reminders' | 'festivals'>('all');
+  const tabs = [['all', c.namesAll], ['reminders', c.meReminders], ['festivals', c.festivalsTab]] as const;
+  const visible = items.filter(item => filter === 'all' ||
+    (filter === 'reminders' ? item.reminder : item.id.startsWith('festival:')));
+  const nav = { home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore };
+  const hrefs = {
+    home: '/?lang=' + locale, chart: '/chart?lang=' + locale, planning: '/planning?lang=' + locale,
+    ask: '/ask?lang=' + locale, more: '/more?lang=' + locale,
+  };
+  const list = (rows: Notice[]) => rows.length ? <ul className="notice-list">{rows.map(item =>
+    <li key={item.id}><a href={item.href}><span><strong>{item.title}</strong>{item.detail && <span>{item.detail}</span>}</span>
+      <GlyphIcon name="chev" size={16} /></a></li>)}</ul> : <p>{notificationsCatalogue(locale).empty}</p>;
+  return <main className="phone-shell" lang={locale}>
+    <div className="shell-content notice-inbox">
+      <header>
+        <a href={hrefs.home} aria-label={c.dsBack} onClick={event => {
+          if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
+            event.preventDefault();
+            window.history.back();
+          }
+        }}>‹</a>
+        <h1>{c.devGalleryAlerts}</h1>
+      </header>
+      <div className="cluster">{tabs.map(([key, label]) =>
+        <Button key={key} variant={filter === key ? 'primary' : 'secondary'} aria-pressed={filter === key}
+          onClick={() => setFilter(key)}>{label}</Button>)}</div>
+      {!calendarReady && !items.length && !today.length && <Skeleton label={c.devGalleryAlerts} />}
+      <Card title={c.today}>{list(filter === 'all' ? today : [])}</Card>
+      <Card title={c.homeFigEarlier}>{list(visible)}</Card>
+      <a href={'/more/me?lang=' + locale + '#me-reminders'}>{c.settingsNotifications} ›</a>
+    </div>
+    <BottomNav label={c.navigation} active="home" labels={nav} hrefs={hrefs} />
+  </main>;
 }

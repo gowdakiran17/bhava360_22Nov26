@@ -347,25 +347,29 @@ export function ProfileSwitcher({
   locale,
   onAdd,
   addLabel,
+  showDetails = false,
+  manageHref,
 }: {
   open: boolean;
   onClose: () => void;
-  profiles: readonly { id: string; name: string }[];
+  profiles: readonly { id: string; name: string; relation?: string; detail?: string }[];
   selected: string;
   onSelect: (id: string) => void;
   locale: Locale;
   onAdd?: () => void;
   addLabel?: string;
+  showDetails?: boolean;
+  manageHref?: string;
 }) {
   const c = catalogue(locale);
   return (
     <Sheet
       open={open}
       onClose={onClose}
-      title={c.dsSwitch}
+      title={showDetails ? c.homeFigWhoseDay : c.dsSwitch}
       closeLabel={c.devGalleryClose}
     >
-      <div className="profile-options">
+      <div className="profile-options" data-details={showDetails || undefined}>
         {profiles.map((p) => (
           <button
             type="button"
@@ -377,15 +381,19 @@ export function ProfileSwitcher({
             }}
           >
             <Avatar name={p.name} size="sm" />
-            {p.name}
-            {p.id === selected && <GlyphIcon name="check2" />}
+            {showDetails ? <span>
+              <strong>{[p.name, p.relation].filter(Boolean).join(' · ')}</strong>
+              {p.detail && <small>{p.detail}</small>}
+            </span> : p.name}
+            {p.id === selected && (showDetails ? <span>{c.peopleActive}</span> : <GlyphIcon name="check2" />)}
           </button>
         ))}
         {onAdd && addLabel && (
           <button type="button" onClick={onAdd}>
-            {addLabel}
+            {showDetails && <span aria-hidden="true">+</span>}{addLabel}
           </button>
         )}
+        {manageHref && <a href={manageHref}>{c.homeFigManageProfiles}</a>}
       </div>
     </Sheet>
   );

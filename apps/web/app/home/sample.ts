@@ -237,6 +237,19 @@ export function sampleAreaDay(
   return {
     ...model,
     area, unknown, lowData: !area, city: { en: 'Bengaluru', kn: 'ಬೆಂಗಳೂರು', hi: 'बेंगलुरु' }[locale],
+    moment: at(8, 40),
+    nowTimes: {
+      hora: fill(c.homeFigTill, { name: c.chartJupiter, time: at(9, 20) }),
+      choghadiya: fill(c.homeFigTill, { name: c.homeV14ChogKaal, time: at(9, 20) }),
+      star: moonStar, rising: c.chartCapricorn, rahu: range(7, 54, 9, 20), next: window,
+    },
+    panchangRows: [
+      { label: c.homeFigSunTimes, value: at(6, 29) + ' · ' + at(17, 52) },
+      { label: c.homeTithi, value: tithi },
+      { label: c.homeV14PanchangStar, value: moonStar },
+      { label: c.panRahu, value: range(7, 54, 9, 20) },
+    ],
+    sadeSati: tough ? { title: m('sati-phase-closing'), detail: m('tough-hold') } : undefined,
     chips: [tithi],
     day: {
       tone: 'Steady',
