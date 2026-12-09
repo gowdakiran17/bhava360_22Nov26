@@ -142,10 +142,12 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
   const sort = (names: string[]) => names.sort((a, b) => (reverse ? -1 : 1) * a.localeCompare(b, locale));
   const soundScope = dictionary.filter(row => selectedSound && row.sounds.includes(selectedSound)
     && (gender === 'any' || row.gender === gender || row.gender === 'unisex'));
-  const nearbySounds = (selectedSound ? rareSounds[selectedSound] : undefined)?.filter(sound =>
-    feed?.sounds?.includes(sound) && dictionary.some(row => row.sounds.includes(sound)
-      && (gender === 'any' || row.gender === gender || row.gender === 'unisex')),
-  );
+  const rareSound = selectedSound ? rareSounds[selectedSound] : undefined;
+  const nearbySounds = (feed?.sounds ?? []).filter(sound => sound !== selectedSound
+    && dictionary.some(row => row.sounds.includes(sound)
+      && (gender === 'any' || row.gender === gender || row.gender === 'unisex')));
+  const preferredSounds = nearbySounds.filter(sound => rareSound?.includes(sound));
+  const soundAlternatives = preferredSounds.length ? preferredSounds : nearbySounds;
   const originOptions = [
     { key: 'Sanskrit', label: c.namesSanskrit },
     { key: 'Kannada', label: c.namesKannada },
@@ -320,9 +322,11 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
           })}</Note>}
           {!selectedSound && <Note>{c.namesLiveChooseSound}</Note>}
           {selectedSound && (!availableNames ? <Note>{copy.namesNoDictionary}</Note> : <>
-            {!!nearbySounds?.length && <Note>{format(c.namesRareStartingSound, {
-              sound: selectedSound, alternatives: nearbySounds.join(', '),
-            })}</Note>}
+            {rareSound && <Note>{format(c.namesRareStartingSound, { sound: selectedSound })}
+              {soundAlternatives.length > 0 && <> {format(c.namesRareAlternatives, {
+                alternatives: soundAlternatives.join(', '),
+              })}</>}
+            </Note>}
             <div className="names-result-tools">
             <details className="names-live-filter-disclosure">
               <summary className="names-chip">

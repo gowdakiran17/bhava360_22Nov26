@@ -33,5 +33,5 @@ pada sounds from the same star.
 V4 extends V3 with sourced names, prioritizing sparse sound groups. Source
 fields identify dictionaries for lexical or compound meanings. The selected
 catalog remains a list of attested given-name forms. The Vedic sound report
-uses explicit tokens and marks ambiguous Roman initials as sound-alike unless
-a reviewed script form is present.
+uses explicit tokens and marks ambiguous Roman initials as sound-alike even
+when the catalog includes a script form for that Latin spelling.

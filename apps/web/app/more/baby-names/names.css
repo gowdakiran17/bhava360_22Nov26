@@ -1369,7 +1369,8 @@
 .rpt-tag[data-tone='steady'] { background: var(--calmbg); color: var(--calm); }
 .rpt-tag[data-tone='care'] { background: color-mix(in srgb, var(--goldtext) 12%, var(--names-card)); color: var(--goldtext); }
 
-.rpt-content { gap: 14px; }
+.rpt-content { gap: 14px; padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+.rpt-hash { font-size: 17px; text-align: center; }
 .rpt-card { display: grid; gap: 10px; padding: 14px; overflow-wrap: anywhere; }
 .rpt-card :is(p, h2, h3, dl, dd) { margin: 0; }
 .rpt-card h3 { font-size: var(--fs-body-large); }
@@ -1399,6 +1400,7 @@
 .rpt-box[data-name] { background: color-mix(in srgb, var(--goldtext) 12%, var(--names-card)); box-shadow: inset 0 0 0 1px var(--goldtext); }
 .rpt-box[data-child][data-name] { border-color: var(--plum); }
 .rpt-star { position: relative; overflow: hidden; background: var(--names-selection); border-radius: 10px; padding: 10px; }
+.rpt-star > .names-mandala { z-index: 0; pointer-events: none; }
 .rpt-star > :not(svg) { position: relative; }
 .rpt-letters { display: flex; flex-wrap: wrap; gap: 6px; }
 .rpt-letters > div { display: grid; justify-items: center; min-width: 32px; padding: 4px; border-radius: 6px; background: var(--card2); }

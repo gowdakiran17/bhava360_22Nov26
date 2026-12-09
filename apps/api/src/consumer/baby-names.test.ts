@@ -1,3 +1,4 @@
+import v2Catalog from './baby-names-data/baby-names.v2.json';
 import previousCatalog from './baby-names-data/baby-names.v3.json';
 import { nameSoundReport, padaSign } from './baby-name-vedic';
 import { computeNameReport, namePairing } from '@bhava360/engine-numerology';
@@ -83,6 +84,16 @@ it('validates the versioned dataset against all distinct pada sounds', () => {
   expect(short).toEqual(allowedShort);
 });
 
+it('retains v2 and keeps its later Telugu additions across common sounds', () => {
+  const previous = new Set(v2Catalog.entries.map(row => row.name));
+  const current = loadNameSuggestions();
+  expect(current.filter(({ name }) => previous.has(name))).toHaveLength(previous.size);
+  const added = current.filter(({ name }) => !previous.has(name));
+  expect(added.every(row => row.origin?.trim() && row.meaning.trim())).toBe(true);
+  const teluguSounds = new Set(added.filter(row => row.origin === 'Telugu').flatMap(row => row.sounds));
+  expect([...teluguSounds]).toEqual(expect.arrayContaining(['Ka', 'Na', 'Ra', 'Sa', 'Su', 'Va', 'Vi']));
+});
+
 it('retains v3 and gives each addition a meaning, origin and source', () => {
   const previous = new Set(previousCatalog.entries.map(row => row.name));
   const current = loadNameSuggestions();
@@ -138,7 +149,7 @@ it('uses the selected unknown-time pada and exposes the same fit in the catalog 
   const args = [new Set([sound, dictionary]), true, 'production'] as const;
   const { check } = await checkBabyName(dev, ...args, { name: 'Satya', pada: 2 });
   expect(check).toMatchObject({
-    sound: 'Sa', soundMatch: true, nameNumber: 3, lifePathNumber: 3, fitsNumerology: true,
+    sound: 'Sa', soundMatch: false, nameNumber: 3, lifePathNumber: 3, fitsNumerology: true,
   });
   expect(check?.reflection).toBeUndefined();
   expect((await checkBabyName(dev, ...args, { name: 'Satya' })).check)
@@ -189,4 +200,10 @@ it('uses pada-level signs and treats unconfirmed ambiguous Roman initials as sou
     .toMatchObject({ match: 'sign', sameStar: false, sameMoonSign: true, namePada: { pada: 2 } });
   const checked = await checkBabyName(kabir, new Set([sound]), true, 'test', { name: 'Tharun' });
   expect(checked.check?.report.vedic).toMatchObject({ soundAlike: true, timing: { nearBoundary: true } });
+  expect(checked.check?.report.spellings.map(row => row.spelling)).toEqual(['Tarun']);
+  const plainT = await checkBabyName(kabir, new Set([sound]), true, 'test', { name: 'Tarun' });
+  expect(plainT.check?.report.vedic).toMatchObject({ soundAlike: true });
+  expect(plainT.check?.report.spellings.map(row => row.spelling)).toEqual(['Tharun']);
+  const script = await checkBabyName(dev, new Set([sound]), true, 'test', { name: 'सत्य', pada: 2 });
+  expect(script.check).toMatchObject({ soundMatch: true, report: { vedic: { soundAlike: false } } });
 });

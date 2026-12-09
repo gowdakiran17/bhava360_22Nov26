@@ -366,11 +366,17 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await expect(summary).toBeInViewport({ ratio: 1 });
       await expect(summary).toContainText(c.rptExact);
       await expect(summary).toContainText(c.rptNumSteady);
+      await expect(summary.locator('.rpt-hash')).toHaveText('#');
       const review = `artifacts/screens/baby-names-report/${locale}-${theme}`;
       await page.screenshot({ path: review + '-summary-390x844.png', scale: 'css' });
       await summary.getByRole('link', { name: c.rptRead }).click();
       await expect(page.getByRole('heading', { name: c.rptTitle, level: 1 })).toBeVisible();
       await expect(page.locator('.rpt-padas .rpt-box')).toHaveCount(4);
+      await expect(page.locator('.rpt-hero > p').nth(1)).toContainText(c.rptHeroSteady);
+      await expect(page.locator('.rpt-spelling')).toHaveCount(1);
+      await expect(page.locator('.rpt-spelling').locator('..')).not.toContainText(c.comingSoon);
+      await expect(page.locator('.rpt-components')).toContainText('09, 06, 1978 → 25 → 7; 9 + 6 + 7 = 22');
+      await expect(page.locator('.rpt-box[data-primary]').locator(':scope > :first-child')).toHaveText(c.rptNameLabel);
       await expect(page.locator('.rpt-padas [data-child][data-name]')).toContainText('Hi');
       const sections = await page.locator('.rpt-content > section > h2, .rpt-content > details > summary').allTextContents();
       expect(sections).toEqual([
@@ -388,15 +394,25 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       }
       await page.getByRole('button', { name: c.namesBack }).click();
       await expect(summary).toContainText('Himanshu');
-      if (locale === 'en') {
-        await checkName.fill('Tharun');
-        await submitName.click();
-        await expect(summary).toContainText(c.rptNumCare);
-        await expect(summary).toContainText(c.rptSoundAlike);
-        await summary.getByRole('link', { name: c.rptRead }).click();
-        await expect(page.locator('.rpt-letters').first().locator('div')).toHaveText(['T2', 'H8', 'A1', 'R9', 'U3', 'N5']);
-        await expect(page.getByText(/28 → 2 \+ 8 = 10 → 1/)).toBeVisible();
-      }
+      await checkName.fill('Tharun');
+      await submitName.click();
+      await expect(summary).toContainText(c.rptNumCare);
+      await expect(summary).toContainText(c.rptSoundAlike);
+      await summary.getByRole('link', { name: c.rptRead }).click();
+      await expect(page.locator('.rpt-hero > p').nth(1)).toHaveText([
+        c.rptNameSoundsLike.replace('{name}', 'Tharun').replace('{sound}', 'Tha')
+          .replace('{n}', String(tharunCheck.check!.report.vedic!.namePada!.pada))
+          .replace('{star}', tharunCheck.check!.report.vedic!.namePada!.star),
+        c.rptHeroOtherSound.replace('{sound}', 'Hi'),
+        c.rptHeroCare,
+      ].join(' '));
+      await expect(page.locator('.rpt-spelling strong')).toHaveText(['Tharun', 'Tarun']);
+      await expect(page.locator('.rpt-letters').first().locator('div')).toHaveText(['T2', 'H8', 'A1', 'R9', 'U3', 'N5']);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect.poll(async () => (await page.getByRole('button', { name: c.rptAnother }).boundingBox())!.y
+        + (await page.getByRole('button', { name: c.rptAnother }).boundingBox())!.height)
+        .toBeLessThan((await page.locator('nav').first().boundingBox())!.y);
+      await expect(page.getByText(/28 → 2 \+ 8 = 10 → 1/)).toBeVisible();
       await expect(page).not.toHaveURL(/Himanshu|Tharun/);
       await page.reload();
       await expect(checkName).toHaveValue('');
@@ -515,6 +531,10 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await submitName.click();
       await expect(summary).toContainText(c.rptNumSupportive);
       await expect(summary).toContainText(c.rptNumberSummary.replace('{name}', '3').replace('{life}', '3'));
+      await expect(summary).toContainText(c.rptSoundAlike);
+      await summary.getByRole('link', { name: c.rptRead }).click();
+      await expect(page.locator('.rpt-hero > p').nth(1)).toContainText(c.rptHeroSupportive);
+      await page.getByRole('button', { name: c.namesBack }).click();
       await page.getByRole('combobox', { name: c.namesLength }).selectOption('short');
       await expect(names.first()).toBeVisible();
       expect((await names.allTextContents()).every(name => name.length <= 5)).toBe(true);

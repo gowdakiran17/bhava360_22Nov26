@@ -712,9 +712,55 @@ it('serves live Baby names for the session-owned active child without sending na
   expect(checked.status).toBe(200);
   expect(checked.headers.get('cache-control')).toBe('no-store');
   const checkedName = await checked.json();
-  expect(checkedName).toMatchObject({
+  const shatabhisha = 'Shatabhisha';
+  const aquarius = { number: 11, rashi: 'Kumbha', name: 'Aquarius' };
+  const padas = ['Go', 'Sa', 'Si', 'Su'].map((sound, index) => ({
+    starId: 'vedic.nakshatras.shatabhisha', star: shatabhisha, pada: index + 1, sound, sign: aquarius,
+  }));
+  const jupiter = '3 is traditionally linked with the Jupiter and can point to expression, learning and sharing what one knows.';
+  expect(checkedName).toEqual({
     profileId: outputs[1].profileId,
-    check: { sound: 'Sa', soundMatch: true, nameNumber: 3, lifePathNumber: 3, fitsNumerology: true },
+    check: {
+      sound: 'Sa', soundMatch: false, nameNumber: 3, lifePathNumber: 3, fitsNumerology: true,
+      report: {
+        vedic: {
+          star: shatabhisha, lord: 'rahu', childPada: null, childSound: null, moonSign: aquarius,
+          padas, namePada: padas[1], match: 'star', sameStar: true, sameMoonSign: true,
+          soundAlike: true, timing: null, timeKnown: false,
+        },
+        numbers: {
+          birthDate: '1995-01-05',
+          expression: { letters: 'SATYA', weights: [1, 1, 2, 7, 1], total: 12, value: 3, steps: [12, 3] },
+          vowels: { letters: 'AA', weights: [1, 1], total: 2, value: 2, steps: [2] },
+          consonants: { letters: 'STY', weights: [1, 2, 7], total: 10, value: 1, steps: [10, 1] },
+          lifePath: { value: 3, steps: [12, 3] }, birthday: { value: 5, steps: [5] },
+          components: [[1], [5], [1995, 24, 6]],
+          lifePathPairing: {
+            tone: 'supportive', childRoot: 3, nameRoot: 3, childRuler: 'jupiter', nameRuler: 'jupiter',
+          },
+          birthdayPairing: {
+            tone: 'care', childRoot: 5, nameRoot: 3, childRuler: 'mercury', nameRuler: 'jupiter',
+          },
+          chaldean: { total: 10, root: 1 },
+          rulers: { 1: 'sun', 2: 'moon', 3: 'jupiter', 4: 'rahu', 5: 'mercury', 6: 'venus', 7: 'ketu', 8: 'saturn', 9: 'mars' },
+          tables: {
+            pythagorean: { 1: 'AJS', 2: 'BKT', 3: 'CLU', 4: 'DMV', 5: 'ENW', 6: 'FOX', 7: 'GPY', 8: 'HQZ', 9: 'IR' },
+            chaldean: { 1: 'AIJQY', 2: 'BKR', 3: 'CGLS', 4: 'DMT', 5: 'EHNX', 6: 'UVW', 7: 'OZ', 8: 'FP' },
+          },
+        },
+        spellings: [],
+        pairingText: {
+          supportive: '{a} and {b} are natural friends in this tradition, so this pairing can feel supportive.',
+          steady: '{a} and {b} sit side by side without a strong pull either way, so this pairing can feel steady.',
+          care: '{a} and {b} are not natural friends in this tradition. That may only mean the name has its own flavour. Meaning, sound and what your family loves can matter more.',
+        },
+        themes: {
+          expression: jupiter, lifePath: jupiter,
+          vowels: '2 is traditionally linked with the Moon and can point to cooperation, sensitivity and a listening, caring nature.',
+          consonants: '1 is traditionally linked with the Sun and can point to initiative, independence and a wish to lead the way.',
+        },
+      },
+    },
   });
   expect(phrase).not.toHaveBeenCalled();
 

@@ -333,7 +333,7 @@ it('prioritizes suggestions and supports origin, numerology, the name check and 
     });
     render(<Screen />);
     fireEvent.click(screen.getByRole('radio', { name: c.namesGirl }));
-    expect(screen.getByText('Very few Indian names may start with Vu. You can also explore other traditional sounds for this star, such as Vi.')).toBeDefined();
+    expect(screen.getByText('Few traditional names start with Vu. You can also explore these nearby sounds from the same star: Vi.')).toBeDefined();
     expect(screen.queryByText('Vijaya')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Vi' }));
     expect(screen.getByText('Vijaya')).toBeDefined();
@@ -341,5 +341,30 @@ it('prioritizes suggestions and supports origin, numerology, the name check and 
     cleanup();
     localStorage.clear();
     fetch.mockRestore();
+  }
+});
+
+it('keeps the rare-sound empty state honest and suggests populated sounds from the same star', () => {
+  const data: LiveNames = {
+    profileId: 'kabir', name: 'Kabir', city: 'Mumbai', timeZone: 'Asia/Kolkata',
+    timePrecision: 'known', birthInstantUtc: '1978-06-09T01:45:00Z',
+    instantUtc: '2026-01-01T00:00:00Z', localDate: '2026-01-01',
+    feed: {
+      star: 'Mrigashira', pada: 2, rashi: 'Taurus', exactSound: 'Vo',
+      sounds: ['Ve', 'Vo', 'Ka', 'Ki'], dueStars: [], lifePathNumber: 3,
+      names: [{ spelling: 'Kavita', sounds: ['Ka'], gender: 'girl', origin: 'Sanskrit',
+        nameNumber: 1, meanings: { en: 'Poetry', kn: undefined, hi: undefined },
+        fitsNumerology: false, opening: 'Ka', exact: false, different: true }],
+    },
+  };
+  try {
+    const { container } = render(<LiveNamesView locale="en" initial="input" data={data}
+      gender="girl" onGenderChange={noop} openProfiles={noop} openPreview={noop} />);
+    expect(screen.getByText('Few traditional names start with Vo. You can also explore these nearby sounds from the same star: Ka.')).toBeDefined();
+    expect(container.querySelector('.names-name-list')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Ka' }));
+    expect(screen.getByText('Kavita')).toBeDefined();
+  } finally {
+    cleanup();
   }
 });

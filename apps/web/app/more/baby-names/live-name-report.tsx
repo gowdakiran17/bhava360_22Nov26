@@ -20,7 +20,7 @@ function toneText(c: Copy, tone: Pairing['tone']) {
 
 function soundText(c: Copy, vedic: Report['vedic']) {
   if (!vedic) return c.comingSoon;
-  if (vedic.soundAlike) return c.rptSoundAlike;
+  if (vedic.soundAlike && vedic.namePada) return c.rptSoundAlike;
   return vedic.match === 'exact' ? c.rptExact : vedic.match === 'star' ? vedic.timeKnown ? c.rptSameStar : c.rptStarFit.replace('{star}', vedic.star)
     : vedic.match === 'sign' ? c.rptSameMoon : c.rptDifferent;
 }
@@ -54,7 +54,7 @@ export function NameReportSummary({ locale, value, onOpen }: {
       <SoundTag c={c} vedic={vedic} />
     </div>
     <div className="rpt-summary-row">
-      <GlyphIcon name="info" size={17} />
+      <b className="rpt-hash" aria-hidden="true">#</b>
       <span>{numbers.expression.value != null && numbers.lifePath.value != null
         ? format(c.rptNumberSummary, { name: numbers.expression.value, life: numbers.lifePath.value })
         : c.rptUnavailable}</span>
@@ -72,11 +72,13 @@ function shortSteps(values: number[]) {
   return values.join(' → ');
 }
 
-function NumberBox({ value, label, foot, primary = false }: {
-  value: number | null; label: string; foot?: string; primary?: boolean;
+function NumberBox({ value, label, foot, primary = false, labelFirst = false }: {
+  value: number | null; label: string; foot?: string; primary?: boolean; labelFirst?: boolean;
 }) {
   return <div className="rpt-box" data-primary={primary || undefined}>
-    <b className="display">{value ?? '—'}</b><span>{label}</span>{foot && <small>{foot}</small>}
+    {labelFirst && <span>{label}</span>}
+    <b className="display">{value ?? '—'}</b>
+    {!labelFirst && <span>{label}</span>}{foot && <small>{foot}</small>}
   </div>;
 }
 
@@ -112,27 +114,35 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
     hour: 'numeric', minute: '2-digit', timeZone,
   }).format(new Date(date));
   const part = (item: Report['numbers']['vowels']) => item.value === null ? c.rptUnavailable
-    : `${[...item.letters].join(' + ')} = ${item.weights.join(' + ')} = ${shortSteps(item.steps)}`;
+    : [ [...item.letters].join(' + '),
+        ...(item.weights.length > 1 ? [item.weights.join(' + ')] : []),
+        shortSteps(item.steps),
+      ].join(' = ');
   const birthDate = dates(n.birthDate + 'T12:00:00Z', 'UTC');
   const heroTone = n.lifePathPairing?.tone;
   const heroText = heroTone && {
     supportive: c.rptHeroSupportive, steady: c.rptHeroSteady, care: c.rptHeroCare,
   }[heroTone];
-  const sameStarHero = vedic?.sameStar && !vedic.soundAlike && heroTone
-    ? format({ supportive: c.rptHeroSameSupportive, steady: c.rptHeroSameSteady, care: c.rptHeroSameCare }[heroTone],
-        { name, star: vedic.star }) : null;
+  const heroSound = pada
+    ? format(vedic?.soundAlike ? c.rptNameSoundsLike : c.rptNameBegins, { name, sound: pada.sound, n: pada.pada, star: pada.star })
+    : format(c.rptHeroSoundUnknown, { name });
+  const heroMatch = childSound && pada ? format(
+    vedic?.match === 'exact' ? c.rptHeroExactSound
+      : vedic?.soundAlike && childSound === pada.sound ? c.rptHeroCloseSound : c.rptHeroOtherSound,
+    { sound: childSound },
+  ) : null;
+  const [year, month, day] = n.birthDate.split('-');
+  const component = (digits: string, chain: number[]) =>
+    [digits, ...chain.filter((_, index) => index > 0 || chain[0] !== Number(digits))].join(' → ');
+  const [monthSteps, daySteps, yearSteps] = n.components;
+  const componentSum = [daySteps, monthSteps, yearSteps].map(chain => chain.at(-1)).join(' + ');
   const reportName = (number: number, ruler: string) => `${number} ${planet(c, ruler)}`;
 
   return <div id="name-report" className="names-content rpt-content">
     <section className="names-panel rpt-card rpt-hero">
       <p className="names-eyebrow">{format(c.rptChecked, { child })}</p>
       <h2 className="display" lang="en">{name}</h2>
-      <p>{sameStarHero ?? <>
-        {vedic?.sameStar && format(vedic.soundAlike ? c.rptHeroSimilar : c.rptHeroStart, { name, star: vedic.star })}
-        {heroText && <> {heroText}</>}
-      </>}
-        {pada && vedic?.sameStar && <> {format(c.rptHeroPada, { sound: pada.sound, pada: pada.pada })}</>}
-      </p>
+      <p>{heroSound}{heroMatch && <> {heroMatch}</>}{heroText && <> {heroText}</>}</p>
       <div className="rpt-boxes">
         <div className="rpt-box"><span>{c.rptVedic}</span><SoundTag c={c} vedic={vedic} /></div>
         <div className="rpt-box"><span>{c.rptNumerology}</span><ToneTag c={c} pairing={n.lifePathPairing} /></div>
@@ -158,7 +168,7 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
             {nameTile && <small lang="en">{name}</small>}
           </div>;
         })}</div>
-        {pada && <Note>{format(vedic.soundAlike ? c.rptNameSoundsLike : c.rptNameBegins, {
+        {pada && <Note>{format(vedic?.soundAlike ? c.rptNameSoundsLike : c.rptNameBegins, {
           name, sound: pada.sound, n: pada.pada, star: pada.star,
         })}</Note>}
         {pada && vedic.sameMoonSign && <Note>{format(c.rptSoundMoon, { sound: pada.sound, sign })}</Note>}
@@ -188,11 +198,11 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
         </div>)}</dl>
       <p>{c.rptVowels} {part(n.vowels)}</p>
       <p>{c.rptConsonants} {part(n.consonants)}</p>
-      <p>{c.rptAllLetters} {n.expression.value === null ? c.rptUnavailable : '= ' + steps(n.expression.steps)}</p>
+      <p>{c.rptAllLetters} {n.expression.value === null ? c.rptUnavailable : steps(n.expression.steps)}</p>
       <div className="rpt-boxes">
-        <NumberBox value={n.expression.value} label={c.rptNameLabel} foot={c.rptFromAll} primary />
-        <NumberBox value={n.vowels.value} label={c.rptSoul} foot={c.rptFromVowels} />
-        <NumberBox value={n.consonants.value} label={c.rptPersonality} foot={c.rptFromConsonants} />
+        <NumberBox value={n.expression.value} label={c.rptNameLabel} foot={c.rptFromAll} primary labelFirst />
+        <NumberBox value={n.vowels.value} label={c.rptSoul} foot={c.rptFromVowels} labelFirst />
+        <NumberBox value={n.consonants.value} label={c.rptPersonality} foot={c.rptFromConsonants} labelFirst />
       </div>
     </section>
 
@@ -203,9 +213,9 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
         <NumberBox value={n.lifePath.value} label={c.rptLifePath} />
         <NumberBox value={n.birthday.value} label={c.rptBirthDay} />
       </div>
-      <p>{format(c.rptComponents, {
-        date: birthDate, month: shortSteps(n.components[0]), day: shortSteps(n.components[1]),
-        year: shortSteps(n.components[2]), total: shortSteps(n.lifePath.steps),
+      <p className="rpt-components">{format(c.rptComponents, {
+        date: birthDate, day: component(day, daySteps), month: component(month, monthSteps),
+        year: component(year, yearSteps), sum: componentSum, total: shortSteps(n.lifePath.steps),
       })}</p>
       <p>{c.rptRulerTradition}</p>
       {pairings.map(({ label, value, pair }) => <div className="rpt-pair" key={label}>
@@ -278,16 +288,15 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
 
     <section className="names-panel rpt-card">
       <h2>{c.rptSpellings}</h2>
-      {pada && <p>{format(c.rptSpellingInfo, { sound: pada.sound })}</p>}
+      {spellings.length > 0 && <p>{c.rptSpellingInfo}</p>}
       {[
         { spelling: name, number: n.expression.value, pairing: n.lifePathPairing, label: c.rptTyped },
         ...spellings.map(row => ({ ...row, label: row.number === n.expression.value ? c.rptSameNumber
           : row.pairing && row.number !== row.pairing.nameRoot ? format(c.rptMasterCompared, { n: row.pairing.nameRoot }) : '' })),
       ].map(({ spelling, number, pairing, label }) => <div className="rpt-spelling" key={spelling}>
         <div><strong lang="en">{spelling}</strong>{label && <small>{label}</small>}</div>
-        <b className="rpt-tag">{number ?? '—'}</b><ToneTag c={c} pairing={pairing} />
+        <b className="rpt-tag">{number ?? '—'}</b>{pairing && <ToneTag c={c} pairing={pairing} />}
       </div>)}
-      {spellings.length === 0 && <p>{c.comingSoon}</p>}
       <p>{c.rptDocuments}</p>
     </section>
 

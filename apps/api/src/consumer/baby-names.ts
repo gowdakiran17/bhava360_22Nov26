@@ -68,6 +68,23 @@ function startingTokens(key: string, tokens: string[]) {
   return matches.filter(token => token.length === longest);
 }
 
+// Keep only attested catalog spellings. Apply one common Romanization swap
+// at a time so the checker does not coin names or string together changes.
+const spellingSwaps = [['th', 't'], ['sh', 's'], ['ee', 'i'], ['v', 'w'], ['aa', 'a']];
+function catalogSpellings(key: string) {
+  const matches = new Set<string>();
+  for (const [first, second] of spellingSwaps) {
+    for (const [from, to] of [[first, second], [second, first]]) {
+      for (let i = key.indexOf(from); i !== -1; i = key.indexOf(from, i + from.length)) {
+        const candidate = key.slice(0, i) + to + key.slice(i + from.length);
+        const entry = suggestions.get(candidate);
+        if (entry && candidate !== key) matches.add(entry.name);
+      }
+    }
+  }
+  return [...matches].slice(0, 3);
+}
+
 function lifePath(profile: HomeProfile) {
   const birthDate = calendarDate({ instantUtc: profile.birthInstantUtc, timeZone: profile.timeZone });
   return numerology.computeFacts({ system: 'pythagorean', birthDate }).admin.metrics['life-path'].value;
@@ -113,7 +130,8 @@ export async function checkBabyName(
   const catalogEntry = suggestions.get(soundKey) ?? loadNameSuggestions().find(row => row.scriptForms?.includes(spelling));
   const tokens = catalogEntry?.sounds ?? (table && /^[a-z]/.test(soundKey)
     ? startingTokens(soundKey, [...new Set(Object.values(table).flat())]) : []);
-  const soundAlike = /^(th|d|n|s)/.test(soundKey) && !catalogEntry?.scriptForms?.length && tokens.length > 0;
+  // A catalog script form is not a confirmation of how this Latin input is pronounced.
+  const soundAlike = /^[tdns]/.test(soundKey);
   const soundMatch = sound && (catalogEntry || /^[a-z]/.test(soundKey))
     ? tokens.includes(sound) && !soundAlike : null;
   const timing = moon && engine && profile.timePrecision !== 'unknown'
@@ -133,11 +151,7 @@ export async function checkBabyName(
     rules['numerology.pythagorean.' + (value > 9 ? 'master-' : 'root-') + value]?.rule.report_text?.[locale] ?? null;
   const pairing = numbers.lifePathPairing;
   const pairingCopy = rules['numerology.ank-jyotish.check-personal-baby-name-ruler-compatibility']?.rule.pairing_text;
-  // These catalog spellings share a named form and the same explicit sound.
-  const spellingSets = [['Vamsi', 'Vamshi'], ['Navin', 'Naveen']];
-  const alternateSpellings = spellingSets.find(group => group.some(value => value.toLowerCase() === soundKey)) ?? [];
-  const spellings = alternateSpellings.filter(value => value.toLowerCase() !== soundKey
-    && suggestions.get(value.toLowerCase())?.sounds.some(token => tokens.includes(token))).map(value => {
+  const spellings = catalogSpellings(soundKey).map(value => {
     const number = expression(value);
     return { spelling: value, number, pairing: number !== null && lifePathNumber !== null
       ? namePairing(lifePathNumber, number) : null };
