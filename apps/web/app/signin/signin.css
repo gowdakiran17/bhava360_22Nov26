@@ -96,7 +96,7 @@
   margin-top: 20px;
 }
 .signin-phone span,
-.signin input {
+.signin input:not([type='radio']) {
   min-height: 50px;
   border: 1px solid var(--chipline);
   border-radius: 15px;

@@ -1,0 +1,150 @@
+.onboarding-flow {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 100svh;
+  max-width: 390px;
+  margin-inline: auto;
+  padding: 24px 20px;
+  color: var(--ink);
+  background: var(--bg, var(--page));
+}
+
+.onboarding-flow .onboarding-flow {
+  width: 100%;
+  min-height: auto;
+  padding: 0;
+  flex: 1;
+}
+
+.onboarding-flow :where(h1, p) { margin: 0; }
+.onboarding-flow :where(p, small) { color: var(--ink2); }
+.onboarding-flow .onboarding-small { font-size: 13px; }
+.onboarding-flow .card { margin: 0; }
+
+.onboarding-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.onboarding-header h1 { font-size: 27px; }
+
+.onboarding-actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+  padding-block: 12px;
+  background: var(--bg, var(--page));
+}
+
+.onboarding-actions a { text-decoration: none; }
+
+.onboarding-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 0;
+}
+
+.onboarding-option + .onboarding-option { border-top: 1px solid var(--line); }
+.onboarding-option input { accent-color: var(--plum); }
+.onboarding-option small { display: block; }
+
+.onboarding-orb {
+  width: 112px;
+  height: 112px;
+  margin: 16px auto;
+}
+
+.onboarding-text-button {
+  align-self: start;
+  border: 0;
+  background: transparent;
+  color: var(--plum);
+  min-height: 44px;
+}
+
+.onboarding-field { display: grid; gap: 4px; }
+.onboarding-field input {
+  min-height: 44px;
+  border: 1px solid var(--chipline);
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.onboarding-fields {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.onboarding-splash {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 16px;
+  flex: 1;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
+.onboarding-splash .onboarding-small { margin-top: 40px; }
+
+.onboarding-header :is(a, button) {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--chipline);
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--plum);
+  text-decoration: none;
+}
+
+.onboarding-actions a { justify-content: center; }
+
+.onboarding-option input[role='switch'] {
+  appearance: none;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 22px;
+  border: 1px solid var(--chipline);
+  border-radius: 999px;
+  background: var(--card2);
+}
+
+.onboarding-option input[role='switch']::before {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 3px;
+  border-radius: 50%;
+  background: var(--muted);
+  content: '';
+}
+
+.onboarding-option input[role='switch']:checked { background: var(--plum); }
+.onboarding-option input[role='switch']:checked::before {
+  transform: translateX(14px);
+  background: var(--onplum);
+}
+
+.onboarding-text-link {
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--plum);
+}

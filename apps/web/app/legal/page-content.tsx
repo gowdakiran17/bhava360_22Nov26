@@ -20,14 +20,14 @@ export function LegalPageContent({
 }) {
   const c = catalogue(locale);
   const { changeLocale, pendingLocale, changing } = useLocaleSwitch(locale);
-  const back = from === 'signin' ? '/signin' : from === 'settings' ? '/more/me' : '/welcome';
+  const back = from === 'consent' ? '/signin?step=consent&' : from === 'signin' ? '/signin' : from === 'settings' ? '/more/me' : '/welcome';
   const other = name === 'privacy' ? 'terms' : 'privacy';
-  const source = from === 'signin' || from === 'settings' || from === 'welcome' ? from : undefined;
+  const source = from === 'signin' || from === 'consent' || from === 'settings' || from === 'welcome' ? from : undefined;
 
   return (
     <main className="legal-page" lang={locale}>
       <header className="legal-top">
-        <a className="legal-back" href={back + '?lang=' + locale} aria-label={c.dsBack}>
+        <a className="legal-back" href={back + (back.includes('?') ? 'lang=' : '?lang=') + locale} aria-label={c.dsBack}>
           <GlyphIcon name="chev" size={20} />
         </a>
         <div className="legal-languages" role="group" aria-label={c.settingsLanguage}>

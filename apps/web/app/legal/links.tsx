@@ -1,7 +1,7 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
 
 export type LegalPageName = 'privacy' | 'terms';
-export type LegalSource = 'signin' | 'welcome' | 'settings';
+export type LegalSource = 'signin' | 'consent' | 'welcome' | 'settings';
 
 export function legalHref(page: LegalPageName, locale: Locale, from?: LegalSource) {
   return '/' + page + '?lang=' + locale + (from ? '&from=' + from : '');

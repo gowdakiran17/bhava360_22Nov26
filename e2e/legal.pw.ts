@@ -24,8 +24,8 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         await expect(page.locator('main')).toHaveAttribute('lang', locale);
         if (name === 'signin') {
-          await expect(page.getByRole('checkbox')).toHaveCount(2);
-          await expect(page.getByRole('status')).toHaveText(c['legal.consentHint']);
+          await expect(page.getByRole('checkbox')).toHaveCount(0);
+          await expect(page.getByRole('link', { name: c['legal.privacy'] })).toBeVisible();
         } else {
           await expect(page.getByRole('heading', { level: 1 })).toHaveText(c[`legal.${name}`]);
           await expect(page.getByRole('link', { name: c.dsBack })).toBeVisible();
@@ -42,25 +42,6 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     });
   }
 }
-
-test('both required choices gate Send code', async ({ page }) => {
-  const c = catalogue('en');
-  await page.goto('/signin?lang=en');
-  await page.getByRole('textbox', { name: c.loginNumberAccent }).fill('9000000001');
-  const send = page.getByRole('button', { name: c.loginSend });
-  const [adult, birth] = await page.getByRole('checkbox').all();
-  await expect(adult).not.toBeChecked();
-  await expect(birth).not.toBeChecked();
-  await expect(send).toBeDisabled();
-  await adult.check();
-  await expect(send).toBeDisabled();
-  await adult.uncheck();
-  await birth.check();
-  await expect(send).toBeDisabled();
-  await adult.check();
-  await expect(send).toBeEnabled();
-  await expect(page.getByText(c['legal.consentHint'])).toHaveCount(0);
-});
 
 test('sign-in notice link opens in the same tab and can return to sign-in', async ({ page }) => {
   const c = catalogue('en');
