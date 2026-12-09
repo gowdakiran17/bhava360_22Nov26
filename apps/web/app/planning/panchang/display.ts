@@ -11,6 +11,8 @@ export type FestivalRow = { id: string; day: string; date: string; title: string
 export type Display = {
   copy: Copy;
   date: string;
+  today?: string;
+  city?: string;
   profileId?: string;
   parts?: Record<string, { name: string; times: string | null; meaning?: string }>;
   tithiGuidance?: string[];
@@ -150,6 +152,8 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
   }
   return {
     profileId: data.profileId,
+    today: instantDate(new Date().toISOString()),
+    city: data.city,
     tithiGuidance: p.tithiGuidance,
     parts: {
       [c.panNakshatra]: details(p.nakshatra, p.meanings?.nakshatra),

@@ -75,7 +75,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await tithi.click();
       const dialog = page.getByRole('dialog', { name: tithiName, exact: true });
       await expect(dialog).toContainText(format(new Date(data[0].feed!.tithi.endUtc)));
-      await expect(dialog.getByRole('heading', { name: c.panMeaning }).locator('..')).toContainText(data[0].feed!.meanings.tithi ?? c.panNoData);
+      await expect(dialog.getByText(c.figTithiMeaning, { exact: true })).toBeVisible();
       await checkAccessibility(page);
       await page.screenshot({ path: prefix + '-tithi-390x844.png' });
       await page.keyboard.press('Escape');

@@ -2,6 +2,7 @@ import { GlyphIcon, HomeSky, Skeleton } from '@bhava360/ui';
 import { AiBadge, Badge } from './badges';
 import { ReportAreaArt } from './area-art';
 import { useState, type ReactNode } from 'react';
+import { ReportStatus } from './preparing';
 import { SavedReports } from './saved';
 import type { ReportArea } from '../../../../api/src/consumer/reports-areas';
 import { hubAreas, type HubDisplay, type ReportProps } from './display';
@@ -21,6 +22,7 @@ export function ReportsHub({
   bellDescription,
 }: ReportProps & { display: HubDisplay; status?: ReactNode; profileId?: string; teasers?: Partial<Record<ReportArea, { text: string; ready: boolean }>>; onProfile: () => void; onAdd: () => void; onBell: () => void; bellDescription?: string }) {
   const [system, setSystem] = useState(0);
+  const [showStatus, setShowStatus] = useState(false);
   const filters = [
     c.reportsAll,
     c.reportsVedic,
@@ -98,7 +100,11 @@ export function ReportsHub({
         </a>
         {status}
         {!status && <>
-        <p className="reports-intro">{display.intro}</p>
+        {display.intro && <p className="reports-intro">{display.intro}</p>}
+        <p>{c.figReportIntro}</p>
+        <button className="reports-control" type="button" aria-expanded={showStatus} onClick={() => setShowStatus(open => !open)}>{c.figReportStatus}</button>
+        {showStatus && <ReportStatus c={c} localized={localized} availability={sample ? 'preparing' : display.availability ?? 'later'}
+          careerReady={sample || Boolean(teasers?.career?.ready)} year={display.year ?? '2027'} />}
         <div className="reports-filters">
           {filters.map((filter, index) => (
             <button
@@ -120,7 +126,7 @@ export function ReportsHub({
                 <span className="reports-kicker">{c.reportsNewForYou}</span>
                 <Badge tone="new">{c.reportsNew}</Badge>
               </div>
-              <h2>{c.reportsFeatured}</h2>
+              <h2>{c.figReportYear.replace('{year}', display.year ?? '2027')}</h2>
             </div>
             <span className="reports-calendar" aria-hidden="true">
               <svg viewBox="0 0 80 80" width="80" height="80">
@@ -147,7 +153,7 @@ export function ReportsHub({
               </svg>
             </span>
           </div>
-          <p>{c.reportsTeaser}</p>
+          <p>{c.figMonthByMonth}</p>
           <div className="reports-badges">
             <Badge>{c.reportsVedic}</Badge>
             {sample && <AiBadge label={c.aiBadge} />}
