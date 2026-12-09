@@ -49,9 +49,11 @@ test('a failed session read offers a single retry', async ({ page }) => {
   });
   await page.goto('/chart?lang=hi');
   const c = catalogue('hi');
-  const retry = page.getByRole('button', { name: c.homeLiveRetry });
+  const fallback = page.locator('.session-fallback');
+  const retry = fallback.getByRole('button', { name: c.homeLiveRetry });
   await expect(retry).toBeVisible({ timeout: 5_000 });
   expect(reads).toBe(1);
+  await expect(page.getByRole('navigation')).toBeVisible();
   await retry.click();
   await expect(retry).toBeEnabled();
   expect(reads).toBe(2);
