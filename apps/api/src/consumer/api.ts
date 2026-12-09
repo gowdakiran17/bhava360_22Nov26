@@ -18,7 +18,7 @@ import {
   type Body,
 } from './common';
 import { otp, tokenHash, type Settings } from './otp';
-import { buildBabyNames } from './baby-names';
+import { babyNameNumerologyRule, buildBabyNames, checkBabyName } from './baby-names';
 import { buildHome, type HomeProfile } from './home';
 import { parseHomeInterests } from './home-life-areas';
 import { buildChartAreas } from './chart-areas';
@@ -158,6 +158,7 @@ export async function consumer(
       language = session.locale;
       if (['ask/history', 'ask/other-dates', 'feedback'].includes(route)) return askExtras(db, session, req, url, route, body, settings.environment);
       const ask = route === 'ask' && req.method === 'POST';
+      const nameCheck = req.method === 'POST' && route === 'baby-names/check';
       const preview = req.method === 'POST' && (route === 'baby-names' || route === 'compatibility');
       const reports = route === 'reports' || route === 'year-ahead' || route === 'report-area';
       const prediction = req.method === 'GET' && [
@@ -165,7 +166,7 @@ export async function consumer(
         'compatibility', 'dasha', 'transits', 'baby-names', 'reports', 'year-ahead', 'report-area',
         'festivals', 'dates', 'planner', 'planner-dates', 'decisions',
       ].includes(route);
-      if (ask || prediction || preview || (route === 'decisions' && req.method === 'POST')) {
+      if (ask || prediction || preview || nameCheck || (route === 'decisions' && req.method === 'POST')) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
@@ -178,7 +179,7 @@ export async function consumer(
         if (route === 'transits' && view === null && !chartAreas) return invalid();
         const category = url.searchParams.get('category');
         if (route === 'brands' && !isBrandCategory(category)) return invalid();
-        const babyNames = route === 'baby-names';
+        const babyNames = route === 'baby-names' || nameCheck;
         const requestedProfile = babyNames ? url.searchParams.get('profile') : null;
         if (requestedProfile !== null && uuid(requestedProfile).toLowerCase() !== session.active_profile_id)
           throw new ApiError(404, 'missing');
@@ -236,7 +237,7 @@ export async function consumer(
         );
         const enabled = moduleEnabled('module.vedic');
         const aiConsent =
-          !preview && enabled &&
+          !preview && !nameCheck && enabled &&
           phrasingPort &&
           (
             await db.query(
@@ -289,6 +290,12 @@ export async function consumer(
           };
         }
         const input = toInput(profile);
+        if (nameCheck) {
+          const reflection = approvedRules.has(babyNameNumerologyRule)
+            ? await approvedCopy(db, babyNameNumerologyRule, lang) : null;
+          return async () => json(await checkBabyName({ ...input, timeZone: profile.birthZone },
+            approvedRules, enabled, settings.environment, body, reflection?.text));
+        }
         const homeInterests = route === 'home' ? parseHomeInterests(url.searchParams) : undefined;
         if (homeInterests && period !== 'today') return invalid();
         const family = homeInterests?.area === 'family' || homeInterests?.area === 'study' ? (await db.query(

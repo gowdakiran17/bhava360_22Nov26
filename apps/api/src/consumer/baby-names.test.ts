@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { resolveBirth } from '@bhava360/core';
-import { buildBabyNames } from './baby-names';
+import { buildBabyNames, checkBabyName } from './baby-names';
 import { loadNameSuggestions } from './baby-names-data';
 import { namingSounds } from './naming-sounds';
 
@@ -30,7 +30,7 @@ it('gates sounds and meanings independently and never sends names to AI', async 
   expect(data.feed?.exactSound).toBe(data.feed?.sounds?.[(data.feed?.pada ?? 1) - 1]);
   const matching = data.feed?.names?.find(row => row.opening);
   expect(matching?.meanings).toMatchObject({ en: expect.any(String), kn: expect.any(String), hi: expect.any(String) });
-  expect(JSON.stringify(data)).not.toMatch(/birthNumber|nameNumber|"source"|"score"/);
+  expect(JSON.stringify(data)).not.toMatch(/birthNumber|"source"|"score"|partitions|weights|masterPolicy/);
   expect(phrase).not.toHaveBeenCalled();
 });
 
@@ -69,8 +69,7 @@ it('validates the versioned dataset against all distinct pada sounds', () => {
 
   // Some openings have sparse coverage in this release.
   const allowedShort = {
-    Bhe: [1, 0], Bhi: [2, 0], Jha: [0, 2], Nga: [0, 0],
-    Tra: [2, 0], Vo: [0, 0], Vu: [0, 0], Yi: [0, 0],
+    Bhe: [1, 0], Vo: [0, 0], Vu: [0, 0],
   };
   const short = Object.fromEntries([...sounds].flatMap(sound => {
     const counts = (['boy', 'girl'] as const).map(gender => entries.filter(row =>
@@ -97,4 +96,35 @@ it('returns suggestions for the exact sound and alternate padas without publishi
       expect(data.feed?.names?.some(row => row.sounds.includes(sound) && row.gender === gender)).toBe(true);
     }
   }
+});
+
+
+it('checks explicit and typed sounds and preserves the child’s master life-path number', async () => {
+  const check = (name: string, pada?: number) => checkBabyName(
+    kabir, new Set([sound]), true, 'production', { name, pada },
+  );
+  expect((await check(' HIMANSHU ', 2)).check).toMatchObject({
+    sound: 'Hi', soundMatch: true, nameNumber: 3, lifePathNumber: 22, fitsNumerology: false,
+  });
+  expect((await check('Komal')).check).toMatchObject({ sound: 'Hi', soundMatch: false });
+  expect((await check('Himanshu Kumar')).check).toMatchObject({ soundMatch: true });
+  expect((await check('हिमांशु')).check).toMatchObject({ soundMatch: null, nameNumber: null });
+  expect((await checkBabyName(kabir, new Set(), true, 'production', { name: 'Himanshu' })).check)
+    .toMatchObject({ sound: null, nameNumber: 3, lifePathNumber: 22 });
+  await expect(check('Himanshu', 5)).rejects.toMatchObject({ status: 400 });
+});
+
+it('uses the selected unknown-time pada and exposes the same fit in the catalog while the rule is draft', async () => {
+  const args = [new Set([sound, dictionary]), true, 'production'] as const;
+  const { check } = await checkBabyName(dev, ...args, { name: 'Satya', pada: 2 });
+  expect(check).toMatchObject({
+    sound: 'Sa', soundMatch: true, nameNumber: 3, lifePathNumber: 3, fitsNumerology: true,
+  });
+  expect(check?.reflection).toBeUndefined();
+  expect((await checkBabyName(dev, ...args, { name: 'Satya' })).check)
+    .toMatchObject({ sound: null, soundMatch: null, fitsNumerology: true });
+  const { feed } = await buildBabyNames(dev, 'en', ...args, null);
+  const fit = feed?.names?.filter(row => row.sounds.includes('Sa') && row.fitsNumerology);
+  expect(fit).toEqual(expect.arrayContaining([expect.objectContaining({ spelling: 'Satya', nameNumber: 3 })]));
+  expect(fit?.every(row => row.nameNumber === feed?.lifePathNumber)).toBe(true);
 });

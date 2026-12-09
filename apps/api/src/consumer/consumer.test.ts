@@ -703,6 +703,19 @@ it('serves live Baby names for the session-owned active child without sending na
     adult: true, terms: true, birthDetails: true, consent_version: 'fixture-v1', ai: true,
   }, auth)).status).toBe(200);
   await get(route + '?profile=' + outputs[1].profileId, port);
+  const check = (id: string, cookie = auth) =>
+    call(route + '/check?profile=' + id, 'POST', { name: 'Satya', pada: 2 },
+      cookie, 'test', origin, '127.0.0.1', port);
+  expect((await check(outputs[0].profileId)).status).toBe(404);
+  expect((await check(outputs[1].profileId, '')).status).toBe(401);
+  const checked = await check(outputs[1].profileId);
+  expect(checked.status).toBe(200);
+  expect(checked.headers.get('cache-control')).toBe('no-store');
+  const checkedName = await checked.json();
+  expect(checkedName).toEqual({
+    profileId: outputs[1].profileId,
+    check: { sound: 'Sa', soundMatch: true, nameNumber: 3, lifePathNumber: 3, fitsNumerology: true },
+  });
   expect(phrase).not.toHaveBeenCalled();
 
   try {
