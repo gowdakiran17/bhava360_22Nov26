@@ -1239,6 +1239,8 @@
   "namesWeekSixth": "गुरुवार 8 अप्रैल, शाम 6:00 से",
   "namesWeekSeventh": "शुक्रवार 9 अप्रैल, शाम 5:20 से",
   "namesWeekEighth": "शनिवार 10 अप्रैल, शाम 4:20 से",
+  "namesGenderQuestion": "लड़का या लड़की?",
+  "namesRareStartingSound": "{sound} से शुरू होने वाले भारतीय नाम बहुत कम हो सकते हैं। आप इस नक्षत्र की पारंपरिक ध्वनियाँ {alternatives} भी देख सकते हैं।",
   "namesFor": "किसके लिए नाम",
   "namesBoy": "लड़का",
   "namesGirl": "लड़की",

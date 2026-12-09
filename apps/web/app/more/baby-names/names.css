@@ -1269,20 +1269,12 @@
   display: none;
 }
 
-.names-suggestion-heading {
-  align-items: center;
+.names-gender .segments span {
+  min-height: 52px;
 }
 
-.names-suggestion-heading h2 {
-  margin-block: 0;
-}
-
-.names-suggestion-heading a {
-  display: inline-grid;
-  place-items: center;
-  min-height: var(--tap);
-  padding-inline: 4px;
-  color: var(--plum);
+.names-check-result .names-note {
+  margin-block: 6px;
 }
 
 .names-page[data-live-born] .names-sound {

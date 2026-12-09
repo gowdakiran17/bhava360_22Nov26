@@ -1239,6 +1239,8 @@
   "namesWeekSixth": "ಗುರು 8 ಏಪ್ರಿ, ಸಂಜೆ 6:00ರಿಂದ",
   "namesWeekSeventh": "ಶುಕ್ರ 9 ಏಪ್ರಿ, ಸಂಜೆ 5:20ರಿಂದ",
   "namesWeekEighth": "ಶನಿ 10 ಏಪ್ರಿ, ಸಂಜೆ 4:20ರಿಂದ",
+  "namesGenderQuestion": "ಗಂಡು ಮಗುವೋ ಹೆಣ್ಣು ಮಗುವೋ?",
+  "namesRareStartingSound": "{sound} ಧ್ವನಿಯಿಂದ ಆರಂಭವಾಗುವ ಭಾರತೀಯ ಹೆಸರುಗಳು ಬಹಳ ಕಡಿಮೆ ಇರಬಹುದು. ಈ ನಕ್ಷತ್ರದ ಸಾಂಪ್ರದಾಯಿಕ ಧ್ವನಿಗಳಾದ {alternatives} ಅನ್ನು ಕೂಡ ನೋಡಬಹುದು.",
   "namesFor": "ಹೆಸರುಗಳು ಯಾರಿಗೆ",
   "namesBoy": "ಗಂಡು ಮಗು",
   "namesGirl": "ಹೆಣ್ಣು ಮಗು",

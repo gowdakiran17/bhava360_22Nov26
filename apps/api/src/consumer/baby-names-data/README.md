@@ -20,3 +20,10 @@ traditions, including Telugu forms and Tibetan names used in Himalayan
 communities. V1 remains available for rollback. Origin labels describe the
 name form.
 The active version is selected by the loader in this directory.
+
+## Version 3
+
+V3 retains earlier entries and adds curated given names, including Telugu
+forms across several common starting sounds. The original sound tokens stay
+explicit. For sparse openings, the page can point parents to other traditional
+pada sounds from the same star.
