@@ -10,10 +10,14 @@ export function addDays(date: string, days: number) {
   return new Date(Date.parse(date + 'T00:00:00Z') + days * dayMs).toISOString().slice(0, 10);
 }
 
+type HomeFeed = NonNullable<HomeDTO['feed']>;
 type Festival = NonNullable<FestivalsDTO['feed']>['festivals'][number];
 export type NoticeFeeds = {
   home?: Pick<HomeDTO, 'profileId' | 'timeZone' | 'localDate'> & {
-    feed: { times: Pick<NonNullable<HomeDTO['feed']>['times'], 'best'> & Partial<Pick<NonNullable<HomeDTO['feed']>['times'], 'traditional'>>; headline?: string } | null;
+    feed: {
+      times: Pick<HomeFeed['times'], 'best'> & Partial<Pick<HomeFeed['times'], 'traditional'>>;
+      lifeArea?: Pick<NonNullable<HomeFeed['lifeArea']>, 'area' | 'headline'>;
+    } | null;
   };
   dasha?: Pick<DashaDTO, 'profileId' | 'timeZone' | 'localDate'> & {
     feed: Pick<NonNullable<DashaDTO['feed']>, 'nextSub'> | null;
@@ -22,7 +26,7 @@ export type NoticeFeeds = {
   eclipses?: EclipsesDTO;
 };
 
-export type Notice = { id: string; title: string; detail?: string; href: string; reminder?: boolean };
+export type Notice = { id: string; date: string; title: string; detail?: string; href: string; reminder?: boolean };
 type Preferences = {
   me: readonly boolean[];
   dasha: boolean;
@@ -66,29 +70,31 @@ export function noticeItems(
     const best = home.feed.times?.best;
     if (best) {
       add({
-        id: 'best:' + today, title: copy.best,
+        id: 'best:' + today, date: today, title: copy.best,
         detail: time.formatRange(new Date(best.startUtc), new Date(best.endUtc)),
         href: href('/', {}, 'home-times'), reminder: preferences.me[1],
       });
     }
     if (preferences.me[0]) {
-      add({ id: 'today:' + today, title: c.meToday, href: href('/', {}, 'home-period'), reminder: true });
+      add({ id: 'today:' + today, date: today, title: c.meToday, href: href('/', {}, 'home-period'), reminder: true });
     }
     if (preferences.me[2]) {
-      add({ id: 'weekly:' + monday, title: c.meWeekly, href: href('/planning', { view: 'week' }, 'plan-dates'), reminder: true });
+      add({ id: 'weekly:' + monday, date: today, title: c.meWeekly, href: href('/planning', { view: 'week' }, 'plan-dates'), reminder: true });
     }
   }
 
+  const firstFestivalDay = inbox ? addDays(today, -14) : today;
+  const lastFestivalDay = inbox ? addDays(today, 14) : tomorrow;
   const timing = preferences.planning('reminder-timing') || 'SameDay';
   for (const feed of festivals) {
     for (const event of feed.feed?.festivals ?? []) {
-      if (inbox ? event.date < today || event.date > addDays(today, 14) : event.date !== today && event.date !== tomorrow) continue;
+      if (event.date < firstFestivalDay || event.date > lastFestivalDay) continue;
       const group = festivalGroups[event.id];
       const timed = timing === 'Both' || timing === (event.date === today ? 'SameDay' : 'DayBefore');
       const name = festivalNameKeys[event.id];
       if (!name) continue;
       add({
-        id: 'festival:' + event.id + ':' + event.date, title: c[`festivals${name}`],
+        id: 'festival:' + event.id + ':' + event.date, date: event.date, title: c[`festivals${name}`],
         detail: dayLabel(event.date), href: href('/planning/festivals', { month: event.date.slice(0, 7) }, 'festival-' + event.id + '-' + event.date),
         reminder: enabled(event.id + ':' + event.date) || (event.date === tomorrow && preferences.me[3]) ||
           Boolean(group && timed && enabled(group)),
@@ -99,9 +105,9 @@ export function noticeItems(
   if (inbox) {
     try {
       const reminder = JSON.parse(preferences.planning('home-reminder') || 'null');
-      if (typeof reminder?.title === 'string' && typeof reminder?.startUtc === 'string' && Date.parse(reminder.startUtc) > now.getTime()) {
+      if (typeof reminder?.title === 'string' && typeof reminder?.startUtc === 'string' && Number.isFinite(Date.parse(reminder.startUtc))) {
         const start = new Date(reminder.startUtc);
-        add({ id: 'home-reminder:' + reminder.startUtc, title: reminder.title,
+        add({ id: 'home-reminder:' + reminder.startUtc, date: civilDay(zone, start), title: reminder.title,
           detail: dayLabel(civilDay(zone, start)) + ' · ' + time.format(start), href: href('/'), reminder: true });
       }
     } catch {
@@ -117,7 +123,7 @@ export function noticeItems(
       const timed = timing === 'Both' || timing === (day === today ? 'SameDay' : 'DayBefore');
       if (!event.visible || !timed || (day !== today && day !== tomorrow)) continue;
       add({
-        id: 'eclipse:' + event.maximumUtc,
+        id: 'eclipse:' + event.maximumUtc, date: day,
         title: event.kind === 'solar' ? c.panEclipseSolar : c.panEclipseLunar,
         detail: dayLabel(day),
         href: href('/planning/festivals', { month: day.slice(0, 7) }, 'festival-eclipses'),
@@ -131,23 +137,23 @@ export function noticeItems(
     const next = new Date(nextSub.startUtc);
     if (+next > +now && +next - +now <= 30 * dayMs) {
       add({
-        id: 'dasha:' + nextSub.startUtc, title: copy.dasha, detail: dayLabel(civilDay(zone, next)),
+        id: 'dasha:' + nextSub.startUtc, date: civilDay(zone, next), title: copy.dasha, detail: dayLabel(civilDay(zone, next)),
         href: href('/chart/dasha'), reminder: preferences.dasha,
       });
     }
   }
 
   if (enabled('planner:' + today)) {
-    add({ id: 'plan:' + today, title: copy.plannedDay, detail: dayLabel(today), href: href('/planning', {}, 'plan-day-' + today), reminder: true });
+    add({ id: 'plan:' + today, date: today, title: copy.plannedDay, detail: dayLabel(today), href: href('/planning', {}, 'plan-day-' + today), reminder: true });
   }
   if (enabled('planner-evening') && enabled('planner:' + tomorrow)) {
-    add({ id: 'plan-eve:' + tomorrow, title: copy.plannedDay, detail: dayLabel(tomorrow), href: href('/planning', {}, 'plan-day-' + tomorrow), reminder: true });
+    add({ id: 'plan-eve:' + tomorrow, date: tomorrow, title: copy.plannedDay, detail: dayLabel(tomorrow), href: href('/planning', {}, 'plan-day-' + tomorrow), reminder: true });
   }
   if (weekday === 0 && enabled('planner-digest')) {
-    add({ id: 'plan-digest:' + today, title: c.plannerDigest, href: href('/planning', {}, 'plan-dates'), reminder: true });
+    add({ id: 'plan-digest:' + today, date: today, title: c.plannerDigest, href: href('/planning', {}, 'plan-dates'), reminder: true });
   }
   if (enabled('tithi:' + today)) {
-    add({ id: 'tithi:' + today, title: copy.tithi, detail: dayLabel(today), href: href('/planning/panchang', { date: today }), reminder: true });
+    add({ id: 'tithi:' + today, date: today, title: copy.tithi, detail: dayLabel(today), href: href('/planning/panchang', { date: today }), reminder: true });
   }
 
   return [...items.values()];

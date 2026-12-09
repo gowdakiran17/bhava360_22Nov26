@@ -125,3 +125,8 @@
   display: block;
   color: var(--muted);
 }
+
+.v14-practice-link {
+  flex: none;
+  white-space: nowrap;
+}

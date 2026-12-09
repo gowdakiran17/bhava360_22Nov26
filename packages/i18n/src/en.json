@@ -2396,5 +2396,8 @@
   "homeFigDelhi": "Delhi",
   "homeFigMumbai": "Mumbai",
   "homeFigChennai": "Chennai",
-  "homeFigOpenInbox": "Open notifications inbox"
+  "homeFigOpenInbox": "Open notifications inbox",
+  "homeFigRemindDated": "Remind me on {when}",
+  "homeFigInboxUpcoming": "Upcoming",
+  "homeFigInboxNeutral": "You can review your day on Home."
 }

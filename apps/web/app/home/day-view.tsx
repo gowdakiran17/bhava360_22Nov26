@@ -227,7 +227,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
       {model.unknown && <p className="today-start">{c.homeV14RemMoreTitle}</p>}
       {button(c.homeFigPracticesAll, () => setPracticesOpen(true))}
       {model.practiceWhy && <details><summary>{c.homeV14RemWhy}</summary><p>{model.practiceWhy}</p></details>}
-    </>, <a href={href('/practices')}>{c.practiceLink}</a>)}
+    </>, <a className="v14-practice-link" href={href('/practices')}>{c.practiceLink}</a>)}
     {section('ask', c.homeV14AskTitle, <><strong>{c.homeFigAskDay}</strong><Ask locale={locale} href={href('/ask')} prompts={prompts ?? []} hint={model.askHint} compact />
       {!prompts?.length && missing}</>)}
     {section('week', weekHeading, week?.length ? <>

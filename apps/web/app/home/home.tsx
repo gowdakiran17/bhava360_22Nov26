@@ -25,7 +25,8 @@ import { Sheet } from '@bhava360/ui';
 import { ReminderSet, ShareToday, TimingLocation, type ReminderLead } from './home-sheets';
 import { NowTimes } from './now';
 import { liveNow } from './now-live';
-import { savedConsumer } from '../../lib/consumer-device';
+import { addDays } from '../notifications/items';
+import { civilDay, savedConsumer } from '../../lib/consumer-device';
 import type { PanchangDTO } from '../../../api/src/consumer/panchang';
 import { usePlanningPreference } from '../planning/reminders';
 import { SignInCard } from '../signin/sign-in-card';
@@ -313,8 +314,13 @@ export function HomeView({
   const nextWindow = next && displayZone ? timeRangeFormatter(locale, displayZone)(next, true) : undefined;
   const reminderKey = view.active && next ? view.active + ':' + next.startUtc : undefined;
   const defaultReminder = next && new Date(Date.parse(next.startUtc) - 20 * 60000);
+  const reminderDay = defaultReminder && displayZone && civilDay(displayZone, defaultReminder);
+  const currentDay = displayInstant && displayZone && civilDay(displayZone, new Date(displayInstant));
+  const distantReminder = reminderDay && currentDay && reminderDay !== currentDay && reminderDay !== addDays(currentDay, 1);
   const remind = defaultReminder && shareLine ? {
-    label: fill(c.homeV14RemindOn, { day: weekday.format(defaultReminder), time: clock(defaultReminder) }),
+    label: distantReminder
+      ? fill(c.homeFigRemindDated, { when: shortDate(defaultReminder) + ', ' + clock(defaultReminder) })
+      : fill(c.homeV14RemindOn, { day: weekday.format(defaultReminder), time: clock(defaultReminder) }),
     onClick: () => setReminderOpen(true),
   } : undefined;
   if (nowOpen && onBack) return <NowTimes locale={locale} model={nowTimes}

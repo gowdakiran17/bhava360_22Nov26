@@ -2396,5 +2396,8 @@
   "homeFigDelhi": "दिल्ली",
   "homeFigMumbai": "मुंबई",
   "homeFigChennai": "चेन्नई",
-  "homeFigOpenInbox": "सूचनाओं का इनबॉक्स खोलें"
+  "homeFigOpenInbox": "सूचनाओं का इनबॉक्स खोलें",
+  "homeFigRemindDated": "{when} पर याद दिलाएँ",
+  "homeFigInboxUpcoming": "आगामी",
+  "homeFigInboxNeutral": "आप होम पर अपने दिन की जानकारी देख सकते हैं।"
 }
