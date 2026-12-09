@@ -74,7 +74,7 @@ def main():
 
     samples={}
     t=swe.julday(2026,1,1,0)
-    for i in range(1400):
+    for i in range(365 * 30):
         at=t+i
         s=snapshot(at)
         if any('vedha' in r['challenge'] and r['support'] for r in s['rows']):
@@ -89,8 +89,8 @@ def main():
     left=t
     for i in range(1,8761):
         right=t+i/24
-        if blocked(left)!=blocked(right): break
-        left=right
+        if not blocked(left) and blocked(right): break
+        left = right
     else: raise ValueError('Missing Venus watch edge')
     a,b=left,right
     for _ in range(32):

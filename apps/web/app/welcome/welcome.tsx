@@ -1,133 +1,231 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { catalogue, type Locale } from '@bhava360/i18n';
-import { GlyphIcon, Skeleton } from '@bhava360/ui';
-import { useLocaleSwitch } from '../locale-switch';
-import { LegalLinks } from '../legal/links';
-import { SignInMoon } from '../signin/moon';
+import { catalogue, legalNotice, type Locale } from '@bhava360/i18n';
+import { Button, Card, GlyphIcon, ProfileSwitcher, Skeleton, SunOrb } from '@bhava360/ui';
+import { deviceKey, savedConsumer, saveConsumer } from '../../lib/consumer-device';
+import { rememberLocale } from '../more/locale';
+import { ConsumerError, consumer } from '../signin/consumer';
+import { BirthDetails } from './birth-details';
+import { firstLookData, type LookChart, type LookDasha, type LookProfile } from './first-look-data';
+import { FirstLook, OnboardingHeader, Reminders, onboardingCopy, type FirstLookData } from './onboarding-views';
+import { useOffline } from './use-offline';
 import { onboardingLinks, welcomeRedirect } from './navigation';
 
-const languages = {
-  en: catalogue('en').english,
-  kn: catalogue('kn').kannada,
-  hi: catalogue('hi').hindi,
-};
+type Session = { active_profile_id: string | null };
+const cacheRoute = 'view:first-look';
 
-export function Welcome({ locale }: { locale: Locale }) {
-  const c = catalogue(locale);
-  const router = useRouter();
-  const { changeLocale, pendingLocale, changing } = useLocaleSwitch(locale);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [attempt, setAttempt] = useState(0);
+export function Welcome({ locale, step, signedIn }: {
+  locale: Locale;
+  step?: string;
+  signedIn: boolean;
+}) {
+  const c = catalogue(locale), t = onboardingCopy(locale);
+  const offline = useOffline();
+  const [selected, setSelected] = useState(locale);
+  const [reminderError, setReminderError] = useState('');
+  const [pending, setPending] = useState(false);
+  const { home, signIn, welcome } = onboardingLinks(locale);
+  const link = (destination: string, language = locale) => '/welcome?step=' + destination + '&lang=' + language;
+
+  useEffect(() => {
+    if (step || !signedIn) return;
+    const request = new AbortController();
+    void welcomeRedirect(locale, request.signal).then(destination => {
+      if (destination && !request.signal.aborted) location.replace(destination);
+    }).catch(() => {
+      // A temporary service failure leaves the Welcome actions available.
+    });
+    return () => request.abort();
+  }, [locale, signedIn, step]);
+
+  async function reminders(allow: boolean) {
+    if (pending || offline) return;
+    setPending(true);
+    setReminderError('');
+    try {
+      if (allow) {
+        const permission = typeof Notification === 'undefined' ? 'denied' :
+          Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
+        if (permission === 'granted')
+          await consumer(locale, 'consents', { body: { updates: true, consent_version: legalNotice.version } });
+      }
+      const session = await consumer<Session>(locale, 'session');
+      const profiles = await consumer<{ id: string; relation: string }[]>(locale, 'profiles');
+      const first = profiles.find(profile => profile.relation === 'self') ?? profiles[0];
+      if (first && !session.active_profile_id)
+        await consumer(locale, 'profiles/' + encodeURIComponent(first.id) + '/switch', { body: {} });
+      location.assign(first ? home : link('birth'));
+    } catch (failure) {
+      if (failure instanceof ConsumerError && failure.status === 401) return location.assign(signIn);
+      setReminderError(c.unavailable);
+      setPending(false);
+    }
+  }
+
+  if (step === 'birth' && signedIn) return <main className="onboarding-flow" lang={locale}>
+    <BirthDetails locale={locale} back={link('language')} next={link('building')} />
+  </main>;
+  if (step === 'building' || step === 'first-look') return <LookStep locale={locale} building={step === 'building'} />;
+  if (step === 'reminders' && signedIn) return <main className="onboarding-flow" lang={locale}>
+    {offline && <p role="status">{c.offlineBody}</p>}
+    <Reminders locale={locale} disabled={pending || offline} onAllow={() => void reminders(true)} onSkip={() => void reminders(false)} />
+    {reminderError && <p role="alert">{reminderError}</p>}
+  </main>;
+  if (step === 'language') return <main className="onboarding-flow" lang={locale}>
+    <OnboardingHeader title={t('choose-language.title')} back={welcome} backLabel={c.dsBack} />
+    <p>{t('choose-language.1')}</p>
+    <Card>
+      {([
+        ['en', c.english, t('choose-language.2')],
+        ['kn', t('choose-language.3'), c.kannada],
+        ['hi', c.namesHindi, c.hindi],
+      ] as const).map(([code, title, detail]) => <label className="onboarding-option" key={code}>
+        <input type="radio" name="onboarding-language" checked={selected === code} onChange={() => setSelected(code)} />
+        <span><strong lang={code}>{title}</strong><small>{detail}</small></span>
+      </label>)}
+    </Card>
+    <p className="onboarding-small">{t('choose-language.4')}</p>
+    <footer className="onboarding-actions">
+      <Button loading={pending} onClick={async () => {
+        setPending(true);
+        rememberLocale(selected, { clearOverride: false });
+        if (signedIn) {
+          await fetch('/consumer/session', {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ locale: selected }),
+          }).catch(() => {});
+        }
+        location.assign(signedIn ? link('birth', selected) : '/signin?lang=' + selected);
+      }}>{t('choose-language.5')}</Button>
+    </footer>
+  </main>;
+
+  const benefits = [
+    ['sun', t('welcome.3')], ['family', t('welcome.4')],
+    ['chart', t('welcome.5')], ['chat', t('welcome.6')],
+  ] as const;
+  return <main className="onboarding-flow" lang={locale}>
+    <span className="onboarding-orb"><SunOrb /></span>
+    <h1>{t('welcome.1')}</h1>
+    <p>{t('welcome.2')}</p>
+    <Card>
+      {benefits.map(([icon, label]) => <div className="onboarding-option" key={icon}>
+        <GlyphIcon name={icon} size={20} /><span>{label}</span>
+      </div>)}
+    </Card>
+    <footer className="onboarding-actions">
+      <a className="button primary" href={link('language')}>{t('welcome.7')}</a>
+      <a className="button ghost" href={signedIn ? home : signIn}>{t('welcome.8')}</a>
+    </footer>
+  </main>;
+}
+
+function LookStep({ locale, building }: { locale: Locale; building: boolean }) {
+  const c = catalogue(locale), t = onboardingCopy(locale);
+  const { signIn, home } = onboardingLinks(locale);
+  const link = (step: string) => '/welcome?step=' + step + '&lang=' + locale;
+  const [data, setData] = useState<FirstLookData>();
+  const [profiles, setProfiles] = useState<LookProfile[]>([]);
+  const [active, setActive] = useState('');
+  const [swapping, setSwapping] = useState(false);
+  const [switchOpen, setSwitchOpen] = useState(false);
+  const [error, setError] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const [revision, retry] = useState(0);
 
   useEffect(() => {
     const abort = new AbortController();
-    welcomeRedirect(locale, abort.signal)
-      .then((destination) => {
+    const options = { signal: abort.signal };
+    async function load() {
+      try {
+        if (!navigator.onLine) throw new Error();
+        const [session, rows] = await Promise.all([
+          consumer<Session>(locale, 'session', options),
+          consumer<LookProfile[]>(locale, 'profiles', options),
+        ]);
         if (abort.signal.aborted) return;
-        if (destination) router.replace(destination);
-        else setStatus('ready');
-      })
-      .catch(() => {
-        if (!abort.signal.aborted) setStatus('error');
-      });
-    return () => abort.abort();
-  }, [locale, router, attempt]);
+        const id = session.active_profile_id;
+        if (!id) return location.replace('/welcome?step=birth&lang=' + locale);
+        setProfiles(rows);
+        setActive(id);
+        const [details, chart, periods] = await Promise.allSettled([
+          consumer<LookProfile[]>(locale, 'profiles?places=1', options),
+          consumer<LookChart>(locale, 'chart', options),
+          consumer<LookDasha>(locale, 'dasha', options),
+        ]);
+        if (abort.signal.aborted) return;
+        for (const response of [chart, periods]) {
+          if (response.status === 'rejected' && response.reason instanceof ConsumerError) {
+            if (response.reason.status === 401) return location.replace(signIn);
+            if (response.reason.status === 409) return location.replace('/welcome?step=birth&lang=' + locale);
+          }
+        }
+        if (chart.status === 'rejected' && periods.status === 'rejected') throw chart.reason;
+        const profile = (details.status === 'fulfilled' ? details.value : rows).find(row => row.id === id);
+        if (!profile) throw new Error();
+        const result = firstLookData(locale, profile, chart.status === 'fulfilled' ? chart.value : undefined,
+          periods.status === 'fulfilled' ? periods.value : undefined);
+        setData(result);
+        setError([details, chart, periods].some(response => response.status === 'rejected'));
+        setOffline(false);
+        const key = deviceKey(cacheRoute, locale);
+        if (key) saveConsumer(key, { ...result, birth: profile.display_name });
+      } catch (failure) {
+        if (abort.signal.aborted) return;
+        if (failure instanceof ConsumerError && failure.status === 401) return location.replace(signIn);
+        const saved = savedConsumer<FirstLookData>(cacheRoute, locale, true);
+        if (saved) setData(saved);
+        setOffline(!navigator.onLine);
+        setError(navigator.onLine || !saved);
+      }
+    }
+    function online() { retry(value => value + 1); }
+    function disconnected() { setOffline(true); }
+    window.addEventListener('online', online);
+    window.addEventListener('offline', disconnected);
+    void load();
+    return () => {
+      abort.abort();
+      window.removeEventListener('online', online);
+      window.removeEventListener('offline', disconnected);
+    };
+  }, [locale, revision, signIn]);
 
-  const { add, home } = onboardingLinks(locale);
-  const [titleStart, titleEnd] = c.welcomeTitle.split('{app}');
-  const benefits = [
-    { icon: 'sun', title: c.welcomeDayTitle, body: c.welcomeDayBody },
-    { icon: 'family', title: c.welcomeFamilyTitle, body: c.welcomeFamilyBody },
-    { icon: 'chat', title: c.welcomeLanguageTitle, body: c.welcomeLanguageBody },
-  ] as const;
+  async function switchProfile(id: string) {
+    if (offline || swapping || id === active) return;
+    setSwapping(true);
+    try {
+      await consumer(locale, 'profiles/' + encodeURIComponent(id) + '/switch', { body: {} });
+      setData(undefined);
+      setSwitchOpen(false);
+      retry(value => value + 1);
+    } catch {
+      setError(true);
+    } finally {
+      setSwapping(false);
+    }
+  }
 
-  return (
-    <main className="welcome" lang={locale}>
-      <header className="welcome-top">
-        <span className="welcome-wordmark">
-          {c.appName.slice(0, -3)}
-          <span>{c.appName.slice(-3)}</span>
-        </span>
-        <div
-          className="welcome-languages"
-          role="group"
-          aria-label={c.settingsLanguage}
-        >
-          {(Object.keys(languages) as Locale[]).map((code) => (
-            <button
-              key={code}
-              type="button"
-              lang={code}
-              aria-pressed={code === (pendingLocale ?? locale)}
-              onClick={() => changeLocale(code)}
-            >
-              {languages[code]}
-            </button>
-          ))}
-        </div>
-      </header>
-      {changing && <p role="status">{c.changingLanguage}</p>}
-      {status === 'loading' ? (
-        <Skeleton locale={locale} label={c.welcomeGreeting} retry={() => setAttempt(value => value + 1)} />
-      ) : status === 'error' ? (
-        <div className="welcome-error">
-          <p role="alert">{c.unavailable}</p>
-          <button
-            className="welcome-later"
-            type="button"
-            onClick={() => {
-              setStatus('loading');
-              setAttempt((value) => value + 1);
-            }}
-          >
-            {c.homeLiveRetry}
-          </button>
-        </div>
-      ) : (
-        <>
-          <section className="welcome-hero">
-            <SignInMoon className="welcome-moon" />
-            <p className="welcome-greeting">{c.welcomeGreeting}</p>
-            <h1>
-              {titleStart}
-              <em>{c.appName}</em>
-              {titleEnd}
-            </h1>
-            <p className="welcome-body">{c.welcomeBody}</p>
-          </section>
-
-          <ul className="welcome-benefits">
-            {benefits.map(({ icon, title, body }) => (
-              <li key={icon} className={'welcome-benefit ' + icon}>
-                <span className="welcome-tile">
-                  <GlyphIcon name={icon} size={22} />
-                </span>
-                <div>
-                  <h2>{title}</h2>
-                  <p>{body}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          <div className="welcome-actions">
-            <a className="welcome-add" href={add}>
-              {c.welcomeAdd} <span aria-hidden="true">→</span>
-            </a>
-            <p>{c.welcomeAddHint}</p>
-            <a className="welcome-later" href={home}>
-              {c.welcomeLater}
-            </a>
-          </div>
-        </>
-      )}
-      <footer>
-        {c.footer}
-        <LegalLinks locale={locale} from="welcome" />
-      </footer>
-    </main>
-  );
+  return <main className="onboarding-flow" lang={locale}>
+    {offline && <p role="status">{c.offlineBody}</p>}
+    {building ? <>
+      <span className="onboarding-orb"><SunOrb /></span>
+      <h1>{t('building-your-chart.1')}</h1>
+      {data && <p>{t('building-your-chart.details').replace('{birth}', data.birth.split(' · ').slice(1).join(', ') || data.birth)}</p>}
+      <Skeleton locale={locale} label={c.loadingContent} />
+      <a className="onboarding-text-link" href={link('first-look')}>{t('building-your-chart.2')}</a>
+    </> : <>
+      <FirstLook locale={locale} data={data} back={link('building')} next={home} save={false}
+        loading={!data && !error && !offline} />
+      {profiles.length > 1 && <Button variant="ghost" disabled={offline} onClick={() => setSwitchOpen(true)}>
+        {c.reportsProfileSwitch}
+      </Button>}
+      <ProfileSwitcher locale={locale} profiles={profiles.map(profile => ({ id: profile.id, name: profile.display_name }))}
+        selected={active} open={switchOpen} onClose={() => setSwitchOpen(false)} onSelect={switchProfile} />
+    </>}
+    {error && <Card><p role="alert">{c.unavailable}</p>
+      <Button variant="ghost" onClick={() => { setError(false); retry(value => value + 1); }}>{c.homeLiveRetry}</Button>
+    </Card>}
+  </main>;
 }

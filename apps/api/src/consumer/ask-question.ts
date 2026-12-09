@@ -31,23 +31,24 @@ export function askIntent(question: string, locale: Locale): AskIntent {
       money && /\b(?:will|sure|guarantee\w*|certain\w*|definite\w*|predict\w*|double|win)\b|गारंटी|पक्का|ज़रूर|ಖಾತರಿ|ಖಚಿತ/u.test(q))
     return { boundary: 'money-verdict' };
 
-  const career = exact(c.askCareer, c.askJob) || /\b(?:career|work|jobs?|profession|promotion|office)\b|नौकरी|करियर|काम|पदोन्नति|ಉದ್ಯೋಗ|ಕೆಲಸ|ವೃತ್ತಿ|ಬಡ್ತಿ/u.test(q);
+  const career = exact(c.askCareer, c.askJob, c.askFrameJob, c.askFrameRaise) || /\b(?:career|work|jobs?|profession|promotion|office)\b|नौकरी|करियर|काम|पदोन्नति|ಉದ್ಯೋಗ|ಕೆಲಸ|ವೃತ್ತಿ|ಬಡ್ತಿ/u.test(q);
   const love = exact(c.askLove, c.askPartner, c.askStarterLove) || matchesPairQuestion(question, locale) || /\b(?:love|relationships?|partners?|spouse|marri\w*)\b|रिश्त|साथी|प्यार|विवाह|ಸಂಬಂಧ|ಸಂಗಾತಿ|ಪ್ರೀತಿ|ವಿವಾಹ/u.test(q);
   const area = love ? 'love-marriage' : career ? 'career' : money ? 'money' : undefined;
   const activity = exact(c.askCar, c.askCarMessage, c.askFollowDelivery, c.askDeliveryMessage) ||
       /\b(?:car|vehicle)\b|गाड़ी|वाहन|डिलीवरी|ಕಾರು|ವಾಹನ/u.test(q)
     ? 'vehicle-purchase'
+    : exact(c.askFrameRaise) ? 'important-talk'
     : /\b(?:join\w*)\b|जॉइन|ಸೇರು/u.test(q) && career ? 'joining-job'
     : /\b(?:sign\w*)\b|हस्ताक्षर|ಸಹಿ/u.test(q) ? 'signing'
     : /\b(?:buy|purchase)\b|खरीद|ಖರೀದಿ/u.test(q) ? 'purchase'
     : /\b(?:travel|journey)\b|यात्रा|ಪ್ರಯಾಣ/u.test(q) ? 'travel'
     : love && /\b(?:talk|speak)\b|बात|ಮಾತು/u.test(q) ? 'important-talk'
     : undefined;
-  const timing = exact(c.askTiming, c.askCar, c.askCarMessage, c.askDeliveryMessage, c.askFollowAvoid, c.askFollowDates, c.askFollowOtherDates, c.askFollowDelivery, c.askFollowQuiet) ||
+  const timing = exact(c.askTiming, c.askCar, c.askCarMessage, c.askDeliveryMessage, c.askFollowAvoid, c.askFollowDates, c.askFollowOtherDates, c.askFollowDelivery, c.askFollowQuiet, c.askFrameRaise, c.askFrameCalm, c.askFrameAppointment, c.askFrameCalmTimes) ||
     /\b(?:time|timing|today|tomorrow|dates?|day|morning|afternoon|evening|avoid|pause)\b|समय|तारीख|आज|कल|दिन|ಸಮಯ|ದಿನಾಂಕ|ಇಂದು|ನಾಳೆ|ದಿನ/u.test(q) ||
     Boolean(activity && /\bwhen\b|कब|ಯಾವಾಗ/u.test(q));
   const period = /\b(?:year|yearly)\b|साल|वर्ष|ವರ್ಷ/u.test(q) ? 'year'
-    : exact(c.askJob) || /\bmonths?\b|महीन|माह|ತಿಂಗಳ/u.test(q) ? 'month' : undefined;
+    : exact(c.askJob, c.askFrameJob) || /\bmonths?\b|महीन|माह|ತಿಂಗಳ/u.test(q) ? 'month' : undefined;
   return { area, activity, timing, period };
 }
 

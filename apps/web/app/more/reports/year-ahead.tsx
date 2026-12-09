@@ -136,7 +136,7 @@ export function YearAhead({
           </section>
 
           <section className="reports-section">
-            <h2>{c.reportsKeyMonths}</h2>
+            <h2>{c.figMonthByMonth}</h2>
             <div className="reports-panel reports-list">
               {display.windows.map(({ months, title, date, copy }, index) => (
                 <article

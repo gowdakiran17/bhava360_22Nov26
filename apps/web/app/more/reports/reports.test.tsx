@@ -49,7 +49,7 @@ it.each(['kn', 'hi'] as const)(
   (locale) => {
     const local = catalogue(locale);
     expect(renderToStaticMarkup(<Reports locale={locale} sample hub={sampleHub(local)} />)).toContain(
-      local.reportsIntro,
+      local.figReportIntro,
     );
     expect(renderToStaticMarkup(<Reports locale={locale} sample year={sampleYear(local)} />)).toContain(
       local.reportsShort1,

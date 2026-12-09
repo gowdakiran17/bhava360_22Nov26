@@ -62,6 +62,8 @@ def scan(root, entries, rules):
         # Find rule-file owners by their canonical top-level ID.
         match = re.search(r'^id: ([\w.-]+)$', content, re.M)
         rid = match[1] if match and match[1] in rules else None
+        # ISO date-time values are data, not glossary vocabulary.
+        content = re.sub(r'\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?', ' ', content)
         tokens = words(str(rel) + '\n' + content)
         vocabulary.update(t for t in tokens if not t.isdecimal())
         for i, token in enumerate(tokens):

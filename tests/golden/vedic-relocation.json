@@ -4,17 +4,17 @@
     "id": "Asha",
     "latitude": 12.97,
     "longitude": 77.59,
-    "ascendant": 312.29807767153795,
+    "ascendant": 37.57403150746548,
     "houses": {
-      "sun": 1,
-      "moon": 4,
-      "mercury": 2,
-      "venus": 1,
-      "mars": 12,
-      "jupiter": 7,
+      "sun": 9,
+      "moon": 10,
+      "mercury": 8,
+      "venus": 9,
+      "mars": 6,
+      "jupiter": 11,
       "saturn": 12,
-      "rahu": 11,
-      "ketu": 5
+      "rahu": 3,
+      "ketu": 9
     }
   },
   "destinations": [
@@ -22,51 +22,51 @@
       "id": "nearby",
       "latitude": 12.97,
       "longitude": 78,
-      "ascendant": 312.77800879481885,
+      "ascendant": 37.987182184317774,
       "houses": {
-        "sun": 1,
-        "moon": 4,
-        "mercury": 2,
-        "venus": 1,
-        "mars": 12,
-        "jupiter": 7,
+        "sun": 9,
+        "moon": 10,
+        "mercury": 8,
+        "venus": 9,
+        "mars": 6,
+        "jupiter": 11,
         "saturn": 12,
-        "rahu": 11,
-        "ketu": 5
+        "rahu": 3,
+        "ketu": 9
       }
     },
     {
       "id": "west",
       "latitude": 12.97,
-      "longitude": -74,
-      "ascendant": 164.56289153616405,
+      "longitude": -120,
+      "ascendant": 192.08112918072356,
       "houses": {
-        "sun": 6,
-        "moon": 9,
-        "mercury": 7,
-        "venus": 6,
-        "mars": 5,
-        "jupiter": 12,
-        "saturn": 5,
-        "rahu": 4,
-        "ketu": 10
+        "sun": 4,
+        "moon": 5,
+        "mercury": 3,
+        "venus": 4,
+        "mars": 1,
+        "jupiter": 6,
+        "saturn": 7,
+        "rahu": 10,
+        "ketu": 4
       }
     },
     {
       "id": "boundary",
       "latitude": 12.97,
-      "longitude": 92.44,
-      "ascendant": 330.00220828517774,
+      "longitude": 100.82,
+      "ascendant": 59.9991634809554,
       "houses": {
-        "sun": 12,
-        "moon": 3,
-        "mercury": 1,
-        "venus": 12,
-        "mars": 11,
-        "jupiter": 6,
-        "saturn": 11,
-        "rahu": 10,
-        "ketu": 4
+        "sun": 9,
+        "moon": 10,
+        "mercury": 8,
+        "venus": 9,
+        "mars": 6,
+        "jupiter": 11,
+        "saturn": 12,
+        "rahu": 3,
+        "ketu": 9
       }
     }
   ]

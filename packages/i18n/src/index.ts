@@ -1,3 +1,6 @@
+import onboardingHi from './onboarding/hi.json';
+import onboardingKn from './onboarding/kn.json';
+import onboardingEn from './onboarding/en.json';
 import { meHomeMoreEn, meHomeMoreKn, meHomeMoreHi } from './me-home-more';
 import chartReadingEn from './chart-reading/en.json';
 import chartReadingKn from './chart-reading/kn.json';
@@ -41,17 +44,22 @@ import planningFestivalsHi from './planning-festivals/hi.json';
 import { legalCopy } from './legal';
 export { legalNativeReview, legalNotice } from './legal';
 
+// TODO-native-review: Kannada and Hindi onboarding drafts.
+export const onboardingNativeReview = { kn: 'pending', hi: 'pending' } as const;
+
 // Kannada and Hindi Life areas and Planning copy is draft pending native review.
 export const areasNativeReview = { kn: 'draft', hi: 'draft' } as const;
 
 const baseCatalogues = {
-  en: { ...en, ...areasEn, ...transitsEn, ...chartTransitsEn, ...chartPeriodsEn, ...chartReadingEn, ...askEn, ...reportsEn, ...planningPanchangEn, ...planningPlannerEn, ...planningFestivalsEn, ...planningDates.en, ...meHomeMoreEn, ...legalCopy.en },
-  kn: { ...kn, ...areasKn, ...transitsKn, ...chartTransitsKn, ...chartPeriodsKn, ...chartReadingKn, ...askKn, ...reportsKn, ...planningPanchangKn, ...planningPlannerKn, ...planningFestivalsKn, ...planningDates.kn, ...meHomeMoreKn, ...legalCopy.kn } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn & typeof legalCopy.en), string>,
-  hi: { ...hi, ...areasHi, ...transitsHi, ...chartTransitsHi, ...chartPeriodsHi, ...chartReadingHi, ...askHi, ...reportsHi, ...planningPanchangHi, ...planningPlannerHi, ...planningFestivalsHi, ...planningDates.hi, ...meHomeMoreHi, ...legalCopy.hi } satisfies Record<keyof (typeof en & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn & typeof legalCopy.en), string>,
+  en: { ...en, ...onboardingEn, ...areasEn, ...transitsEn, ...chartTransitsEn, ...chartPeriodsEn, ...chartReadingEn, ...askEn, ...reportsEn, ...planningPanchangEn, ...planningPlannerEn, ...planningFestivalsEn, ...planningDates.en, ...meHomeMoreEn, ...legalCopy.en },
+  kn: { ...kn, ...onboardingKn, ...areasKn, ...transitsKn, ...chartTransitsKn, ...chartPeriodsKn, ...chartReadingKn, ...askKn, ...reportsKn, ...planningPanchangKn, ...planningPlannerKn, ...planningFestivalsKn, ...planningDates.kn, ...meHomeMoreKn, ...legalCopy.kn } satisfies Record<keyof (typeof en & typeof onboardingEn & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn & typeof legalCopy.en), string>,
+  hi: { ...hi, ...onboardingHi, ...areasHi, ...transitsHi, ...chartTransitsHi, ...chartPeriodsHi, ...chartReadingHi, ...askHi, ...reportsHi, ...planningPanchangHi, ...planningPlannerHi, ...planningFestivalsHi, ...planningDates.hi, ...meHomeMoreHi, ...legalCopy.hi } satisfies Record<keyof (typeof en & typeof onboardingEn & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn & typeof legalCopy.en), string>,
 };
 export const catalogues = withCompatibility(baseCatalogues);
 export type Locale = keyof typeof catalogues;
 // Kannada and Hindi Transits strings are drafts pending native review.
+// TODO-native-review: Ask and Practices frame copy in Kannada and Hindi.
+export const askPracticesNativeReview = { kn: 'pending', hi: 'pending' } as const;
 export const nativeReview = { kn: 'pending', hi: 'pending' } as const;
 
 export function catalogue(language: string): typeof catalogues.en {

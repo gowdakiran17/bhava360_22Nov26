@@ -76,12 +76,12 @@ it('uses Asha’s unreduced BAV and the current kakshya contributor', () => {
 it('returns complete sign and degree episodes even for a short request inside the middle phase', () => {
   const input = {
     ...base,
-    startUtc: '2031-06-01T00:00:00Z',
-    endUtc: '2031-06-02T00:00:00Z',
+    startUtc: '2024-09-01T00:00:00Z',
+    endUtc: '2024-09-02T00:00:00Z',
   };
   for (const [profile, oracle, first, middle, last] of [
-    ['sign-ingress-v1', ref.saturn, 6, 11, 13],
-    ['saturn-degree-phase', ref.ashaDegree, 6, 11, 15],
+    ['sign-ingress-v1', ref.saturn, 1, 4, 8],
+    ['saturn-degree-phase', ref.ashaDegree, 1, 6, 8],
   ] as const) {
     const facts = engine.computeGochara({ ...input, saturn: profile }).admin
       .saturn!;
@@ -99,13 +99,13 @@ it('returns complete sign and degree episodes even for a short request inside th
 });
 it('labels both Dhaiya houses and distinguishes the Kantaka alternative', () => {
   for (const [year, label, kantaka] of [
-    [2020, 'ashtama', false],
-    [2037, 'ardhashtama', true],
+    ['2010-01', 'ashtama', false],
+    ['2000-07', 'ardhashtama', true],
   ] as const) {
     const input = {
       ...base,
-      startUtc: year + '-01-01T00:00:00Z',
-      endUtc: year + '-01-02T00:00:00Z',
+      startUtc: year + '-01T00:00:00Z',
+      endUtc: year + '-02T00:00:00Z',
       saturn: 'kantaka-kendras' as const,
     };
     const saturn = engine.computeGochara(input).admin.saturn!;
@@ -168,8 +168,8 @@ it('withholds unstable origins independently for Dev and a Moon sign crossing', 
 it('preserves re-entry in a narrow query and selects the alternate Moon contributor table', () => {
   const input = {
     ...base,
-    startUtc: '2031-06-01T00:00:00Z',
-    endUtc: '2031-06-02T00:00:00Z',
+    startUtc: '2024-09-01T00:00:00Z',
+    endUtc: '2024-09-02T00:00:00Z',
   };
   expect(
     engine.computeGochara(input).admin.rows.find((r) => r.body === 'saturn')
@@ -182,7 +182,7 @@ it('preserves re-entry in a narrow query and selects the alternate Moon contribu
     longitude: (...args: Parameters<EphemerisPort['longitude']>) => {
       const p = port.longitude(...args);
       return args[0] >= t0 && args[1] === 'moon'
-        ? { ...p, longitude: 270 + 6 * 3.75 }
+        ? { ...p, longitude: 180 + 6 * 3.75 }
         : p;
     },
   };

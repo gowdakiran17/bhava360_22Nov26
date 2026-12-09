@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
+import { Sheet } from '@bhava360/ui';
+import { onboardingCopy } from '../../welcome/onboarding-views';
 import { consumer } from '../../signin/consumer';
 import 'leaflet/dist/leaflet.css';
 import './place-picker.css';
@@ -57,11 +59,12 @@ function PinMap({ pick, label, unavailable }: {
   return <div ref={element} role="region" aria-label={label} className="people-place-map" />;
 }
 
-export function PlacePicker({ locale, value, selection, savedCity, cityOnly = false, onChange }: {
+export function PlacePicker({ locale, value, selection, savedCity, onChange, searchLabel, cityOnly = false }: {
   locale: Locale;
   value: string;
   selection?: PlaceSelection;
   savedCity?: string;
+  searchLabel?: string;
   cityOnly?: boolean;
   onChange: (value: string, selection?: PlaceSelection) => void;
 }) {
@@ -107,8 +110,8 @@ export function PlacePicker({ locale, value, selection, savedCity, cityOnly = fa
   return (
     <div className="people-place-picker">
       <label className="people-place">
-        <span>{cityOnly ? c.homeFigPickCity : c.peopleBirthPlace}</span>
-        <input type="search" maxLength={120} autoComplete="off" value={value} placeholder={c.peopleCity}
+        <span>{searchLabel ?? (cityOnly ? c.homeFigPickCity : c.peopleBirthPlace)}</span>
+        <input type="search" maxLength={120} autoComplete="off" value={value} placeholder={searchLabel ?? c.peopleCity}
           onChange={event => {
             setResult(undefined);
             setManual(false);
@@ -170,4 +173,21 @@ export function PlacePicker({ locale, value, selection, savedCity, cityOnly = fa
       </small>
     </div>
   );
+}
+
+export function PlaceSearchSheet({ locale, onClose, onSelect }: {
+  locale: Locale;
+  onClose: () => void;
+  onSelect: (label: string, selection: PlaceSelection) => void;
+}) {
+  const c = catalogue(locale), t = onboardingCopy(locale);
+  const [query, setQuery] = useState('');
+  return <Sheet open onClose={onClose} title={c.peopleBirthPlace} closeLabel={c.closeSheet}>
+    <PlacePicker locale={locale} value={query} searchLabel={t('place-search.1')}
+      onChange={(label, selection) => {
+        if (selection) onSelect(label, selection);
+        else setQuery(label);
+      }} />
+    <p className="onboarding-small">{t('place-search.8')}</p>
+  </Sheet>;
 }

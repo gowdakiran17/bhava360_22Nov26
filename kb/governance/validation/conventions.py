@@ -147,7 +147,7 @@ def validate_conventions(read, require, root):
     zone = ZoneInfo(example['iana_zone'])
     local = datetime.fromisoformat(example['birth_local'])
     require(civil_candidates(local, example['iana_zone']) ==
-            [datetime.fromisoformat('1992-03-12T00:10:00+00:00')], 'Asha unique instant')
+            [datetime.fromisoformat('1999-01-20T08:30:00+00:00')], 'Asha unique instant')
     midnight = local.replace(hour=0, minute=0, tzinfo=zone)
     tomorrow = midnight + timedelta(days=1)
     require(moonrise_on(local.date(), zone, [tomorrow]) is None

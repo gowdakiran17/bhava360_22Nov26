@@ -33,16 +33,16 @@
       "charts": {
         "D1": {
           "signs": {
-            "sun": 11,
-            "moon": 2,
-            "mercury": 12,
-            "venus": 11,
-            "mars": 10,
-            "jupiter": 5,
-            "saturn": 10,
-            "rahu": 9,
-            "ketu": 3,
-            "lagna": 11
+            "sun": 10,
+            "moon": 11,
+            "mercury": 9,
+            "venus": 10,
+            "mars": 7,
+            "jupiter": 12,
+            "saturn": 1,
+            "rahu": 4,
+            "ketu": 10,
+            "lagna": 2
           },
           "unstable": []
         },
@@ -50,59 +50,61 @@
           "signs": {
             "sun": 4,
             "moon": 5,
-            "mercury": 5,
+            "mercury": 4,
             "venus": 5,
             "mars": 5,
-            "jupiter": 5,
+            "jupiter": 4,
             "saturn": 5,
             "rahu": 5,
             "ketu": 5,
-            "lagna": 5
+            "lagna": 4
           },
           "unstable": []
         },
         "D3": {
           "signs": {
-            "sun": 7,
-            "moon": 10,
-            "mercury": 4,
-            "venus": 11,
-            "mars": 6,
-            "jupiter": 9,
-            "saturn": 6,
-            "rahu": 1,
-            "ketu": 7,
-            "lagna": 3
-          },
-          "unstable": []
-        },
-        "D4": {
-          "signs": {
-            "sun": 8,
+            "sun": 10,
             "moon": 11,
-            "mercury": 6,
-            "venus": 11,
+            "mercury": 5,
+            "venus": 6,
             "mars": 7,
-            "jupiter": 8,
-            "saturn": 4,
+            "jupiter": 12,
+            "saturn": 1,
             "rahu": 12,
             "ketu": 6,
             "lagna": 2
           },
           "unstable": []
         },
+        "D4": {
+          "signs": {
+            "sun": 10,
+            "moon": 2,
+            "mercury": 6,
+            "venus": 7,
+            "mars": 7,
+            "jupiter": 12,
+            "saturn": 1,
+            "rahu": 1,
+            "ketu": 7,
+            "lagna": 5
+          },
+          "unstable": [
+            "lagna"
+          ]
+        },
         "D7": {
           "signs": {
             "sun": 5,
-            "moon": 2,
-            "mercury": 9,
-            "venus": 11,
-            "mars": 9,
-            "jupiter": 8,
-            "saturn": 8,
-            "rahu": 11,
-            "ketu": 5,
-            "lagna": 1
+            "moon": 1,
+            "mercury": 3,
+            "venus": 10,
+            "mars": 7,
+            "jupiter": 6,
+            "saturn": 1,
+            "rahu": 4,
+            "ketu": 10,
+            "lagna": 9
           },
           "unstable": [
             "lagna"
@@ -110,51 +112,48 @@
         },
         "D9": {
           "signs": {
-            "sun": 3,
-            "moon": 5,
+            "sun": 11,
+            "moon": 9,
             "mercury": 8,
-            "venus": 8,
-            "mars": 5,
-            "jupiter": 5,
-            "saturn": 4,
-            "rahu": 4,
-            "ketu": 10,
-            "lagna": 10
+            "venus": 5,
+            "mars": 8,
+            "jupiter": 4,
+            "saturn": 2,
+            "rahu": 12,
+            "ketu": 6,
+            "lagna": 12
           },
           "unstable": [
-            "moon",
             "lagna"
           ]
         },
         "D10": {
           "signs": {
-            "sun": 8,
-            "moon": 6,
-            "mercury": 1,
-            "venus": 12,
-            "mars": 1,
-            "jupiter": 9,
-            "saturn": 12,
-            "rahu": 1,
-            "ketu": 7,
-            "lagna": 3
+            "sun": 7,
+            "moon": 1,
+            "mercury": 5,
+            "venus": 2,
+            "mars": 8,
+            "jupiter": 8,
+            "saturn": 2,
+            "rahu": 9,
+            "ketu": 3,
+            "lagna": 12
           },
-          "unstable": [
-            "lagna"
-          ]
+          "unstable": []
         },
         "D12": {
           "signs": {
-            "sun": 10,
-            "moon": 12,
-            "mercury": 6,
-            "venus": 12,
-            "mars": 7,
-            "jupiter": 10,
-            "saturn": 6,
-            "rahu": 1,
-            "ketu": 7,
-            "lagna": 3
+            "sun": 12,
+            "moon": 2,
+            "mercury": 7,
+            "venus": 8,
+            "mars": 8,
+            "jupiter": 12,
+            "saturn": 2,
+            "rahu": 3,
+            "ketu": 9,
+            "lagna": 5
           },
           "unstable": [
             "lagna"
@@ -162,16 +161,16 @@
         },
         "D16": {
           "signs": {
-            "sun": 7,
-            "moon": 7,
-            "mercury": 5,
-            "venus": 7,
-            "mars": 1,
-            "jupiter": 12,
-            "saturn": 11,
-            "rahu": 3,
-            "ketu": 3,
-            "lagna": 11
+            "sun": 4,
+            "moon": 9,
+            "mercury": 11,
+            "venus": 2,
+            "mars": 2,
+            "jupiter": 9,
+            "saturn": 2,
+            "rahu": 4,
+            "ketu": 4,
+            "lagna": 9
           },
           "unstable": [
             "lagna"
@@ -179,16 +178,16 @@
         },
         "D20": {
           "signs": {
-            "sun": 3,
+            "sun": 4,
             "moon": 2,
-            "mercury": 3,
-            "venus": 11,
-            "mars": 4,
-            "jupiter": 6,
-            "saturn": 2,
-            "rahu": 1,
-            "ketu": 1,
-            "lagna": 5
+            "mercury": 10,
+            "venus": 6,
+            "mars": 3,
+            "jupiter": 5,
+            "saturn": 3,
+            "rahu": 8,
+            "ketu": 8,
+            "lagna": 2
           },
           "unstable": [
             "lagna"
@@ -196,16 +195,16 @@
         },
         "D24": {
           "signs": {
-            "sun": 3,
-            "moon": 1,
-            "mercury": 4,
-            "venus": 8,
-            "mars": 11,
-            "jupiter": 4,
-            "saturn": 8,
-            "rahu": 2,
-            "ketu": 2,
-            "lagna": 2
+            "sun": 8,
+            "moon": 12,
+            "mercury": 2,
+            "venus": 12,
+            "mars": 7,
+            "jupiter": 5,
+            "saturn": 7,
+            "rahu": 3,
+            "ketu": 3,
+            "lagna": 10
           },
           "unstable": [
             "lagna"
@@ -213,16 +212,16 @@
         },
         "D27": {
           "signs": {
-            "sun": 8,
-            "moon": 3,
+            "sun": 9,
+            "moon": 2,
             "mercury": 12,
-            "venus": 10,
-            "mars": 1,
-            "jupiter": 1,
-            "saturn": 10,
+            "venus": 3,
+            "mars": 10,
+            "jupiter": 11,
+            "saturn": 4,
             "rahu": 12,
             "ketu": 6,
-            "lagna": 6
+            "lagna": 10
           },
           "unstable": [
             "moon",
@@ -231,30 +230,30 @@
         },
         "D30": {
           "signs": {
-            "sun": 7,
-            "moon": 8,
-            "mercury": 12,
-            "venus": 1,
-            "mars": 10,
-            "jupiter": 9,
-            "saturn": 10,
-            "rahu": 9,
-            "ketu": 9,
-            "lagna": 9
+            "sun": 6,
+            "moon": 11,
+            "mercury": 7,
+            "venus": 8,
+            "mars": 1,
+            "jupiter": 2,
+            "saturn": 1,
+            "rahu": 8,
+            "ketu": 8,
+            "lagna": 6
           },
           "unstable": []
         },
         "D40": {
           "signs": {
             "sun": 2,
-            "moon": 6,
-            "mercury": 4,
-            "venus": 6,
-            "mars": 2,
+            "moon": 12,
+            "mercury": 12,
+            "venus": 5,
+            "mars": 5,
             "jupiter": 8,
-            "saturn": 10,
-            "rahu": 5,
-            "ketu": 5,
+            "saturn": 5,
+            "rahu": 10,
+            "ketu": 10,
             "lagna": 5
           },
           "unstable": [
@@ -263,34 +262,34 @@
         },
         "D45": {
           "signs": {
-            "sun": 10,
-            "moon": 8,
-            "mercury": 8,
-            "venus": 10,
-            "mars": 12,
-            "jupiter": 2,
-            "saturn": 7,
-            "rahu": 3,
-            "ketu": 3,
-            "lagna": 11
+            "sun": 9,
+            "moon": 6,
+            "mercury": 12,
+            "venus": 3,
+            "mars": 6,
+            "jupiter": 10,
+            "saturn": 6,
+            "rahu": 9,
+            "ketu": 9,
+            "lagna": 4
           },
           "unstable": [
-            "moon",
+            "jupiter",
             "lagna"
           ]
         },
         "D60": {
           "signs": {
-            "sun": 6,
-            "moon": 7,
-            "mercury": 7,
-            "venus": 6,
-            "mars": 9,
-            "jupiter": 9,
-            "saturn": 2,
-            "rahu": 9,
-            "ketu": 3,
-            "lagna": 11
+            "sun": 9,
+            "moon": 4,
+            "mercury": 1,
+            "venus": 1,
+            "mars": 2,
+            "jupiter": 2,
+            "saturn": 7,
+            "rahu": 3,
+            "ketu": 9,
+            "lagna": 5
           },
           "unstable": [
             "lagna"

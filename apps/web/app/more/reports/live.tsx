@@ -74,7 +74,7 @@ export function LiveReports({ locale, year = false, date, kind }: { locale: Loca
             continue;
           }
           setView(previous => ({
-            ...base, data, state: data.feed || kind ? 'ready' : 'empty',
+            ...base, data, state: data.feed || kind || !year ? 'ready' : 'empty',
             teasers: previous.active === base.active ? previous.teasers : undefined,
           }));
           if (!year && !kind && data.feed) {

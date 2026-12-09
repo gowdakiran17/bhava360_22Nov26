@@ -14,11 +14,12 @@ export class ConsumerError extends Error {
 export async function consumer<T>(
   locale: Locale,
   path: string,
-  options: { signal?: AbortSignal; body?: object } = {},
+  options: { signal?: AbortSignal; body?: object; refreshDevice?: boolean } = {},
 ): Promise<T> {
   const response = await consumerFetch(path, {
     cache: 'no-store',
     signal: options.signal,
+    refreshDevice: options.refreshDevice,
     method: options.body ? 'POST' : 'GET',
     headers: {
       'accept-language': locale,

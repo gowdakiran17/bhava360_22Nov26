@@ -3,7 +3,8 @@ import type { VedicFacts } from '@bhava360/engine-vedic';
 import type { Locale } from '@bhava360/i18n';
 import type { BrandRow } from './brands-data';
 import { carNakshatraName, resolveCarNakshatra } from './brand-sounds';
-import { carHouse, carSigns, type CarHit, type CarPlanet, type CarReading } from './car-reading';
+import { namingSounds } from './naming-sounds';
+import { carHouse, carSigns, type CarArea, type CarCare, type CarHit, type CarPlanet, type CarReading } from './car-reading';
 
 type Graha = keyof VedicFacts['grahas'];
 type Activation = NonNullable<CarReading['activation']>;
@@ -13,24 +14,38 @@ const planets: Record<Graha, CarPlanet> = {
 };
 const planetOrder = Object.keys(planets) as Graha[];
 const difficultHouses = [3, 6, 8];
+const supportiveHouses = [1, 2, 4, 5, 7, 9, 10, 11];
 const comfortHouses = [1, 4, 5, 7, 9, 10, 11];
 
 function reference() {
-  const { resources } = kbJson('admin/vedic');
+  const { resources, rules } = kbJson('admin/vedic');
   return {
     stars: resources['vedic/nakshatras/catalog.yaml'].nakshatras as {
       id: string; number: number; vimshottari_lord: Graha;
     }[],
     signs: resources['vedic/signs/catalog.yaml'].signs as { id: string; number: number; lord: Graha }[],
     malefics: resources['vedic/planets/benefic-profile.yaml'].always_malefic as Graha[],
+    functional: resources['vedic/lordships/functional.yaml'].cells as Record<string, Record<Graha, { polarity: string | null }>>,
+    aspects: resources['vedic/aspects/full-graha.yaml'].inclusive_distances as Record<Graha, number[]>,
+    enemies: Object.fromEntries(planetOrder.map(g => [g, isNode(g) ? ['sun', 'moon']
+      : rules['vedic.planets.' + g].rule.graha.natural_friendships.enemies])) as Record<Graha, Graha[]>,
     dignity: resources['vedic/dignity/sign-dignities.yaml'].grahas as Partial<Record<Graha, {
-      exaltation: string; debilitation: string;
+      exaltation: string; debilitation: string; moolatrikona_sign: string;
     }>>,
   };
 }
 
+function isNode(g: Graha) {
+  return g === 'rahu' || g === 'ketu';
+}
+
+function separation(a: number, b: number) {
+  const difference = Math.abs(a - b);
+  return Math.min(difference, 360 - difference);
+}
+
 export function carActivationContext(facts: VedicFacts | null) {
-  const { stars, signs, malefics, dignity } = reference();
+  const { stars, signs, malefics, dignity, enemies, functional, aspects } = reference();
   if (!facts?.lagna) return { stars, natal: null };
   const { lagna, grahas } = facts;
   const rising = carSigns[lagna.sign - 1];
@@ -43,24 +58,77 @@ export function carActivationContext(facts: VedicFacts | null) {
     const quarter = Math.floor(longitude * 3 / 10);
     return { longitude, house: index + 1, star: stars[Math.floor(quarter / 4)].number, pada: quarter % 4 + 1 };
   });
-  // Use D1 dignity for an individually strong malefic. A close conjunction
-  // of natural malefics also counts, including nodes with unassigned dignity.
-  const strongMalefics = malefics.filter(g => {
-    const placement = grahas[g];
-    const sign = signs[placement.sign - 1];
-    return sign.lord === g || dignity[g]?.exaltation === sign.id ||
-      malefics.some(other => other !== g && grahas[other].house === placement.house &&
-        Math.abs(grahas[other].longitude - placement.longitude) <= 5);
-  });
+  const lordOf = (house: number) => signs[(lagna.sign + house - 2) % 12].lord;
+  const signOf = (g: Graha) => signs[grahas[g].sign - 1];
+  const dispositor = (g: Graha) => signOf(g).lord;
+  const dignified = (g: Graha) => dispositor(g) === g || dignity[g]?.exaltation === signOf(g).id;
+  const debilitated = (g: Graha): boolean => isNode(g)
+    ? debilitated(dispositor(g)) : dignity[g]?.debilitation === signOf(g).id;
+  const enemySign = (g: Graha): boolean => enemies[g].includes(dispositor(g)) ||
+    (isNode(g) && enemySign(dispositor(g)));
+  const moonPhase = (grahas.moon.longitude - grahas.sun.longitude + 360) % 360;
+  const naturalBenefic = (g: Graha) => ['jupiter', 'venus', 'mercury'].includes(g) ||
+    (g === 'moon' && moonPhase > 0 && moonPhase <= 180);
+  const sameHouse = (g: Graha, house: number) => grahas[g].house === house;
+  const afflictedMalefic = (g: Graha): CarCare['why'] | null => {
+    const basis = isNode(g) ? dispositor(g) : g;
+    if (isNode(g) && enemies[g].includes(basis)) return 'enemy_sign';
+    if (dignified(basis) || dignity[basis]?.moolatrikona_sign === signOf(basis).id) return null;
+    if (debilitated(g)) return 'debilitated';
+    if (enemySign(g)) return 'enemy_sign';
+    if (functional[signs[lagna.sign - 1].id][basis].polarity === 'Malefic') return 'functional_malefic';
+    // VB-07 uses a reviewer-confirmed 10° conjunction orb as an editorial choice.
+    if (malefics.some(other => other !== g && separation(grahas[other].longitude, grahas[g].longitude) <= 10)) return 'two_malefics';
+    return null;
+  };
+  const houseCare = (house: number): CarCare[] => {
+    const houseLord = lordOf(house);
+    const occupying = malefics.filter(g => sameHouse(g, house));
+    const reason = (g: Graha, why: CarCare['why']) => ({ planet: planets[g], house, why });
+    if (!difficultHouses.includes(house)) return [];
+    if (!dignified(houseLord)) {
+      const weak = occupying.flatMap(g => {
+        const why = afflictedMalefic(g);
+        return why === 'enemy_sign' || why === 'debilitated' ? [reason(g, why)] : [];
+      });
+      if (weak.length) return weak;
+      if (occupying.length >= 2) return occupying.map(g => reason(g, 'two_malefics'));
+    }
+    if (house !== 8) return [];
+    const afflicted = malefics.flatMap(g => {
+      const why = afflictedMalefic(g);
+      if (!why) return [];
+      if (sameHouse(g, house)) return [reason(g, why)];
+      return aspects[g].includes((house - grahas[g].house! + 12) % 12 + 1) ? [reason(g, 'aspect')] : [];
+    });
+    return debilitated(houseLord) ? [...afflicted, reason(houseLord, 'lord_debilitated')] : afflicted;
+  };
   const venus = grahas.venus;
-  const fourthSign = signs[(lagna.sign + 2) % 12];
-  const fourthLord = grahas[fourthSign.lord];
-  const gentle = dignity.venus?.debilitation === signs[venus.sign - 1].id ||
-    difficultHouses.includes(venus.house!) || venus.house === 12 ||
-    strongMalefics.some(g => grahas[g].house === 4 || grahas[g].house === venus.house);
-  const gate = gentle ? 'gentle'
-    : comfortHouses.includes(venus.house!) && comfortHouses.includes(fourthLord.house!) ? 'comfortable' : 'steady';
-  return { stars, natal: { lagna, grahas, chart, cusps, signs, strongMalefics, gate, fourthLord: fourthSign.lord } } as const;
+  const fourthLord = lordOf(4);
+  const fourth = grahas[fourthLord];
+  const venusDebilitated = debilitated('venus');
+  const venusCombust = separation(venus.longitude, grahas.sun.longitude) <= (venus.retrograde ? 8 : 10);
+  const fourthWeak = !dignified(fourthLord) && (debilitated(fourthLord) || enemySign(fourthLord) ||
+    [6, 8, 12].includes(fourth.house!));
+  const troublesomeVenusHouse = [6, 8, 12].includes(venus.house!);
+  // The Venus proximity check uses the classical grahas. The fourth house checks both nodes too.
+  const near = malefics.find(g => (!isNode(g) && separation(grahas[g].longitude, venus.longitude) <= 10)
+    || sameHouse(g, 4));
+  const gate = (venusDebilitated || venusCombust) && troublesomeVenusHouse && fourthWeak ? 'gentle'
+    : !venusDebilitated && !venusCombust && !near &&
+      comfortHouses.includes(venus.house!) && comfortHouses.includes(fourth.house!) ? 'comfortable' : 'steady';
+  const gateDetail = {
+    venus: { house: venus.house!, sign: carSigns[venus.sign - 1] },
+    fourthLord: { planet: planets[fourthLord], house: fourth.house! },
+    near: near ? planets[near] : null,
+  };
+  const twelfthSupportive = planetOrder.some(g => sameHouse(g, 12) && naturalBenefic(g)) &&
+    !malefics.some(g => sameHouse(g, 12) && afflictedMalefic(g));
+  const gateFacts = { venusDebilitated, venusCombust, troublesomeVenusHouse, fourthWeak };
+  return { stars, natal: {
+    lagna, grahas, chart, cusps, signs, gate, gateDetail, gateFacts, houseCare, dispositor,
+    twelfthSupportive, naturalBenefic,
+  } } as const;
 }
 
 type Context = ReturnType<typeof carActivationContext>;
@@ -73,13 +141,15 @@ export function activateCar(row: BrandRow, context: Context, locale: Locale) {
   // Each sign spans nine padas. The brand's pada fixes its sign even if
   // another pada of the same star contains the best matching cusp.
   const sign = carSigns[Math.floor(((star.number - 1) * 4 + origin.pada - 1) / 9)];
+  const tableSound = namingSounds()[star.id]?.[origin.pada - 1];
+  const alias = tableSound && sound.toLowerCase() !== tableSound.toLowerCase() ? tableSound : null;
   const reading: CarReading = {
-    name, sound, star: carNakshatraName(star.id, locale), pada: origin.pada, sign,
+    name, sound, alias, flavour: `vb.nk.${String(star.number).padStart(2, '0')}`, star: carNakshatraName(star.id, locale), pada: origin.pada, sign,
     lord: planets[star.vimshottari_lord], activation: null,
   };
   const natal = context.natal;
   if (!natal) return { reading, evidence: null };
-  const { grahas, chart, cusps, signs, strongMalefics, gate } = natal;
+  const { grahas, chart, cusps, signs, gate, gateDetail } = natal;
   const inStar = planetOrder.filter(g => grahas[g].nakshatra.number === star.number)
     .sort((a, b) => Number(grahas[b].pada === origin.pada) - Number(grahas[a].pada === origin.pada));
   const lagnaHit = cusps[0].star === star.number;
@@ -89,19 +159,35 @@ export function activateCar(row: BrandRow, context: Context, locale: Locale) {
     : inStar.length ? 'planet' : 'sign';
   const signHouse = carHouse(sign, chart.lagna);
   const house = cusp?.house ?? (inStar.length ? grahas[inStar[0]].house! : signHouse);
-  const starPlanets = inStar.map(g => ({ planet: planets[g], house: grahas[g].house! }));
-  const activeHouses = new Set([house, ...starPlanets.map(p => p.house)]);
-  const careHouses = [...activeHouses].filter(h =>
-    difficultHouses.includes(h) && strongMalefics.some(g => grahas[g].house === h));
-  const band = careHouses.length ? 'take_care'
-    : cusp && !difficultHouses.includes(house) ? 'supportive' : 'steady';
-  const activation: Activation = {
-    band, hit, house, chart, planets: starPlanets,
-    lordHouses: signs.filter(s => s.lord === star.vimshottari_lord)
-      .map(s => carHouse(carSigns[s.number - 1], chart.lagna)).sort((a, b) => a - b),
-    venusHouse: grahas.venus.house!, gate, careHouses,
+  const starPlanets = inStar.map(g => ({
+    planet: planets[g], house: grahas[g].house!, pada: grahas[g].pada, samePada: grahas[g].pada === origin.pada,
+  }));
+  const care = hit === 'sign' ? [] : natal.houseCare(house);
+  const supports = house === 12 ? natal.twelfthSupportive
+    : supportiveHouses.includes(house) && (Boolean(cusp) || (hit === 'planet' && inStar.every(natal.naturalBenefic)));
+  const band = care.length ? 'take_care' : supports && gate !== 'gentle' ? 'supportive' : 'steady';
+  const bandReason = care.length ? 'VB-07 primary house care' : supports
+    ? gate === 'gentle' ? 'VB-06 caps Supportive at Steady' : 'VB-08 supportive activation'
+    : 'VB-08 steady activation';
+  const rules = (g: Graha) => signs.filter(s => s.lord === g)
+    .map(s => carHouse(carSigns[s.number - 1], chart.lagna)).sort((a, b) => a - b);
+  const ruler = star.vimshottari_lord;
+  const placement = grahas[ruler];
+  const via = isNode(ruler) ? natal.dispositor(ruler) : null;
+  const lord = {
+    planet: planets[ruler], house: placement.house!, sign: carSigns[placement.sign - 1],
+    rules: rules(ruler), via: via ? { planet: planets[via], rules: rules(via) } : null,
   };
-  return { reading: { ...reading, activation }, evidence: { cusp, signHouse } };
+  const areas: CarArea[] = [{ house, role: 'main' }, { house: lord.house, role: 'lord' }];
+  for (const planet of starPlanets) {
+    if (areas.length < 4 && !areas.some(entry => entry.house === planet.house)) areas.push({ house: planet.house, role: 'planet' });
+  }
+  const activation: Activation = {
+    band, hit, house, chart, planets: starPlanets, lord, areas,
+    cusp: cusp ? { house: cusp.house, pada: cusp.pada, samePada: cusp.pada === origin.pada } : null,
+    lordHouses: lord.rules, venusHouse: grahas.venus.house!, gate, gateDetail, care, careHouses: care.length ? [house] : [],
+  };
+  return { reading: { ...reading, activation }, evidence: { cusp, signHouse, bandReason } };
 }
 
 export function carRuleChain(row: BrandRow, facts: VedicFacts | null) {
@@ -113,7 +199,10 @@ export function carRuleChain(row: BrandRow, facts: VedicFacts | null) {
     `First sound ${reading.sound} → ${reading.star}, pada ${reading.pada}, ${reading.sign}. Star lord: ${reading.lord}.`,
   ];
   if (!activation || !context.natal || !evidence) return [...chain, 'Star-only path. Add a birth time to establish the rising degree.'];
-  const { lagna, fourthLord, grahas, strongMalefics } = context.natal;
+  const { lagna, cusps, gateFacts, grahas, dispositor } = context.natal;
+  const { lord, gateDetail } = activation;
+  const lordGraha = context.stars.find(star => `vb.nk.${String(star.number).padStart(2, '0')}` === reading.flavour)!.vimshottari_lord;
+  const viaPlacement = lord.via ? grahas[dispositor(lordGraha)] : null;
   const { cusp, signHouse } = evidence;
   return [...chain,
     `Lagna: ${(lagna.longitude % 30).toFixed(2)}° ${activation.chart.lagna}, ${lagna.nakshatra.name} pada ${lagna.pada}. Lahiri.`,
@@ -121,9 +210,11 @@ export function carRuleChain(row: BrandRow, facts: VedicFacts | null) {
       ? `Equal cusp from the rising degree: house ${cusp.house}, ${(cusp.longitude % 30).toFixed(2)}°, ${reading.star} pada ${cusp.pada} (${cusp.pada === reading.pada ? 'same pada' : 'same star'}).`
       : `No equal cusp in this star. Primary activation by ${activation.hit} in house ${activation.house}.`,
     `Whole-sign fallback: house ${signHouse}. Planets in star: ${activation.planets.map(p => p.planet + ' in house ' + p.house).join(', ') || 'none'}.`,
-    `Star lord ruled houses: ${activation.lordHouses.join(', ') || 'none'}.`,
-    `Venus in house ${activation.venusHouse}; fourth lord ${planets[fourthLord]} in house ${grahas[fourthLord].house}. Vehicle comfort: ${activation.gate}.`,
-    `Strong malefics by D1 ownership, exaltation or conjunction within 5°: ${strongMalefics.map(g => planets[g] + ' in house ' + grahas[g].house).join(', ') || 'none'}. Care houses: ${activation.careHouses.join(', ') || 'none'}.`,
-    `Fit: ${{ supportive: 'Supportive', steady: 'Steady', take_care: 'Take care' }[activation.band]}.`,
+    ...cusps.map(c => `Cusp ${c.house}: ${(c.longitude % 30).toFixed(2)}° ${carSigns[Math.floor(c.longitude / 30)]}, ${carNakshatraName(context.stars[c.star - 1].id, 'en')} pada ${c.pada}.`),
+    `Star lord: ${lord.planet} in house ${lord.house} (${lord.sign}); rules ${lord.rules.join(', ') || 'none'}.`,
+    ...(lord.via && viaPlacement ? [`Dispositor: ${lord.via.planet}; rules ${lord.via.rules.join(', ')}. Sits in house ${viaPlacement.house} (${carSigns[viaPlacement.sign - 1]}).`] : []),
+    `VB-06: Venus house ${gateDetail.venus.house}, ${gateDetail.venus.sign}, debilitated ${gateFacts.venusDebilitated}, combust ${gateFacts.venusCombust}; fourth lord ${gateDetail.fourthLord.planet} in house ${gateDetail.fourthLord.house}, weak ${gateFacts.fourthWeak}. Vehicle comfort: ${activation.gate}.`,
+    `VB-07: ${activation.care.map(({ planet, house, why }) => `${planet}, house ${house}, ${why}`).join('; ') || 'no primary-house care reasons'}.`,
+    `Fit: ${{ supportive: 'Supportive', steady: 'Steady', take_care: 'Take care' }[activation.band]}. ${evidence.bandReason}.`,
   ];
 }

@@ -10,6 +10,7 @@ export function CarInspector({ csrf, brands }: {
 }) {
   const { text } = brandsCatalogue('en');
   const [fixtures, setFixtures] = useState<Fixture[]>([]);
+  const [comfortTrace, setComfortTrace] = useState<string[]>([]);
   const [trace, setTrace] = useState<string[]>([]);
   const [status, setStatus] = useState<'idle' | 'loading' | 'error' | 'ready'>('idle');
   return <details className="card" onToggle={async event => {
@@ -29,6 +30,7 @@ export function CarInspector({ csrf, brands }: {
       event.preventDefault();
       const fields = new FormData(event.currentTarget);
       setTrace([]);
+      setComfortTrace([]);
       setStatus('loading');
       try {
         const response = await fetch('/staff/inspector', {
@@ -37,8 +39,9 @@ export function CarInspector({ csrf, brands }: {
           body: JSON.stringify(Object.fromEntries(fields)),
         });
         if (!response.ok) throw new Error('Inspection failed');
-        const result: { trace: string[] } = await response.json();
+        const result: { trace: string[]; comfortTrace?: string[] } = await response.json();
         setTrace(result.trace);
+        setComfortTrace(result.comfortTrace ?? []);
         setStatus('ready');
       } catch {
         setStatus('error');
@@ -53,6 +56,10 @@ export function CarInspector({ csrf, brands }: {
       <button className="button primary" type="submit" disabled={status === 'loading' || !fixtures.length}>Inspect activation</button>
     </form>
     {status === 'error' && <p role="alert">The car inspection couldn’t load.</p>}
+    {comfortTrace.length > 0 && <details>
+      <summary>{text('brandsV3ComfortAdmin')}</summary>
+      <ul>{comfortTrace.map((line, index) => <li key={index}>{line}</li>)}</ul>
+    </details>}
     {trace.length > 0 && <ul aria-live="polite">{trace.map(line => <li key={line}>{line}</li>)}</ul>}
   </details>;
 }

@@ -6,9 +6,11 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import { Avatar, BottomNav, Sheet } from '@bhava360/ui';
 import { ConsumerError, consumer } from '../../../signin/consumer';
 import { optionalDate } from '../../../../lib/optional-date';
-import { BirthConsent, BirthDateFields, BirthTimeFields, precisionLabels, SelectField } from '../birth-fields';
+import { BirthConsent, BirthDateFields, BirthTimeFields, precisionLabels } from '../birth-fields';
 import { BirthForm } from '../birth-form';
-import { PlacePicker, type PlaceSelection } from '../place-picker';
+import { PlaceSearchSheet, type PlaceSelection } from '../place-picker';
+import { TimeChoiceSheet, type TimeChoice } from '../time-choice-sheet';
+import { onboardingCopy } from '../../../welcome/onboarding-views';
 import { SignInCard } from '../../../signin/sign-in-card';
 import {
   birthPayload,
@@ -39,7 +41,7 @@ const relationLabels = {
 type SheetKey = 'meEditBirth' | 'peopleInvite' | 'peopleRemove';
 
 export function Family({ locale }: { locale: Locale }) {
-  const c = catalogue(locale);
+  const c = catalogue(locale), t = onboardingCopy(locale);
   const [auth, setAuth] = useState<'loading' | 'in' | 'out' | 'error'>(
     'loading',
   );
@@ -55,7 +57,7 @@ export function Family({ locale }: { locale: Locale }) {
   const [sheet, setSheet] = useState<SheetKey>();
   const [editing, setEditing] = useState<Profile>();
   const [choiceRequired, setChoiceRequired] = useState(false);
-  const [choice, setChoice] = useState('');
+  const [searchingPlace, setSearchingPlace] = useState(false);
   const [revision, refresh] = useState(0);
   const href = (path: string) => path + '?lang=' + locale;
   const payload = birthPayload(fields, place);
@@ -110,13 +112,11 @@ export function Family({ locale }: { locale: Locale }) {
       ].includes(key)
     ) {
       setChoiceRequired(false);
-      setChoice('');
     }
   }
 
-  async function save(event: FormEvent) {
-    event.preventDefault();
-    if (!payload || pending || (choiceRequired && !choice)) return;
+  async function save(choice?: TimeChoice) {
+    if (!payload || pending || !navigator.onLine) return;
     setPending(true);
     setError('');
     setSaved(undefined);
@@ -129,11 +129,13 @@ export function Family({ locale }: { locale: Locale }) {
       setQuery('');
       setPlace(undefined);
       setChoiceRequired(false);
-      setChoice('');
       setSaved(profile);
     } catch (failure) {
-      if (failure instanceof ConsumerError && failure.key === 'chooseTime')
+      if (failure instanceof ConsumerError && failure.key === 'chooseTime') {
         setChoiceRequired(true);
+        return;
+      }
+      setChoiceRequired(false);
       setError(
         (failure instanceof ConsumerError && failure.message) || c.unavailable,
       );
@@ -292,12 +294,12 @@ export function Family({ locale }: { locale: Locale }) {
             <form
               id="family-profile-form"
               className="people-card people-form"
-              onSubmit={save}
+              onSubmit={(event: FormEvent) => { event.preventDefault(); void save(); }}
               aria-labelledby="people-add-title"
             >
               <header>
                 <h2 id="people-add-title">{c.meAddProfile}</h2>
-                <p>{c.peopleFormHelp}</p>
+                <p>{t('add-profile.1')}</p>
               </header>
               <fieldset disabled={pending}>
                 <label className="people-name">
@@ -307,14 +309,14 @@ export function Family({ locale }: { locale: Locale }) {
                     maxLength={120}
                     autoComplete="off"
                     required
-                    placeholder={c.peopleTheirName}
+                    placeholder={c.compatRavi}
                     onChange={(event) => update('name', event.target.value)}
                   />
                 </label>
                 <fieldset>
-                  <legend>{c.peopleRelationship}</legend>
+                  <legend>{t('add-profile.2')}</legend>
                   <div className="people-chips">
-                    {relations.map((relation) => (
+                    {(['partner', 'child', 'parent', 'sibling', 'friend', 'other'] satisfies typeof relations[number][]).map((relation) => (
                       <label key={relation}>
                         <input
                           type="radio"
@@ -331,24 +333,11 @@ export function Family({ locale }: { locale: Locale }) {
                 </fieldset>
                 <BirthDateFields locale={locale} fields={fields} update={update} />
                 <BirthTimeFields locale={locale} fields={fields} update={update} />
-                <PlacePicker locale={locale} value={query} selection={place}
-                  onChange={(value, selection) => {
-                    setQuery(value);
-                    setPlace(selection);
-                    setChoiceRequired(false);
-                    setChoice('');
-                  }} />
-                {choiceRequired && (
-                  <SelectField
-                    label={c.peopleTimeChoice}
-                    value={choice}
-                    values={['earlier', 'later']}
-                    display={(item) =>
-                      item === 'earlier' ? c.peopleEarlier : c.peopleLater
-                    }
-                    onChange={setChoice}
-                  />
-                )}
+                <div className="onboarding-field">
+                  <label htmlFor="family-place-button">{c.peopleBirthPlace}</label>
+                  <button id="family-place-button" type="button" className="button ghost"
+                    onClick={() => setSearchingPlace(true)}>{query || t('place-search.1')}</button>
+                </div>
                 <BirthConsent label={c.peopleConsent} checked={fields.consent}
                   onChange={(checked) => update('consent', checked)} />
               </fieldset>
@@ -361,9 +350,9 @@ export function Family({ locale }: { locale: Locale }) {
                 type="submit"
                 className="people-submit"
                 data-valid={!!payload}
-                disabled={!payload || pending || (choiceRequired && !choice)}
+                disabled={!payload || pending || choiceRequired}
               >
-                {c.addProfile}
+                {t('add-profile.4')}
               </button>
               <button
                 type="button"
@@ -373,6 +362,15 @@ export function Family({ locale }: { locale: Locale }) {
                 {c.peopleInvite}
               </button>
             </form>
+            {searchingPlace && <PlaceSearchSheet locale={locale} onClose={() => setSearchingPlace(false)}
+              onSelect={(value, selection) => {
+                setQuery(value);
+                setPlace(selection);
+                setChoiceRequired(false);
+                setSearchingPlace(false);
+              }} />}
+            {choiceRequired && payload && <TimeChoiceSheet locale={locale} time={payload.local_time} pending={pending}
+              onClose={() => setChoiceRequired(false)} onConfirm={save} />}
             <button
               className="people-invite"
               type="button"

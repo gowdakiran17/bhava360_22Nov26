@@ -17,8 +17,8 @@ const asha: VedicTodayInput = {
   ...timingCity,
   timingCity,
   timePrecision: 'known',
-  birthInstantUtc: '1992-03-12T00:10:00Z',
-  localDate: '2026-02-08',
+  birthInstantUtc: '1999-01-20T08:30:00Z',
+  localDate: '2026-04-12',
 };
 let engine: ReturnType<typeof createVedicWeekEngine>;
 let mercury: ReturnType<typeof engine.computeFacts>;
@@ -73,34 +73,34 @@ it.each(['mercury', 'continuity', 'station'] as const)(
 it('keeps Monday and Sunday inclusive and ranks two dates for the active Antar focus', () => {
   expect(mercury.week.endDate).toBe(asha.localDate);
   expect(mercury.days.map((d) => d.date)).toEqual(
-    Array.from({ length: 7 }, (_, i) => '2026-02-0' + (2 + i)),
+    Array.from({ length: 7 }, (_, i) => '2026-04-' + String(6 + i).padStart(2, '0')),
   );
   expect(mercury.days.some((d) => d.split)).toBe(true);
   expect(mercury.bestDays).toEqual([
-    { date: '2026-02-03', area: 'love-marriage', tone: 'Supportive' },
-    { date: '2026-02-05', area: 'love-marriage', tone: 'Supportive' },
+    { date: '2026-04-07', area: 'travel-relocation', tone: 'Supportive' },
+    { date: '2026-04-10', area: 'travel-relocation', tone: 'Supportive' },
   ]);
-  expect(mercury.goGentlyDay).toBeNull();
+  expect(mercury.goGentlyDay).toBe('2026-04-06');
 });
-it('uses a dated Antar transition ahead of transits, including a late local Sunday', () => {
+it('uses a dated Antar transition ahead of transits, with the local date', () => {
   const at = periods.boundaries.find((b) => b.level === 'antar')!.at;
   const r = engine.computeFacts({ ...asha, localDate: at.slice(0, 10) });
-  expect(r.headline).toMatchObject({ kind: 'period', date: '1992-11-08' });
+  expect(r.headline).toMatchObject({ kind: 'period', date: '2001-03-05' });
   expect(r.headline.ruleIds[0]).toMatch(
     /^vedic\.dashas-vimshottari\..+-antar$/,
   );
   expect(
-    r.highlights.some((h) => h.kind === 'antar' && h.date === '1992-11-08'),
+    r.highlights.some((h) => h.kind === 'antar' && h.date === '2001-03-05'),
   ).toBe(true);
 });
 it('chooses a sunrise Take care day and excludes that day from the best dates', () => {
   const r = engine.computeFacts({ ...asha, localDate: '2027-01-06' });
-  expect(r.goGentlyDay).toBe('2027-01-07');
+  expect(r.goGentlyDay).toBe('2027-01-06');
   expect(r.days.find((d) => d.date === r.goGentlyDay)?.dayTone).toBe(
     'Take care',
   );
   expect(
-    r.bestDays.every((d) => !['2027-01-06', '2027-01-07'].includes(d.date)),
+    r.bestDays.every((d) => d.date !== r.goGentlyDay),
   ).toBe(true);
 });
 it('keeps Dev’s Moon frame and marks the missing time while withholding SAV and Lagna', () => {

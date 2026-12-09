@@ -8,7 +8,7 @@ import {
 import reference from './vedic-relocation.json';
 
 const natal: VedicInput = {
-  birthInstantUtc: '1992-03-12T00:10:00Z',
+  birthInstantUtc: '1999-01-20T08:30:00Z',
   latitude: 12.97,
   longitude: 77.59,
   timeZone: 'Asia/Kolkata',
@@ -48,7 +48,10 @@ it('reproduces Swiss whole-sign angles and nine houses at the same birth instant
     const ref = reference.destinations[i];
     expect(place.lagna!.sign).toBe(Math.floor(ref.ascendant / 30) + 1);
     expect(place.lagna!.degree).toBeCloseTo(ref.ascendant % 30, 3);
-    expect(place['relocation.ascendant_changed']).toBe(i !== 0);
+    const sign = (angle: number) => Math.floor(angle / 30);
+    expect(place['relocation.ascendant_changed']).toBe(
+      sign(ref.ascendant) !== sign(reference.natal.ascendant),
+    );
     for (const row of place.grahas) {
       expect(row.longitude).toBe(
         result.natal.grahas.find((g) => g.graha === row.graha)!.longitude,
@@ -71,7 +74,11 @@ it('reproduces Swiss whole-sign angles and nine houses at the same birth instant
           'checker.relocation.travel_house': house,
         })),
     );
-    expect(place['checker.house-relocation.destination-work']).toBe(i !== 0);
+    expect(place['checker.house-relocation.destination-work']).toBe(
+      Object.entries(ref.houses).some(([graha, house]) =>
+        house === 10 && reference.natal.houses[graha as keyof typeof ref.houses] !== 10,
+      ),
+    );
   });
 });
 

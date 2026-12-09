@@ -1,0 +1,550 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`locks the sounds, stars and padas of the current 68 manufacturers 1`] = `
+[
+  [
+    "tata-motors",
+    "Ta",
+    {
+      "pada": 2,
+      "star": "purva-phalguni",
+    },
+  ],
+  [
+    "kia",
+    "Ki",
+    {
+      "pada": 4,
+      "star": "mrigashira",
+    },
+  ],
+  [
+    "toyota",
+    "To",
+    {
+      "pada": 2,
+      "star": "uttara-phalguni",
+    },
+  ],
+  [
+    "skoda",
+    "Sko",
+    {
+      "pada": 2,
+      "star": "purva-bhadrapada",
+    },
+  ],
+  [
+    "volkswagen",
+    "Vo",
+    {
+      "pada": 2,
+      "star": "mrigashira",
+    },
+  ],
+  [
+    "jeep",
+    "Jee",
+    {
+      "pada": 4,
+      "star": "uttara-ashadha",
+    },
+  ],
+  [
+    "suzuki",
+    "Su",
+    {
+      "pada": 4,
+      "star": "shatabhisha",
+    },
+  ],
+  [
+    "renault",
+    "Re",
+    {
+      "pada": 2,
+      "star": "swati",
+    },
+  ],
+  [
+    "citroen",
+    "Si",
+    {
+      "pada": 3,
+      "star": "shatabhisha",
+    },
+  ],
+  [
+    "maruti",
+    "Ma",
+    {
+      "pada": 1,
+      "star": "magha",
+    },
+  ],
+  [
+    "hyundai",
+    "Hyun",
+    {
+      "pada": 1,
+      "star": "pushya",
+    },
+  ],
+  [
+    "mahindra",
+    "Ma",
+    {
+      "pada": 1,
+      "star": "magha",
+    },
+  ],
+  [
+    "honda",
+    "Ho",
+    {
+      "pada": 3,
+      "star": "pushya",
+    },
+  ],
+  [
+    "nissan",
+    "Ni",
+    {
+      "pada": 2,
+      "star": "anuradha",
+    },
+  ],
+  [
+    "bmw",
+    "Bi",
+    {
+      "pada": 4,
+      "star": "mula",
+    },
+  ],
+  [
+    "mercedes-benz",
+    "Mer",
+    {
+      "pada": 4,
+      "star": "magha",
+    },
+  ],
+  [
+    "audi",
+    "Au",
+    {
+      "pada": 1,
+      "star": "krittika",
+    },
+  ],
+  [
+    "acura",
+    "A",
+    {
+      "pada": 1,
+      "star": "krittika",
+    },
+  ],
+  [
+    "alfa-romeo",
+    "Al",
+    {
+      "pada": 1,
+      "star": "krittika",
+    },
+  ],
+  [
+    "aston-martin",
+    "As",
+    {
+      "pada": 1,
+      "star": "krittika",
+    },
+  ],
+  [
+    "bentley",
+    "Be",
+    {
+      "pada": 1,
+      "star": "uttara-ashadha",
+    },
+  ],
+  [
+    "bugatti",
+    "Bu",
+    {
+      "pada": 1,
+      "star": "purva-ashadha",
+    },
+  ],
+  [
+    "buick",
+    "Bu",
+    {
+      "pada": 1,
+      "star": "purva-ashadha",
+    },
+  ],
+  [
+    "cadillac",
+    "Ca",
+    {
+      "pada": 3,
+      "star": "mrigashira",
+    },
+  ],
+  [
+    "chevrolet",
+    "Che",
+    {
+      "pada": 2,
+      "star": "ashwini",
+    },
+  ],
+  [
+    "chrysler",
+    "Chry",
+    {
+      "pada": 3,
+      "star": "mrigashira",
+    },
+  ],
+  [
+    "dacia",
+    "Da",
+    {
+      "pada": 4,
+      "star": "pushya",
+    },
+  ],
+  [
+    "daewoo",
+    "Dae",
+    {
+      "pada": 3,
+      "star": "ashlesha",
+    },
+  ],
+  [
+    "datsun",
+    "Da",
+    {
+      "pada": 4,
+      "star": "pushya",
+    },
+  ],
+  [
+    "dc",
+    "Dee",
+    {
+      "pada": 1,
+      "star": "ashlesha",
+    },
+  ],
+  [
+    "dodge",
+    "Do",
+    {
+      "pada": 4,
+      "star": "ashlesha",
+    },
+  ],
+  [
+    "ds",
+    "Dee",
+    {
+      "pada": 1,
+      "star": "ashlesha",
+    },
+  ],
+  [
+    "ferrari",
+    "Fe",
+    {
+      "pada": 3,
+      "star": "purva-ashadha",
+    },
+  ],
+  [
+    "fiat",
+    "Fi",
+    {
+      "pada": 3,
+      "star": "purva-ashadha",
+    },
+  ],
+  [
+    "force-motors",
+    "Fo",
+    {
+      "pada": 3,
+      "star": "purva-ashadha",
+    },
+  ],
+  [
+    "ford",
+    "Fo",
+    {
+      "pada": 3,
+      "star": "purva-ashadha",
+    },
+  ],
+  [
+    "genesis",
+    "Je",
+    {
+      "pada": 2,
+      "star": "shravana",
+    },
+  ],
+  [
+    "gmc",
+    "Jee",
+    {
+      "pada": 4,
+      "star": "uttara-ashadha",
+    },
+  ],
+  [
+    "haval",
+    "Ha",
+    {
+      "pada": 3,
+      "star": "punarvasu",
+    },
+  ],
+  [
+    "hudson",
+    "Hu",
+    {
+      "pada": 1,
+      "star": "pushya",
+    },
+  ],
+  [
+    "icml",
+    "I",
+    {
+      "pada": 2,
+      "star": "krittika",
+    },
+  ],
+  [
+    "infiniti",
+    "In",
+    {
+      "pada": 2,
+      "star": "krittika",
+    },
+  ],
+  [
+    "isuzu",
+    "I",
+    {
+      "pada": 2,
+      "star": "krittika",
+    },
+  ],
+  [
+    "jaguar",
+    "Ja",
+    {
+      "pada": 3,
+      "star": "uttara-ashadha",
+    },
+  ],
+  [
+    "lamborghini",
+    "La",
+    {
+      "pada": 4,
+      "star": "ashwini",
+    },
+  ],
+  [
+    "land-rover",
+    "La",
+    {
+      "pada": 4,
+      "star": "ashwini",
+    },
+  ],
+  [
+    "lexus",
+    "Le",
+    {
+      "pada": 3,
+      "star": "bharani",
+    },
+  ],
+  [
+    "lincoln",
+    "Lin",
+    {
+      "pada": 1,
+      "star": "bharani",
+    },
+  ],
+  [
+    "maserati",
+    "Ma",
+    {
+      "pada": 1,
+      "star": "magha",
+    },
+  ],
+  [
+    "mazda",
+    "Ma",
+    {
+      "pada": 1,
+      "star": "magha",
+    },
+  ],
+  [
+    "mini-cooper",
+    "Mi",
+    {
+      "pada": 2,
+      "star": "magha",
+    },
+  ],
+  [
+    "mitsubishi",
+    "Mi",
+    {
+      "pada": 2,
+      "star": "magha",
+    },
+  ],
+  [
+    "oldsmobile",
+    "Ol",
+    {
+      "pada": 1,
+      "star": "rohini",
+    },
+  ],
+  [
+    "peugeot",
+    "Peu",
+    {
+      "pada": 4,
+      "star": "uttara-phalguni",
+    },
+  ],
+  [
+    "pontiac",
+    "Po",
+    {
+      "pada": 2,
+      "star": "chitra",
+    },
+  ],
+  [
+    "porsche",
+    "Por",
+    {
+      "pada": 2,
+      "star": "chitra",
+    },
+  ],
+  [
+    "premier",
+    "Pre",
+    {
+      "pada": 1,
+      "star": "chitra",
+    },
+  ],
+  [
+    "ram-trucks",
+    "Ra",
+    {
+      "pada": 3,
+      "star": "chitra",
+    },
+  ],
+  [
+    "rolls-royce",
+    "Ro",
+    {
+      "pada": 3,
+      "star": "swati",
+    },
+  ],
+  [
+    "saab",
+    "Sa",
+    {
+      "pada": 2,
+      "star": "shatabhisha",
+    },
+  ],
+  [
+    "seat",
+    "Se",
+    {
+      "pada": 1,
+      "star": "purva-bhadrapada",
+    },
+  ],
+  [
+    "studebaker",
+    "Stu",
+    {
+      "pada": 4,
+      "star": "shatabhisha",
+    },
+  ],
+  [
+    "subaru",
+    "Su",
+    {
+      "pada": 4,
+      "star": "shatabhisha",
+    },
+  ],
+  [
+    "tesla",
+    "Te",
+    {
+      "pada": 1,
+      "star": "uttara-phalguni",
+    },
+  ],
+  [
+    "vauxhall",
+    "Vo",
+    {
+      "pada": 2,
+      "star": "mrigashira",
+    },
+  ],
+  [
+    "volvo",
+    "Vol",
+    {
+      "pada": 2,
+      "star": "mrigashira",
+    },
+  ],
+  [
+    "mg",
+    "Em",
+    {
+      "pada": 4,
+      "star": "krittika",
+    },
+  ],
+  [
+    "byd",
+    "Bi",
+    {
+      "pada": 4,
+      "star": "mula",
+    },
+  ],
+]
+`;

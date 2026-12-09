@@ -12,7 +12,7 @@ it('matches the stable placements, sign lords, birth star and active chapter for
     matcher = createVedicNatalReadingEngine(port),
     dashas = createVedicDashaWindowEngine(port);
   const expected = [
-    ['sun-house-1', 'lord-1-in-house-12', 'mrigashira', 'money'],
+    ['sun-house-9', 'lord-1-in-house-9', 'shatabhisha', 'money'],
     ['sun-house-9', 'lord-1-in-house-9', 'shatabhisha', 'money'],
     ['sun-house-5', 'lord-1-in-house-5', 'purva-bhadrapada', 'business'],
     ['sun-house-12', 'lord-1-in-house-12', 'punarvasu', 'children'],

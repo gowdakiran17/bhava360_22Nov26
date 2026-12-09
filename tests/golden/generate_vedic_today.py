@@ -147,8 +147,8 @@ def main():
             bv=1 if bav>4 or (bav==4 and lord in contributors) else -1 if bav<4 else 0
             values={'neutral':0,'support':1,'caution':-1}
             total=(2*values[chandra]+values[td] if tithi<=15 else 2*values[td]+values[chandra])+bv
-            # Asha's active Antar on these January 2026 dates is the Sun.
-            linked=(s==4 or n%9==2 or d.weekday()==6)
+            # Asha's active Antar on these January 2026 dates is the Moon.
+            linked=(s==3 or n%9==3 or d.weekday()==0)
             if total==0 and td!="caution" and (linked or (s-natal['lagna'])%12+1 in (1,4,5,7,9,10)): total=1
             tone='Steady' if softened or tara==1 else 'Take care' if house==8 and (td=='caution' or tithi==30 or tithi%5==4) else (
                 'Supportive' if total>0 else 'Take care' if total<0 else 'Steady')

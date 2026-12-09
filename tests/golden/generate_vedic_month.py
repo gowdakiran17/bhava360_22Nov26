@@ -108,7 +108,7 @@ def main():
             antars.append((t,ORDER[antar]))
             t+=365.25*YEARS[maha]*YEARS[antar]/120
     vedha=json.loads((HERE/'../../kb/dist-json/admin/vedic.json').read_text())['resources']['vedic/transits/vedha.yaml']
-    months=[reference(d,z,moon,vedha,antars) for d,z in [(date(1992,11,1),CITY),(date(2026,2,1),CITY),
+    months=[reference(d,z,moon,vedha,antars) for d,z in [(date(2001,3,1),CITY),(date(2026,2,1),CITY),
                                                    (date(2026,3,1),ZoneInfo('America/Los_Angeles'))]]
     # Include both directions of the optional opening/closing qualifier.
     covered={r['qualifier'] for r in months}

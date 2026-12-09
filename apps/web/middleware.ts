@@ -26,6 +26,7 @@ export const config = {
     '/chart',
     '/planning',
     '/ask',
+    '/practices',
     '/more',
     '/offline',
     '/dev/gallery',

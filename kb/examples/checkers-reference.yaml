@@ -98,7 +98,7 @@ tools:
     synthetic_context:
       origin: Bengaluru
       destination: Mysuru
-      instant_utc: '1992-03-12T00:10:00Z'
+      instant_utc: '1999-01-20T08:30:00Z'
       work_linked: false
       mode: dwelling
     channels:
