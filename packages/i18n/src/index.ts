@@ -69,7 +69,7 @@ export function catalogue(language: string): typeof catalogues.en {
 export { dashaCatalogue } from './dasha';
 export { chartDivisionCatalogue } from './chart-division';
 
-export { festivalNameKeys } from './planning-festivals/names';
+export { festivalNameKeys, mergeFestivalEntries } from './planning-festivals/names';
 export { brandsNamesCopy } from './brands-names';
 export { decisionsPremiumCatalogue, type DecisionsPremiumKey } from './decisions-premium';
 export { notificationsCatalogue } from './notifications';

@@ -29,6 +29,7 @@ export type DayViewModel = TodayModel & {
   practiceWhy?: string;
   weekNote?: string;
   choghadiya?: Choghadiya[];
+  moonIcon?: string;
   hora?: { line: string; leftOut?: boolean };
   keepClear?: string;
   unknown?: boolean;
@@ -204,7 +205,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
       <div className="v14-hora">
         <b>{c.homeV14ChogTitle} · {button(c.homeV14ChogNames, () => setSheet('names'))}</b>
         {model.choghadiya?.length ? <ol className="v14-chog">
-          {model.choghadiya.map(item => <li key={item.time} data-kind={item.label}>{c[`homeV14Chog${item.label}`]}<small>{item.time}</small></li>)}
+          {model.choghadiya.map(item => <li key={item.time} data-kind={item.label}>{c[`homeV14Chog${item.name}`]} · {item.label === 'Care' ? c.panLiveTakeCare : item.label === 'Moving' ? c.steady : c.supportive}<small>{item.time}</small></li>)}
         </ol> : missing}
       </div>
       {model.keepClear && <p className="today-start">{model.keepClear}</p>}

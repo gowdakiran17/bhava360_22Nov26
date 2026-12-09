@@ -139,7 +139,7 @@ export type FestivalId =
   | 'purnima'
   | 'amavasya'
   | 'utpanna' | 'vinayaka' | 'vivah' | 'subramanya' | 'dhanu'
-  | 'mokshada' | 'hanuman' | 'datta' | 'christmas' | 'sankashti';
+  | 'mokshada' | 'hanuman' | 'datta' | 'christmas' | 'sankashti' | 'purnima-fast' | 'masik-shivaratri';
 interface Festival {
   id: FestivalId;
   date: string;
@@ -155,6 +155,7 @@ export function festivals(
   sun: Angle,
   calendar: ReturnType<typeof lunarCalendar>,
   sunriseLabels: Record<'ekadashi' | 'purnima' | 'amavasya', number[]>,
+  moonrise: number | null,
   tithiInterval: (at: number) => { start: number; end: number; number: number },
 ) {
   const { sunrise: rise, sunset: set, date } = day;
@@ -179,10 +180,10 @@ export function festivals(
         result.push({ id, date, ...interval(atRise.start, atRise.end), ...(id === 'ekadashi' && parana ? { parana } : {}) });
   }
   const lunarRules: [FestivalId, number, string?][] = [
-    ['vinayaka', 4], ['sankashti', 19],
+    ['vinayaka', 4],
     ['utpanna', 26, 'margashirsha'], ['vivah', 5, 'margashirsha'],
     ['subramanya', 6, 'margashirsha'], ['mokshada', 11, 'margashirsha'],
-    ['hanuman', 13, 'margashirsha'], ['datta', 15, 'margashirsha'],
+    ['hanuman', 13, 'margashirsha'],
   ];
   if (previousDay.sunrise === null || previousDay.sunrise < atRise.start) {
     for (const [id, number, namedMonth] of lunarRules) {
@@ -195,6 +196,11 @@ export function festivals(
           ...((id === 'mokshada' || id === 'utpanna') && parana ? { parana } : {}) });
       }
     }
+  }
+  if (moonrise !== null) {
+    const atMoonrise = tithiInterval(moonrise);
+    if (atMoonrise.number === 19)
+      result.push({ id: 'sankashti', date, ...interval(moonrise, atMoonrise.end) });
   }
   if (next === null || next <= rise) return result;
   for (const e of solarIngresses(rise, next, sun)) {
@@ -235,6 +241,23 @@ export function festivals(
     }
   }
   if (set === null || set <= rise || set >= next) return result;
+  const nightPart = (next - set) / 15;
+  const nishitaStart = set + 7 * nightPart;
+  const atNishita = tithiInterval(nishitaStart);
+  const shivaratri = atNishita.number === 29 ? atNishita
+    : atNishita.end < nishitaStart + nightPart ? tithiInterval(atNishita.end) : null;
+  if (shivaratri?.number === 29)
+    result.push({ id: 'masik-shivaratri', date, ...interval(shivaratri.start, shivaratri.end) });
+  const pradoshEnd = set + 6 / 60;
+  const atSunset = tithiInterval(set);
+  const fullMoon = atSunset.number === 15 ? atSunset
+    : atSunset.end < pradoshEnd ? tithiInterval(atSunset.end) : null;
+  if (fullMoon?.number === 15 && (nextDay.sunset === null || fullMoon.end <= nextDay.sunset)) {
+    const lunation = calendar.month(Math.max(set, fullMoon.start));
+    const id = lunation.kind === 'ordinary' && lunation.lunationNames[0] === 'margashirsha'
+      ? 'datta' : 'purnima-fast';
+    result.push({ id, date, ...interval(fullMoon.start, fullMoon.end) });
+  }
   const eveningEnd = set + (next - set) / 5;
   let cursor = set;
   while (cursor < eveningEnd) {

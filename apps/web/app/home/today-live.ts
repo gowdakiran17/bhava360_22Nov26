@@ -1,6 +1,6 @@
 import { catalogue, festivalNameKeys, type Locale } from '@bhava360/i18n';
 import type { HomeDTO } from '../../../api/src/consumer/home';
-import { localizedDateTime, timeRangeFormatter } from '../../lib/time-range';
+import { compactTimeRange, limbEndFormatter, localizedDateTime, timeRangeFormatter } from '../../lib/time-range';
 import { fill } from './chrome';
 import type { TodayModel, WindowRow } from './today';
 
@@ -23,6 +23,9 @@ export function liveToday(data: HomeDTO, locale: Locale, nowUtc: string): TodayM
   const active = ({ startUtc, endUtc }: Range) => Date.parse(startUtc) <= now && now < Date.parse(endUtc);
   const festival = (id: keyof typeof festivalNameKeys) => c[`festivals${festivalNameKeys[id]}`];
   const p = feed.panchang;
+  const limbEnd = limbEndFormatter(locale, timeZone, p?.nextSunriseUtc ?? null);
+  const until = (end: string) => fill(c.panUntilTime, { time: limbEnd(end) });
+  const firstYoga = p && (p.sunriseYoga ?? p.yoga);
   const tithi = p && (p.nextTithi && Date.parse(p.tithi.until) <= now ? p.nextTithi : p.tithi);
   const rise = p?.rise ? Date.parse(p.rise) : NaN;
   const set = p?.set ? Date.parse(p.set) : NaN;
@@ -40,15 +43,21 @@ export function liveToday(data: HomeDTO, locale: Locale, nowUtc: string): TodayM
   const gently = feed.nextGoGently;
   const nextVisible = feed.nextVisible;
   const yogaName = (kind: 'amrita' | 'sarvartha') => kind === 'amrita' ? c.homeV13Amrita : c.homeV13Sarvartha;
+  const shortDate = (value: string) => localizedDateTime(locale, { timeZone, weekday: 'short', day: 'numeric', month: 'short' })(new Date(value));
   const personalDates = [
-    ...(start ? [{ date: start.date, title: start.personal ? c.homeV13StartTitle : c.homeV13GeneralStart, detail: on(start.startUtc), personal: start.personal }] : []),
+    ...(start ? [{ date: start.date, title: start.personal ? fill(c.homeReviewStart, { date: shortDate(start.startUtc), window: compactTimeRange(locale, timeZone, start) }) : c.homeV13GeneralStart, detail: start.personal ? undefined : on(start.startUtc), personal: start.personal }] : []),
     ...(gently ? [{ date: dateOf(gently.startUtc), title: c.homeV13GentleTitle, detail: on(gently.startUtc) + ' – ' + on(gently.endUtc), personal: true }] : []),
-    ...(nextVisible ? [{ date: dateOf(nextVisible.maximumUtc), title: nextVisible.kind === 'solar' ? c.homeV13Solar : c.homeV13Lunar, detail: on(nextVisible.maximumUtc) }] : []),
+    ...(nextVisible ? [{ date: dateOf(nextVisible.maximumUtc), title: nextVisible.penumbral ? fill(c.homePenumbral, { date: shortDate(nextVisible.maximumUtc), time: time(new Date(nextVisible.maximumUtc)) })
+      : nextVisible.kind === 'solar' ? c.homeV13Solar : c.homeV13Lunar, detail: nextVisible.penumbral ? undefined : on(nextVisible.maximumUtc) }] : []),
   ];
   const upcoming = [
     ...(feed.upcomingFestivals ?? []).slice(0, 7 - personalDates.length).map(item => ({
       date: item.date, title: festival(item.id),
-      detail: item.parana ? c.festivalsParana + ' · ' + on(item.parana.startUtc) + ' – ' + time(new Date(item.parana.endUtc)) : undefined,
+      detail: item.id === 'sankashti' ? fill(c.homeSankashtiMoonrise, {
+        date: shortDate(item.startUtc), time: time(new Date(item.startUtc)),
+      }) : (item.id === 'datta' || item.id === 'purnima-fast') && item.endUtc ? fill(c.homeFullMoonEnds, {
+        date: shortDate(item.endUtc), time: time(new Date(item.endUtc)),
+      }) : item.parana ? c.festivalsParana + ' · ' + on(item.parana.startUtc) + ' – ' + time(new Date(item.parana.endUtc)) : undefined,
     })),
     ...personalDates,
   ].sort((a, b) => a.date.localeCompare(b.date));
@@ -85,7 +94,7 @@ export function liveToday(data: HomeDTO, locale: Locale, nowUtc: string): TodayM
   ].filter((row): row is WindowRow => !!row);
   feed.times?.amrit?.forEach((range, i) => window('amrit' + i, c.panAmrit, range));
   window('abhijit', c.panAbhijit, traditional?.abhijit);
-  feed.times?.durmuhurta?.forEach((range, i) => window('dur' + i, c.panDurmuhurta, range));
+  feed.times?.durmuhurta?.forEach((range, i) => window('dur' + i, c.panDurmuhurta, range, { ...caution, detail: p?.abhijitExcluded ? c.panWednesdayAbhijit : caution.detail }));
   feed.times?.vishti?.forEach((range, i) => window('vishti' + i, c.panVishti, range));
   feed.todayYogas?.forEach((range, i) => window('yoga' + i, yogaName(range.kind), range));
   feed.times?.starChanges?.forEach(({ at, name }, i) =>
@@ -181,12 +190,13 @@ export function liveToday(data: HomeDTO, locale: Locale, nowUtc: string): TodayM
     } : undefined,
     sky: p && tithi ? {
       star: p.nakshatra.next && p.nakshatra.until ? fill(c.homeV13StarChange,
-        { now: p.nakshatra.name, next: p.nakshatra.next, time: at(p.nakshatra.until) }) : p.nakshatra.name,
+        { now: p.nakshatra.name, next: p.nakshatra.next, time: limbEnd(p.nakshatra.until) }) : p.nakshatra.name,
       favour: p.nakshatra.mayFavour ?? undefined, easy: p.nakshatra.goEasy ?? undefined,
       tiles: [
-        { label: c.homeV13Tithi, title: tithi.name, detail: at(tithi.until) },
-        { label: c.homeV13Yoga, title: p.yoga.name, detail: p.yoga.until ? at(p.yoga.until) : c.comingSoon },
-        { label: c.homeV13Karana, title: p.karana?.name ?? c.comingSoon, detail: p.karana ? at(p.karana.until) : undefined },
+        { label: c.homeV13Tithi, title: tithi.name, detail: until(tithi.until) },
+        { label: c.homeV13Yoga, title: firstYoga?.name ?? c.comingSoon, detail: [firstYoga?.until && until(firstYoga.until), p.nextYoga &&
+          fill(c.panThenLimb, { name: p.nextYoga.name, time: limbEnd(p.nextYoga.until) })].filter(Boolean).join(', ') },
+        { label: c.homeV13Karana, title: p.karana?.name ?? c.comingSoon, detail: p.karana ? until(p.karana.until) : undefined },
         { label: c.homeV13SunMoon, title: p.rise && p?.set ? '☀ ' + at(p.rise) + ' – ' + at(p.set) : c.comingSoon },
       ],
     } : undefined,

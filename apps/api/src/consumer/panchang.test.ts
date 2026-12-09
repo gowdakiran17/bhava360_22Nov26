@@ -67,7 +67,7 @@ it('shares all four full traditional intervals with Home and Planning on audit S
     expect(homeWindows[key === 'rahu' ? 'rahuKaal' : key]).toEqual({ startUtc, endUtc });
     expect(planTimes.avoid.find(row => row.kind === kind)).toMatchObject({ startUtc, endUtc });
   }
-  expect(Date.parse(windows.abhijit.endUtc)).toBeGreaterThan(Date.parse(planTimes.best!.endUtc));
+  expect(Date.parse(windows.abhijit!.endUtc)).toBeGreaterThan(Date.parse(planTimes.best!.endUtc));
   expect(home.feed?.panchang.tithi.name).toBe('Dvadashi');
   expect(home.feed?.panchang.nextTithi.name).toBe('Trayodashi');
 
@@ -78,4 +78,47 @@ it('shares all four full traditional intervals with Home and Planning on audit S
     new Date('2026-12-06T01:00:00Z'), undefined, false);
   expect(sunday.feed!.vara).toBe('Sunday');
   expect(sunday.feed!.varaInterval!.startUtc).toBe(before.endUtc);
+}, 30_000);
+
+it('keeps Wednesday Durmuhurta, clips Amrit kalam and starts the yoga at sunrise for Asha', async () => {
+  const now = new Date('2026-12-09T13:20:00Z');
+  const [panchang, home] = await Promise.all([
+    buildPanchang(fixture, 'en', new Set(), true, 'test', null, now, undefined, false),
+    buildHome(fixture, 'today', 'en', new Set(), true, 'test', null, now, undefined,
+      { areas: ['work'], topics: ['Interview'], area: 'work' }),
+  ]);
+  const feed = panchang.feed!;
+  expect(feed.windows?.abhijit).toBeNull();
+  expect(home.feed?.times.traditional?.abhijit).toBeNull();
+  expect(feed.windows?.durmuhurta).toHaveLength(1);
+  expect(feed.windows?.amritKalam[0]?.endUtc).toBe(feed.windows?.durmuhurta[0]?.startUtc);
+  expect(feed.sunriseYoga.name).toBe('Dhriti');
+  expect(feed.nextYoga?.name).toBe('Shula');
+  expect(Date.parse(feed.nextYoga!.endUtc)).toBeGreaterThan(Date.parse(feed.nextSunriseUtc!));
+  const { liveDayView } = await import('../../../web/app/home/day-live');
+  const display = liveDayView(home, panchang, 'en', 'work');
+  expect(display.moonIcon).toBe('🌒');
+  expect(home.feed?.lifeArea?.choghadiya[0]?.startUtc).toBe(feed.sunsetUtc);
+  expect(display.choghadiya?.[0]?.time).toBe('5:53 PM');
+  expect(display.sky?.tiles.find(tile => tile.title === 'Dhriti')?.detail)
+    .toBe('Until 8:40 AM, then Shula until 9:25 AM, Thu 10 Dec');
+}, 30_000);
+
+it('uses the observance anchor for December festivals and omits sutak for Asha’s penumbral eclipse', async () => {
+  const { buildFestivals } = await import('./festivals');
+  const { buildEclipses } = await import('./eclipses');
+  const now = new Date('2026-12-09T06:30:00Z');
+  const [festivals, eclipses] = await Promise.all([
+    buildFestivals(fixture, '2026-12', true, 'test', null, now),
+    buildEclipses(fixture, true, 'test', null, now),
+  ]);
+  expect(festivals.feed?.festivals).toEqual(expect.arrayContaining([
+    expect.objectContaining({ id: 'masik-shivaratri', date: '2026-12-07' }),
+    expect.objectContaining({ id: 'datta', date: '2026-12-23' }),
+    expect.objectContaining({ id: 'purnima', date: '2026-12-24' }),
+    expect.objectContaining({ id: 'sankashti', date: '2026-12-26' }),
+  ]));
+  expect(eclipses.feed?.events).toContainEqual(expect.objectContaining({
+    kind: 'lunar', penumbral: true, sutak: null, maximumUtc: expect.stringMatching(/^2027-02-20T23:12/),
+  }));
 }, 30_000);

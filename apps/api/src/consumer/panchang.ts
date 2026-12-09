@@ -28,9 +28,22 @@ export function panchangInstant(timeZone: string, environment: string, pin: stri
 
 type CalendarDay = ReturnType<Awaited<ReturnType<typeof getVedicEngine>>['computePanchang']>;
 
-export function traditionalDayWindows(windows: CalendarDay['windows']) {
+type Range = { startUtc: string; endUtc: string };
+
+export function clearAmritKalam(ranges: Range[], blocks: Range[]) {
+  return blocks.reduce((pieces, block) => pieces.flatMap(piece => {
+    if (Date.parse(piece.endUtc) <= Date.parse(block.startUtc) ||
+      Date.parse(block.endUtc) <= Date.parse(piece.startUtc)) return [piece];
+    return [
+      ...(Date.parse(piece.startUtc) < Date.parse(block.startUtc) ? [{ ...piece, endUtc: block.startUtc }] : []),
+      ...(Date.parse(block.endUtc) < Date.parse(piece.endUtc) ? [{ ...piece, startUtc: block.endUtc }] : []),
+    ];
+  }), ranges);
+}
+
+export function traditionalDayWindows(windows: CalendarDay['windows'], weekday: CalendarDay['vara']) {
   return windows && {
-    abhijit: windows.abhijit,
+    abhijit: weekday === 3 ? null : windows.abhijit,
     rahuKaal: windows.rahuKaal,
     yamaganda: windows.yamaganda,
     gulika: windows.gulika,
@@ -54,11 +67,14 @@ export function projectPanchangDay(p: CalendarDay, locale: Locale) {
   const weekday = p.vara === null ? null : new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
     .format(new Date(Date.UTC(2026, 0, 4 + p.vara)));
   return {
+    nextSunriseUtc: p.nextSunriseUtc,
+    sunriseYoga: { ...limb(p.sunriseYoga), name: panchangYogaName(p.sunriseYoga.name, locale) },
+    nextYoga: p.nextYoga && { ...limb(p.nextYoga), name: panchangYogaName(p.nextYoga.name, locale) },
     tithi: { ...limb(p.tithi), day: (p.tithi.number - 1) % 15 + 1 },
     nakshatra: limb(p.nakshatra), yoga,
     karanas: p.karanas.map(limb),
     karana: { ...limb(p.karana), half: p.karana.index % 2 === 0 ? 1 : 2 },
-    vara: weekday, varaInterval: p.varaInterval,
+    vara: weekday, abhijitExcluded: p.vara === 3, varaInterval: p.varaInterval,
     nextNakshatra: limb(p.nextNakshatra), nextTithi: limb(p.nextTithi),
     meanings: {
       tithi: glossaryMeaning('tithi', locale),
@@ -161,10 +177,10 @@ export async function buildPanchangWithCalendar(
     text: projectedWindows.avoidWindows.some(w => w.startUtc === window.startUtc && w.endUtc === window.endUtc)
       ? quietText.find(w => w.startUtc === window.startUtc && w.endUtc === window.endUtc)?.text ?? null : null,
   });
-  const traditional = traditionalDayWindows(p.windows);
+  const traditional = traditionalDayWindows(p.windows, p.vara);
   const windows = p.windows && traditional && {
     durmuhurta: p.durmuhurta,
-    amritKalam: p.amritKalam,
+    amritKalam: clearAmritKalam([p.amritKalam], [traditional.rahuKaal, ...p.durmuhurta]),
     hora: p.windows.hora,
     previousNight: p.windows.previousNight,
     choghadiya: p.windows.choghadiya,
@@ -181,7 +197,11 @@ export async function buildPanchangWithCalendar(
       windows,
       festivals: p.festivals.map(({ id, date, startUtc, endUtc }) => ({ id, name: catalogue(locale)[`festivals${festivalNameKeys[id]}`], date, startUtc, endUtc })),
       suits: suits.text || null, aiLine: suits.aiLine,
-      tithiGuidance: [...new Set([...projectedWindows.good, ...projectedWindows.easy])].slice(0, 3),
+      tithiGuidance: [...new Set([
+        ...[...projectedWindows.good, ...projectedWindows.easy].filter((_, index) =>
+          !['travel', 'family-visit'].includes([...today.good, ...today.easy][index])),
+        catalogue(locale).homeJourneyCompare,
+      ])].slice(-3),
       moonNote: context ?? null,
       hasBirthTime: profile.timePrecision !== 'unknown',
       week: week ? compose('week', week).strip.map(({ date, tone }) => ({

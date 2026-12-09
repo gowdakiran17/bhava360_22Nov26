@@ -19,8 +19,8 @@ type State<T> = {
 };
 const initial: State<never> = { status: 'loading', data: null, profiles: [], active: null };
 
-async function get<T>(path: string, signal: AbortSignal, locale?: Locale): Promise<T> {
-  const response = await consumerFetch(path, { cache: 'no-store', signal }, locale);
+async function get<T>(path: string, signal: AbortSignal, locale?: Locale, refreshDevice = false): Promise<T> {
+  const response = await consumerFetch(path, { cache: 'no-store', signal, refreshDevice }, locale);
   if (!response.ok) throw response.status;
   return response.json();
 }
@@ -29,6 +29,7 @@ export function useChartFeed<T extends Feed, Display = T>(
   path: string | null,
   locale: Locale,
   project?: (data: T, locale: Locale) => Display,
+  live = false,
 ) {
   const [view, setView] = useDailyView<State<Display>>(initial, path, locale);
   const [revision, refresh] = useState(0);
@@ -44,7 +45,7 @@ export function useChartFeed<T extends Feed, Display = T>(
   }
 
   useEffect(() => {
-    if (!path || switching.current || savedConsumer('view:' + path, locale, isBackNavigation())) return;
+    if (!path || switching.current || (!live && savedConsumer('view:' + path, locale, isBackNavigation()))) return;
     const controller = new AbortController();
     request.current = controller;
     const { signal } = controller;
@@ -60,7 +61,7 @@ export function useChartFeed<T extends Feed, Display = T>(
             ? session.active_profile_id : null;
           setView({ active, profiles, data: null, status: active ? 'loading' : 'empty' });
           if (!active) return;
-          const data = await get<T>(endpoint, signal, locale);
+          const data = await get<T>(endpoint, signal, locale, live);
           if (signal.aborted) return;
           if (data.profileId !== active) continue;
           setView({
@@ -76,7 +77,7 @@ export function useChartFeed<T extends Feed, Display = T>(
     }
     void load(path);
     return () => controller.abort();
-  }, [path, locale, revision, project]);
+  }, [path, locale, revision, project, live]);
 
   useEffect(() => () => switching.current?.abort(), []);
 

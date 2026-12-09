@@ -1,9 +1,9 @@
 import { reviewedHomeFestival } from './home-festivals';
 import { homeAreaDay, type HomeAreaTrace, type HomeOptions } from './home-life-areas';
-import { homeTodayCalendar, overlaps, permitsPersonalTiming, publicSegments, todayCopy } from './home-today';
+import { homeTodayCalendar, overlaps, permitsPersonalTiming, homeDayTone, publicSegments, todayCopy } from './home-today';
 import { buildDasha } from './dasha';
 import { buildTransits } from './transits';
-import { panchangYogaName, traditionalDayWindows } from './panchang';
+import { clearAmritKalam, panchangYogaName, traditionalDayWindows } from './panchang';
 import { planningDayAnchor } from './planning-calendar';
 import { birthEpoch, calendarDate, calendarWindow, localDayBounds, resolveBirth } from '@bhava360/core';
 import { catalogue, type HomeArea, type Locale } from '@bhava360/i18n';
@@ -269,7 +269,7 @@ export async function buildHome(
         < Math.abs(Date.parse(closest.startUtc) - Date.parse(preferred.startUtc)) ? range : closest, null)
     : null;
   const weekday = localDayBounds(instantUtc, timeZone).weekday;
-  const mondayOffset = weekday - 1;
+  const mondayOffset = (weekday + 6) % 7;
   const weekDates = Array.from({ length: 7 }, (_, index) => localDayBounds(instantUtc, timeZone, index - mondayOffset).date);
   const clock = new Date(instantUtc);
   const [homeCalendar, dasha, saturn, sky, weekDays] = kind === 'day'
@@ -278,9 +278,12 @@ export async function buildHome(
         profile.timePrecision === 'unknown' ? null : buildDasha(profile, locale, approved, true, environment, null, clock),
         buildTransits(profile, 'sade-sati', locale, approved, true, environment, null, clock, undefined, true),
         buildTransits(profile, 'sky', locale, approved, true, environment, null, clock, undefined, true),
-        Promise.all(weekDates.map(async date => month?.days.find(item => item.date === date && item.tone) ?? {
-          date, tone: (await planningDayAnchor(profile, date)).dayTone,
-        })),
+        Promise.all(weekDates.map(async date => ({
+          date,
+          tone: homeDayTone(date === localDate ? today : (await getConsumerTodayFacts(profile.id, {
+            ...natal, timingCity, localDate: date,
+          })).today),
+        }))),
       ])
     : [null, null, null, null, null] as const;
   const saturnFeed = saturn?.feed?.view === 'sade-sati' ? saturn.feed : null;
@@ -310,7 +313,8 @@ export async function buildHome(
     const unique = (ranges: { startUtc: string; endUtc: string }[]) =>
       [...new Map(ranges.filter(inDay).map(range => [range.startUtc, range])).values()];
     return {
-      amrit: unique(samples.map(sample => sample.amritKalam)),
+      amrit: clearAmritKalam(unique(samples.map(sample => sample.amritKalam)),
+        [...(p.windows ? [p.windows.rahuKaal] : []), ...p.durmuhurta]),
       vishti: unique(samples.flatMap(sample => sample.karanas.filter(karana => karana.name.toLowerCase() === 'vishti')
         .map(({ startUtc, endUtc }) => ({ startUtc, endUtc })))),
       starChanges: changes,
@@ -487,7 +491,7 @@ export async function buildHome(
           ...s, chandraDirection: null, chandrashtama: false,
         })) : segments },
         ...(lifeArea && { lifeArea: { ...lifeArea, aiLine: phrasedArea?.aiLine ?? null, family, festival } }),
-        verdict: todayCopy(locale, 'verdict-' + (periodTone ?? 'Steady'))?.replace('{name}', firstName),
+        verdict: todayCopy(locale, 'verdict-' + homeDayTone(today))?.replace('{name}', firstName),
         askSuggestions: ['start', 'period', 'saturn'].map(key => todayCopy(locale,
           'ask-' + (profile.timePrecision === 'unknown' && key === 'period' ? 'birth-time' : key))).filter((line): line is string => !!line),
         weekDays,
@@ -524,7 +528,7 @@ export async function buildHome(
       ahead: upcoming.map(({ date, tone }) => ({ date, tone, text: highlights.find(item => item.date === date)?.text ?? '' })),
       month: month ? { days: month.days, events } : null,
       times: {
-        traditional: traditionalDayWindows(p.windows),
+        traditional: traditionalDayWindows(p.windows, p.vara),
         good: lifeArea
           ? profile.timePrecision === 'unknown' ? [] : lifeArea.windows
             .filter(window => window.tone === 'Supportive' && (!lifeArea.best || !overlaps(window, lifeArea.best)))
@@ -571,8 +575,8 @@ export async function buildHome(
                 ),
               )
             : null,
-        tithi: { name: publicTerm(p.tithi.name), until: p.tithi.endUtc },
-        nextTithi: { name: publicTerm(p.nextTithi.name), until: p.nextTithi.endUtc },
+        tithi: { name: publicTerm(p.tithi.name), until: p.tithi.endUtc, paksha: p.tithi.paksha, number: p.tithi.number },
+        nextTithi: { name: publicTerm(p.nextTithi.name), until: p.nextTithi.endUtc, paksha: p.nextTithi.paksha, number: p.nextTithi.number },
         nakshatra: {
           name: publicTerm(p.nakshatra.name),
           from: p.nakshatra.startUtc,
@@ -586,6 +590,10 @@ export async function buildHome(
         },
         yoga: { name: panchangYogaName(p.yoga.name, locale), from: p.yoga.startUtc, ...(kind === 'day' && { until: p.yoga.endUtc }) },
         ...(kind === 'day' && { karana: { name: publicTerm(p.karana.name), until: p.karana.endUtc } }),
+        abhijitExcluded: p.vara === 3,
+        nextSunriseUtc: p.nextSunriseUtc,
+        sunriseYoga: { name: panchangYogaName(p.sunriseYoga.name, locale), until: p.sunriseYoga.endUtc },
+        nextYoga: p.nextYoga && { name: panchangYogaName(p.nextYoga.name, locale), until: p.nextYoga.endUtc },
         rise: p.sunriseUtc,
         set: p.sunsetUtc,
       },

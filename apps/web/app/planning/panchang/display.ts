@@ -1,5 +1,5 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { localizedDateTime, timeRangeFormatter } from '../../../lib/time-range';
+import { limbEndFormatter, localizedDateTime, timeRangeFormatter } from '../../../lib/time-range';
 import type { CSSProperties } from 'react';
 import type { PanchangDTO } from '../../../../api/src/consumer/panchang';
 
@@ -93,7 +93,7 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
     .map(instant => dateLabel(instantDate(instant)) + ', ' + time(instant)).join(' – ');
   c.panMoonText = p.moonNote ?? (p.hasBirthTime === false ? c.planNoBirthTime : c.panNoData);
   c.panNowNote = time(data.instantUtc);
-  c.panAlso = '';
+  c.panAlso = p.abhijitExcluded ? c.panWednesdayAbhijit : '';
   c.panConvention = c.panTimesCity.replace('{city}', data.city);
   c.panFestivalIntro = p.festivals.length ? '' : c.panNoFestivalDay;
   c.panTechnicalHint = '';
@@ -124,6 +124,13 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
   c.panWeek = civil(week[0].date, { day: 'numeric', month: 'short' }) + ' – '
     + civil(week[6].date, { day: 'numeric', month: 'short' });
   const windows = p.windows;
+  const endTime = limbEndFormatter(locale, data.timeZone, p.nextSunriseUtc);
+  const until = (end: string) => c.panUntilTime.replace('{time}', endTime(end));
+  const firstYoga = p.sunriseYoga ?? p.yoga;
+  const nextYoga = p.nextYoga;
+  const sunriseYoga = [until(firstYoga.endUtc),
+    nextYoga && c.panThenLimb.replace('{name}', nextYoga.name).replace('{time}', endTime(nextYoga.endUtc))]
+    .filter(Boolean).join(', ');
   const details = (limb: { name: string; startUtc: string; endUtc: string }, meaning?: string) => ({
     name: limb.name, times: [limb.startUtc, limb.endUtc]
       .map(instant => dateLabel(instantDate(instant)) + ', ' + time(instant)).join(' – '),
@@ -157,7 +164,7 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
     tithiGuidance: p.tithiGuidance,
     parts: {
       [c.panNakshatra]: details(p.nakshatra, p.meanings?.nakshatra),
-      [c.panYoga]: details(p.yoga, p.meanings?.yoga),
+      [c.panYoga]: { ...details(firstYoga, p.meanings?.yoga), times: sunriseYoga },
       [c.panKarana]: details(p.karana, p.meanings?.karana),
       [c.panVara]: { name: p.vara ?? absent, times: varaInterval ? range(varaInterval, true) : null, meaning: varaMeaning },
       [c.panNextStar]: p.nextNakshatra ? details(p.nextNakshatra, p.meanings?.nakshatra) : { name: absent, times: null },
@@ -167,9 +174,9 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
     ai: Boolean(p.aiLine), waxing: p.paksha === 'shukla',
     tithiProgress: (100 * (Date.parse(data.instantUtc) - Date.parse(p.tithi.startUtc))
       / (Date.parse(p.tithi.endUtc) - Date.parse(p.tithi.startUtc))) + '%',
-    tithiTimes: [time(p.tithi.startUtc), time(p.tithi.endUtc)],
+    tithiTimes: [time(p.tithi.startUtc), endTime(p.tithi.endUtc)],
     tithiDates: [dateLabel(instantDate(p.tithi.startUtc)), dateLabel(instantDate(p.tithi.endUtc))],
-    good: [row(c.panBrahma, windows?.brahma, 'earlier'), row(c.panAbhijit, windows?.abhijit, 'good', c.panAbhijitMeaning), row(c.panAmrit, windows?.amritKalam, 'early')],
+    good: [row(c.panBrahma, windows?.brahma, 'earlier'), ...(p.abhijitExcluded ? [] : [row(c.panAbhijit, windows?.abhijit, 'good', c.panAbhijitMeaning)]), ...(Array.isArray(windows?.amritKalam) ? windows.amritKalam : []).map(window => row(c.panAmrit, window, 'early'))],
     quiet: [row(c.panRahu, windows?.rahu, 'quiet', c.panRahuMeaning), row(c.panYama, windows?.yamaganda, 'quiet', c.panYamaMeaning),
       row(c.panGulika, windows?.gulika, 'quiet', c.panGulikaMeaning), ...(windows?.durmuhurta ?? []).map(window => row(c.panDurmuhurta, window, 'quiet'))],
     festivals: p.festivals.map(festival => ({

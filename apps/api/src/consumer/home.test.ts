@@ -500,3 +500,9 @@ it('keeps the Work headline and major decision row aligned for a supportive wind
   const headlineCard = [work?.headline, work?.hold].join(' ');
   expect(headlineCard).not.toMatch(/(?:resigning|signing an offer|asking for a raise).*another day/i);
 }, 180000);
+
+it('shows the same sunrise tara and chandra precedence in Today and the December Week strip for Asha', async () => {
+  const dto = await buildHome(profile(0), 'today', 'en', new Set(), true, 'test', '2026-12-09');
+  expect(dto.feed?.weekDays).toEqual(['Steady', 'Steady', 'Supportive', 'Steady', 'Supportive', 'Steady', 'Steady']
+    .map((tone, index) => ({ date: '2026-12-' + String(index + 7).padStart(2, '0'), tone })));
+}, 30_000);

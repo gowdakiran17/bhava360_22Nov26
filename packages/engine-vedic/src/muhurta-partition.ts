@@ -72,6 +72,7 @@ export function partition(
     add(b);
   }
   const intervals = resource(kb, 'panchang/election-intervals');
+  const abhijitExcluded = kb.rules['vedic.muhurta.abhijit']?.rule.weekday_exclude ?? 'wednesday';
   const weekdays =
     'sunday monday tuesday wednesday thursday friday saturday'.split(' ');
   const firstInstant = utcAtJulianDay(start);
@@ -97,7 +98,7 @@ export function partition(
     if (windows) {
       const rahu = windows.rahuKaal;
       span('rahu-kalam', julian(rahu.startUtc), julian(rahu.endUtc));
-      if (overlay)
+      if (overlay && weekday !== abhijitExcluded)
         span(
           'abhijit-day',
           julian(windows.abhijit.startUtc),
