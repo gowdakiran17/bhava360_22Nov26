@@ -7,6 +7,7 @@ import { consumerFetch } from '../../../lib/consumer-fetch';
 import { addSaved, listSaved, removeSaved, savedChangeEvent, type SavedItems } from '../../saved/store';
 import { Action, Consent, FilterChip, Mandala, Note, Pill, Row } from './chrome';
 import { format } from './copy';
+import { LiveNameCheck } from './live-name-check';
 import { liveBirth } from './live-copy';
 import type { View } from './baby-names';
 import type { GenderChoice, LiveEntry, LiveNames } from './live';
@@ -33,6 +34,7 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
   const [dateStatus, setDateStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [pada, setPada] = useState<number>();
   const [origin, setOrigin] = useState('');
+  const [numerologyOnly, setNumerologyOnly] = useState(false);
   const [length, setLength] = useState('');
   const [limit, setLimit] = useState(pageSize);
   const [query, setQuery] = useState('');
@@ -129,18 +131,24 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
 
   const sort = (names: string[]) => names.sort((a, b) => (reverse ? -1 : 1) * a.localeCompare(b, locale));
   const soundScope = dictionary.filter(row => selectedSound && row.sounds.includes(selectedSound)
-    && (row.gender === gender || row.gender === 'unisex'));
-  const origins = [
+    && (!gender || row.gender === gender || row.gender === 'unisex'));
+  const originOptions = [
     { key: 'Sanskrit', label: c.namesSanskrit },
     { key: 'Kannada', label: c.namesKannada },
     { key: 'Hindi', label: c.namesOriginHindi },
-  ].filter(({ key }) => soundScope.some(row => row.origin === key));
+    { key: 'Tamil', label: c.namesOriginTamil },
+    { key: 'Telugu', label: c.namesOriginTelugu },
+  ];
+  const originOf = (row: LiveEntry) => originOptions.find(({ key }) => key === row.origin)?.key ?? 'Other';
+  const origins = [...originOptions, { key: 'Other', label: c.namesOther }]
+    .filter(({ key }) => soundScope.some(row => originOf(row) === key));
   const lengthOf = (name: string) => {
     const letters = name.replace(/[^a-z]/gi, '').length;
     return letters <= 5 ? 'short' : letters <= 7 ? 'medium' : 'long';
   };
   const bornResults = sort(soundScope.filter(row =>
-    (!origin || row.origin === origin) && (!length || lengthOf(row.spelling) === length),
+    (!origin || originOf(row) === origin) && (!length || lengthOf(row.spelling) === length)
+      && (!numerologyOnly || row.fitsNumerology),
   ).map(row => row.spelling));
   const search = query.trim().toLowerCase();
   const dueResults = sort(dictionary.filter(row =>
@@ -150,6 +158,7 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
   function resetFilters() {
     setOrigin('');
     setLength('');
+    setNumerologyOnly(false);
     setLimit(pageSize);
   }
 
@@ -168,6 +177,9 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
       <button type="button" className="names-name-content" onClick={() => setDetail(name)}>
         <span className="names-name-title"><strong className="display" lang="en">{name}</strong></span>
         {meaning(row) && <span className="names-meaning" lang={meaningLanguage(row)}>{meaning(row)}</span>}
+        {row?.nameNumber != null && <span className="names-meaning">
+          {format(c.namesNameNumber, { n: row.nameNumber })}
+        </span>}
         {(short || mode === 'due') && row?.opening && <span className="names-pills"><Pill>{row.opening}</Pill></span>}
       </button>
       {saveButton(name)}
@@ -214,7 +226,7 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
   const back = view === 'compare' ? 'shortlist' : view === 'shortlist' ? mode === 'due' && due ? 'results' : initial === 'profile' ? 'profile' : 'input' : view === 'results' || view === 'profile' ? 'input' : null;
   const title = view === 'profile' ? data?.name ?? c.namesProfile : view === 'shortlist' ? c.namesShortlist : view === 'compare' ? c.namesCompare : c.namesTitle;
 
-  return <main className="phone-shell names-page" lang={locale} data-view={view}>
+  return <main className="phone-shell names-page" lang={locale} data-view={view} data-live-born={view === 'input' && mode === 'born' && !!data ? true : undefined}>
     <header className="names-header">
       {back ? <button className="names-back" type="button" aria-label={c.namesBack} onClick={() => go(back)}><GlyphIcon name="back" size={25} /></button>
         : <a className="names-back" href={routes.more} aria-label={c.namesBack}><GlyphIcon name="back" size={25} /></a>}
@@ -224,7 +236,7 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
       {unavailable}
       {data && (view === 'input' || view === 'profile') && <>
         {view === 'input' && <>
-          <p className="names-intro">{c.namesLiveIntro}</p>
+          {mode === 'due' && <p className="names-intro">{c.namesLiveIntro}</p>}
           <SegmentedControl label={c.namesInputMode} value={mode}
             options={[{ key: 'born', label: c.namesBorn }, { key: 'due', label: c.namesDue }]}
             onChange={next => {
@@ -232,25 +244,11 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
               setMode(next);
             }} />
         </>}
-        {view === 'input' && mode === 'born' && birth && <section>
-          <h2>{c.namesDate}</h2>
-          <div className="names-panel">
-            {birth.day && <Row field icon="calday" title={c.namesDate} detail={birth.day} />}
-            {birth.time && <Row field icon="clock" title={c.namesTime} detail={birth.time} />}
-            <Row field icon="pin" title={c.namesPlace} detail={birth.place} />
-          </div>
-        </section>}
-        {view === 'profile' ? profile : birth && <>
-          <section>
-            <h2>{c.namesProfile}</h2>
-            <div className="names-panel">
-              <Row icon="baby" tone="rose" title={data.name} detail={birth.summary}
-                href={localize('/more/baby-names/profile')} />
-              <Row icon="swap" title={c.namesLiveChooseChild} detail="" onClick={openProfiles} />
-              <Row icon="baby" title={c.birthPreview} detail="" onClick={openPreview} />
-            </div>
-          </section>
-        </>}
+        {view === 'input' && mode === 'born' && birth && <div className="names-panel names-active-child">
+          <Row icon="baby" tone="rose" title={data.name} detail=""
+            href={localize('/more/baby-names/profile')} />
+        </div>}
+        {view === 'profile' && profile}
         {mode === 'due' && view === 'input' ? <>
           <label className="names-search" htmlFor="names-due">{c.namesDue}
             <input id="names-due" type="date" value={date} onChange={event => {
@@ -266,41 +264,50 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
             </>
               : !date ? <Note>{copy.namesChooseDate}</Note>
                 : <><Note>{dueSounds?.length ? copy.namesDueRange : copy.namesNoSounds}</Note>{dueSounds}</>}
-        </> : <>{birthSounds}{timeNote}</>}
-        <div className="names-actions">
-          {mode === 'due' && due?.feed && <Action onClick={() => go('results')}>{c.namesBrowse}</Action>}
-          <Action secondary icon="heart" onClick={() => go('shortlist')}>{c.namesShortlist}</Action>
-        </div>
-        <Consent c={c} />
+        </> : birthSounds}
         {mode === 'born' && feed?.sounds?.length ? <section className="names-suggestions">
-          <h2>{c.namesFor}</h2>
+          <div className="names-heading names-suggestion-heading">
+            <h2>{c.namesFor}</h2>
+            <a href="#names-check-spelling">{c.namesCheckName}</a>
+          </div>
           <SegmentedControl<GenderChoice> label={c.namesFor} value={gender}
-            options={[{ key: 'boy', label: c.namesBoy }, { key: 'girl', label: c.namesGirl }]}
+            options={[
+              { key: '', label: c.namesAny }, { key: 'boy', label: c.namesBoy }, { key: 'girl', label: c.namesGirl },
+            ]}
             onChange={next => { onGenderChange(next); resetFilters(); }} />
           {otherPada && <Note>{format(c.namesLiveOtherPada, {
             star: feed.star, pada: format(c.namesPada, { n: selectedPada }),
           })}</Note>}
-          {gender && !selectedSound && <Note>{c.namesLiveChooseSound}</Note>}
-          {gender && selectedSound && (!availableNames ? <Note>{copy.namesNoDictionary}</Note> : <>
-            {soundScope.length > 0 && <div className="names-live-filters">
-              {origins.length > 0 && <label>{c.namesOrigin}
-                <select value={origin} onChange={event => { setOrigin(event.target.value); setLimit(pageSize); }}>
-                  <option value="">{c.namesAll}</option>
-                  {origins.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
-                </select>
-              </label>}
-              <label>{c.namesLength}
-                <select value={length} onChange={event => { setLength(event.target.value); setLimit(pageSize); }}>
-                  <option value="">{c.namesAll}</option>
-                  <option value="short">{c.namesShort}</option>
-                  <option value="medium">{c.namesMedium}</option>
-                  <option value="long">{c.namesLong}</option>
-                </select>
-              </label>
-              <FilterChip selected={reverse} onClick={() => { setReverse(!reverse); setLimit(pageSize); }}>
-                {reverse ? copy.namesSortReverse : c.namesSort}
-              </FilterChip>
-            </div>}
+          {!selectedSound && <Note>{c.namesLiveChooseSound}</Note>}
+          {selectedSound && (!availableNames ? <Note>{copy.namesNoDictionary}</Note> : <>
+            {soundScope.length > 0 && <details className="names-live-filter-disclosure">
+              <summary className="names-chip">
+                {c.namesFilters}<GlyphIcon name="chev" size={16} />
+              </summary>
+              <div className="names-live-filters">
+                {origins.length > 0 && <label>{c.namesOrigin}
+                  <select value={origin} onChange={event => { setOrigin(event.target.value); setLimit(pageSize); }}>
+                    <option value="">{c.namesAll}</option>
+                    {origins.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
+                  </select>
+                </label>}
+                <label>{c.namesLength}
+                  <select value={length} onChange={event => { setLength(event.target.value); setLimit(pageSize); }}>
+                    <option value="">{c.namesAll}</option>
+                    <option value="short">{c.namesShort}</option>
+                    <option value="medium">{c.namesMedium}</option>
+                    <option value="long">{c.namesLong}</option>
+                  </select>
+                </label>
+                {feed.lifePathNumber != null && <FilterChip selected={numerologyOnly} onClick={() => {
+                  setNumerologyOnly(!numerologyOnly);
+                  setLimit(pageSize);
+                }}>{c.namesFitsNumerology}</FilterChip>}
+                <FilterChip selected={reverse} onClick={() => { setReverse(!reverse); setLimit(pageSize); }}>
+                  {reverse ? copy.namesSortReverse : c.namesSort}
+                </FilterChip>
+              </div>
+            </details>}
             <strong className="names-meta" role="status">{format(c.namesLiveResultCount, { n: bornResults.length })}</strong>
             {bornResults.length ? <ul className="names-panel names-name-list">
               {bornResults.slice(0, limit).map(name => nameRow(name))}
@@ -310,6 +317,34 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
             </Action>}
           </>)}
         </section> : null}
+        {mode === 'born' && feed && profileId && <LiveNameCheck profile={profileId} locale={locale}
+          canChoosePada={!!feed.sounds?.length} pada={birthPada === undefined ? selectedPada : undefined} />}
+        <div className="names-actions">
+          {mode === 'due' && due?.feed && <Action onClick={() => go('results')}>{c.namesBrowse}</Action>}
+          <Action secondary icon="heart" onClick={() => go('shortlist')}>{c.namesShortlist}</Action>
+        </div>
+        {view === 'input' && mode === 'born' && <p className="names-intro">{c.namesLiveIntro}</p>}
+        <Consent c={c} />
+        {mode === 'born' && timeNote}
+        {view === 'input' && mode === 'born' && birth && <section>
+          <h2>{c.namesDate}</h2>
+          <div className="names-panel">
+            {birth.day && <Row field icon="calday" title={c.namesDate} detail={birth.day} />}
+            {birth.time && <Row field icon="clock" title={c.namesTime} detail={birth.time} />}
+            <Row field icon="pin" title={c.namesPlace} detail={birth.place} />
+          </div>
+        </section>}
+        {view === 'input' && birth && <>
+          <section>
+            <h2>{c.namesProfile}</h2>
+            <div className="names-panel">
+              {mode === 'due' && <Row icon="baby" tone="rose" title={data.name} detail={birth.summary}
+                href={localize('/more/baby-names/profile')} />}
+              <Row icon="swap" title={c.namesLiveChooseChild} detail="" onClick={openProfiles} />
+              <Row icon="baby" title={c.birthPreview} detail="" onClick={openPreview} />
+            </div>
+          </section>
+        </>}
       </>}
       {data && view === 'results' && <>
         {dueSounds}

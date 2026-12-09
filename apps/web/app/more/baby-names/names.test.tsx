@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { LiveNamesView } from './live-view';
 import type { GenderChoice, LiveNames } from './live';
@@ -224,12 +224,14 @@ it('keeps the Try once sheet closed on the first render', () => {
   expect(html).not.toMatch(/<dialog[^>]*\sopen(?:[=\s>])/);
 });
 
-it('shows the selected pada and gender inline and keeps shortlist hearts active', () => {
+it('prioritizes suggestions and supports origin, numerology, the name check and shortlist', async () => {
   const names = [
-    { spelling: 'Tharun', sounds: ['Tha'], gender: 'boy', meanings: { en: 'Young' } },
-    { spelling: 'Thamarai', sounds: ['Tha'], gender: 'girl', meanings: { en: 'Lotus' } },
-    { spelling: 'Thangamani', sounds: ['Tha'], gender: 'unisex', meanings: { en: 'Golden jewel' } },
-    { spelling: 'Punita', sounds: ['Pu'], gender: 'girl', meanings: { en: 'Pure' } },
+    { spelling: 'Tharun', sounds: ['Tha'], gender: 'boy', origin: 'Sanskrit', nameNumber: 3, meanings: { en: 'Young' } },
+    { spelling: 'Thamarai', sounds: ['Tha'], gender: 'girl', origin: 'Tamil', nameNumber: 3, meanings: { en: 'Lotus' } },
+    { spelling: 'Thangamani', sounds: ['Tha'], gender: 'unisex', origin: 'Tamil', nameNumber: 6, meanings: { en: 'Golden jewel' } },
+    { spelling: 'Punita', sounds: ['Pu'], gender: 'girl', origin: 'Sanskrit', nameNumber: 1, meanings: { en: 'Pure' } },
+    { spelling: 'Thasneem', sounds: ['Tha'], gender: 'girl', origin: 'Arabic', nameNumber: 4, meanings: { en: 'A spring' } },
+    { spelling: 'Chinnari', sounds: ['Chi'], gender: 'girl', origin: 'Telugu', nameNumber: 7, meanings: { en: 'Little one' } },
   ] as const;
   const data: LiveNames = {
     profileId: 'kabir', name: 'Kabir', city: 'Mumbai', timeZone: 'Asia/Kolkata',
@@ -237,10 +239,10 @@ it('shows the selected pada and gender inline and keeps shortlist hearts active'
     instantUtc: '2026-01-01T00:00:00Z', localDate: '2026-01-01',
     feed: {
       star: 'Hasta', pada: 4, rashi: 'Virgo', exactSound: 'Tha',
-      sounds: ['Pu', 'Sha', 'Na', 'Tha'], dueStars: [],
+      sounds: ['Pu', 'Sha', 'Chi', 'Tha'], dueStars: [], lifePathNumber: 3,
       names: names.map(row => ({
         ...row, sounds: [...row.sounds], meanings: { en: row.meanings.en, kn: undefined, hi: undefined },
-        origin: undefined, opening: row.sounds[0], exact: row.sounds[0] === 'Tha',
+        fitsNumerology: row.nameNumber === 3, opening: row.sounds[0], exact: row.sounds[0] === 'Tha',
         different: row.sounds[0] !== 'Tha',
       })),
     },
@@ -251,11 +253,16 @@ it('shows the selected pada and gender inline and keeps shortlist hearts active'
       gender={gender} onGenderChange={onGenderChange} openProfiles={noop} openPreview={noop} />;
   }
 
+  const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({
+    profileId: 'kabir',
+    check: { sound: 'Tha', soundMatch: true, nameNumber: 3, lifePathNumber: 3, fitsNumerology: true },
+  }));
   try {
     const { container } = render(<Screen />);
     expect(screen.queryByRole('button', { name: c.namesIdeas })).toBeNull();
     expect(screen.getByRole('button', { name: 'Tha' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.queryByText('Tharun')).toBeNull();
+    expect(screen.getByText('Tharun')).toBeDefined();
+    expect((screen.getByRole('radio', { name: c.namesAny }) as HTMLInputElement).checked).toBe(true);
     fireEvent.click(screen.getByRole('radio', { name: c.namesBoy }));
     const list = within(container.querySelector('.names-name-list') as HTMLElement);
     expect(list.getByText('Tharun')).toBeDefined();
@@ -265,6 +272,30 @@ it('shows the selected pada and gender inline and keeps shortlist hearts active'
     expect(list.getByText('Thamarai')).toBeDefined();
     expect(list.getByText('Golden jewel')).toBeDefined();
     expect(list.queryByText('Tharun')).toBeNull();
+    expect(list.getByText('Name number 3')).toBeDefined();
+    const date = screen.getByRole('heading', { name: c.namesDate });
+    expect(container.querySelector('.names-name-list')!.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    container.querySelector<HTMLDetailsElement>('.names-live-filter-disclosure')!.open = true;
+    const origin = screen.getByRole('combobox', { name: c.namesOrigin });
+    expect(within(origin).getAllByRole('option').map(option => option.textContent)).toEqual([
+      c.namesAll, c.namesOriginTamil, c.namesOther,
+    ]);
+    fireEvent.change(origin, { target: { value: 'Other' } });
+    expect(list.getByText('Thasneem')).toBeDefined();
+    expect(list.queryByText('Thamarai')).toBeNull();
+    fireEvent.change(origin, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: c.namesFitsNumerology }));
+    expect(list.getByText('Thamarai')).toBeDefined();
+    expect(list.queryByText('Thangamani')).toBeNull();
+    fireEvent.change(screen.getByRole('textbox', { name: c.namesCheckName }), { target: { value: 'Thamarai' } });
+    fireEvent.click(screen.getByRole('button', { name: c.namesCheckSubmit }));
+    await waitFor(() => expect(screen.getByText('This name can start with the pada sound (Tha).')).toBeDefined());
+    expect(screen.getByText('This name’s number 3 can match the child’s life-path number 3.')).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Chi' }));
+    expect(within(screen.getByRole('combobox', { name: c.namesOrigin })).getByRole('option', {
+      name: c.namesOriginTelugu,
+    })).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Pu' }));
     expect(screen.getByText('Another pada of Hasta · Pada 1')).toBeDefined();
     expect(list.getByText('Punita')).toBeDefined();
@@ -285,5 +316,6 @@ it('shows the selected pada and gender inline and keeps shortlist hearts active'
   } finally {
     cleanup();
     localStorage.clear();
+    fetch.mockRestore();
   }
 });

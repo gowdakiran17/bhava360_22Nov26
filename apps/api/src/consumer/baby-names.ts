@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse } from 'yaml';
 import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
+import { numerology } from '@bhava360/engine-numerology';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { PhrasingPort } from '@bhava360/ai';
 import { invalid } from './common';
@@ -45,6 +46,73 @@ function loadLexicon(): Lexicon {
 }
 
 let lexicon: Lexicon | undefined;
+
+export const babyNameNumerologyRule = 'numerology.pythagorean.check-personal-baby-name-name-root';
+
+const starId = (position: { nakshatra: { id: string } }) =>
+  position.nakshatra.id.replace('vedic.nakshatras.', '');
+
+function soundTable(approved: ReadonlySet<string>, environment: string) {
+  return approved.has(readingIds.sounds) || environment === 'test' ? namingSounds() : undefined;
+}
+
+const suggestions = new Map(loadNameSuggestions().map(row => [row.name.toLowerCase(), row]));
+
+function startingTokens(key: string, tokens: string[]) {
+  const explicit = suggestions.get(key);
+  if (explicit) return explicit.sounds;
+  const matches = tokens.filter(token => key.startsWith(token.toLowerCase()));
+  const longest = Math.max(...matches.map(token => token.length));
+  return matches.filter(token => token.length === longest);
+}
+
+function lifePath(profile: HomeProfile) {
+  const birthDate = calendarDate({ instantUtc: profile.birthInstantUtc, timeZone: profile.timeZone });
+  return numerology.computeFacts({ system: 'pythagorean', birthDate }).admin.metrics['life-path'].value;
+}
+
+function expression(confirmedLatin: string) {
+  if (!/^[A-Za-z .’'-]+$/.test(confirmedLatin) || !/[A-Za-z]/.test(confirmedLatin)) return null;
+  return numerology.computeFacts({ system: 'pythagorean', confirmedLatin }).admin.metrics.expression.value;
+}
+
+const catalogNumbers = new Map<string, number | null>();
+const fitsLifePath = (name: number | null, life: number | null) => name !== null && name === life;
+
+export async function checkBabyName(
+  profile: HomeProfile,
+  approved: ReadonlySet<string>,
+  enabled: boolean,
+  environment: string,
+  body: { name?: unknown; pada?: unknown },
+  approvedText?: string,
+) {
+  const { name, pada } = body;
+  if (typeof name !== 'string' || name.length > 100 || !/^\p{L}[\p{L}\p{M} .’'-]*$/u.test(name.trim())
+    || (pada !== undefined && (typeof pada !== 'number' || !Number.isInteger(pada) || pada < 1 || pada > 4)))
+    return invalid();
+  const profileId = profile.id;
+  if (!enabled) return { profileId, check: null };
+  const spelling = name.trim().normalize('NFC');
+  const table = soundTable(approved, environment);
+  const moon = table ? (await getVedicEngine()).computeFacts(profile).grahas.moon : undefined;
+  const starSounds = moon && table?.[starId(moon)];
+  const selectedPada = profile.timePrecision === 'known' ? moon?.pada : pada;
+  const sound = selectedPada === undefined ? null : starSounds?.[selectedPada - 1] ?? null;
+  const nameNumber = expression(spelling);
+  const lifePathNumber = lifePath(profile);
+  const fitsNumerology = fitsLifePath(nameNumber, lifePathNumber);
+  const soundKey = spelling.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const soundMatch = sound && table && /^[a-z]/.test(soundKey)
+    ? startingTokens(soundKey, [...new Set(Object.values(table).flat())]).includes(sound)
+    : null;
+  return { profileId, check: {
+    sound, soundMatch, nameNumber, lifePathNumber, fitsNumerology,
+    reflection: fitsNumerology ? approvedText : undefined,
+  } };
+}
+
+export type BabyNameCheckDTO = Awaited<ReturnType<typeof checkBabyName>>;
 
 export async function buildBabyNames(
   profile: HomeProfile,
@@ -92,7 +160,6 @@ export async function buildBabyNames(
   const moon = engine.computeFacts(profile).grahas.moon;
   const copy = catalogue(locale);
   type Moon = typeof moon;
-  const starId = (position: Moon) => position.nakshatra.id.replace('vedic.nakshatras.', '');
   function starName(position: Moon) {
     const key = ('names' + starId(position).replace(/(?:^|-)([a-z])/g, (_, letter: string) =>
       letter.toUpperCase())) as keyof typeof copy;
@@ -103,7 +170,7 @@ export async function buildBabyNames(
     for (const readingId of Object.values(readingIds)) approved.add(readingId);
   }
 
-  const table = approved.has(readingIds.sounds) ? namingSounds() : undefined;
+  const table = soundTable(approved, environment);
   const sounds = table?.[starId(moon)] ?? null;
   const exactSound = timePrecision === 'known' ? sounds?.[moon.pada - 1] ?? null : null;
   const dueStars = new Map<string, { star: string; sounds: string[] }>();
@@ -132,9 +199,9 @@ export async function buildBabyNames(
     }
   }
   const range = dueDate === null ? sounds : Array.from(dueStars.values()).flatMap(row => row.sounds);
+  const lifePathNumber = lifePath(profile);
   function projectNames() {
     const definitions = Object.entries((lexicon ??= loadLexicon()));
-    const suggestions = new Map(loadNameSuggestions().map(row => [row.name.toLowerCase(), row]));
     const rows = new Map(definitions.map(([name, meanings]) => [
       name.toLowerCase(), { name, meanings },
     ]));
@@ -146,12 +213,16 @@ export async function buildBabyNames(
       const startsWith = (sound: string) => key.startsWith(sound.toLowerCase());
       const sounds = table && suggestion ? suggestion.sounds : [];
       const matches = (sound: string) => suggestion ? sounds.includes(sound) : startsWith(sound);
+      if (!catalogNumbers.has(key)) catalogNumbers.set(key, expression(spelling));
+      const nameNumber = catalogNumbers.get(key) ?? null;
       return {
         spelling,
         meanings: { en, kn, hi },
         sounds,
         gender: suggestion?.gender,
         origin: suggestion?.origin,
+        nameNumber,
+        fitsNumerology: fitsLifePath(nameNumber, lifePathNumber),
         // Due-date browsing retains the existing Roman spelling lookup.
         opening: range?.find(dueDate === null ? matches : startsWith) ?? null,
         exact: exactSound !== null && matches(exactSound),
@@ -169,6 +240,7 @@ export async function buildBabyNames(
       rashi: copy[`chart${signs[moon.sign - 1]}`],
       sounds,
       exactSound,
+      lifePathNumber,
       dueStars: Array.from(dueStars.values()),
       names,
     },

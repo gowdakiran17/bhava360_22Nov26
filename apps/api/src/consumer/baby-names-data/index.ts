@@ -1,4 +1,4 @@
-import dataset from './baby-names.v1.json';
+import dataset from './baby-names.v2.json';
 
 export type NameGender = 'boy' | 'girl' | 'unisex';
 

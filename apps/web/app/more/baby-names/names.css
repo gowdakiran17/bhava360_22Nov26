@@ -1240,3 +1240,67 @@
   color: var(--ink);
   font: inherit;
 }
+
+.names-page[data-live-born] .names-content {
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.names-page[data-live-born] .names-intro {
+  margin-bottom: 0;
+}
+
+.names-active-child .names-row {
+  min-height: var(--tap);
+  padding-block: 4px;
+}
+
+.names-check-form {
+  display: flex;
+  gap: 8px;
+}
+
+.names-check-form input {
+  min-width: 0;
+  flex: 1;
+}
+
+.names-check-result:empty {
+  display: none;
+}
+
+.names-suggestion-heading {
+  align-items: center;
+}
+
+.names-suggestion-heading h2 {
+  margin-block: 0;
+}
+
+.names-suggestion-heading a {
+  display: inline-grid;
+  place-items: center;
+  min-height: var(--tap);
+  padding-inline: 4px;
+  color: var(--plum);
+}
+
+.names-page[data-live-born] .names-sound {
+  padding-block: 10px;
+}
+
+.names-page[data-live-born] .names-sound > h2 {
+  margin-bottom: 8px;
+}
+
+.names-live-filter-disclosure summary {
+  cursor: pointer;
+}
+
+.names-live-filter-disclosure[open] summary svg {
+  transform: rotate(90deg);
+}
+
+.names-live-filter-disclosure[open] .names-live-filters {
+  margin-top: 8px;
+}

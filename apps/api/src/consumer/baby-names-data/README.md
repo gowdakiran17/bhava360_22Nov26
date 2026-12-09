@@ -12,3 +12,11 @@ shorter token and a longer token share a Roman prefix, the lexicon import
 selects the longer token. The same Roman token can appear in multiple padas.
 Some tokens have sparse coverage, and a Roman spelling cannot capture all
 regional pronunciation differences.
+
+## Version 2
+
+V2 retains the v1 entries and adds curated names from more Indian naming
+traditions, including Telugu forms and Tibetan names used in Himalayan
+communities. V1 remains available for rollback. Origin labels describe the
+name form.
+The active version is selected by the loader in this directory.
