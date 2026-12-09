@@ -80,7 +80,9 @@ export function display({ question, data, dates }: Turn, locale: Locale): AskTur
   const { feed, timeZone } = data;
   const time = (utc: string) => formatTime(locale, timeZone, utc);
   const headlineDate = data.timingDate && data.timingDate !== data.localDate
-    ? formatDate(locale, data.timingDate)
+    ? locale === 'hi' ? formatDate(locale, data.timingDate)
+      : new Intl.DateTimeFormat(locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
+        .format(new Date(data.timingDate + 'T12:00:00Z'))
     : null;
   const range = ({ startUtc, endUtc }: Range) =>
     new Intl.DateTimeFormat(locale, { ...(locale === 'en' ? {} : { hourCycle: 'h23' as const }), hour: 'numeric', minute: '2-digit', timeZone })

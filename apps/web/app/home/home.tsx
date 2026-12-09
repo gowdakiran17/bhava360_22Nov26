@@ -350,7 +350,8 @@ export function HomeView({
           aria-description={notices.bellDescription} data-unread={notices.bellDescription ? true : undefined}><GlyphIcon name="bell" size={18} /></button>
       </div>
       {displayDate && <p>{(locale === 'hi'
-        ? shortDate(new Date(displayDate + 'T12:00:00Z'))
+        ? localizedDateTime(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })(
+          new Date(displayDate + 'T12:00:00Z'))
         : new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
           weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
         }).format(new Date(displayDate + 'T12:00:00Z')))}
