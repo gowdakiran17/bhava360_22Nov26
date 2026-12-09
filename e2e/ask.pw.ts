@@ -485,7 +485,7 @@ test('the seeded profile renders real area timing through the API in all three l
       if (new URL(request.url()).pathname === '/consumer/ask' && request.method() === 'POST')
         asks.push(request.postDataJSON().question);
     });
-    await page.route('**/consumer/planner', route => {
+    await page.route(url => url.pathname === '/consumer/planner', route => {
       const url = new URL(route.request().url());
       url.searchParams.set('date', '2026-12-06');
       return route.continue({ url: url.href });
