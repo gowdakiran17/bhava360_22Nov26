@@ -69,9 +69,6 @@ pairing_text:
     kn: '{a} ಮತ್ತು {b} ನಡುವೆ ತೀವ್ರ ಒಲವು ಕಾಣದಿರುವುದರಿಂದ ಈ ಜೋಡಿ ಸ್ಥಿರವಾಗಿ ಅನಿಸಬಹುದು.'
     hi: '{a} और {b} के बीच किसी ओर प्रबल खिंचाव नहीं है, इसलिए यह जोड़ी स्थिर लग सकती है।'
   care:
-    en: '{a} and {b} are not natural friends in this tradition. That may only mean the name has its own
-      flavour. Meaning, sound and what your family loves can matter more.'
-    kn: ಈ ಸಂಪ್ರದಾಯದಲ್ಲಿ {a} ಮತ್ತು {b} ಸಹಜ ಮಿತ್ರರಲ್ಲ. ಹೆಸರು ತನ್ನದೇ ಆದ ವೈಶಿಷ್ಟ್ಯ ಹೊಂದಿರಬಹುದು. ಅರ್ಥ, ಧ್ವನಿ
-      ಮತ್ತು ಕುಟುಂಬದ ಒಲವು ಹೆಚ್ಚು ಮುಖ್ಯವಾಗಬಹುದು.
-    hi: इस परंपरा में {a} और {b} स्वाभाविक मित्र नहीं हैं। इसका अर्थ हो सकता है कि नाम का अपना स्वर है।
-      अर्थ, ध्वनि और परिवार की पसंद अधिक मायने रख सकती है।
+    en: '{a} and {b} form a pairing to take care with in this tradition. Meaning and sound can matter more than the number.'
+    kn: ಈ ಸಂಪ್ರದಾಯದಲ್ಲಿ {a} ಮತ್ತು {b} ಜೋಡಿಯನ್ನು ಗಮನದಿಂದ ಪರಿಗಣಿಸಬಹುದು. ಸಂಖ್ಯೆಗಿಂತ ಅರ್ಥ ಮತ್ತು ಧ್ವನಿ ಮುಖ್ಯವಾಗಬಹುದು.
+    hi: इस परंपरा में {a} और {b} की जोड़ी पर ध्यान दे सकते हैं। अंक से अधिक महत्व अर्थ और ध्वनि का हो सकता है।
