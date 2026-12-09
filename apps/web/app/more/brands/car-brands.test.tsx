@@ -12,9 +12,9 @@ import { sampleBirth } from './sample-view';
 
 const asha = { ...sampleBirth, id: 'asha', name: 'Asha', city: 'Bengaluru' };
 const href = (path: string) => path;
-async function feed(brand?: string, unknown = false) {
+async function feed(brand?: string, unknown = false, locale: 'en' | 'kn' = 'en') {
   return buildBrands(unknown ? { ...asha, timePrecision: 'unknown' } : asha,
-    'cars', 'en', new Set(), true, 'test', null, undefined, undefined, { brand });
+    'cars', locale, new Set(), true, 'test', null, undefined, undefined, { brand });
 }
 let readings: Record<string, CarReading>;
 let rows: readonly CarRow[];
@@ -42,7 +42,7 @@ it('renders the Maruti story in order with the correct chart and buying check', 
   const sequence = [
     'Supportive for you', 'Maruti may bring more ease to home and comfort', '“Ma”',
     'Magha’s guide, Ketu, sits in your 9th house', 'Your link to Maruti',
-    'What lights up in your chart', 'The car-buying check', 'Vehicles can sit comfortably for you',
+    'What may draw attention in your chart', 'The car-buying check', 'Vehicles can sit comfortably for you',
     'None of your planets sit in Magha', 'What Maruti may bring', 'People often notice changes',
     'Find good days to buy', 'How this works', 'Safety and budget come first',
   ];
@@ -88,6 +88,14 @@ it('shows the star, with no band, chart, buying check or house when time is unkn
   expect(container.querySelector('.car-chart, .car-pill, .car-meaning, .car-checks')).toBeNull();
 });
 
+it('uses the Kannada star spelling and noun forms throughout the Toyota detail', async () => {
+  const reading = (await feed('toyota', false, 'kn')).feed!.detail!;
+  render(<CarDetail reading={reading} locale="kn" person="Asha" href={href} />);
+  expect(screen.getByText('ಉತ್ತರಫಲ್ಗುಣಿ ನಕ್ಷತ್ರದಲ್ಲಿ ನಿಮ್ಮ ಗ್ರಹಗಳು')).toBeTruthy();
+  expect(screen.getByText('ಉತ್ತರಫಲ್ಗುಣಿ — ಸ್ನೇಹ, ಉದಾರ ಆಶ್ರಯದಾತರು ಮತ್ತು ಕೊಟ್ಟ ಮಾತು ಉಳಿಸಿಕೊಳ್ಳುವುದಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ನಕ್ಷತ್ರ.')).toBeTruthy();
+  expect(screen.getByText('ಈ ನಕ್ಷತ್ರ ಸ್ನೇಹ, ಉದಾರ ಆಶ್ರಯದಾತರು ಮತ್ತು ಕೊಟ್ಟ ಮಾತುಗಳ ಕಡೆಗೆ ಹೆಚ್ಚು ಗಮನ ತರಬಹುದು.')).toBeTruthy();
+});
+
 it('expands and focuses the first new row, groups by area, and handles an unmatched search', () => {
   const { container } = render(<CarList locale="en" name="Asha" rows={rows} base="/more/brands" href={href} rising="Taurus" />);
   const popular = screen.getByRole('heading', { name: 'Popular in India' }).closest('section')!;
@@ -102,7 +110,7 @@ it('expands and focuses the first new row, groups by area, and handles an unmatc
   expect(screen.queryByRole('heading', { name: 'Popular in India' })).toBeNull();
   for (const link of container.querySelectorAll('.car-row')) {
     expect(link.getAttribute('href')).toMatch(/^\/more\/brands\//);
-    expect(link.querySelector('small')?.textContent).toMatch(/^(Lights up|Touches) this area/);
+    expect(link.querySelector('small')?.textContent).toMatch(/^(May draw more attention to|May have some connection to) this area/);
   }
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Citroen' } });
   expect(screen.getByRole('link', { name: /^Citroën/ })).toBeTruthy();

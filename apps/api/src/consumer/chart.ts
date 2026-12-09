@@ -13,6 +13,7 @@ import type { Locale } from '@bhava360/i18n';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
+import { kannadaSourceCopy } from './kannada-source-copy';
 import { getVedicEngine, getVedicNatalReadingEngine } from './runtime';
 
 const signs = [
@@ -246,10 +247,11 @@ export async function buildChart(
       (p) => p.key.toLowerCase() === houseLord(house)?.evidence[0],
     ) ?? null;
   const careerRuler = ruler(10);
+  const identityCopy = (line: string | null) => line && kannadaSourceCopy(line, locale);
   const identity = {
-    rising: text(houseLord(1)),
-    moon: text(matches.find((m) => m.factor === 'birth-star')),
-    sun: placements.find((p) => p.key === 'Sun')!.text,
+    rising: identityCopy(text(houseLord(1))),
+    moon: identityCopy(text(matches.find((m) => m.factor === 'birth-star'))),
+    sun: identityCopy(placements.find((p) => p.key === 'Sun')!.text),
   };
   const identityLines = [
     ...new Set(Object.values(identity).flatMap((line) => line ?? [])),

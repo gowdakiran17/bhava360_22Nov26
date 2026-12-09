@@ -7,6 +7,7 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import { glossaryTerm, label } from '@bhava360/interpretation';
 import { invalid } from './common';
 import { homePhrasing } from './home-phrasing';
+import { kannadaSourceCopy } from './kannada-source-copy';
 import type { HomeProfile } from './home';
 import { getSwissEphemeris, getVedicEngine } from './runtime';
 
@@ -116,9 +117,9 @@ export async function buildCompatibility(
   const lines = new Map(summary && projected
     ? summary.messages.map((key, index) => [key, publicSentence(projected.user_text[index])])
     : []);
-  const lead = [lines.get('understanding'), summary && lines.get(summary.band)].filter(
-    (line): line is string => Boolean(line),
-  );
+  const lead = [lines.get('understanding'), summary && lines.get(summary.band)]
+    .filter((line): line is string => Boolean(line))
+    .map(line => kannadaSourceCopy(line, locale));
   const prose = lead.length ? await homePhrasing(
     phrasingPort, profileId, localDate, 'compatibility/' + first.id + '/' + second.id, locale,
   )('overview', lead, { areaLabels: [] }) : null;

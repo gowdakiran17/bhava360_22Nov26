@@ -309,7 +309,7 @@ export function HomeView({
   const next = data?.feed?.lifeArea?.nextStartDay;
   const shareLine = data?.feed?.lifeArea?.headline;
   const clock = localizedDateTime(locale, { hour: 'numeric', timeZone: displayZone });
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: displayZone });
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: displayZone });
   const shortDate = localizedDateTime(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: displayZone });
   const nextWindow = next && displayZone ? timeRangeFormatter(locale, displayZone)(next, true) : undefined;
   const reminderKey = view.active && next ? view.active + ':' + next.startUtc : undefined;

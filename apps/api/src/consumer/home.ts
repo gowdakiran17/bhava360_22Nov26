@@ -32,6 +32,7 @@ import {
 } from '@bhava360/interpretation';
 import type { PhrasingPort } from '@bhava360/ai';
 import { homePhrasing } from './home-phrasing';
+import { kannadaSourceCopy } from './kannada-source-copy';
 import { buildPlanner } from './planner';
 import { invalid } from './common';
 import { factsCache } from './facts-cache';
@@ -469,7 +470,7 @@ export async function buildHome(
         return { ...a, text: result.text || null, aiLine: result.aiLine };
       }),
     ),
-    rephrase('reading', paragraph, {
+    rephrase('reading', kind === 'month' ? paragraph.map(line => kannadaSourceCopy(line, locale)) : paragraph, {
       firstName,
       areaLabels: [],
       tone: kind === 'day' ? (await planningDayAnchor(profile, localDate)).dayTone : periodTone,

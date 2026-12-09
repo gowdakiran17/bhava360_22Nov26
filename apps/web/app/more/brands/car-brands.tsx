@@ -307,6 +307,8 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain, ai
   const flavourNumber = reading.flavour.slice('vb.nk.'.length);
   const flavour = t(`brandsV3Flavour.${flavourNumber}` as BrandsKey);
   const titleKey = `brandsV3FlavourTitle.${flavourNumber}` as BrandsKey;
+  const bodyKey = `brandsV3FlavourBody.${flavourNumber}` as BrandsKey;
+  const starBody = copy.has(bodyKey) ? t(bodyKey, fields) : t('brandsV3StepStarBody', { ...fields, flavour });
   const lineKey = `brandsV3FlavourBring.${flavourNumber}` as BrandsKey;
   const fullArea = (n: number) => n === 3 || n === 4 || n === 9 ? t(`brandsV3Area${n}Full`) : area(t, n);
   const support = (n: number) => t(`brandsV3Support.${n}` as BrandsKey);
@@ -342,7 +344,7 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain, ai
       <ol className="car-card car-steps">
         {step('brandsV3StepName', t('brandsV3StepNameTitle', fields), reading.alias
           ? t('brandsV3StepAlias', { ...fields, alias: reading.alias }) : t('brandsV3StepNameBody'))}
-        {step('brandsV3StepStar', t('brandsV3StepStarTitle', { star, ord: ord(pada), pada }), t(activation ? 'brandsV3StepStarBody' : 'brandsV3StarOnlyBody', { ...fields, flavour }))}
+        {step('brandsV3StepStar', t('brandsV3StepStarTitle', { star, ord: ord(pada), pada }), activation ? starBody : t('brandsV3StarOnlyBody', { ...fields, flavour }))}
         {activation ? step('brandsV3StepWhere', houseTitle(house), t(`brandsV3Land${whereKeys[activation.hit]}`, fields))
           : step('brandsV3StepWhere', t('brandsV3NoTimeStep3'), t('brandsV3NoTimeStep3Body'))}
         {activation && lordHouse > 0 && step('brandsV3StepGuide', t('brandsV3StepGuideTitle', { lord, n: ord(lordHouse) }),
