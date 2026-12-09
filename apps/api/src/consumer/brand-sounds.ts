@@ -31,6 +31,7 @@ export function resolveCarNakshatra([, sound, slug]: BrandRow) {
 }
 
 export function carNakshatraName(star: string, locale: Locale) {
+  if (star === 'shatabhisha') return brandsCatalogue(locale).text('brandsV3Shatabhisha');
   return star === 'dhanishta'
     ? brandsCatalogue(locale).text('brandsDhanishtha')
     : glossaryTerm(star, locale) ?? star;
