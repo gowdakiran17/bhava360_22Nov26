@@ -309,8 +309,12 @@ export function HomeView({
   const next = data?.feed?.lifeArea?.nextStartDay;
   const shareLine = data?.feed?.lifeArea?.headline;
   const clock = localizedDateTime(locale, { hour: 'numeric', timeZone: displayZone });
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: displayZone });
+  const reminderWeekday = locale === 'kn' ? 'long' : 'short';
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: reminderWeekday, timeZone: displayZone });
   const shortDate = localizedDateTime(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: displayZone });
+  const reminderDate = locale === 'kn' ? localizedDateTime(locale, {
+    weekday: reminderWeekday, day: 'numeric', month: 'short', timeZone: displayZone,
+  }) : shortDate;
   const nextWindow = next && displayZone ? timeRangeFormatter(locale, displayZone)(next, true) : undefined;
   const reminderKey = view.active && next ? view.active + ':' + next.startUtc : undefined;
   const defaultReminder = next && new Date(Date.parse(next.startUtc) - 20 * 60000);
@@ -319,7 +323,7 @@ export function HomeView({
   const distantReminder = reminderDay && currentDay && reminderDay !== currentDay && reminderDay !== addDays(currentDay, 1);
   const remind = defaultReminder && shareLine ? {
     label: distantReminder
-      ? fill(c.homeFigRemindDated, { when: shortDate(defaultReminder) + ', ' + clock(defaultReminder) })
+      ? fill(c.homeFigRemindDated, { when: reminderDate(defaultReminder) + ', ' + clock(defaultReminder) })
       : fill(c.homeV14RemindOn, { day: weekday.format(defaultReminder), time: clock(defaultReminder) }),
     onClick: () => setReminderOpen(true),
   } : undefined;
@@ -385,7 +389,7 @@ export function HomeView({
       }} />
     <ReminderSet locale={locale} open={reminderOpen && !!next} close={() => setReminderOpen(false)}
       title={model.actions?.[0]?.title ?? c.homeV14ReminderTitle}
-      when={defaultReminder ? shortDate(defaultReminder) + ' · ' + clock(defaultReminder) : undefined}
+      when={defaultReminder ? reminderDate(defaultReminder) + ' · ' + clock(defaultReminder) : undefined}
       window={nextWindow} lead={lead} setLead={setLead} save={() => {
         if (!next || !shareLine || !reminderKey) return;
         reminders.current.get(reminderKey)?.();
