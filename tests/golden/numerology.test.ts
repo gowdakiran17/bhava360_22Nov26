@@ -286,12 +286,12 @@ it('binds each alphabet weight and Ank ruler to its own school', () => {
     system: 'lo-shu',
     kua: { optIn: true, convention: 'male-convention' },
   }).grid!;
-  expect(grid.overlays).toEqual([{ label: 'kua', value: 8 }]);
+  expect(grid.overlays).toEqual([{ label: 'kua', value: 1 }]);
 });
 
 it.each([
-  ['1992-03-12', '2006-01-01', 'personal-year', 5],
-  ['1992-03-12', '2026-11-29', 'personal-day', 11],
+  ['1999-01-20', '2006-01-01', 'personal-year', 11],
+  ['1999-01-20', '2026-11-23', 'personal-day', 11],
   ['1985-08-03', '2009-11-01', 'personal-month', 33],
 ] as const)(
   'binds the Pythagorean %s / %s %s reading',

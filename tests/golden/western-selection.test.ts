@@ -66,7 +66,7 @@ it.each([
 ] as const)(
   'uses approved pair copy, contact grammar, house and local time in %s',
   (locale, caption, reading, time) => {
-    const facts = engine.computeFacts(input);
+    const facts = engine.computeFacts({ ...input, localDate: '2025-03-10' });
     const pair = 'western.transit-pairs.moon-neptune-tension';
     const approved = new Set(
       [...all].filter((id) => id.startsWith('western.labels.') || id === pair),
@@ -76,7 +76,7 @@ it.each([
     const words = view.lines[0].user_text;
     for (const part of [caption, reading, time]) expect(words).toContain(part);
     if (locale === 'en') {
-      expect(words).toContain('The Moon is moving through your fifth house');
+      expect(words).toContain('The Moon is moving through your third house');
       expect(view.localized_tone).toBe('Steady');
     }
     approved.delete('western.labels.transit-contact');
@@ -129,7 +129,7 @@ it('merges a return with its conjunction and presents each repeated pass on a si
   const result = engine.computeFacts({
     ...input,
     period: 'week',
-    localDate: '2025-03-11',
+    localDate: '2025-01-19',
   });
   expect(
     result.admin.items
@@ -141,8 +141,9 @@ it('merges a return with its conjunction and presents each repeated pass on a si
     (i) => i.target === 'sun' && i.mover === 'sun',
   );
   expect(same.map((i) => i.aspect)).toEqual(['return']);
+  const mercuryWeek = engine.computeFacts({ ...input, period: 'week', localDate: '2042-01-29' });
   const view = projectWesternHoroscope(
-    result,
+    mercuryWeek,
     'en',
     new Set(
       [...all].filter(
@@ -153,7 +154,7 @@ it('merges a return with its conjunction and presents each repeated pass on a si
     ),
   );
   expect(view.lines).toHaveLength(1);
-  expect(view.lines[0].dates).toEqual(['2025-03-14', '2025-03-16']);
+  expect(view.lines[0].dates).toEqual(['2042-01-29', '2042-02-01']);
 });
 it('uses Rising and the generic aspect reading only as a fallback', () => {
   const line = contact('moon', 'asc', 'square');
@@ -173,7 +174,7 @@ it('uses Rising and the generic aspect reading only as a fallback', () => {
 it('keeps every retrograde pass on one public line and slow-to-outer contacts internal', () => {
   const data = engine.computeFacts({ ...input, period: 'month' }).admin;
   const saturn = data.series!.find(
-    (s) => s.mover === 'saturn' && s.target === 'sun',
+    (s) => s.mover === 'saturn' && s.target === 'mercury',
   )!;
   const pass = saturn.passes[0];
   const periods = ['01', '10', '20'].map((d) => ({

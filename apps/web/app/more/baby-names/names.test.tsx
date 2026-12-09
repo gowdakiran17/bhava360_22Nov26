@@ -1,3 +1,8 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
+import { LiveNamesView } from './live-view';
+import type { GenderChoice, LiveNames } from './live';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { catalogue } from '@bhava360/i18n';
@@ -217,4 +222,124 @@ it('keeps the Try once sheet closed on the first render', () => {
   expect(html).not.toContain(c.birthPreviewCopy);
   expect(html).toContain('<dialog');
   expect(html).not.toMatch(/<dialog[^>]*\sopen(?:[=\s>])/);
+});
+
+it('prioritizes suggestions and supports origin, numerology, the name check and shortlist', async () => {
+  const names = [
+    { spelling: 'Tharun', sounds: ['Tha'], gender: 'boy', origin: 'Sanskrit', nameNumber: 3, meanings: { en: 'Young' } },
+    { spelling: 'Thamarai', sounds: ['Tha'], gender: 'girl', origin: 'Tamil', nameNumber: 3, meanings: { en: 'Lotus' } },
+    { spelling: 'Thangamani', sounds: ['Tha'], gender: 'unisex', origin: 'Tamil', nameNumber: 6, meanings: { en: 'Golden jewel' } },
+    { spelling: 'Punita', sounds: ['Pu'], gender: 'girl', origin: 'Sanskrit', nameNumber: 1, meanings: { en: 'Pure' } },
+    { spelling: 'Thasneem', sounds: ['Tha'], gender: 'girl', origin: 'Arabic', nameNumber: 4, meanings: { en: 'A spring' } },
+    { spelling: 'Chinnari', sounds: ['Chi'], gender: 'girl', origin: 'Telugu', nameNumber: 7, meanings: { en: 'Little one' } },
+  ] as const;
+  const data: LiveNames = {
+    profileId: 'kabir', name: 'Kabir', city: 'Mumbai', timeZone: 'Asia/Kolkata',
+    timePrecision: 'known', birthInstantUtc: '1978-06-09T01:45:00Z',
+    instantUtc: '2026-01-01T00:00:00Z', localDate: '2026-01-01',
+    feed: {
+      star: 'Hasta', pada: 4, rashi: 'Virgo', exactSound: 'Tha',
+      sounds: ['Pu', 'Sha', 'Chi', 'Tha'], dueStars: [], lifePathNumber: 3,
+      names: names.map(row => ({
+        ...row, sounds: [...row.sounds], meanings: { en: row.meanings.en, kn: undefined, hi: undefined },
+        fitsNumerology: row.nameNumber === 3, opening: row.sounds[0], exact: row.sounds[0] === 'Tha',
+        different: row.sounds[0] !== 'Tha',
+      })),
+    },
+  };
+  function Screen() {
+    const [gender, onGenderChange] = useState<GenderChoice>('');
+    return <LiveNamesView locale="en" initial="input" data={data}
+      gender={gender} onGenderChange={onGenderChange} openProfiles={noop} openPreview={noop} />;
+  }
+
+  const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({
+    profileId: 'kabir',
+    check: { sound: 'Tha', soundMatch: true, nameNumber: 3, lifePathNumber: 3, fitsNumerology: true },
+  }));
+  try {
+    const { container } = render(<Screen />);
+    expect(screen.queryByRole('button', { name: c.namesIdeas })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Tha' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByText('Tharun')).toBeNull();
+    const genderPrompt = screen.getByRole('radiogroup', { name: c.namesGenderQuestion });
+    expect(within(genderPrompt).getAllByRole('radio')).toHaveLength(2);
+    expect(screen.queryByRole('radio', { name: c.namesAny })).toBeNull();
+    const spelling = screen.getByRole('textbox', { name: c.namesCheckName });
+    expect(genderPrompt.compareDocumentPosition(spelling) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.change(spelling, { target: { value: 'Thamarai' } });
+    fireEvent.click(screen.getByRole('button', { name: c.namesCheckSubmit }));
+    await waitFor(() => expect(screen.getByText('This name can start with the pada sound (Tha).')).toBeDefined());
+    expect(screen.getByText('This name’s number 3 can match the child’s life-path number 3.')).toBeDefined();
+    expect(screen.queryByText('Tharun')).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: c.namesBoy }));
+    const list = within(container.querySelector('.names-name-list') as HTMLElement);
+    expect(list.getByText('Tharun')).toBeDefined();
+    expect(list.getByText('Thangamani')).toBeDefined();
+    expect(list.queryByText('Thamarai')).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: c.namesGirl }));
+    expect(list.getByText('Thamarai')).toBeDefined();
+    expect(list.getByText('Golden jewel')).toBeDefined();
+    expect(list.queryByText('Tharun')).toBeNull();
+    expect(list.getByText('Name number 3')).toBeDefined();
+    const date = screen.getByRole('heading', { name: c.namesDate });
+    expect(container.querySelector('.names-name-list')!.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    container.querySelector<HTMLDetailsElement>('.names-live-filter-disclosure')!.open = true;
+    const nameGender = screen.getByRole('combobox', { name: c.namesFor });
+    fireEvent.change(nameGender, { target: { value: 'any' } });
+    expect(list.getByText('Tharun')).toBeDefined();
+    fireEvent.change(nameGender, { target: { value: 'girl' } });
+    const origin = screen.getByRole('combobox', { name: c.namesOrigin });
+    expect(within(origin).getAllByRole('option').map(option => option.textContent)).toEqual([
+      c.namesAll, c.namesOriginTamil, c.namesOther,
+    ]);
+    fireEvent.change(origin, { target: { value: 'Other' } });
+    expect(list.getByText('Thasneem')).toBeDefined();
+    expect(list.queryByText('Thamarai')).toBeNull();
+    fireEvent.change(origin, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: c.namesFitsNumerology }));
+    expect(list.getByText('Thamarai')).toBeDefined();
+    expect(list.queryByText('Thangamani')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Chi' }));
+    expect(within(screen.getByRole('combobox', { name: c.namesOrigin })).getByRole('option', {
+      name: c.namesOriginTelugu,
+    })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Pu' }));
+    expect(screen.getByText('Another pada of Hasta · Pada 1')).toBeDefined();
+    expect(list.getByText('Punita')).toBeDefined();
+    const heart = list.getByRole('button', { name: c.namesSave.replace('{name}', 'Punita') });
+    fireEvent.click(heart);
+    expect(heart.getAttribute('aria-pressed')).toBe('true');
+
+    cleanup();
+    data.feed!.sounds = ['Tha', 'Sha', 'Na', 'Tha'];
+    render(<Screen />);
+    const firstPada = screen.getByRole('button', { name: 'Tha · Pada 1' });
+    const birthPada = screen.getByRole('button', { name: 'Tha · Pada 4' });
+    expect(birthPada.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(firstPada);
+    expect(firstPada.getAttribute('aria-pressed')).toBe('true');
+    expect(birthPada.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(screen.getByRole('radio', { name: c.namesGirl }));
+    expect(screen.getByText('Another pada of Hasta · Pada 1')).toBeDefined();
+
+    cleanup();
+    data.feed!.sounds = ['Vi', 'Va', 'O', 'Vu'];
+    data.feed!.exactSound = 'Vu';
+    data.feed!.names!.push({
+      spelling: 'Vijaya', sounds: ['Vi'], gender: 'girl', origin: 'Sanskrit', nameNumber: 5,
+      meanings: { en: 'Victorious', kn: undefined, hi: undefined },
+      fitsNumerology: false, exact: false, opening: 'Vi', different: true,
+    });
+    render(<Screen />);
+    fireEvent.click(screen.getByRole('radio', { name: c.namesGirl }));
+    expect(screen.getByText('Very few Indian names may start with Vu. You can also explore other traditional sounds for this star, such as Vi.')).toBeDefined();
+    expect(screen.queryByText('Vijaya')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Vi' }));
+    expect(screen.getByText('Vijaya')).toBeDefined();
+  } finally {
+    cleanup();
+    localStorage.clear();
+    fetch.mockRestore();
+  }
 });

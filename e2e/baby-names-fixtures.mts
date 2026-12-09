@@ -1,5 +1,5 @@
 import type { Locale } from '../packages/i18n/src';
-import { buildBabyNames } from '../apps/api/src/consumer/baby-names';
+import { buildBabyNames, checkBabyName } from '../apps/api/src/consumer/baby-names';
 
 const locale = process.argv[2] as Locale;
 const environment = process.argv[3] ?? 'test';
@@ -12,9 +12,11 @@ const dev = {
   id: 'dev', name: 'Dev', city: 'Chennai', latitude: 13.0827, longitude: 80.2707,
   birthInstantUtc: '1995-01-05T06:30:00Z', timeZone, timePrecision: 'unknown' as const,
 };
-const data = await Promise.all([
+const [knownTime, unknownTime, dueDate, knownCheck, chosenCheck] = await Promise.all([
   buildBabyNames(kabir, locale, new Set(), true, environment, null),
   buildBabyNames(dev, locale, new Set(), true, environment, null),
   buildBabyNames(kabir, locale, new Set(), true, environment, null, undefined, undefined, '2027-04-07'),
+  checkBabyName(kabir, new Set(), true, environment, { name: 'Himanshu' }),
+  checkBabyName(dev, new Set(), true, environment, { name: 'Satya', pada: 2 }),
 ]);
-process.stdout.write(JSON.stringify(data));
+process.stdout.write(JSON.stringify({ kabir: knownTime, dev: unknownTime, due: dueDate, knownCheck, chosenCheck }));

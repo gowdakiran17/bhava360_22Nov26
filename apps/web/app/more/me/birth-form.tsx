@@ -7,6 +7,7 @@ import { consumerFetch } from '../../../lib/consumer-fetch';
 import { BirthConsent, BirthDateFields, BirthTimeFields } from './birth-fields';
 import { birthDate, birthTime, type BirthDetails, type initialFields } from './family/fields';
 import { PlacePicker, type PlaceSelection } from './place-picker';
+import { TimeChoiceSheet, type TimeChoice } from './time-choice-sheet';
 import type { EditableBirth } from './profile';
 import './me.css';
 
@@ -55,7 +56,6 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
   const [city, setCity] = useState(savedCity ?? '');
   const [place, setPlace] = useState<PlaceSelection>();
   const needsPlace = Boolean(city.trim() && city !== savedCity && !place);
-  const [choice, setChoice] = useState('');
   const [chooseTime, setChooseTime] = useState(false);
   const [permission, setPermission] = useState(false);
   const [pending, setPending] = useState(false);
@@ -72,10 +72,9 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
   const submission = preview
     ? birthPreviewRequest(preview.endpoint, locale, { date, time, precision, permission, place })
     : editRequest;
-  const blocked = pending || (profile?.display_name !== undefined && !name.trim()) || needsPlace || (chooseTime && !choice);
+  const blocked = pending || (profile?.display_name !== undefined && !name.trim()) || needsPlace;
 
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function save(choice?: TimeChoice) {
     if (blocked || !submission) return;
     setPending(true);
     setError('');
@@ -92,7 +91,7 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
         const failure = await response.json().catch(() => null);
         if (request.signal.aborted) return;
         setChooseTime(failure?.error === 'chooseTime');
-        setError(failure?.message ?? c.meLaneRetry);
+        if (failure?.error !== 'chooseTime') setError(failure?.message ?? c.meLaneRetry);
         return;
       }
       if (preview) {
@@ -106,7 +105,8 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
     }
   }
   return (
-    <form className="me-sheet-form" onSubmit={save} onChange={() => { setChoice(''); setChooseTime(false); }}>
+    <><form className="me-sheet-form" onSubmit={(event: FormEvent) => { event.preventDefault(); void save(); }}
+      onChange={() => setChooseTime(false)}>
       {profile?.display_name !== undefined && <label className="account-fields">
         {c.dsName}<input value={name} maxLength={120} required onChange={event => setName(event.target.value)} />
       </label>}
@@ -124,16 +124,12 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
         </fieldset>
         <div className="account-notice"><strong>{t['edit-profile.7']}</strong><p>{t['edit-profile.8']}</p></div>
       </>}
-      {chooseTime && <label>{c.peopleTimeChoice}
-        <select value={choice} onChange={event => { event.stopPropagation(); setChoice(event.target.value); }} required>
-          <option value="">{c.peopleTimeChoice}</option>
-          <option value="earlier">{c.peopleEarlier}</option>
-          <option value="later">{c.peopleLater}</option>
-        </select>
-      </label>}
       {preview && <BirthConsent label={c.birthPreviewPermission} checked={permission} onChange={setPermission} />}
       {error && <p role="alert">{error}</p>}
-      <Button type="submit" disabled={blocked || !submission}>{preview ? c.birthPreviewSubmit : c.meLaneSave}</Button>
+      <Button type="submit" disabled={blocked || chooseTime || !submission}>{preview ? c.birthPreviewSubmit : c.meLaneSave}</Button>
     </form>
+    {chooseTime && time && <TimeChoiceSheet locale={locale} time={time} pending={pending}
+      onClose={() => setChooseTime(false)} onConfirm={save} />}
+    </>
   );
 }

@@ -653,7 +653,7 @@
 }
 
 /* Manufacturer car screens. */
-.brands-shell[data-car-v2] {
+.brands-shell[data-car-v3] {
   --car-bg: light-dark(#fdf6e5, #131022);
   --car-card: light-dark(#fefefd, #1d1732);
   --car-soft: light-dark(#fdf9ef, #241d40);

@@ -1,7 +1,12 @@
 'use client';
 
 import { localizedDateTime } from '../../lib/time-range';
-import { deviceEpoch, deviceKey, saveConsumer, savedConsumer } from '../../lib/consumer-device';
+import { consumerScope, deviceEpoch, deviceKey, saveConsumer, savedConsumer } from '../../lib/consumer-device';
+import { useOffline } from '../../lib/use-offline';
+import { askLanding } from './frame';
+import { legalHref } from '../legal/links';
+import { fill } from '../home/chrome';
+import type { HomeDTO } from '../../../api/src/consumer/home';
 import { useDailyView } from '../../lib/use-daily-view';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -13,9 +18,8 @@ import type { AskHistory, AskHistoryThread } from '../../../api/src/consumer/ask
 import type { OtherDate, Range } from '../../../api/src/consumer/ask-timing';
 import { addSaved } from '../saved/store';
 import { downloadCalendar } from './calendar';
-import type { PanchangDTO } from '../../../api/src/consumer/panchang';
 import { SignInCard } from '../signin/sign-in-card';
-import { askDayQuestion, askTopics } from './prefill';
+import { askDayQuestion } from './prefill';
 import { AskScreen } from './ask';
 import type { AskTurn } from './thread';
 
@@ -24,16 +28,16 @@ type State = {
   status: 'loading' | 'empty' | 'error' | 'ready' | 'signed-out';
   profiles: Profile[];
   active: Profile | null;
-  today: PanchangDTO | null;
+  home?: HomeDTO;
 };
 type Response = AskDTO & { threadId: string | null; answerId: string | null; remaining: number | null; daily?: AskDailyUsage };
 type Turn = { question: string; data: Response; dates?: OtherDate[] | 'loading' | 'error' };
 type History = { turns: Turn[]; thread?: string };
 type Purpose = 'adult' | 'terms' | 'birthDetails' | 'ai' | 'updates' | 'analytics';
 type Consent = { purpose: Purpose; version: string; granted: boolean; recorded_at: string };
-const initial: State = { status: 'loading', profiles: [], active: null, today: null };
+const initial: State = { status: 'loading', profiles: [], active: null };
 
-async function consumer<T>(path: string, signal: AbortSignal, options?: RequestInit): Promise<T> {
+async function consumer<T>(path: string, signal: AbortSignal, options?: RequestInit & { refreshDevice?: boolean }): Promise<T> {
   const response = await consumerFetch(path, { ...options, cache: 'no-store', signal });
   if (response.status === 429 && path.startsWith('ask?')) {
     const payload = await response.json().catch(() => null);
@@ -101,10 +105,12 @@ export function display({ question, data, dates }: Turn, locale: Locale): AskTur
     message: question,
     time: time(data.instantUtc),
     answer: {
-      title: headlineDate
+      title: feed?.boundary ? c.askFrameBoundary : headlineDate
         ? (feed?.purchaseNote ? c.askVehicleTimingFor : c.askTimingFor).replace('{date}', headlineDate)
         : feed?.title ?? c.askForYou,
-      intro: feed?.text ?? c.askNoWindow,
+      intro: feed?.boundary === 'health' ? c.askFrameHealth : feed?.aiLine ? '' : feed?.text ?? c.askNoWindow,
+      aiText: feed?.aiLine ?? undefined,
+      boundary: Boolean(feed?.boundary),
       ai: feed?.aiLine ? c.aiBadge : undefined,
       sunrise: feed?.sunriseUtc ? interpolate(c.askRiseTime, 'time', time(feed.sunriseUtc)) : '',
       sunset: feed?.sunsetUtc ? interpolate(c.askSetTime, 'time', time(feed.sunsetUtc)) : '',
@@ -120,7 +126,7 @@ export function display({ question, data, dates }: Turn, locale: Locale): AskTur
       })),
       datesPending: dates === 'loading',
       datesFailed: dates === 'error',
-      price: feed?.purchaseNote ? c.askPrice : '',
+      price: '',
       reasons: [],
       basis: feed?.grounded ? c.askPlainBasis : '',
       windowTitle: feed?.purchaseNote ? c.askGoodTimes : c.askTiming,
@@ -131,6 +137,9 @@ export function display({ question, data, dates }: Turn, locale: Locale): AskTur
 
 export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   const c = catalogue(locale);
+  const offline = useOffline();
+  const [saveQuestions, setSaveQuestions] = useState(true);
+  const saveChoice = useRef<boolean>(undefined);
   const [view, setView] = useDailyView(initial, 'ask:' + (date ?? ''), locale);
   const [revision, refresh] = useState(0);
   const [conversation, setConversation] = useState<History>({ turns: [] });
@@ -139,6 +148,8 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   const [daily, setDaily] = useState<AskDailyUsage>();
   const [limited, setLimited] = useState<AskDailyUsage>();
   const [remaining, setRemaining] = useState<number>();
+  const [whyOpen, setWhyOpen] = useState(false);
+  const [limitHistory, setLimitHistory] = useState<AskHistory['questions']>([]);
   const [usageRevision, refreshUsage] = useState(0);
   const usageVersion = useRef(0);
   const [pending, setPending] = useState<string>();
@@ -178,7 +189,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   }
 
   async function loadHistory(threadId?: string, remove = false) {
-    if (!view.active) return;
+    if (!view.active || offline) return;
     historyRequest.current?.abort();
     const controller = new AbortController();
     historyRequest.current = controller;
@@ -198,6 +209,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
         clearChat();
         saveHistory(conversationRef.current, epoch);
         setHistory([]);
+        setLimitHistory([]);
         refreshUsage(v => v + 1);
       } else if ('messages' in result) {
         setHistoryThread(result.messages);
@@ -257,17 +269,28 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
 
   const historyEndpoint = 'ask-history' + path;
   const profileId = view.active?.id;
+  const scope = consumerScope();
+  const preference = scope && profileId ? 'bhava360.ask.no-history.' + scope + '.' + profileId : null;
+  useLayoutEffect(() => {
+    try {
+      saveChoice.current = preference && localStorage.getItem(preference) === '1' ? false : undefined;
+    } catch {
+      saveChoice.current = undefined;
+    }
+    setSaveQuestions(saveChoice.current !== false);
+  }, [preference]);
   useEffect(() => {
-    if (!profileId) return;
+    if (!profileId || offline) return;
     const controller = new AbortController();
     const version = usageVersion.current;
     void consumer<AskHistory>('ask/history?usage=1', controller.signal).then(usage => {
       if (controller.signal.aborted || version !== usageVersion.current || usage.profileId !== profileId || !usage.daily) return;
+      setLimitHistory(usage.questions);
       setDaily(usage.daily);
       setRemaining(Math.max(0, usage.daily.limit - usage.daily.used));
     }).catch(() => {});
     return () => controller.abort();
-  }, [profileId, usageRevision]);
+  }, [profileId, usageRevision, offline]);
 
   const resetAt = daily?.resetAt;
   useEffect(() => {
@@ -296,6 +319,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
 
   function saveHistory(history: History, epoch: string) {
     const key = deviceKey(historyEndpoint, locale);
+    if (saveChoice.current === false && history.turns.length) return;
     if (!key || key.profile !== profileId || epoch !== deviceEpoch()) return;
     saveConsumer(key, {
       ...history,
@@ -310,6 +334,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     dateRequests.current.clear();
     replaceHistory({ turns: [] });
     setPending(undefined);
+    setWhyOpen(false);
     setConsent(undefined);
     setConsentError(false);
     setSavingConsent(false);
@@ -318,26 +343,28 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   }
 
   useEffect(() => {
+    if (offline) return;
     const controller = new AbortController();
     loadRequest.current = controller;
     const { signal } = controller;
     async function load() {
-      setView(v => ({ ...v, status: 'loading', today: null }));
+      setView(v => ({ ...v, status: 'loading' }));
       try {
         for (let attempt = 0; attempt < 2; attempt++) {
-          const session = await consumer<{ active_profile_id: string | null }>('session', signal);
-          const profiles = await consumer<Profile[]>('profiles', signal);
+          const session = await consumer<{ active_profile_id: string | null }>('session', signal, { refreshDevice: attempt > 0 });
+          const profiles = await consumer<Profile[]>('profiles', signal, { refreshDevice: attempt > 0 });
           if (signal.aborted) return;
           const active = profiles.find(p => p.id === session.active_profile_id) ?? null;
           if (!active) {
-            setView({ status: 'empty', profiles, active, today: null });
+            setView({ status: 'empty', profiles, active });
             return;
           }
-          setView({ status: 'loading', profiles, active, today: null });
-          const today = await consumer<PanchangDTO>('panchang' + askPath, signal);
+          setView({ status: 'loading', profiles, active });
+          const home = await consumer<HomeDTO>('home?period=today&view=ask&lang=' + locale +
+            (date ? '&date=' + encodeURIComponent(date) : ''), signal);
           if (signal.aborted) return;
-          if (today.profileId !== active.id) continue;
-          setView({ status: 'ready', profiles, active, today });
+          if (home.profileId !== active.id) continue;
+          setView({ status: 'ready', profiles, active, home });
           return;
         }
         setView(v => ({ ...v, active: null, status: 'empty' }));
@@ -349,7 +376,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     }
     void load();
     return () => controller.abort();
-  }, [revision, locale, path]);
+  }, [revision, locale, path, offline]);
 
   async function select(id: string) {
     if (switching.current || id === view.active?.id) return;
@@ -360,7 +387,11 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     const controller = new AbortController();
     action.current = controller;
     clearChat();
-    setView(v => ({ ...v, active: null, today: null, status: 'loading' }));
+    setDaily(undefined);
+    setLimited(undefined);
+    setLimitHistory([]);
+    setRemaining(undefined);
+    setView(v => ({ ...v, active: null, status: 'loading' }));
     try {
       await consumer('profiles/' + encodeURIComponent(id) + '/switch', controller.signal, { method: 'POST' });
       if (!controller.signal.aborted) refresh(v => v + 1);
@@ -378,7 +409,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     const epoch = deviceEpoch();
     try {
       const data = await consumer<Response>(
-        'ask' + askPath, signal, post({ question, threadId: thread }),
+        'ask' + askPath, signal, post({ question, threadId: thread, save: saveChoice.current }),
       );
       if (signal.aborted || epoch !== deviceEpoch()) return;
       if (data.profileId !== view.active?.id) {
@@ -396,6 +427,9 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
         usageVersion.current++;
         setRemaining(data.remaining);
       }
+      if (data.threadId && !limitHistory.some(row => row.id === data.answerId)) {
+        setLimitHistory(rows => [{ id: data.answerId ?? data.instantUtc, body: question, threadId: data.threadId!, createdAt: data.instantUtc }, ...rows].slice(0, 2));
+      }
       replaceHistory(updated);
       saveHistory(updated, epoch);
     } catch (e) {
@@ -403,7 +437,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
       if (e === 401 || e === 409) {
         clearChat();
         if (e === 401) choice.current = undefined;
-        setView(v => e === 401 ? { ...initial, status: 'signed-out' } : { ...v, active: null, today: null, status: 'empty' });
+        setView(v => e === 401 ? { ...initial, status: 'signed-out' } : { ...v, active: null, status: 'empty' });
       } else if (e === 404) {
         clearChat();
         refresh(v => v + 1);
@@ -426,7 +460,11 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
 
   function submit(text: string) {
     const question = text.trim();
-    if (!question || action.current || consent || view.status !== 'ready') return false;
+    if (offline || !question || action.current || consent || view.status !== 'ready') return false;
+    if (daily && remaining === 0) {
+      setLimited(daily);
+      return false;
+    }
     const controller = new AbortController();
     action.current = controller;
     setPending(question);
@@ -461,7 +499,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   }
 
   async function decide(granted: boolean) {
-    if (!consent || action.current) return;
+    if (offline || !consent || action.current) return;
     const controller = new AbortController(), question = consent;
     action.current = controller;
     const { signal } = controller;
@@ -476,6 +514,13 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
         }));
       }
       if (signal.aborted) return;
+      saveChoice.current = saveQuestions ? undefined : false;
+      try {
+        if (preference && !saveQuestions) localStorage.setItem(preference, '1');
+        if (preference && saveQuestions) localStorage.removeItem(preference);
+      } catch {
+        // The current Ask session still honors the choice if storage is unavailable.
+      }
       choice.current = granted ? 'granted' : 'declined';
       setConsent(undefined);
       setPending(question);
@@ -498,14 +543,15 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     const windows = data.feed?.windows ?? [];
     const first = windows.find(w => w.tone !== 'Steady');
     const id = data.answerId ?? data.instantUtc;
-    if (shown.answer.alternativeTitle && !shown.answer.dates && turn.dates !== 'loading')
+    if (!offline && shown.answer.alternativeTitle && !shown.answer.dates && turn.dates !== 'loading')
       shown.answer.loadDates = () => void loadDates(turn);
-    shown.answer.actions = {
+    if (!offline && !shown.answer.boundary) shown.answer.actions = {
       regenerate: () => { submit(question); },
       save: () => addSaved('answer', data.profileId, {
         id, question, title: shown.answer.title, date: data.timingDate ?? data.localDate, windows,
         answer: data.feed?.text ? { text: data.feed.text, ai: Boolean(data.feed.aiLine) } : undefined,
       }),
+      calendarLabel: first ? fill(c.askFrameRemind, { day: localizedDateTime(locale, { weekday: 'short', timeZone: data.timeZone })(new Date(first.startUtc)) }) : undefined,
       calendar: first ? () => downloadCalendar(first, interpolate(c.askCalendarTitle, 'area', first.general ? c.askTiming : data.feed?.title ?? shown.answer.title), id) : undefined,
       vote: data.answerId ? async category => {
         await consumer('feedback', new AbortController().signal, post({ threadId: data.threadId, answerId: data.answerId, category }));
@@ -513,13 +559,20 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     };
     return shown;
   });
-  const today = view.today;
-  const zone = view.active?.iana_zone ?? today?.timeZone ?? 'UTC';
+  const zone = view.active?.iana_zone ?? 'UTC';
+  function historyDate(instant: string) {
+    const civilDate = new Intl.DateTimeFormat('sv-SE', {
+      year: 'numeric', month: '2-digit', day: '2-digit', timeZone: zone,
+    });
+    const date = civilDate.format(new Date(instant));
+    return date === civilDate.format(new Date()) ? c.today + ' · ' + formatTime(locale, zone, instant) : formatDate(locale, date);
+  }
   const pendingTime = pending ? formatTime(locale, zone, new Date().toISOString()) : undefined;
   const recent = turns.at(-1)?.data;
   const name = view.active?.display_name;
   const add = () => window.location.assign('/more/me/family?lang=' + locale);
-  const unavailable = view.status === 'loading' ? <Skeleton locale={locale} label={c.askThread} retry={() => refresh(v => v + 1)} />
+  const unavailable = offline && view.status !== 'ready' ? <EmptyState title={c.offlineTitle}><p>{c.offlineBody}</p></EmptyState>
+    : view.status === 'loading' ? <Skeleton locale={locale} label={c.askThread} retry={() => refresh(v => v + 1)} />
     : view.status === 'signed-out' ? <SignInCard locale={locale} />
     : view.status === 'error' ? <EmptyState title={c.askLiveError}><Button onClick={() => refresh(v => v + 1)}>{c.homeLiveRetry}</Button></EmptyState>
     : view.status === 'empty' ? <EmptyState title={c.dsEmpty}><Button onClick={add}>{c.addProfile}</Button></EmptyState>
@@ -528,20 +581,20 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   return <AskScreen
     key={view.active?.id ?? 'ask'}
     locale={locale}
-    empty={{
-      greeting: name ? interpolate(c.askGreetingProfile, 'name', name) : '',
-      date: today ? interpolate(c.askTodayForDate, 'date', formatDate(locale, today.localDate).toLocaleUpperCase(locale)) : c.today,
-      lead: today?.feed?.suits ?? c.askTiming,
-      ai: today?.feed?.aiLine && today.feed.aiLine === today.feed.suits ? c.aiBadge : undefined,
-      topics: askTopics(locale),
-      questions: [c.askCar, c.askJob, c.askSavings, c.askPartner].map(label => ({ label, send: label })),
-    }}
+    landing={askLanding(locale, name ?? '', daily?.limit ?? 5, remaining, view.home?.feed?.askSuggestions ?? [])}
+    offline={offline}
+    notice={<>
+      {offline && <p role="status" className="ask-basis">{c.offlineTitle}</p>}
+      {view.home?.timePrecision === 'unknown' && <a className="ask-basis" href={'/more/me/family?lang=' + locale}>{c.homeV13AddTime}</a>}
+    </>}
     date={c.today + ' · ' + (shown[0]?.time ?? pendingTime ?? '')}
     turns={shown}
     pending={pending && pendingTime ? {
       message: pending, time: pendingTime, thinking: c.askThinking, title: c.askThinking,
     } : undefined}
-    followUps={[
+    followUps={offline ? [] : [
+      ...(recent?.feed && !recent.feed.boundary ? [{ label: c.askFrameSay, question: c.askFrameSay }] : []),
+      ...(recent?.feed?.windows?.length ? [{ label: c.homeV13Why, action: () => setWhyOpen(true) }] : []),
       ...(recent?.feed?.quiet ? [{ label: c.askFollowQuiet, question: c.askFollowQuiet }] : []),
       ...(recent?.timingDate ? [{ label: c.askFollowOtherDates, action: () => {
         const last = turns.at(-1);
@@ -568,14 +621,19 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     <ProfileSwitcher locale={locale} open={profileSheet} selected={view.active?.id ?? ''}
       profiles={view.profiles.map(row => ({ id: row.id, name: row.display_name }))}
       onClose={() => setProfileSheet(false)} onSelect={select} onAdd={add} addLabel={c.peopleAdd} />
-    <Sheet open={Boolean(consent)} title={c.askConsentTitle} closeLabel={c.closeSheet}
+    <Sheet open={Boolean(consent)} title={c.askFrameConsentTitle} closeLabel={c.closeSheet}
       onClose={() => { if (!savingConsent) setConsent(undefined); }}>
-      <p>{c.askConsentBody}</p>
+      <p>{c.askFrameConsent}</p>
+      <label className="ask-frame-option">
+        <span><input type="checkbox" checked={saveQuestions} onChange={event => setSaveQuestions(event.target.checked)} /> {c.askFrameSave}</span>
+        <small>{c.askFrameSaveHint}</small>
+      </label>
       {consentError && <p role="alert">{c.askConsentError}</p>}
-      <Button disabled={savingConsent} onClick={() => void decide(true)}>{c.askConsentYes}</Button>
-      <Button variant="ghost" disabled={savingConsent} onClick={() => void decide(false)}>{c.askConsentNo}</Button>
+      <Button disabled={savingConsent || offline} onClick={() => void decide(true)}>{c.askFrameAgree}</Button>
+      <Button variant="ghost" disabled={savingConsent || offline} onClick={() => void decide(false)}>{c.askFrameNotNow}</Button>
+      <a href={legalHref('privacy', locale)}>{c.askFramePrivacy}</a>
     </Sheet>
-    <Sheet open={historyOpen} title={historyThread ? c.askHistoryReadOnly : c.askHistory} closeLabel={c.closeSheet} onClose={closeHistory}>
+    <Sheet open={historyOpen} title={historyThread ? c.askHistoryReadOnly : c.askFrameHistory} closeLabel={c.closeSheet} onClose={closeHistory}>
       {historyPending ? <Skeleton label={c.askHistory} /> : historyError ? <>
         <p role="alert">{c.askLiveError}</p>
         <Button onClick={() => { setHistoryThread(undefined); void loadHistory(); }}>{c.homeLiveRetry}</Button>
@@ -586,16 +644,15 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
         </li>)}</ol>
       </> : <>
         {history?.length ? <>
-          <ul className="ask-history">{history.map(row => <li key={row.id}>
+          <ul className="ask-history frame-rows">{history.map(row => <li key={row.id}>
             <button type="button" className="ask-date-option" onClick={() => void loadHistory(row.threadId)}>
-              {row.body} · {formatDate(locale, new Intl.DateTimeFormat('sv-SE', {
-                year: 'numeric', month: '2-digit', day: '2-digit', timeZone: zone,
-              }).format(new Date(row.createdAt)))}
+              <span>{row.body}<small>{historyDate(row.createdAt)}</small></span>
             </button>
           </li>)}</ul>
           <Button variant="ghost" onClick={() => {
             if (window.confirm(c.askHistoryConfirm)) void loadHistory(undefined, true);
-          }}>{c.askHistoryDelete}</Button>
+          }}>{c.askFrameDelete}</Button>
+          <small>{c.askFrameSaved}</small>
         </> : <p>{c.askHistoryEmpty}</p>}
       </>}
     </Sheet>
@@ -605,6 +662,19 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
       {limited && <p>{interpolate(c.askDailyLimitReset, 'time', new Intl.DateTimeFormat(locale, {
         month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
       }).format(new Date(limited.resetAt)))}</p>}
+      {limited && <>
+        <a href={'/more/premium?lang=' + locale}>{c.askFramePremium}</a>
+        <Button variant="ghost" onClick={() => setLimited(undefined)}>{c.askFrameNotNow}</Button>
+        <h3>{c.askFrameHistoryLink.replace(/\s*›$/, '')}</h3>
+        <div className="frame-rows">{limitHistory.length ? limitHistory.slice(0, 2).map(row =>
+          <button type="button" key={row.id} disabled={offline} onClick={() => {
+            setLimited(undefined);
+            void loadHistory(row.threadId);
+          }}><span>{row.body}<small>{historyDate(row.createdAt)}</small></span></button>) : <p>{c.comingSoon}</p>}</div>
+      </>}
+    </Sheet>
+    <Sheet open={whyOpen} title={c.homeV13Why} closeLabel={c.closeSheet} onClose={() => setWhyOpen(false)}>
+      <p>{recent && display({ question: '', data: recent }, locale).answer.basis || c.askFrameReflection}</p>
     </Sheet>
     <Sheet open={Boolean(error)} title={error} closeLabel={c.closeSheet} onClose={() => setError('')}>
       {retryQuestion && <Button onClick={() => {

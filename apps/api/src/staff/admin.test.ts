@@ -510,6 +510,7 @@ it('requires an audited reason for sensitive access and scopes inspections and e
   const carPreview = await (await call(jars.admin, 'inspector', car)).json();
   expect(carPreview.trace).toContain('First sound To → Uttara Phalguni, pada 2, Virgo. Star lord: Sun.');
   expect(carPreview.trace).toContainEqual(expect.stringMatching(/^Whole-sign fallback: house \d+\./));
+  expect(carPreview.comfortTrace).toContainEqual(expect.stringMatching(/^D16 core gate|^D16 gate/));
   const boundary = await (await call(jars.tester, 'inspector', {
     ...ask, id: asha.id, askQuestion: 'Can you diagnose my symptoms?',
   })).json();

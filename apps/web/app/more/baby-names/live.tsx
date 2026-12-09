@@ -13,14 +13,22 @@ import { Action } from './chrome';
 import { BirthForm } from '../me/birth-form';
 
 export type LiveNames = BabyNamesDTO;
+export type GenderChoice = '' | 'boy' | 'girl' | 'any';
+
+function profileGender(value: string | null | undefined): GenderChoice {
+  const stored = value?.trim().toLowerCase();
+  if (stored === 'boy' || stored === 'male') return 'boy';
+  if (stored === 'girl' || stored === 'female') return 'girl';
+  return '';
+}
 export type LiveEntry = NonNullable<
   NonNullable<BabyNamesDTO['feed']>['names']
 >[number];
 
-type Profile = { id: string; display_name: string; relation: string };
+type Profile = { id: string; display_name: string; relation: string; gender?: string | null };
 type Load = {
   state: 'loading' | 'ready' | 'empty' | 'error' | 'signed-out';
-  profiles: { id: string; name: string }[];
+  profiles: { id: string; name: string; gender: GenderChoice }[];
   active: string | null;
   data: LiveNames | null;
 };
@@ -44,6 +52,8 @@ export function LiveBabyNames({
   const [revision, refresh] = useState(0);
   const [preview, setPreview] = useState<{ feed?: BabyNamesDTO['feed'] }>();
   const [switcher, setSwitcher] = useState(false);
+  const [genderByChild, setGenderByChild] = useState<Record<string, GenderChoice>>({});
+  const childId = load.data?.profileId;
   const current = useRef(0);
   const pending = useRef(false);
 
@@ -67,7 +77,7 @@ export function LiveBabyNames({
         const active = session.active_profile_id;
         const profiles = rows
           .filter((row) => row.relation === 'child')
-          .map((row) => ({ id: row.id, name: row.display_name }));
+          .map((row) => ({ id: row.id, name: row.display_name, gender: profileGender(row.gender) }));
         if (id !== current.current) return;
         const hasChild = profiles.some((profile) => profile.id === active);
         const base = { profiles, active, data: null };
@@ -164,6 +174,10 @@ export function LiveBabyNames({
         locale={locale}
         initial={view}
         data={load.data}
+        gender={childId ? genderByChild[childId] ?? load.profiles.find(item => item.id === childId)?.gender ?? '' : ''}
+        onGenderChange={gender => {
+          if (childId) setGenderByChild(previous => ({ ...previous, [childId]: gender }));
+        }}
         unavailable={load.data ? null : unavailable}
         openProfiles={openProfiles}
         openPreview={() => setPreview({})}
@@ -177,7 +191,7 @@ export function LiveBabyNames({
               current && { feed: (result as Pick<BabyNamesDTO, 'feed'>).feed }),
           }} /> : preview.feed?.names?.length ? <>
             <ul>{preview.feed.names.filter(name => name.opening).slice(0, 12).map(name =>
-              <li key={name.spelling}><strong>{name.spelling}</strong> · {name.meanings[locale]}</li>)}</ul>
+              <li key={name.spelling}><strong>{name.spelling}</strong> · {name.meanings[locale] ?? name.meanings.en}</li>)}</ul>
           </> : <EmptyState title={c.dsEmpty} />}
         </>}
       </Sheet>

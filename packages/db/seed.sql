@@ -13,7 +13,7 @@ ON CONFLICT (city) DO NOTHING;
 CREATE TEMP TABLE fixture ON COMMIT DROP AS
 SELECT md5('fixture:user:' || name)::uuid AS user_id, name, birth::date, born::time, city
 FROM (VALUES
- ('Asha','1992-03-12','05:40','Bengaluru'), ('Ravi','1985-08-03','14:10','Mysuru'),
+ ('Asha','1999-01-20','14:00','Bengaluru'), ('Ravi','1985-08-03','14:10','Mysuru'),
  ('Meera','2001-12-21','22:30','Delhi'), ('Kabir','1978-06-09','07:15','Mumbai'),
  ('Dev','1995-01-05','12:00','Chennai')
 ) AS f(name,birth,born,city);

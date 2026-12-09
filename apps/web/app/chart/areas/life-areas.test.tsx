@@ -10,7 +10,7 @@ describe('Life areas', () => {
     const html = renderToStaticMarkup(<LifeAreas locale="en" preserveLocale />);
     for (const [id, name] of Object.entries(areas)) {
       expect(html).toContain(`href="/chart/areas/${id}?lang=en"`);
-      expect(html).toContain(c[`areas${name}`]);
+      expect(html).toContain(id === 'study' ? c.figInnerLife : c[`areas${name}`]);
     }
     expect(html).toContain('href="/chart?lang=en" aria-current="page"');
   });

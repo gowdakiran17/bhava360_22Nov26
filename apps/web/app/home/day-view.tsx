@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { AIBadge, Card, GlyphIcon, Sheet, Skeleton } from '@bhava360/ui';
+import { PeriodView, type HomePeriod } from './period-view';
 import { Ask } from './ask';
 import { areaOptions, type Area } from './choice';
 import type { TodayModel, WindowRow } from './today';
@@ -48,7 +49,9 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
   remind?: { label: string; onClick: () => void };
 }) {
   const c = catalogue(locale);
-  const [sheet, setSheet] = useState<'day' | 'names'>();
+  const [sheet, setSheet] = useState<'day' | 'names' | 'actions'>()
+  const [activity, setActivity] = useState<DayAction>();
+  const [period, setPeriod] = useState<HomePeriod>();;
   const { area, day, times, actions, practices, prompts, week, periods, shifts, upcoming, sky } = model;
   const suffix = area && areaSections.find(item => item === area);
   const sectionArea =
@@ -77,7 +80,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
   }
   function actionRows(items: DayAction[]) {
     return <ul className="v14-actions">{items.map(item => <li key={item.title}>
-      <div><strong>{item.title}</strong>{item.detail && <p>{item.detail}</p>}</div>
+      <div>{button(item.title, () => setActivity(item))}{item.detail && <p>{item.detail}</p>}</div>
       {item.tone && pill(item.tone)}
     </li>)}</ul>;
   }
@@ -101,6 +104,11 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
   }
   const addTime = link(c.homeV13AddTime, '/more/me/family');
   return <div className="today-content v14-day">
+    <div className="plus-switch" role="group" aria-label={c.navigation}>
+      <button type="button" aria-pressed="true">{c.today}</button>
+      <button type="button" onClick={() => setPeriod('week')}>{c.homeTabWeek}</button>
+      <button type="button" onClick={() => setPeriod('month')}>{c.homeTabMonth}</button>
+    </div>
     {model.unknown && <aside className="v14-dashed">
       <strong>{c.homeV14BannerUnknownTitle}</strong><p>{model.moonUncertain ? c.homeV14MoonSignTwo : c.homeV14BannerUnknownBody}</p>{addTime}
     </aside>}
@@ -133,7 +141,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
           {link(c.homeV14NamingOpen, '/more/baby-names')}
         </div>}
       </> : undefined,
-      area === 'family' ? link(c.homeV14AddFamily, '/more/me/family') : button(c.homeV14ActionsAll, () => setSheet('day')))}
+      area === 'family' ? link(c.homeV14AddFamily, '/more/me/family') : button(c.homeV14ActionsAll, () => setSheet('actions')))}
     {area === 'tough' && <aside className="v14-dashed"><strong>{c.homeV14HelplineTitle}</strong><p>{c.homeV14HelplineBody}</p></aside>}
     {section('times', sectionArea ? c[`homeV14Times${sectionArea}`] : c.homeV14TimesGeneral, <>
       {times ? <>
@@ -168,7 +176,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
       <p>{c.homeV14RemFoot}</p>
       {model.unknown && <p className="today-start">{c.homeV14RemMoreTitle}</p>}
       {model.practiceWhy && <details><summary>{c.homeV14RemWhy}</summary><p>{model.practiceWhy}</p></details>}
-    </>)}
+    </>, <a href={href('/practices')}>{c.practiceLink}</a>)}
     {section('ask', c.homeV14AskTitle, <><Ask locale={locale} href={href('/ask')} prompts={prompts ?? []} hint={model.askHint} compact />
       {!prompts?.length && missing}</>)}
     {section('week', sectionArea ? c[`homeV14Week${sectionArea}`] : c.homeTabWeek, week?.length ? <>
@@ -212,12 +220,27 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
       ] as const).map(([icon, label, path]) => <a key={path} href={href(path)}><GlyphIcon name={icon} size={20} />{label}</a>)}</div>
     </section>
     <div className="today-sheet">
-      <Sheet open={!!sheet} title={sheet === 'names' ? c.homeV14ChogSheetTitle : c.homeV13FullDay}
+      <Sheet open={Boolean(period)} title={period === 'month' ? c.thisMonth : c.thisWeek}
+        closeLabel={c.closeSheet} onClose={() => setPeriod(undefined)}>
+        {period && <PeriodView key={period} period={period} locale={locale} onSelect={setPeriod} />}
+      </Sheet>
+      <Sheet open={!!sheet && !activity} title={sheet === 'names' ? c.homeV14ChogSheetTitle : sheet === 'actions' ? c.homeV14ActionsAll : c.homeV13FullDay}
         closeLabel={c.homeV13Done} onClose={() => setSheet(undefined)}>
-        {sheet === 'names' ? <><p>{c.homeV14ChogSheetNote}</p>
+        {sheet === 'actions' ? <>
+          {model.city && <p>{model.city}</p>}
+          {actions?.length ? actionRows(actions) : missing}
+          {link(c.figPanchangLink, '/planning/panchang')}
+        </> : sheet === 'names' ? <><p>{c.homeV14ChogSheetNote}</p>
           {model.choghadiya?.length ? <ul>{model.choghadiya.map(item => <li key={item.time}>
             {item.time} · {c[`homeV14Chog${item.name}`]}
           </li>)}</ul> : missing}</> : times ? <Card>{track(times)}{times.full.length ? timeRows(times.full) : missing}</Card> : missing}
+      </Sheet>
+      <Sheet open={Boolean(activity)} title={activity?.title ?? ''} closeLabel={c.homeV13Done} onClose={() => setActivity(undefined)}>
+        {activity && <>
+          <Card>{activity.tone && pill(activity.tone)}{activity.detail ? <p>{activity.detail}</p> : missing}</Card>
+          <section><h3>{c.figBetterWeek}</h3>{missing}</section>
+          <section><h3>{c.figIfToday}</h3>{times?.rows.length ? timeRows(times.rows) : missing}</section>
+        </>}
       </Sheet>
     </div>
   </div>;

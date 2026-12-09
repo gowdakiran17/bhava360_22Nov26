@@ -3,8 +3,20 @@ approval: draft
 profile: krs-nadi-v1
 r1:
   Asha:
-    ascendant: 312.29807767153795
-    d9_houses_in_d1_house_order: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1]
+    ascendant: 37.57403150746548
+    d9_houses_in_d1_house_order:
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 1
+    - 2
   synthetic_boundary:
     note: Independent test longitude for the low-confidence case.
     ascendant: 313.1

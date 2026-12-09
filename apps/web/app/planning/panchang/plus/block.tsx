@@ -46,6 +46,8 @@ export function PanchangPlusBlock({ locale, keepLocale = false, profileId }: {
         return <PlusRow key={view} title={c[title]} description={c[detail]} icon={icon}
           tone={view} href={panchangHref('/planning/panchang/' + view, locale, keepLocale)} />;
       })}
+      <PlusRow title={c.figHoraExplorer} description={c.panLiveHoraSummary} icon="orbit"
+        href={panchangHref('/planning/panchang/hora?explorer=1', locale, keepLocale)} />
     </div>
     {profileId && <div className="plus-card">
       <PlusRow title={c.plusEclipse} description={c.panEclipseIntro} icon="moon" onClick={() => setOpen(true)} />

@@ -323,6 +323,9 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
           <ThemeToggle locale={locale} />
         </section>
 
+        <a className="more-support-row" href={localized('/practices')}>
+          <span className="more-support-copy"><strong>{c.practiceTitle}</strong></span><GlyphIcon name="chev" size={16} />
+        </a>
         <section aria-labelledby="more-support">
           <h2 className="more-section-heading" id="more-support">
             {c.moreSupport}

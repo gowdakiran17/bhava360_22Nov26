@@ -12,7 +12,7 @@ const date = '2026-12-04';
 const data = await Promise.all(profiles.map(async profile => {
   const categories = await Promise.all(brandCategories.map(async category =>
     [category, await buildBrands(profile, category, locale, new Set(), true, 'test', date)] as const));
-  const details = await Promise.all(['toyota', 'maruti', 'kia'].map(async brand =>
+  const details = await Promise.all(['toyota', 'maruti', 'kia', 'hyundai'].map(async brand =>
     [brand, await buildBrands(profile, 'cars', locale, new Set(), true, 'test', date, undefined, undefined, { brand })] as const));
   return Object.fromEntries([...categories, ...details]);
 }));

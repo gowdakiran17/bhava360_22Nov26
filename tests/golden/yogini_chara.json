@@ -4,128 +4,65 @@
     {
       "label": "Asha",
       "timePrecision": "known",
-      "birthInstantUtc": "1992-03-12T00:10:00Z",
+      "birthInstantUtc": "1999-01-20T08:30:00Z",
       "latitude": 12.97,
       "longitude": 77.59,
       "timeZone": "Asia/Kolkata",
-      "jd": 2448693.5069444445,
+      "jd": 2451198.8541666665,
       "yogini": {
-        "star": 5,
-        "elapsed": 1.9796035574068762,
-        "balance": 6.020396442593124,
+        "star": 24,
+        "elapsed": 0.49627642741987077,
+        "balance": 2.503723572580129,
         "majors": [
           [
-            "Sankata",
-            -1.9796035574068762,
-            6.020396442593124
-          ],
-          [
-            "Mangala",
-            6.020396442593124,
-            7.020396442593124
-          ],
-          [
-            "Pingala",
-            7.020396442593124,
-            9.020396442593125
-          ],
-          [
             "Dhanya",
-            9.020396442593125,
-            12.020396442593125
+            -0.49627642741987077,
+            2.503723572580129
           ],
           [
             "Bhramari",
-            12.020396442593125,
-            16.020396442593125
+            2.503723572580129,
+            6.503723572580129
           ],
           [
             "Bhadrika",
-            16.020396442593125,
-            21.020396442593125
+            6.503723572580129,
+            11.503723572580128
           ],
           [
             "Ulka",
-            21.020396442593125,
-            27.020396442593125
+            11.503723572580128,
+            17.503723572580128
           ],
           [
             "Siddha",
-            27.020396442593125,
-            34.020396442593125
+            17.503723572580128,
+            24.503723572580128
+          ],
+          [
+            "Sankata",
+            24.503723572580128,
+            32.50372357258013
+          ],
+          [
+            "Mangala",
+            32.50372357258013,
+            33.50372357258013
+          ],
+          [
+            "Pingala",
+            33.50372357258013,
+            35.50372357258013
           ]
         ]
       },
-      "seed": "aquarius",
+      "seed": "taurus",
       "chara": [
-        {
-          "sign": "aquarius",
-          "lord": "saturn",
-          "start": 0,
-          "end": 1,
-          "cycle": 1,
-          "children": [
-            "pisces",
-            "aries",
-            "taurus",
-            "gemini",
-            "cancer",
-            "leo",
-            "virgo",
-            "libra",
-            "scorpio",
-            "sagittarius",
-            "capricorn",
-            "aquarius"
-          ]
-        },
-        {
-          "sign": "pisces",
-          "lord": "jupiter",
-          "start": 1,
-          "end": 8,
-          "cycle": 1,
-          "children": [
-            "aries",
-            "taurus",
-            "gemini",
-            "cancer",
-            "leo",
-            "virgo",
-            "libra",
-            "scorpio",
-            "sagittarius",
-            "capricorn",
-            "aquarius",
-            "pisces"
-          ]
-        },
-        {
-          "sign": "aries",
-          "lord": "mars",
-          "start": 8,
-          "end": 18,
-          "cycle": 1,
-          "children": [
-            "taurus",
-            "gemini",
-            "cancer",
-            "leo",
-            "virgo",
-            "libra",
-            "scorpio",
-            "sagittarius",
-            "capricorn",
-            "aquarius",
-            "pisces",
-            "aries"
-          ]
-        },
         {
           "sign": "taurus",
           "lord": "venus",
-          "start": 18,
-          "end": 27,
+          "start": 0,
+          "end": 8,
           "cycle": 1,
           "children": [
             "aries",
@@ -143,157 +80,73 @@
           ]
         },
         {
-          "sign": "gemini",
-          "lord": "mercury",
-          "start": 27,
-          "end": 35,
-          "cycle": 1,
-          "children": [
-            "taurus",
-            "aries",
-            "pisces",
-            "aquarius",
-            "capricorn",
-            "sagittarius",
-            "scorpio",
-            "libra",
-            "virgo",
-            "leo",
-            "cancer",
-            "gemini"
-          ]
-        },
-        {
-          "sign": "cancer",
-          "lord": "moon",
-          "start": 35,
-          "end": 38,
-          "cycle": 1,
-          "children": [
-            "gemini",
-            "taurus",
-            "aries",
-            "pisces",
-            "aquarius",
-            "capricorn",
-            "sagittarius",
-            "scorpio",
-            "libra",
-            "virgo",
-            "leo",
-            "cancer"
-          ]
-        },
-        {
-          "sign": "leo",
-          "lord": "sun",
-          "start": 38,
-          "end": 44,
-          "cycle": 1,
-          "children": [
-            "virgo",
-            "libra",
-            "scorpio",
-            "sagittarius",
-            "capricorn",
-            "aquarius",
-            "pisces",
-            "aries",
-            "taurus",
-            "gemini",
-            "cancer",
-            "leo"
-          ]
-        },
-        {
-          "sign": "virgo",
-          "lord": "mercury",
-          "start": 44,
-          "end": 49,
-          "cycle": 1,
-          "children": [
-            "libra",
-            "scorpio",
-            "sagittarius",
-            "capricorn",
-            "aquarius",
-            "pisces",
-            "aries",
-            "taurus",
-            "gemini",
-            "cancer",
-            "leo",
-            "virgo"
-          ]
-        },
-        {
-          "sign": "libra",
-          "lord": "venus",
-          "start": 49,
-          "end": 53,
-          "cycle": 1,
-          "children": [
-            "scorpio",
-            "sagittarius",
-            "capricorn",
-            "aquarius",
-            "pisces",
-            "aries",
-            "taurus",
-            "gemini",
-            "cancer",
-            "leo",
-            "virgo",
-            "libra"
-          ]
-        },
-        {
-          "sign": "scorpio",
+          "sign": "aries",
           "lord": "mars",
-          "start": 53,
-          "end": 56,
+          "start": 8,
+          "end": 14,
           "cycle": 1,
           "children": [
-            "libra",
-            "virgo",
-            "leo",
-            "cancer",
-            "gemini",
             "taurus",
-            "aries",
-            "pisces",
-            "aquarius",
-            "capricorn",
+            "gemini",
+            "cancer",
+            "leo",
+            "virgo",
+            "libra",
+            "scorpio",
             "sagittarius",
-            "scorpio"
+            "capricorn",
+            "aquarius",
+            "pisces",
+            "aries"
           ]
         },
         {
-          "sign": "sagittarius",
+          "sign": "pisces",
           "lord": "jupiter",
-          "start": 56,
-          "end": 64,
+          "start": 14,
+          "end": 26,
           "cycle": 1,
           "children": [
-            "scorpio",
-            "libra",
-            "virgo",
-            "leo",
-            "cancer",
-            "gemini",
-            "taurus",
             "aries",
-            "pisces",
-            "aquarius",
+            "taurus",
+            "gemini",
+            "cancer",
+            "leo",
+            "virgo",
+            "libra",
+            "scorpio",
+            "sagittarius",
             "capricorn",
-            "sagittarius"
+            "aquarius",
+            "pisces"
+          ]
+        },
+        {
+          "sign": "aquarius",
+          "lord": "rahu",
+          "start": 26,
+          "end": 33,
+          "cycle": 1,
+          "children": [
+            "pisces",
+            "aries",
+            "taurus",
+            "gemini",
+            "cancer",
+            "leo",
+            "virgo",
+            "libra",
+            "scorpio",
+            "sagittarius",
+            "capricorn",
+            "aquarius"
           ]
         },
         {
           "sign": "capricorn",
           "lord": "saturn",
-          "start": 64,
-          "end": 76,
+          "start": 33,
+          "end": 41,
           "cycle": 1,
           "children": [
             "sagittarius",
@@ -311,58 +164,96 @@
           ]
         },
         {
-          "sign": "aquarius",
-          "lord": "saturn",
-          "start": 76,
-          "end": 87,
-          "cycle": 2,
-          "children": [
-            "pisces",
-            "aries",
-            "taurus",
-            "gemini",
-            "cancer",
-            "leo",
-            "virgo",
-            "libra",
-            "scorpio",
-            "sagittarius",
-            "capricorn",
-            "aquarius"
-          ]
-        },
-        {
-          "sign": "pisces",
+          "sign": "sagittarius",
           "lord": "jupiter",
-          "start": 87,
-          "end": 92,
-          "cycle": 2,
+          "start": 41,
+          "end": 44,
+          "cycle": 1,
           "children": [
+            "scorpio",
+            "libra",
+            "virgo",
+            "leo",
+            "cancer",
+            "gemini",
+            "taurus",
+            "aries",
+            "pisces",
+            "aquarius",
+            "capricorn",
+            "sagittarius"
+          ]
+        },
+        {
+          "sign": "scorpio",
+          "lord": "ketu",
+          "start": 44,
+          "end": 46,
+          "cycle": 1,
+          "children": [
+            "libra",
+            "virgo",
+            "leo",
+            "cancer",
+            "gemini",
+            "taurus",
+            "aries",
+            "pisces",
+            "aquarius",
+            "capricorn",
+            "sagittarius",
+            "scorpio"
+          ]
+        },
+        {
+          "sign": "libra",
+          "lord": "venus",
+          "start": 46,
+          "end": 49,
+          "cycle": 1,
+          "children": [
+            "scorpio",
+            "sagittarius",
+            "capricorn",
+            "aquarius",
+            "pisces",
             "aries",
             "taurus",
             "gemini",
             "cancer",
             "leo",
             "virgo",
+            "libra"
+          ]
+        },
+        {
+          "sign": "virgo",
+          "lord": "mercury",
+          "start": 49,
+          "end": 58,
+          "cycle": 1,
+          "children": [
             "libra",
             "scorpio",
             "sagittarius",
             "capricorn",
             "aquarius",
-            "pisces"
-          ]
-        },
-        {
-          "sign": "aries",
-          "lord": "mars",
-          "start": 92,
-          "end": 94,
-          "cycle": 2,
-          "children": [
+            "pisces",
+            "aries",
             "taurus",
             "gemini",
             "cancer",
             "leo",
+            "virgo"
+          ]
+        },
+        {
+          "sign": "leo",
+          "lord": "sun",
+          "start": 58,
+          "end": 65,
+          "cycle": 1,
+          "children": [
             "virgo",
             "libra",
             "scorpio",
@@ -370,14 +261,60 @@
             "capricorn",
             "aquarius",
             "pisces",
-            "aries"
+            "aries",
+            "taurus",
+            "gemini",
+            "cancer",
+            "leo"
+          ]
+        },
+        {
+          "sign": "cancer",
+          "lord": "moon",
+          "start": 65,
+          "end": 70,
+          "cycle": 1,
+          "children": [
+            "gemini",
+            "taurus",
+            "aries",
+            "pisces",
+            "aquarius",
+            "capricorn",
+            "sagittarius",
+            "scorpio",
+            "libra",
+            "virgo",
+            "leo",
+            "cancer"
+          ]
+        },
+        {
+          "sign": "gemini",
+          "lord": "mercury",
+          "start": 70,
+          "end": 76,
+          "cycle": 1,
+          "children": [
+            "taurus",
+            "aries",
+            "pisces",
+            "aquarius",
+            "capricorn",
+            "sagittarius",
+            "scorpio",
+            "libra",
+            "virgo",
+            "leo",
+            "cancer",
+            "gemini"
           ]
         },
         {
           "sign": "taurus",
           "lord": "venus",
-          "start": 94,
-          "end": 97,
+          "start": 76,
+          "end": 80,
           "cycle": 2,
           "children": [
             "aries",
@@ -395,54 +332,16 @@
           ]
         },
         {
-          "sign": "gemini",
-          "lord": "mercury",
-          "start": 97,
-          "end": 101,
+          "sign": "aries",
+          "lord": "mars",
+          "start": 80,
+          "end": 86,
           "cycle": 2,
           "children": [
             "taurus",
-            "aries",
-            "pisces",
-            "aquarius",
-            "capricorn",
-            "sagittarius",
-            "scorpio",
-            "libra",
-            "virgo",
-            "leo",
-            "cancer",
-            "gemini"
-          ]
-        },
-        {
-          "sign": "cancer",
-          "lord": "moon",
-          "start": 101,
-          "end": 110,
-          "cycle": 2,
-          "children": [
             "gemini",
-            "taurus",
-            "aries",
-            "pisces",
-            "aquarius",
-            "capricorn",
-            "sagittarius",
-            "scorpio",
-            "libra",
-            "virgo",
+            "cancer",
             "leo",
-            "cancer"
-          ]
-        },
-        {
-          "sign": "leo",
-          "lord": "sun",
-          "start": 110,
-          "end": 116,
-          "cycle": 2,
-          "children": [
             "virgo",
             "libra",
             "scorpio",
@@ -450,45 +349,16 @@
             "capricorn",
             "aquarius",
             "pisces",
-            "aries",
-            "taurus",
-            "gemini",
-            "cancer",
-            "leo"
+            "aries"
           ]
         },
         {
-          "sign": "virgo",
-          "lord": "mercury",
-          "start": 116,
-          "end": 123,
+          "sign": "aquarius",
+          "lord": "rahu",
+          "start": 86,
+          "end": 91,
           "cycle": 2,
           "children": [
-            "libra",
-            "scorpio",
-            "sagittarius",
-            "capricorn",
-            "aquarius",
-            "pisces",
-            "aries",
-            "taurus",
-            "gemini",
-            "cancer",
-            "leo",
-            "virgo"
-          ]
-        },
-        {
-          "sign": "libra",
-          "lord": "venus",
-          "start": 123,
-          "end": 131,
-          "cycle": 2,
-          "children": [
-            "scorpio",
-            "sagittarius",
-            "capricorn",
-            "aquarius",
             "pisces",
             "aries",
             "taurus",
@@ -496,14 +366,60 @@
             "cancer",
             "leo",
             "virgo",
-            "libra"
+            "libra",
+            "scorpio",
+            "sagittarius",
+            "capricorn",
+            "aquarius"
+          ]
+        },
+        {
+          "sign": "capricorn",
+          "lord": "saturn",
+          "start": 91,
+          "end": 95,
+          "cycle": 2,
+          "children": [
+            "sagittarius",
+            "scorpio",
+            "libra",
+            "virgo",
+            "leo",
+            "cancer",
+            "gemini",
+            "taurus",
+            "aries",
+            "pisces",
+            "aquarius",
+            "capricorn"
+          ]
+        },
+        {
+          "sign": "sagittarius",
+          "lord": "jupiter",
+          "start": 95,
+          "end": 104,
+          "cycle": 2,
+          "children": [
+            "scorpio",
+            "libra",
+            "virgo",
+            "leo",
+            "cancer",
+            "gemini",
+            "taurus",
+            "aries",
+            "pisces",
+            "aquarius",
+            "capricorn",
+            "sagittarius"
           ]
         },
         {
           "sign": "scorpio",
-          "lord": "mars",
-          "start": 131,
-          "end": 140,
+          "lord": "ketu",
+          "start": 104,
+          "end": 114,
           "cycle": 2,
           "children": [
             "libra",
@@ -521,24 +437,108 @@
           ]
         },
         {
-          "sign": "sagittarius",
-          "lord": "jupiter",
-          "start": 140,
-          "end": 144,
+          "sign": "libra",
+          "lord": "venus",
+          "start": 114,
+          "end": 123,
           "cycle": 2,
           "children": [
             "scorpio",
-            "libra",
-            "virgo",
-            "leo",
+            "sagittarius",
+            "capricorn",
+            "aquarius",
+            "pisces",
+            "aries",
+            "taurus",
+            "gemini",
             "cancer",
+            "leo",
+            "virgo",
+            "libra"
+          ]
+        },
+        {
+          "sign": "virgo",
+          "lord": "mercury",
+          "start": 123,
+          "end": 126,
+          "cycle": 2,
+          "children": [
+            "libra",
+            "scorpio",
+            "sagittarius",
+            "capricorn",
+            "aquarius",
+            "pisces",
+            "aries",
+            "taurus",
+            "gemini",
+            "cancer",
+            "leo",
+            "virgo"
+          ]
+        },
+        {
+          "sign": "leo",
+          "lord": "sun",
+          "start": 126,
+          "end": 131,
+          "cycle": 2,
+          "children": [
+            "virgo",
+            "libra",
+            "scorpio",
+            "sagittarius",
+            "capricorn",
+            "aquarius",
+            "pisces",
+            "aries",
+            "taurus",
+            "gemini",
+            "cancer",
+            "leo"
+          ]
+        },
+        {
+          "sign": "cancer",
+          "lord": "moon",
+          "start": 131,
+          "end": 138,
+          "cycle": 2,
+          "children": [
             "gemini",
             "taurus",
             "aries",
             "pisces",
             "aquarius",
             "capricorn",
-            "sagittarius"
+            "sagittarius",
+            "scorpio",
+            "libra",
+            "virgo",
+            "leo",
+            "cancer"
+          ]
+        },
+        {
+          "sign": "gemini",
+          "lord": "mercury",
+          "start": 138,
+          "end": 144,
+          "cycle": 2,
+          "children": [
+            "taurus",
+            "aries",
+            "pisces",
+            "aquarius",
+            "capricorn",
+            "sagittarius",
+            "scorpio",
+            "libra",
+            "virgo",
+            "leo",
+            "cancer",
+            "gemini"
           ]
         }
       ]

@@ -2,7 +2,8 @@
 
 import { useDailyView } from '../../../lib/use-daily-view';
 import { consumerFetch } from '../../../lib/consumer-fetch';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type SetStateAction } from 'react';
+import { deviceKey, deviceSession, saveConsumer, savedConsumer } from '../../../lib/consumer-device';
 import type { Locale } from '@bhava360/i18n';
 import type { BrandsDTO } from '../../../../api/src/consumer/brands';
 import { isBrandCategory } from '../../../../api/src/consumer/brand-categories';
@@ -34,7 +35,18 @@ export function LiveBrands({ locale, screen, brandName, explicitLocale, date }: 
   explicitLocale?: boolean;
   date?: string;
 }) {
-  const [view, setView] = useDailyView<View>(initial, (categoryIsCar(screen) ? 'car-brands-v2:' : 'brands:') + screen + ':' + (date ?? ''), locale);
+  const isCar = categoryIsCar(screen);
+  const [otherView, setOtherView] = useDailyView<View>(initial,
+    isCar ? null : 'brands:' + screen + ':' + (date ?? ''), locale);
+  const [carView, setCarView] = useState(initial);
+  const view = isCar ? carView : otherView;
+  const setView = (next: SetStateAction<View>) => (isCar ? setCarView : setOtherView)(next);
+  const carCacheKey = (profileId: string) => `view:car-brands-v3:${profileId}:${screen}`;
+  useLayoutEffect(() => {
+    const active = isCar && deviceSession()?.active_profile_id;
+    const cached = active && savedConsumer<View>(carCacheKey(active), locale, true);
+    setCarView(cached && cached.active === active ? cached : initial);
+  }, [isCar, screen, locale]);
   const [revision, refresh] = useState(0);
   const request = useRef<AbortController | null>(null);
   const switching = useRef<AbortController | null>(null);
@@ -45,7 +57,7 @@ export function LiveBrands({ locale, screen, brandName, explicitLocale, date }: 
   function failure(error: unknown) {
     setView(previous => error === 401
       ? { ...initial, state: 'empty', signedOut: true }
-      : { ...previous, data: null, state: error === 409 ? 'empty' : 'error' });
+      : { ...previous, data: isCar && error !== 409 ? previous.data : null, state: error === 409 ? 'empty' : 'error' });
   }
 
   useEffect(() => {
@@ -53,27 +65,33 @@ export function LiveBrands({ locale, screen, brandName, explicitLocale, date }: 
     request.current = controller;
     const { signal } = controller;
     async function load() {
-      setView(previous => ({ ...previous, state: 'loading', data: null }));
+      setView(previous => previous.data && isCar ? previous : { ...previous, state: 'loading', data: null });
       try {
         const params = new URLSearchParams({ category, lang: locale });
         if (date) params.set('date', date);
         if (detail) params.set('brand', detail);
         // The active profile can change between the session and Brands requests.
         for (let attempt = 0; attempt < 2; attempt++) {
-          const session = await get<{ active_profile_id: string | null }>('session', signal);
+          const session = await get<{ active_profile_id: string | null }>('session', signal, isCar);
           const rows = await get<{ id: string; display_name: string }[]>('profiles', signal);
           if (signal.aborted) return;
           const base = {
             active: session.active_profile_id,
             profiles: rows.map(row => ({ id: row.id, name: row.display_name })),
           };
-          setView({ ...base, data: null, state: base.active ? 'loading' : 'empty' });
+          setView(previous => isCar && base.active && previous.active === base.active && previous.data
+            ? { ...previous, ...base } : { ...base, data: null, state: base.active ? 'loading' : 'empty' });
           if (!base.active) return;
           // The saved view can render immediately, but only the network response has the birth instant.
           const data = await get<BrandsDTO>('brands?' + params, signal, true);
           if (signal.aborted) return;
           if (data.profileId !== base.active) continue;
-          setView({ ...base, data, state: data.feed ? 'ready' : 'empty' });
+          const next: View = { ...base, data, state: data.feed ? 'ready' : 'empty' };
+          if (isCar) {
+            const key = deviceKey(carCacheKey(base.active), locale);
+            if (key) saveConsumer(key, next);
+          }
+          setView(next);
           return;
         }
         failure(409);
@@ -83,7 +101,19 @@ export function LiveBrands({ locale, screen, brandName, explicitLocale, date }: 
     }
     if (!switching.current) void load();
     return () => controller.abort();
-  }, [category, date, detail, locale, revision]);
+  }, [category, date, detail, isCar, locale, revision, screen]);
+
+  useEffect(() => {
+    if (!isCar) return;
+    const onShow = (event: PageTransitionEvent) => { if (event.persisted) retry(); };
+    const onVisibility = () => { if (document.visibilityState === 'visible') retry(); };
+    window.addEventListener('pageshow', onShow);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pageshow', onShow);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [isCar]);
 
   useEffect(() => () => switching.current?.abort(), []);
 
@@ -108,7 +138,7 @@ export function LiveBrands({ locale, screen, brandName, explicitLocale, date }: 
 
   const display = view.data?.category === category ? liveDisplay(view.data, locale) : null;
   return <Brands locale={locale} screen={screen} brandName={brandName} explicitLocale={explicitLocale}
-    date={date} data={display} carV2={categoryIsCar(screen) ? display?.carV2 : undefined}
+    date={date} data={display} carV3={categoryIsCar(screen) ? display?.carV3 : undefined}
     state={view.state} signedOut={view.signedOut} profiles={view.profiles} active={view.active}
     select={select} retry={retry} />;
 }

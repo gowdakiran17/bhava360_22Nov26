@@ -269,13 +269,13 @@ it('persists scoped sessions, profiles and consent decisions', async () => {
   const asha = {
     display_name: 'Asha',
     relation: 'self',
-    local_date: '1992-03-12',
-    local_time: '05:40',
+    local_date: '1999-01-20',
+    local_time: '14:00',
     time_precision: 'known',
     place_id: (await places('Bengaluru')).id,
   };
   const created = await (await call('profiles', 'POST', asha)).json();
-  expect(created.birth_instant).toBe('1992-03-12T00:10:00.000Z');
+  expect(created.birth_instant).toBe('1999-01-20T08:30:00.000Z');
   const updated = await (
     await call('profiles/' + created.id, 'PATCH', {
       time_precision: 'approximate',
@@ -703,6 +703,19 @@ it('serves live Baby names for the session-owned active child without sending na
     adult: true, terms: true, birthDetails: true, consent_version: 'fixture-v1', ai: true,
   }, auth)).status).toBe(200);
   await get(route + '?profile=' + outputs[1].profileId, port);
+  const check = (id: string, cookie = auth) =>
+    call(route + '/check?profile=' + id, 'POST', { name: 'Satya', pada: 2 },
+      cookie, 'test', origin, '127.0.0.1', port);
+  expect((await check(outputs[0].profileId)).status).toBe(404);
+  expect((await check(outputs[1].profileId, '')).status).toBe(401);
+  const checked = await check(outputs[1].profileId);
+  expect(checked.status).toBe(200);
+  expect(checked.headers.get('cache-control')).toBe('no-store');
+  const checkedName = await checked.json();
+  expect(checkedName).toEqual({
+    profileId: outputs[1].profileId,
+    check: { sound: 'Sa', soundMatch: true, nameNumber: 3, lifePathNumber: 3, fitsNumerology: true },
+  });
   expect(phrase).not.toHaveBeenCalled();
 
   try {
@@ -885,6 +898,21 @@ it('grounds Ask in the selected profile, gates phrasing by consent, and caps acc
     expect(await (await call('ask/history', 'GET', undefined, session)).json()).toEqual({ profileId: asha, questions: [] });
     expect((await pool.query('SELECT id FROM ask_messages WHERE thread_id=$1', [a.threadId])).rowCount).toBe(0);
     expect((await pool.query('SELECT id FROM ask_messages WHERE thread_id=$1', [b.threadId])).rowCount).toBeGreaterThan(0);
+    expect(await (await call('ask/history?usage=1', 'GET', undefined, session)).json())
+      .toMatchObject({ daily: { used: 1, limit: 5 } });
+    const privateQuestion = await call('ask?lang=en', 'POST', {
+      question: 'Can you diagnose my symptoms?', save: false,
+    }, session);
+    expect(privateQuestion.status).toBe(200);
+    expect(await privateQuestion.json()).toMatchObject({
+      threadId: null, answerId: null, remaining: 3, feed: { boundary: 'health', aiLine: null },
+    });
+    expect(await (await call('ask/history?usage=1', 'GET', undefined, session)).json())
+      .toMatchObject({ questions: [], daily: { used: 2, limit: 5 } });
+    const askView = await call('home?period=today&view=ask&lang=en', 'GET', undefined, session);
+    expect(await askView.json()).toMatchObject({ profileId: asha, feed: {
+      askSuggestions: ['Is this a good month to change jobs?', 'When should I ask for a raise?', 'How can I feel calmer this week?'],
+    } });
   } finally {
     vi.useRealTimers();
     await pool.query('UPDATE feature_flags SET value=$1 ' + flag, [JSON.stringify(prior)]);

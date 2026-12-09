@@ -63,15 +63,15 @@ cases:
   - nadi.nakshatra-nadi.sub-division
   case: Planet sign, star, star lord and sub lord (KP profile)
   expected:
-    Sun: Aquarius 28°01', Purva Bhadrapada, NL Jupiter, SL Venus
-    Moon: Taurus 26°43', Mrigashira, NL Mars, SL Jupiter
-    Mars: Capricorn 23°53', Dhanishta, NL Mars, SL Mars
-    Mercury: Pisces 15°52', Uttara Bhadrapada, NL Saturn, SL Jupiter
-    Jupiter: Leo 14°28', Purva Phalguni, NL Venus, SL Venus
-    Venus: Aquarius 3°53', Dhanishta, NL Mars, SL Venus
-    Saturn: Capricorn 20°23', Shravana, NL Moon, SL Ketu
-    Rahu: Sagittarius 12°53', Mula, NL Ketu, SL Mercury
-    Ketu: Gemini 12°53', Ardra, NL Rahu, SL Mercury
+    Sun: Capricorn 6°05', Uttara Ashadha, NL Sun, SL Mercury
+    Moon: Aquarius 8°58', Shatabhisha, NL Rahu, SL Jupiter
+    Mars: Libra 3°40', Chitra, NL Mars, SL Venus
+    Mercury: Sagittarius 26°31', Purva Ashadha, NL Venus, SL Ketu
+    Jupiter: Pisces 1°26', Purva Bhadrapada, NL Jupiter, SL Rahu
+    Venus: Capricorn 25°52', Dhanishta, NL Mars, SL Rahu
+    Saturn: Aries 3°27', Ashwini, NL Ketu, SL Sun
+    Rahu: Cancer 28°25', Ashlesha, NL Mercury, SL Saturn
+    Ketu: Capricorn 28°25', Dhanishta, NL Mars, SL Saturn
 - id: NN-T02
   fixture: Asha
   rules:
@@ -79,9 +79,6 @@ cases:
   case: Sign lordships and Sripati occupancy
   expected:
     house_signs:
-    - Aquarius
-    - Pisces
-    - Aries
     - Taurus
     - Gemini
     - Cancer
@@ -91,36 +88,39 @@ cases:
     - Scorpio
     - Sagittarius
     - Capricorn
+    - Aquarius
+    - Pisces
+    - Aries
     occupied:
-      Sun: 1
-      Moon: 4
-      Mars: 12
-      Mercury: 2
-      Jupiter: 7
-      Venus: 1
+      Sun: 9
+      Moon: 10
+      Mars: 6
+      Mercury: 9
+      Jupiter: 11
+      Venus: 10
       Saturn: 12
-      Rahu: 11
-      Ketu: 5
+      Rahu: 4
+      Ketu: 10
     owned:
       Sun:
-      - 7
+      - 4
       Moon:
-      - 6
-      Mars:
       - 3
-      - 10
+      Mars:
+      - 7
+      - 12
       Mercury:
-      - 5
-      - 8
-      Jupiter:
       - 2
+      - 5
+      Jupiter:
+      - 8
       - 11
       Venus:
-      - 4
-      - 9
-      Saturn:
       - 1
-      - 12
+      - 6
+      Saturn:
+      - 9
+      - 10
 - id: NN-T03
   fixture: Asha
   rules:
@@ -130,48 +130,63 @@ cases:
   expected:
     combination:
       Sun:
-      - 1
-      - 7
-      Moon: &id003
       - 4
-      - 6
-      Mars: &id004
+      - 9
+      Moon:
       - 3
       - 10
+      Mars:
+      - 6
+      - 7
       - 12
       Mercury:
       - 2
       - 5
-      - 8
-      Jupiter: &id001
-      - 2
-      - 7
-      - 11
-      Venus: &id002
-      - 1
-      - 4
       - 9
-      Saturn:
+      Jupiter:
+      - 8
+      - 11
+      Venus:
       - 1
+      - 6
+      - 10
+      Saturn:
+      - 9
+      - 10
       - 12
       Rahu:
-      - 2
-      - 7
+      - 1
+      - 3
+      - 4
+      - 6
+      - 8
+      - 9
+      - 10
       - 11
       Ketu:
-      - 2
-      - 5
-      - 8
+      - 1
+      - 4
+      - 6
+      - 7
+      - 9
+      - 10
+      - 12
     node_basis:
       Rahu:
-        dispositor: Jupiter
+        dispositor: Moon
         conjoined: []
         aspected_by:
+        - Sun
         - Jupiter
+        - Venus
       Ketu:
-        dispositor: Mercury
-        conjoined: []
-        aspected_by: []
+        dispositor: Saturn
+        conjoined:
+        - Sun
+        - Venus
+        aspected_by:
+        - Mars
+        - Saturn
 - id: NN-T04
   fixture: Asha
   rules:
@@ -180,18 +195,18 @@ cases:
   case: Circles of the running antar lord
   expected:
     level: antar
-    lord: Moon
+    lord: Mars
     line_circles:
-      pl: 4
-      nl: 12
-      sl: 7
+      pl: 6
+      nl: 6
+      sl: 10
     hit_power:
-    - 7
-    - 12
+    - 6
+    - 10
     full_power: false
     hit_pair:
-      row_sl: 7
-      col_nl: 12
+      row_sl: 10
+      col_nl: 6
 - id: NN-T05
   fixture: Asha
   rules:
@@ -200,18 +215,18 @@ cases:
   case: Running periods on 2026-11-24 (365.25-day year), with 360-day variant
   expected:
     maha: Jupiter
-    antar: Moon
-    pratyantar: Mars
+    antar: Mars
+    pratyantar: Jupiter
     antar_span_ist:
-    - '2026-09-29'
-    - '2028-01-29'
+    - '2026-08-12'
+    - '2027-07-19'
     pratyantar_span_ist:
-    - '2026-11-09'
-    - '2026-12-07'
+    - '2026-10-22'
+    - '2026-12-06'
     variant_360:
       maha: Jupiter
-      antar: Moon
-      pratyantar: Saturn
+      antar: Mars
+      pratyantar: Venus
 - id: NN-T06
   fixture: Asha
   rules:
@@ -221,39 +236,54 @@ cases:
   expected:
     maha:
       lord: Jupiter
-      PL: *id001
-      NL: *id002
-      SL: *id002
+      PL: &id001
+      - 8
+      - 11
+      NL: *id001
+      SL: &id003
+      - 1
+      - 3
+      - 4
+      - 6
+      - 8
+      - 9
+      - 10
+      - 11
     antar:
-      lord: Moon
-      PL: *id003
-      NL: *id004
-      SL: *id001
-    pratyantar:
       lord: Mars
-      PL: *id004
-      NL: *id004
-      SL: *id004
+      PL: &id002
+      - 6
+      - 7
+      - 12
+      NL: *id002
+      SL:
+      - 1
+      - 6
+      - 10
+    pratyantar:
+      lord: Jupiter
+      PL: *id001
+      NL: *id001
+      SL: *id003
 - id: NN-T07
   fixture: Asha
   rules:
   - nadi.nakshatra-nadi.house-meanings-by-life-area
   - nadi.nakshatra-nadi.area-polarity-sets
   - nadi.nakshatra-nadi.period-roles
-  case: 'career_money: outlook from the running antar lord (Moon) lines'
+  case: 'career_money: outlook from the running antar lord (Mars) lines'
   expected:
     fruit_gate: true
-    self_star: false
+    self_star: true
     weights:
-      sl: 0.5
-      nl: 0.3
-      pl: 0.2
+      nl: 0.6
+      pl: 0.4
     supportive_hits:
-    - 2
-    - 11
-    challenging_hits: []
-    label: supportive
-    copy_key: supportive
+    - 6
+    challenging_hits:
+    - 12
+    label: mixed
+    copy_key: mixed
     must_not_contain:
     - '%'
     - score
@@ -265,13 +295,19 @@ cases:
   - nadi.nakshatra-nadi.house-meanings-by-life-area
   - nadi.nakshatra-nadi.area-polarity-sets
   - nadi.nakshatra-nadi.period-roles
-  case: 'relationship_timing: outlook from the running antar lord (Moon) lines'
+  case: 'relationship_timing: outlook from the running antar lord (Mars) lines'
   expected:
-    fruit_gate: false
-    self_star: false
-    weights: {}
-    label: unpromised
-    copy_key: quiet
+    fruit_gate: true
+    self_star: true
+    weights:
+      nl: 0.6
+      pl: 0.4
+    supportive_hits:
+    - 7
+    challenging_hits:
+    - 6
+    label: mixed
+    copy_key: mixed
     must_not_contain:
     - '%'
     - score
@@ -283,20 +319,13 @@ cases:
   - nadi.nakshatra-nadi.house-meanings-by-life-area
   - nadi.nakshatra-nadi.area-polarity-sets
   - nadi.nakshatra-nadi.period-roles
-  case: 'learning: outlook from the running antar lord (Moon) lines'
+  case: 'learning: outlook from the running antar lord (Mars) lines'
   expected:
-    fruit_gate: true
-    self_star: false
-    weights:
-      sl: 0.5
-      nl: 0.3
-      pl: 0.2
-    supportive_hits:
-    - 2
-    - 11
-    challenging_hits: []
-    label: supportive
-    copy_key: supportive
+    fruit_gate: false
+    self_star: true
+    weights: {}
+    label: unpromised
+    copy_key: quiet
     must_not_contain:
     - '%'
     - score
@@ -308,16 +337,15 @@ cases:
   - nadi.nakshatra-nadi.house-meanings-by-life-area
   - nadi.nakshatra-nadi.area-polarity-sets
   - nadi.nakshatra-nadi.period-roles
-  case: 'property_vehicle: outlook from the running antar lord (Moon) lines'
+  case: 'property_vehicle: outlook from the running antar lord (Mars) lines'
   expected:
     fruit_gate: true
-    self_star: false
+    self_star: true
     weights:
-      sl: 0.5
-      nl: 0.3
-      pl: 0.2
+      nl: 0.6
+      pl: 0.4
     supportive_hits:
-    - 11
+    - 12
     challenging_hits: []
     label: supportive
     copy_key: supportive
@@ -332,15 +360,15 @@ cases:
   - nadi.nakshatra-nadi.house-meanings-by-life-area
   - nadi.nakshatra-nadi.area-polarity-sets
   - nadi.nakshatra-nadi.period-roles
-  case: 'travel: outlook from the running antar lord (Moon) lines'
+  case: 'travel: outlook from the running antar lord (Mars) lines'
   expected:
     fruit_gate: true
-    self_star: false
+    self_star: true
     weights:
-      sl: 0.5
-      nl: 0.3
-      pl: 0.2
-    supportive_hits: []
+      nl: 0.6
+      pl: 0.4
+    supportive_hits:
+    - 12
     challenging_hits: []
     label: supportive
     copy_key: supportive
@@ -357,17 +385,18 @@ cases:
   case: Circles of the running pratyantar lord
   expected:
     level: pratyantar
-    lord: Mars
+    lord: Jupiter
     line_circles:
-      pl: 12
-      nl: 12
-      sl: 12
+      pl: 11
+      nl: 11
+      sl: 4
     hit_power:
-    - 12
-    full_power: true
+    - 4
+    - 11
+    full_power: false
     hit_pair:
-      row_sl: 12
-      col_nl: 12
+      row_sl: 4
+      col_nl: 11
 - id: NN-T13
   fixture: Ravi
   rules:
@@ -1465,10 +1494,10 @@ cases:
   fixture: Asha
   rules:
   - nadi.nakshatra-nadi.vimshottari-balance
-  case: 'Year-length sensitivity: pratyantar lord differs (Mars at 365.25, Saturn at 360)'
+  case: Year-length sensitivity of the pratyantar lord
   expected:
-    default: Mars
-    variant_360: Saturn
+    default: Jupiter
+    variant_360: Venus
     action: use 365.25 default
 - id: NN-T60
   fixture: any
@@ -1490,17 +1519,21 @@ cases:
   expected:
     chart_power:
       untenanted_planets:
-      - Mercury
-      - Sun
+      - Moon
+      - Saturn
       self_star_planets:
+      - Jupiter
       - Mars
+      - Sun
       power_planets:
+      - Jupiter
       - Mars
-      - Mercury
+      - Moon
+      - Saturn
       - Sun
       power_houses: []
     house_boundary_flag:
-      Sun: true
+      Sun: false
       Moon: false
       Mars: false
       Mercury: false

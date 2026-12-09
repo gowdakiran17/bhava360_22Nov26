@@ -30,6 +30,7 @@ import {
   WeekStrip,
   Windows,
 } from './sections';
+import { PickDate } from './pick-date';
 import { TithiDetails } from './tithi-sheet';
 import './panchang.css';
 
@@ -198,6 +199,7 @@ export function PanchangView({
         <footer>
           {c.footer}
           {ready && <p>{c.panConvention}</p>}
+          <button className="pan-method-button" type="button" onClick={() => open(c.figHowCalculate)}>{c.figHowCalculate}</button>
         </footer>
       </div>
       <BottomNav
@@ -244,22 +246,18 @@ export function PanchangView({
           closeLabel={c.closeSheet}
         >
           {tithiOpen && display ? (
-            <TithiDetails c={c} open={open} display={display} askHref={askHref} />
-          ) : part ? <>
+            <TithiDetails c={c} display={display} />
+          ) : panel?.kind === 'soon' && panel.title === c.figHowCalculate ? <>
+            <ul>{[c.figHowSidereal, c.figHowSunrise, c.figHowEphemeris, c.figHowTones].map(line => <li key={line}>{line}</li>)}</ul>
+            <p>{c.footer}</p>
+            <button type="button" onClick={close}>{c.devGalleryClose}</button>
+          </> : part ? <>
             <h3>{part.name}</h3>
             <p>{part.times ?? c.panNoTime}</p>
             <p>{part.meaning ?? c.panNoData}</p>
           </> : panel?.kind === 'soon' && panel.title === c.panPickDate && display ? (
-            <form onSubmit={event => {
-              event.preventDefault();
-              const value = new FormData(event.currentTarget).get('date');
-              if (typeof value === 'string' && value) navigate(value);
-            }}>
-              <label>{c.panPickDate}
-                <input name="date" type="date" defaultValue={display.date} required />
-              </label>
-              <button type="submit">{c.panPickDate}</button>
-            </form>
+            <PickDate key={display.date} c={c} date={display.date} today={display.today ?? display.date} week={display.week}
+              submit={sample ? close : navigate} />
           ) : panel?.kind === 'soon' && !unavailable ? <p>{c.panNoData}</p> : null}
         </Sheet>
       </div>

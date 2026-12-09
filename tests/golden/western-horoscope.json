@@ -6,42 +6,42 @@
       "localDate": "2025-03-09",
       "viewerTimeZone": "Asia/Kolkata",
       "contacts": {
-        "moon/neptune/opposition": [
+        "moon/jupiter/trine": [
           "2025-03-09"
         ],
-        "moon/pluto/trine": [
+        "moon/mars/square": [
           "2025-03-09"
         ],
-        "moon/sun/trine": [
+        "moon/mercury/opposition": [
           "2025-03-09"
         ],
-        "moon/uranus/opposition": [
+        "moon/saturn/square": [
           "2025-03-09"
         ],
-        "sun/neptune/sextile": [
+        "venus/pluto/trine": [
           "2025-03-09"
         ]
       },
       "moonExacts": [
         {
-          "key": "moon/uranus/opposition",
-          "moonHouse": 5,
-          "exactLocal": "2025-03-09T05:07:43.009062+05:30"
+          "key": "moon/mercury/opposition",
+          "moonHouse": 2,
+          "exactLocal": "2025-03-09T10:30:01.258144+05:30"
         },
         {
-          "key": "moon/neptune/opposition",
-          "moonHouse": 5,
-          "exactLocal": "2025-03-09T07:21:04.676544+05:30"
+          "key": "moon/jupiter/trine",
+          "moonHouse": 3,
+          "exactLocal": "2025-03-09T19:32:39.231699+05:30"
         },
         {
-          "key": "moon/sun/trine",
-          "moonHouse": 5,
-          "exactLocal": "2025-03-09T13:06:37.990841+05:30"
+          "key": "moon/saturn/square",
+          "moonHouse": 3,
+          "exactLocal": "2025-03-09T23:17:25.429802+05:30"
         },
         {
-          "key": "moon/pluto/trine",
-          "moonHouse": 5,
-          "exactLocal": "2025-03-09T15:19:07.289345+05:30"
+          "key": "moon/mars/square",
+          "moonHouse": 3,
+          "exactLocal": "2025-03-09T23:41:00.040757+05:30"
         }
       ],
       "localStart": "2025-03-09",
@@ -54,18 +54,55 @@
       "localDate": "2025-03-09",
       "viewerTimeZone": "America/Los_Angeles",
       "contacts": {
-        "moon/pluto/trine": [
+        "moon/asc/sextile": [
           "2025-03-09"
         ],
-        "venus/mercury/conjunction": [
+        "moon/jupiter/trine": [
+          "2025-03-09"
+        ],
+        "moon/mars/square": [
+          "2025-03-09"
+        ],
+        "moon/neptune/opposition": [
+          "2025-03-09"
+        ],
+        "moon/saturn/square": [
+          "2025-03-09"
+        ],
+        "moon/sun/opposition": [
           "2025-03-09"
         ]
       },
       "moonExacts": [
         {
-          "key": "moon/pluto/trine",
-          "moonHouse": 5,
-          "exactLocal": "2025-03-09T01:49:07.289667-08:00"
+          "key": "moon/jupiter/trine",
+          "moonHouse": 3,
+          "exactLocal": "2025-03-09T07:02:39.231779-07:00"
+        },
+        {
+          "key": "moon/saturn/square",
+          "moonHouse": 3,
+          "exactLocal": "2025-03-09T10:47:25.429641-07:00"
+        },
+        {
+          "key": "moon/mars/square",
+          "moonHouse": 3,
+          "exactLocal": "2025-03-09T11:11:00.040435-07:00"
+        },
+        {
+          "key": "moon/sun/opposition",
+          "moonHouse": 3,
+          "exactLocal": "2025-03-09T15:39:25.144631-07:00"
+        },
+        {
+          "key": "moon/asc/sextile",
+          "moonHouse": 3,
+          "exactLocal": "2025-03-09T18:36:55.771633-07:00"
+        },
+        {
+          "key": "moon/neptune/opposition",
+          "moonHouse": 3,
+          "exactLocal": "2025-03-09T19:17:39.271798-07:00"
         }
       ],
       "localStart": "2025-03-09",
@@ -78,29 +115,10 @@
       "localDate": "2025-03-11",
       "viewerTimeZone": "Asia/Kolkata",
       "contacts": {
-        "mars/neptune/opposition": [
-          "2025-03-12"
-        ],
-        "mercury/mercury/conjunction": [
-          "2025-03-14",
-          "2025-03-16"
-        ],
-        "mercury/mercury/station": [
+        "sun/jupiter/conjunction": [
           "2025-03-15"
         ],
-        "sun/moon/square": [
-          "2025-03-10"
-        ],
-        "sun/pluto/trine": [
-          "2025-03-13"
-        ],
-        "sun/sun/conjunction": [
-          "2025-03-12"
-        ],
-        "sun/sun/return": [
-          "2025-03-12"
-        ],
-        "venus/mercury/conjunction": [
+        "sun/mercury/sextile": [
           "2025-03-10"
         ]
       },
@@ -115,26 +133,23 @@
       "localDate": "2050-09-01",
       "viewerTimeZone": "Asia/Kolkata",
       "contacts": {
-        "mars/mars/conjunction": [
+        "mercury/mars/sextile": [
+          "2050-09-01"
+        ],
+        "mercury/saturn/trine": [
+          "2050-09-01"
+        ],
+        "sun/pluto/square": [
           "2050-09-02"
         ],
-        "mars/mars/return": [
-          "2050-09-02"
+        "venus/mc/trine": [
+          "2050-09-01"
         ],
-        "mercury/venus/opposition": [
-          "2050-08-31"
-        ],
-        "sun/asc/opposition": [
-          "2050-08-29"
-        ],
-        "sun/jupiter/conjunction": [
-          "2050-08-31"
-        ],
-        "sun/mc/square": [
-          "2050-09-04"
-        ],
-        "venus/moon/trine": [
+        "venus/mercury/square": [
           "2050-08-30"
+        ],
+        "venus/venus/trine": [
+          "2050-08-29"
         ]
       },
       "moonExacts": [],
@@ -148,48 +163,50 @@
       "localDate": "2025-03-01",
       "viewerTimeZone": "America/Los_Angeles",
       "contacts": {
-        "mars/neptune/opposition": [
-          "2025-03-12"
+        "mars/mercury/opposition": [
+          "2025-03-20"
         ],
-        "mars/pluto/trine": [
-          "2025-03-29"
+        "mercury/asc/sextile": [
+          "2025-03-04",
+          "2025-03-27"
         ],
-        "mars/sun/trine": [
-          "2025-03-25"
+        "mercury/neptune/sextile": [
+          "2025-03-04",
+          "2025-03-27"
         ],
-        "mars/uranus/opposition": [
-          "2025-03-02"
+        "mercury/sun/sextile": [
+          "2025-03-02",
+          "2025-03-30"
         ],
-        "mercury/mercury/conjunction": [
-          "2025-03-14",
+        "sun/asc/sextile": [
+          "2025-03-21"
+        ],
+        "sun/jupiter/conjunction": [
           "2025-03-15"
         ],
-        "sun/mc/square": [
-          "2025-03-01"
-        ],
-        "sun/mc/trine": [
-          "2025-03-31"
-        ],
-        "sun/mercury/conjunction": [
-          "2025-03-29"
-        ],
-        "sun/moon/square": [
+        "sun/mercury/sextile": [
           "2025-03-10"
         ],
         "sun/neptune/sextile": [
-          "2025-03-08"
+          "2025-03-21"
         ],
         "sun/pluto/trine": [
-          "2025-03-12"
+          "2025-03-29"
         ],
-        "sun/sun/conjunction": [
-          "2025-03-11"
+        "sun/sun/sextile": [
+          "2025-03-19"
         ],
-        "sun/uranus/sextile": [
-          "2025-03-07"
+        "venus/asc/sextile": [
+          "2025-03-24"
         ],
-        "venus/mercury/conjunction": [
-          "2025-03-09"
+        "venus/neptune/sextile": [
+          "2025-03-24"
+        ],
+        "venus/pluto/trine": [
+          "2025-03-08"
+        ],
+        "venus/sun/sextile": [
+          "2025-03-27"
         ]
       },
       "moonExacts": [],
@@ -198,14 +215,8 @@
       "startUtc": "2025-03-01T08:00:00+00:00",
       "endUtc": "2025-04-01T07:00:00+00:00",
       "seriesPeaks": {
-        "jupiter/saturn/trine": [
-          "2025-03-17"
-        ],
-        "saturn/pluto/trine": [
-          "2025-03-18"
-        ],
-        "saturn/sun/conjunction": [
-          "2025-03-08"
+        "neptune/sun/sextile": [
+          "2025-03-25"
         ]
       }
     },
@@ -214,17 +225,11 @@
       "localDate": "2025-04-01",
       "viewerTimeZone": "America/Los_Angeles",
       "contacts": {
-        "sun/mars/sextile": [
-          "2025-04-06"
+        "mars/jupiter/trine": [
+          "2025-04-05"
         ],
-        "sun/mc/trine": [
-          "2025-03-31"
-        ],
-        "sun/saturn/sextile": [
-          "2025-04-03"
-        ],
-        "sun/uranus/square": [
-          "2025-04-06"
+        "sun/uranus/sextile": [
+          "2025-04-01"
         ]
       },
       "moonExacts": [],
@@ -235,23 +240,23 @@
     }
   ],
   "monthReference": {
+    "full": {
+      "target": "jupiter",
+      "exactUtc": "2024-09-18T02:34:28.055946+00:00",
+      "longitude": 355.67918019742893,
+      "orb": 0.5049145709846812,
+      "eclipse": true
+    },
     "new": {
       "target": "sun",
-      "exactUtc": "2024-03-10T09:00:25.591090+00:00",
-      "longitude": 350.2798459488256,
-      "orb": 1.398941811998668,
+      "exactUtc": "2026-01-18T19:52:01.668470+00:00",
+      "longitude": 298.732146800842,
+      "orb": 1.0929796951673438,
       "eclipse": false
     },
     "ingress": {
-      "exactUtc": "2024-05-11T08:28:53.886445+00:00",
-      "sign": 5
-    },
-    "full": {
-      "target": "uranus",
-      "exactUtc": "2028-07-06T18:10:47.805378+00:00",
-      "longitude": 285.1856374771375,
-      "orb": 2.1304070558190347,
-      "eclipse": true
+      "exactUtc": "2026-03-09T00:23:57.472227+00:00",
+      "sign": 11
     }
   }
 }

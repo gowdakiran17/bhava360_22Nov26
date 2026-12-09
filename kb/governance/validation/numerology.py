@@ -334,7 +334,7 @@ def validate_numerology(rules,read,evaluate,require,root):
         require(result['public']['localized_tone']==case['expected'],'independent evidence tone')
     case = ref['scenario_n1']
     for method in ('components','full-digit-sum'):
-        stages,hits = pythagorean_stages(date(1992,3,12),case['letter_input'],specs['pythagorean'],method)
+        stages,hits = pythagorean_stages(date.fromisoformat(case['synthetic_date']),case['letter_input'],specs['pythagorean'],method)
         require(stages==case[method] and hits==[],method+' synthetic stages')
     dated = date_metrics(date.fromisoformat(case['synthetic_date']),date.fromisoformat(case['cycle_target']),[11,22,33])
     require(all(dated[key.replace('_','-')]==case['cycle_chains'][key][-1]

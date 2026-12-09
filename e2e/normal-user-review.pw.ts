@@ -232,8 +232,9 @@ test('Ask answers the dated vehicle question without an AI marker on authored co
       { purpose: 'ai', granted: true, version: 'fixture-v1', recorded_at: data.ask.instantUtc },
     ] });
     if (path === '/consumer/ask/history') return route.fulfill({ json: { questions: [] } });
-    if (path === '/consumer/panchang') return route.fulfill({ json: {
-      profileId: asha.id, localDate: data.ask.localDate, timeZone: data.ask.timeZone, feed: null,
+    if (path === '/consumer/home') return route.fulfill({ json: {
+      profileId: asha.id, localDate: data.ask.localDate, timeZone: data.ask.timeZone,
+      feed: { askSuggestions: [c.askFrameJob, c.askFrameRaise, c.askFrameCalm] },
     } });
     if (path === '/consumer/ask') {
       expect(route.request().postDataJSON()).toMatchObject({ question: 'Is 14 Dec good to buy a car?' });

@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { buildReportsHub } from './reports';
 import { buildAreaReport } from './reports-areas';
 import type { HomeProfile } from './home';
 
@@ -48,4 +49,13 @@ it('uses projected birth-date and Western readings and handles unavailable data'
     feed: expect.arrayContaining([{ key: 'ascendant', value: null, lines: [] }]),
   });
   expect(await buildAreaReport(unknown, 'career', options)).toMatchObject({ reason: 'time', feed: null });
+});
+
+it('reports hub exposes disabled availability for the requested synthetic profile', async () => {
+  expect(await buildReportsHub(asha, { ...options, enabled: false })).toMatchObject({
+    profileId: asha.id, availabilityReason: 'disabled', feed: null,
+  });
+  expect(await buildReportsHub(ravi, options)).toMatchObject({
+    profileId: ravi.id, availabilityReason: null, feed: expect.any(Object),
+  });
 });

@@ -29,6 +29,8 @@ async function capture(page: Page, name: string, fullPage = false) {
     // The existing seed date is excluded from review artifacts.
     maskColor: '#807487',
     mask: [
+      page.locator('.signin-test-code strong'),
+      page.locator('.signin-otp input'),
       page
         .locator('.people-profiles li')
         .filter({ has: page.getByText('Asha', { exact: true }) })
@@ -78,15 +80,15 @@ async function fillPerson(page: Page, unknown = false) {
     await expect(form.getByRole('radio', { name: /Exact time/ })).toBeChecked();
   }
   const city = unknown ? 'Bengaluru' : 'Mysuru';
-  await form
-    .getByRole('searchbox', { name: c.peopleBirthPlace })
-    .fill(city.slice(0, 3));
-  await form.getByRole('button', { name: new RegExp(city) }).click();
+  await form.getByRole('button', { name: c.peopleBirthPlace }).click();
+  const placeDialog = page.getByRole('dialog', { name: c.peopleBirthPlace });
+  await placeDialog.getByRole('searchbox').fill(city.slice(0, 3));
+  await placeDialog.getByRole('button', { name: new RegExp(city) }).first().click();
   const consent = form.getByRole('checkbox');
   await expect(consent).not.toBeChecked();
-  await expect(form.getByRole('button', { name: c.addProfile })).toBeDisabled();
+  await expect(form.getByRole('button', { name: c['fig.onboarding.add-profile.4'] })).toBeDisabled();
   await consent.check();
-  await expect(form.getByRole('button', { name: c.addProfile })).toBeEnabled();
+  await expect(form.getByRole('button', { name: c['fig.onboarding.add-profile.4'] })).toBeEnabled();
   return form;
 }
 
@@ -123,13 +125,11 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     ).toBeVisible();
     await page.getByRole('button', { name: c.peopleAdd }).click();
     await expect(page).toHaveURL(/\/signin/);
-    const phone = page.getByRole('textbox', { name: c.loginNumberAccent });
+    const phone = page.getByRole('textbox', { name: c.decisionsMobile });
     await phone.fill('');
     await capture(page, 'signin-empty-light');
     await narrow(page);
     await phone.fill('9000000009');
-    await page.getByRole('checkbox').nth(0).check();
-    await page.getByRole('checkbox').nth(1).check();
     await page.getByRole('button', { name: c.loginSend }).click();
     await expect(page.locator('.signin-error')).toHaveText(c.loginFixturesOnly);
     await page.getByRole('button', { name: 'Asha', exact: true }).click();
@@ -142,10 +142,10 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     await page.clock.install();
     await page.getByRole('button', { name: c.loginSend }).click();
     await expect(
-      page.getByText('+91 ····· 00001', { exact: false }),
+      page.getByText('+91 90000 00001', { exact: false }),
     ).toBeVisible();
     await expect(
-      page.getByRole('button', { name: /Resend in/ }),
+      page.getByRole('button', { name: /Resend code in/ }),
     ).toBeDisabled();
     for (const colorScheme of themes) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
@@ -173,11 +173,15 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
         }),
       );
     }, wrong);
-    await page.getByRole('button', { name: c.loginVerify }).click();
+    await page.getByRole('button', { name: c['fig.onboarding.verify-code.2'] }).click();
     await expect(page.locator('.signin-error')).toHaveText(c.invalidCode);
     await capture(page, 'otp-error-dark');
     await page.getByRole('button', { name: c.loginFill }).click();
-    await page.getByRole('button', { name: c.loginVerify }).click();
+    await page.getByRole('button', { name: c['fig.onboarding.verify-code.2'] }).click();
+    await page.getByRole('checkbox', { name: c['fig.onboarding.consent.3'] }).check();
+    await page.getByRole('checkbox', { name: c['fig.onboarding.consent.4'] }).check();
+    await page.getByRole('button', { name: c['fig.onboarding.consent.12'] }).click();
+    await page.getByRole('button', { name: c['fig.onboarding.allow-reminders.4'] }).click();
     await pickWork(page);
     await expect(page.locator('.v14-profile')).toContainText('Asha');
     expect(
@@ -208,39 +212,37 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     await expect(invite).toBeHidden();
     await expect(page.getByRole('form', { name: c.meAddProfile })).toBeInViewport();
     const raviForm = await fillPerson(page);
-    const placeInput = raviForm.getByRole('searchbox', {
-      name: c.peopleBirthPlace,
-    });
+    const placeButton = raviForm.getByRole('button', { name: c.peopleBirthPlace });
+    const placeDialog = page.getByRole('dialog', { name: c.peopleBirthPlace });
     for (const [query, label] of [
       ['Hoskote', /Hoskote, Hosakote, Bangalore Rural, Karnataka/],
       ['Nandagudi', /Nandagudi, Hosakote, Bangalore Rural, Karnataka/],
       ['Mulbagal', /Mulbagal, Kolar, Karnataka/],
     ] as const) {
-      await placeInput.fill(query);
-      await raviForm.getByRole('button', { name: label }).click();
-      await expect(placeInput).toHaveValue(label);
+      await placeButton.click();
+      await placeDialog.getByRole('searchbox').fill(query);
+      await placeDialog.getByRole('button', { name: label }).click();
+      await expect(placeButton).toHaveText(label);
     }
-    await placeInput.fill('Mawlynnong');
-    await expect(raviForm.getByText(c.peopleNoPlace)).toBeVisible();
-    await raviForm.getByRole('button', { name: c.peopleManualPlace }).click();
-    await expect(raviForm.getByRole('button', { name: c.peoplePinMap })).toBeVisible();
-    await raviForm.getByLabel(c.peopleLatitude).fill('25.2');
-    await raviForm.getByLabel(c.peopleLongitude).fill('91.9');
-    await raviForm.getByRole('button', { name: c.peopleUseCoordinates }).click();
-    await expect(placeInput).toHaveValue('25.2, 91.9');
-    await placeInput.fill('M');
-    await placeInput.fill('Mys');
-    await expect(
-      raviForm.getByRole('button', { name: c.addProfile }),
-    ).toBeDisabled();
-    await raviForm.getByRole('button', { name: /Mysuru/ }).click();
+    await placeButton.click();
+    await placeDialog.getByRole('searchbox').fill('Mawlynnong');
+    await expect(placeDialog.getByText(c.peopleNoPlace)).toBeVisible();
+    await placeDialog.getByRole('button', { name: c.peopleManualPlace }).click();
+    await expect(placeDialog.getByRole('button', { name: c.peoplePinMap })).toBeVisible();
+    await placeDialog.getByLabel(c.peopleLatitude).fill('25.2');
+    await placeDialog.getByLabel(c.peopleLongitude).fill('91.9');
+    await placeDialog.getByRole('button', { name: c.peopleUseCoordinates }).click();
+    await expect(placeButton).toHaveText('25.2, 91.9');
+    await placeButton.click();
+    await placeDialog.getByRole('searchbox').fill('Mys');
+    await placeDialog.getByRole('button', { name: /Mysuru/ }).first().click();
     await narrow(page);
     for (const colorScheme of themes) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await audit(page);
       await capture(page, 'add-' + colorScheme, true);
     }
-    await raviForm.getByRole('button', { name: c.addProfile }).click();
+    await raviForm.getByRole('button', { name: c['fig.onboarding.add-profile.4'] }).click();
     const seeHome = page.getByRole('button', {
       name: /See Home for Test Ravi/,
     });
@@ -283,10 +285,10 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
 
     await page.getByRole('button', { name: c.peopleAdd }).click();
     const second = await fillPerson(page, true);
-    await second.getByRole('button', { name: c.addProfile }).click();
+    await second.getByRole('button', { name: c['fig.onboarding.add-profile.4'] }).click();
     await expect(page.getByText('3 of 3 profiles')).toBeVisible();
     const capped = await fillPerson(page);
-    await capped.getByRole('button', { name: c.addProfile }).click();
+    await capped.getByRole('button', { name: c['fig.onboarding.add-profile.4'] }).click();
     await expect(capped.getByRole('alert')).toHaveText(c.profileCap);
     await expect(capped.getByLabel(c.dsName, { exact: true })).toHaveValue(
       'Test Ravi',
@@ -349,18 +351,20 @@ test('a non-test server page ignores an unexpected test_code response', async ({
       }),
     );
     await page.goto(origin + '/signin?lang=en');
-    const phone = page.getByRole('textbox', { name: c.loginNumberAccent });
+    const phone = page.getByRole('textbox', { name: c.decisionsMobile });
     await expect(phone).toHaveValue('');
-    await expect(page.getByText(c.loginTestNote)).toHaveCount(0);
+    await expect(page.getByText(c['fig.onboarding.sign-in-phone.5'])).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Asha' })).toHaveCount(0);
     await phone.fill('9000000001');
-    await page.getByRole('checkbox').nth(0).check();
-    await page.getByRole('checkbox').nth(1).check();
     await page.getByRole('button', { name: c.loginSend }).click();
     await expect(
-      page.getByRole('button', { name: c.loginVerify }),
+      page.getByRole('button', { name: c['fig.onboarding.verify-code.2'] }),
     ).toBeVisible();
     await expect(page.locator('.signin-test-code')).toHaveCount(0);
+    await page.goto(origin + '/signin?channel=email&lang=en');
+    await expect(page.getByRole('heading', { name: c['admin.comingSoon'] })).toBeVisible();
+    await page.getByRole('textbox', { name: c['fig.onboarding.sign-in-email.4'] }).fill('ravi@example.test');
+    await expect(page.getByRole('button', { name: c.loginSend })).toBeDisabled();
   } finally {
     web.kill();
     if (web.exitCode === null) await once(web, 'exit');

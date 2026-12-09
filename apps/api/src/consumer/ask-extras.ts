@@ -56,7 +56,15 @@ export async function askExtras(
 
   if (route === 'ask/history' && req.method === 'DELETE') {
     if (uuid(url.searchParams.get('profile')) !== profileId) throw new ApiError(404, 'missing');
-    await db.query('DELETE FROM ask_threads WHERE profile_id=$1', [profileId]);
+    // Empty user rows preserve today's usage while the saved content is erased.
+    const { resetAt } = await askDailyUsage(db, userId);
+    const start = new Date(Date.parse(resetAt) - 86_400_000);
+    await db.query(`UPDATE ask_messages m SET body='' FROM ask_threads t
+      WHERE m.thread_id=t.id AND t.profile_id=$1 AND m.speaker='user' AND m.created_at >= $2`, [profileId, start]);
+    await db.query(`DELETE FROM ask_messages m USING ask_threads t
+      WHERE m.thread_id=t.id AND t.profile_id=$1 AND (m.speaker<>'user' OR m.created_at < $2)`, [profileId, start]);
+    await db.query(`DELETE FROM ask_threads t WHERE profile_id=$1
+      AND NOT EXISTS (SELECT 1 FROM ask_messages m WHERE m.thread_id=t.id)`, [profileId]);
     return json({ profileId });
   }
 
@@ -64,11 +72,11 @@ export async function askExtras(
     const thread = url.searchParams.get('thread');
     if (thread !== null) {
       const id = uuid(thread);
-      if (!(await db.query('SELECT id FROM ask_threads WHERE id=$1 AND profile_id=$2', [id, profileId])).rowCount)
+      if (!(await db.query(`SELECT id FROM ask_threads t WHERE id=$1 AND profile_id=$2 AND EXISTS (SELECT 1 FROM ask_messages m WHERE m.thread_id=t.id AND m.speaker='user' AND m.body<>'')`, [id, profileId])).rowCount)
         throw new ApiError(404, 'missing');
       const { rows } = await db.query<HistoryMessage>(
         `SELECT id,speaker,body,created_at AS "createdAt" FROM ask_messages
-          WHERE thread_id=$1 ORDER BY created_at,id`,
+          WHERE thread_id=$1 AND body<>'' ORDER BY created_at,id`,
         [id],
       );
       return json({ profileId, messages: rows });
@@ -76,7 +84,7 @@ export async function askExtras(
     const { rows } = await db.query<HistoryQuestion>(
       `SELECT t.id AS "threadId", m.id,m.body,m.created_at AS "createdAt"
         FROM ask_threads t JOIN ask_messages m ON m.thread_id=t.id
-        WHERE t.profile_id=$1 AND m.speaker='user' ORDER BY m.created_at DESC,m.id DESC LIMIT 20`,
+        WHERE t.profile_id=$1 AND m.speaker='user' AND m.body<>'' ORDER BY m.created_at DESC,m.id DESC LIMIT 20`,
       [profileId],
     );
     if (url.searchParams.get('usage') !== '1') return json({ profileId, questions: rows });

@@ -126,3 +126,5 @@
   background: linear-gradient(90deg, var(--calm) 50%, var(--gold2) 50%);
 }
 .today-content h3:is(:lang(kn), :lang(hi)) { font-family: inherit; }
+
+.home-period-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }

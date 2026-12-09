@@ -5,10 +5,28 @@
       "name": "Asha",
       "patterns": [
         {
-          "kind": "stellium",
+          "kind": "t-square",
+          "members": [
+            "mars",
+            "neptune",
+            "saturn"
+          ],
+          "apex": "neptune"
+        },
+        {
+          "kind": "t-square",
           "members": [
             "mars",
             "saturn",
+            "sun"
+          ],
+          "apex": "sun"
+        },
+        {
+          "kind": "stellium",
+          "members": [
+            "neptune",
+            "uranus",
             "venus"
           ],
           "apex": null

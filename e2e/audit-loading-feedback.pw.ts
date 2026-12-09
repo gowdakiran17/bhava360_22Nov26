@@ -44,18 +44,20 @@ async function signIn(page: Page, locale: Locale, theme?: 'light' | 'dark') {
   const send = await hold(page, '**/consumer/otp/request');
   const verify = await hold(page, '**/consumer/otp/verify');
   await page.goto('/signin?lang=' + locale);
-  await page.getByRole('checkbox').nth(0).check();
-  await page.getByRole('checkbox').nth(1).check();
   await page.getByRole('button', { name: c.loginSend }).click();
   await expect(page.getByRole('button', { name: c.loginSending })).toBeDisabled();
   if (theme) await capture(page, 'sending-' + locale + '-' + theme);
   send();
   await page.getByRole('button', { name: c.loginFill }).click();
-  await page.getByRole('button', { name: c.loginVerify }).click();
+  await page.getByRole('button', { name: c['fig.onboarding.verify-code.2'] }).click();
   await expect(page.getByRole('button', { name: c.loginVerifying })).toBeDisabled();
   if (theme) await capture(page, 'verifying-' + locale + '-' + theme);
   verify();
-  await expect(page).not.toHaveURL(/\/signin/);
+  await page.getByRole('checkbox', { name: c['fig.onboarding.consent.3'] }).check();
+  await page.getByRole('checkbox', { name: c['fig.onboarding.consent.4'] }).check();
+  await page.getByRole('button', { name: c['fig.onboarding.consent.12'] }).click();
+  await page.getByRole('button', { name: c['fig.onboarding.allow-reminders.4'] }).click();
+  await expect(page).toHaveURL(/\/\?lang=/);
 }
 
 for (const [locale, theme] of [['en', 'light'], ['kn', 'dark'], ['hi', 'light']] as const) {
@@ -135,6 +137,8 @@ test('Me reads localized birth cities without waiting for a Home reading', async
   await signIn(page, 'en');
   const unexpected: string[] = [];
   await page.route('**/consumer/home?**', route => {
+    const referer = route.request().headers().referer;
+    if (!referer || new URL(referer).pathname !== '/more/me') return route.continue();
     unexpected.push(route.request().method());
     return route.abort();
   });

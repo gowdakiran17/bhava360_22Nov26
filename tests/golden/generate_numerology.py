@@ -4,7 +4,7 @@ from datetime import date
 import json
 from pathlib import Path
 
-PEOPLE = [('Asha','1992-03-12'), ('Ravi','1985-08-03'), ('Meera','2001-12-21'),
+PEOPLE = [('Asha','1999-01-20'), ('Ravi','1985-08-03'), ('Meera','2001-12-21'),
           ('Kabir','1978-06-09'), ('Dev','1995-01-05')]
 TARGET = date(2026,11,29)
 CHALDEAN = {c:n for n,group in enumerate(('AIJQY','BKR','CGLS','DMT','EHNX','UVW','OZ','FP'),1) for c in group}

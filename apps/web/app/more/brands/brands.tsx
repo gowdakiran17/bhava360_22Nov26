@@ -10,8 +10,9 @@ import { isBrandCategory } from '../../../../api/src/consumer/brand-categories';
 import { MonitorIcon } from '../me/illustrations';
 import { groups, type BrandsDisplay, type RowData, type Screen, type Tone } from './display';
 import './brands.css';
-import { CarDetail, CarList } from './car-brands';
-import type { CarReading, CarRow } from '../../../../api/src/consumer/car-reading';
+import type { VehicleComfort } from '../../../../api/src/consumer/car-d16';
+import { CarDetail, CarList, CarLoadState } from './car-brands';
+import type { CarReading, CarRow, CarSign } from '../../../../api/src/consumer/car-reading';
 
 type Action = (label: string) => void;
 type Text = (key: BrandsKey) => string;
@@ -310,7 +311,7 @@ function LiveList({ t, act, data, href, base, screen, empty, searchLabel, guide 
 }
 
 export function Brands({ locale, screen, brandName, data, state = 'ready', signedOut, profiles = [], active, select, retry,
-  explicitLocale = false, base = root, date, carV2 }: {
+  explicitLocale = false, base = root, date, carV3, sampleLink, galleryContent }: {
   locale: Locale;
   screen: Screen;
   brandName?: string;
@@ -324,7 +325,9 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
   explicitLocale?: boolean;
   base?: string;
   date?: string;
-  carV2?: { person: string; rows?: readonly CarRow[]; reading?: CarReading; sample?: boolean; ruleChain?: readonly string[] };
+  sampleLink?: boolean;
+  galleryContent?: ReactNode;
+  carV3?: { comfort?: VehicleComfort | null; comfortTrace?: readonly string[]; person: string; rows?: readonly CarRow[]; reading?: CarReading; rising?: CarSign | null; sample?: boolean; ruleChain?: readonly string[] };
 }) {
   const { common: c, text: t } = brandsCatalogue(locale);
   const [sheet, setSheet] = useState('');
@@ -337,28 +340,33 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
     const [pathname, existing] = path.split('?');
     const query = new URLSearchParams(existing);
     if (locale !== 'en' || explicitLocale) query.set('lang', locale);
-    if (date && (pathname === base || pathname.startsWith(base + '/'))) query.set('date', date);
+    if (pathname === base || pathname.startsWith(base + '/')) {
+      if (date) query.set('date', date);
+      if (sampleLink) query.set('sample', '1');
+    }
     return query.size ? pathname + '?' + query : pathname;
   };
   const copy = brandsNamesCopy(locale);
   const brand = brandName;
   const isCar = screen === 'cars' || Boolean(brand);
   const back = screen === 'hub' ? '/more' : brand ? base + '/cars' : base;
-  const titles: Record<string, string> = { hub: t('brandsHub'), cars: t('brandsCarsTitle'), mobiles: t('brandsMobiles'), bikes: t('brandsBikes'), laptops: t('brandsLaptops'), tvs: t('brandsTvs'), banks: t('brandsBanks'), clothing: t('brandsClothing'), fuel: t('brandsFuel') };
+  const titles: Record<string, string> = { hub: t('brandsHub'), cars: t('brandsV3Cars'), mobiles: t('brandsMobiles'), bikes: t('brandsBikes'), laptops: t('brandsLaptops'), tvs: t('brandsTvs'), banks: t('brandsBanks'), clothing: t('brandsClothing'), fuel: t('brandsFuel') };
   return (
-    <main className="phone-shell brands-shell" lang={locale} data-screen={screen} data-car-v2={isCar || undefined}>
+    <main className="phone-shell brands-shell" lang={locale} data-screen={screen} data-car-v3={isCar || undefined}>
       <header className="brands-header">
         <a href={href(back)} aria-label={c.dsBack}><GlyphIcon name="back" size={23} /></a>
         <h1>{brand ?? titles[screen]}</h1>
-        {carV2 ? (select
-          ? <button className="car-avatar" type="button" aria-label={t('brandsSwitchProfile')} onClick={() => openSwitcher(true)}>{Array.from(carV2.person)[0]}</button>
-          : <span className="car-avatar" aria-hidden="true">{Array.from(carV2.person)[0]}</span>)
+        {carV3 ? (select
+          ? <button className="car-avatar" type="button" aria-label={t('brandsSwitchProfile')} onClick={() => openSwitcher(true)}>{Array.from(carV3.person)[0]}</button>
+          : <span className="car-avatar" aria-hidden="true">{Array.from(carV3.person)[0]}</span>)
           : !isCar && <Orb />}
       </header>
       <div className="brands-content">
+        {galleryContent}
         {signedOut && <SignInCard locale={locale} />}
-        {state === 'loading' && <Skeleton locale={locale} label={brand ?? titles[screen]} retry={retry} />}
-        {!signedOut && (state === 'empty' || state === 'error') && (
+        {state === 'loading' && (isCar ? <CarLoadState locale={locale} /> : <Skeleton locale={locale} label={brand ?? titles[screen]} retry={retry} />)}
+        {isCar && state === 'error' && <CarLoadState locale={locale} retry={retry} />}
+        {!signedOut && (state === 'empty' || state === 'error' && !isCar) && (
           <div className="brands-panel">
             <EmptyState title={state === 'error' ? c.homeLiveError : active ? copy.brandsTryProfile : c.dsEmpty} />
             {state === 'error' && <ActionButton label={c.homeLiveRetry} act={() => retry?.()} />}
@@ -373,9 +381,10 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
         {state === 'ready' && data && !data.sample && isBrandCategory(screen) && screen !== 'cars' && screen !== 'mobiles' &&
           <LiveList t={t} act={act} href={href} base={base} screen={screen} data={data} soon="" empty={copy.brandsTrySearch} searchLabel={copy.brandsSearchCategory}
             guide={screen === 'bikes' ? t('brandsPracticalExtra') : copy.brandsPurchaseGuide} />}
-        {carV2?.rows && <CarList locale={locale} name={carV2.person} rows={carV2.rows} base={base} href={href} sample={carV2.sample} />}
-        {carV2?.reading && <CarDetail locale={locale} person={carV2.person} reading={carV2.reading}
-          href={href} sample={carV2.sample} ruleChain={carV2.ruleChain} />}
+        {carV3?.rows && <CarList locale={locale} name={carV3.person} rows={carV3.rows} base={base} href={href} rising={carV3.rising} sample={carV3.sample} comfort={carV3.comfort} comfortTrace={carV3.sample ? carV3.comfortTrace : undefined} />}
+        {carV3?.reading && <CarDetail locale={locale} person={carV3.person} reading={carV3.reading}
+          href={href} sample={carV3.sample} ruleChain={carV3.ruleChain} aiLine={data?.aiLine}
+          comfort={carV3.comfort} comfortTrace={carV3.sample ? carV3.comfortTrace : undefined} comfortHref={href(base + '/cars') + '#vehicle-comfort'} />}
       </div>
       <BottomNav floating active="more"
         hrefs={{ home: href('/'), chart: href('/chart'), planning: href('/planning'), ask: href('/ask'), more: href('/more') }}

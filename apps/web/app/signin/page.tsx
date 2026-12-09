@@ -2,15 +2,16 @@ import { cookies, headers } from 'next/headers';
 import { resolveLocale } from '../../lib/locale';
 import { SignIn } from './signin';
 import './signin.css';
+import '../welcome/onboarding.css';
 import '../legal/legal.css';
 
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ lang?: string | string[] }>;
+  searchParams: Promise<{ lang?: string | string[]; channel?: string; step?: string }>;
 }) {
   // This route resolves locale locally so the existing middleware stays untouched.
-  const [{ lang }, preferences, requestHeaders] = await Promise.all([
+  const [{ lang, channel, step }, preferences, requestHeaders] = await Promise.all([
     searchParams,
     cookies(),
     headers(),
@@ -20,5 +21,6 @@ export default async function SignInPage({
     preferences.get('bhava-lang')?.value,
     requestHeaders.get('accept-language') ?? '',
   );
-  return <SignIn locale={locale} testMode={process.env.APP_ENV === 'test'} />;
+  return <SignIn locale={locale} initialConsent={step === 'consent' && Boolean(preferences.get('__Host-bhava-consumer'))}
+    initialChannel={channel === 'email' ? 'email' : 'phone'} testMode={process.env.APP_ENV === 'test'} />;
 }

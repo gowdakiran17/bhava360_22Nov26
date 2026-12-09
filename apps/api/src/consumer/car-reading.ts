@@ -7,7 +7,12 @@ export const carSigns = [
 export type CarSign = (typeof carSigns)[number];
 export type CarPlanet = 'Sun' | 'Moon' | 'Mars' | 'Mercury' | 'Jupiter' | 'Venus' | 'Saturn' | 'Rahu' | 'Ketu';
 export type CarPlacement = { planet: CarPlanet; sign: CarSign };
-export type CarRow = { name: string; slug: string; band: CarBand | null };
+export type CarRow = { name: string; slug: string; band: CarBand | null; house: number | null; hit: CarHit | null; star: string };
+export type CarCare = {
+  planet: CarPlanet; house: number;
+  why: 'enemy_sign' | 'debilitated' | 'two_malefics' | 'aspect' | 'lord_debilitated' | 'functional_malefic';
+};
+export type CarArea = { house: number; role: 'main' | 'planet' | 'lord' };
 export type CarChart = {
   lagna: CarSign;
   placements: readonly CarPlacement[];
@@ -15,6 +20,8 @@ export type CarChart = {
 export type CarReading = {
   name: string;
   sound: string;
+  alias: string | null;
+  flavour: `vb.nk.${string}`;
   star: string;
   pada: number;
   sign: CarSign;
@@ -24,7 +31,13 @@ export type CarReading = {
     hit: CarHit;
     house: number;
     chart: CarChart;
-    planets: readonly { planet: CarPlanet; house: number }[];
+    planets: readonly { planet: CarPlanet; house: number; pada: number; samePada: boolean }[];
+    cusp: { house: number; pada: number; samePada: boolean } | null;
+    lord: { planet: CarPlanet; house: number; sign: CarSign; rules: number[];
+      via: { planet: CarPlanet; rules: number[] } | null };
+    gateDetail: { venus: { house: number; sign: CarSign }; fourthLord: { planet: CarPlanet; house: number }; near: CarPlanet | null };
+    care: CarCare[];
+    areas: CarArea[];
     lordHouses: readonly number[];
     venusHouse: number;
     gate: 'comfortable' | 'steady' | 'gentle';

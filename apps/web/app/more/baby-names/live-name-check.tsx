@@ -1,0 +1,85 @@
+'use client';
+
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { catalogue, type Locale } from '@bhava360/i18n';
+import type { BabyNameCheckDTO } from '../../../../api/src/consumer/baby-names';
+import { consumerFetch } from '../../../lib/consumer-fetch';
+import { Note } from './chrome';
+import { format } from './copy';
+
+export function LiveNameCheck({ profile, locale, pada, canChoosePada }: {
+  profile: string;
+  locale: Locale;
+  pada?: number;
+  canChoosePada: boolean;
+}) {
+  const c = catalogue(locale);
+  const [name, setName] = useState('');
+  const [check, setCheck] = useState<BabyNameCheckDTO['check']>();
+  const [status, setStatus] = useState<'idle' | 'loading' | 'failed'>('idle');
+  const pending = useRef<AbortController>(null);
+  useEffect(() => {
+    setCheck(undefined);
+    setStatus('idle');
+    return () => pending.current?.abort();
+  }, [profile, locale, pada]);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!name.trim()) return;
+    pending.current?.abort();
+    const request = new AbortController();
+    pending.current = request;
+    setCheck(undefined);
+    setStatus('loading');
+    try {
+      const params = new URLSearchParams({ profile, lang: locale });
+      const response = await consumerFetch('baby-names/check?' + params, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name, pada }),
+        signal: request.signal,
+      });
+      if (!response.ok) throw new Error();
+      const result: BabyNameCheckDTO = await response.json();
+      if (request.signal.aborted) return;
+      if (result.profileId !== profile) throw new Error();
+      setCheck(result.check);
+      setStatus('idle');
+    } catch {
+      if (!request.signal.aborted) setStatus('failed');
+    }
+  }
+
+  return <section className="names-check">
+    <h2><label htmlFor="names-check-spelling">{c.namesCheckName}</label></h2>
+    <form className="names-search names-check-form" onSubmit={submit}>
+      <input id="names-check-spelling" type="text" maxLength={100} autoComplete="off"
+        value={name} aria-describedby="names-check-hint" onChange={event => {
+          pending.current?.abort();
+          setName(event.target.value);
+          setCheck(undefined);
+          setStatus('idle');
+        }} />
+      <button type="submit" className="names-chip" disabled={!name.trim() || status === 'loading'}>
+        {c.namesCheckSubmit}
+      </button>
+    </form>
+    <p className="names-hint" id="names-check-hint">{c.namesCheckLatin}</p>
+    <div role="status" className="names-check-result">
+      {status === 'loading' && <Note>{c.namesCheckLoading}</Note>}
+      {(status === 'failed' || check === null) && <Note>{c.namesCheckUnavailable}</Note>}
+      {check && <>
+        {check.sound && check.soundMatch !== null
+          ? <Note>{format(check.soundMatch ? c.namesCheckSoundMatch : c.namesCheckSoundDifferent,
+              { sound: check.sound })}</Note>
+          : <Note>{check.sound ? c.namesCheckLatin : canChoosePada ? c.namesCheckPickPada : c.namesCheckSoundUnavailable}</Note>}
+        {check.nameNumber !== null && check.lifePathNumber !== null
+          ? <Note>{format(check.fitsNumerology ? c.namesCheckNumberMatch : c.namesCheckNumberDifferent,
+              { name: check.nameNumber, life: check.lifePathNumber })}</Note>
+          : <Note>{c.namesCheckNumberUnavailable}</Note>}
+        {check.reflection && <Note>{check.reflection}</Note>}
+      </>}
+    </div>
+  </section>;
+}

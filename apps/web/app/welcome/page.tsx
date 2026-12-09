@@ -1,15 +1,15 @@
 import { cookies, headers } from 'next/headers';
 import { resolveLocale } from '../../lib/locale';
 import { Welcome } from './welcome';
-import './welcome.css';
+import './onboarding.css';
 import '../legal/legal.css';
 
 export default async function WelcomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ lang?: string | string[] }>;
+  searchParams: Promise<{ lang?: string | string[]; step?: string }>;
 }) {
-  const [{ lang }, preferences, requestHeaders] = await Promise.all([
+  const [{ lang, step }, preferences, requestHeaders] = await Promise.all([
     searchParams,
     cookies(),
     headers(),
@@ -19,5 +19,5 @@ export default async function WelcomePage({
     preferences.get('bhava-lang')?.value,
     requestHeaders.get('accept-language') ?? '',
   );
-  return <Welcome locale={locale} />;
+  return <Welcome locale={locale} step={step} signedIn={Boolean(preferences.get('__Host-bhava-consumer'))} />;
 }

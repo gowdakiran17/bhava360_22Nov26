@@ -5,7 +5,7 @@ import type { PhrasingPort } from '@bhava360/ai';
 import type { Pool } from 'pg';
 import { approvedCopy } from '../staff/kb';
 import { createHash } from 'node:crypto';
-import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
+import { calendarDate, calendarWindow, localDayBounds, resolveBirth } from '@bhava360/core';
 import { dailyCache } from './daily-cache';
 import { isIP } from 'node:net';
 import { catalogue } from '@bhava360/i18n';
@@ -19,7 +19,7 @@ import {
   type Body,
 } from './common';
 import { otp, tokenHash, type Settings } from './otp';
-import { buildBabyNames } from './baby-names';
+import { babyNameNumerologyRule, buildBabyNames, checkBabyName } from './baby-names';
 import { buildHome, type HomeProfile } from './home';
 import { parseHomeInterests } from './home-life-areas';
 import { buildChartAreas } from './chart-areas';
@@ -42,6 +42,13 @@ import { buildBrands } from './brands';
 import { buildDecisions } from './decisions';
 import { prepareReport } from './reports-areas';
 import { consents, profiles } from './profiles';
+
+export function practiceMonday(now: Date, timeZone: string): Date {
+  const instant = now.toISOString();
+  const weekday = localDayBounds(instant, timeZone).weekday;
+  const monday = localDayBounds(instant, timeZone, (8 - weekday) % 7).date;
+  return new Date(resolveBirth(monday, '12:00', timeZone));
+}
 
 const cookie = '__Host-bhava-consumer';
 const cachedDaily = dailyCache(8 * 1024 * 1024);
@@ -159,6 +166,7 @@ export async function consumer(
       language = session.locale;
       if (['ask/history', 'ask/other-dates', 'feedback'].includes(route)) return askExtras(db, session, req, url, route, body, settings.environment);
       const ask = route === 'ask' && req.method === 'POST';
+      const nameCheck = req.method === 'POST' && route === 'baby-names/check';
       const preview = req.method === 'POST' && (route === 'baby-names' || route === 'compatibility');
       const reports = route === 'reports' || route === 'year-ahead' || route === 'report-area';
       const prediction = req.method === 'GET' && [
@@ -166,7 +174,7 @@ export async function consumer(
         'compatibility', 'dasha', 'transits', 'baby-names', 'reports', 'year-ahead', 'report-area',
         'festivals', 'dates', 'planner', 'planner-dates', 'decisions',
       ].includes(route);
-      if (ask || prediction || preview || (route === 'decisions' && req.method === 'POST')) {
+      if (ask || prediction || preview || nameCheck || (route === 'decisions' && req.method === 'POST')) {
         const requestedPeriod = url.searchParams.get('period');
         const period = requestedPeriod === 'today' || requestedPeriod === 'week' || requestedPeriod === 'month'
           ? requestedPeriod : null;
@@ -179,7 +187,7 @@ export async function consumer(
         if (route === 'transits' && view === null && !chartAreas) return invalid();
         const category = url.searchParams.get('category');
         if (route === 'brands' && !isBrandCategory(category)) return invalid();
-        const babyNames = route === 'baby-names';
+        const babyNames = route === 'baby-names' || nameCheck;
         const requestedProfile = babyNames ? url.searchParams.get('profile') : null;
         if (requestedProfile !== null && uuid(requestedProfile).toLowerCase() !== session.active_profile_id)
           throw new ApiError(404, 'missing');
@@ -237,7 +245,7 @@ export async function consumer(
         );
         const enabled = moduleEnabled('module.vedic');
         const aiConsent =
-          !preview && enabled &&
+          !preview && !nameCheck && enabled &&
           phrasingPort &&
           (
             await db.query(
@@ -290,6 +298,12 @@ export async function consumer(
           };
         }
         const input = toInput(profile);
+        if (nameCheck) {
+          const reflection = approvedRules.has(babyNameNumerologyRule)
+            ? await approvedCopy(db, babyNameNumerologyRule, lang) : null;
+          return async () => json(await checkBabyName({ ...input, timeZone: profile.birthZone },
+            approvedRules, enabled, settings.environment, body, reflection?.text));
+        }
         const homeInterests = route === 'home' ? parseHomeInterests(url.searchParams) : undefined;
         if (homeInterests && period !== 'today') return invalid();
         const family = homeInterests?.area === 'family' || homeInterests?.area === 'study' ? (await db.query(
@@ -333,10 +347,21 @@ export async function consumer(
               url.searchParams.get('from'), lang, approvedRules, enabled, settings.environment, pin, now));
           if (route === 'planner')
             return json(await buildPlanner(input, ...args, { month: url.searchParams.get('month'), day: url.searchParams.get('day') }));
-          if (period && route === 'home')
-            return json(await buildHome(input, period, ...args, homeInterests && {
+          if (period && route === 'home') {
+            // The Practices catalogue has reviewed Monday entries. Resolve Monday
+            // on the server for regular visits, while retaining test-only date pins.
+            const practices = period === 'today' && requestedView === 'practices';
+            const monday = practices && pin === null ? practiceMonday(now, input.timeZone) : now;
+            const home = await buildHome(input, period, lang, approvedRules, enabled, settings.environment,
+              pin, monday, practices ? undefined : phrasing, homeInterests && {
               ...homeInterests, family, child: input.relation === 'child',
-            }));
+            });
+            if (period === 'today' && requestedView === 'ask' && home.feed && input.timePrecision !== 'unknown') {
+              const c = catalogue(lang);
+              return json({ ...home, feed: { ...home.feed, askSuggestions: [c.askFrameJob, c.askFrameRaise, c.askFrameCalm] } });
+            }
+            return json(home);
+          }
           if (route === 'chart' && requestedView === 'details')
             return json(await buildChartDetails(input, lang, approvedRules, enabled, settings.environment, pin, now));
           if (route === 'chart') return json(await buildChart(input, ...args));

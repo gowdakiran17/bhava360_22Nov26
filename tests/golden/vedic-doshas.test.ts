@@ -174,7 +174,7 @@ it('projects only approved surviving text and keeps the enclosure behind the det
 it('preserves the serialized computeStrength output from the relocation merge for all five fixtures', () => {
   const strengthEngine = createVedicEngine(swiss);
   const hashes: Record<string, string> = {
-    Asha: '666687a53721ec4a95b4a15a913eb5e3ebe27882e7df3d800b9fbc2c7f974814',
+    Asha: '347dc17ceb080caf76f8659b339e1a6e6ce4827e77868ecb82da97ea2dc9facb',
     Ravi: 'a6c6fe26371d3975a2b64dc0b13d1205462a851ec99700c1a993db898bb94917',
     Meera: 'b7cf8a954e42bdb165d39f137c8f74e535b754dd774ff12334253e5f7d2e8c02',
     Kabir: 'c9e7c7ed1f8606097ed75d0f4eec7fba04a71680c8a25fb106ef88d96ccd0da4',
