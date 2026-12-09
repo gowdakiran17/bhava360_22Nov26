@@ -6,6 +6,7 @@ import type { BabyNameCheckDTO } from '../../../../api/src/consumer/baby-names';
 import { consumerFetch } from '../../../lib/consumer-fetch';
 import { Note } from './chrome';
 import { NameReportSummary, type CheckedName } from './live-name-report';
+import { useSoundLabel } from './sound-labels';
 import { format } from './copy';
 
 export function LiveNameCheck({ profile, locale, pada, canChoosePada, onReport }: {
@@ -16,6 +17,7 @@ export function LiveNameCheck({ profile, locale, pada, canChoosePada, onReport }
   onReport: (checked: CheckedName) => void;
 }) {
   const c = catalogue(locale);
+  const soundLabel = useSoundLabel();
   const [name, setName] = useState('');
   const [check, setCheck] = useState<BabyNameCheckDTO['check']>();
   const [status, setStatus] = useState<'idle' | 'loading' | 'failed'>('idle');
@@ -75,7 +77,7 @@ export function LiveNameCheck({ profile, locale, pada, canChoosePada, onReport }
       {check && !check.report && <>
         {check.sound && check.soundMatch !== null
           ? <Note>{format(check.soundMatch ? c.namesCheckSoundMatch : c.namesCheckSoundDifferent,
-              { sound: check.sound })}</Note>
+              { sound: soundLabel(check.sound) })}</Note>
           : <Note>{check.sound ? c.namesCheckLatin : canChoosePada ? c.namesCheckPickPada : c.namesCheckSoundUnavailable}</Note>}
         {check.nameNumber !== null && check.lifePathNumber !== null
           ? <Note>{format(check.fitsNumerology ? c.namesCheckNumberMatch : c.namesCheckNumberDifferent,

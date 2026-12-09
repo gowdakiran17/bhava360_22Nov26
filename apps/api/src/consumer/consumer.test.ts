@@ -752,7 +752,7 @@ it('serves live Baby names for the session-owned active child without sending na
         pairingText: {
           supportive: '{a} and {b} are natural friends in this tradition, so this pairing can feel supportive.',
           steady: '{a} and {b} sit side by side without a strong pull either way, so this pairing can feel steady.',
-          care: '{a} and {b} are not natural friends in this tradition. That may only mean the name has its own flavour. Meaning, sound and what your family loves can matter more.',
+          care: '{a} and {b} form a pairing to take care with in this tradition. Meaning and sound can matter more than the number.',
         },
         themes: {
           expression: jupiter, lifePath: jupiter,

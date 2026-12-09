@@ -50,6 +50,9 @@ export const onboardingNativeReview = { kn: 'pending', hi: 'pending' } as const;
 // Kannada and Hindi Life areas and Planning copy is draft pending native review.
 export const areasNativeReview = { kn: 'draft', hi: 'draft' } as const;
 
+// TODO-native-review: Kannada and Hindi Baby Names report copy.
+export const babyNamesReportNativeReview = { kn: 'pending', hi: 'pending' } as const;
+
 const baseCatalogues = {
   en: { ...en, ...onboardingEn, ...areasEn, ...transitsEn, ...chartTransitsEn, ...chartPeriodsEn, ...chartReadingEn, ...askEn, ...reportsEn, ...planningPanchangEn, ...planningPlannerEn, ...planningFestivalsEn, ...planningDates.en, ...meHomeMoreEn, ...legalCopy.en },
   kn: { ...kn, ...onboardingKn, ...areasKn, ...transitsKn, ...chartTransitsKn, ...chartPeriodsKn, ...chartReadingKn, ...askKn, ...reportsKn, ...planningPanchangKn, ...planningPlannerKn, ...planningFestivalsKn, ...planningDates.kn, ...meHomeMoreKn, ...legalCopy.kn } satisfies Record<keyof (typeof en & typeof onboardingEn & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn & typeof legalCopy.en), string>,

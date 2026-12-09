@@ -6,7 +6,7 @@ import { expect, it, vi } from 'vitest';
 import { resolveBirth } from '@bhava360/core';
 import { buildBabyNames, checkBabyName } from './baby-names';
 import { loadNameSuggestions } from './baby-names-data';
-import { namingSounds } from './naming-sounds';
+import { namingSoundLabels, namingSounds } from './naming-sounds';
 
 const timeZone = 'Asia/Kolkata';
 const kabir = {
@@ -206,4 +206,19 @@ it('uses pada-level signs and treats unconfirmed ambiguous Roman initials as sou
   expect(plainT.check?.report.spellings.map(row => row.spelling)).toEqual(['Tharun']);
   const script = await checkBabyName(dev, new Set([sound]), true, 'test', { name: 'सत्य', pada: 2 });
   expect(script.check).toMatchObject({ soundMatch: true, report: { vedic: { soundAlike: false } } });
+});
+
+it('has native-review display forms for every Roman sound without changing the match tokens', () => {
+  const table = namingSounds();
+  const tokens = [...new Set(Object.values(table).flat())].sort();
+  for (const [locale, script, hasta, shatabhisha] of [
+    ['kn', /\p{Script=Kannada}/u, ['ಪೂ', 'ಷ', 'ಣ', 'ಠ'], ['ಗೋ', 'ಸಾ', 'ಸೀ', 'ಸೂ']],
+    ['hi', /\p{Script=Devanagari}/u, ['पू', 'ष', 'ण', 'ठ'], ['गो', 'सा', 'सी', 'सू']],
+  ] as const) {
+    const labels = namingSoundLabels(locale);
+    expect(Object.keys(labels).sort()).toEqual(tokens);
+    expect(Object.values(labels).every(label => script.test(label))).toBe(true);
+    expect(table.hasta.map(token => labels[token])).toEqual(hasta);
+    expect(table.shatabhisha.map(token => labels[token])).toEqual(shatabhisha);
+  }
 });

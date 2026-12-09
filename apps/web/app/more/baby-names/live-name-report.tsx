@@ -4,6 +4,7 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import { GlyphIcon } from '@bhava360/ui';
 import type { BabyNameCheckDTO } from '../../../../api/src/consumer/baby-names';
 import { Action, Mandala, Note } from './chrome';
+import { useSoundLabel } from './sound-labels';
 import { format, type Copy } from './copy';
 
 export type CheckedName = { name: string; check: NonNullable<BabyNameCheckDTO['check']> };
@@ -20,7 +21,8 @@ function toneText(c: Copy, tone: Pairing['tone']) {
 
 function soundText(c: Copy, vedic: Report['vedic']) {
   if (!vedic) return c.comingSoon;
-  if (vedic.soundAlike && vedic.namePada) return c.rptSoundAlike;
+  if (vedic.namePada && !vedic.sameStar) return c.rptAnotherStar;
+  if (vedic.soundAlike && vedic.sameStar) return c.rptSoundAlike;
   return vedic.match === 'exact' ? c.rptExact : vedic.match === 'star' ? vedic.timeKnown ? c.rptSameStar : c.rptStarFit.replace('{star}', vedic.star)
     : vedic.match === 'sign' ? c.rptSameMoon : c.rptDifferent;
 }
@@ -39,6 +41,7 @@ export function NameReportSummary({ locale, value, onOpen }: {
   locale: Locale; value: CheckedName; onOpen: () => void;
 }) {
   const c = catalogue(locale);
+  const soundLabel = useSoundLabel();
   const { vedic, numbers } = value.check.report;
   const pada = vedic?.namePada;
   return <section className="names-panel rpt-summary" aria-label={c.rptTitle}>
@@ -49,7 +52,7 @@ export function NameReportSummary({ locale, value, onOpen }: {
     <div className="rpt-summary-row">
       <GlyphIcon name="moon" size={17} />
       <span>{pada ? format(vedic?.soundAlike ? c.rptNameSoundsLike : c.rptFromPada, {
-        sound: pada.sound, pada: pada.pada, n: pada.pada, star: pada.star, name: value.name,
+        sound: soundLabel(pada.sound), pada: pada.pada, n: pada.pada, star: pada.star, name: value.name,
       }) : vedic ? soundText(c, vedic) : c.comingSoon}</span>
       <SoundTag c={c} vedic={vedic} />
     </div>
@@ -94,19 +97,18 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
   locale: Locale; child: string; value: CheckedName; onSeeNames: () => void; onAnother: () => void;
 }) {
   const c = catalogue(locale);
+  const soundLabel = useSoundLabel();
   const { name, check } = value;
   const { vedic, numbers: n, themes, spellings, pairingText } = check.report;
   const pada = vedic?.namePada;
   const sign = vedic && `${vedic.moonSign.rashi} (${vedic.moonSign.name})`;
   const childPada = vedic?.childPada;
-  const childSound = vedic?.childSound;
+  const childToken = vedic?.childSound;
+  const childSound = childToken && soundLabel(childToken);
   const pairings = [
-    { label: c.rptPairLife, fit: c.rptFitLife, value: n.lifePath.value, pair: n.lifePathPairing },
-    { label: c.rptPairDay, fit: c.rptFitDay, value: n.birthday.value, pair: n.birthdayPairing },
+    { label: c.rptPairLife, fit: c.rptFitLife, steady: c.rptFit3Steady, care: c.rptFit3Care, value: n.lifePath.value, pair: n.lifePathPairing },
+    { label: c.rptPairDay, fit: c.rptFitDay, steady: c.rptFit4Steady, care: c.rptFit4Care, value: n.birthday.value, pair: n.birthdayPairing },
   ];
-  const pairSummary = (label: string, value: number | null, pair: Pairing) => format(c.rptPairSummary, {
-    label, a: n.expression.value ?? '—', b: value ?? '—', tone: toneText(c, pair.tone),
-  });
   const dates = (date: string, timeZone: string) => new Intl.DateTimeFormat(locale, {
     day: 'numeric', month: 'short', year: 'numeric', timeZone,
   }).format(new Date(date));
@@ -122,14 +124,30 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
   const heroText = heroTone && {
     supportive: c.rptHeroSupportive, steady: c.rptHeroSteady, care: c.rptHeroCare,
   }[heroTone];
-  const heroSound = pada
-    ? format(vedic?.soundAlike ? c.rptNameSoundsLike : c.rptNameBegins, { name, sound: pada.sound, n: pada.pada, star: pada.star })
+  const otherStar = vedic && pada && !vedic.sameStar;
+  const soundLine = pada && vedic
+    ? otherStar
+      ? format(vedic.soundAlike ? c.rptOtherStarClose : c.rptOtherStarBegins, {
+          name, sound: soundLabel(pada.sound), otherStar: pada.star, star: vedic.star,
+        })
+      : format(vedic.soundAlike ? c.rptNameSoundsLike : c.rptNameBegins, {
+          name, sound: soundLabel(pada.sound), n: pada.pada, star: pada.star,
+        })
     : format(c.rptHeroSoundUnknown, { name });
-  const heroMatch = childSound && pada ? format(
+  const heroMatch = childSound && pada && !otherStar ? format(
     vedic?.match === 'exact' ? c.rptHeroExactSound
-      : vedic?.soundAlike && childSound === pada.sound ? c.rptHeroCloseSound : c.rptHeroOtherSound,
+      : vedic?.soundAlike && childToken === pada.sound ? c.rptHeroCloseSound : c.rptHeroOtherSound,
     { sound: childSound },
   ) : null;
+  const childPadaValues = childPada && childSound && vedic
+    ? { star: vedic.star, pada: childPada, sound: childSound } : null;
+  const reviewTone = heroTone === 'steady' || heroTone === 'care' ? heroTone : null;
+  const alternatePadaTakeaway = reviewTone && childPadaValues && vedic?.sameStar && pada && pada.pada !== childPada
+    ? format(reviewTone === 'steady' ? c.rptTakeawaySteady : c.rptTakeawayCare, { name, ...childPadaValues })
+    : null;
+  const otherStarTakeaway = reviewTone && otherStar && vedic
+    ? format(reviewTone === 'steady' ? c.rptTakeawayOtherSteady : c.rptTakeawayOtherCare, { name, star: vedic.star })
+    : null;
   const [year, month, day] = n.birthDate.split('-');
   const [monthSteps, daySteps, yearSteps] = n.components;
   const componentSum = [daySteps, monthSteps, yearSteps].map(chain => chain.at(-1)).join(' + ');
@@ -139,7 +157,12 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
     <section className="names-panel rpt-card rpt-hero">
       <p className="names-eyebrow">{format(c.rptChecked, { child })}</p>
       <h2 className="display" lang="en">{name}</h2>
-      <p>{heroSound}{heroMatch && <> {heroMatch}</>}{heroText && <> {heroText}</>}</p>
+      <p>{alternatePadaTakeaway ?? otherStarTakeaway ?? <>
+        {soundLine}{heroMatch && <> {heroMatch}</>}{heroText && <> {heroText}</>}
+      </>}
+        {otherStarTakeaway && childPadaValues && <> {format(c.rptTryChildSound, childPadaValues)}</>}
+      </p>
+      {otherStarTakeaway && <p>{soundLine}</p>}
       <div className="rpt-boxes">
         <div className="rpt-box"><span>{c.rptVedic}</span><SoundTag c={c} vedic={vedic} /></div>
         <div className="rpt-box"><span>{c.rptNumerology}</span><ToneTag c={c} pairing={n.lifePathPairing} /></div>
@@ -160,19 +183,17 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
           const childTile = tile.pada === childPada;
           const nameTile = pada?.starId === tile.starId && pada.pada === tile.pada;
           return <div className="rpt-box" key={tile.pada} data-child={childTile || undefined} data-name={nameTile || undefined}>
-            <span>{format(c.namesPada, { n: tile.pada })}</span><b>{tile.sound}</b>
+            <span>{format(c.namesPada, { n: tile.pada })}</span><b>{soundLabel(tile.sound)}</b>
             {childTile && <small>{c.rptYourChild}</small>}
             {nameTile && <small lang="en">{name}</small>}
           </div>;
         })}</div>
-        {pada && <Note>{format(vedic?.soundAlike ? c.rptNameSoundsLike : c.rptNameBegins, {
-          name, sound: pada.sound, n: pada.pada, star: pada.star,
-        })}</Note>}
-        {pada && vedic.sameMoonSign && <Note>{format(c.rptSoundMoon, { sound: pada.sound, sign })}</Note>}
+        {pada && <Note>{soundLine}</Note>}
+        {pada && vedic.sameMoonSign && <Note>{format(c.rptSoundMoon, { sound: soundLabel(pada.sound), sign })}</Note>}
         <h3>{c.rptTraditionHeading}</h3>
         <p>{c.rptTradition}</p>
         {childSound && childPada && <p>{format(c.rptChildPadaLine, { childSound, childPada })}
-          {pada && vedic.sameStar && <> {format(c.rptSoundOtherPada, { sound: pada.sound, n: pada.pada })}</>}</p>}
+          {pada && vedic.sameStar && <> {format(c.rptSoundOtherPada, { sound: soundLabel(pada.sound), n: pada.pada })}</>}</p>}
         {vedic.timing && childPada ? <Note>{format(c.rptTimeWindow, {
           date: dates(vedic.timing.birth, vedic.timing.timeZone),
           n: childPada,
@@ -276,12 +297,15 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
     <section className="names-panel rpt-card">
       <h2>{c.rptConsider}</h2>
       {childSound && pada && vedic?.sameStar && pada.pada !== childPada &&
-        <Note>{format(c.rptConsiderPada, { childSound, sound: pada.sound, n: pada.pada })}</Note>}
+        <Note>{format(c.rptConsiderPada, { childSound, sound: soundLabel(pada.sound), n: pada.pada })}</Note>}
       {n.vowels.value !== null && n.consonants.value !== null && n.lifePath.value !== null &&
         <Note>{format(c.rptSeparate, { a: n.vowels.value, b: n.consonants.value, c: n.lifePath.value })}</Note>}
       <Note>{c.rptFamily}</Note>
-      {pairings.filter(({ pair }) => pair && pair.tone !== 'supportive').map(({ label, value, pair }) =>
-        <Note key={label}>{pairSummary(label, value, pair!)}</Note>)}
+      {pairings.map(({ label, value, pair, steady, care }) => pair && pair.tone !== 'supportive' &&
+        <Note key={label}><span className="rpt-consider-pair">
+          <span>{format(pair.tone === 'steady' ? steady : care, { a: n.expression.value ?? '—', b: value ?? '—' })}</span>
+          <ToneTag c={c} pairing={pair} />
+        </span></Note>)}
       {childSound && <Action onClick={onSeeNames}>{format(c.rptSeeNames, { sound: childSound })}</Action>}
     </section>
 

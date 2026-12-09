@@ -1407,8 +1407,10 @@
 .rpt-letters > div[data-vowel] { background: var(--names-selection); }
 .rpt-letters dd { color: var(--goldtext); font-weight: 750; }
 .rpt-legend { display: flex; gap: 4px; flex-wrap: wrap; }
-.rpt-components { text-wrap: balance; }
-.rpt-components > span { display: inline-block; white-space: nowrap; }
+.rpt-components { display: flex; flex-wrap: nowrap; align-items: stretch; gap: .25em; font-size: var(--fs-small); line-height: 1.5; white-space: nowrap; overflow-x: auto; }
+.rpt-components > span { flex: none; }
+.rpt-consider-pair { display: flex; align-items: center; gap: 8px; }
+.rpt-consider-pair .rpt-tag { flex-shrink: 0; }
 .rpt-pair p { margin-top: 4px; }
 .rpt-theme { display: flex; gap: 8px; align-items: start; }
 .rpt-spelling small { display: block; }

@@ -7,6 +7,7 @@ import { EmptyState, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
 import type { BabyNamesDTO } from '../../../../api/src/consumer/baby-names';
 import { SignInCard } from '../../signin/sign-in-card';
 import type { View } from './baby-names';
+import { SoundLabels } from './sound-labels';
 import { LiveNamesView } from './live-view';
 import './names.css';
 import { Action } from './chrome';
@@ -43,7 +44,9 @@ const initial: Load = {
 export function LiveBabyNames({
   locale,
   view,
+  soundLabels = {},
 }: {
+  soundLabels?: Record<string, string>;
   locale: Locale;
   view: View;
 }) {
@@ -169,19 +172,21 @@ export function LiveBabyNames({
 
   return (
     <>
-      <LiveNamesView
-        key={load.data?.profileId ?? ''}
-        locale={locale}
-        initial={view}
-        data={load.data}
-        gender={childId ? genderByChild[childId] ?? load.profiles.find(item => item.id === childId)?.gender ?? '' : ''}
-        onGenderChange={gender => {
-          if (childId) setGenderByChild(previous => ({ ...previous, [childId]: gender }));
-        }}
-        unavailable={load.data ? null : unavailable}
-        openProfiles={openProfiles}
-        openPreview={() => setPreview({})}
-      />
+      <SoundLabels.Provider value={soundLabels}>
+        <LiveNamesView
+          key={load.data?.profileId ?? ''}
+          locale={locale}
+          initial={view}
+          data={load.data}
+          gender={childId ? genderByChild[childId] ?? load.profiles.find(item => item.id === childId)?.gender ?? '' : ''}
+          onGenderChange={gender => {
+            if (childId) setGenderByChild(previous => ({ ...previous, [childId]: gender }));
+          }}
+          unavailable={load.data ? null : unavailable}
+          openProfiles={openProfiles}
+          openPreview={() => setPreview({})}
+        />
+      </SoundLabels.Provider>
       <Sheet open={Boolean(preview)} title={c.birthPreview} closeLabel={c.closeSheet}
         onClose={() => setPreview(undefined)}>
         {preview && <>

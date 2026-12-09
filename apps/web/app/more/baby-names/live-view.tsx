@@ -6,6 +6,7 @@ import { BottomNav, GlyphIcon, SegmentedControl, Sheet } from '@bhava360/ui';
 import { consumerFetch } from '../../../lib/consumer-fetch';
 import { addSaved, listSaved, removeSaved, savedChangeEvent, type SavedItems } from '../../saved/store';
 import { Action, Consent, FilterChip, Mandala, Note, Pill, Row } from './chrome';
+import { useSoundLabel } from './sound-labels';
 import { format } from './copy';
 import { LiveNameReport, type CheckedName } from './live-name-report';
 import { LiveNameCheck } from './live-name-check';
@@ -33,6 +34,7 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
   onGenderChange: (gender: GenderChoice) => void;
 }) {
   const c = catalogue(locale);
+  const soundLabel = useSoundLabel();
   const copy = brandsNamesCopy(locale);
   const [view, setView] = useState<View>(initial === 'results' ? 'input' : initial);
   const [mode, setMode] = useState<'born' | 'due'>('born');
@@ -218,9 +220,9 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
               setPada(index + 1);
               resetFilters();
             }}>{sounds.indexOf(option) === sounds.lastIndexOf(option)
-              ? option
-              : option + ' · ' + format(c.namesPada, { n: index + 1 })}</FilterChip>
-          : <Pill key={option}>{option}</Pill>)}
+              ? soundLabel(option)
+              : soundLabel(option) + ' · ' + format(c.namesPada, { n: index + 1 })}</FilterChip>
+          : <Pill key={option}>{soundLabel(option)}</Pill>)}
       </div>
     </section>;
   }
@@ -322,9 +324,9 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
           })}</Note>}
           {!selectedSound && <Note>{c.namesLiveChooseSound}</Note>}
           {selectedSound && (!availableNames ? <Note>{copy.namesNoDictionary}</Note> : <>
-            {rareSound && <Note>{format(c.namesRareStartingSound, { sound: selectedSound })}
+            {rareSound && <Note>{format(c.namesRareStartingSound, { sound: soundLabel(selectedSound) })}
               {soundAlternatives.length > 0 && <> {format(c.namesRareAlternatives, {
-                alternatives: soundAlternatives.join(', '),
+                alternatives: soundAlternatives.map(soundLabel).join(', '),
               })}</>}
             </Note>}
             <div className="names-result-tools">
