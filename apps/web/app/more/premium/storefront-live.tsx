@@ -15,11 +15,13 @@ export function LiveStorefront({ screen, locale }: { screen: 'hub' | 'preview'; 
   const summary = display?.kind === 'year' ? display.summary : undefined;
   const account = <>
     <PlanningFeedState locale={locale} live={live} />
-    {live.profiles.length > 1 && <label>{c.settingsProfiles}{' '}
-      <select value={live.active ?? ''} onChange={event => void live.select(event.target.value)}>
-        {live.profiles.map(profile => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
-      </select>
-    </label>}
+    {live.active && <div className="premium-profile">
+      {live.profiles.length > 1 ? <label>{c.settingsProfiles}{' '}
+        <select value={live.active} onChange={event => void live.select(event.target.value)}>
+          {live.profiles.map(profile => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
+        </select>
+      </label> : <span>{live.profiles.find(profile => profile.id === live.active)?.name}</span>}
+    </div>}
   </>;
   return <Storefront screen={screen} locale={locale} live account={account}
     reading={summary?.lines.length ? summary.ai

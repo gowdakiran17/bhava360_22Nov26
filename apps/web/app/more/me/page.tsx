@@ -21,7 +21,7 @@ export default async function MePage({
     preferences.get('bhava-lang')?.value,
     requestHeaders.get('accept-language') ?? '',
   );
-  if (view === 'details') return <LiveMe locale={locale} />;
+  if (!view || view === 'details') return <LiveMe locale={locale} />;
   const selected = view && ['privacy', 'notifications', 'edit', 'devices', 'export', 'delete', 'deleted'].includes(view)
     ? view as SettingsView : 'home';
   return <LiveAccountSettings locale={locale} view={selected} />;

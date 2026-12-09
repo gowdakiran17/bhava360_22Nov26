@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 import { accountPremiumCopy, catalogue } from '../packages/i18n/src';
 
 const routes = [
-  ['/more/me', 'Me & settings'],
+  ['/more/me?view=settings', 'Me & settings'],
   ['/more/me/family', 'Profiles'],
   ['/more/me?view=edit', 'Edit Asha'],
   ['/more/me?view=notifications', 'Notifications'],
@@ -75,9 +75,9 @@ test('reviews Account, Premium and Legal in both themes on a synthetic account',
         await page.screenshot({ path: info.outputPath(theme + '-' + index + '.png'), scale: 'css' });
       }
       for (const [route, trigger, dialog] of [
-        ['/more/me', 'Language', 'Language'],
-        ['/more/me', 'Theme', 'Theme'],
-        ['/more/me', 'Sign out', 'Sign out'],
+        ['/more/me?view=settings', 'Language', 'Language'],
+        ['/more/me?view=settings', 'Theme', 'Theme'],
+        ['/more/me?view=settings', 'Sign out', 'Sign out'],
         ['/more/premium', 'Continue · ₹1,499 a year (sample)', 'Test build'],
         ['/more/me?view=delete', 'Delete my account', 'Delete account'],
       ] as const) {
@@ -89,7 +89,7 @@ test('reviews Account, Premium and Legal in both themes on a synthetic account',
       }
     }
 
-    await page.goto('/more/me');
+    await page.goto('/more/me?view=settings');
     await expect(page.getByRole('heading', { name: 'Asha' })).toBeVisible();
     const labels = await page.locator('.account-row strong').allTextContents();
     expect(labels).toEqual(['Profiles', 'Language', 'Theme', 'Notifications', 'Premium', 'Signed-in devices',
@@ -102,7 +102,7 @@ test('reviews Account, Premium and Legal in both themes on a synthetic account',
     await expect(page.getByRole('heading', { name: 'Dev' })).toBeVisible();
     await context.setOffline(false);
     for (const locale of ['kn', 'hi'] as const) {
-      await page.goto('/more/me?lang=' + locale);
+      await page.goto('/more/me?view=settings&lang=' + locale);
       await expect(page.locator('main')).toHaveAttribute('lang', locale);
       await expect(page.getByRole('heading', { name: accountPremiumCopy[locale]['me.title'] })).toBeVisible();
     }
