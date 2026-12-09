@@ -44,6 +44,7 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
     }),
     tone: person.tone ?? undefined,
     detail: person.note,
+    profileId: person.id === data?.profileId ? undefined : person.id,
   })) : life?.actions;
   const direction = ({
     east: c.homeV14DirEast, west: c.homeV14DirWest,
@@ -80,7 +81,24 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
     ? fill(area === 'family' ? c.homeV14KeepClearCeremony : c.homeV14KeepClear, {
       first: formatRange(blocked[0]), second: formatRange(blocked[1]),
     }) : undefined;
+  const sky = data?.feed?.panchang;
+  const sunrise = sky?.rise ?? panchang?.sunriseUtc;
+  const sunset = sky?.set ?? panchang?.sunsetUtc;
+  const rahu = data?.feed?.times?.traditional?.rahuKaal ?? panchang?.windows?.rahu;
+  const star = sky?.nakshatra.name ?? panchang?.nakshatra.name;
+  const panchangRows = [
+    { label: c.homeFigSunTimes, value: sunrise && sunset ? at(new Date(sunrise)) + ' · ' + at(new Date(sunset)) : c.comingSoon },
+    { label: c.homeTithi, value: tithi ?? c.comingSoon },
+    { label: c.homeV14PanchangStar, value: star ?? c.comingSoon },
+    { label: c.panRahu, value: rahu && formatRange ? formatRange(rahu) : c.comingSoon },
+  ];
   return {
+    panchangRows: sky || panchang ? panchangRows : undefined,
+    moment: localTime && zone ? at(new Date(localTime)) : undefined,
+    sadeSati: data?.feed?.saturn?.phase ? {
+      title: life?.season?.saturnTitle ?? c.chartSaturn,
+      detail: life?.season?.saturn ?? data.feed.saturn.phaseReading ?? undefined,
+    } : undefined,
     ...legacy, area, lowData, unknown, moonUncertain: life?.moonUncertain, city, hold: life?.hold, actions, keepClear,
     practices: life?.practices, prompts: life?.prompts, hora: life?.hora ?? undefined, weekNote: life?.weekNote,
     day: {
@@ -101,7 +119,8 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
     }),
     times: legacy.times && !lowData ? {
       ...legacy.times,
-      rows: timingRows?.filter(row => row.current || !row.past).slice(0, 4) ?? [],
+      rows: [...(timingRows?.filter(row => row.current || !row.past).slice(0, 4) ?? []),
+        ...calendarRows.filter(row => ['rahu', 'yama', 'gulika'].includes(row.id))],
       full: [...(timingRows ?? []), ...calendarRows],
       bands: timingRows ?? [],
     } : undefined,

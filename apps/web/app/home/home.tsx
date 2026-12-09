@@ -1,7 +1,8 @@
 'use client';
 import { useNotifications } from '../notifications/sheet';
 import { useDailyView } from '../../lib/use-daily-view';
-import { localizedDateTime } from '../../lib/time-range';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { localizedDateTime, timeRangeFormatter } from '../../lib/time-range';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
@@ -19,16 +20,42 @@ import { DayView } from './day-view';
 import { HomePicker } from './picker';
 import { areaOptions, homeQuery, readHomeChoice, visitProfile, writeHomeChoice, type Area, type HomeChoice } from './choice';
 import { liveDayView } from './day-live';
-import { homeShareText, remindHomeDay, shareHomeDay } from './day-actions';
+import { remindHomeDay, shareHomeDay } from './day-actions';
 import { Sheet } from '@bhava360/ui';
+import { ReminderSet, ShareToday, TimingLocation, type ReminderLead } from './home-sheets';
+import { NowTimes } from './now';
+import { liveNow } from './now-live';
 import { savedConsumer } from '../../lib/consumer-device';
 import type { PanchangDTO } from '../../../api/src/consumer/panchang';
+import { usePlanningPreference } from '../planning/reminders';
 import { SignInCard } from '../signin/sign-in-card';
 import { onboardingLinks } from '../welcome/navigation';
 import './home.css';
 
 type State = 'loading' | 'empty' | 'error' | 'ready';
-type Profile = { id: string; name: string };
+type Profile = { id: string; name: string; detail?: string; relation?: string };
+type ProfileRow = {
+  id: string;
+  display_name: string;
+  relation?: string;
+  local_date?: string;
+  time_precision?: string;
+  birth_city?: Partial<Record<Locale, string>>;
+};
+function displayProfile(row: ProfileRow, locale: Locale): Profile {
+  const c = catalogue(locale);
+  const relations: Record<string, string> = {
+    self: c.peopleSelf, partner: c.peoplePartner, parent: c.peopleParent,
+    sibling: c.peopleSibling, child: c.peopleChild, friend: c.peopleFriend,
+  };
+  const date = row.local_date && localizedDateTime(locale, { dateStyle: 'medium', timeZone: 'UTC' })(new Date(row.local_date + 'T12:00:00Z'));
+  return {
+    id: row.id, name: row.display_name,
+    relation: row.relation ? relations[row.relation] ?? c.peopleOther : undefined,
+    detail: [date, row.birth_city?.[locale], row.time_precision === 'unknown' ? c.homeFigNoTime : undefined]
+      .filter(Boolean).join(' · '),
+  };
+}
 interface View {
   state: State;
   data: HomeDTO | null;
@@ -39,6 +66,7 @@ interface View {
   cached?: PanchangDTO;
   recent?: string[];
   auth?: 'signed-in' | 'signed-out';
+  offline?: boolean;
 }
 const initial: View = {
   state: 'loading',
@@ -48,6 +76,9 @@ const initial: View = {
 };
 type Props = { locale: Locale };
 export function Home(props: Props) {
+  const router = useRouter();
+  const nowOpen = useSearchParams().get('view') === 'now';
+  const openedNowFromHome = useRef(false);
   const [revision, refresh] = useState(0);
   const [changing, setChanging] = useState(false);
   const retry = useCallback(() => refresh(value => value + 1), []);
@@ -61,6 +92,7 @@ export function Home(props: Props) {
     const id = ++current.current,
       abort = new AbortController();
     const signal = abort.signal;
+    let offline = false;
     async function get(path: string) {
       const res = await consumerFetch(path, {
         cache: 'no-store',
@@ -68,10 +100,11 @@ export function Home(props: Props) {
         refreshDevice: path.startsWith('home?') && revision > 0,
       }, props.locale);
       if (!res.ok) throw res.status;
+      if (res.headers.has('x-bhava-offline')) offline = true;
       return res.json();
     }
-    function loadPanchang(profileId: string) {
-      void get('panchang').then((cached: PanchangDTO) => {
+    function loadPanchang(profileId: string, day?: string) {
+      void get(day ? 'panchang?date=' + encodeURIComponent(day) : 'panchang').then((cached: PanchangDTO) => {
         if (id === current.current && cached.profileId === profileId) setView(view => ({ ...view, cached }));
       }).catch(() => {});
     }
@@ -81,7 +114,7 @@ export function Home(props: Props) {
       try {
         const [session, rows]: [
           { active_profile_id: string | null },
-          { id: string; display_name: string }[],
+          ProfileRow[],
         ] = await Promise.all([get('session'), get('profiles')]);
         const active = session.active_profile_id;
         profileId = active;
@@ -91,7 +124,7 @@ export function Home(props: Props) {
         const cached = savedConsumer<PanchangDTO>('panchang', props.locale);
         const base = {
           auth: 'signed-in' as const,
-          profiles: rows.map((r) => ({ id: r.id, name: r.display_name })),
+          profiles: rows.map(row => displayProfile(row, props.locale)),
           active, choice, area, cached: cached?.profileId === active ? cached : undefined,
           recent: active ? visitProfile(localStorage, active) : [],
         };
@@ -99,7 +132,13 @@ export function Home(props: Props) {
         setView(v => v.state === 'ready' && v.active === active && v.area === area
           ? { ...v, ...base }
           : { ...base, data: null, state: active ? 'loading' : 'empty' });
-        if (!base.active || choice === null) {
+        if (active) void get('profiles?places=1').then((details: ProfileRow[]) => {
+          if (id === current.current && Array.isArray(details) && details.some(profile => profile.id === active)) {
+            base.profiles = details.map(row => displayProfile(row, props.locale));
+            setView(view => view.active === active ? { ...view, profiles: base.profiles } : view);
+          }
+        }).catch(() => {});
+        if (!base.active || choice === null && !nowOpen) {
           setChanging(false);
           return;
         }
@@ -109,8 +148,10 @@ export function Home(props: Props) {
             throw 503;
           }
           setChanging(false);
-          setView({ ...base, data, state: data.feed ? 'ready' : 'empty' });
-          if ((!area || !data.feed) && !base.cached) loadPanchang(base.active);
+          setView({ ...base, data, offline, state: data.feed ? 'ready' : 'empty' });
+          if (!base.cached || base.cached.localDate !== data.localDate || nowOpen) {
+            loadPanchang(base.active, data.localDate);
+          }
         }
       } catch (e) {
         if (id === current.current) {
@@ -129,13 +170,13 @@ export function Home(props: Props) {
       ++current.current;
       abort.abort();
     };
-  }, [revision, props.locale]);
+  }, [revision, props.locale, nowOpen]);
   async function select(id: string) {
     if (pending.current || id === view.active) return;
     ++current.current;
     pending.current = true;
     setChanging(true);
-    setView((v) => ({ ...v, active: null, data: null, state: 'loading' }));
+    setView((v) => ({ ...v, active: null, data: null, cached: undefined, state: 'loading' }));
     try {
       const response = await consumerFetch(
         'profiles/' + encodeURIComponent(id) + '/switch',
@@ -157,7 +198,7 @@ export function Home(props: Props) {
   return (
     <HomeView
       {...props}
-      view={changing ? { ...view, state: 'loading', active: null, data: null } : view}
+      view={changing ? { ...view, state: 'loading', active: null, data: null, cached: undefined } : view}
       select={select}
       choose={choice => {
         if (!view.active) return;
@@ -173,6 +214,16 @@ export function Home(props: Props) {
         retry();
       }}
       retry={retry}
+      nowOpen={nowOpen}
+      onNow={() => {
+        openedNowFromHome.current = true;
+        router.push('/?view=now&lang=' + props.locale);
+      }}
+      onBack={() => {
+        if (openedNowFromHome.current) router.back();
+        else router.replace('/?lang=' + props.locale);
+        openedNowFromHome.current = false;
+      }}
     />
   );
 }
@@ -183,25 +234,35 @@ export function HomeView({
   select,
   choose,
   selectArea,
-  retry,
+  retry, nowOpen, onNow, onBack,
 }: Props & {
   view: View;
   select: (id: string) => void;
   choose?: (choice: HomeChoice) => void;
   selectArea?: (area: Area) => void;
   retry: () => void;
+  nowOpen?: boolean;
+  onNow?: () => void;
+  onBack?: () => void;
 }) {
   const c = catalogue(locale);
   const [switching, setSwitching] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [pickingAgain, setPickingAgain] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  const [shareName, setShareName] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
+  const [reminderOpen, setReminderOpen] = useState(false);
+  const [lead, setLead] = useState<ReminderLead>(20);
+  const [, saveHomeReminder] = usePlanningPreference(view.active, 'home-reminder');
+  const [selectedCity, setSelectedCity] = usePlanningPreference(view.active, 'timing-city');
+  const reminders = useRef(new Map<string, () => void>());
   const [status, setStatus] = useState<string>();
   const [nowUtc, setNowUtc] = useState<string>();
-  const notices = useNotifications(locale, view.active);
+  const notices = useNotifications(locale, view.active, { showInboxLink: true });
   const { data, state } = view;
   const instant = nowUtc && (!data || Date.parse(nowUtc) >= Date.parse(data.instantUtc)) ? nowUtc : data?.instantUtc;
   const model = liveDayView(data, view.cached, locale, view.area, instant);
+  const nowTimes = liveNow(data, view.cached, locale, instant);
   const refetched = useRef({ key: '', at: 0 });
   useEffect(() => {
     if (!data?.feed) return;
@@ -241,27 +302,26 @@ export function HomeView({
   const displayInstant = instant ?? view.cached?.instantUtc;
   const displayZone = data?.timeZone ?? view.cached?.timeZone;
   const moment = displayInstant && localizedDateTime(locale, { hour: 'numeric', timeZone: displayZone })(new Date(displayInstant));
-  const picking = !!name && !!choose && (editing || view.choice === null);
+  const picking = !!name && !!choose && (view.choice === null || pickingAgain);
   const recent = (view.recent ?? []).filter(id => id !== view.active)
     .flatMap(id => view.profiles.filter(profile => profile.id === id)).slice(0, 2);
   const next = data?.feed?.lifeArea?.nextStartDay;
   const shareLine = data?.feed?.lifeArea?.headline;
-  const remind = next && shareLine ? {
-    label: fill(c.homeV14RemindOn, {
-      day: new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: displayZone }).format(new Date(next.startUtc)),
-      time: localizedDateTime(locale, { hour: 'numeric', timeZone: displayZone })(new Date(Date.parse(next.startUtc) - 15 * 60000)),
-    }),
-    onClick: () => {
-      void remindHomeDay(next, c.homeV14ReminderTitle, shareLine)
-        .then(() => setStatus(fill(c.homeV14RemindSet, { time: localizedDateTime(locale, {
-          hour: 'numeric', timeZone: displayZone,
-        })(new Date(Date.parse(next.startUtc) - 15 * 60000)) })))
-        .catch(() => setStatus(c.homeV14RemindError));
-    },
+  const clock = localizedDateTime(locale, { hour: 'numeric', timeZone: displayZone });
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: displayZone });
+  const shortDate = localizedDateTime(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: displayZone });
+  const nextWindow = next && displayZone ? timeRangeFormatter(locale, displayZone)(next, true) : undefined;
+  const reminderKey = view.active && next ? view.active + ':' + next.startUtc : undefined;
+  const defaultReminder = next && new Date(Date.parse(next.startUtc) - 20 * 60000);
+  const remind = defaultReminder && shareLine ? {
+    label: fill(c.homeV14RemindOn, { day: weekday.format(defaultReminder), time: clock(defaultReminder) }),
+    onClick: () => setReminderOpen(true),
   } : undefined;
+  if (nowOpen && onBack) return <NowTimes locale={locale} model={nowTimes}
+    loading={state === 'loading'} retry={state === 'error' || state === 'empty' ? retry : undefined} back={onBack} />;
   if (picking) return <div className="home-feed v14-home" data-picker>
     <HomePicker locale={locale} initial={view.choice ?? { areas: [], topics: [] }} onSave={choice => {
-      setEditing(false);
+      setPickingAgain(false);
       choose(choice);
     }} />
   </div>;
@@ -281,7 +341,7 @@ export function HomeView({
       {displayDate && <p>{new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
         weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
       }).format(new Date(displayDate + 'T12:00:00Z'))}
-        {' · '}{model.city}{moment && ' · ' + moment}{model.chips?.[0] && ' · 🌘 ' + model.chips[0]}</p>}
+        {' · '}{model.city && <button type="button" className="today-action" onClick={() => setLocationOpen(true)} disabled={view.offline}>📍 {model.city}</button>}{moment && ' · ' + moment}{model.chips?.[0] && ' · 🌘 ' + model.chips[0]}</p>}
       {data?.feed?.lifeArea?.festival && <span className="v14-chip v14-festival">{data.feed.lifeArea.festival}</span>}
       <div className="v14-area-chips" role="group" aria-label={c.homeV14ChipsAria}>
         {view.choice?.areas.map(area => <button type="button" className="v14-chip" key={area}
@@ -290,27 +350,55 @@ export function HomeView({
       </div>
     </header> : <Hero greeting={c.appName} detail={null} art={<span className="today-sun" aria-hidden="true" />}
       bar={<AppBar {...bar} appName={c.appName} />} />}
+    {view.offline && <p className="v14-dashed" role="status">{c.offlineTitle}</p>}
     {view.auth === 'signed-out' ? <SignInCard locale={locale} /> : addFirst ?
       <div className="home-add-first"><Card>
         <span className="home-add-first-icon"><GlyphIcon name="plus" size={24} /></span>
         <h2>{c.homeAddFirstTitle}</h2><p>{c.welcomeAddHint}</p><a href={addHref}>{c.welcomeAdd}</a>
       </Card></div> : state === 'loading' ? <div className="today-content"><Skeleton label={c.homeV13Day} /></div>
-        : <DayView key={view.active ?? ''} locale={locale} model={model} retry={state === 'error' || model.lowData ? retry : undefined}
-          onChoose={choose && (() => setEditing(true))} remind={remind}
-          share={shareLine ? () => { setShareName(false); setShareOpen(true); } : undefined} />}
+        : <DayView key={view.active ?? ''} locale={locale} model={{ ...model, nowTimes }} retry={state === 'error' ? retry : undefined}
+          onChoose={choose && (() => setPickingAgain(true))} remind={view.offline ? undefined : remind}
+          onNow={onNow} onSwitch={select} onLocation={view.offline ? undefined : () => setLocationOpen(true)}
+          share={shareLine ? () => setShareOpen(true) : undefined} />}
     {status && <p role="status">{status}</p>}
-    <Sheet open={shareOpen} title={c.homeV14Share} closeLabel={c.homeV13Done} onClose={() => setShareOpen(false)}>
-      <p>{c.homeV14ShareHint}</p>
-      <label><input type="checkbox" checked={shareName} onChange={event => setShareName(event.currentTarget.checked)} /> {c.homeV14ShareName}</label>
-      <button type="button" className="today-action" onClick={() => {
-        if (!shareLine) return;
-        void shareHomeDay(homeShareText(shareLine, shareName ? name : undefined))
-          .then(() => setShareOpen(false)).catch(() => setStatus(c.homeV14ShareError));
-      }}>{c.homeV14Share}</button>
+    <Sheet open={editing} title={c.homeFigChangeTitle} closeLabel={c.closeSheet} onClose={() => setEditing(false)}>
+      {editing && choose && <HomePicker editing locale={locale} initial={view.choice ?? { areas: [], topics: [] }}
+        onSave={choice => { setEditing(false); choose(choice); }} />}
     </Sheet>
+    <TimingLocation key={'timing:' + view.active} locale={locale} city={model.city} open={locationOpen}
+      close={() => setLocationOpen(false)}
+      savedCity={selectedCity} onSave={setSelectedCity} />
+    <ShareToday locale={locale} open={shareOpen && !!shareLine} close={() => setShareOpen(false)}
+      heading={data ? c.appName + ' · ' + shortDate(new Date(data.instantUtc)) : undefined}
+      line={shareLine} next={nextWindow} onShare={action => {
+        const link = new URL('/?lang=' + locale, window.location.origin).href;
+        const message = [c.appName, shareLine, nextWindow].filter(Boolean).join(' · ');
+        if (action === 'whatsapp') window.open('https://wa.me/?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+        else void (action === 'copy' ? navigator.clipboard.writeText(link) : shareHomeDay(message))
+          .then(() => setShareOpen(false)).catch(() => setStatus(c.homeV14ShareError));
+      }} />
+    <ReminderSet locale={locale} open={reminderOpen && !!next} close={() => setReminderOpen(false)}
+      title={model.actions?.[0]?.title ?? c.homeV14ReminderTitle}
+      when={defaultReminder ? shortDate(defaultReminder) + ' · ' + clock(defaultReminder) : undefined}
+      window={nextWindow} lead={lead} setLead={setLead} save={() => {
+        if (!next || !shareLine || !reminderKey) return;
+        reminders.current.get(reminderKey)?.();
+        void remindHomeDay(next, c.homeV14ReminderTitle, shareLine, Date.now(), lead, displayZone)
+          .then(cancel => {
+            if (cancel) reminders.current.set(reminderKey, cancel);
+            saveHomeReminder(JSON.stringify({ startUtc: next.startUtc, title: model.actions?.[0]?.title ?? c.homeV14ReminderTitle }));
+            setReminderOpen(false);
+          })
+          .catch(() => setStatus(c.homeV14RemindError));
+      }} remove={() => {
+        if (reminderKey) { reminders.current.get(reminderKey)?.(); reminders.current.delete(reminderKey); }
+        saveHomeReminder('');
+        setReminderOpen(false);
+      }} />
     <footer>{c.footer}{data?.city && <><br />{fill(c.homeTimesPlaceFor, { place: data.city })}</>}</footer>
     <ProfileSwitcher locale={locale} selected={view.active ?? ''} open={switching} onClose={() => setSwitching(false)}
-      onSelect={select} profiles={view.profiles} onAdd={add} addLabel={c.peopleAdd} />
+      onSelect={select} profiles={view.profiles} onAdd={add} addLabel={c.peopleAdd}
+      showDetails manageHref={'/more/me/family?lang=' + locale} />
     {notices.sheet}
   </div>;
 }

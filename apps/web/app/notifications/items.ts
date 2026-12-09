@@ -13,7 +13,7 @@ export function addDays(date: string, days: number) {
 type Festival = NonNullable<FestivalsDTO['feed']>['festivals'][number];
 export type NoticeFeeds = {
   home?: Pick<HomeDTO, 'profileId' | 'timeZone' | 'localDate'> & {
-    feed: { times: Pick<NonNullable<HomeDTO['feed']>['times'], 'best'> } | null;
+    feed: { times: Pick<NonNullable<HomeDTO['feed']>['times'], 'best'> & Partial<Pick<NonNullable<HomeDTO['feed']>['times'], 'traditional'>>; headline?: string } | null;
   };
   dasha?: Pick<DashaDTO, 'profileId' | 'timeZone' | 'localDate'> & {
     feed: Pick<NonNullable<DashaDTO['feed']>, 'nextSub'> | null;
@@ -37,7 +37,7 @@ const festivalGroups: Partial<Record<Festival['id'], string>> = {
 };
 
 export function noticeItems(
-  profile: string, locale: Locale, feeds: NoticeFeeds, preferences: Preferences, now: Date,
+  profile: string, locale: Locale, feeds: NoticeFeeds, preferences: Preferences, now: Date, inbox = false,
 ): Notice[] {
   const home = feeds.home?.profileId === profile ? feeds.home : undefined;
   const dasha = feeds.dasha?.profileId === profile ? feeds.dasha : undefined;
@@ -82,7 +82,7 @@ export function noticeItems(
   const timing = preferences.planning('reminder-timing') || 'SameDay';
   for (const feed of festivals) {
     for (const event of feed.feed?.festivals ?? []) {
-      if (event.date !== today && event.date !== tomorrow) continue;
+      if (inbox ? event.date < today || event.date > addDays(today, 14) : event.date !== today && event.date !== tomorrow) continue;
       const group = festivalGroups[event.id];
       const timed = timing === 'Both' || timing === (event.date === today ? 'SameDay' : 'DayBefore');
       const name = festivalNameKeys[event.id];
@@ -93,6 +93,19 @@ export function noticeItems(
         reminder: enabled(event.id + ':' + event.date) || (event.date === tomorrow && preferences.me[3]) ||
           Boolean(group && timed && enabled(group)),
       });
+    }
+  }
+
+  if (inbox) {
+    try {
+      const reminder = JSON.parse(preferences.planning('home-reminder') || 'null');
+      if (typeof reminder?.title === 'string' && typeof reminder?.startUtc === 'string' && Date.parse(reminder.startUtc) > now.getTime()) {
+        const start = new Date(reminder.startUtc);
+        add({ id: 'home-reminder:' + reminder.startUtc, title: reminder.title,
+          detail: dayLabel(civilDay(zone, start)) + ' · ' + time.format(start), href: href('/'), reminder: true });
+      }
+    } catch {
+      // A damaged local reminder should not prevent the inbox from opening.
     }
   }
 

@@ -86,6 +86,12 @@ export async function mockAccount(page: Page, locale: Locale = 'en', staleAfterS
         profileId: person.id, timeZone: 'Asia/Kolkata', localDate: '2027-01-08', month: '2027-01', feed: null,
       } });
     }
+    if (method === 'GET' && url.pathname === '/consumer/panchang' && url.searchParams.get('date') === '2027-01-08') {
+      return route.fulfill({ json: {
+        profileId: person.id, city: cities[locale][active], timeZone: 'Asia/Kolkata',
+        instantUtc: '2027-01-08T06:00:00Z', localDate: '2027-01-08', feed: null,
+      } });
+    }
     if (url.pathname === '/consumer/home' && method === 'GET') {
       const index = stale ? 1 - active : active;
       stale = false;
