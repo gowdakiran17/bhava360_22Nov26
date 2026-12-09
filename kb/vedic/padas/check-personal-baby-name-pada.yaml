@@ -8,7 +8,7 @@ rule: >-
   Consider exact birth-pada sound first, then a different pada of the same star, then a sound of the child's Moon sign.
   Determine the sign from each pada independently. A sound can occur in several stars and signs.
   Moon-sign membership is secondary and cannot turn a different star into the child's star.
-  Latin Th, D/Dh, N and S/Sh are sound-alike unless a reviewed dictionary script form resolves the sound.
+  Typed Latin T/Th, D/Dh, N and S/Sh are sound-alike. A catalog script form does not resolve the pronunciation of a typed Latin spelling.
 conditions:
   all:
   - fact: checker.name.sound_match
