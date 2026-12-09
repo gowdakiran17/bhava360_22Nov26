@@ -898,6 +898,21 @@ it('grounds Ask in the selected profile, gates phrasing by consent, and caps acc
     expect(await (await call('ask/history', 'GET', undefined, session)).json()).toEqual({ profileId: asha, questions: [] });
     expect((await pool.query('SELECT id FROM ask_messages WHERE thread_id=$1', [a.threadId])).rowCount).toBe(0);
     expect((await pool.query('SELECT id FROM ask_messages WHERE thread_id=$1', [b.threadId])).rowCount).toBeGreaterThan(0);
+    expect(await (await call('ask/history?usage=1', 'GET', undefined, session)).json())
+      .toMatchObject({ daily: { used: 1, limit: 5 } });
+    const privateQuestion = await call('ask?lang=en', 'POST', {
+      question: 'Can you diagnose my symptoms?', save: false,
+    }, session);
+    expect(privateQuestion.status).toBe(200);
+    expect(await privateQuestion.json()).toMatchObject({
+      threadId: null, answerId: null, remaining: 3, feed: { boundary: 'health', aiLine: null },
+    });
+    expect(await (await call('ask/history?usage=1', 'GET', undefined, session)).json())
+      .toMatchObject({ questions: [], daily: { used: 2, limit: 5 } });
+    const askView = await call('home?period=today&view=ask&lang=en', 'GET', undefined, session);
+    expect(await askView.json()).toMatchObject({ profileId: asha, feed: {
+      askSuggestions: ['Is this a good month to change jobs?', 'When should I ask for a raise?', 'How can I feel calmer this week?'],
+    } });
   } finally {
     vi.useRealTimers();
     await pool.query('UPDATE feature_flags SET value=$1 ' + flag, [JSON.stringify(prior)]);

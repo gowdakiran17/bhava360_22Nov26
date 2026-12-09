@@ -52,6 +52,8 @@ const baseCatalogues = {
 export const catalogues = withCompatibility(baseCatalogues);
 export type Locale = keyof typeof catalogues;
 // Kannada and Hindi Transits strings are drafts pending native review.
+// TODO-native-review: Ask and Practices frame copy in Kannada and Hindi.
+export const askPracticesNativeReview = { kn: 'pending', hi: 'pending' } as const;
 export const nativeReview = { kn: 'pending', hi: 'pending' } as const;
 
 export function catalogue(language: string): typeof catalogues.en {

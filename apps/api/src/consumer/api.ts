@@ -4,7 +4,7 @@ import type { PhrasingPort } from '@bhava360/ai';
 import type { Pool } from 'pg';
 import { approvedCopy } from '../staff/kb';
 import { createHash } from 'node:crypto';
-import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
+import { calendarDate, calendarWindow, localDayBounds, resolveBirth } from '@bhava360/core';
 import { dailyCache } from './daily-cache';
 import { isIP } from 'node:net';
 import { catalogue } from '@bhava360/i18n';
@@ -41,6 +41,13 @@ import { buildBrands } from './brands';
 import { buildDecisions } from './decisions';
 import { prepareReport } from './reports-areas';
 import { consents, profiles } from './profiles';
+
+export function practiceMonday(now: Date, timeZone: string): Date {
+  const instant = now.toISOString();
+  const weekday = localDayBounds(instant, timeZone).weekday;
+  const monday = localDayBounds(instant, timeZone, (8 - weekday) % 7).date;
+  return new Date(resolveBirth(monday, '12:00', timeZone));
+}
 
 const cookie = '__Host-bhava-consumer';
 const cachedDaily = dailyCache(8 * 1024 * 1024);
@@ -339,10 +346,21 @@ export async function consumer(
               url.searchParams.get('from'), lang, approvedRules, enabled, settings.environment, pin, now));
           if (route === 'planner')
             return json(await buildPlanner(input, ...args, { month: url.searchParams.get('month'), day: url.searchParams.get('day') }));
-          if (period && route === 'home')
-            return json(await buildHome(input, period, ...args, homeInterests && {
+          if (period && route === 'home') {
+            // The Practices catalogue has reviewed Monday entries. Resolve Monday
+            // on the server for regular visits, while retaining test-only date pins.
+            const practices = period === 'today' && requestedView === 'practices';
+            const monday = practices && pin === null ? practiceMonday(now, input.timeZone) : now;
+            const home = await buildHome(input, period, lang, approvedRules, enabled, settings.environment,
+              pin, monday, practices ? undefined : phrasing, homeInterests && {
               ...homeInterests, family, child: input.relation === 'child',
-            }));
+            });
+            if (period === 'today' && requestedView === 'ask' && home.feed && input.timePrecision !== 'unknown') {
+              const c = catalogue(lang);
+              return json({ ...home, feed: { ...home.feed, askSuggestions: [c.askFrameJob, c.askFrameRaise, c.askFrameCalm] } });
+            }
+            return json(home);
+          }
           if (route === 'chart' && requestedView === 'details')
             return json(await buildChartDetails(input, lang, approvedRules, enabled, settings.environment, pin, now));
           if (route === 'chart') return json(await buildChart(input, ...args));

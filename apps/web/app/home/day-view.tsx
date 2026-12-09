@@ -168,7 +168,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind }: {
       <p>{c.homeV14RemFoot}</p>
       {model.unknown && <p className="today-start">{c.homeV14RemMoreTitle}</p>}
       {model.practiceWhy && <details><summary>{c.homeV14RemWhy}</summary><p>{model.practiceWhy}</p></details>}
-    </>)}
+    </>, <a href={href('/practices')}>{c.practiceLink}</a>)}
     {section('ask', c.homeV14AskTitle, <><Ask locale={locale} href={href('/ask')} prompts={prompts ?? []} hint={model.askHint} compact />
       {!prompts?.length && missing}</>)}
     {section('week', sectionArea ? c[`homeV14Week${sectionArea}`] : c.homeTabWeek, week?.length ? <>

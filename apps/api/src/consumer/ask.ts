@@ -23,6 +23,7 @@ type Answer = {
   title: string;
   text: string | null;
   aiLine: string | null;
+  boundary?: NonNullable<ReturnType<typeof askIntent>['boundary']>;
   windows: AskWindow[];
   quiet: Range | null;
   sunriseUtc: string | null;
@@ -74,7 +75,7 @@ export async function buildAsk(
   if (intent.boundary) {
     return {
       ...meta,
-      feed: { ...reply, text: message('shared/boundaries/responses.yaml#messages/' + intent.boundary, locale) },
+      feed: { ...reply, boundary: intent.boundary, text: message('shared/boundaries/responses.yaml#messages/' + intent.boundary, locale) },
     };
   }
   const copy = catalogue(locale);

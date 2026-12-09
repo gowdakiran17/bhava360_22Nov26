@@ -26,6 +26,7 @@ import { light, dark } from '../lib/palette';
 import { ConsumerNavigation } from './consumer-navigation';
 import { RegisterWorker } from './register-worker';
 import './shell.css';
+import './frame.css';
 export const metadata = {
   title: process.env.APP_DISPLAY_NAME || 'Bhava360',
   icons: { apple: '/icons/app_icon_180.png', icon: '/favicon.ico' },

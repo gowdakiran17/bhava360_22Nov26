@@ -28,9 +28,7 @@ for (const lang of ['en', 'kn', 'hi'] as const)
             await expect(page.locator('.today-content')).toHaveCount(0);
             await expect(page.locator('.today-sample')).toHaveCount(0);
           }
-          if (route === '/ask')
-            await expect(page.getByRole('navigation')).toHaveCount(0);
-          else if (route !== '/offline')
+          if (route !== '/offline')
             await expect(
               page.getByRole('navigation').locator('[aria-current="page"]'),
             ).toHaveAttribute('href', route + '?lang=' + lang);
