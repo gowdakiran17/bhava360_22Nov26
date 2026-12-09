@@ -108,13 +108,20 @@ it('keeps Wednesday Durmuhurta, clips Amrit kalam and starts the yoga at sunrise
   });
   expect(display.upcoming).toEqual(expect.arrayContaining([
     expect.objectContaining({ title: 'A good window for a new start: Fri 25 Dec, 5:33-6:00 PM.' }),
-    expect.objectContaining({ date: '2026-12-26', title: expect.stringMatching(/Sankashti Chaturthi/), detail: expect.stringMatching(/moonrise 8:3[67] PM/) }),
+    expect.objectContaining({
+      title: 'Purnima fast and Datta Jayanti: Wed 23 Dec (the full-moon tithi is in the evening).',
+      detail: 'The full moon tithi ends 6:58 AM on Thu 24 Dec.',
+    }),
+    expect.objectContaining({ date: '2026-12-26', title: expect.stringMatching(/Sankashti Chaturthi/), detail: 'Sat 26 Dec · moonrise 8:37 PM' }),
   ]));
   expect(display.upcoming?.filter(row => ['2026-12-16', '2026-12-20'].includes(row.date))).toHaveLength(2);
   expect(display.periods?.find(row => row.label === 'Sub-period')).toMatchObject({
     title: 'Mars', detail: 'Mars: this shorter stretch may bring more energy for effort and practical steps.',
   });
   expect(feed.tithiGuidance.filter(line => line === 'You can compare times if you plan a journey today.')).toHaveLength(1);
+  expect(display.sky?.tiles.filter(tile => tile.title.includes('setting out north'))).toEqual([
+    expect.objectContaining({ title: 'Many avoid setting out north on Wednesdays (a traditional rule).' }),
+  ]);
   expect(display.moonIcon).toBe('🌒');
   expect(home.feed?.lifeArea?.choghadiya[0]?.startUtc).toBe(feed.sunsetUtc);
   expect(display.choghadiya?.[0]?.time).toBe('5:53 PM');

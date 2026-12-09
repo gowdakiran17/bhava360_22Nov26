@@ -1,4 +1,5 @@
 {
+  "homeEveningObservance": "{name}: {date} (पूर्णिमा तिथि शाम को रहती है)।",
   "homeNextHora": "इसके लिए उपयुक्त होरा: {planet} · {earlier} (आज पहले) · अगली {next}।",
   "homePauseNewStarts": "नई शुरुआत के लिए विराम ({first}, {second})",
   "homeMoneySteady": "पैसों के लिए स्थिर दिन (आपका समग्र दिन: {tone})।",

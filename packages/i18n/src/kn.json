@@ -1,4 +1,5 @@
 {
+  "homeEveningObservance": "{name}: {date} (ಪೌರ್ಣಮಿ ತಿಥಿ ಸಂಜೆ ಇರುತ್ತದೆ).",
   "homeNextHora": "ಇದಕ್ಕೆ ಉತ್ತಮ ಹೋರಾ: {planet} · {earlier} (ಇಂದು ಹಿಂದೆ) · ಮುಂದೆ {next}.",
   "homePauseNewStarts": "ಹೊಸ ಆರಂಭಗಳಿಗೆ ವಿರಾಮ ({first}, {second})",
   "homeMoneySteady": "ಹಣಕಾಸಿಗೆ ಸ್ಥಿರ ದಿನ (ನಿಮ್ಮ ಒಟ್ಟಾರೆ ದಿನ: {tone}).",

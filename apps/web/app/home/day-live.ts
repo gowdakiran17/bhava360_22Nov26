@@ -52,6 +52,7 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
     east: c.homeV14DirEast, west: c.homeV14DirWest,
     north: c.homeV14DirNorth, south: c.homeV14DirSouth,
   } as Record<string, string>)[life?.direction?.toLowerCase() ?? ''];
+  const wednesdayNorth = direction === c.homeV14DirNorth && life?.weekday === c.homeV14WeekdayWed;
   const tiles = [
     ...(legacy.sky?.tiles.filter(tile => tile.label !== c.homeV13SunMoon) ?? (panchang ? [
       { label: c.homeV14PanchangTithi, title: panchang.tithi.name, detail: until(panchang.tithi.endUtc) },
@@ -62,11 +63,11 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
     ] : [])),
     ...(legacy.sky?.star && !unknown ? [{ label: c.homeV14PanchangStar, title: legacy.sky.star }] : []),
     ...(life?.weekday ? [{ label: c.homeV14PanchangWeekday, title: life.weekday }] : []),
-    ...(direction ? [{ label: c.homeV14PanchangDirection, title: fill(c.homeV14PanchangAvoidDir, { direction }),
-      detail: life?.weekday === c.homeV14WeekdayMon
+    ...(direction ? [{ label: c.homeV14PanchangDirection,
+      title: wednesdayNorth ? c.homeWednesdayNorth : fill(c.homeV14PanchangAvoidDir, { direction }),
+      detail: wednesdayNorth ? undefined : life?.weekday === c.homeV14WeekdayMon
         ? fill(c.homeV14DishaNote, { direction })
-        : direction === c.homeV14DirNorth && life?.weekday === c.homeV14WeekdayWed ? c.homeWednesdayNorth
-          : fill(c.homeV14PanchangTradRule, { weekday: life?.weekday ?? '' }) }] : []),
+        : fill(c.homeV14PanchangTradRule, { weekday: life?.weekday ?? '' }) }] : []),
   ];
   const names = {
     amrit: ['Amrit', 'VeryGood'], shubh: ['Shubh', 'Good'], labh: ['Labh', 'Trade'],
@@ -122,7 +123,7 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
       verdict: lowData ? panchang?.tithiNote ?? life?.headline ?? tithi
         : area === 'money' ? fill(c.homeMoneySteady, { tone: legacy.day?.tone === 'Supportive' ? c.supportive
           : legacy.day?.tone === 'Take care' ? c.panLiveTakeCare : c.steady }) : life?.headline,
-      tone: legacy.day?.tone ?? life?.tone, ai: area && life?.area === area ? life.aiLine ?? undefined : undefined,
+      tone: area === 'money' && !lowData ? 'Steady' : legacy.day?.tone ?? life?.tone, ai: area && life?.area === area ? life.aiLine ?? undefined : undefined,
       why: lowData ? undefined : area === 'money'
         ? data?.feed?.areas.find(item => item.area === 'money')?.text ?? undefined
         : data?.feed?.why ?? undefined,

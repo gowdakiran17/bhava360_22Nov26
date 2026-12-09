@@ -1,4 +1,5 @@
 {
+  "homeEveningObservance": "{name}: {date} (the full-moon tithi is in the evening).",
   "homeNextHora": "Best hora for this: {planet} · {earlier} (earlier today) · next {next}.",
   "homePauseNewStarts": "Pause for new starts ({first}, {second})",
   "homeMoneySteady": "Steady day for money (your overall day: {tone}).",

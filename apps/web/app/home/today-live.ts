@@ -52,7 +52,10 @@ export function liveToday(data: HomeDTO, locale: Locale, nowUtc: string): TodayM
   ];
   const upcoming = [
     ...(feed.upcomingFestivals ?? []).map(item => ({
-      date: item.date, title: festival(item.id),
+      date: item.date,
+      title: item.id === 'datta' ? fill(c.homeEveningObservance, {
+        name: festival(item.id), date: localizedDateTime(locale, { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' })(new Date(item.date + 'T12:00:00Z')),
+      }) : festival(item.id),
       detail: item.id === 'sankashti' ? fill(c.homeSankashtiMoonrise, {
         date: shortDate(item.startUtc), time: time(new Date(item.startUtc)),
       }) : (item.id === 'datta' || item.id === 'purnima-fast') && item.endUtc ? fill(c.homeFullMoonEnds, {
