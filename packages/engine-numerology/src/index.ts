@@ -309,3 +309,4 @@ export function createNumerologyEngine(
 }
 export const numerology = createNumerologyEngine();
 export { projectNumerology } from './projection';
+export { computeNameReport, namePairing } from './name-report';

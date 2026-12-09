@@ -1,5 +1,6 @@
 import {
   birthEpoch,
+  utcAtJulianDay,
   type EngineModule,
   type EphemerisPort,
   type EphemerisFlag,
@@ -92,6 +93,26 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
   const jaimini = loadJaimini();
   const { nakshatras, methods } = catalogue;
   const engine = {
+    computeMoonPadaWindow(input: VedicInput) {
+      if (input.timePrecision === 'unknown') return null;
+      const epoch = birthEpoch(input.birthInstantUtc, input.timeZone, input.timePrecision);
+      const quarterAt = (jd: number) => Math.floor(port.longitude(jd, 'moon', 'lahiri').longitude * 3 / 10);
+      const quarter = quarterAt(epoch.jdUt);
+      function boundary(direction: -1 | 1) {
+        let inside = epoch.jdUt;
+        let outside = inside + direction * 0.5;
+        while (quarterAt(outside) === quarter) outside += direction * 0.5;
+        while (Math.abs(outside - inside) > 1 / 86400) {
+          const middle = (inside + outside) / 2;
+          if (quarterAt(middle) === quarter) inside = middle;
+          else outside = middle;
+        }
+        return (inside + outside) / 2;
+      }
+      const from = boundary(-1);
+      const to = boundary(1);
+      return { from: utcAtJulianDay(from), to: utcAtJulianDay(to), nearBoundary: Math.min(epoch.jdUt - from, to - epoch.jdUt) <= 1 / 24 };
+    },
     computePrashna(input: PrashnaInput): ReturnType<typeof computePrashna> {
       return computePrashna(
         port,
@@ -298,6 +319,7 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
       };
     },
   } satisfies EngineModule<VedicInput, VedicFacts> & {
+    computeMoonPadaWindow(input: VedicInput): { from: string; to: string; nearBoundary: boolean } | null;
     computePrashna(input: PrashnaInput): ReturnType<typeof computePrashna>;
     computeKp(input: KpInput): ReturnType<typeof computeKp>;
     computeNadi: ReturnType<typeof createNadi>;

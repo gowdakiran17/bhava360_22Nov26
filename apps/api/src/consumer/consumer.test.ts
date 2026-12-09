@@ -712,7 +712,7 @@ it('serves live Baby names for the session-owned active child without sending na
   expect(checked.status).toBe(200);
   expect(checked.headers.get('cache-control')).toBe('no-store');
   const checkedName = await checked.json();
-  expect(checkedName).toEqual({
+  expect(checkedName).toMatchObject({
     profileId: outputs[1].profileId,
     check: { sound: 'Sa', soundMatch: true, nameNumber: 3, lifePathNumber: 3, fitsNumerology: true },
   });

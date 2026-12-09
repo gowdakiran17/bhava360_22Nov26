@@ -2,7 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse } from 'yaml';
 import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
-import { numerology } from '@bhava360/engine-numerology';
+import { kbJson } from '@bhava360/core/kb-json';
+import { nameSoundReport } from './baby-name-vedic';
+import { computeNameReport, namePairing, numerology } from '@bhava360/engine-numerology';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { PhrasingPort } from '@bhava360/ai';
 import { invalid } from './common';
@@ -86,6 +88,7 @@ export async function checkBabyName(
   environment: string,
   body: { name?: unknown; pada?: unknown },
   approvedText?: string,
+  locale: Locale = 'en',
 ) {
   const { name, pada } = body;
   if (typeof name !== 'string' || name.length > 100 || !/^\p{L}[\p{L}\p{M} .’'-]*$/u.test(name.trim())
@@ -95,20 +98,70 @@ export async function checkBabyName(
   if (!enabled) return { profileId, check: null };
   const spelling = name.trim().normalize('NFC');
   const table = soundTable(approved, environment);
-  const moon = table ? (await getVedicEngine()).computeFacts(profile).grahas.moon : undefined;
+  const engine = table ? await getVedicEngine() : undefined;
+  const moon = engine?.computeFacts(profile).grahas.moon;
   const starSounds = moon && table?.[starId(moon)];
   const selectedPada = profile.timePrecision === 'known' ? moon?.pada : pada;
   const sound = selectedPada === undefined ? null : starSounds?.[selectedPada - 1] ?? null;
-  const nameNumber = expression(spelling);
-  const lifePathNumber = lifePath(profile);
+  const numbers = computeNameReport(spelling, calendarDate({
+    instantUtc: profile.birthInstantUtc, timeZone: profile.timeZone,
+  }));
+  const nameNumber = numbers.expression.value;
+  const lifePathNumber = numbers.lifePath.value;
   const fitsNumerology = fitsLifePath(nameNumber, lifePathNumber);
   const soundKey = spelling.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-  const soundMatch = sound && table && /^[a-z]/.test(soundKey)
-    ? startingTokens(soundKey, [...new Set(Object.values(table).flat())]).includes(sound)
-    : null;
+  const catalogEntry = suggestions.get(soundKey) ?? loadNameSuggestions().find(row => row.scriptForms?.includes(spelling));
+  const tokens = catalogEntry?.sounds ?? (table && /^[a-z]/.test(soundKey)
+    ? startingTokens(soundKey, [...new Set(Object.values(table).flat())]) : []);
+  const soundAlike = /^(th|d|n|s)/.test(soundKey) && !catalogEntry?.scriptForms?.length && tokens.length > 0;
+  const soundMatch = sound && (catalogEntry || /^[a-z]/.test(soundKey))
+    ? tokens.includes(sound) && !soundAlike : null;
+  const timing = moon && engine && profile.timePrecision !== 'unknown'
+    ? { ...engine.computeMoonPadaWindow(profile)!, birth: profile.birthInstantUtc, timeZone: profile.timeZone } : null;
+  const vedic = moon && table && {
+    ...nameSoundReport(table, moon.nakshatra, moon.sign, profile.timePrecision === 'unknown' ? null : moon.pada,
+      tokens, soundAlike, locale),
+    timing,
+    timeKnown: profile.timePrecision !== 'unknown',
+  };
+  const { rules } = kbJson<{ rules: Record<string, { rule: {
+    report_text?: Partial<Record<Locale, string>>;
+    master_match_text?: Partial<Record<Locale, string>>;
+    pairing_text?: Record<string, Partial<Record<Locale, string>>>;
+  } }> }>('admin/numerology');
+  const theme = (value: number | null) => value === null ? null :
+    rules['numerology.pythagorean.' + (value > 9 ? 'master-' : 'root-') + value]?.rule.report_text?.[locale] ?? null;
+  const pairing = numbers.lifePathPairing;
+  const pairingCopy = rules['numerology.ank-jyotish.check-personal-baby-name-ruler-compatibility']?.rule.pairing_text;
+  // These catalog spellings share a named form and the same explicit sound.
+  const spellingSets = [['Vamsi', 'Vamshi'], ['Navin', 'Naveen']];
+  const alternateSpellings = spellingSets.find(group => group.some(value => value.toLowerCase() === soundKey)) ?? [];
+  const spellings = alternateSpellings.filter(value => value.toLowerCase() !== soundKey
+    && suggestions.get(value.toLowerCase())?.sounds.some(token => tokens.includes(token))).map(value => {
+    const number = expression(value);
+    return { spelling: value, number, pairing: number !== null && lifePathNumber !== null
+      ? namePairing(lifePathNumber, number) : null };
+  });
+  const masterMatch = pairing && nameNumber !== lifePathNumber && pairing.nameRoot === pairing.childRoot;
   return { profileId, check: {
     sound, soundMatch, nameNumber, lifePathNumber, fitsNumerology,
-    reflection: fitsNumerology ? approvedText : undefined,
+    reflection: fitsNumerology ? approvedText
+      : masterMatch && pairing.nameRoot !== nameNumber && approved.has(babyNameNumerologyRule)
+        ? rules[babyNameNumerologyRule]?.rule.master_match_text?.[locale] : undefined,
+    report: {
+      vedic: vedic ?? null,
+      numbers,
+      spellings,
+      pairingText: {
+        supportive: pairingCopy?.supportive?.[locale] ?? null,
+        steady: pairingCopy?.steady?.[locale] ?? null,
+        care: pairingCopy?.care?.[locale] ?? null,
+      },
+      themes: {
+        expression: theme(nameNumber), lifePath: theme(lifePathNumber),
+        vowels: theme(numbers.vowels.value), consonants: theme(numbers.consonants.value),
+      },
+    },
   } };
 }
 

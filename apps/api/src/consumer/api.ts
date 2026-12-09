@@ -301,7 +301,7 @@ export async function consumer(
           const reflection = approvedRules.has(babyNameNumerologyRule)
             ? await approvedCopy(db, babyNameNumerologyRule, lang) : null;
           return async () => json(await checkBabyName({ ...input, timeZone: profile.birthZone },
-            approvedRules, enabled, settings.environment, body, reflection?.text));
+            approvedRules, enabled, settings.environment, body, reflection?.text, lang));
         }
         const homeInterests = route === 'home' ? parseHomeInterests(url.searchParams) : undefined;
         if (homeInterests && period !== 'today') return invalid();

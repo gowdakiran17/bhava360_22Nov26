@@ -5,13 +5,15 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import type { BabyNameCheckDTO } from '../../../../api/src/consumer/baby-names';
 import { consumerFetch } from '../../../lib/consumer-fetch';
 import { Note } from './chrome';
+import { NameReportSummary, type CheckedName } from './live-name-report';
 import { format } from './copy';
 
-export function LiveNameCheck({ profile, locale, pada, canChoosePada }: {
+export function LiveNameCheck({ profile, locale, pada, canChoosePada, onReport }: {
   profile: string;
   locale: Locale;
   pada?: number;
   canChoosePada: boolean;
+  onReport: (checked: CheckedName) => void;
 }) {
   const c = catalogue(locale);
   const [name, setName] = useState('');
@@ -52,10 +54,9 @@ export function LiveNameCheck({ profile, locale, pada, canChoosePada }: {
   }
 
   return <section className="names-check">
-    <h2><label htmlFor="names-check-spelling">{c.namesCheckName}</label></h2>
     <form className="names-search names-check-form" onSubmit={submit}>
       <input id="names-check-spelling" type="text" maxLength={100} autoComplete="off"
-        value={name} aria-describedby="names-check-hint" onChange={event => {
+        value={name} aria-label={c.namesCheckName} placeholder={c.namesCheckName} aria-describedby="names-check-hint" onChange={event => {
           pending.current?.abort();
           setName(event.target.value);
           setCheck(undefined);
@@ -65,11 +66,13 @@ export function LiveNameCheck({ profile, locale, pada, canChoosePada }: {
         {c.namesCheckSubmit}
       </button>
     </form>
-    <p className="names-hint" id="names-check-hint">{c.namesCheckLatin}</p>
+    <p className="rpt-visually-hidden" id="names-check-hint">{c.namesCheckLatin}</p>
     <div role="status" className="names-check-result">
       {status === 'loading' && <Note>{c.namesCheckLoading}</Note>}
       {(status === 'failed' || check === null) && <Note>{c.namesCheckUnavailable}</Note>}
-      {check && <>
+      {check?.report && <NameReportSummary locale={locale} value={{ name: name.trim(), check }}
+        onOpen={() => onReport({ name: name.trim(), check })} />}
+      {check && !check.report && <>
         {check.sound && check.soundMatch !== null
           ? <Note>{format(check.soundMatch ? c.namesCheckSoundMatch : c.namesCheckSoundDifferent,
               { sound: check.sound })}</Note>

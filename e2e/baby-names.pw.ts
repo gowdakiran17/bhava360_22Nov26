@@ -266,8 +266,8 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const c = catalogue(locale);
       const lang = '?lang=' + locale;
       const { stdout } = await run(process.execPath, ['--import', 'tsx', 'e2e/baby-names-fixtures.mts', locale]);
-      const { kabir, dev, due, knownCheck, chosenCheck }: Record<'kabir' | 'dev' | 'due', BabyNamesDTO>
-        & Record<'knownCheck' | 'chosenCheck', BabyNameCheckDTO> = JSON.parse(stdout);
+      const { kabir, dev, due, knownCheck, chosenCheck, tharunCheck }: Record<'kabir' | 'dev' | 'due', BabyNamesDTO>
+        & Record<'knownCheck' | 'chosenCheck' | 'tharunCheck', BabyNameCheckDTO> = JSON.parse(stdout);
       const copy = brandsNamesCopy(locale);
       let active = kabir.profileId;
       let kabirGender: string | null = null;
@@ -280,9 +280,13 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
           expect(searchParams.get('profile')).toBe(active);
           expect(searchParams.get('lang')).toBe(locale);
           expect(searchParams.has('name')).toBe(false);
-          expect(route.request().postDataJSON()).toEqual(active === kabir.profileId
-            ? { name: 'Himanshu' } : { name: 'Satya', pada: 2 });
-          return route.fulfill({ json: active === kabir.profileId ? knownCheck : chosenCheck });
+          const body = route.request().postDataJSON();
+          if (active === kabir.profileId) {
+            expect(body).toEqual({ name: body.name === 'Tharun' ? 'Tharun' : 'Himanshu' });
+            return route.fulfill({ json: body.name === 'Tharun' ? tharunCheck : knownCheck });
+          }
+          expect(body).toEqual({ name: 'Satya', pada: 2 });
+          return route.fulfill({ json: chosenCheck });
         }
         if (route.request().method() !== 'GET') writes.push(pathname);
         if (pathname === '/consumer/session')
@@ -358,19 +362,61 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await expect(submitName).toBeInViewport({ ratio: 1 });
       await checkName.fill('Himanshu');
       await submitName.click();
-      await expect(page.getByText(c.namesCheckSoundMatch.replace('{sound}', 'Hi'))).toBeInViewport({ ratio: 1 });
-      const numberResult = page.getByText(c.namesCheckNumberDifferent.replace('{name}', '3').replace('{life}', '22'));
-      await expect(numberResult).toBeInViewport({ ratio: 1 });
-      const resultRect = await numberResult.boundingBox();
-      const navRect = await page.getByRole('navigation').boundingBox();
-      expect(resultRect!.y + resultRect!.height).toBeLessThanOrEqual(navRect!.y);
-      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      const summary = page.locator('.rpt-summary');
+      await expect(summary).toBeInViewport({ ratio: 1 });
+      await expect(summary).toContainText(c.rptExact);
+      await expect(summary).toContainText(c.rptNumSteady);
+      const review = `artifacts/screens/baby-names-report/${locale}-${theme}`;
+      await page.screenshot({ path: review + '-summary-390x844.png', scale: 'css' });
+      await summary.getByRole('link', { name: c.rptRead }).click();
+      await expect(page.getByRole('heading', { name: c.rptTitle, level: 1 })).toBeVisible();
+      await expect(page.locator('.rpt-padas .rpt-box')).toHaveCount(4);
+      await expect(page.locator('.rpt-padas [data-child][data-name]')).toContainText('Hi');
+      const sections = await page.locator('.rpt-content > section > h2, .rpt-content > details > summary').allTextContents();
+      expect(sections).toEqual([
+        'Himanshu', c.rptBirthStar, c.rptNameNumber.replace('{name}', 'Himanshu'),
+        c.rptRelate, c.rptThemes, c.rptHow, c.rptFitsWell, c.rptConsider, c.rptSpellings,
+      ]);
+      await expect(page.getByText(c.rptPythTable, { exact: true })).toBeHidden();
+      await page.getByText(c.rptHow, { exact: true }).click();
+      await expect(page.getByText(c.rptPythTable, { exact: true })).toBeVisible();
+      await page.getByText(c.rptHow, { exact: true }).click();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: review + '-report-390x844.png', scale: 'css' });
+      if (locale === 'en') {
+        await page.screenshot({ path: review + '-report-scroll.png', fullPage: true, scale: 'css' });
+      }
+      await page.getByRole('button', { name: c.namesBack }).click();
+      await expect(summary).toContainText('Himanshu');
+      if (locale === 'en') {
+        await checkName.fill('Tharun');
+        await submitName.click();
+        await expect(summary).toContainText(c.rptNumCare);
+        await expect(summary).toContainText(c.rptSoundAlike);
+        await summary.getByRole('link', { name: c.rptRead }).click();
+        await expect(page.locator('.rpt-letters').first().locator('div')).toHaveText(['T2', 'H8', 'A1', 'R9', 'U3', 'N5']);
+        await expect(page.getByText(/28 → 2 \+ 8 = 10 → 1/)).toBeVisible();
+      }
+      await expect(page).not.toHaveURL(/Himanshu|Tharun/);
+      await page.reload();
+      await expect(checkName).toHaveValue('');
+      await expect(summary).toHaveCount(0);
       await expect(names).toHaveCount(0);
       await page.getByRole('radio', { name: c.namesBoy, exact: true }).check();
       const boys = kabir.feed!.names!.filter(row => row.exact && ['boy', 'unisex'].includes(row.gender ?? ''));
       await expect(names).toHaveCount(boys.length);
       await expect(page.getByText('Himanshu', { exact: true })).toBeVisible();
       await expect(page.getByText('Himanshi', { exact: true })).toHaveCount(0);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const rowCount = await page.locator('.names-suggestions .names-name-row').evaluateAll(rows => {
+        const nav = document.querySelector('nav')!.getBoundingClientRect().top;
+        return rows.filter(row => {
+          const rect = row.getBoundingClientRect();
+          return rect.top >= 0 && rect.bottom <= nav;
+        }).length;
+      });
+      expect(rowCount, `${locale}-${theme} fully visible rows`).toBeGreaterThanOrEqual(4);
+      console.info(`baby-names-report ${locale}-${theme}: ${rowCount} fully visible rows`);
       const filters = page.locator('.names-live-filter-disclosure > summary');
       await filters.click();
       await page.getByRole('combobox', { name: c.namesFor }).selectOption('any');
@@ -467,8 +513,8 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await fits.click();
       await checkName.fill('Satya');
       await submitName.click();
-      await expect(page.getByText(c.namesCheckSoundMatch.replace('{sound}', 'Sa'))).toBeVisible();
-      await expect(page.getByText(c.namesCheckNumberMatch.replace('{name}', '3').replace('{life}', '3'))).toBeVisible();
+      await expect(summary).toContainText(c.rptNumSupportive);
+      await expect(summary).toContainText(c.rptNumberSummary.replace('{name}', '3').replace('{life}', '3'));
       await page.getByRole('combobox', { name: c.namesLength }).selectOption('short');
       await expect(names.first()).toBeVisible();
       expect((await names.allTextContents()).every(name => name.length <= 5)).toBe(true);

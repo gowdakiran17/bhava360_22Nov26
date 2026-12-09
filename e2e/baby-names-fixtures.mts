@@ -12,11 +12,12 @@ const dev = {
   id: 'dev', name: 'Dev', city: 'Chennai', latitude: 13.0827, longitude: 80.2707,
   birthInstantUtc: '1995-01-05T06:30:00Z', timeZone, timePrecision: 'unknown' as const,
 };
-const [knownTime, unknownTime, dueDate, knownCheck, chosenCheck] = await Promise.all([
+const [knownTime, unknownTime, dueDate, knownCheck, chosenCheck, tharunCheck] = await Promise.all([
   buildBabyNames(kabir, locale, new Set(), true, environment, null),
   buildBabyNames(dev, locale, new Set(), true, environment, null),
   buildBabyNames(kabir, locale, new Set(), true, environment, null, undefined, undefined, '2027-04-07'),
-  checkBabyName(kabir, new Set(), true, environment, { name: 'Himanshu' }),
-  checkBabyName(dev, new Set(), true, environment, { name: 'Satya', pada: 2 }),
+  checkBabyName(kabir, new Set(), true, environment, { name: 'Himanshu' }, undefined, locale),
+  checkBabyName(dev, new Set(), true, environment, { name: 'Satya', pada: 2 }, undefined, locale),
+  checkBabyName(kabir, new Set(), true, environment, { name: 'Tharun' }, undefined, locale),
 ]);
-process.stdout.write(JSON.stringify({ kabir: knownTime, dev: unknownTime, due: dueDate, knownCheck, chosenCheck }));
+process.stdout.write(JSON.stringify({ kabir: knownTime, dev: unknownTime, due: dueDate, knownCheck, chosenCheck, tharunCheck }));

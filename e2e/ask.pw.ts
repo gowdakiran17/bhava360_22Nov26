@@ -506,15 +506,18 @@ test('the seeded profile renders real area timing through the API in all three l
     await page.goto('/planning?lang=en');
     await page.getByRole('button', { name: c.plannerAskVehicle }).click();
     await expect(input).toHaveValue(c.plannerAskVehicle);
-    await page.goto('/planning?lang=en');
-    await page.getByRole('button').filter({ hasText: /^8$/ }).first().click();
+    const futureDay = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(new Date(Date.now() + 2 * 86400000));
+    await page.goto('/planning?lang=en&date=' + futureDay);
+    await expect(page.locator('.plan-day-ask')).toBeVisible();
     for (const theme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: theme });
       await page.locator('.plan-day-ask').scrollIntoViewIfNeeded();
       await page.screenshot({ path: liveDir + '/audit-' + theme + '-planning-day.png' });
     }
     await page.locator('.plan-day-ask').click();
-    await expect(input).toHaveValue(askDayQuestion('en', '2026-12-08'));
+    await expect(input).toHaveValue(askDayQuestion('en', futureDay));
     await page.goto('/more/compatibility?lang=en&a=' + asha.id + '&b=' + ravi.id);
     await page.locator('.compat-ask').click();
     await expect(input).toHaveValue(c.askPairQuestion.replace('{pair}', 'Asha & Ravi'));
