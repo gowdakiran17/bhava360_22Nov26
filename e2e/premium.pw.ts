@@ -31,7 +31,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
           .locator('..').locator('p');
         await expect(profile).toHaveValue(person);
         await expect(profile.locator('option:checked')).toHaveText(people[person]);
-        await expect(page.getByText(screen['premium.2'], { exact: false })).toBeVisible();
+        await expect(page.getByText(screen['premium.1'] + ' · ' + screen['premium.2'], { exact: true })).toBeVisible();
         await expect(page.getByRole('heading', { name: screen['premium.6'] }).locator('..').getByRole('listitem')).toHaveCount(4);
         await capture('hub');
 
