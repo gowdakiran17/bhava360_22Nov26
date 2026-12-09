@@ -89,6 +89,10 @@ it('keeps Wednesday Durmuhurta, clips Amrit kalam and starts the yoga at sunrise
   ]);
   const feed = panchang.feed!;
   expect(feed.windows?.abhijit).toBeNull();
+  const beforeSunrise = await buildPanchang(fixture, 'en', new Set(), true, 'test', null,
+    new Date('2026-12-08T19:00:00Z'), undefined, false);
+  expect(beforeSunrise.feed?.vara).toBe('Tuesday');
+  expect(beforeSunrise.feed?.windows?.abhijit).toBeNull();
   expect(home.feed?.times.traditional?.abhijit).toBeNull();
   expect(feed.windows?.durmuhurta).toHaveLength(1);
   expect(feed.windows?.amritKalam[0]?.endUtc).toBe(feed.windows?.durmuhurta[0]?.startUtc);
@@ -125,6 +129,14 @@ it('keeps Wednesday Durmuhurta, clips Amrit kalam and starts the yoga at sunrise
   expect(display.moonIcon).toBe('🌒');
   expect(home.feed?.lifeArea?.choghadiya[0]?.startUtc).toBe(feed.sunsetUtc);
   expect(display.choghadiya?.[0]?.time).toBe('5:53 PM');
+  const [{ renderToStaticMarkup }, { createElement }, { DayView }] = await Promise.all([
+    import('react-dom/server'), import('react'), import('../../../web/app/home/day-view'),
+  ]);
+  const markup = renderToStaticMarkup(createElement(DayView, { locale: 'en', model: display }));
+  for (const title of ['Amrit · Supportive', 'Labh · Supportive', 'Shubh · Supportive', 'Chal · Steady',
+    'Kaal · Take care', 'Rog · Take care', 'Udveg · Take care']) {
+    expect(markup).toContain(title);
+  }
   expect(display.sky?.tiles.find(tile => tile.title === 'Dhriti')?.detail)
     .toBe('Until 8:40 AM, then Shula until 9:25 AM, Thu 10 Dec');
 }, 30_000);

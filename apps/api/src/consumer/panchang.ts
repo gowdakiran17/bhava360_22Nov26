@@ -41,7 +41,7 @@ export function clearAmritKalam(ranges: Range[], blocks: Range[]) {
   }), ranges);
 }
 
-export function traditionalDayWindows(windows: CalendarDay['windows'], weekday: CalendarDay['vara']) {
+export function traditionalDayWindows(windows: CalendarDay['windows'], weekday: CalendarDay['civilWeekday']) {
   return windows && {
     abhijit: weekday === 3 ? null : windows.abhijit,
     rahuKaal: windows.rahuKaal,
@@ -74,7 +74,7 @@ export function projectPanchangDay(p: CalendarDay, locale: Locale) {
     nakshatra: limb(p.nakshatra), yoga,
     karanas: p.karanas.map(limb),
     karana: { ...limb(p.karana), half: p.karana.index % 2 === 0 ? 1 : 2 },
-    vara: weekday, abhijitExcluded: p.vara === 3, varaInterval: p.varaInterval,
+    vara: weekday, abhijitExcluded: p.civilWeekday === 3, varaInterval: p.varaInterval,
     nextNakshatra: limb(p.nextNakshatra), nextTithi: limb(p.nextTithi),
     meanings: {
       tithi: glossaryMeaning('tithi', locale),
@@ -177,7 +177,7 @@ export async function buildPanchangWithCalendar(
     text: projectedWindows.avoidWindows.some(w => w.startUtc === window.startUtc && w.endUtc === window.endUtc)
       ? quietText.find(w => w.startUtc === window.startUtc && w.endUtc === window.endUtc)?.text ?? null : null,
   });
-  const traditional = traditionalDayWindows(p.windows, p.vara);
+  const traditional = traditionalDayWindows(p.windows, p.civilWeekday);
   const windows = p.windows && traditional && {
     durmuhurta: p.durmuhurta,
     amritKalam: clearAmritKalam([p.amritKalam], [traditional.rahuKaal, ...p.durmuhurta]),

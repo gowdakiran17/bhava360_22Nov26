@@ -319,6 +319,7 @@ export function computePanchang(port: EphemerisPort, kb: Catalogue, input: Panch
     sunriseUtc: rise === null ? null : utcAtJulianDay(rise),
     sunsetUtc: set === null ? null : utcAtJulianDay(set),
     nextSunriseUtc: next.sunrise === null ? null : utcAtJulianDay(next.sunrise),
+    civilWeekday: day.weekday,
     sunriseYoga: yogaLimb(sunriseYoga),
     nextYoga: followingYoga ? yogaLimb(followingYoga) : null,
     vara,

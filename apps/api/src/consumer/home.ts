@@ -528,7 +528,7 @@ export async function buildHome(
       ahead: upcoming.map(({ date, tone }) => ({ date, tone, text: highlights.find(item => item.date === date)?.text ?? '' })),
       month: month ? { days: month.days, events } : null,
       times: {
-        traditional: traditionalDayWindows(p.windows, p.vara),
+        traditional: traditionalDayWindows(p.windows, p.civilWeekday),
         good: lifeArea
           ? profile.timePrecision === 'unknown' ? [] : lifeArea.windows
             .filter(window => window.tone === 'Supportive' && (!lifeArea.best || !overlaps(window, lifeArea.best)))
@@ -590,7 +590,7 @@ export async function buildHome(
         },
         yoga: { name: panchangYogaName(p.yoga.name, locale), from: p.yoga.startUtc, ...(kind === 'day' && { until: p.yoga.endUtc }) },
         ...(kind === 'day' && { karana: { name: publicTerm(p.karana.name), until: p.karana.endUtc } }),
-        abhijitExcluded: p.vara === 3,
+        abhijitExcluded: p.civilWeekday === 3,
         nextSunriseUtc: p.nextSunriseUtc,
         sunriseYoga: { name: panchangYogaName(p.sunriseYoga.name, locale), until: p.sunriseYoga.endUtc },
         nextYoga: p.nextYoga && { name: panchangYogaName(p.nextYoga.name, locale), until: p.nextYoga.endUtc },

@@ -232,4 +232,5 @@ it('shows qualitative strengths and distinct planet copy for Asha on December 9'
   const lines = placements.flatMap(planet => planet.text ?? []);
   expect(lines.length).toBeGreaterThan(1);
   expect(new Set(lines).size).toBe(lines.length);
+  expect(lines.filter(line => line.includes('advice from a teacher'))).toHaveLength(1);
 });

@@ -4,6 +4,7 @@ import { catalogue } from '@bhava360/i18n';
 import { SignIn } from '../app/signin/signin';
 import { initialFields, birthPayload } from '../app/more/me/family/fields';
 import { HomeView } from '../app/home/home';
+import { BirthTimeFields } from '../app/more/me/birth-fields';
 
 const c = catalogue('en');
 
@@ -101,4 +102,14 @@ it('maps 12-hour time, approximate precision and the unknown-time sentinel', () 
     local_time: '12:00',
     time_precision: 'unknown',
   });
+});
+
+
+it.each(['en', 'kn', 'hi'] as const)('explains what an unknown birth time can show in Asha’s family form in %s', locale => {
+  const html = renderToStaticMarkup(<BirthTimeFields locale={locale}
+    fields={{ ...initialFields, precision: 'unknown' }} update={() => {}} />);
+  const expected = locale === 'en'
+    ? 'Moon sign and star can often be worked out. If the Moon changed sign or star that day, we show both.'
+    : catalogue(locale).peopleUnknownHint;
+  expect(html).toContain(expected);
 });
