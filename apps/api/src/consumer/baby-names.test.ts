@@ -1,3 +1,4 @@
+import previousCatalog from './baby-names-data/baby-names.v2.json';
 import { expect, it, vi } from 'vitest';
 import { resolveBirth } from '@bhava360/core';
 import { buildBabyNames, checkBabyName } from './baby-names';
@@ -78,6 +79,17 @@ it('validates the versioned dataset against all distinct pada sounds', () => {
     return counts.includes(0) ? [[sound, counts]] : [];
   }));
   expect(short).toEqual(allowedShort);
+});
+
+it('retains v2 and gives each addition a meaning and origin', () => {
+  const previous = new Set(previousCatalog.entries.map(row => row.name));
+  const current = loadNameSuggestions();
+  const added = current.filter(({ name }) => !previous.has(name));
+  expect(current.filter(({ name }) => previous.has(name))).toHaveLength(previous.size);
+  expect(added.length).toBeGreaterThan(0);
+  expect(added.every(row => row.origin?.trim() && row.meaning.trim())).toBe(true);
+  const teluguSounds = new Set(added.filter(row => row.origin === 'Telugu').flatMap(row => row.sounds));
+  expect([...teluguSounds]).toEqual(expect.arrayContaining(['Ka', 'Na', 'Ra', 'Sa', 'Su', 'Va', 'Vi']));
 });
 
 it('returns suggestions for the exact sound and alternate padas without publishing sources', async () => {

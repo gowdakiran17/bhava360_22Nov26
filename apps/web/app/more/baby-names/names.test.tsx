@@ -261,8 +261,17 @@ it('prioritizes suggestions and supports origin, numerology, the name check and 
     const { container } = render(<Screen />);
     expect(screen.queryByRole('button', { name: c.namesIdeas })).toBeNull();
     expect(screen.getByRole('button', { name: 'Tha' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByText('Tharun')).toBeDefined();
-    expect((screen.getByRole('radio', { name: c.namesAny }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByText('Tharun')).toBeNull();
+    const genderPrompt = screen.getByRole('radiogroup', { name: c.namesGenderQuestion });
+    expect(within(genderPrompt).getAllByRole('radio')).toHaveLength(2);
+    expect(screen.queryByRole('radio', { name: c.namesAny })).toBeNull();
+    const spelling = screen.getByRole('textbox', { name: c.namesCheckName });
+    expect(genderPrompt.compareDocumentPosition(spelling) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.change(spelling, { target: { value: 'Thamarai' } });
+    fireEvent.click(screen.getByRole('button', { name: c.namesCheckSubmit }));
+    await waitFor(() => expect(screen.getByText('This name can start with the pada sound (Tha).')).toBeDefined());
+    expect(screen.getByText('This name’s number 3 can match the child’s life-path number 3.')).toBeDefined();
+    expect(screen.queryByText('Tharun')).toBeNull();
     fireEvent.click(screen.getByRole('radio', { name: c.namesBoy }));
     const list = within(container.querySelector('.names-name-list') as HTMLElement);
     expect(list.getByText('Tharun')).toBeDefined();
@@ -276,6 +285,10 @@ it('prioritizes suggestions and supports origin, numerology, the name check and 
     const date = screen.getByRole('heading', { name: c.namesDate });
     expect(container.querySelector('.names-name-list')!.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     container.querySelector<HTMLDetailsElement>('.names-live-filter-disclosure')!.open = true;
+    const nameGender = screen.getByRole('combobox', { name: c.namesFor });
+    fireEvent.change(nameGender, { target: { value: 'any' } });
+    expect(list.getByText('Tharun')).toBeDefined();
+    fireEvent.change(nameGender, { target: { value: 'girl' } });
     const origin = screen.getByRole('combobox', { name: c.namesOrigin });
     expect(within(origin).getAllByRole('option').map(option => option.textContent)).toEqual([
       c.namesAll, c.namesOriginTamil, c.namesOther,
@@ -287,11 +300,6 @@ it('prioritizes suggestions and supports origin, numerology, the name check and 
     fireEvent.click(screen.getByRole('button', { name: c.namesFitsNumerology }));
     expect(list.getByText('Thamarai')).toBeDefined();
     expect(list.queryByText('Thangamani')).toBeNull();
-    fireEvent.change(screen.getByRole('textbox', { name: c.namesCheckName }), { target: { value: 'Thamarai' } });
-    fireEvent.click(screen.getByRole('button', { name: c.namesCheckSubmit }));
-    await waitFor(() => expect(screen.getByText('This name can start with the pada sound (Tha).')).toBeDefined());
-    expect(screen.getByText('This name’s number 3 can match the child’s life-path number 3.')).toBeDefined();
-
     fireEvent.click(screen.getByRole('button', { name: 'Chi' }));
     expect(within(screen.getByRole('combobox', { name: c.namesOrigin })).getByRole('option', {
       name: c.namesOriginTelugu,
@@ -312,7 +320,23 @@ it('prioritizes suggestions and supports origin, numerology, the name check and 
     fireEvent.click(firstPada);
     expect(firstPada.getAttribute('aria-pressed')).toBe('true');
     expect(birthPada.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(screen.getByRole('radio', { name: c.namesGirl }));
     expect(screen.getByText('Another pada of Hasta · Pada 1')).toBeDefined();
+
+    cleanup();
+    data.feed!.sounds = ['Vi', 'Va', 'O', 'Vu'];
+    data.feed!.exactSound = 'Vu';
+    data.feed!.names!.push({
+      spelling: 'Vijaya', sounds: ['Vi'], gender: 'girl', origin: 'Sanskrit', nameNumber: 5,
+      meanings: { en: 'Victorious', kn: undefined, hi: undefined },
+      fitsNumerology: false, exact: false, opening: 'Vi', different: true,
+    });
+    render(<Screen />);
+    fireEvent.click(screen.getByRole('radio', { name: c.namesGirl }));
+    expect(screen.getByText('Very few Indian names may start with Vu. You can also explore other traditional sounds for this star, such as Vi.')).toBeDefined();
+    expect(screen.queryByText('Vijaya')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Vi' }));
+    expect(screen.getByText('Vijaya')).toBeDefined();
   } finally {
     cleanup();
     localStorage.clear();

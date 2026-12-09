@@ -1239,6 +1239,8 @@
   "namesWeekSixth": "from Thu 8 Apr, 6:00 PM",
   "namesWeekSeventh": "from Fri 9 Apr, 5:20 PM",
   "namesWeekEighth": "from Sat 10 Apr, 4:20 PM",
+  "namesGenderQuestion": "Boy or Girl?",
+  "namesRareStartingSound": "Very few Indian names may start with {sound}. You can also explore other traditional sounds for this star, such as {alternatives}.",
   "namesFor": "Names for",
   "namesBoy": "Boy",
   "namesGirl": "Girl",

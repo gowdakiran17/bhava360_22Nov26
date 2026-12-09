@@ -13,6 +13,13 @@ import type { View } from './baby-names';
 import type { GenderChoice, LiveEntry, LiveNames } from './live';
 
 const pageSize = 20;
+const rareSounds: Readonly<Record<string, readonly string[]>> = {
+  Nga: ['Gha', 'Ku'],
+  Yi: ['Yu', 'Ya'],
+  Vo: ['Ve', 'Ka'],
+  Vu: ['Vi', 'Va'],
+  Bhe: ['Bho', 'Ja'],
+};
 
 export function LiveNamesView({ locale, initial, data, unavailable, openProfiles, openPreview, gender, onGenderChange }: {
   locale: Locale;
@@ -131,7 +138,11 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
 
   const sort = (names: string[]) => names.sort((a, b) => (reverse ? -1 : 1) * a.localeCompare(b, locale));
   const soundScope = dictionary.filter(row => selectedSound && row.sounds.includes(selectedSound)
-    && (!gender || row.gender === gender || row.gender === 'unisex'));
+    && (gender === 'any' || row.gender === gender || row.gender === 'unisex'));
+  const nearbySounds = (selectedSound ? rareSounds[selectedSound] : undefined)?.filter(sound =>
+    feed?.sounds?.includes(sound) && dictionary.some(row => row.sounds.includes(sound)
+      && (gender === 'any' || row.gender === gender || row.gender === 'unisex')),
+  );
   const originOptions = [
     { key: 'Sanskrit', label: c.namesSanskrit },
     { key: 'Kannada', label: c.namesKannada },
@@ -160,6 +171,11 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
     setLength('');
     setNumerologyOnly(false);
     setLimit(pageSize);
+  }
+
+  function chooseGender(next: GenderChoice) {
+    onGenderChange(next);
+    resetFilters();
   }
 
   function saveButton(name: string) {
@@ -249,6 +265,15 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
             href={localize('/more/baby-names/profile')} />
         </div>}
         {view === 'profile' && profile}
+        {mode === 'born' && <section className="names-gender">
+          <h2>{c.namesGenderQuestion}</h2>
+          <SegmentedControl<GenderChoice> label={c.namesGenderQuestion}
+            value={gender} options={[
+              { key: 'boy', label: c.namesBoy }, { key: 'girl', label: c.namesGirl },
+            ]} onChange={chooseGender} />
+        </section>}
+        {mode === 'born' && feed && profileId && <LiveNameCheck profile={profileId} locale={locale}
+          canChoosePada={!!feed.sounds?.length} pada={birthPada === undefined ? selectedPada : undefined} />}
         {mode === 'due' && view === 'input' ? <>
           <label className="names-search" htmlFor="names-due">{c.namesDue}
             <input id="names-due" type="date" value={date} onChange={event => {
@@ -265,26 +290,30 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
               : !date ? <Note>{copy.namesChooseDate}</Note>
                 : <><Note>{dueSounds?.length ? copy.namesDueRange : copy.namesNoSounds}</Note>{dueSounds}</>}
         </> : birthSounds}
-        {mode === 'born' && feed?.sounds?.length ? <section className="names-suggestions">
-          <div className="names-heading names-suggestion-heading">
-            <h2>{c.namesFor}</h2>
-            <a href="#names-check-spelling">{c.namesCheckName}</a>
-          </div>
-          <SegmentedControl<GenderChoice> label={c.namesFor} value={gender}
-            options={[
-              { key: '', label: c.namesAny }, { key: 'boy', label: c.namesBoy }, { key: 'girl', label: c.namesGirl },
-            ]}
-            onChange={next => { onGenderChange(next); resetFilters(); }} />
+        {mode === 'born' && gender && feed?.sounds?.length ? <section className="names-suggestions">
           {otherPada && <Note>{format(c.namesLiveOtherPada, {
             star: feed.star, pada: format(c.namesPada, { n: selectedPada }),
           })}</Note>}
           {!selectedSound && <Note>{c.namesLiveChooseSound}</Note>}
           {selectedSound && (!availableNames ? <Note>{copy.namesNoDictionary}</Note> : <>
-            {soundScope.length > 0 && <details className="names-live-filter-disclosure">
+            {!!nearbySounds?.length && <Note>{format(c.namesRareStartingSound, {
+              sound: selectedSound, alternatives: nearbySounds.join(', '),
+            })}</Note>}
+            <details className="names-live-filter-disclosure">
               <summary className="names-chip">
                 {c.namesFilters}<GlyphIcon name="chev" size={16} />
               </summary>
               <div className="names-live-filters">
+                <label>{c.namesFor}
+                  <select value={gender} onChange={event => {
+                    const choice = event.target.value;
+                    if (choice === 'boy' || choice === 'girl' || choice === 'any') chooseGender(choice);
+                  }}>
+                    <option value="boy">{c.namesBoy}</option>
+                    <option value="girl">{c.namesGirl}</option>
+                    <option value="any">{c.namesAny}</option>
+                  </select>
+                </label>
                 {origins.length > 0 && <label>{c.namesOrigin}
                   <select value={origin} onChange={event => { setOrigin(event.target.value); setLimit(pageSize); }}>
                     <option value="">{c.namesAll}</option>
@@ -307,7 +336,7 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
                   {reverse ? copy.namesSortReverse : c.namesSort}
                 </FilterChip>
               </div>
-            </details>}
+            </details>
             <strong className="names-meta" role="status">{format(c.namesLiveResultCount, { n: bornResults.length })}</strong>
             {bornResults.length ? <ul className="names-panel names-name-list">
               {bornResults.slice(0, limit).map(name => nameRow(name))}
@@ -317,8 +346,6 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
             </Action>}
           </>)}
         </section> : null}
-        {mode === 'born' && feed && profileId && <LiveNameCheck profile={profileId} locale={locale}
-          canChoosePada={!!feed.sounds?.length} pada={birthPada === undefined ? selectedPada : undefined} />}
         <div className="names-actions">
           {mode === 'due' && due?.feed && <Action onClick={() => go('results')}>{c.namesBrowse}</Action>}
           <Action secondary icon="heart" onClick={() => go('shortlist')}>{c.namesShortlist}</Action>
