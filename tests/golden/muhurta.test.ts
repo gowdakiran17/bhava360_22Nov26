@@ -309,8 +309,8 @@ it('excludes Wednesday Abhijit and keeps Durmuhurta in Asha’s December 9 overl
     participants: [{ ...ref.people[0], timePrecision: 'known' }],
   }).admin;
   expect(windows.length).toBeGreaterThan(0);
-  expect(windows.every(window => !window.evidence.abhijitDay)).toBe(true);
+  for (const window of windows) expect(window).toMatchObject({ evidence: { abhijitDay: false } });
   const midday = Date.parse('2026-12-09T06:30:00Z');
   const noonWindow = windows.find(window => Date.parse(window.startUtc) <= midday && midday < Date.parse(window.endUtc));
-  expect(noonWindow?.evidence.blocked).toContain('durmuhurta');
+  expect(noonWindow).toMatchObject({ evidence: { blocked: expect.arrayContaining(['durmuhurta']) } });
 });
