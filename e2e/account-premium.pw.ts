@@ -70,7 +70,8 @@ test('reviews Account, Premium and Legal in both themes on a synthetic account',
       for (const [index, [route, heading]] of routes.entries()) {
         await page.goto(route + (route.includes('?') ? '&' : '?') + 'lang=en');
         await expect(page.getByRole('heading', { name: heading, exact: true }).first()).toBeVisible();
-        await expect(page.getByTestId('Skeleton')).toHaveCount(0);
+        // The first live year preview computes its report before the fixture is warm.
+        await expect(page.getByTestId('Skeleton')).toHaveCount(0, { timeout: 15_000 });
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({ path: info.outputPath(theme + '-' + index + '.png'), scale: 'css' });
       }
