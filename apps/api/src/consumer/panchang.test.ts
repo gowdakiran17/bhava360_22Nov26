@@ -94,6 +94,11 @@ it('keeps Wednesday Durmuhurta, clips Amrit kalam and starts the yoga at sunrise
   expect(feed.windows?.amritKalam[0]?.endUtc).toBe(feed.windows?.durmuhurta[0]?.startUtc);
   expect(feed.sunriseYoga.name).toBe('Dhriti');
   expect(feed.nextYoga?.name).toBe('Shula');
+  const { liveDisplay } = await import('../../../web/app/planning/panchang/display');
+  const almanac = liveDisplay(panchang, 'en');
+  expect(almanac?.copy.panAlso).toContain('Abhijit, the midday period, is traditionally not used on Wednesdays.');
+  expect(almanac?.good.map(row => row.label)).not.toContain('Abhijit');
+  expect(almanac?.quiet.map(row => row.label)).toContain('Durmuhurta');
   expect(Date.parse(feed.nextYoga!.endUtc)).toBeGreaterThan(Date.parse(feed.nextSunriseUtc!));
   const { liveDayView } = await import('../../../web/app/home/day-live');
   const display = liveDayView(home, panchang, 'en', 'work');

@@ -223,3 +223,13 @@ it.each(['kn', 'hi'] as const)(
     ).toBe(true);
   },
 );
+
+it('shows qualitative strengths and distinct planet copy for Asha on December 9', async () => {
+  const { chart } = await buildChart(asha, 'en', approved, true, 'test', null, new Date('2026-12-09T13:20:00Z'));
+  expect(chart?.strengths).toHaveLength(3);
+  expect(chart?.strengths.every(strength => ['Supportive', 'Steady'].includes(strength.label ?? ''))).toBe(true);
+  const { placements } = chart!;
+  const lines = placements.flatMap(planet => planet.text ?? []);
+  expect(lines.length).toBeGreaterThan(1);
+  expect(new Set(lines).size).toBe(lines.length);
+});
