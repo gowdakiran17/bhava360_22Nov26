@@ -1629,7 +1629,7 @@ it('queues consumer export once, schedules account deletion, and revokes every s
   expect((await call('session', 'GET', undefined, second)).status).toBe(401);
 });
 
-it('uses a five-second cooldown and a separate hourly budget for fixture phones', async () => {
+it('uses a five-second cooldown and a shorter request window for fixture phones', async () => {
   await pool.query('DELETE FROM otp_rate_limits');
   await pool.query("UPDATE otp_challenges SET created_at=now()-interval '31 seconds'");
   const request = (identifier = '9000000001', environment = 'test') =>
@@ -1642,15 +1642,15 @@ it('uses a five-second cooldown and a separate hourly budget for fixture phones'
   expect(Number(cooldown.headers.get('retry-after'))).toBeGreaterThan(0);
   expect(Number(cooldown.headers.get('retry-after'))).toBeLessThanOrEqual(5);
 
-  for (let count = 2; count < 60; count++) {
+  for (let count = 2; count < 8; count++) {
     await pool.query("UPDATE otp_challenges SET created_at=now()-interval '6 seconds'");
     expect((await request()).status).toBe(202);
   }
   const blocked = await request();
   expect(blocked.status).toBe(429);
   const seconds = Number(blocked.headers.get('retry-after'));
-  expect(seconds).toBeGreaterThan(600);
-  expect(seconds).toBeLessThanOrEqual(3600);
+  expect(seconds).toBeGreaterThan(5);
+  expect(seconds).toBeLessThanOrEqual(300);
   expect(await blocked.json()).toMatchObject({ retry_after_seconds: seconds });
 
   for (let count = 0; count < 6; count++) expect((await request('9000000006')).status).toBe(202);
@@ -1658,7 +1658,7 @@ it('uses a five-second cooldown and a separate hourly budget for fixture phones'
   expect(ordinary.status).toBe(429);
   expect(Number(ordinary.headers.get('retry-after'))).toBeLessThanOrEqual(600);
 
-  await pool.query("UPDATE otp_rate_limits SET window_start=now()-interval '61 minutes'");
+  await pool.query("UPDATE otp_rate_limits SET window_start=now()-interval '6 minutes'");
   await pool.query("UPDATE otp_challenges SET created_at=now()-interval '6 seconds'");
   expect((await request()).status).toBe(202);
   const development = await request('9000000001', 'development');

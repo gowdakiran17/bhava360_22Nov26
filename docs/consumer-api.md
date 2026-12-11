@@ -6,7 +6,7 @@ For local development, supply DATABASE_URL for local Postgres, API_ORIGIN for th
 
 | Method and path under /consumer | Request and result |
 |---|---|
-| POST /otp/request | Send channel (phone or email) and identifier. A 202 acknowledges the request. Only in APP_ENV=test, a code issued to a seeded fixture is also returned as test_code. Ten-digit Indian numbers normalize to +91 and emails to lowercase. A 429 includes the wait in seconds in both Retry-After and retry_after_seconds. Test-mode fixture phones use a five-second resend cooldown and separate fixed hourly buckets of 60 requests per number and 120 per ingress. All other OTP limits are unchanged. |
+| POST /otp/request | Send channel (phone or email) and identifier. A 202 acknowledges the request. Only in APP_ENV=test, a code issued to a seeded fixture is also returned as test_code. Ten-digit Indian numbers normalize to +91 and emails to lowercase. A 429 includes the wait in seconds in both Retry-After and retry_after_seconds. Test-mode fixture phones use a five-second resend cooldown and separate fixed five-minute buckets of eight requests per number and 40 per ingress. All other OTP limits are unchanged. |
 | POST /otp/verify | Send channel, identifier, six-digit code and optional locale. Success returns authenticated and sets the cookie. |
 | GET or PATCH /session | Read locale and active_profile_id. PATCH accepts locale (en, kn or hi). |
 | POST /logout or /logout-all | Revoke the current session or all of the user's sessions and clear the current cookie. |

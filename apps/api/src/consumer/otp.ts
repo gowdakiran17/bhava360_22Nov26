@@ -85,15 +85,16 @@ async function limit(
 ) {
   const verify = operation === 'verify';
   const fixture = !verify && isTestPhone(settings, who);
+  const window = fixture ? 300 : 600;
   const retryAfter = await transaction(pool, async (db) => {
     await db.query(
       "DELETE FROM otp_rate_limits WHERE window_start < now()-interval '1 day'",
     );
     let wait = 0;
     let blocked = false;
-    for (const [scope, value, max, window] of [
-      ['ip', ip, fixture ? 120 : verify ? 60 : 30, fixture ? 3600 : 600],
-      ['identifier', who.address, fixture ? 60 : verify ? 20 : 6, fixture ? 3600 : 600],
+    for (const [scope, value, max] of [
+      ['ip', ip, fixture ? 40 : verify ? 60 : 30],
+      ['identifier', who.address, fixture ? 8 : verify ? 20 : 6],
     ] as const) {
       const bucket = keyed(settings, (fixture ? 'fixture-phone:' : '') + operation + scope, value);
       if (blocked) {

@@ -106,10 +106,11 @@ test('the live dummy session renews, keeps its place after expiry and loads the 
     const firstCode = page.waitForResponse('**/consumer/otp/request');
     await page.getByRole('button', { name: c.loginSend }).click();
     expect((await firstCode).status()).toBe(202);
-    const early = await page.request.post('/consumer/otp/request', {
+    const requestFixtureCode = () => page.request.post('/consumer/otp/request', {
       headers: { origin: new URL(page.url()).origin },
       data: { channel: 'phone', identifier: '9000000001' },
     });
+    const early = await requestFixtureCode();
     expect(early.status()).toBe(429);
     expect((await early.json()).retry_after_seconds).toBeLessThanOrEqual(5);
     await updateFixture('after-cooldown');
@@ -171,6 +172,15 @@ test('the live dummy session renews, keeps its place after expiry and loads the 
     await page.getByRole('button', { name: c.loginFill }).click();
     await page.getByRole('button', { name: c['fig.onboarding.verify-code.2'] }).click();
     await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === destination);
+    for (let count = 4; count < 8; count++) {
+      await updateFixture('after-cooldown');
+      expect((await requestFixtureCode()).status()).toBe(202);
+    }
+    const capped = await requestFixtureCode();
+    expect(capped.status()).toBe(429);
+    const wait = (await capped.json()).retry_after_seconds;
+    expect(wait).toBeGreaterThan(5);
+    expect(wait).toBeLessThanOrEqual(300);
     await page.goto('/support?lang=en');
     await page.getByRole('link', { name: copy['support.5'] }).click();
     await expect(page.getByRole('heading', { name: copy['privacy-data.title'] })).toBeVisible();
