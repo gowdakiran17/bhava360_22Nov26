@@ -1,4 +1,4 @@
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, formatCivilClock, type Locale } from '@bhava360/i18n';
 import type { TodayModel, WindowRow } from './today';
 import type { DayAction, DayViewModel } from './day-view';
 import type { Area } from './choice';
@@ -8,18 +8,8 @@ export const profiles = ['Asha', 'Ravi', 'Meera', 'Kabir', 'Dev'].map(
 );
 // Format fixture civil minutes directly. UTC is a formatting frame, not a conversion from IST.
 export function clock(locale: Locale, minutes: number, omitPeriod = false) {
-  const parts = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, {
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: locale === 'en',
-    timeZone: 'UTC',
-  }).formatToParts(Date.UTC(2026, 11, 3, 0, minutes));
-  return parts
-    .filter((p) => !omitPeriod || p.type !== 'dayPeriod')
-    .map((p) => p.value)
-    .join('')
-    .replaceAll('\u202f', ' ')
-    .trim();
+  const minuteOfDay = minutes % 1440;
+  return formatCivilClock(locale, Math.floor(minuteOfDay / 60), String(minuteOfDay % 60).padStart(2, '0'), undefined, omitPeriod);
 }
 export function weekday(locale: Locale, date: number) {
   return new Intl.DateTimeFormat(locale, {
@@ -78,8 +68,8 @@ export function sampleToday(locale: Locale, unknown: boolean): TodayModel {
       tone: 'Supportive',
       verdict: local('A good working day; finish what’s open before starting fresh.', 'ಕೆಲಸಕ್ಕೆ ಒಳ್ಳೆಯ ದಿನ. ಹೊಸದನ್ನು ಆರಂಭಿಸುವ ಮೊದಲು ಬಾಕಿ ಕೆಲಸ ಮುಗಿಸಬಹುದು.', 'काम के लिए अच्छा दिन। नई शुरुआत से पहले खुले काम पूरे कर सकते हैं।'),
       ai: local('Asha, a work task you complete before mid-afternoon may feel rewarding. The evening may suit unhurried time with family.', 'ಆಶಾ, ಮಧ್ಯಾಹ್ನದ ಮೊದಲು ಮುಗಿಸುವ ಕೆಲಸ ತೃಪ್ತಿ ನೀಡಬಹುದು. ಸಂಜೆ ಕುಟುಂಬಕ್ಕೆ ಸಮಯ ಕೊಡಬಹುದು.', 'आशा, दोपहर से पहले पूरा किया हुआ काम संतोष दे सकता है। शाम परिवार के साथ बिता सकती हैं।'),
-      moon: local('Good for work from 9:20 AM', 'ಬೆಳಿಗ್ಗೆ 9:20ರಿಂದ ಕೆಲಸಕ್ಕೆ ಒಳ್ಳೆಯದು', 'सुबह 9:20 से काम के लिए अच्छा'),
-      star: unknown ? c.homeV13NeedsTime : local('Good till 3:48 PM, then gentle', '3:48ರವರೆಗೆ ಒಳ್ಳೆಯದು, ನಂತರ ನಿಧಾನ', '15:48 तक अच्छा, फिर हल्की गति'),
+      moon: local('Good for work from 9:20 AM', `${clock(locale, 560)}ರಿಂದ ಕೆಲಸಕ್ಕೆ ಒಳ್ಳೆಯದು`, `${clock(locale, 560)} से काम के लिए अच्छा`),
+      star: unknown ? c.homeV13NeedsTime : local('Good till 3:48 PM, then gentle', `${clock(locale, 948)}ರವರೆಗೆ ಒಳ್ಳೆಯದು, ನಂತರ ನಿಧಾನ`, `${clock(locale, 948)} तक अच्छा, फिर हल्की गति`),
       areas: [
         { label: local('Work', 'ಕೆಲಸ', 'काम'), tone: 'Supportive' },
         { label: local('Money', 'ಹಣ', 'धन'), tone: 'Take care' },
@@ -90,14 +80,14 @@ export function sampleToday(locale: Locale, unknown: boolean): TodayModel {
     times: {
       rows: full.filter(row => ['focus', 'yama', 'gulika', 'evening'].includes(row.id)),
       full, rise: clock(locale, 389), set: clock(locale, 1072), now: (610 - 389) / 6.83,
-      detail: local('Mon 7 Dec · Bengaluru · sunrise 6:29 AM, sunset 5:52 PM', 'ಸೋಮ 7 ಡಿಸೆಂ · ಬೆಂಗಳೂರು · ಸೂರ್ಯೋದಯ 6:29, ಸೂರ್ಯಾಸ್ತ 5:52', 'सोमवार 7 दिसं · बेंगलुरु · सूर्योदय 6:29, सूर्यास्त 17:52'),
-      past: local('Rahu Kalam 7:54 – 9:20 AM has passed', 'ರಾಹು ಕಾಲ 7:54 – 9:20 ಮುಗಿದಿದೆ', 'राहु काल 7:54 – 9:20 बीत गया'),
+      detail: local('Mon 7 Dec · Bengaluru · sunrise 6:29 AM, sunset 5:52 PM', `ಸೋಮ 7 ಡಿಸೆಂ · ಬೆಂಗಳೂರು · ಸೂರ್ಯೋದಯ ${clock(locale, 389)}, ಸೂರ್ಯಾಸ್ತ ${clock(locale, 1072)}`, `सोमवार 7 दिसं · बेंगलुरु · सूर्योदय ${clock(locale, 389)}, सूर्यास्त ${clock(locale, 1072)}`),
+      past: local('Rahu Kalam 7:54 – 9:20 AM has passed', `ರಾಹು ಕಾಲ ${clock(locale, 474)} – ${clock(locale, 560)} ಮುಗಿದಿದೆ`, `राहु काल ${clock(locale, 474)} – ${clock(locale, 560)} बीत गया`),
       note: unknown
-        ? local('Fri 18 Dec, from 4:10 PM, may suit new starts. Add your birth time to see your own days.', 'ಶುಕ್ರ 18 ಡಿಸೆಂ 4:10ರಿಂದ ಹೊಸ ಆರಂಭಕ್ಕೆ ಹೊಂದಬಹುದು.', 'शुक्रवार 18 दिसं, 16:10 से नई शुरुआत के लिए अनुकूल हो सकता है।')
-        : local('Today may suit finishing. Your next good day for a fresh start may be Fri 18 Dec, from 4:20 PM.', 'ಇಂದು ಮುಗಿಸಲು ಹೊಂದಬಹುದು. ಹೊಸ ಆರಂಭಕ್ಕೆ ಶುಕ್ರ 18 ಡಿಸೆಂ 4:20ರಿಂದ ಹೊಂದಬಹುದು.', 'आज काम पूरा करना सहज हो सकता है। नई शुरुआत के लिए शुक्रवार 18 दिसं, 16:20 से अनुकूल हो सकता है।'),
+        ? local('Fri 18 Dec, from 4:10 PM, may suit new starts. Add your birth time to see your own days.', `ಶುಕ್ರ 18 ಡಿಸೆಂ ${clock(locale, 970)}ರಿಂದ ಹೊಸ ಆರಂಭಕ್ಕೆ ಹೊಂದಬಹುದು.`, `शुक्रवार 18 दिसं, ${clock(locale, 970)} से नई शुरुआत के लिए अनुकूल हो सकता है।`)
+        : local('Today may suit finishing. Your next good day for a fresh start may be Fri 18 Dec, from 4:20 PM.', `ಇಂದು ಮುಗಿಸಲು ಹೊಂದಬಹುದು. ಹೊಸ ಆರಂಭಕ್ಕೆ ಶುಕ್ರ 18 ಡಿಸೆಂ ${clock(locale, 980)}ರಿಂದ ಹೊಂದಬಹುದು.`, `आज काम पूरा करना सहज हो सकता है। नई शुरुआत के लिए शुक्रवार 18 दिसं, ${clock(locale, 980)} से अनुकूल हो सकता है।`),
     },
     sky: {
-      star: local('Vishakha, then Anuradha at 3:48 PM', 'ವಿಶಾಖಾ, ನಂತರ 3:48ಕ್ಕೆ ಅನುರಾಧಾ', 'विशाखा, फिर 15:48 बजे अनुराधा'),
+      star: local('Vishakha, then Anuradha at 3:48 PM', `ವಿಶಾಖಾ, ನಂತರ ${clock(locale, 948)}ಕ್ಕೆ ಅನುರಾಧಾ`, `विशाखा, फिर ${clock(locale, 948)} बजे अनुराधा`),
       favour: local('Steady effort toward a goal, study and finishing work. Friendships and teamwork after 3:48 PM.', 'ಗುರಿ, ಅಧ್ಯಯನ ಮತ್ತು ಬಾಕಿ ಕೆಲಸ. ನಂತರ ಸ್ನೇಹ ಮತ್ತು ತಂಡದ ಕೆಲಸ.', 'लक्ष्य, पढ़ाई और अधूरे काम। बाद में मित्रता और टीम का काम।'),
       easy: local('Big launches and signings today may benefit from more time.', 'ದೊಡ್ಡ ಆರಂಭ ಮತ್ತು ಸಹಿಗಳಿಗೆ ಹೆಚ್ಚು ಸಮಯ ಕೊಡಬಹುದು.', 'बड़ी शुरुआत और हस्ताक्षर के लिए थोड़ा और समय दे सकते हैं।'),
       tiles: [
@@ -105,7 +95,7 @@ export function sampleToday(locale: Locale, unknown: boolean): TodayModel {
         { label: local('Yoga', 'ಯೋಗ', 'योग'), title: local('Sukarma', 'ಸುಕರ್ಮ', 'सुकर्मा'), detail: clock(locale, 486) + ' · ' + weekday(locale, 8) },
         { label: local('Karana', 'ಕರಣ', 'करण'), title: local('Vishti, then Shakuni', 'ವಿಷ್ಟಿ, ನಂತರ ಶಕುನಿ', 'विष्टि, फिर शकुनि'), detail: clock(locale, 915) },
         { label: local('Sun · Moon', 'ಸೂರ್ಯ · ಚಂದ್ರ', 'सूर्य · चंद्रमा'), title: clock(locale, 389) + ' – ' + clock(locale, 1072),
-          detail: local('Moon in Scorpio from 9:20 AM', '9:20ರಿಂದ ವೃಶ್ಚಿಕದಲ್ಲಿ ಚಂದ್ರ', '9:20 से चंद्रमा वृश्चिक में') },
+          detail: local('Moon in Scorpio from 9:20 AM', `${clock(locale, 560)}ರಿಂದ ವೃಶ್ಚಿಕದಲ್ಲಿ ಚಂದ್ರ`, `${clock(locale, 560)} से चंद्रमा वृश्चिक में`) },
       ],
     },
     unknownPeriod: unknown,
@@ -131,9 +121,9 @@ export function sampleToday(locale: Locale, unknown: boolean): TodayModel {
       { date: stamp(16), title: local('Dhanu Sankranti · Dhanurmasa begins', 'ಧನು ಸಂಕ್ರಾಂತಿ · ಧನುರ್ಮಾಸ ಆರಂಭ', 'धनु संक्रांति · धनुर्मास आरंभ') },
       { date: stamp(18), title: unknown ? local('Widely good day for new starts', 'ಹೊಸ ಆರಂಭಕ್ಕೆ ಸಾಮಾನ್ಯವಾಗಿ ಒಳ್ಳೆಯ ದಿನ', 'नई शुरुआत के लिए सामान्यतः अच्छा दिन')
         : local('Good day for a new start', 'ಹೊಸ ಆರಂಭಕ್ಕೆ ಒಳ್ಳೆಯ ದಿನ', 'नई शुरुआत के लिए अच्छा दिन'), personal: !unknown },
-      { date: stamp(20), title: local('Mokshada Ekadashi', 'ಮೋಕ್ಷದಾ ಏಕಾದಶಿ', 'मोक्षदा एकादशी'), detail: local('Parana on Mon 21 Dec, 6:36 – 10:23 AM.', 'ಸೋಮ 21 ಡಿಸೆಂ ಪಾರಣೆ 6:36 – 10:23.', 'सोमवार 21 दिसं पारण 6:36 – 10:23।') },
+      { date: stamp(20), title: local('Mokshada Ekadashi', 'ಮೋಕ್ಷದಾ ಏಕಾದಶಿ', 'मोक्षदा एकादशी'), detail: local('Parana on Mon 21 Dec, 6:36 – 10:23 AM.', `ಸೋಮ 21 ಡಿಸೆಂ ಪಾರಣೆ ${clock(locale, 396)} – ${clock(locale, 623)}.`, `सोमवार 21 दिसं पारण ${clock(locale, 396)} – ${clock(locale, 623)}।`) },
       { date: stamp(29), title: local('Go-gently days for you', 'ನಿಧಾನವಾಗಿ ಸಾಗಲು ದಿನಗಳು', 'हल्की गति वाले दिन'), personal: true },
-      { date: '2027-02-21', title: local('Lunar eclipse', 'ಚಂದ್ರಗ್ರಹಣ', 'चंद्र ग्रहण'), detail: local('Visible from Bengaluru, peak 4:42 AM.', 'ಬೆಂಗಳೂರಿನಿಂದ ಕಾಣುತ್ತದೆ, ಗರಿಷ್ಠ 4:42.', 'बेंगलुरु से दिखाई देगा, चरम 4:42।') },
+      { date: '2027-02-21', title: local('Lunar eclipse', 'ಚಂದ್ರಗ್ರಹಣ', 'चंद्र ग्रहण'), detail: local('Visible from Bengaluru, peak 4:42 AM.', `ಬೆಂಗಳೂರಿನಿಂದ ಕಾಣುತ್ತದೆ, ಗರಿಷ್ಠ ${clock(locale, 282)}.`, `बेंगलुरु से दिखाई देगा, चरम ${clock(locale, 282)}।`) },
     ],
     prompts: [
       unknown ? local('How can I find my birth time?', 'ನನ್ನ ಜನ್ಮ ಸಮಯ ಹೇಗೆ ತಿಳಿಯಬಹುದು?', 'अपना जन्म समय कैसे जानूँ?')

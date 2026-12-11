@@ -1,3 +1,4 @@
+import { clockFormatter } from '@bhava360/i18n';
 import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
 import type { NatalMatch, VedicFacts } from '@bhava360/engine-vedic';
 import {
@@ -108,12 +109,7 @@ export async function buildChart(
   const birthTime =
     timePrecision === 'unknown'
       ? null
-      : new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, {
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: locale === 'en',
-          timeZone,
-        }).format(birth);
+      : clockFormatter(locale, { timeZone }).format(birth);
   const meta = {
     profileId: profile.id,
     name: profile.name,

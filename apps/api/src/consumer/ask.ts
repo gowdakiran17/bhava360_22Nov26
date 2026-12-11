@@ -3,7 +3,7 @@ import { calendarDate, resolveBirth } from '@bhava360/core';
 import {
   projectVedicTodayWindows,
 } from '@bhava360/engine-vedic';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { clockFormatter, catalogue, type Locale } from '@bhava360/i18n';
 import {
   fromVedicDashaWindow, fromVedicToday,
   hasHomeTechnicalCopy, homeCopySelection, homeSentences, label, message, phrase, reading, type Signal,
@@ -200,7 +200,7 @@ export async function buildAsk(
     inspectRules([...new Set([...(segment?.ruleIds ?? []), ...readingRules])]);
   }
   const first = reply.windows[0];
-  const range = new Intl.DateTimeFormat(locale, { ...(locale === 'en' ? {} : { hourCycle: 'h23' as const }), hour: 'numeric', minute: '2-digit', timeZone });
+  const range = clockFormatter(locale, { timeZone });
   const datedGuidance = requestedDate && !activity && (
     area === 'career' ? copy.askCareerDate : area === 'money' ? copy.askMoneyDate
       : area === 'love-marriage' ? copy.askLoveDate : copy.askDateGuidance

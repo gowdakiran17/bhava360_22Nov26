@@ -104,8 +104,8 @@ it.each(['en', 'kn', 'hi'] as const)('prefills saved birth pickers in %s', local
     expect(html).toContain(text);
   }
   expect([...html.matchAll(/<option value="([^"]*)" selected=""/g)].map(match => match[1]))
-    .toEqual(locale === 'hi' ? ['20', '1', '1999', '14', '0'] : ['20', '1', '1999', '2', '0', 'PM']);
-  expect(html.includes(c.peopleMeridiem)).toBe(locale !== 'hi');
+    .toEqual(locale === 'en' ? ['20', '1', '1999', '2', '0', 'PM'] : ['20', '1', '1999', '14', '0']);
+  expect(html.includes(c.peopleMeridiem)).toBe(locale === 'en');
 });
 
 it.each(['baby-names', 'compatibility'] as const)('renders shared %s preview controls and starts blocked', endpoint => {

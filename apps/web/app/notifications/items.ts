@@ -1,4 +1,4 @@
-import { catalogue, festivalNameKeys, notificationsCatalogue, type Locale } from '@bhava360/i18n';
+import { clockFormatter, catalogue, festivalNameKeys, notificationsCatalogue, type Locale } from '@bhava360/i18n';
 import type { EclipsesDTO } from '../../../api/src/consumer/eclipses';
 import type { DashaDTO } from '../../../api/src/consumer/dasha';
 import type { FestivalsDTO } from '../../../api/src/consumer/festivals';
@@ -57,10 +57,7 @@ export function noticeItems(
   const weekday = new Date(today + 'T00:00:00Z').getUTCDay();
   const monday = addDays(today, -((weekday + 6) % 7));
   const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const time = new Intl.DateTimeFormat(locale, {
-    hour: 'numeric', minute: '2-digit', timeZone: zone,
-    hourCycle: locale === 'en' ? undefined : 'h23',
-  });
+  const time = clockFormatter(locale, { timeZone: zone });
   const timeRange = timeRangeFormatter(locale, zone);
   const dayLabel = (value: string) => date.format(new Date(value + 'T00:00:00Z'));
   const href = (path: string, query: Record<string, string> = {}, anchor = '') =>

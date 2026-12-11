@@ -1,5 +1,5 @@
 import { localizedDateTime } from '../../../lib/time-range';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { clockFormatter, catalogue, type Locale } from '@bhava360/i18n';
 import { groupDates, windowTime } from '../dates/live-results';
 import type { NewClothesDTO } from '../../../../api/src/consumer/new-clothes';
 
@@ -32,9 +32,7 @@ export function clothesDisplay(locale: Locale, data: NewClothesDTO | null) {
   const localDate = data?.localDate;
   const city = data?.city ?? '';
   const zone = data?.timeZone ?? 'UTC';
-  const timeFormat = new Intl.DateTimeFormat(locale, {
-    timeZone: zone, hour: 'numeric', minute: '2-digit', hour12: locale === 'en',
-  });
+  const timeFormat = clockFormatter(locale, { timeZone: zone });
   const time = (instant?: string | null) => instant ? timeFormat.format(new Date(instant)) : '';
   const range = (window?: { startUtc: string; endUtc: string } | null) =>
     window ? time(window.startUtc) + '–' + time(window.endUtc) : '';

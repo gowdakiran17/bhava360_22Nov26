@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { AppBar, Hero, ProfileSwitcher } from '@bhava360/ui';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { clockFormatter, catalogue, type Locale } from '@bhava360/i18n';
 import { useNotifications } from '../notifications/sheet';
 import { onboardingLinks } from '../welcome/navigation';
 import { profiles, sampleToday } from './sample';
@@ -18,7 +18,7 @@ export function TodayGallery({ locale, unknown, fullDay }: { locale: Locale; unk
   const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
     weekday: locale === 'hi' ? 'long' : 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',
   }).format(new Date('2026-12-07T04:40:00Z'));
-  const time = new Intl.DateTimeFormat(locale, { ...(locale === 'en' ? {} : { hourCycle: 'h23' as const }), hour: 'numeric', minute: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date('2026-12-07T04:40:00Z'));
+  const time = clockFormatter(locale, { timeZone: 'Asia/Kolkata' }).format(new Date('2026-12-07T04:40:00Z'));
   const city = { en: 'Bengaluru', kn: 'ಬೆಂಗಳೂರು', hi: 'बेंगलुरु' }[locale];
   return <div className="home-feed today-home">
     <div className="today-sample">{c.homeV13Sample}</div>

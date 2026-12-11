@@ -559,13 +559,13 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await expect(submit).toBeDisabled();
 
       await sheet.getByText(c.peopleUnknown, { exact: true }).click();
-      for (const picker of locale === 'hi' ? [hour, minute] : [hour, minute, meridiem]) await expect(picker).toBeDisabled();
+      for (const picker of locale === 'en' ? [hour, minute, meridiem] : [hour, minute]) await expect(picker).toBeDisabled();
       await expect(submit).toBeEnabled();
       await sheet.getByText(c.peopleExact, { exact: true }).click();
       await expect(submit).toBeDisabled();
-      await hour.selectOption(locale === 'hi' ? '14' : '2');
+      await hour.selectOption(locale === 'en' ? '2' : '14');
       await minute.selectOption('0');
-      if (locale !== 'hi') await meridiem.selectOption('PM');
+      if (locale === 'en') await meridiem.selectOption('PM');
       await checkbox.uncheck();
       await expect(submit).toBeDisabled();
       await checkbox.check();

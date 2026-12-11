@@ -1,5 +1,5 @@
 import { localizedDateTime } from '../../../lib/time-range';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { clockFormatter, catalogue, type Locale } from '@bhava360/i18n';
 import { optionalDate } from '../../../lib/optional-date';
 import type { CompatibilityDTO } from '../../../../api/src/consumer/compatibility';
 import type { CompatibilityContent } from './compatibility-view';
@@ -16,9 +16,7 @@ export function liveCompatibilityContent(
     const fields = { day: 'numeric', month: 'short', year: 'numeric', timeZone } as const;
     const day = date && (locale === 'hi' ? localizedDateTime(locale, fields)(date)
       : new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, fields).format(date));
-    const time = !date || timePrecision === 'unknown' ? null : new Intl.DateTimeFormat(locale, {
-      hour: 'numeric', minute: '2-digit', timeZone, hour12: locale === 'en',
-    }).format(date);
+    const time = !date || timePrecision === 'unknown' ? null : clockFormatter(locale, { timeZone }).format(date);
     return {
       id, name, initial: Array.from(name)[0],
       birth: [day, time, city].filter(Boolean).join(' · '),

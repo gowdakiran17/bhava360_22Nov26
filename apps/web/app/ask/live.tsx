@@ -10,7 +10,7 @@ import type { HomeDTO } from '../../../api/src/consumer/home';
 import { useDailyView } from '../../lib/use-daily-view';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { clockFormatter, catalogue, type Locale } from '@bhava360/i18n';
 import { Button, EmptyState, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
 import type { AskDTO } from '../../../api/src/consumer/ask';
 import type { AskDailyUsage } from '../../../api/src/consumer/ask-route';
@@ -85,7 +85,7 @@ export function display({ question, data, dates }: Turn, locale: Locale): AskTur
         .format(new Date(data.timingDate + 'T12:00:00Z'))
     : null;
   const range = ({ startUtc, endUtc }: Range) =>
-    new Intl.DateTimeFormat(locale, { ...(locale === 'en' ? {} : { hourCycle: 'h23' as const }), hour: 'numeric', minute: '2-digit', timeZone })
+    clockFormatter(locale, { timeZone })
       .formatRange(new Date(startUtc), new Date(endUtc));
   const start = Date.parse(feed?.sunriseUtc ?? '');
   const end = Date.parse(feed?.sunsetUtc ?? '');
@@ -660,9 +660,9 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     <Sheet open={Boolean(limited)} title={limited
       ? interpolate(c.askDailyLimitTitle, 'count', new Intl.NumberFormat(locale).format(limited.limit)) : ''}
       closeLabel={c.closeSheet} onClose={() => setLimited(undefined)}>
-      {limited && <p>{interpolate(c.askDailyLimitReset, 'time', new Intl.DateTimeFormat(locale, {
-        month: 'long', day: 'numeric', ...(locale === 'en' ? {} : { hourCycle: 'h23' as const }), hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
-      }).format(new Date(limited.resetAt)))}</p>}
+      {limited && <p>{interpolate(c.askDailyLimitReset, 'time', localizedDateTime(locale, {
+        month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+      })(new Date(limited.resetAt)))}</p>}
       {limited && <>
         <a href={'/more/premium?lang=' + locale}>{c.askFramePremium}</a>
         <Button variant="ghost" onClick={() => setLimited(undefined)}>{c.askFrameNotNow}</Button>

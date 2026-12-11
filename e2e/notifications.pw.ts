@@ -149,7 +149,7 @@ for (const locale of ['kn', 'hi'] as const) {
       await expect(nav.getByRole('link', { name: label, exact: true })).toBeVisible();
     }
     await expect(inbox.getByRole('link', { name: new RegExp(copy.dasha) })).toBeVisible();
-    await expect(inbox.getByRole('link', { name: new RegExp(c.homeV14ReminderTitle) })).toContainText('17:33');
+    await expect(inbox.getByRole('link', { name: new RegExp(c.homeV14ReminderTitle) })).toContainText(locale === 'kn' ? 'ಸಂಜೆ 5:33' : 'शाम 5:33');
     await expect(inbox.getByText('Saved earlier in English')).toHaveCount(0);
     await expect(inbox.getByRole('link', { name: new RegExp(copy.best) })).not.toContainText(/\b(?:am|pm)\b/i);
     await inbox.getByRole('button', { name: c.festivalsTab, exact: true }).click();

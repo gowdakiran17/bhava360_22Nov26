@@ -1,4 +1,4 @@
-import { catalogue, isHomeArea, validHomeInterests, type HomeArea, type Locale } from '@bhava360/i18n';
+import { clockFormatter, catalogue, isHomeArea, validHomeInterests, type HomeArea, type Locale } from '@bhava360/i18n';
 import { glossaryTerm, message } from '@bhava360/interpretation';
 import { kbJson } from '@bhava360/core/kb-json';
 import { calendarDate } from '@bhava360/core';
@@ -115,7 +115,7 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, environ
   const now = Date.parse(instantUtc);
   const routine = rank(false).filter(window => window.tone !== 'Take care');
   const newStarts = rank(true).filter(window => window.tone !== 'Take care' && Date.parse(window.endUtc) > now);
-  const time = new Intl.DateTimeFormat(locale, { timeZone, ...(locale === 'en' ? {} : { hourCycle: 'h23' as const }), hour: 'numeric', minute: 'numeric' });
+  const time = clockFormatter(locale, { timeZone });
   const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, { timeZone, weekday: 'short', day: 'numeric', month: 'short' });
   const range = (window: HomeRange) => time.formatRange(new Date(window.startUtc), new Date(window.endUtc));
   const on = (instant: string) => time.format(new Date(instant));

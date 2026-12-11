@@ -116,8 +116,8 @@ for (const locale of locales) {
             });
             await walk(page, [3, 4, 5].map(index => `.plan-activities button:nth-child(${index})`));
           } else if (path.endsWith('/family')) {
-            await expect(page.locator('#family-profile-form select')).toHaveCount(6);
-            await walk(page, [1, 2].flatMap(group => [1, 2, 3].map(field =>
+            await expect(page.locator('#family-profile-form select')).toHaveCount(locale === 'en' ? 6 : 5);
+            await walk(page, [1, 2].flatMap(group => (group === 1 || locale === 'en' ? [1, 2, 3] : [1, 2]).map(field =>
               `#family-profile-form .people-birth-fieldset:nth-of-type(${group + 1}) .people-three > label:nth-child(${field}) select`)));
           } else {
             await walk(page, controls);
@@ -137,7 +137,7 @@ for (const locale of locales) {
         await page.getByRole('button', { name: c.homeV14AreaWork + ' ' + c.homeV14AreaWorkDesc, exact: false }).click();
         await page.locator('.v14-picker-save').click();
         const heading = page.locator('#home-times h2');
-        await expect(heading).toContainText(locale === 'en' ? '6:08' : '18:08');
+        await expect(heading).toContainText({ en: '6:08 PM', kn: 'ಸಂಜೆ 6:08', hi: 'शाम 6:08' }[locale]);
         await page.evaluate(() => document.fonts.ready);
         expect(await heading.evaluate(element => {
           const range = document.createRange();

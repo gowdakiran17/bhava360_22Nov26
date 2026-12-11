@@ -1,4 +1,4 @@
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, formatCivilClock, type Locale } from '@bhava360/i18n';
 
 const hindiMonths = ['जन', 'फ़र', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुल', 'अग', 'सितं', 'अक्टू', 'नव', 'दिसं'];
 type Interval = { startUtc: string; endUtc: string };
@@ -10,7 +10,7 @@ export function localizedDateTime(locale: Locale, options: Intl.DateTimeFormatOp
     day: 'numeric', month: style === 'medium' && locale !== 'kn' ? 'short' : 'long', year: 'numeric',
   } : {};
   const clock: Intl.DateTimeFormatOptions = options.hour || timeStyle ? {
-    hour: 'numeric', minute: '2-digit', hourCycle: locale === 'en' ? 'h12' : 'h23',
+    hour: 'numeric', minute: '2-digit', hourCycle: 'h23',
   } : {};
   const abbreviated = locale === 'hi' && (fields.month ?? rest.month) === 'short';
   const monthNumber = abbreviated
@@ -32,8 +32,7 @@ export function localizedDateTime(locale: Locale, options: Intl.DateTimeFormatOp
     const hour = part('hour');
     const minutes = part('minute');
     const seconds = part('second');
-    const period = part('dayPeriod')?.toUpperCase();
-    const time = hour && [[String(Number(hour)), minutes, seconds].filter(Boolean).join(':'), period]
+    const time = hour && [formatCivilClock(locale, Number(hour), minutes!, seconds), part('timeZoneName')]
       .filter(Boolean).join(' ');
     const calendar = [weekday, date].filter(Boolean).join(' ');
     return [calendar, time].filter(Boolean).join(', ');
@@ -46,7 +45,7 @@ export function sampleClock(locale: Locale, label: string) {
   const sharedPeriod = label.match(/\b(?:AM|PM)\b$/i)?.[0];
   if (!sharedPeriod) return label;
   return label.replace(/(\d{1,2}):(\d{2})(?:\s*(AM|PM)\b)?/gi, (_match, hour, minute, period) =>
-    String(Number(hour) % 12 + ((period ?? sharedPeriod).toUpperCase() === 'PM' ? 12 : 0)) + ':' + minute);
+    formatCivilClock(locale, Number(hour) % 12 + ((period ?? sharedPeriod).toUpperCase() === 'PM' ? 12 : 0), minute));
 }
 
 export function timeRangeFormatter(locale: Locale, timeZone: string) {

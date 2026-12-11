@@ -1,5 +1,5 @@
 import { localizedDateTime } from '../../../lib/time-range';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { clockFormatter, catalogue, type Locale } from '@bhava360/i18n';
 import type { LiveNames } from './live';
 import { optionalDate } from '../../../lib/optional-date';
 import { format } from './copy';
@@ -14,12 +14,7 @@ export function liveBirth(profile: LiveNames, locale: Locale) {
   const time =
     timePrecision === 'unknown'
       ? c.namesLiveUnknownTime
-      : date && new Intl.DateTimeFormat(locale, {
-          timeZone,
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: locale === 'en',
-        }).format(date);
+      : date && clockFormatter(locale, { timeZone }).format(date);
   return {
     day,
     time,

@@ -1,3 +1,4 @@
+import { clockFormatter } from '@bhava360/i18n';
 import { localizedDateTime } from '../../lib/time-range';
 import type { Locale } from '@bhava360/i18n';
 import type { FirstLookData } from './onboarding-views';
@@ -37,10 +38,7 @@ export function firstLookData(locale: Locale, profile: LookProfile, chart?: Look
   const formatBirth = locale === 'hi' ? localizedDateTime(locale, dateFields)
     : new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, dateFields).format;
   const date = profile.local_date && formatBirth(new Date(profile.local_date + 'T00:00:00Z'));
-  const time = !unknownTime && profile.local_time && new Intl.DateTimeFormat(locale === 'en' ? 'en-IN' : locale, {
-    hour: 'numeric', minute: '2-digit', hour12: locale === 'en', timeZone: 'UTC',
-  }).formatToParts(new Date('2000-01-01T' + profile.local_time + 'Z'))
-    .map(part => locale === 'en' && part.type === 'dayPeriod' ? part.value.toUpperCase() : part.value).join('');
+  const time = !unknownTime && profile.local_time && clockFormatter(locale, { timeZone: 'UTC' }).format(new Date('2000-01-01T' + profile.local_time + 'Z'));
   return {
     birth: [profile.display_name, date, time, profile.birth_city?.[locale]].filter(Boolean).join(' · '),
     rising: unknownTime ? null : natal?.lagna?.sign.name ?? null,

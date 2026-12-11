@@ -1,6 +1,6 @@
 'use client';
 
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, formatCivilClock, type Locale } from '@bhava360/i18n';
 import { localizedDateTime } from '../../../lib/time-range';
 import { birthDate, precisions, type BirthDetails, type initialFields } from './family/fields';
 import './birth-fields.css';
@@ -108,7 +108,7 @@ export function BirthDateFields({ locale, fields, update }: Props<'day' | 'month
 export function BirthTimeFields({ locale, fields, update, preview }: Props<'hour' | 'minute' | 'meridiem' | 'precision'> & { preview?: 'baby-names' | 'compatibility' }) {
   const c = catalogue(locale);
   const unknown = fields.precision === 'unknown';
-  const use24HourClock = locale === 'hi';
+  const useLocalPeriods = locale !== 'en';
   const hour24 = fields.hour && fields.meridiem
     ? String(Number(fields.hour) % 12 + (fields.meridiem === 'PM' ? 12 : 0))
     : '';
@@ -123,10 +123,11 @@ export function BirthTimeFields({ locale, fields, update, preview }: Props<'hour
           <SelectField
             disabled={unknown}
             label={c.peopleHour}
-            value={unknown ? '' : use24HourClock ? hour24 : fields.hour}
-            values={use24HourClock ? hours24 : hours}
+            value={unknown ? '' : useLocalPeriods ? hour24 : fields.hour}
+            values={useLocalPeriods ? hours24 : hours}
+            display={useLocalPeriods ? value => formatCivilClock(locale, Number(value), '') : undefined}
             onChange={(value) => {
-              if (!use24HourClock) return update('hour', value);
+              if (!useLocalPeriods) return update('hour', value);
               const hour = Number(value);
               update('hour', value ? String(hour % 12 || 12) : '');
               update('meridiem', value ? (hour < 12 ? 'AM' : 'PM') : '');
@@ -140,7 +141,7 @@ export function BirthTimeFields({ locale, fields, update, preview }: Props<'hour
             display={(item) => item.padStart(2, '0')}
             onChange={(value) => update('minute', value)}
           />
-          {!use24HourClock && <SelectField
+          {!useLocalPeriods && <SelectField
             disabled={unknown}
             label={c.peopleMeridiem}
             value={unknown ? '' : fields.meridiem}
