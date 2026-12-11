@@ -108,7 +108,9 @@ test('Panchang prompts signed-out users and leaves the public planning links acc
   await page.route('**/consumer/session', async route => route.fulfill({ status: 401 }));
   await page.goto('/planning/panchang?lang=en');
   const c = catalogue('en');
-  await expect(page.getByRole('link', { name: c.signIn, exact: true })).toHaveAttribute('href', '/signin?lang=en');
+  await expect(page.getByRole('link', { name: c.signIn, exact: true })).toHaveAttribute(
+    'href', '/signin?lang=en&returnTo=' + encodeURIComponent('/planning/panchang?lang=en'),
+  );
   await expect(page.locator('.pan-day-tiles')).toHaveCount(0);
   await checkAccessibility(page);
   await expect(page.getByRole('region', { name: c.plusMore })).toBeVisible();

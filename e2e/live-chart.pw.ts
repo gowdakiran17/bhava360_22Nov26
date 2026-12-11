@@ -176,7 +176,9 @@ test('LIVE-06 handles sign-in, missing profiles and retryable errors', async ({ 
     return route.abort();
   });
   await page.goto(path('dasha', 'en'));
-  await expect(page.getByRole('link', { name: c.signIn })).toHaveAttribute('href', '/signin?lang=en');
+  await expect(page.getByRole('link', { name: c.signIn })).toHaveAttribute(
+    'href', '/signin?lang=en&returnTo=' + encodeURIComponent(path('dasha', 'en')),
+  );
   status = 503;
   await page.goto(path('transits', 'en'));
   await expect(page.getByText(c.homeLiveError)).toBeVisible({ timeout: 20_000 });
