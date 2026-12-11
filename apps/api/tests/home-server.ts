@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { createServer, type AddressInfo } from 'node:net';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { createInterface } from 'node:readline';
 import EmbeddedPostgres from 'embedded-postgres';
 import { Pool } from 'pg';
 import { run } from '../../../packages/db/src/local';
@@ -109,8 +110,27 @@ async function serve() {
       if (!ready) throw new Error('Fixture API did not become ready');
       // The optional pre-issued code travels over a private pipe to the test parent only.
       process.stdout.write(JSON.stringify({ ready, code }) + '\n');
-      process.stdin.resume();
-      await once(process.stdin, 'end');
+      if (process.argv.includes('--session-review-control')) {
+        const pool = new Pool({ connectionString: url });
+        const control = createInterface({ input: process.stdin });
+        const operations: Record<string, string> = {
+          'near-expiry': "UPDATE sessions SET expires_at=now()+interval '1 minute'",
+          expired: "UPDATE sessions SET expires_at=now()-interval '1 second'",
+          'after-cooldown': "UPDATE otp_challenges SET created_at=now()-interval '6 seconds'",
+        };
+        try {
+          for await (const command of control) {
+            if (!Object.hasOwn(operations, command)) throw new Error('Unknown fixture command');
+            await pool.query(operations[command]);
+            process.stdout.write('updated\n');
+          }
+        } finally {
+          await pool.end();
+        }
+      } else {
+        process.stdin.resume();
+        await once(process.stdin, 'end');
+      }
     } finally {
       api.kill();
       if (api.exitCode === null) await once(api, 'exit');

@@ -6,6 +6,7 @@ export class ConsumerError extends Error {
     readonly status: number,
     readonly key?: string,
     message?: string,
+    readonly retryAfterSeconds?: number,
   ) {
     super(message);
   }
@@ -28,7 +29,10 @@ export async function consumer<T>(
     body: options.body && JSON.stringify(options.body),
   }, locale);
   const data = await response.json().catch(() => null);
-  if (!response.ok)
-    throw new ConsumerError(response.status, data?.error, data?.message);
+  if (!response.ok) {
+    const wait = Number(response.headers.get('retry-after')) || data?.retry_after_seconds;
+    throw new ConsumerError(response.status, data?.error, data?.message,
+      Number.isSafeInteger(wait) && wait > 0 ? wait : undefined);
+  }
   return data;
 }

@@ -263,7 +263,9 @@ test('unknown birth time shows the star and withholds chart-dependent details', 
 test('Brands shows the sign-in card for a 401', async ({ page }) => {
   await page.route('**/consumer/session', route => route.fulfill({ status: 401 }));
   await page.goto('/more/brands');
-  await expect(page.getByRole('link', { name: brandsCatalogue('en').common.signIn, exact: true })).toHaveAttribute('href', '/signin?lang=en');
+  await expect(page.getByRole('link', { name: brandsCatalogue('en').common.signIn, exact: true })).toHaveAttribute(
+    'href', '/signin?lang=en&returnTo=' + encodeURIComponent('/more/brands'),
+  );
   await expect(page.locator('.brands-person')).toHaveCount(0);
 });
 

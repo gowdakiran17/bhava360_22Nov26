@@ -56,8 +56,10 @@ export function LiveMe({ locale }: { locale: Locale }) {
         profile: active, locale: language, ...patch,
       }));
     };
-    void read<Session>('session?details=1').then(session => {
-      if (session?.active_profile_id === active) publish({ session });
+    void read<Session>('session').then(session => {
+      if (session?.active_profile_id === active) {
+        publish({ session: { ...session, method: session.method ?? 'otp' } });
+      }
     });
     void read<Consent[]>('consents').then(consents => publish({ consents }));
     if (active) {

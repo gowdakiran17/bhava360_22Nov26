@@ -6,7 +6,8 @@ import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { ProfileSwitcher, Skeleton } from '@bhava360/ui';
-import { SignInCard } from '../signin/sign-in-card';
+import { SignInCard, useSessionStatus } from '../signin/sign-in-card';
+import { SessionCheckNotice } from '../signin/session-fallback';
 
 type Profile = { id: string; name: string };
 type Feed = { profileId: string } & ({ feed: unknown } | { chart: unknown });
@@ -123,6 +124,10 @@ export function ChartFeedStatus({ locale, title, status, signedOut, retry, empty
   locale: Locale; title: string; status: State<Feed>['status']; signedOut?: boolean; retry: () => void; emptyLabel?: string;
 }) {
   const c = catalogue(locale);
+  const sessionFailed = useSessionStatus() === 'failed';
+  if (sessionFailed && (status === 'loading' || status === 'error')) {
+    return <SessionCheckNotice locale={locale} title={c.homeLiveError} />;
+  }
   if (signedOut) return <SignInCard locale={locale} />;
   if (status === 'loading') return <Skeleton locale={locale} label={title} retry={retry} />;
   if (status === 'error') return <>

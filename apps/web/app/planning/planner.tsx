@@ -16,7 +16,8 @@ import {
   ToneTag,
 } from '@bhava360/ui';
 import { activities, type Activity, type DayData, type PlannerData } from './data';
-import { SignInCard } from '../signin/sign-in-card';
+import { SignInCard, useSessionStatus } from '../signin/sign-in-card';
+import { SessionCheckNotice } from '../signin/session-fallback';
 import { Month, Week } from './month';
 import { Ask, BestDates, Care, GoodTimes, Reminders } from './sections';
 import { Day } from './day';
@@ -180,7 +181,8 @@ export function PlannerView({
     }
   }
   const empty = <EmptyState title={c.planNoDates} />;
-  const unavailable =
+  const sessionFailed = useSessionStatus() === 'failed';
+  const unavailable = sessionFailed ? null :
     state === 'loading' ? (
       <Skeleton locale={locale} label={c.plannerHero} retry={retry} />
     ) : (
@@ -233,7 +235,8 @@ export function PlannerView({
         }
       />
       <div className="plan-content">
-        {auth === 'signed-out' && <SignInCard locale={locale} />}
+        {sessionFailed && <SessionCheckNotice locale={locale} title={c.homeLiveError} />}
+        {!sessionFailed && auth === 'signed-out' && <SignInCard locale={locale} />}
         {auth !== 'signed-out' && <><section>
           <header className="plan-heading">
             <h2>
@@ -257,7 +260,7 @@ export function PlannerView({
               data={calendarData}
               picks={picks}
               care={data?.care ?? []}
-              unavailable={monthError
+              unavailable={sessionFailed ? null : monthError
                 ? <EmptyState title={c.homeLiveError}><button onClick={() => retryMonth(value => value + 1)}>{c.homeLiveRetry}</button></EmptyState>
                 : data ? <Skeleton label={c.planningLiveLoading} /> : unavailable}
               selected={selectedDay}
@@ -265,7 +268,7 @@ export function PlannerView({
               onMove={loadCalendar && visibleMonth ? moveMonth : undefined}
             />}
           </div>
-          {state === 'error' && retry && (
+          {!sessionFailed && state === 'error' && retry && (
             <button type="button" className="plan-link" onClick={retry}>
               {c.homeLiveRetry}
             </button>
@@ -287,7 +290,7 @@ export function PlannerView({
         )}
         {section(
           purchase ? c.plannerBestVehicle : c.plannerBestDates,
-          data && <>
+          data && !sessionFailed && <>
             {picks.length > 0 && (
               <BestDates c={c} picks={picks} datePart={data.datePart} soon={soon} day={n => day(n, data)} />
             )}

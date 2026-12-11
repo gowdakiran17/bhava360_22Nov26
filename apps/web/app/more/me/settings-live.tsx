@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { Locale } from '@bhava360/i18n';
-import { consumerFetch } from '../../../lib/consumer-fetch';
-import { invalidateDevice } from '../../../lib/consumer-device';
+import { clearConsumerSession, consumerFetch } from '../../../lib/consumer-fetch';
 import { consumer } from '../../signin/consumer';
 import { clearMeDevice } from './data';
 import { ConsentSettings, type SettingsConsent, type SettingsConsentFeed } from './consent-settings';
@@ -25,8 +24,7 @@ async function submit(locale: Locale, kind: Parameters<AccountAction>[0]) {
     await consumer(locale, kind, { body: {} });
   }
   if (kind === 'export') return;
-  delete document.documentElement.dataset.consumerScope;
-  invalidateDevice();
+  if (kind === 'delete') clearConsumerSession();
   try { clearMeDevice(); } catch { /* The server has already revoked the session. */ }
   window.location.assign(kind === 'delete' ? '/more/me?view=deleted&lang=' + locale : '/signin?lang=' + locale);
 }

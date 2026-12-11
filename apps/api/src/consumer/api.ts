@@ -18,7 +18,8 @@ import {
   uuid,
   type Body,
 } from './common';
-import { otp, tokenHash, type Settings } from './otp';
+import { sessionLifetimeSeconds } from './session-lifetime';
+import { OtpRateLimitError, otp, tokenHash, type Settings } from './otp';
 import { babyNameNumerologyRule, buildBabyNames, checkBabyName, UnreadableBabyName } from './baby-names';
 import { buildHome, type HomeProfile } from './home';
 import { parseHomeInterests } from './home-life-areas';
@@ -56,6 +57,10 @@ const portIds = new WeakMap<PhrasingPort, number>();
 let nextPortId = 0;
 
 const attributes = '; Path=/; HttpOnly; Secure; SameSite=Strict';
+function sessionCookie(token: string) {
+  return cookie + '=' + token + attributes + '; Max-Age=' + sessionLifetimeSeconds;
+}
+
 function json(
   value: unknown,
   status = 200,
@@ -75,6 +80,7 @@ export async function consumer(
   phrasingPort?: PhrasingPort,
 ) {
   let language = req.headers.get('accept-language')?.slice(0, 2) ?? 'en';
+  let renewal: string | undefined;
   try {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/consumer/'))
@@ -114,14 +120,13 @@ export async function consumer(
       if (result.mode === 'request') {
         return json(
           settings.environment === 'test' && result.code
-            ? { accepted: true, test_code: result.code }
+            ? { accepted: true, test_code: result.code, resend_after_seconds: result.resendAfterSeconds }
             : { accepted: true },
           202,
         );
       }
       return json({ authenticated: true }, 200, {
-        'set-cookie':
-          cookie + '=' + result.token + attributes + '; Max-Age=2592000',
+        'set-cookie': sessionCookie(result.token),
       });
     }
     if (req.method === 'GET' && route === 'flags') {
@@ -154,12 +159,23 @@ export async function consumer(
       .find((s) => s.startsWith(cookie + '='))
       ?.slice(cookie.length + 1);
     if (!token || !/^[\w-]{43}$/.test(token)) throw new ApiError(401, 'signIn');
+    const hash = tokenHash(settings, token);
+    // Commit authenticated activity independently of the requested operation.
+    // The operation checks the session again under lock to respect concurrent revocation.
+    const renewed = await pool.query(
+      `UPDATE sessions s SET expires_at = greatest(s.expires_at, clock_timestamp() + $2::int * interval '1 second')
+       WHERE s.token_hash=$1 AND s.expires_at>clock_timestamp() AND s.revoked_at IS NULL
+         AND EXISTS (SELECT FROM users u WHERE u.id=s.user_id AND u.deactivated_at IS NULL)`,
+      [hash, sessionLifetimeSeconds],
+    );
+    if (!renewed.rowCount) throw new ApiError(401, 'signIn');
+    renewal = sessionCookie(token);
     const response = await transaction(pool, async (db) => {
       const session = (
         await db.query(
           `SELECT s.id,s.user_id,s.locale,s.active_profile_id,s.expires_at FROM users u JOIN sessions s ON u.id=s.user_id
-        WHERE s.token_hash=$1 AND s.expires_at>now() AND s.revoked_at IS NULL AND u.deactivated_at IS NULL FOR UPDATE OF u,s`,
-          [tokenHash(settings, token)],
+        WHERE s.token_hash=$1 AND s.expires_at>clock_timestamp() AND s.revoked_at IS NULL AND u.deactivated_at IS NULL FOR UPDATE OF u,s`,
+          [hash],
         )
       ).rows[0];
       if (!session) throw new ApiError(401, 'signIn');
@@ -418,8 +434,8 @@ export async function consumer(
         return json({
           locale: session.locale,
           active_profile_id: session.active_profile_id,
-          ...(url.searchParams.get('device') === '1' ? { expires: session.expires_at } : {}),
-          ...(url.searchParams.get('details') === '1' ? { expires: session.expires_at, method: 'otp' } : {}),
+          ...(['device', 'details'].some(key => url.searchParams.get(key) === '1')
+            ? { expires: session.expires_at, method: 'otp' } : {}),
         });
       }
       if (req.method === 'POST' && ['logout', 'logout-all'].includes(route)) {
@@ -464,7 +480,9 @@ export async function consumer(
       }
       throw new ApiError(404, 'missing');
     });
-    return typeof response === 'function' ? await response() : response;
+    const result = typeof response === 'function' ? await response() : response;
+    if (!result.headers.has('set-cookie')) result.headers.set('set-cookie', renewal);
+    return result;
   } catch (error) {
     const failure =
       error instanceof ApiError ? error : new ApiError(503, 'unavailable');
@@ -472,9 +490,14 @@ export async function consumer(
       {
         error: failure.key, message: catalogue(language)[failure.key],
         ...(failure instanceof UnreadableBabyName && failure.character ? { character: failure.character } : {}),
+        ...(failure instanceof OtpRateLimitError ? { retry_after_seconds: failure.retryAfterSeconds } : {}),
         ...(failure instanceof AskRateLimitError ? { daily: failure.daily } : {}),
       },
       failure.status,
+      {
+        ...(failure instanceof OtpRateLimitError ? { 'retry-after': String(failure.retryAfterSeconds) } : {}),
+        ...(renewal && failure.status !== 401 ? { 'set-cookie': renewal } : {}),
+      },
     );
   }
 }

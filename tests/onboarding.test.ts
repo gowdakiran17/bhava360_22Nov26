@@ -42,20 +42,20 @@ describe('Welcome access', () => {
   it.each(['session', 'profiles'])('sends a 401 from %s to sign-in', async (endpoint) => {
     const fetch = vi.fn();
     if (endpoint === 'profiles') fetch.mockResolvedValueOnce(Response.json({}));
-    fetch.mockResolvedValueOnce(new Response(null, { status: 401 }));
+    fetch.mockResolvedValue(new Response(null, { status: 401 }));
     vi.stubGlobal('fetch', fetch);
 
     await expect(welcomeRedirect('hi')).resolves.toBe('/signin?lang=hi');
-    expect(fetch).toHaveBeenCalledTimes(endpoint === 'profiles' ? 2 : 1);
+    expect(fetch).toHaveBeenCalledTimes(endpoint === 'profiles' ? 3 : 1);
   });
 
-  it('propagates service errors after the shared reads exhaust their retries', async () => {
+  it('propagates a failed session check without retrying', async () => {
     vi.useFakeTimers();
     const fetch = vi.fn().mockImplementation(async () => new Response(null, { status: 503 }));
     vi.stubGlobal('fetch', fetch);
     const result = expect(welcomeRedirect('en')).rejects.toMatchObject({ status: 503 });
     await vi.runAllTimersAsync();
     await result;
-    expect(fetch).toHaveBeenCalledTimes(4);
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });
