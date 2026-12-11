@@ -20,24 +20,29 @@ export function practiceRows(locale: Locale, feed: readonly ({ title: string; de
     if (feed === 'sample') return { id, title: c[title], when: c[when], mantra: id === 'chant', sample: true };
     // Home orders the approved entries as deity, mantra, service, food, and habit.
     const entry = feed[[0, 1, 3, 4, 2][index]];
-    const mantra = id === 'chant' && entry?.title.includes(c.practiceMantra);
+    const mantra = id === 'chant' && !!entry;
     return { id, title: entry?.title, detail: entry?.detail, mantra };
   });
 }
 
-export function PracticesView({ locale, rows, notice, unavailable, offline }: {
+export function PracticesView({ locale, rows, notice, unavailable, offline, weekday = 1 }: {
   locale: Locale;
   rows: readonly PracticeRow[];
   notice?: ReactNode;
   unavailable?: ReactNode;
   offline?: boolean;
+  weekday?: number | null;
 }) {
   const c = catalogue(locale);
-  const [day, setDay] = useState(0);
+  const today = weekday === null ? 0 : (weekday + 6) % 7;
+  const [day, setDay] = useState(today);
   const [selected, setSelected] = useState<string>();
   const [done, setDone] = useState<string[]>([]);
   const practice = rows.find(row => row.id === selected);
   const days = [c.panMon, c.panTue, c.datesWed, c.datesThu, c.panFri, c.clothesSat, c.homeSun];
+  const weekdayLabels = [c.homeV14WeekdayMon, c.homeV14WeekdayTue, c.homeV14WeekdayWed, c.homeV14WeekdayThu,
+    c.homeV14WeekdayFri, c.homeV14WeekdaySat, c.homeV14WeekdaySun];
+  const isMonday = today === 0;
   const dayName = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
     .format(new Date(Date.UTC(2026, 11, 7 + day)));
   return <main className="phone-shell practice-page">
@@ -50,13 +55,13 @@ export function PracticesView({ locale, rows, notice, unavailable, offline }: {
           history.back();
         }
       }}><GlyphIcon name="back" size={22} /></a>}
-      <h1>{practice?.mantra ? c.practiceMantra : practice?.title ?? c.practiceTitle}</h1>
+      <h1>{practice?.mantra ? isMonday ? c.practiceMantra : c.practiceChant : practice?.title ?? c.practiceTitle}</h1>
     </header>
     <div className="practice-content">
       {notice}
       {unavailable ?? (practice ? <>
         <div className="practice-hero">
-          <small>{c.practiceMondayOptional}</small>
+          <small>{isMonday ? c.practiceMondayOptional : weekdayLabels[today]}</small>
           <Chip>{c.practiceFree}</Chip>
           <h2>{practice.mantra && practice.sample ? c.practiceChantSlow : practice.title}</h2>
           <p>{practice.mantra && practice.sample ? c.practiceChantBody : practice.detail ?? c.comingSoon}</p>
@@ -66,7 +71,7 @@ export function PracticesView({ locale, rows, notice, unavailable, offline }: {
           <div><dt>{c.practiceDuration}</dt><dd>{practice.mantra && practice.sample ? c.practiceThreeMinutes : c.comingSoon}</dd></div>
           {practice.mantra && <div><dt>{c.practiceCount}</dt><dd>{practice.sample ? c.practiceChantCount : practice.title}</dd></div>}
         </dl></Card>
-        {practice.mantra && <Card title={c.practiceScripts}>
+        {practice.mantra && isMonday && <Card title={c.practiceScripts}>
           <p lang="kn">{c.practiceMantraKn}</p><p lang="hi">{c.practiceMantraHi}</p>
         </Card>}
         <Button disabled={offline || done.includes(practice.id)} onClick={() => setDone(previous => [...previous, practice.id])}>
@@ -76,8 +81,8 @@ export function PracticesView({ locale, rows, notice, unavailable, offline }: {
         <div className="practice-week">
           {days.map((label, index) => <Chip key={index} selected={day === index} onClick={() => setDay(index)}>{label}</Chip>)}
         </div>
-        {day === 0 ? <>
-          <Card title={c.practiceMonday}><Chip>{c.practiceOptional}</Chip><p>{c.practiceIntro}</p></Card>
+        {day === today ? <>
+          <Card title={isMonday ? c.practiceMonday : weekdayLabels[today]}><Chip>{c.practiceOptional}</Chip><p>{c.practiceIntro}</p></Card>
           <div className="frame-rows">{rows.map(row => row.title ?
             <button key={row.id} type="button" onClick={() => setSelected(row.id)}>
               <span><strong>{row.title}</strong><small>{row.when ?? row.detail ?? c.comingSoon}</small></span>
@@ -86,7 +91,7 @@ export function PracticesView({ locale, rows, notice, unavailable, offline }: {
           <small>{c.practiceFooter}</small>
         </> : <EmptyState title={c.practiceUpcoming.replace('{day}', day === 1 ? c.practiceTuesday : dayName)}>
           <p>{c.practiceReview}</p>
-          <Button onClick={() => setDay(0)}>{c.practiceSeeMonday}</Button>
+          <Button onClick={() => setDay(today)}>{isMonday ? c.practiceSeeMonday : weekdayLabels[today]}</Button>
         </EmptyState>}
       </>)}
     </div>

@@ -85,7 +85,7 @@ export function Practices({ locale, date }: { locale: Locale; date?: string }) {
       <Button onClick={() => retry(value => value + 1)}>{c.homeLiveRetry}</Button>
     </EmptyState> : <Skeleton label={c.loadingContent} />;
   return <>
-    <PracticesView key={home?.profileId} locale={locale} rows={practiceRows(locale, home?.feed?.lifeArea?.practices ?? [])}
+    <PracticesView key={home ? home.profileId + home.feed?.lifeArea?.day : undefined} locale={locale} weekday={home?.feed?.lifeArea?.weekdayIndex} rows={practiceRows(locale, home?.feed?.lifeArea?.practices ?? [])}
       offline={offline} unavailable={unavailable} notice={<>
         {active && <Button variant="ghost" disabled={offline || switching} onClick={() => setOpen(true)}>{active.display_name}</Button>}
         {offline && home && <p role="status">{c.offlineTitle}</p>}
