@@ -93,7 +93,7 @@ for (const locale of locales) {
         await page.addInitScript(() => localStorage.setItem('bhava360.home.areas.asha',
           JSON.stringify({ areas: ['work'], topics: [] })));
         const routes: [string, string[]][] = [
-          ['/', ['.v14-area-chips button', '#home-times button']],
+          ['/', ['.home-story .chips button', '#home-times button']],
           ['/chart', ['.kundali-grid button', '.chart-chips button']],
           ['/more/me', ['#me-reminders [role=switch]']],
           ['/planning', ['.plan-activities button']],

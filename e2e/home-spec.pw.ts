@@ -71,11 +71,11 @@ test('Home uses fresh synthetic profiles, local overlays, timing feeds and the i
     await expect(page.getByRole('dialog')).toContainText(c.homeFigLocationLead);
     await expect(page.getByRole('button', { name: new RegExp(c.homeFigUseLocation) })).toBeDisabled();
     await page.getByRole('dialog').getByRole('button', { name: c.homeV13Done }).click();
-    await page.locator('.v14-profile').click();
+    await page.locator('.home-story .prof').click();
     await page.getByRole('dialog').getByRole('button', { name: /Dev/ }).click();
-    await expect(page.locator('.v14-profile')).toContainText('Dev', { timeout: 60_000 });
+    await expect(page.locator('.home-story .prof')).toContainText('Dev', { timeout: 60_000 });
     await expect(page.getByText(c.homeFigUnknownTitle)).toBeVisible({ timeout: 60_000 });
-    await expect(page.locator('.v14-header')).toContainText('Chennai');
+    await expect(page.locator('.home-story .intro')).toContainText('Chennai');
     for (const locale of ['kn', 'hi'] as const) {
       await page.goto('/?lang=' + locale);
       await expect(page.getByText(catalogue(locale).homeFigUnknownTitle)).toBeVisible({ timeout: 60_000 });
