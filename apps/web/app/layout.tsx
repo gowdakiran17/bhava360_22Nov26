@@ -10,6 +10,7 @@ import '@fontsource/noto-sans-kannada/kannada-700.css';
 import '@fontsource/noto-sans-devanagari/devanagari-400.css';
 import '@fontsource/noto-sans-devanagari/devanagari-700.css';
 import '@fontsource/fraunces/latin-600-italic.css';
+import '@fontsource/fraunces/latin-500-italic.css';
 import '@fontsource/noto-sans/latin-500.css';
 import '@fontsource/noto-sans/latin-800.css';
 import '@fontsource/noto-sans-kannada/kannada-600.css';

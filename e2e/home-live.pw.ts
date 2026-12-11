@@ -101,7 +101,7 @@ test('live Home through the consumer proxy with a secure fixture session', async
     await page.getByRole('button', { name: /Asha/ }).click();
     await page.getByRole('dialog').getByRole('button', { name: /Ravi/ }).click();
     await pickWork(page);
-    await expect(page.locator('.v14-profile')).toContainText('Ravi');
+    await expect(page.locator('.home-story .prof')).toContainText('Ravi');
     await expect(verdict).toBeVisible({ timeout: 60000 });
     await expect(verdict).not.toHaveText(before);
     await page.screenshot({ path: dir + '/en-today-live.png' });

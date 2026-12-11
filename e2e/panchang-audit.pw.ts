@@ -108,7 +108,7 @@ for (const [locale, yoga] of [['kn', 'ಶೋಭನ'], ['hi', 'शोभन']] as
     const strip = page.locator('#home-sky');
     await expect(strip).toContainText(yoga, { timeout: 15000 });
     const clock = localizedDateTime(locale, { timeZone: home.timeZone, hour: 'numeric' });
-    await expect(strip.locator('.today-tiles').getByText(yoga, { exact: true }).locator('..'))
+    await expect(strip.locator('.dr').filter({ has: page.getByText(yoga, { exact: true }) }))
       .toContainText(clock(new Date(home.feed!.panchang.yoga.until!)));
     await expect(strip).not.toContainText(/\b(?:am|pm|ist)\b/i);
 
