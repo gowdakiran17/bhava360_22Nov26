@@ -109,7 +109,7 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
       areas: legacy.day?.areas,
       verdict: lowData ? panchang?.tithiNote ?? life?.headline ?? tithi : life?.headline,
       tone: life?.tone, ai: area && life?.area === area ? life.aiLine ?? undefined : undefined,
-      why: lowData ? undefined : data?.feed?.why ?? undefined,
+      why: lowData ? undefined : life?.why ?? data?.feed?.why ?? undefined,
     },
     chips: tithi ? [tithi] : [],
     sky: tiles.length ? { tiles } : undefined,

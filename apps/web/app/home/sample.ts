@@ -279,7 +279,7 @@ export function sampleAreaDay(
       { label: c.homeV14PanchangDirection, title: fill(c.homeV14PanchangAvoidDir, { direction: c.homeV14DirEast }),
         detail: fill(c.homeV14PanchangTradRule, { weekday: c.homeV14WeekdayMon }) },
     ] },
-    weekNote: area ? m('week-note-' + (unknown ? 'work-nostar' : suffix)) : undefined,
+    weekNote: area ? m('week-note-' + (unknown ? 'work-nostar' : business ? 'business-mercury' : suffix)) : undefined,
     week: area ? Array.from({ length: 7 }, (_, i) => ({
       date: '2026-12-' + String(i + 7).padStart(2, '0'),
       day: new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2026, 11, i + 7)),

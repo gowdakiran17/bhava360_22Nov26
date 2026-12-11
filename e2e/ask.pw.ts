@@ -474,6 +474,20 @@ test('the seeded profile renders real area timing through the API in all three l
       await expect(page.getByRole('heading', { name: copy.practiceMonday })).toBeVisible();
     }
 
+    for (const locale of ['en', 'kn', 'hi'] as const) {
+      for (const theme of ['light', 'dark'] as const) {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.emulateMedia({ colorScheme: theme });
+        await page.goto('/practices?date=2026-12-10&lang=' + locale);
+        await expect(page.getByRole('heading', { name: catalogue(locale).homeV14WeekdayThu })).toBeVisible();
+        const cards = page.locator('.practice-content .frame-rows > button');
+        await expect(cards).toHaveCount(5);
+        await expect(cards.nth(1)).toContainText('11');
+        await expect(cards.nth(2)).toContainText({
+          en: /skip it if you are unwell/, kn: /ಅಸ್ವಸ್ಥರಾಗಿದ್ದರೆ/, hi: /अस्वस्थ/,
+        }[locale]);
+      }
+    }
     const input = page.getByRole('textbox', { name: c.askPlaceholder });
     const asks: string[] = [];
     page.on('request', request => {

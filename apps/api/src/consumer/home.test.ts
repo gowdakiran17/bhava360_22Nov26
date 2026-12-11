@@ -362,9 +362,9 @@ it('validates Home v14 areas and focus topics without relying on persisted prefe
   }
 });
 
-it('composes different Home v14 areas using the same synthetic chart and gates draft practices', async () => {
+it('composes different Home v14 areas using the same synthetic chart and releases reviewed practices', async () => {
   const now = new Date('2026-12-07T03:10:00Z');
-  const [work, business, family, tough, unreviewed] = await Promise.all(
+  const [work, business, family, tough, production] = await Promise.all(
     (['work', 'business', 'family', 'tough', 'work'] as const).map((area, index) =>
       buildHome(profile(0), 'today', 'en', new Set(), true, index === 4 ? 'production' : 'test', null,
         now, undefined, { areas: [area], topics: [], area })),
@@ -381,8 +381,8 @@ it('composes different Home v14 areas using the same synthetic chart and gates d
   expect(work.feed?.lifeArea?.headline).not.toEqual(business.feed?.lifeArea?.headline);
   expect(business.feed?.lifeArea?.actions).not.toEqual(tough.feed?.lifeArea?.actions);
   expect(family.feed?.lifeArea?.practices[0]).not.toEqual(work.feed?.lifeArea?.practices[0]);
-  expect(unreviewed.feed?.lifeArea?.headline).toBeUndefined();
-  expect(unreviewed.feed?.lifeArea?.practices.every(row => row === undefined)).toBe(true);
+  expect(production.feed?.lifeArea?.headline).toBe(work.feed?.lifeArea?.headline);
+  expect(production.feed?.lifeArea?.practices).toEqual(work.feed?.lifeArea?.practices);
 }, 180000);
 
 it('gives Dev only general timing and checks the Moon at both ends of the birth date', async () => {
@@ -501,7 +501,7 @@ it('keeps the Work headline and major decision row aligned for a supportive wind
   expect(headlineCard).not.toMatch(/(?:resigning|signing an offer|asking for a raise).*another day/i);
 }, 180000);
 
-it.each(['money', 'love', 'study', 'health'] as const)('composes %s timing and actions from the draft Asha fixture', async area => {
+it.each(['money', 'love', 'study', 'health'] as const)('composes %s timing and actions for the Asha fixture in test and production', async area => {
   const now = new Date('2026-12-07T03:10:00Z');
   const options = { areas: [area], topics: [], area };
   const fixture = await buildHome(profile(0), 'today', 'en', new Set(), true, 'test', null, now, undefined, options);
@@ -517,15 +517,18 @@ it.each(['money', 'love', 'study', 'health'] as const)('composes %s timing and a
     expect(JSON.stringify(life?.actions)).toContain('doctor');
   }
   const release = await buildHome(profile(0), 'today', 'en', new Set(), true, 'production', null, now, undefined, options);
-  expect(release.feed?.lifeArea?.headline).toBeUndefined();
-  expect(release.feed?.lifeArea?.actions).toEqual([]);
-  expect(release.feed?.lifeArea?.practiceWhy).toBeUndefined();
+  expect(release.feed?.lifeArea?.headline).toBe(life?.headline);
+  expect(release.feed?.lifeArea?.actions).toEqual(life?.actions);
+  expect(release.feed?.lifeArea?.practiceWhy).toBe(life?.practiceWhy);
+  expect(release.feed?.lifeArea?.askHint).toBe(life?.askHint);
 }, 180000);
 
-it('keeps the practices explanation off days without a set', async () => {
+it('shows the Tuesday practice set without a Monday explanation', async () => {
   const area = 'work';
   const dto = await buildHome(profile(0), 'today', 'en', new Set(), true, 'test', null,
     new Date('2026-12-08T03:10:00Z'), undefined, { areas: [area], topics: [], area });
-  expect(dto.feed?.lifeArea?.practices.every(row => !row)).toBe(true);
+  expect(dto.feed?.lifeArea?.weekdayIndex).toBe(2);
+  expect(dto.feed?.lifeArea?.practices.filter(Boolean)).toHaveLength(5);
+  expect(dto.feed?.lifeArea?.practices[0]?.detail).toContain('Hanuman');
   expect(dto.feed?.lifeArea?.practiceWhy).toBeUndefined();
 }, 180000);

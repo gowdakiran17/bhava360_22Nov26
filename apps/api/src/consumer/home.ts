@@ -433,34 +433,52 @@ export async function buildHome(
     ).longitude / 30);
     moonUncertain = moonSignAt('00:00') !== moonSignAt('23:59');
   }
+  let businessWeek: { mercuryDay?: string; amavasyaDay?: string } | undefined;
+  if (kind === 'day' && homeOptions?.area === 'business' && weekDays) {
+    const port = await getSwissEphemeris();
+    const dates = weekDays.map(row => ({ ...row, noon: resolveBirth(row.date, '12:00', timeZone) }));
+    const direct = dates.every(({ noon }) =>
+      port.longitude(birthEpoch(noon, timeZone, 'known').jdUt, 'mercury', 'lahiri').speed > 0);
+    const mercury = direct && dates.find(row => row.date >= localDate && row.tone === 'Supportive');
+    const amavasya = approvedRules.has('vedic.panchang.amavasya') && dates.find(({ noon }) => {
+      const day = calendarEngine.computePanchang({ ...timingCity, instantUtc: noon });
+      return day.tithi.number === 30;
+    });
+    businessWeek = { mercuryDay: mercury ? mercury.noon : undefined, amavasyaDay: amavasya ? amavasya.noon : undefined };
+  }
   const c = catalogue(locale);
-  const lifeArea = kind === 'day' && homeOptions ? homeAreaDay({
-    options: homeOptions, day: p, today, vishti, next: homeCalendar?.nextStartDay ?? null, locale, environment,
-    instantUtc, timeZone, hasBirthTime: profile.timePrecision !== 'unknown', sadeSati: !moonUncertain && !!saturnFeed?.phase,
-    moonUncertain,
-    child: homeOptions.child === true,
-    trace: homeOptions.trace,
-    weekDays,
-    festivals: [...(homeCalendar?.todayFestivals ?? []), ...(homeCalendar?.upcomingFestivals ?? [])],
-    familyNames: familyQuestionNames(homeOptions.family ?? [], localDate),
-    mainLord: active.find(period => period.level === 'maha')?.lord,
-    subLord: active.find(period => period.level === 'antar')?.lord,
-    saturnPhase: moonUncertain ? null : saturnFeed?.phase,
-    jupiterSupport: !moonUncertain && jupiter?.direction === 'support',
-    jupiterUntil: jupiter?.until ?? undefined,
-  }) : undefined;
-  const familyRows = kind === 'day' && homeOptions?.area === 'family' ? Promise.all((homeOptions.family ?? []).map(async person => {
+  const family = kind === 'day' && homeOptions?.area === 'family' ? await Promise.all((homeOptions.family ?? []).map(async person => {
     const { dayTone: tone } = await planningDayAnchor(person, calendarDate({ instantUtc, timeZone: person.timeZone }));
     const note = tone === 'Supportive' ? c.homeV14FamilyNoteSupportive : tone === 'Steady' ? c.homeV14FamilyNoteSteady
       : tone === 'Take care' ? c.homeV14FamilyNoteCare : c.homeV14FamilyNoteGeneral;
     return { id: person.id, name: person.name, relation: person.relation, tone, note };
   })) : undefined;
+  const eveningStar = kind === 'day' && homeOptions?.area === 'family' && p.sunsetUtc
+    ? calendarEngine.computePanchang({ ...timingCity, instantUtc: p.sunsetUtc }).nakshatra : undefined;
+  const lifeArea = kind === 'day' && homeOptions ? homeAreaDay({
+    options: homeOptions, day: p, today, vishti, next: homeCalendar?.nextStartDay ?? null, locale,
+    instantUtc, timeZone, hasBirthTime: profile.timePrecision !== 'unknown', sadeSati: !moonUncertain && !!saturnFeed?.phase,
+    moonUncertain,
+    child: homeOptions.child === true,
+    trace: homeOptions.trace,
+    familyNames: familyQuestionNames(homeOptions.family ?? [], localDate),
+    familyTones: family,
+    eveningStar,
+    nextHasBoth: homeCalendar?.nextHasBoth,
+    mainLord: active.find(period => period.level === 'maha')?.lord,
+    saturnPhase: moonUncertain ? null : saturnFeed?.phase,
+    jupiterSupport: !moonUncertain && jupiter?.direction === 'support',
+    jupiterUntil: jupiter?.until ?? undefined,
+    businessWeek,
+    weekDays,
+    festivals: [...(homeCalendar?.todayFestivals ?? []), ...(homeCalendar?.upcomingFestivals ?? [])],
+  }) : undefined;
   const area = lifeArea?.area;
   const areaPhrase = area && rephrase('area-day:' + area, [c[`homeV14Ai${areaLabels[area]}`]], {
     areaLabels: [c[`homeV14Chip${areaLabels[area]}`]],
     tone: lifeArea?.tone,
   });
-  const [areas, phrased, phrasedArea, family] = await Promise.all([
+  const [areas, phrased, phrasedArea] = await Promise.all([
     Promise.all(
       content.areas.map(async (a) => {
         const area = label('life-areas/catalog.yaml#' + a.area, locale);
@@ -478,7 +496,6 @@ export async function buildHome(
       tone: kind === 'day' ? (await planningDayAnchor(profile, localDate)).dayTone : periodTone,
     }),
     areaPhrase,
-    familyRows,
   ]);
   const festival = lifeArea && environment === 'test' ? reviewedHomeFestival(p, calendarEngine, profile, homeCalendar?.todayFestivals ?? [], approvedRules, locale) : undefined;
   return {
