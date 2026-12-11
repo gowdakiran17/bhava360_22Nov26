@@ -67,6 +67,7 @@ export function LiveBabyNames({
     async function get(path: string) {
       const response = await consumerFetch(path, {
         cache: 'no-store',
+        refreshDevice: true,
         signal: abort.signal,
       });
       if (!response.ok) throw response.status;
@@ -183,6 +184,7 @@ export function LiveBabyNames({
             if (childId) setGenderByChild(previous => ({ ...previous, [childId]: gender }));
           }}
           unavailable={load.data ? null : unavailable}
+          refreshProfile={() => refresh(previous => previous + 1)}
           openProfiles={openProfiles}
           openPreview={() => setPreview({})}
         />

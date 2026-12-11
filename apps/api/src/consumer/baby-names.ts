@@ -4,10 +4,10 @@ import { parse } from 'yaml';
 import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
 import { kbJson } from '@bhava360/core/kb-json';
 import { nameSoundReport } from './baby-name-vedic';
-import { computeNameReport, namePairing, numerology } from '@bhava360/engine-numerology';
+import { computeNameReport, isMasterNumber, namePairing, numerology, previewNumerologyName, UnsupportedNameCharacter } from '@bhava360/engine-numerology';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { PhrasingPort } from '@bhava360/ai';
-import { invalid } from './common';
+import { ApiError, invalid } from './common';
 import type { HomeProfile } from './home';
 import { getVedicEngine } from './runtime';
 import { namingSounds } from './naming-sounds';
@@ -98,6 +98,32 @@ function expression(confirmedLatin: string) {
 const catalogNumbers = new Map<string, number | null>();
 const fitsLifePath = (name: number | null, life: number | null) => name !== null && name === life;
 
+export class UnreadableBabyName extends ApiError {
+  constructor(readonly character?: string) {
+    super(422, 'namesCheckUnreadable');
+  }
+}
+
+function nameSpelling(input: string) {
+  const scriptEntry = loadNameSuggestions().find(row => row.scriptForms?.includes(input));
+  if (scriptEntry) return { spelling: scriptEntry.name, scriptEntry };
+  const script = /\p{Script=Kannada}/u.test(input) ? 'kn'
+    : /\p{Script=Devanagari}/u.test(input) ? 'hi' : null;
+  if (!script) {
+    const character = [...input].find(c => !/[A-Za-z .’'-]/.test(c));
+    if (character) throw new UnreadableBabyName(character);
+    return { spelling: input };
+  }
+  try {
+    const { spelling } = previewNumerologyName(input, script);
+    return { spelling: spelling.toLowerCase().replace(/\b[a-z]/g, letter => letter.toUpperCase()) };
+  } catch (error) {
+    if (error instanceof UnsupportedNameCharacter) throw new UnreadableBabyName(error.character);
+    if (error instanceof RangeError) throw new UnreadableBabyName();
+    throw error;
+  }
+}
+
 export async function checkBabyName(
   profile: HomeProfile,
   approved: ReadonlySet<string>,
@@ -108,12 +134,14 @@ export async function checkBabyName(
   locale: Locale = 'en',
 ) {
   const { name, pada } = body;
-  if (typeof name !== 'string' || name.length > 100 || !/^\p{L}[\p{L}\p{M} .’'-]*$/u.test(name.trim())
+  if (typeof name !== 'string' || name.length > 100
     || (pada !== undefined && (typeof pada !== 'number' || !Number.isInteger(pada) || pada < 1 || pada > 4)))
     return invalid();
   const profileId = profile.id;
   if (!enabled) return { profileId, check: null };
-  const spelling = name.trim().normalize('NFC');
+  const typed = name.trim().normalize('NFC').replace(/\p{White_Space}+/gu, ' ');
+  if (!/^\p{L}/u.test(typed)) throw new UnreadableBabyName([...typed][0]);
+  const { spelling, scriptEntry } = nameSpelling(typed);
   const table = soundTable(approved, environment);
   const engine = table ? await getVedicEngine() : undefined;
   const moon = engine?.computeFacts(profile).grahas.moon;
@@ -126,12 +154,12 @@ export async function checkBabyName(
   const nameNumber = numbers.expression.value;
   const lifePathNumber = numbers.lifePath.value;
   const fitsNumerology = fitsLifePath(nameNumber, lifePathNumber);
-  const soundKey = spelling.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-  const catalogEntry = suggestions.get(soundKey) ?? loadNameSuggestions().find(row => row.scriptForms?.includes(spelling));
+  const soundKey = spelling.toLowerCase();
+  const catalogEntry = scriptEntry ?? suggestions.get(soundKey);
   const tokens = catalogEntry?.sounds ?? (table && /^[a-z]/.test(soundKey)
     ? startingTokens(soundKey, [...new Set(Object.values(table).flat())]) : []);
   // A catalog script form is not a confirmation of how this Latin input is pronounced.
-  const soundAlike = /^[tdns]/.test(soundKey);
+  const soundAlike = !scriptEntry && /^[tdns]/.test(soundKey);
   const soundMatch = sound && (catalogEntry || /^[a-z]/.test(soundKey))
     ? tokens.includes(sound) && !soundAlike : null;
   const timing = moon && engine && profile.timePrecision !== 'unknown'
@@ -144,24 +172,20 @@ export async function checkBabyName(
   };
   const { rules } = kbJson<{ rules: Record<string, { rule: {
     report_text?: Partial<Record<Locale, string>>;
-    master_match_text?: Partial<Record<Locale, string>>;
     pairing_text?: Record<string, Partial<Record<Locale, string>>>;
   } }> }>('admin/numerology');
-  const theme = (value: number | null) => value === null ? null :
-    rules['numerology.pythagorean.' + (value > 9 ? 'master-' : 'root-') + value]?.rule.report_text?.[locale] ?? null;
-  const pairing = numbers.lifePathPairing;
+  const theme = (value: number | null) => value === null || isMasterNumber(value) ? null :
+    rules['numerology.pythagorean.root-' + value]?.rule.report_text?.[locale] ?? null;
   const pairingCopy = rules['numerology.ank-jyotish.check-personal-baby-name-ruler-compatibility']?.rule.pairing_text;
   const spellings = catalogSpellings(soundKey).map(value => {
     const number = expression(value);
     return { spelling: value, number, pairing: number !== null && lifePathNumber !== null
       ? namePairing(lifePathNumber, number) : null };
   });
-  const masterMatch = pairing && nameNumber !== lifePathNumber && pairing.nameRoot === pairing.childRoot;
   return { profileId, check: {
     sound, soundMatch, nameNumber, lifePathNumber, fitsNumerology,
-    reflection: fitsNumerology ? approvedText
-      : masterMatch && pairing.nameRoot !== nameNumber && approved.has(babyNameNumerologyRule)
-        ? rules[babyNameNumerologyRule]?.rule.master_match_text?.[locale] : undefined,
+    ...(spelling !== typed ? { checkedAs: spelling } : {}),
+    reflection: fitsNumerology && !numbers.lifePathPairing?.masterPending ? approvedText : undefined,
     report: {
       vedic: vedic ?? null,
       numbers,

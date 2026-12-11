@@ -706,7 +706,9 @@ it('serves live Baby names for the session-owned active child without sending na
   const check = (id: string, cookie = auth) =>
     call(route + '/check?profile=' + id, 'POST', { name: 'Satya', pada: 2 },
       cookie, 'test', origin, '127.0.0.1', port);
-  expect((await check(outputs[0].profileId)).status).toBe(404);
+  const stale = await check(outputs[0].profileId);
+  expect(stale.status).toBe(404);
+  expect(await stale.json()).toHaveProperty('error', 'namesCheckProfile');
   expect((await check(outputs[1].profileId, '')).status).toBe(401);
   const checked = await check(outputs[1].profileId);
   expect(checked.status).toBe(200);
@@ -762,6 +764,26 @@ it('serves live Baby names for the session-owned active child without sending na
       },
     },
   });
+  expect((await call('profiles/' + outputs[0].profileId, 'DELETE', undefined, auth)).ok).toBe(true);
+  const [bengaluru] = await (await get('places?q=Bengaluru')).json();
+  const child = await call('profiles', 'POST', {
+    display_name: 'Asha', local_date: '1999-01-20', local_time: '14:00',
+    place_id: bengaluru.id, time_precision: 'known', relation: 'child',
+  }, auth);
+  expect(child.status).toBe(200);
+  const { id: asha } = await child.json();
+  expect((await switchTo(asha)).status).toBe(200);
+  const checkAsha = (name: string) => call(route + '/check?profile=' + asha, 'POST', { name },
+    auth, 'test', origin, '127.0.0.1', port);
+  const homith = await checkAsha('Homith');
+  expect(homith.status).toBe(200);
+  expect(await homith.json()).toMatchObject({
+    profileId: asha, check: { nameNumber: 1, report: { vedic: { star: 'Shatabhisha' } } },
+  });
+  const unreadable = await checkAsha('ಹಿΩ');
+  expect(unreadable.status).toBe(422);
+  expect(await unreadable.json()).toMatchObject({ error: 'namesCheckUnreadable', character: 'Ω' });
+  expect((await switchTo(outputs[1].profileId)).status).toBe(200);
   expect(phrase).not.toHaveBeenCalled();
 
   try {
@@ -770,7 +792,7 @@ it('serves live Baby names for the session-owned active child without sending na
     expect(phrase).not.toHaveBeenCalled();
   } finally {
     await pool.query(flagSQL, [previousFlag]);
-    for (const { profileId } of outputs)
+    for (const profileId of [asha, outputs[1].profileId])
       expect((await call('profiles/' + profileId, 'DELETE', undefined, auth)).ok).toBe(true);
     expect((await call('consents', 'POST', {
       adult: true, terms: true, birthDetails: true, consent_version: 'fixture-v1', ai: false,

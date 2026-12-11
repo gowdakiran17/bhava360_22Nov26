@@ -5,23 +5,25 @@ import { numerology } from './index';
 type Relation = 'friendly' | 'neutral' | 'challenging';
 const weights: Record<Relation, number> = { friendly: 1, neutral: 0, challenging: -1 };
 
-function comparisonRoot(value: number) {
-  return 1 + (value - 1) % 9;
+export function isMasterNumber(value: number | null) {
+  return value === 11 || value === 22 || value === 33;
 }
 
 export function namePairing(child: number, name: number) {
+  if (isMasterNumber(child) || isMasterNumber(name)) {
+    return { tone: 'steady' as const, masterPending: true as const, childRoot: null, nameRoot: null,
+      childRuler: null, nameRuler: null };
+  }
   const { resources } = kbJson<{ resources: {
     'numerology/ank-jyotish/compatibility.yaml': { cells: Record<number, Relation[]> };
   } }>('admin/numerology');
   const cells = resources['numerology/ank-jyotish/compatibility.yaml'].cells;
-  const childRoot = comparisonRoot(child);
-  const nameRoot = comparisonRoot(name);
-  const balance = weights[cells[childRoot][nameRoot - 1]] + weights[cells[nameRoot][childRoot - 1]];
+  const balance = weights[cells[child][name - 1]] + weights[cells[name][child - 1]];
   return {
     tone: balance > 0 ? 'supportive' as const : balance < 0 ? 'care' as const : 'steady' as const,
-    childRoot, nameRoot,
-    childRuler: catalogue().ank.mapping[childRoot],
-    nameRuler: catalogue().ank.mapping[nameRoot],
+    childRoot: child, nameRoot: name,
+    childRuler: catalogue().ank.mapping[child],
+    nameRuler: catalogue().ank.mapping[name],
   };
 }
 

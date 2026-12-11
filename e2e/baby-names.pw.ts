@@ -267,11 +267,12 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const c = catalogue(locale);
       const lang = '?lang=' + locale;
       const { stdout } = await run(process.execPath, ['--import', 'tsx', 'e2e/baby-names-fixtures.mts', locale]);
-      const { kabir, dev, asha, due, knownCheck, chosenCheck, tharunCheck, labels }: Record<'kabir' | 'dev' | 'asha' | 'due', BabyNamesDTO>
-        & Record<'knownCheck' | 'chosenCheck' | 'tharunCheck', BabyNameCheckDTO>
+      const { kabir, dev, asha, due, knownCheck, chosenCheck, tharunCheck, masterCheck, labels }: Record<'kabir' | 'dev' | 'asha' | 'due', BabyNamesDTO>
+        & Record<'knownCheck' | 'chosenCheck' | 'tharunCheck' | 'masterCheck', BabyNameCheckDTO>
         & { labels: Record<string, string> } = JSON.parse(stdout);
       const soundLabel = (token: string) => labels[token] ?? token;
       const copy = brandsNamesCopy(locale);
+      const scriptName = { en: 'Satya', kn: 'ಸತ್ಯ', hi: 'सत्य' }[locale];
       let active = kabir.profileId;
       let kabirGender: string | null = null;
       let staleResponse = false;
@@ -289,10 +290,10 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
             return route.fulfill({ json: knownCheck });
           }
           if (active === asha.profileId) {
-            expect(body).toEqual({ name: 'Tharun' });
-            return route.fulfill({ json: tharunCheck });
+            expect(['Tharun', 'Asha']).toContain(body.name);
+            return route.fulfill({ json: body.name === 'Asha' ? masterCheck : tharunCheck });
           }
-          expect(body).toEqual({ name: 'Satya', pada: 2 });
+          expect(body).toEqual({ name: scriptName, pada: 2 });
           return route.fulfill({ json: chosenCheck });
         }
         if (route.request().method() !== 'GET') writes.push(pathname);
@@ -445,6 +446,14 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         + (await page.getByRole('button', { name: c.rptAnother }).boundingBox())!.height)
         .toBeLessThan((await page.locator('nav').first().boundingBox())!.y);
       await expect(page.getByText(/28 → 2 \+ 8 = 10 → 1/)).toBeVisible();
+      await page.getByRole('button', { name: c.namesBack }).click();
+      await checkName.fill('Asha');
+      await submitName.click();
+      await expect(summary).toContainText(c.rptNumSteady);
+      await expect(summary).toContainText(format(c.rptMasterName, { n: 11 }));
+      await summary.getByRole('link', { name: c.rptRead }).click();
+      await expect(page.locator('.rpt-pair')).toHaveCount(2);
+      await expect(page.locator('.rpt-pair [data-tone="steady"]')).toHaveCount(2);
       await expect(page).not.toHaveURL(/Himanshu|Tharun/);
       await page.reload();
       await expect(checkName).toHaveValue('');
@@ -562,13 +571,14 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await expect(names).toHaveCount(fitting.length);
       expect(await names.allTextContents()).toEqual(expect.arrayContaining(fitting));
       await fits.click();
-      await checkName.fill('Satya');
+      await checkName.fill(scriptName);
       await submitName.click();
       await expect(summary).toContainText(c.rptNumSupportive);
       await expect(summary).toContainText(c.rptNumberSummary.replace('{name}', '3').replace('{life}', '3'));
-      await expect(summary).toContainText(c.rptSoundAlike);
+      if (locale === 'en') await expect(summary).toContainText(c.rptSoundAlike);
+      else await expect(summary).toContainText(format(c.namesCheckSpelling, { name: 'Satya' }));
       await summary.getByRole('link', { name: c.rptRead }).click();
-      await expect(page.locator('.rpt-hero > p').nth(1)).toContainText(c.rptHeroSupportive);
+      await expect(page.locator('.rpt-hero')).toContainText(c.rptHeroSupportive);
       await page.getByRole('button', { name: c.namesBack }).click();
       await page.getByRole('combobox', { name: c.namesLength }).selectOption('short');
       await expect(names.first()).toBeVisible();

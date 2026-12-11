@@ -1416,3 +1416,5 @@
 .rpt-spelling small { display: block; }
 
 .rpt-fits .names-note { background: var(--goodbg); color: var(--good); }
+
+.names-check-hint, .rpt-checked-as { margin: 3px 0 0; font-size: var(--fs-small); color: var(--ink2); }

@@ -37,6 +37,14 @@ function ToneTag({ c, pairing }: { c: Copy; pairing: Pairing | null }) {
   </span>;
 }
 
+function master(number: number | null): number is 11 | 22 | 33 {
+  return number === 11 || number === 22 || number === 33;
+}
+function masterLine(c: Copy, nameNumber: number | null, childNumber: number | null) {
+  if (master(nameNumber)) return format(c.rptMasterName, { n: nameNumber });
+  return master(childNumber) ? format(c.rptMasterChild, { n: childNumber }) : null;
+}
+
 export function NameReportSummary({ locale, value, onOpen }: {
   locale: Locale; value: CheckedName; onOpen: () => void;
 }) {
@@ -46,9 +54,10 @@ export function NameReportSummary({ locale, value, onOpen }: {
   const pada = vedic?.namePada;
   return <section className="names-panel rpt-summary" aria-label={c.rptTitle}>
     <div className="rpt-summary-head">
-      <strong className="display" lang="en">{value.name}</strong>
+      <strong className="display">{value.name}</strong>
       <a href="#name-report" onClick={event => { event.preventDefault(); onOpen(); }}>{c.rptRead}</a>
     </div>
+    {value.check.checkedAs && <p className="rpt-checked-as">{format(c.namesCheckSpelling, { name: value.check.checkedAs })}</p>}
     <div className="rpt-summary-row">
       <GlyphIcon name="moon" size={17} />
       <span>{pada ? format(vedic?.soundAlike ? c.rptNameSoundsLike : c.rptFromPada, {
@@ -63,6 +72,9 @@ export function NameReportSummary({ locale, value, onOpen }: {
         : c.rptUnavailable}</span>
       <ToneTag c={c} pairing={numbers.lifePathPairing} />
     </div>
+    {numbers.lifePathPairing?.masterPending && <p className="rpt-checked-as">
+      {masterLine(c, numbers.expression.value, numbers.lifePath.value)}
+    </p>}
   </section>;
 }
 
@@ -151,12 +163,14 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
   const [year, month, day] = n.birthDate.split('-');
   const [monthSteps, daySteps, yearSteps] = n.components;
   const componentSum = [daySteps, monthSteps, yearSteps].map(chain => chain.at(-1)).join(' + ');
-  const reportName = (number: number, ruler: string) => `${number} ${planet(c, ruler)}`;
+  const reportName = (number: number, ruler: string | null) => ruler ? `${number} ${planet(c, ruler)}` : number;
+
 
   return <div id="name-report" className="names-content rpt-content">
     <section className="names-panel rpt-card rpt-hero">
       <p className="names-eyebrow">{format(c.rptChecked, { child })}</p>
-      <h2 className="display" lang="en">{name}</h2>
+      <h2 className="display">{name}</h2>
+      {check.checkedAs && <p className="rpt-checked-as">{format(c.namesCheckSpelling, { name: check.checkedAs })}</p>}
       <p>{alternatePadaTakeaway ?? otherStarTakeaway ?? <>
         {soundLine}{heroMatch && <> {heroMatch}</>}{heroText && <> {heroText}</>}
       </>}
@@ -244,13 +258,10 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
             <> · {reportName(n.expression.value, pair.nameRuler)} ↔ {reportName(value, pair.childRuler)}</>}</span>
           <ToneTag c={c} pairing={pair} />
         </div>
-        {pair && n.expression.value !== null && pair.nameRoot !== n.expression.value &&
-          <small>{format(c.rptMasterCompared, { n: pair.nameRoot })}</small>}
-        {pair && value !== null && pair.childRoot !== value &&
-          <small>{format(c.rptMasterCompared, { n: pair.childRoot })}</small>}
-        {pair && pairingText[pair.tone] && <p>{format(pairingText[pair.tone]!, {
-          a: planet(c, pair.nameRuler), b: planet(c, pair.childRuler),
-        })}</p>}
+        {pair?.masterPending ? <p>{masterLine(c, n.expression.value, value)}</p>
+          : pair && pairingText[pair.tone] && <p>{format(pairingText[pair.tone]!, {
+              a: planet(c, pair.nameRuler), b: planet(c, pair.childRuler),
+            })}</p>}
       </div>)}
       {check.reflection && <Note>{check.reflection}</Note>}
       <div className="rpt-legend">{(['supportive', 'steady', 'care'] as const).map(tone =>
@@ -266,7 +277,7 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
         [c.rptPersonality, n.consonants.value, themes.consonants],
       ].map(([label, value, text]) => <div className="rpt-theme" key={label}>
         <b className="rpt-tag">{value ?? '—'}</b>
-        <div><strong>{label}</strong><p>{text ?? c.comingSoon}</p></div>
+        <div><strong>{label}</strong><p>{text ?? (typeof value === 'number' && master(value) ? format(c.rptMasterTheme, { n: value }) : c.comingSoon)}</p></div>
       </div>)}
     </section>
 
@@ -313,9 +324,9 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
       <h2>{c.rptSpellings}</h2>
       {spellings.length > 0 && <p>{c.rptSpellingInfo}</p>}
       {[
-        { spelling: name, number: n.expression.value, pairing: n.lifePathPairing, label: c.rptTyped },
+        { spelling: check.checkedAs ?? name, number: n.expression.value, pairing: n.lifePathPairing, label: c.rptTyped },
         ...spellings.map(row => ({ ...row, label: row.number === n.expression.value ? c.rptSameNumber
-          : row.pairing && row.number !== row.pairing.nameRoot ? format(c.rptMasterCompared, { n: row.pairing.nameRoot }) : '' })),
+          : row.pairing?.masterPending ? masterLine(c, row.number, n.lifePath.value) : '' })),
       ].map(({ spelling, number, pairing, label }) => <div className="rpt-spelling" key={spelling}>
         <div><strong lang="en">{spelling}</strong>{label && <small>{label}</small>}</div>
         <b className="rpt-tag">{number ?? '—'}</b>{pairing && <ToneTag c={c} pairing={pairing} />}

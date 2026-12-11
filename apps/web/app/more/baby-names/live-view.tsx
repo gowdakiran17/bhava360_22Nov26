@@ -23,7 +23,7 @@ const rareSounds: Readonly<Record<string, readonly string[]>> = {
   Bhe: ['Bho', 'Ja'],
 };
 
-export function LiveNamesView({ locale, initial, data, unavailable, openProfiles, openPreview, gender, onGenderChange }: {
+export function LiveNamesView({ locale, initial, data, unavailable, openProfiles, openPreview, gender, onGenderChange, refreshProfile }: {
   locale: Locale;
   initial: View;
   data: LiveNames | null;
@@ -32,6 +32,7 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
   openPreview: () => void;
   gender: GenderChoice;
   onGenderChange: (gender: GenderChoice) => void;
+  refreshProfile?: () => void;
 }) {
   const c = catalogue(locale);
   const soundLabel = useSoundLabel();
@@ -297,7 +298,7 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
               { key: 'boy', label: c.namesBoy }, { key: 'girl', label: c.namesGirl },
             ]} onChange={chooseGender} />
         </section>}
-        {mode === 'born' && feed && profileId && <LiveNameCheck key={checkRevision} profile={profileId} locale={locale} onReport={value => {
+        {mode === 'born' && feed && profileId && <LiveNameCheck key={checkRevision} profile={profileId} locale={locale} onRefreshProfile={refreshProfile} onReport={value => {
           setReport(value);
           window.scrollTo(0, 0);
         }}

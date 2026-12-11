@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { LiveNamesView } from './live-view';
+import { LiveNameCheck } from './live-name-check';
 import type { GenderChoice, LiveNames } from './live';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
@@ -365,6 +366,34 @@ it('keeps the rare-sound empty state honest and suggests populated sounds from t
     fireEvent.click(screen.getByRole('button', { name: 'Ka' }));
     expect(screen.getByText('Kavita')).toBeDefined();
   } finally {
+    cleanup();
+  }
+});
+
+it('distinguishes check failures, unreadable characters and the disabled check', async () => {
+  const responses = [
+    () => new Response('Missing route', { status: 404 }),
+    () => Response.json({ error: 'namesCheckProfile' }, { status: 404 }),
+    () => Response.json({ error: 'namesCheckUnreadable', character: 'Ω' }, { status: 422 }),
+    () => Response.json({ profileId: 'asha', check: null }),
+  ];
+  const fetch = vi.spyOn(globalThis, 'fetch');
+  const refresh = vi.fn();
+  try {
+    render(<LiveNameCheck profile="asha" locale="en" canChoosePada={false} onReport={noop} onRefreshProfile={refresh} />);
+    const input = screen.getByRole('textbox', { name: c.namesCheckName });
+    const submit = screen.getByRole('button', { name: c.namesCheckSubmit });
+    const messages = [c.namesCheckServer, c.namesCheckProfile, c.namesCheckCharacter.replace('{character}', 'Ω'), c.namesCheckDisabled];
+    for (const [index, response] of responses.entries()) {
+      fetch.mockResolvedValueOnce(response());
+      fireEvent.change(input, { target: { value: index === 2 ? 'ಹಿΩ' : 'Homith' } });
+      fireEvent.click(submit);
+      await screen.findByText(messages[index]);
+      if (index === 1) fireEvent.click(screen.getByRole('button', { name: c.homeLiveRetry }));
+    }
+    expect(refresh).toHaveBeenCalledOnce();
+  } finally {
+    fetch.mockRestore();
     cleanup();
   }
 });

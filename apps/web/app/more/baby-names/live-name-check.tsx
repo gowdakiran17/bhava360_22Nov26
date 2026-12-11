@@ -9,18 +9,20 @@ import { NameReportSummary, type CheckedName } from './live-name-report';
 import { useSoundLabel } from './sound-labels';
 import { format } from './copy';
 
-export function LiveNameCheck({ profile, locale, pada, canChoosePada, onReport }: {
+export function LiveNameCheck({ profile, locale, pada, canChoosePada, onReport, onRefreshProfile }: {
   profile: string;
   locale: Locale;
   pada?: number;
   canChoosePada: boolean;
+  onRefreshProfile?: () => void;
   onReport: (checked: CheckedName) => void;
 }) {
   const c = catalogue(locale);
   const soundLabel = useSoundLabel();
   const [name, setName] = useState('');
   const [check, setCheck] = useState<BabyNameCheckDTO['check']>();
-  const [status, setStatus] = useState<'idle' | 'loading' | 'failed'>('idle');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'server' | 'unreadable' | 'profile'>('idle');
+  const [character, setCharacter] = useState<string>();
   const pending = useRef<AbortController>(null);
   useEffect(() => {
     setCheck(undefined);
@@ -44,14 +46,27 @@ export function LiveNameCheck({ profile, locale, pada, canChoosePada, onReport }
         body: JSON.stringify({ name, pada }),
         signal: request.signal,
       });
-      if (!response.ok) throw new Error();
+      if (!response.ok) {
+        const failure = await response.json().catch(() => null);
+        if (request.signal.aborted) return;
+        if (response.status === 422 && failure?.error === 'namesCheckUnreadable') {
+          const unreadable = typeof failure.character === 'string' ? failure.character : undefined;
+          setCharacter(unreadable && /\p{C}/u.test(unreadable)
+            ? [...unreadable].map(c => 'U+' + c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')).join(' ')
+            : unreadable);
+          setStatus('unreadable');
+        } else {
+          setStatus(failure?.error === 'namesCheckProfile' || failure?.error === 'addProfile' ? 'profile' : 'server');
+        }
+        return;
+      }
       const result: BabyNameCheckDTO = await response.json();
       if (request.signal.aborted) return;
-      if (result.profileId !== profile) throw new Error();
+      if (result.profileId !== profile || result.check === undefined) throw new Error();
       setCheck(result.check);
       setStatus('idle');
     } catch {
-      if (!request.signal.aborted) setStatus('failed');
+      if (!request.signal.aborted) setStatus('server');
     }
   }
 
@@ -68,10 +83,15 @@ export function LiveNameCheck({ profile, locale, pada, canChoosePada, onReport }
         {c.namesCheckSubmit}
       </button>
     </form>
-    <p className="rpt-visually-hidden" id="names-check-hint">{c.namesCheckLatin}</p>
+    <p className="names-check-hint" id="names-check-hint">{c.namesCheckLatin}</p>
     <div role="status" className="names-check-result">
       {status === 'loading' && <Note>{c.namesCheckLoading}</Note>}
-      {(status === 'failed' || check === null) && <Note>{c.namesCheckUnavailable}</Note>}
+      {status === 'server' && <Note>{c.namesCheckServer}</Note>}
+      {status === 'profile' && <Note>{c.namesCheckProfile}{' '}
+        {onRefreshProfile && <button className="names-chip" type="button" onClick={onRefreshProfile}>{c.homeLiveRetry}</button>}
+      </Note>}
+      {status === 'unreadable' && <Note>{character ? format(c.namesCheckCharacter, { character }) : c.namesCheckUnreadable}</Note>}
+      {check === null && <Note>{c.namesCheckDisabled}</Note>}
       {check?.report && <NameReportSummary locale={locale} value={{ name: name.trim(), check }}
         onOpen={() => onReport({ name: name.trim(), check })} />}
       {check && !check.report && <>

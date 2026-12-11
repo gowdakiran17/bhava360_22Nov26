@@ -18,7 +18,7 @@ import {
   type Body,
 } from './common';
 import { otp, tokenHash, type Settings } from './otp';
-import { babyNameNumerologyRule, buildBabyNames, checkBabyName } from './baby-names';
+import { babyNameNumerologyRule, buildBabyNames, checkBabyName, UnreadableBabyName } from './baby-names';
 import { buildHome, type HomeProfile } from './home';
 import { parseHomeInterests } from './home-life-areas';
 import { buildChartAreas } from './chart-areas';
@@ -189,7 +189,7 @@ export async function consumer(
         const babyNames = route === 'baby-names' || nameCheck;
         const requestedProfile = babyNames ? url.searchParams.get('profile') : null;
         if (requestedProfile !== null && uuid(requestedProfile).toLowerCase() !== session.active_profile_id)
-          throw new ApiError(404, 'missing');
+          throw new ApiError(404, nameCheck ? 'namesCheckProfile' : 'missing');
         // These reads and actions accept a locale override.
         const lang = locale(url.searchParams.get('lang') || session.locale);
         const ownedProfile = async (id: string | null) => (
@@ -202,7 +202,8 @@ export async function consumer(
           )
         ).rows[0];
         const profile = await ownedProfile(session.active_profile_id);
-        if (requestedProfile !== null && !profile) throw new ApiError(404, 'missing');
+        if (requestedProfile !== null && !profile)
+          throw new ApiError(404, nameCheck ? 'namesCheckProfile' : 'missing');
         if ((!profile && !(preview && babyNames)) || (!preview && babyNames && profile.relation !== 'child'))
           throw new ApiError(409, 'addProfile');
         const partnerId = route === 'dates' ? url.searchParams.get('partner') : null;
@@ -462,6 +463,7 @@ export async function consumer(
     return json(
       {
         error: failure.key, message: catalogue(language)[failure.key],
+        ...(failure instanceof UnreadableBabyName && failure.character ? { character: failure.character } : {}),
         ...(failure instanceof AskRateLimitError ? { daily: failure.daily } : {}),
       },
       failure.status,

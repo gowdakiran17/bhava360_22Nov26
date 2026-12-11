@@ -139,7 +139,13 @@ it('checks explicit and typed sounds and preserves the child’s master life-pat
   });
   expect((await check('Komal')).check).toMatchObject({ sound: 'Hi', soundMatch: false });
   expect((await check('Himanshu Kumar')).check).toMatchObject({ soundMatch: true });
-  expect((await check('हिमांशु')).check).toMatchObject({ soundMatch: null, nameNumber: null });
+  for (const name of ['हिमांशु', 'ಹಿಮಾಂಶು']) {
+    expect((await check(name)).check).toMatchObject({
+      checkedAs: 'Himaamshu', soundMatch: true, nameNumber: 3,
+      report: { numbers: { lifePathPairing: { tone: 'steady', masterPending: true } } },
+    });
+  }
+  await expect(check('ಹಿΩ')).rejects.toMatchObject({ status: 422, character: 'Ω' });
   expect((await checkBabyName(kabir, new Set(), true, 'production', { name: 'Himanshu' })).check)
     .toMatchObject({ sound: null, nameNumber: 3, lifePathNumber: 22 });
   await expect(check('Himanshu', 5)).rejects.toMatchObject({ status: 400 });
@@ -173,7 +179,12 @@ it('calculates both name tables, keeps masters and counts Y as a consonant', () 
   expect(computeNameReport('Y', '1999-01-20').consonants.weights).toEqual([7]);
   expect(computeNameReport('A', '1999-01-20').consonants.value).toBeNull();
   expect(computeNameReport('Asha', '1999-01-20').expression.value).toBe(11);
-  expect(namePairing(22, 33)).toMatchObject({ childRoot: 4, nameRoot: 6 });
+  const steady = { tone: 'steady', masterPending: true, childRoot: null, nameRoot: null };
+  for (const number of [11, 22, 33]) {
+    expect(namePairing(number, 4)).toMatchObject(steady);
+    expect(namePairing(4, number)).toMatchObject(steady);
+    expect(namePairing(number, number)).toMatchObject(steady);
+  }
 });
 
 it('combines both directions of each editorial ruler pair', () => {
@@ -204,8 +215,12 @@ it('uses pada-level signs and treats unconfirmed ambiguous Roman initials as sou
   const plainT = await checkBabyName(kabir, new Set([sound]), true, 'test', { name: 'Tarun' });
   expect(plainT.check?.report.vedic).toMatchObject({ soundAlike: true });
   expect(plainT.check?.report.spellings.map(row => row.spelling)).toEqual(['Tharun']);
-  const script = await checkBabyName(dev, new Set([sound]), true, 'test', { name: 'सत्य', pada: 2 });
-  expect(script.check).toMatchObject({ soundMatch: true, report: { vedic: { soundAlike: false } } });
+  for (const name of ['सत्य', 'ಸತ್ಯ']) {
+    const script = await checkBabyName(dev, new Set([sound]), true, 'test', { name, pada: 2 });
+    expect(script.check).toMatchObject({
+      checkedAs: 'Satya', nameNumber: 3, soundMatch: true, report: { vedic: { soundAlike: false } },
+    });
+  }
 });
 
 it('has native-review display forms for every Roman sound without changing the match tokens', () => {
