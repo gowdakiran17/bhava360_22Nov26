@@ -1,12 +1,12 @@
 // Draft translation pending native-language review.
 export default {
-  "title": "ದಶಾ ಅವಧಿಗಳು",
+  "title": "ದಶೆ ಅವಧಿಗಳು",
   "period": "ಗುರು ದಶೆ",
   "events": "ಜೀವನದ ಘಟನೆಗಳು",
   "marsPeriod": "ಮಂಗಳ ಅಂತರ್ದಶೆ",
   "back": "ಹಿಂದೆ",
   "close": "ಮುಚ್ಚಿ",
-  "sample": "ಮಾದರಿ · ದಶಾ ಕಾಲರೇಖೆ v1 · ಕಾಲ್ಪನಿಕ ವ್ಯಕ್ತಿ",
+  "sample": "ಮಾದರಿ · ದಶೆ ಕಾಲರೇಖೆ v1 · ಕಾಲ್ಪನಿಕ ವ್ಯಕ್ತಿ",
   "now": "ಈಗ",
   "nowTitle": "ಗುರು ದಶೆ · ಮಂಗಳ ಅಂತರ್ದಶೆ",
   "reading": "ಎಐ ವಿಶ್ಲೇಷಣೆ",
@@ -76,7 +76,7 @@ export default {
   "liveTimelineIntro": "ಪ್ರತಿ ಅವಧಿಯಲ್ಲೂ ಬೇರೆ ವಿಷಯ ಗಮನಕ್ಕೆ ಬರಬಹುದು.",
   "liveCompare": "ಕಾಲರೇಖೆಗಳನ್ನು ಹೋಲಿಸಿ",
   "liveFooter": "ಚಿಂತನೆಗೆ ಮಾರ್ಗದರ್ಶನ.",
-  "dashaSystemLabel": "ದಶಾ ಪದ್ಧತಿ",
+  "dashaSystemLabel": "ದಶೆ ಪದ್ಧತಿ",
   "dashaSystemVimshottari": "ವಿಂಶೋತ್ತರಿ",
   "dashaSystemYogini": "ಯೋಗಿನಿ",
   "dashaSystemChara": "ಚರ",
