@@ -523,10 +523,12 @@ it.each(['money', 'love', 'study', 'health'] as const)('composes %s timing and a
   expect(release.feed?.lifeArea?.askHint).toBe(life?.askHint);
 }, 180000);
 
-it('keeps the practices explanation off days without a set', async () => {
+it('shows the Tuesday practice set without a Monday explanation', async () => {
   const area = 'work';
   const dto = await buildHome(profile(0), 'today', 'en', new Set(), true, 'test', null,
     new Date('2026-12-08T03:10:00Z'), undefined, { areas: [area], topics: [], area });
-  expect(dto.feed?.lifeArea?.practices.every(row => !row)).toBe(true);
+  expect(dto.feed?.lifeArea?.weekdayIndex).toBe(2);
+  expect(dto.feed?.lifeArea?.practices.filter(Boolean)).toHaveLength(5);
+  expect(dto.feed?.lifeArea?.practices[0]?.detail).toContain('Hanuman');
   expect(dto.feed?.lifeArea?.practiceWhy).toBeUndefined();
 }, 180000);
