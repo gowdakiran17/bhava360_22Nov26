@@ -18,3 +18,6 @@ aliases:
 reference_rules: []
 used_by:
 - numerology.pythagorean.check-personal-baby-name-name-root
+- numerology.pythagorean.master-11
+- numerology.pythagorean.master-22
+- numerology.pythagorean.master-33

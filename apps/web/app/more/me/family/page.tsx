@@ -1,5 +1,6 @@
 import { cookies, headers } from 'next/headers';
 import { resolvePageLocale } from '../../../../lib/locale';
+import { FamilyFlow } from './family-flow';
 import { Family } from './family';
 import './family.css';
 import '../../../welcome/onboarding.css';
@@ -7,9 +8,9 @@ import '../../../welcome/onboarding.css';
 export default async function FamilyPage({
   searchParams,
 }: {
-  searchParams: Promise<{ lang?: string | string[] }>;
+  searchParams: Promise<{ lang?: string | string[]; add?: string; manage?: string }>;
 }) {
-  const [{ lang }, preferences, requestHeaders] = await Promise.all([
+  const [{ lang, add, manage }, preferences, requestHeaders] = await Promise.all([
     searchParams,
     cookies(),
     headers(),
@@ -19,5 +20,5 @@ export default async function FamilyPage({
     preferences.get('bhava-lang')?.value,
     requestHeaders.get('accept-language') ?? '',
   );
-  return <Family locale={locale} />;
+  return manage === '1' || add === '1' ? <Family locale={locale} add={add === '1'} /> : <FamilyFlow locale={locale} />;
 }

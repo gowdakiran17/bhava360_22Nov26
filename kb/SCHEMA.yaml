@@ -450,3 +450,9 @@ krs_held_entries:
   pair_lines: KRS Nadi R1 stores internal trilingual previews by ordered D1 and D9 house pair.
   preview_policy: Only entries with supplied translations carry user_text. A held technical entry without a preview omits user_text. KRS Nadi R3 through R5 explicitly use null.
   citation_verification: locator_medium
+
+baby_name_report:
+  approval_scope: baby-name-report-editorial
+  scope: Jyoti's approval of the two baby-name report rules covers their calculation and editorial English conventions.
+  native_review: Kannada and Hindi copy is delivered for native review and its review status stays pending.
+  extensions: report_text on Pythagorean roots and masters, master_match_text on name-root, pairing_text on ruler compatibility.

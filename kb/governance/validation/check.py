@@ -482,6 +482,23 @@ def main():
             expected_fields.add('bhava')
         if data['system']=='vedic' and data['topic']=='nakshatras':
             expected_fields.add('nakshatra')
+        report_extensions = {
+            'numerology.pythagorean.check-personal-baby-name-name-root': {'approval_scope', 'master_match_text'},
+            'numerology.ank-jyotish.check-personal-baby-name-ruler-compatibility': {'approval_scope', 'pairing_text'},
+        }
+        if re.fullmatch(r'numerology\.pythagorean\.(?:root-[1-9]|master-(?:11|22|33))', rid) and 'report_text' in data:
+            expected_fields.add('report_text')
+        expected_fields.update(report_extensions.get(rid, ()))
+        if rid in report_extensions:
+            require(data.get('approval_scope') == 'baby-name-report-editorial', rid + ' report scope')
+        report_copy = {key: data[key] for key in ('report_text', 'master_match_text') if key in data}
+        if 'pairing_text' in data:
+            require(set(data['pairing_text']) == {'supportive', 'steady', 'care'}, rid + ' pairing copy')
+            report_copy.update(data['pairing_text'])
+        for key, translations in report_copy.items():
+            require(set(translations) == required, rid + ' report locales')
+            for locale, value in translations.items():
+                check_text(value, f'{rid}.{key}', locale)
         require(set(data)==expected_fields and rid not in rules,rid)
         rules[rid]=data
         require(re.fullmatch(r'[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*',rid),rid)
@@ -494,7 +511,12 @@ def main():
         elif not is_krs or data.get('user_text') is not None:
             require(re.search('[ಀ-೿]',data['user_text']['kn']) and re.search('[ऀ-ॿ]',data['user_text']['hi']),rid)
         require(data['approval'] in ('draft','validated','approved') and data['confidence'] in confidence_values,rid)
-        if data['approval']=='approved':
+        if data['approval'] == 'approved' and rid in report_extensions:
+            require(data['doctrine_profile'] == 'numerology-editorial-v1', rid + ' editorial doctrine')
+            require(all(c['verification'] in ('verified', 'editorial', 'editorial-no-classical-claim')
+                        for c in data['sources']), rid + ' report sources')
+            require(all(v in ('pending', 'approved') for v in data['native_review'].values()), rid + ' native review')
+        elif data['approval']=='approved':
             require(all(v=='approved' for v in data['native_review'].values()),rid)
             require(all(c['verification']=='verified' for c in data['sources']),rid)
             require(profiles[data['doctrine_profile']]['approval']=='approved',rid)

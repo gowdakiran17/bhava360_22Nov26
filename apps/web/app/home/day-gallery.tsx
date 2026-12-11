@@ -12,11 +12,13 @@ import { areaOptions, type Area, type HomeChoice } from './choice';
 import { fill } from './chrome';
 import { ReminderSet, ShareToday, TimingLocation, type ReminderLead } from './home-sheets';
 import { NowTimes } from './now';
+import { HomeStory } from './story';
 
-export function DayGallery({ locale, models, state, initialArea }: {
+export function DayGallery({ locale, models, state, initialArea, story }: {
   locale: Locale;
   models: Partial<Record<Area | 'general', DayViewModel>>;
   state?: string;
+  story?: boolean;
   initialArea?: Area;
 }) {
   const c = catalogue(locale);
@@ -57,12 +59,17 @@ export function DayGallery({ locale, models, state, initialArea }: {
     }} back={close} />;
   }
   return <div className="home-feed today-home v14-home" data-picker={firstRun || undefined}>
-    <div className="today-sample">{c.homeV13Sample.replace('v13', 'v14')}</div>
+    {(!story || firstRun || area !== 'work') && <div className="today-sample">{c.homeV13Sample.replace('v13', 'v14')}</div>}
     {firstRun ? <HomePicker locale={locale} initial={choice} onSave={next => {
       setChoice(next);
       setArea(next.areas[0]);
       setFirstRun(false);
     }} /> : <>
+      {story && area === 'work' ? <HomeStory locale={locale} name={name} area={area} areas={choice.areas}
+        recent={profiles.filter(profile => profile.name !== name).slice(0, 2).map(profile => ({ ...profile, id: profile.name }))}
+        onProfile={() => setSwitching(true)} onSwitch={setName} onAdd={add} onBell={notices.onBell}
+        onArea={setArea} onChange={() => setOverlay('change')} onRemind={() => setOverlay('reminder')}
+        onShare={() => setOverlay('share')} /> : <>
       <header className="v14-header">
         <h1 className="sr-only">{c.navHome}</h1>
         <div className="v14-bar" data-testid="AppBar">
@@ -95,6 +102,7 @@ export function DayGallery({ locale, models, state, initialArea }: {
           }),
           onClick: () => setOverlay('reminder'),
         } : undefined} />
+      </>}
       <Sheet open={overlay === 'change'} title={c.homeFigChangeTitle} closeLabel={c.closeSheet} onClose={close}>
         {overlay === 'change' && <HomePicker editing locale={locale} initial={choice} onSave={next => {
           setChoice(next); setArea(next.areas[0]); close();
@@ -106,7 +114,7 @@ export function DayGallery({ locale, models, state, initialArea }: {
       <ReminderSet open={overlay === 'reminder'} close={close} locale={locale} title={model.actions?.[0]?.title}
         when={formattedDay + ' · ' + time} window={model.times?.rows[0]?.time}
         lead={lead} setLead={setLead} save={close} remove={close} />
-      <footer>{c.footer}<br />{c.homeTimesPlace}</footer>
+      {(!story || area !== 'work') && <footer>{c.footer}<br />{c.homeTimesPlace}</footer>}
       <ProfileSwitcher locale={locale} profiles={galleryProfiles} showDetails manageHref={'/more/me/family?lang=' + locale} selected={name} open={switching} onSelect={setName}
         onClose={() => setSwitching(false)} onAdd={add} addLabel={c.peopleAdd} />
       {notices.sheet}

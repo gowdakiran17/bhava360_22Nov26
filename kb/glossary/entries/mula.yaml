@@ -17,6 +17,7 @@ aliases: []
 reference_rules:
 - vedic.nakshatras.mula
 used_by:
+- numerology.pythagorean.check-personal-baby-name-name-root
 - vedic.muhurta.griha-pravesha
 - vedic.muhurta.marriage
 - vedic.muhurta.travel

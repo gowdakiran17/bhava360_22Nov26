@@ -116,7 +116,7 @@ export function TodaySections({ locale, model, retry, sheetOpen = false }: {
         <strong>{tile.title}</strong><span>{tile.detail}</span></div>)}</div>
     </>, action(c.panTitle, '/planning/panchang'))}
     {block('life', c.homeV13Period, model.unknownPeriod ? <div className="today-add-time">
-      <strong>{c.homeV13PeriodNeedsTime}</strong><p>{c.homeV13AddTimeDetail}</p>{action(c.homeV13AddTime, '/more/me/family')}
+      <strong>{c.homeV13PeriodNeedsTime}</strong><p>{c.homeV13AddTimeDetail}</p>{action(c.homeV13AddTime, '/more/me/family?manage=1')}
     </div> : periods?.length ? periods.map(period => <div className="today-chapter" key={period.label}>
       <header><div><small>{period.label}</small> <b>{period.title}</b></div><span>{period.date}</span></header>
       {period.progress != null && <div className="today-progress" aria-hidden="true"><i style={{ width: period.progress + '%' }} /></div>}

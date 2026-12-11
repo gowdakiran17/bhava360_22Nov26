@@ -73,7 +73,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await page.goto(path + '?lang=' + locale);
         await page.evaluate(() => document.fonts.ready);
         const bell = page.getByRole('button', { name: c.settingsNotifications });
-        await expect(bell).toHaveAttribute('data-unread', 'true');
+        await expect(bell).toHaveAccessibleDescription(copy.unread);
         await bell.click();
         const sheet = page.getByRole('dialog', { name: c.settingsNotifications });
         await expect(sheet.getByRole('link', { name: new RegExp(copy.dasha) })).toHaveAttribute('href', '/chart/dasha?lang=' + locale);
@@ -83,7 +83,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await page.screenshot({ path: `artifacts/screens/notifications/${screen}-${locale}-${theme}.png` });
         await page.keyboard.press('Escape');
         await expect(sheet).not.toBeVisible();
-        await expect(bell).not.toHaveAttribute('data-unread');
+        await expect(bell).toHaveAccessibleDescription('');
       }
     }
   });
@@ -96,7 +96,7 @@ test('Clear all survives navigation and a profile switch shows different unread 
   await page.goto('/?lang=en');
   const bell = page.getByRole('button', { name: c.settingsNotifications });
   const sheet = page.getByRole('dialog', { name: c.settingsNotifications });
-  await expect(bell).toHaveAttribute('data-unread', 'true');
+  await expect(bell).toHaveAccessibleDescription(copy.unread);
   await bell.click();
   await expect(sheet.getByRole('link', { name: new RegExp(copy.dasha) })).toBeVisible();
   await expect(sheet.getByRole('link', { name: new RegExp(c.festivalsEkadashi) })).toBeVisible();
@@ -112,10 +112,10 @@ test('Clear all survives navigation and a profile switch shows different unread 
   await bell.click();
   await expect(sheet.getByText(copy.empty)).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(bell).not.toHaveAttribute('data-unread');
+  await expect(bell).toHaveAccessibleDescription('');
   await page.getByRole('button', { name: /Asha/ }).first().click();
   await page.getByRole('dialog', { name: c.homeFigWhoseDay }).getByRole('button', { name: /Ravi/ }).click();
-  await expect(bell).toHaveAttribute('data-unread', 'true');
+  await expect(bell).toHaveAccessibleDescription(copy.unread);
   await bell.click();
   await expect(sheet.getByRole('link', { name: new RegExp(c.festivalsPradosh) })).toBeVisible();
   await expect(sheet.getByText(copy.dasha)).toHaveCount(0);

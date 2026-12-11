@@ -18,7 +18,7 @@ import type { HomeDTO } from '../../../api/src/consumer/home';
 import { fill } from './chrome';
 import { DayView } from './day-view';
 import { HomePicker } from './picker';
-import { areaOptions, homeQuery, readHomeChoice, visitProfile, writeHomeChoice, type Area, type HomeChoice } from './choice';
+import { homeQuery, readHomeChoice, visitProfile, writeHomeChoice, type Area, type HomeChoice } from './choice';
 import { liveDayView } from './day-live';
 import { remindHomeDay, shareHomeDay } from './day-actions';
 import { Sheet } from '@bhava360/ui';
@@ -31,6 +31,7 @@ import type { PanchangDTO } from '../../../api/src/consumer/panchang';
 import { usePlanningPreference } from '../planning/reminders';
 import { SignInCard } from '../signin/sign-in-card';
 import { onboardingLinks } from '../welcome/navigation';
+import { StoryHeader } from './story';
 import './home.css';
 
 type State = 'loading' | 'empty' | 'error' | 'ready';
@@ -177,7 +178,7 @@ export function Home(props: Props) {
       abort.abort();
     };
   }, [revision, props.locale, nowOpen]);
-  async function select(id: string) {
+  async function select(id: string, memberDay = false) {
     if (pending.current || id === view.active) return;
     ++current.current;
     pending.current = true;
@@ -189,7 +190,8 @@ export function Home(props: Props) {
         { method: 'POST', cache: 'no-store' },
       );
       if (!response.ok) throw response.status;
-      refresh((v) => v + 1);
+      if (memberDay) window.location.assign('/?member=1&lang=' + props.locale);
+      else refresh((v) => v + 1);
     } catch (e) {
       setChanging(false);
       setView((v) =>
@@ -243,7 +245,7 @@ export function HomeView({
   retry, nowOpen, onNow, onBack,
 }: Props & {
   view: View;
-  select: (id: string) => void;
+  select: (id: string, memberDay?: boolean) => void;
   choose?: (choice: HomeChoice) => void;
   selectArea?: (area: Area) => void;
   retry: () => void;
@@ -307,7 +309,7 @@ export function HomeView({
   const displayDate = data?.localDate ?? view.cached?.localDate;
   const displayInstant = instant ?? view.cached?.instantUtc;
   const displayZone = data?.timeZone ?? view.cached?.timeZone;
-  const moment = displayInstant && localizedDateTime(locale, { hour: 'numeric', timeZone: displayZone })(new Date(displayInstant));
+  const moment = displayInstant && localizedDateTime(locale, { hour: 'numeric', minute: '2-digit', timeZone: displayZone })(new Date(displayInstant));
   const picking = !!name && !!choose && (view.choice === null || pickingAgain);
   const recent = (view.recent ?? []).filter(id => id !== view.active)
     .flatMap(id => view.profiles.filter(profile => profile.id === id)).slice(0, 2);
@@ -336,33 +338,19 @@ export function HomeView({
       choose(choice);
     }} />
   </div>;
-  return <div className="home-feed today-home v14-home">
-    {name ? <header className="v14-header">
-      <h1 className="sr-only">{c.navHome}</h1>
-      <div className="v14-bar" data-testid="AppBar">
-        <button type="button" className="v14-profile" onClick={() => setSwitching(true)}>
-          <b>{Array.from(name)[0]}</b> {name} <GlyphIcon name="down" size={14} />
-        </button>
-        {recent.map(profile => <button type="button" className="v14-avatar" key={profile.id}
-          aria-label={fill(c.homeV14SwitchTo, { name: profile.name })} onClick={() => select(profile.id)}>{Array.from(profile.name)[0]}</button>)}
-        <button type="button" className="v14-add" aria-label={c.peopleAdd} onClick={add}><GlyphIcon name="plus" size={16} /></button>
-        <button type="button" className="v14-bell" aria-label={c.settingsNotifications} onClick={notices.onBell}
-          aria-description={notices.bellDescription} data-unread={notices.bellDescription ? true : undefined}><GlyphIcon name="bell" size={18} /></button>
-      </div>
-      {displayDate && <p>{(locale === 'hi'
-        ? localizedDateTime(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })(
-          new Date(displayDate + 'T12:00:00Z'))
-        : new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+  return <div className={`home-feed today-home v14-home${name ? ' home-story home-story-surface home-story-live' : ''}`}>
+    {name ? <StoryHeader locale={locale} name={name} recent={recent} area={view.area} areas={view.choice?.areas ?? []}
+      unread={notices.bellDescription} moon={model.chips?.[0]}
+      date={displayDate && <>
+        {locale === 'hi' ? localizedDateTime(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })(
+          new Date(displayDate + 'T12:00:00Z')) : new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
           weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
-        }).format(new Date(displayDate + 'T12:00:00Z')))}
-        {' · '}{model.city && <button type="button" className="today-action" onClick={() => setLocationOpen(true)} disabled={view.offline}>📍 {model.city}</button>}{moment && ' · ' + moment}{model.chips?.[0] && ' · 🌘 ' + model.chips[0]}</p>}
-      {data?.feed?.lifeArea?.festival && <span className="v14-chip v14-festival">{data.feed.lifeArea.festival}</span>}
-      <div className="v14-area-chips" role="group" aria-label={c.homeV14ChipsAria}>
-        {view.choice?.areas.map(area => <button type="button" className="v14-chip" key={area}
-          aria-pressed={view.area === area} onClick={() => selectArea?.(area)}>{c[`homeV14Chip${areaOptions[area].label}`]}</button>)}
-        <button type="button" className="v14-chip v14-change" onClick={() => setEditing(true)}>{c.homeV14Change}</button>
-      </div>
-    </header> : <Hero greeting={c.appName} detail={null} art={<span className="today-sun" aria-hidden="true" />}
+        }).format(new Date(displayDate + 'T12:00:00Z'))}
+        {model.city && <> · <button type="button" className="story-city" onClick={() => setLocationOpen(true)} disabled={view.offline}>{model.city}</button></>}
+        {moment && ' · ' + moment}
+      </>}
+      onProfile={() => setSwitching(true)} onSwitch={select} onAdd={add} onBell={notices.onBell}
+      onArea={area => selectArea?.(area)} onChange={() => setEditing(true)} /> : <Hero greeting={c.appName} detail={null} art={<span className="today-sun" aria-hidden="true" />}
       bar={<AppBar {...bar} appName={c.appName} />} />}
     {view.offline && <p className="v14-dashed" role="status">{c.offlineTitle}</p>}
     {view.auth === 'signed-out' ? <SignInCard locale={locale} /> : addFirst ?
@@ -370,9 +358,10 @@ export function HomeView({
         <span className="home-add-first-icon"><GlyphIcon name="plus" size={24} /></span>
         <h2>{c.homeAddFirstTitle}</h2><p>{c.welcomeAddHint}</p><a href={addHref}>{c.welcomeAdd}</a>
       </Card></div> : state === 'loading' ? <div className="today-content"><Skeleton locale={locale} label={c.homeV13Day} retry={retry} /></div>
-        : <DayView key={view.active ?? ''} locale={locale} model={{ ...model, nowTimes }} retry={state === 'error' || state === 'empty' && !!view.area ? retry : undefined}
+        : <DayView story={!!name} key={view.active ?? ''} locale={locale} model={{ ...model, nowTimes }} retry={state === 'error' || state === 'empty' && !!view.area ? retry : undefined}
           onChoose={choose && (() => setPickingAgain(true))} remind={view.offline ? undefined : remind}
-          onNow={onNow} onSwitch={select} onLocation={view.offline ? undefined : () => setLocationOpen(true)}
+          onNow={onNow} onSwitch={view.offline ? undefined : select}
+          onMember={view.offline ? undefined : id => select(id, true)} onLocation={view.offline ? undefined : () => setLocationOpen(true)}
           share={shareLine ? () => setShareOpen(true) : undefined} />}
     {status && <p role="status">{status}</p>}
     <Sheet open={editing} title={c.homeFigChangeTitle} closeLabel={c.closeSheet} onClose={() => setEditing(false)}>

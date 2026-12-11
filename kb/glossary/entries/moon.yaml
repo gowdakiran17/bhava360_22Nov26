@@ -38,6 +38,7 @@ used_by:
 - nadi.krs-nandi-nadi.planet-reference
 - nadi.nakshatra-nadi.benefic-and-malefic-natures
 - nadi.nakshatra-nadi.vimshottari-balance
+- numerology.pythagorean.root-2
 - palmistry.mounts.mars-upper-left
 - palmistry.mounts.mars-upper-right
 - remedies.conduct.moon
@@ -353,6 +354,7 @@ used_by:
 - vedic.nakshatras.uttara-phalguni
 - vedic.nakshatras.vishakha
 - vedic.padas.born-pada
+- vedic.padas.check-personal-baby-name-pada
 - vedic.panchang.adhika-masa
 - vedic.panchang.karana
 - vedic.panchang.nakshatra

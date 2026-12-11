@@ -93,16 +93,16 @@ for (const locale of locales) {
         await page.addInitScript(() => localStorage.setItem('bhava360.home.areas.asha',
           JSON.stringify({ areas: ['work'], topics: [] })));
         const routes: [string, string[]][] = [
-          ['/', ['.v14-area-chips button', '#home-times button']],
+          ['/', ['.home-story .chips button', '#home-times button']],
           ['/chart', ['.kundali-grid button', '.chart-chips button']],
           ['/more/me', ['#me-reminders [role=switch]']],
           ['/planning', ['.plan-activities button']],
-          ['/more/me/family', ['#family-profile-form select:nth-of-type(1)']],
+          ['/more/me/family?manage=1', ['#family-profile-form select:nth-of-type(1)']],
           ['/dev/gallery/compatibility', ['.compat-western-row']],
           ['/dev/gallery/brands/cars', ['.car-rows a']],
         ];
         for (const [path, controls] of routes) {
-          await page.goto(path + '?lang=' + locale);
+          await page.goto(path + (path.includes('?') ? '&' : '?') + 'lang=' + locale);
           await expect(page.locator(controls[0]).first()).toBeVisible();
           if (path === '/planning') {
             const travel = page.getByRole('button', { name: c.plannerTravel, exact: true });
@@ -115,7 +115,7 @@ for (const locale of locales) {
               window.scrollBy(0, target.getBoundingClientRect().top - nav.getBoundingClientRect().top - 6);
             });
             await walk(page, [3, 4, 5].map(index => `.plan-activities button:nth-child(${index})`));
-          } else if (path.endsWith('/family')) {
+          } else if (path === '/more/me/family?manage=1') {
             await expect(page.locator('#family-profile-form select')).toHaveCount(locale === 'en' ? 6 : 5);
             await walk(page, [1, 2].flatMap(group => (group === 1 || locale === 'en' ? [1, 2, 3] : [1, 2]).map(field =>
               `#family-profile-form .people-birth-fieldset:nth-of-type(${group + 1}) .people-three > label:nth-child(${field}) select`)));
@@ -125,7 +125,7 @@ for (const locale of locales) {
         }
       });
 
-      test('skipping Home interests resolves and the time heading stays on one line', async ({ page }) => {
+      test('skipping Home interests resolves and the time heading fits its chapter strip', async ({ page }) => {
         await page.clock.setFixedTime(new Date(instant));
         await consumer(page, locale);
         await page.goto('/?lang=' + locale);
@@ -140,10 +140,14 @@ for (const locale of locales) {
         await expect(heading).toContainText({ en: '6:08 PM', kn: 'ಸಂಜೆ 6:08', hi: 'शाम 6:08' }[locale]);
         await page.evaluate(() => document.fonts.ready);
         expect(await heading.evaluate(element => {
-          const range = document.createRange();
-          range.selectNodeContents(element);
-          return range.getClientRects().length;
-        })).toBe(1);
+          const strip = element.closest('header')!.getBoundingClientRect();
+          const text = document.createRange();
+          text.selectNodeContents(element);
+          return Array.from(text.getClientRects()).every(rect =>
+            rect.left >= strip.left && rect.right <= strip.right &&
+            rect.top >= strip.top && rect.bottom <= strip.bottom,
+          );
+        })).toBe(true);
         await expect(page.getByTestId('Skeleton')).toHaveCount(0);
       });
 

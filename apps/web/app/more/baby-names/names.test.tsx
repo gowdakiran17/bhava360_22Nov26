@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { LiveNamesView } from './live-view';
+import { LiveNameCheck } from './live-name-check';
 import type { GenderChoice, LiveNames } from './live';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
@@ -11,6 +12,7 @@ import { GalleryData } from './gallery-data';
 import * as sample from './sample';
 import type { ReactNode } from 'react';
 import { LiveBabyNames } from './live';
+import { format } from './copy';
 import { Inputs } from './inputs';
 import { Compare, Results } from './results';
 import { resultsFor, sharePreview, shortlist, stars } from './sample';
@@ -333,7 +335,7 @@ it('prioritizes suggestions and supports origin, numerology, the name check and 
     });
     render(<Screen />);
     fireEvent.click(screen.getByRole('radio', { name: c.namesGirl }));
-    expect(screen.getByText('Very few Indian names may start with Vu. You can also explore other traditional sounds for this star, such as Vi.')).toBeDefined();
+    expect(screen.getByText(format(c.namesRareStartingSound, { sound: 'Vu', alternatives: 'Vi' }))).toBeDefined();
     expect(screen.queryByText('Vijaya')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Vi' }));
     expect(screen.getByText('Vijaya')).toBeDefined();
@@ -341,5 +343,65 @@ it('prioritizes suggestions and supports origin, numerology, the name check and 
     cleanup();
     localStorage.clear();
     fetch.mockRestore();
+  }
+});
+
+it.each(['en', 'kn', 'hi'] as const)('fills rare-sound alternatives and handles an empty catalogue in %s', (locale) => {
+  const copy = catalogue(locale);
+  const data: LiveNames = {
+    profileId: 'kabir', name: 'Kabir', city: 'Mumbai', timeZone: 'Asia/Kolkata',
+    timePrecision: 'known', birthInstantUtc: '1978-06-09T01:45:00Z',
+    instantUtc: '2026-01-01T00:00:00Z', localDate: '2026-01-01',
+    feed: {
+      star: 'Mrigashira', pada: 2, rashi: 'Taurus', exactSound: 'Vo',
+      sounds: ['Ve', 'Vo', 'Ka', 'Ki'], dueStars: [], lifePathNumber: 3,
+      names: [{ spelling: 'Kavita', sounds: ['Ka'], gender: 'girl', origin: 'Sanskrit',
+        nameNumber: 1, meanings: { en: 'Poetry', kn: undefined, hi: undefined },
+        fitsNumerology: false, opening: 'Ka', exact: false, different: true }],
+    },
+  };
+  try {
+    const view = (entry: LiveNames) => <LiveNamesView locale={locale} initial="input" data={entry}
+      gender="girl" onGenderChange={noop} openProfiles={noop} openPreview={noop} />;
+    const { container, rerender } = render(view(data));
+    expect(screen.getByText(format(copy.namesRareStartingSound, { sound: 'Vo', alternatives: 'Ka' }))).toBeDefined();
+    expect(container.textContent).not.toContain('{alternatives}');
+    rerender(view({ ...data, feed: { ...data.feed!, names: [] } }));
+    expect(screen.getByText(format(copy.namesRareStartingSoundOnly, { sound: 'Vo' }))).toBeDefined();
+    expect(container.textContent).not.toContain('{alternatives}');
+    rerender(view(data));
+    expect(container.querySelector('.names-name-list')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Ka' }));
+    expect(screen.getByText('Kavita')).toBeDefined();
+  } finally {
+    cleanup();
+  }
+});
+
+it('distinguishes check failures, unreadable characters and the disabled check', async () => {
+  const responses = [
+    () => new Response('Missing route', { status: 404 }),
+    () => Response.json({ error: 'namesCheckProfile' }, { status: 404 }),
+    () => Response.json({ error: 'namesCheckUnreadable', character: 'Ω' }, { status: 422 }),
+    () => Response.json({ profileId: 'asha', check: null }),
+  ];
+  const fetch = vi.spyOn(globalThis, 'fetch');
+  const refresh = vi.fn();
+  try {
+    render(<LiveNameCheck profile="asha" locale="en" canChoosePada={false} onReport={noop} onRefreshProfile={refresh} />);
+    const input = screen.getByRole('textbox', { name: c.namesCheckName });
+    const submit = screen.getByRole('button', { name: c.namesCheckSubmit });
+    const messages = [c.namesCheckServer, c.namesCheckProfile, c.namesCheckCharacter.replace('{character}', 'Ω'), c.namesCheckDisabled];
+    for (const [index, response] of responses.entries()) {
+      fetch.mockResolvedValueOnce(response());
+      fireEvent.change(input, { target: { value: index === 2 ? 'ಹಿΩ' : 'Homith' } });
+      fireEvent.click(submit);
+      await screen.findByText(messages[index]);
+      if (index === 1) fireEvent.click(screen.getByRole('button', { name: c.homeLiveRetry }));
+    }
+    expect(refresh).toHaveBeenCalledOnce();
+  } finally {
+    fetch.mockRestore();
+    cleanup();
   }
 });

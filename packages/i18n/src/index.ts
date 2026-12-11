@@ -1,3 +1,9 @@
+import homeStoryEn from './home-story/en.json';
+import homeStoryKn from './home-story/kn.json';
+import homeStoryHi from './home-story/hi.json';
+import compatibilityFamilyEn from './compat-family/en.json';
+import compatibilityFamilyKn from './compat-family/kn.json';
+import compatibilityFamilyHi from './compat-family/hi.json';
 import onboardingHi from './onboarding/hi.json';
 import onboardingKn from './onboarding/kn.json';
 import onboardingEn from './onboarding/en.json';
@@ -50,16 +56,21 @@ export const onboardingNativeReview = { kn: 'pending', hi: 'pending' } as const;
 // Kannada and Hindi Life areas and Planning copy is draft pending native review.
 export const areasNativeReview = { kn: 'draft', hi: 'draft' } as const;
 
+// TODO-native-review: Kannada and Hindi Baby Names report copy.
+export const babyNamesReportNativeReview = { kn: 'pending', hi: 'pending' } as const;
+
+// TODO-native-review: Compatibility and Family Kannada and Hindi drafts.
 const baseCatalogues = {
-  en: { ...en, ...onboardingEn, ...areasEn, ...transitsEn, ...chartTransitsEn, ...chartPeriodsEn, ...chartReadingEn, ...askEn, ...reportsEn, ...planningPanchangEn, ...planningPlannerEn, ...planningFestivalsEn, ...planningDates.en, ...meHomeMoreEn, ...legalCopy.en },
-  kn: { ...kn, ...onboardingKn, ...areasKn, ...transitsKn, ...chartTransitsKn, ...chartPeriodsKn, ...chartReadingKn, ...askKn, ...reportsKn, ...planningPanchangKn, ...planningPlannerKn, ...planningFestivalsKn, ...planningDates.kn, ...meHomeMoreKn, ...legalCopy.kn } satisfies Record<keyof (typeof en & typeof onboardingEn & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn & typeof legalCopy.en), string>,
-  hi: { ...hi, ...onboardingHi, ...areasHi, ...transitsHi, ...chartTransitsHi, ...chartPeriodsHi, ...chartReadingHi, ...askHi, ...reportsHi, ...planningPanchangHi, ...planningPlannerHi, ...planningFestivalsHi, ...planningDates.hi, ...meHomeMoreHi, ...legalCopy.hi } satisfies Record<keyof (typeof en & typeof onboardingEn & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn & typeof legalCopy.en), string>,
+  en: { ...en, ...homeStoryEn, ...onboardingEn, ...compatibilityFamilyEn, ...areasEn, ...transitsEn, ...chartTransitsEn, ...chartPeriodsEn, ...chartReadingEn, ...askEn, ...reportsEn, ...planningPanchangEn, ...planningPlannerEn, ...planningFestivalsEn, ...planningDates.en, ...meHomeMoreEn, ...legalCopy.en },
+  kn: { ...kn, ...homeStoryKn, ...onboardingKn, ...compatibilityFamilyKn, ...areasKn, ...transitsKn, ...chartTransitsKn, ...chartPeriodsKn, ...chartReadingKn, ...askKn, ...reportsKn, ...planningPanchangKn, ...planningPlannerKn, ...planningFestivalsKn, ...planningDates.kn, ...meHomeMoreKn, ...legalCopy.kn } satisfies Record<keyof (typeof en & typeof homeStoryEn & typeof onboardingEn & typeof compatibilityFamilyEn & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn & typeof legalCopy.en), string>,
+  hi: { ...hi, ...homeStoryHi, ...onboardingHi, ...compatibilityFamilyHi, ...areasHi, ...transitsHi, ...chartTransitsHi, ...chartPeriodsHi, ...chartReadingHi, ...askHi, ...reportsHi, ...planningPanchangHi, ...planningPlannerHi, ...planningFestivalsHi, ...planningDates.hi, ...meHomeMoreHi, ...legalCopy.hi } satisfies Record<keyof (typeof en & typeof homeStoryEn & typeof onboardingEn & typeof compatibilityFamilyEn & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn & typeof legalCopy.en), string>,
 };
 export const catalogues = withCompatibility(baseCatalogues);
 export type Locale = keyof typeof catalogues;
 // Kannada and Hindi Transits strings are drafts pending native review.
 // TODO-native-review: Ask and Practices frame copy in Kannada and Hindi.
 export const askPracticesNativeReview = { kn: 'pending', hi: 'pending' } as const;
+export const homeStoryNativeReview = { kn: 'pending', hi: 'pending' } as const;
 export const nativeReview = { kn: 'pending', hi: 'pending' } as const;
 
 export function catalogue(language: string): typeof catalogues.en {

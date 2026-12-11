@@ -4,7 +4,11 @@ topic: padas
 title: personal-baby-name · pada
 doctrine_profile: vedic-editorial-v1
 approval: draft
-rule: Chosen spelling has a reviewed initial sound matching the stable birth pada in the selected regional table.
+rule: >-
+  Consider exact birth-pada sound first, then a different pada of the same star, then a sound of the child's Moon sign.
+  Determine the sign from each pada independently. A sound can occur in several stars and signs.
+  Moon-sign membership is secondary and cannot turn a different star into the child's star.
+  Typed Latin T/Th, D/Dh, N and S/Sh are sound-alike. A catalog script form does not resolve the pronunciation of a typed Latin spelling.
 conditions:
   all:
   - fact: checker.name.sound_match
@@ -14,7 +18,11 @@ meaning: This name can be considered among your matching sounds.
 life_areas: []
 strength_notes: []
 exceptions: []
-traditions_differ: []
+traditions_differ:
+- profile: vedic-editorial-v1
+  note: Some families prefer the exact pada, others use the whole star or the Moon sign.
+- profile: vedic-editorial-v1
+  note: Sound tables and Roman spellings can differ by region.
 sources:
 - book: Bhava360 checker conventions
   work_id: bhava360-checker-conventions

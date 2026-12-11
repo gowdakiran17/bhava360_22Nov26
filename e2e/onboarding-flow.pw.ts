@@ -162,6 +162,8 @@ test('onboarding screens and profile-specific first look', async ({ page, contex
     await page.unroute('**/consumer/profiles');
 
     await page.goto('/more/me/family?lang=en');
+    await page.getByRole('button', { name: c.familyAdd, exact: true }).click();
+    await expect(page).toHaveURL(url => url.searchParams.get('add') === '1');
     const form = page.getByRole('form', { name: c.meAddProfile });
     await form.scrollIntoViewIfNeeded();
     await expect(form.getByRole('heading', { name: c.meAddProfile })).toBeVisible();

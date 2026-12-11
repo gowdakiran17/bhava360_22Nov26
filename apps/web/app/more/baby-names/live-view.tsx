@@ -6,7 +6,9 @@ import { BottomNav, GlyphIcon, SegmentedControl, Sheet } from '@bhava360/ui';
 import { consumerFetch } from '../../../lib/consumer-fetch';
 import { addSaved, listSaved, removeSaved, savedChangeEvent, type SavedItems } from '../../saved/store';
 import { Action, Consent, FilterChip, Mandala, Note, Pill, Row } from './chrome';
+import { useSoundLabel } from './sound-labels';
 import { format } from './copy';
+import { LiveNameReport, type CheckedName } from './live-name-report';
 import { LiveNameCheck } from './live-name-check';
 import { liveBirth } from './live-copy';
 import type { View } from './baby-names';
@@ -21,7 +23,7 @@ const rareSounds: Readonly<Record<string, readonly string[]>> = {
   Bhe: ['Bho', 'Ja'],
 };
 
-export function LiveNamesView({ locale, initial, data, unavailable, openProfiles, openPreview, gender, onGenderChange }: {
+export function LiveNamesView({ locale, initial, data, unavailable, openProfiles, openPreview, gender, onGenderChange, refreshProfile }: {
   locale: Locale;
   initial: View;
   data: LiveNames | null;
@@ -30,8 +32,10 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
   openPreview: () => void;
   gender: GenderChoice;
   onGenderChange: (gender: GenderChoice) => void;
+  refreshProfile?: () => void;
 }) {
   const c = catalogue(locale);
+  const soundLabel = useSoundLabel();
   const copy = brandsNamesCopy(locale);
   const [view, setView] = useState<View>(initial === 'results' ? 'input' : initial);
   const [mode, setMode] = useState<'born' | 'due'>('born');
@@ -39,6 +43,8 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
   const [due, setDue] = useState<LiveNames | null>(null);
   const [dateAttempt, retryDate] = useState(0);
   const [dateStatus, setDateStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [report, setReport] = useState<CheckedName>();
+  const [checkRevision, resetCheck] = useState(0);
   const [pada, setPada] = useState<number>();
   const [origin, setOrigin] = useState('');
   const [numerologyOnly, setNumerologyOnly] = useState(false);
@@ -139,10 +145,12 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
   const sort = (names: string[]) => names.sort((a, b) => (reverse ? -1 : 1) * a.localeCompare(b, locale));
   const soundScope = dictionary.filter(row => selectedSound && row.sounds.includes(selectedSound)
     && (gender === 'any' || row.gender === gender || row.gender === 'unisex'));
-  const nearbySounds = (selectedSound ? rareSounds[selectedSound] : undefined)?.filter(sound =>
-    feed?.sounds?.includes(sound) && dictionary.some(row => row.sounds.includes(sound)
-      && (gender === 'any' || row.gender === gender || row.gender === 'unisex')),
-  );
+  const rareSound = selectedSound ? rareSounds[selectedSound] : undefined;
+  const nearbySounds = (feed?.sounds ?? []).filter(sound => sound !== selectedSound
+    && dictionary.some(row => row.sounds.includes(sound)
+      && (gender === 'any' || row.gender === gender || row.gender === 'unisex')));
+  const preferredSounds = nearbySounds.filter(sound => rareSound?.includes(sound));
+  const soundAlternatives = preferredSounds.length ? preferredSounds : nearbySounds;
   const originOptions = [
     { key: 'Sanskrit', label: c.namesSanskrit },
     { key: 'Kannada', label: c.namesKannada },
@@ -213,9 +221,9 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
               setPada(index + 1);
               resetFilters();
             }}>{sounds.indexOf(option) === sounds.lastIndexOf(option)
-              ? option
-              : option + ' · ' + format(c.namesPada, { n: index + 1 })}</FilterChip>
-          : <Pill key={option}>{option}</Pill>)}
+              ? soundLabel(option)
+              : soundLabel(option) + ' · ' + format(c.namesPada, { n: index + 1 })}</FilterChip>
+          : <Pill key={option}>{soundLabel(option)}</Pill>)}
       </div>
     </section>;
   }
@@ -242,13 +250,31 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
   const back = view === 'compare' ? 'shortlist' : view === 'shortlist' ? mode === 'due' && due ? 'results' : initial === 'profile' ? 'profile' : 'input' : view === 'results' || view === 'profile' ? 'input' : null;
   const title = view === 'profile' ? data?.name ?? c.namesProfile : view === 'shortlist' ? c.namesShortlist : view === 'compare' ? c.namesCompare : c.namesTitle;
 
-  return <main className="phone-shell names-page" lang={locale} data-view={view} data-live-born={view === 'input' && mode === 'born' && !!data ? true : undefined}>
+  function closeReport() {
+    setReport(undefined);
+    window.scrollTo(0, 0);
+  }
+
+  return <main className="phone-shell names-page" lang={locale} data-view={report ? 'report' : view} data-live-born={!report && view === 'input' && mode === 'born' && !!data ? true : undefined}>
     <header className="names-header">
-      {back ? <button className="names-back" type="button" aria-label={c.namesBack} onClick={() => go(back)}><GlyphIcon name="back" size={25} /></button>
+      {report ? <button className="names-back" type="button" aria-label={c.namesBack} onClick={closeReport}><GlyphIcon name="back" size={25} /></button>
+        : back ? <button className="names-back" type="button" aria-label={c.namesBack} onClick={() => go(back)}><GlyphIcon name="back" size={25} /></button>
         : <a className="names-back" href={routes.more} aria-label={c.namesBack}><GlyphIcon name="back" size={25} /></a>}
-      <h1>{title}</h1>
+      <h1>{report ? c.rptTitle : title}</h1>
     </header>
-    <div className="names-content">
+    {report && data && <LiveNameReport locale={locale} child={data.name} value={report}
+      onSeeNames={() => {
+        setPada(birthPada);
+        resetFilters();
+        closeReport();
+        requestAnimationFrame(() => (document.querySelector('.names-suggestions') ?? document.querySelector('.names-gender'))?.scrollIntoView());
+      }}
+      onAnother={() => {
+        resetCheck(revision => revision + 1);
+        closeReport();
+        requestAnimationFrame(() => document.getElementById('names-check-spelling')?.focus({ preventScroll: true }));
+      }} />}
+    <div className="names-content" hidden={Boolean(report)}>
       {unavailable}
       {data && (view === 'input' || view === 'profile') && <>
         {view === 'input' && <>
@@ -272,7 +298,10 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
               { key: 'boy', label: c.namesBoy }, { key: 'girl', label: c.namesGirl },
             ]} onChange={chooseGender} />
         </section>}
-        {mode === 'born' && feed && profileId && <LiveNameCheck profile={profileId} locale={locale}
+        {mode === 'born' && feed && profileId && <LiveNameCheck key={checkRevision} profile={profileId} locale={locale} onRefreshProfile={refreshProfile} onReport={value => {
+          setReport(value);
+          window.scrollTo(0, 0);
+        }}
           canChoosePada={!!feed.sounds?.length} pada={birthPada === undefined ? selectedPada : undefined} />}
         {mode === 'due' && view === 'input' ? <>
           <label className="names-search" htmlFor="names-due">{c.namesDue}
@@ -296,9 +325,14 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
           })}</Note>}
           {!selectedSound && <Note>{c.namesLiveChooseSound}</Note>}
           {selectedSound && (!availableNames ? <Note>{copy.namesNoDictionary}</Note> : <>
-            {!!nearbySounds?.length && <Note>{format(c.namesRareStartingSound, {
-              sound: selectedSound, alternatives: nearbySounds.join(', '),
-            })}</Note>}
+            {rareSound && <Note>{soundAlternatives.length
+              ? format(c.namesRareStartingSound, {
+                  sound: soundLabel(selectedSound),
+                  alternatives: soundAlternatives.map(soundLabel).join(', '),
+                })
+              : format(c.namesRareStartingSoundOnly, { sound: soundLabel(selectedSound) })}
+            </Note>}
+            <div className="names-result-tools">
             <details className="names-live-filter-disclosure">
               <summary className="names-chip">
                 {c.namesFilters}<GlyphIcon name="chev" size={16} />
@@ -338,6 +372,7 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
               </div>
             </details>
             <strong className="names-meta" role="status">{format(c.namesLiveResultCount, { n: bornResults.length })}</strong>
+            </div>
             {bornResults.length ? <ul className="names-panel names-name-list">
               {bornResults.slice(0, limit).map(name => nameRow(name))}
             </ul> : <Note>{c.namesLiveNoMatches}</Note>}

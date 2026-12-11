@@ -315,7 +315,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
                 <Row title={c.datesOpenCompatibility}
                   copy={[activeProfile.name, compareWith.name].join(' · ')}
                   icon="family" tone="wedding"
-                  href={href('/more/compatibility', { a: activeProfile.id, b: compareWith.id, lang: locale })} />
+                  href={href('/more/compatibility', { a: activeProfile.id, b: compareWith.id, view: 'result', lang: locale })} />
               </>}
           </div>}
         </>}

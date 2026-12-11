@@ -706,16 +706,84 @@ it('serves live Baby names for the session-owned active child without sending na
   const check = (id: string, cookie = auth) =>
     call(route + '/check?profile=' + id, 'POST', { name: 'Satya', pada: 2 },
       cookie, 'test', origin, '127.0.0.1', port);
-  expect((await check(outputs[0].profileId)).status).toBe(404);
+  const stale = await check(outputs[0].profileId);
+  expect(stale.status).toBe(404);
+  expect(await stale.json()).toHaveProperty('error', 'namesCheckProfile');
   expect((await check(outputs[1].profileId, '')).status).toBe(401);
   const checked = await check(outputs[1].profileId);
   expect(checked.status).toBe(200);
   expect(checked.headers.get('cache-control')).toBe('no-store');
   const checkedName = await checked.json();
+  const shatabhisha = 'Shatabhisha';
+  const aquarius = { number: 11, rashi: 'Kumbha', name: 'Aquarius' };
+  const padas = ['Go', 'Sa', 'Si', 'Su'].map((sound, index) => ({
+    starId: 'vedic.nakshatras.shatabhisha', star: shatabhisha, pada: index + 1, sound, sign: aquarius,
+  }));
+  const jupiter = '3 is traditionally linked with Jupiter and can point to expression, learning and sharing what one knows.';
   expect(checkedName).toEqual({
     profileId: outputs[1].profileId,
-    check: { sound: 'Sa', soundMatch: true, nameNumber: 3, lifePathNumber: 3, fitsNumerology: true },
+    check: {
+      sound: 'Sa', soundMatch: false, nameNumber: 3, lifePathNumber: 3, fitsNumerology: true,
+      report: {
+        vedic: {
+          star: shatabhisha, lord: 'rahu', childPada: null, childSound: null, moonSign: aquarius,
+          padas, namePada: padas[1], match: 'star', sameStar: true, sameMoonSign: true,
+          soundAlike: true, timing: null, timeKnown: false,
+        },
+        numbers: {
+          birthDate: '1995-01-05',
+          expression: { letters: 'SATYA', weights: [1, 1, 2, 7, 1], total: 12, value: 3, steps: [12, 3] },
+          vowels: { letters: 'AA', weights: [1, 1], total: 2, value: 2, steps: [2] },
+          consonants: { letters: 'STY', weights: [1, 2, 7], total: 10, value: 1, steps: [10, 1] },
+          lifePath: { value: 3, steps: [12, 3] }, birthday: { value: 5, steps: [5] },
+          components: [[1], [5], [1995, 24, 6]],
+          lifePathPairing: {
+            tone: 'supportive', childRoot: 3, nameRoot: 3, childRuler: 'jupiter', nameRuler: 'jupiter',
+          },
+          birthdayPairing: {
+            tone: 'care', childRoot: 5, nameRoot: 3, childRuler: 'mercury', nameRuler: 'jupiter',
+          },
+          chaldean: { total: 10, root: 1 },
+          rulers: { 1: 'sun', 2: 'moon', 3: 'jupiter', 4: 'rahu', 5: 'mercury', 6: 'venus', 7: 'ketu', 8: 'saturn', 9: 'mars' },
+          tables: {
+            pythagorean: { 1: 'AJS', 2: 'BKT', 3: 'CLU', 4: 'DMV', 5: 'ENW', 6: 'FOX', 7: 'GPY', 8: 'HQZ', 9: 'IR' },
+            chaldean: { 1: 'AIJQY', 2: 'BKR', 3: 'CGLS', 4: 'DMT', 5: 'EHNX', 6: 'UVW', 7: 'OZ', 8: 'FP' },
+          },
+        },
+        spellings: [],
+        pairingText: {
+          supportive: '{a} and {b} are natural friends in this tradition, so this pairing can feel supportive.',
+          steady: '{a} and {b} sit side by side without a strong pull either way, so this pairing can feel steady.',
+          care: '{a} and {b} form a pairing to take care with in this tradition. Meaning and sound can matter more than the number.',
+        },
+        themes: {
+          expression: jupiter, lifePath: jupiter,
+          vowels: '2 is traditionally linked with the Moon and can point to cooperation, sensitivity and a listening, caring nature.',
+          consonants: '1 is traditionally linked with the Sun and can point to initiative, independence and a wish to lead the way.',
+        },
+      },
+    },
   });
+  expect((await call('profiles/' + outputs[0].profileId, 'DELETE', undefined, auth)).ok).toBe(true);
+  const [bengaluru] = await (await get('places?q=Bengaluru')).json();
+  const child = await call('profiles', 'POST', {
+    display_name: 'Asha', local_date: '1999-01-20', local_time: '14:00',
+    place_id: bengaluru.id, time_precision: 'known', relation: 'child',
+  }, auth);
+  expect(child.status).toBe(200);
+  const { id: asha } = await child.json();
+  expect((await switchTo(asha)).status).toBe(200);
+  const checkAsha = (name: string) => call(route + '/check?profile=' + asha, 'POST', { name },
+    auth, 'test', origin, '127.0.0.1', port);
+  const homith = await checkAsha('Homith');
+  expect(homith.status).toBe(200);
+  expect(await homith.json()).toMatchObject({
+    profileId: asha, check: { nameNumber: 1, report: { vedic: { star: 'Shatabhisha' } } },
+  });
+  const unreadable = await checkAsha('ಹಿΩ');
+  expect(unreadable.status).toBe(422);
+  expect(await unreadable.json()).toMatchObject({ error: 'namesCheckUnreadable', character: 'Ω' });
+  expect((await switchTo(outputs[1].profileId)).status).toBe(200);
   expect(phrase).not.toHaveBeenCalled();
 
   try {
@@ -724,7 +792,7 @@ it('serves live Baby names for the session-owned active child without sending na
     expect(phrase).not.toHaveBeenCalled();
   } finally {
     await pool.query(flagSQL, [previousFlag]);
-    for (const { profileId } of outputs)
+    for (const profileId of [asha, outputs[1].profileId])
       expect((await call('profiles/' + profileId, 'DELETE', undefined, auth)).ok).toBe(true);
     expect((await call('consents', 'POST', {
       adult: true, terms: true, birthDetails: true, consent_version: 'fixture-v1', ai: false,
