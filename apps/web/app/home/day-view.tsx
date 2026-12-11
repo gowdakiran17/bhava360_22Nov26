@@ -46,6 +46,7 @@ export type DayViewModel = TodayModel & {
   sadeSati?: { title: string; detail?: string };
   panchangRows?: { label: string; value: string }[];
   askHint?: string;
+  askFallback?: boolean;
 };
 
 const areaSections = ['work', 'business', 'family', 'tough'] as const;
@@ -91,6 +92,7 @@ export function DayView({ locale, model, story, retry, onChoose, share, remind, 
   const hasPractices = practices?.some(Boolean);
   const practiceFoot = story ? 'pfoot' : undefined;
   const dayFormat = new Intl.DateTimeFormat(locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const hasAreaPrompts = !model.askFallback && !!prompts?.length;
   const currentDate = model.localDate ?? week?.find(item => item.today)?.date;
   const betterDays = (week ?? []).filter(item => currentDate && item.date > currentDate && item.tone === 'Supportive')
     .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
@@ -288,8 +290,8 @@ export function DayView({ locale, model, story, retry, onChoose, share, remind, 
       {hasPractices ? button(c.homeFigPracticesAll, () => setPracticesOpen(true)) : link(c.homeFigPracticesAll, '/practices')}
       {model.practiceWhy && (story ? <div className="whyb"><b>{c.homeV14RemWhy}</b>{model.practiceWhy}</div> : <details><summary>{c.homeV14RemWhy}</summary><p>{model.practiceWhy}</p></details>)}
     </div>, <a className="v14-practice-link" href={href('/practices')}>{c.practiceLink}</a>)}
-    {section('ask', c.homeV14AskTitle, <><strong>{prompts?.length ? c.homeFigAskDay : c.homeV15AskDay}</strong><Ask locale={locale} href={href('/ask')} prompts={prompts?.length ? prompts : [c.homeAskWork, c.homeAskMoney, c.homeAskFamily]}
-      hint={model.askHint ?? (prompts?.length ? undefined : c.homeV15AskDay)} compact /></>)}
+    {section('ask', c.homeV14AskTitle, <><strong>{hasAreaPrompts ? c.homeFigAskDay : c.homeV15AskDay}</strong><Ask locale={locale} href={href('/ask')} prompts={prompts?.length ? prompts : [c.homeAskWork, c.homeAskMoney, c.homeAskFamily]}
+      hint={model.askHint ?? (hasAreaPrompts ? undefined : c.homeV15AskDay)} compact /></>)}
     {section('week', weekHeading, <>
       {!!week?.length && <>
       <div className="today-week-strip">{week.map(item => <a key={item.date} href={href('/planning?view=week&date=' + item.date)}

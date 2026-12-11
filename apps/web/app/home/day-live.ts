@@ -101,7 +101,10 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
       detail: life?.season?.saturn ?? data.feed.saturn.phaseReading ?? undefined,
     } : undefined,
     ...legacy, area, lowData, unknown, moonUncertain: life?.moonUncertain, city, hold: life?.hold, actions, keepClear,
-    practices: life?.practices, practiceWhy: life?.practiceWhy, askHint: life?.askHint, prompts: life?.prompts?.length ? life.prompts : legacy.prompts, hora: life?.hora ?? undefined, weekNote: life?.weekNote,
+    practices: life?.practices, practiceWhy: life?.practiceWhy,
+    askHint: life?.askHint, askFallback: !life?.prompts?.length,
+    prompts: life?.prompts?.length ? life.prompts : legacy.prompts,
+    hora: life?.hora ?? undefined, weekNote: life?.weekNote,
     day: {
       areas: legacy.day?.areas,
       verdict: lowData ? panchang?.tithiNote ?? life?.headline ?? tithi : life?.headline,
