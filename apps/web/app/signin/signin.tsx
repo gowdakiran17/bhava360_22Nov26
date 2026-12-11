@@ -5,6 +5,7 @@ import { catalogue, legalNotice, type Locale } from '@bhava360/i18n';
 import { GlyphIcon, Card, SegmentedControl } from '@bhava360/ui';
 import { ConsumerError, consumer } from './consumer';
 
+import { withReturnTo } from '../../lib/return-to';
 import { LegalLinks } from '../legal/links';
 import { OnboardingConsent, OnboardingHeader, onboardingCopy, type ConsentSelections } from '../welcome/onboarding-views';
 import { useOffline } from '../welcome/use-offline';
@@ -19,11 +20,13 @@ export function SignIn({
   testMode,
   initialChannel = 'phone',
   initialConsent = false,
+  returnTo,
 }: {
   locale: Locale;
   testMode: boolean;
   initialChannel?: 'phone' | 'email';
   initialConsent?: boolean;
+  returnTo?: string;
 }) {
   const c = catalogue(locale);
   const t = onboardingCopy(locale);
@@ -87,7 +90,7 @@ export function SignIn({
     setPending('send');
     setError('');
     try {
-      const result = await consumer<{ test_code?: string }>(
+      const result = await consumer<{ test_code?: string; resend_after_seconds?: number }>(
         locale,
         'otp/request',
         {
@@ -106,8 +109,9 @@ export function SignIn({
       setTestCode(visibleCode);
       setDigits(emptyCode());
       setLimited(false);
-      setSeconds(30);
-      setDeadline(Date.now() + 30000);
+      const resendAfter = result.resend_after_seconds ?? 30;
+      setSeconds(resendAfter);
+      setDeadline(Date.now() + resendAfter * 1000);
       setCodeStep(true);
       inputs.current[0]?.focus();
     } catch (failure) {
@@ -177,7 +181,7 @@ export function SignIn({
     const profiles = await consumer<{ id: string; relation: string }[]>(locale, 'profiles');
     const first = profiles.find((profile) => profile.relation === 'self') ?? profiles[0];
     if (first) await consumer(locale, 'profiles/' + encodeURIComponent(first.id) + '/switch', { body: {} });
-    window.location.assign(afterSignIn(locale, profiles));
+    window.location.assign(afterSignIn(locale, profiles, returnTo));
   }
 
   async function saveConsent(selection: ConsentSelections) {
@@ -186,7 +190,7 @@ export function SignIn({
     setError('');
     try {
       await consumer(locale, 'consents', { body: { ...selection, consent_version: legalNotice.version } });
-      window.location.assign('/welcome?step=reminders&lang=' + locale);
+      window.location.assign(withReturnTo('/welcome?step=reminders&lang=' + locale, returnTo));
     } catch (failure) {
       setError((failure instanceof ConsumerError && failure.message) || c.unavailable);
       setSavingConsent(false);

@@ -1,4 +1,5 @@
 import type { Locale } from '@bhava360/i18n';
+import { withReturnTo } from '../../lib/return-to';
 import { ConsumerError, consumer } from '../signin/consumer';
 
 export function onboardingLinks(locale: Locale) {
@@ -11,9 +12,9 @@ export function onboardingLinks(locale: Locale) {
   };
 }
 
-export function afterSignIn(locale: Locale, profiles: readonly unknown[]) {
+export function afterSignIn(locale: Locale, profiles: readonly unknown[], returnTo?: string) {
   const { home, welcome } = onboardingLinks(locale);
-  return profiles.length ? home : welcome.replace('?', '?step=birth&');
+  return profiles.length ? returnTo ?? home : withReturnTo(welcome.replace('?', '?step=birth&'), returnTo);
 }
 
 export async function welcomeRedirect(locale: Locale, signal?: AbortSignal) {

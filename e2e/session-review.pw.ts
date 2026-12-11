@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
 import { once } from 'node:events';
 import { expect, test } from '@playwright/test';
 import { brandCategories } from '../apps/api/src/consumer/brand-categories';
@@ -83,19 +84,39 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
   });
 }
 
-test('the live dummy session survives Support, loads the year preview and only reports a confirmed sign-out', async ({ page }) => {
-  const api = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts', '--request-in-app'], {
+test('the live dummy session renews, keeps its place after expiry and loads the year preview', async ({ page }) => {
+  const api = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts', '--request-in-app', '--session-review-control'], {
     env: { ...process.env, APP_ENV: 'test' }, stdio: ['pipe', 'pipe', 'inherit'],
   });
+  const control = createInterface({ input: api.stdout! });
+  async function updateFixture(command: string) {
+    const updated = once(control, 'line');
+    api.stdin!.write(command + '\n');
+    expect((await updated)[0]).toBe('updated');
+  }
   try {
     await Promise.race([
-      once(api.stdout!, 'data'),
+      once(control, 'line'),
       once(api, 'exit').then(() => { throw new Error('Local fixture exited'); }),
     ]);
     const c = catalogue('en');
     const copy = accountPremiumCopy.en;
+    await page.clock.install();
     await page.goto('/signin?lang=en');
+    const firstCode = page.waitForResponse('**/consumer/otp/request');
     await page.getByRole('button', { name: c.loginSend }).click();
+    expect((await firstCode).status()).toBe(202);
+    const early = await page.request.post('/consumer/otp/request', {
+      headers: { origin: new URL(page.url()).origin },
+      data: { channel: 'phone', identifier: '9000000001' },
+    });
+    expect(early.status()).toBe(429);
+    expect((await early.json()).retry_after_seconds).toBeLessThanOrEqual(5);
+    await updateFixture('after-cooldown');
+    await page.clock.fastForward(5_100);
+    const resend = page.waitForResponse('**/consumer/otp/request');
+    await page.getByRole('button', { name: c.loginResend }).click();
+    expect((await resend).status()).toBe(202);
     await page.getByRole('button', { name: c.loginFill }).click();
     await page.getByRole('button', { name: c['fig.onboarding.verify-code.2'] }).click();
     await page.getByRole('checkbox', { name: c['fig.onboarding.consent.3'] }).check();
@@ -103,6 +124,16 @@ test('the live dummy session survives Support, loads the year preview and only r
     await page.getByRole('button', { name: c['fig.onboarding.consent.12'] }).click();
     await page.getByRole('button', { name: c['fig.onboarding.allow-reminders.4'] }).click();
     await expect(page).toHaveURL(/\/\?lang=/);
+    await updateFixture('near-expiry');
+    const sessionCookie = async () =>
+      (await page.context().cookies()).find(cookie => cookie.name === '__Host-bhava-consumer');
+    const activity = await page.request.get('/consumer/profiles');
+    expect(activity.status()).toBe(200);
+    expect(activity.headers()['set-cookie']?.includes('Max-Age=2592000') === true).toBe(true);
+    expect((await sessionCookie())?.expires ?? 0).toBeGreaterThan(Date.now() / 1000 + 2_591_990);
+    const renewed = await page.request.get('/consumer/session?device=1');
+    expect(renewed.status()).toBe(200);
+    expect(Date.parse((await renewed.json()).expires)).toBeGreaterThan(Date.now() + 2_591_990_000);
     await page.goto('/support?lang=en');
     await page.getByRole('link', { name: copy['support.5'] }).click();
     await expect(page.getByRole('heading', { name: copy['privacy-data.title'] })).toBeVisible();
@@ -124,14 +155,27 @@ test('the live dummy session survives Support, loads the year preview and only r
     await expect(sample).toContainText(copy['premium-preview.example']);
     await expect(page.locator('.login-card-link')).toHaveCount(0);
 
-    await page.context().clearCookies({ name: '__Host-bhava-consumer' });
-    await page.goto('/notifications?lang=en');
+    await updateFixture('expired');
+    const expired = await page.request.get('/consumer/session');
+    expect(expired.status()).toBe(401);
+    expect(Object.hasOwn(expired.headers(), 'set-cookie')).toBe(false);
+    await page.evaluate(() => localStorage.clear());
+    const destination = '/notifications?lang=en#earlier';
+    await page.goto(destination);
     await expect(page.getByText(c.sessionEnded)).toBeVisible({ timeout: 5_000 });
-    await expect(page.getByRole('link', { name: c.sessionSignInAgain })).toHaveAttribute('href', '/signin?lang=en');
+    const signInAgain = page.getByRole('link', { name: c.sessionSignInAgain });
+    await expect(signInAgain).toHaveAttribute('href', '/signin?lang=en&returnTo=' + encodeURIComponent(destination));
+    await signInAgain.click();
+    await updateFixture('after-cooldown');
+    await page.getByRole('button', { name: c.loginSend }).click();
+    await page.getByRole('button', { name: c.loginFill }).click();
+    await page.getByRole('button', { name: c['fig.onboarding.verify-code.2'] }).click();
+    await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === destination);
     await page.goto('/support?lang=en');
     await page.getByRole('link', { name: copy['support.5'] }).click();
     await expect(page.getByRole('heading', { name: copy['privacy-data.title'] })).toBeVisible();
   } finally {
+    control.close();
     api.stdin?.end();
     if (api.exitCode === null) await once(api, 'exit');
   }
