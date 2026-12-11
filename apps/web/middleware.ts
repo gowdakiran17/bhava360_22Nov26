@@ -28,6 +28,7 @@ export const config = {
     '/ask',
     '/practices',
     '/more',
+    '/notifications',
     '/offline',
     '/dev/gallery',
     '/dev/gallery/home',

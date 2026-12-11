@@ -111,16 +111,22 @@ export function carActivationContext(facts: VedicFacts | null) {
   const fourthWeak = !dignified(fourthLord) && (debilitated(fourthLord) || enemySign(fourthLord) ||
     [6, 8, 12].includes(fourth.house!));
   const troublesomeVenusHouse = [6, 8, 12].includes(venus.house!);
-  // The Venus proximity check uses the classical grahas. The fourth house checks both nodes too.
-  const near = malefics.find(g => (!isNode(g) && separation(grahas[g].longitude, venus.longitude) <= 10)
-    || sameHouse(g, 4));
+  // VB-06 keeps these placement notes separate from the car-buying gate.
+  const contacts = malefics.flatMap(planet => {
+    const graha = grahas[planet];
+    const nearVenus = separation(graha.longitude, venus.longitude) <= 10;
+    return [
+      ...(nearVenus ? [{ planet: planets[planet], placement: graha.sign === venus.sign ? 'venus_sign' as const : 'near_venus' as const }] : []),
+      ...(sameHouse(planet, 4) ? [{ planet: planets[planet], placement: 'fourth' as const }] : []),
+    ];
+  });
   const gate = (venusDebilitated || venusCombust) && troublesomeVenusHouse && fourthWeak ? 'gentle'
-    : !venusDebilitated && !venusCombust && !near &&
+    : !venusDebilitated && !venusCombust &&
       comfortHouses.includes(venus.house!) && comfortHouses.includes(fourth.house!) ? 'comfortable' : 'steady';
   const gateDetail = {
     venus: { house: venus.house!, sign: carSigns[venus.sign - 1] },
     fourthLord: { planet: planets[fourthLord], house: fourth.house! },
-    near: near ? planets[near] : null,
+    contacts,
   };
   const twelfthSupportive = planetOrder.some(g => sameHouse(g, 12) && naturalBenefic(g)) &&
     !malefics.some(g => sameHouse(g, 12) && afflictedMalefic(g));

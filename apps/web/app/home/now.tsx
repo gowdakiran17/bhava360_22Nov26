@@ -32,10 +32,10 @@ export function NowTimes({ locale, model, loading, retry, back }: {
       </header>
       {model.meta && <p>{model.meta}</p>}
       <Card title={c.chartNow}>
-        {loading && <Skeleton label={c.chartNow} />}
+        {loading && <Skeleton locale={locale} label={c.chartNow} retry={retry} />}
         <dl className="v14-kv">{rows.map(([label, value]) =>
           <div key={label}><dt>{label}</dt><dd>{value ?? c.comingSoon}</dd></div>)}</dl>
-        {retry && <button type="button" className="today-action" onClick={retry}>{c.homeLiveRetry}</button>}
+        {!loading && retry && <button type="button" className="today-action" onClick={retry}>{c.homeLiveRetry}</button>}
       </Card>
       <Card title={c.comingSoon}>
         <dl className="v14-kv">{[c.homeFigPakshi, c.homeFigPanchak, c.homeFigBhuta].map(label =>
