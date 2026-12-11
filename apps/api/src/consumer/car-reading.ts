@@ -35,7 +35,7 @@ export type CarReading = {
     cusp: { house: number; pada: number; samePada: boolean } | null;
     lord: { planet: CarPlanet; house: number; sign: CarSign; rules: number[];
       via: { planet: CarPlanet; rules: number[] } | null };
-    gateDetail: { venus: { house: number; sign: CarSign }; fourthLord: { planet: CarPlanet; house: number }; near: CarPlanet | null };
+    gateDetail: { venus: { house: number; sign: CarSign }; fourthLord: { planet: CarPlanet; house: number }; contacts: readonly { planet: CarPlanet; placement: 'venus_sign' | 'near_venus' | 'fourth' }[] };
     care: CarCare[];
     areas: CarArea[];
     lordHouses: readonly number[];

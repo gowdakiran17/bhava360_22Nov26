@@ -82,7 +82,7 @@ test('the sample keeps the life-area toggle and list scroll after opening a read
   expect(scroll).toBeGreaterThan(0);
   await link.click();
   await expect(page).toHaveURL(/\/more\/brands\/maruti\?sample=1$/);
-  await expect(page.locator('.car-cell[data-activated=true]')).toHaveAttribute('aria-label', /Your 4th house · Leo, Lit by Maruti/);
+  await expect(page.locator('.car-cell[data-activated=true]')).toHaveAttribute('aria-label', /Your 4th house · Leo, Area linked to Maruti/);
   await expect(page.locator('.car-cell[data-lord=true]')).toHaveAttribute('aria-label', /Your 9th house · Capricorn, Where Ketu sits/);
   await page.getByRole('link', { name: common.dsBack }).click();
   await expect(page.getByRole('button', { name: 'By life area' })).toHaveAttribute('aria-pressed', 'true');
@@ -168,7 +168,7 @@ for (const locale of locales) {
           await expect(page.locator('.car-results section').first().locator('a.car-row')).toHaveCount(10);
           await expect(page.getByRole('heading', { name: text('brandsV3Popular') })).toBeVisible();
           const toyota = page.locator('a.car-row').filter({ hasText: 'Toyota' });
-          await expect(toyota.locator('.car-pill')).toHaveText(text('brandsSupportive'));
+          await expect(toyota.locator('.car-pill')).toHaveText(text('brandsV3Supportive'));
           await expect(page.locator('a.car-row').filter({ hasText: 'Kia' }).locator('.car-pill')).toHaveText(text('brandsSteady'));
         }
         if (!isCategory) {
@@ -189,7 +189,7 @@ for (const locale of locales) {
           await search.fill('Citroen');
           await expect(page.locator('a.car-row')).toHaveText(/Citroën/);
           await search.fill('');
-          await page.getByRole('button', { name: text('brandsTakeCarePill'), exact: true }).click();
+          await page.getByRole('button', { name: text('brandsV3TakeCare'), exact: true }).click();
           await expect(page.locator('a.car-row')).toHaveCount(9);
         }
       }
@@ -421,7 +421,7 @@ for (const theme of ['light', 'dark'] as const) {
 
     await page.goto('/dev/gallery/brands/maruti?lang=en');
     await page.evaluate(() => document.fonts.ready);
-    const compact = page.getByRole('link', { name: /Vehicle comfort for you/ });
+    const compact = page.getByRole('link', { name: /Vehicle comfort: Supportive/ });
     await expect(compact).toHaveAttribute('href', /\/dev\/gallery\/brands\/cars\?lang=en#vehicle-comfort$/);
     await expect(compact).toBeVisible();
     await page.screenshot({ path: `${dir}/d16-maruti-en-${theme}-390x844.png`, animations: 'disabled', scale: 'css' });
