@@ -185,7 +185,7 @@ export function PanchangPlus({ locale, keepLocale = false, view, explorer = fals
           aria-current={id === view ? 'page' : undefined}>{c[summary[id][0]]}</a>)}
       </nav>
       </>}
-      <PlanningFeedState locale={locale} live={live} />
+      <PlanningFeedState locale={locale} live={live} inlineSessionError />
       {live.status === 'empty' && live.active && <EmptyState title={c.panNoSchedule} />}
       {!explorer && data && format && <div className="plus-clock">
         <h2>{civilDate(locale, data.localDate, { dateStyle: 'full' })} · {data.city}</h2>

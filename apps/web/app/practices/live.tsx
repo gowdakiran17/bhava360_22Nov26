@@ -8,7 +8,8 @@ import { consumerFetch } from '../../lib/consumer-fetch';
 import { useDailyView } from '../../lib/use-daily-view';
 import { useOffline } from '../../lib/use-offline';
 import { homeQuery, readHomeChoice } from '../home/choice';
-import { SignInCard } from '../signin/sign-in-card';
+import { SignInCard, useSessionStatus } from '../signin/sign-in-card';
+import { SessionCheckNotice } from '../signin/session-fallback';
 import { PracticesView, practiceRows } from './view';
 
 type Profile = { id: string; display_name: string };
@@ -77,7 +78,9 @@ export function Practices({ locale, date }: { locale: Locale; date?: string }) {
 
   const home = view.status === 'ready' ? view.home : undefined;
   const active = view.status === 'ready' ? view.profiles.find(profile => profile.id === home?.profileId) : undefined;
-  const unavailable = view.status === 'ready' && !switching ? undefined
+  const sessionFailed = useSessionStatus() === 'failed';
+  const unavailable = sessionFailed ? <SessionCheckNotice locale={locale} title={c.askLiveError} />
+    : view.status === 'ready' && !switching ? undefined
     : view.status === 'signed-out' ? <SignInCard locale={locale} />
     : view.status === 'empty' ? <EmptyState title={c.dsEmpty}><a href={add}>{c.addProfile}</a></EmptyState>
     : offline ? <EmptyState title={c.offlineTitle}><p>{c.offlineBody}</p></EmptyState>

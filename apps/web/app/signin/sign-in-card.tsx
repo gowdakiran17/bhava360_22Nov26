@@ -11,8 +11,8 @@ export function useSessionStatus() {
   return useSyncExternalStore(subscribeSessionStatus, readSessionStatus, () => 'unknown');
 }
 
-export function SignInCard({ locale, retry, retrying }: {
-  locale: Locale; retry?: () => void; retrying?: boolean;
+export function SignInCard({ locale, retry, retrying, errorTitle }: {
+  locale: Locale; retry?: () => void; retrying?: boolean; errorTitle?: string;
 }) {
   const c = catalogue(locale);
   const status = useSessionStatus();
@@ -22,11 +22,11 @@ export function SignInCard({ locale, retry, retrying }: {
     setReturnTo(returnToPath(location.pathname + location.search + location.hash));
   }, [locale, status]);
   return (
-    <Card title={ended ? c.sessionEnded : retry ? c.unavailable : c.loginToSeeDay}>
+    <Card title={ended ? c.sessionEnded : retry ? errorTitle ?? c.unavailable : c.loginToSeeDay}>
       <a className="login-card-link" href={withReturnTo('/signin?lang=' + locale, returnTo)}>
         {ended ? c.sessionSignInAgain : c.signIn}
       </a>
-      {retry && <Button variant="secondary" onClick={retry} loading={retrying}>{c.sessionRetry}</Button>}
+      {retry && <Button variant="secondary" onClick={retry} loading={retrying}>{errorTitle ? c.homeLiveRetry : c.sessionRetry}</Button>}
     </Card>
   );
 }

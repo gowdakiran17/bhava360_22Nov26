@@ -50,8 +50,7 @@ test('a failed session read offers a single retry', async ({ page }) => {
   });
   await page.goto('/chart?lang=hi');
   const c = catalogue('hi');
-  const fallback = page.locator('.session-fallback');
-  const retry = fallback.getByRole('button', { name: c.sessionRetry });
+  const retry = page.getByRole('button', { name: c.homeLiveRetry });
   await expect(retry).toBeVisible({ timeout: 5_000 });
   expect(reads).toBe(1);
   await expect(page.getByRole('navigation')).toBeVisible();
@@ -63,6 +62,35 @@ test('a failed session read offers a single retry', async ({ page }) => {
   await expect(retry).toHaveCount(0);
   expect(reads).toBe(3);
 });
+
+const sessionFailureScreens = [
+  '/', '/?view=now', '/chart', '/chart/areas', '/ask', '/planning',
+  '/planning/panchang', '/planning/panchang/hora', '/practices', '/notifications',
+  '/more', '/more/me',
+];
+for (const path of sessionFailureScreens) {
+  test(`session failure leaves one sign-in notice and retry at ${path}`, async ({ page }) => {
+    let reads = 0;
+    const c = catalogue('en');
+    await page.route('**/consumer/**', route => {
+      if (new URL(route.request().url()).pathname === '/consumer/session' && ++reads === 1) {
+        return route.fulfill({ status: 503 });
+      }
+      return route.fulfill({ status: 401, json: { error: 'signIn' } });
+    });
+    await page.goto(path + (path.includes('?') ? '&' : '?') + 'lang=en');
+    const signIn = page.locator('.login-card-link');
+    const retries = page.getByRole('button', { name: c.homeLiveRetry, exact: true })
+      .or(page.getByRole('button', { name: c.sessionRetry, exact: true }));
+    await expect(signIn).toBeVisible();
+    await expect(retries).toHaveCount(1);
+    await expect(page.getByRole('navigation').last()).toBeVisible();
+    await retries.click();
+    await expect(signIn).toBeVisible();
+    await expect(retries).toHaveCount(0);
+    expect(reads).toBe(2);
+  });
+}
 
 for (const locale of ['en', 'kn', 'hi'] as const) {
   test(`OTP wait is localized and enables send again in ${locale}`, async ({ page }) => {

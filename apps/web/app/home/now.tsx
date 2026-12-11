@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { Card, GlyphIcon, Skeleton } from '@bhava360/ui';
 
@@ -11,12 +12,13 @@ export type NowModel = {
   next?: string;
 };
 
-export function NowTimes({ locale, model, loading, retry, back }: {
+export function NowTimes({ locale, model, loading, retry, back, notice }: {
   locale: Locale;
   model: NowModel;
   loading?: boolean;
   retry?: () => void;
   back: () => void;
+  notice?: ReactNode;
 }) {
   const c = catalogue(locale);
   const rows = [
@@ -30,6 +32,7 @@ export function NowTimes({ locale, model, loading, retry, back }: {
         <button type="button" className="v14-chip" aria-label={c.dsBack} onClick={back}><span className="v14-back-icon"><GlyphIcon name="chev" size={16} /></span></button>
         <h1>{c.chartRightNow}</h1>
       </header>
+      {notice}
       {model.meta && <p>{model.meta}</p>}
       <Card title={c.chartNow}>
         {loading && <Skeleton locale={locale} label={c.chartNow} retry={retry} />}
