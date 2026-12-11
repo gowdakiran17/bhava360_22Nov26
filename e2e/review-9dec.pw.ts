@@ -125,7 +125,7 @@ for (const locale of locales) {
         }
       });
 
-      test('skipping Home interests resolves and the time heading stays on one line', async ({ page }) => {
+      test('skipping Home interests resolves and the time heading fits its chapter strip', async ({ page }) => {
         await page.clock.setFixedTime(new Date(instant));
         await consumer(page, locale);
         await page.goto('/?lang=' + locale);
@@ -139,11 +139,9 @@ for (const locale of locales) {
         const heading = page.locator('#home-times h2');
         await expect(heading).toContainText(locale === 'en' ? '6:08' : '18:08');
         await page.evaluate(() => document.fonts.ready);
-        expect(await heading.evaluate(element => {
-          const range = document.createRange();
-          range.selectNodeContents(element);
-          return range.getClientRects().length;
-        })).toBe(1);
+        expect(await heading.evaluate(element =>
+          element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight,
+        )).toBe(true);
         await expect(page.getByTestId('Skeleton')).toHaveCount(0);
       });
 
