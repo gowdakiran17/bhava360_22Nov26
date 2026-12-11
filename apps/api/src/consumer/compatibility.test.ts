@@ -32,7 +32,7 @@ it.each(['en', 'kn', 'hi'] as const)('projects different qualitative readings in
     expect(data.feed?.ideas.length).toBeGreaterThan(0);
     expect(data.feed?.ideas.length).toBeLessThanOrEqual(4);
     expect(data.feed?.aiLine).toBeNull();
-    expect(JSON.stringify(data.feed)).not.toMatch(/"(?:admin|factors|total|latitude|longitude|mars|gana|ruleId)"|\p{Nd}|%|coming soon/iu);
+    expect(JSON.stringify(data.feed)).not.toMatch(/"(?:admin|factors|total|latitude|longitude|mars|ruleId)"|\p{Nd}|%|coming soon/iu);
   }
 });
 

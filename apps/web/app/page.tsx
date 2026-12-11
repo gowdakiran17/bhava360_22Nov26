@@ -3,9 +3,10 @@ import { SunOrb } from '@bhava360/ui';
 import './welcome/onboarding.css';
 import { requestLocale } from '../lib/request-locale';
 import { catalogue } from '@bhava360/i18n';
+import { FamilyFlow } from './more/me/family/family-flow';
 import { Shell } from './shell';
 export default async function Page({ searchParams }: {
-  searchParams: Promise<{ lang?: string; start?: string }>;
+  searchParams: Promise<{ lang?: string; start?: string; member?: string }>;
 }) {
   const [locale, preferences, query] = await Promise.all([requestLocale(), cookies(), searchParams]);
   const session = preferences.get('__Host-bhava-consumer')?.value;
@@ -20,6 +21,7 @@ export default async function Page({ searchParams }: {
       </a>
     </main>;
   }
+  if (query.member === '1') return <FamilyFlow locale={locale} memberDay />;
   return (
     <Shell
       locale={locale}

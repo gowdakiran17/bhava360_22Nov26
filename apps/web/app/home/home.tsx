@@ -177,7 +177,7 @@ export function Home(props: Props) {
       abort.abort();
     };
   }, [revision, props.locale, nowOpen]);
-  async function select(id: string) {
+  async function select(id: string, memberDay = false) {
     if (pending.current || id === view.active) return;
     ++current.current;
     pending.current = true;
@@ -189,7 +189,8 @@ export function Home(props: Props) {
         { method: 'POST', cache: 'no-store' },
       );
       if (!response.ok) throw response.status;
-      refresh((v) => v + 1);
+      if (memberDay) window.location.assign('/?member=1&lang=' + props.locale);
+      else refresh((v) => v + 1);
     } catch (e) {
       setChanging(false);
       setView((v) =>
@@ -243,7 +244,7 @@ export function HomeView({
   retry, nowOpen, onNow, onBack,
 }: Props & {
   view: View;
-  select: (id: string) => void;
+  select: (id: string, memberDay?: boolean) => void;
   choose?: (choice: HomeChoice) => void;
   selectArea?: (area: Area) => void;
   retry: () => void;
@@ -369,7 +370,8 @@ export function HomeView({
       </Card></div> : state === 'loading' ? <div className="today-content"><Skeleton locale={locale} label={c.homeV13Day} retry={retry} /></div>
         : <DayView key={view.active ?? ''} locale={locale} model={{ ...model, nowTimes }} retry={state === 'error' || state === 'empty' && !!view.area ? retry : undefined}
           onChoose={choose && (() => setPickingAgain(true))} remind={view.offline ? undefined : remind}
-          onNow={onNow} onSwitch={select} onLocation={view.offline ? undefined : () => setLocationOpen(true)}
+          onNow={onNow} onSwitch={view.offline ? undefined : select}
+          onMember={view.offline ? undefined : id => select(id, true)} onLocation={view.offline ? undefined : () => setLocationOpen(true)}
           share={shareLine ? () => setShareOpen(true) : undefined} />}
     {status && <p role="status">{status}</p>}
     <Sheet open={editing} title={c.homeFigChangeTitle} closeLabel={c.closeSheet} onClose={() => setEditing(false)}>

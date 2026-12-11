@@ -1,238 +1,206 @@
 'use client';
 
-import { deviceKey, saveConsumer, savedConsumer } from '../../../lib/consumer-device';
-import { useDailyView } from '../../../lib/use-daily-view';
-import { consumerFetch } from '../../../lib/consumer-fetch';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { Avatar, Button, EmptyState, GlyphIcon, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
+import { Button, EmptyState, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
 import type { CompatibilityDTO } from '../../../../api/src/consumer/compatibility';
+import { deviceProfiles, deviceSession, savedConsumer } from '../../../lib/consumer-device';
+import { useOffline } from '../../../lib/use-offline';
+import { ConsumerError, consumer } from '../../signin/consumer';
 import { SignInCard } from '../../signin/sign-in-card';
-import { CompatibilityView } from './compatibility-view';
-import { liveCompatibilityContent } from './live-content';
+import { shareHomeDay } from '../../home/day-actions';
 import { BirthForm } from '../me/birth-form';
+import { FlowShell } from './flow';
+import { MatchBand, MatchPicker, MatchResults } from './match-view';
+import { matchDisplay } from './match-display';
 
-type Profile = { id: string; name: string };
+type Profile = { id: string; display_name: string; time_precision?: 'known' | 'approximate' | 'unknown' };
 type PairIds = readonly [string, string];
-type SheetName = 'active' | 'pair';
-type State = 'loading' | 'empty' | 'error' | 'ready';
-type View = {
-  state: State;
-  profiles: Profile[];
-  active: string | null;
-  data: CompatibilityDTO | null;
-  auth?: 'signed-in' | 'signed-out';
-};
-const initial: View = { state: 'loading', profiles: [], active: null, data: null };
+type Screen = 'picker' | 'result' | 'gana' | 'nadi';
+type View = { profiles: Profile[]; active: string | null };
+type Reading = { endpoint: string; active: string; data: CompatibilityDTO };
 
-export function Compatibility({ locale, pair }: { locale: Locale; pair?: PairIds }) {
+function pairFor(view: View, selection?: PairIds, partner?: string): PairIds | undefined {
+  const { profiles, active } = view;
+  if (!active) return;
+  const exists = (id: string) => profiles.some(profile => profile.id === id);
+  if (selection && selection[0] !== selection[1] && selection.every(exists)) return selection;
+  const other = partner && partner !== active && exists(partner) ? partner : profiles.find(profile => profile.id !== active)?.id;
+  if (other) return [active, other];
+}
+
+export function Compatibility({ locale, pair, partner, initialScreen = 'picker' }: {
+  locale: Locale; pair?: PairIds; partner?: string; initialScreen?: Screen;
+}) {
   const c = catalogue(locale);
-  const [selection, setSelection] = useState<PairIds | null>(pair ?? null);
-  const [view, setView] = useDailyView(initial, 'compatibility:' + (selection?.join('/') ?? ''), locale);
+  const offline = useOffline();
+  const [screen, showScreen] = useState<Screen>(initialScreen);
+  const [view, setView] = useState<View>();
+  const [selection, setSelection] = useState<PairIds | undefined>(pair);
+  const [reading, setReading] = useState<Reading>();
   const [revision, refresh] = useState(0);
-  useLayoutEffect(() => {
-    setSelection(pair ?? savedConsumer<PairIds>('compatibility-pair', locale, true) ?? null);
-  }, [locale, pair]);
+  const [error, setError] = useState<number>();
+  const [busy, setBusy] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [switcher, setSwitcher] = useState(false);
   const [preview, setPreview] = useState<{ feed?: CompatibilityDTO['feed'] }>();
-  const [sheet, setSheet] = useState<SheetName>();
-  const current = useRef(0);
-  const pending = useRef(false);
-  const mismatched = useRef(false);
+  const family = '/more/me/family?lang=' + locale;
+  const chosen = view && pairFor(view, selection, revision === 0 ? partner : undefined);
+  const active = view?.active;
+  const endpoint = chosen && 'compatibility?' + new URLSearchParams(!selection && chosen[0] === active
+    ? { partner: chosen[1], lang: locale }
+    : { a: chosen[0], b: chosen[1], lang: locale });
+  const showingResult = screen !== 'picker';
 
   useEffect(() => {
-    const savedPair = savedConsumer<PairIds>('compatibility-pair', locale, true);
-    if (pending.current || (!selection && savedPair)) return;
-    const request = ++current.current;
     const abort = new AbortController();
-    async function get<T>(path: string): Promise<T> {
-      const response = await consumerFetch(path, {
-        cache: 'no-store', signal: abort.signal,
-      });
-      if (!response.ok) throw response.status;
-      return response.json();
-    }
+    const options = { signal: abort.signal };
     async function load() {
-      setView((v) => ({ ...v, data: null, state: 'loading' }));
+      setError(undefined);
+      if (offline) {
+        const session = deviceSession();
+        const profiles = deviceProfiles() as Profile[] | undefined;
+        if (session && profiles) setView({ active: session.active_profile_id, profiles });
+        return;
+      }
       try {
-        const session = await get<{ active_profile_id: string | null }>('session');
-        const rows = await get<{ id: string; display_name: string }[]>('profiles');
-        if (request !== current.current) return;
-        const profiles = rows.map((r) => ({ id: r.id, name: r.display_name }));
-        const active = profiles.find(({ id }) => id === session.active_profile_id)?.id ?? null;
-        const other = profiles.find(({ id }) => id !== active)?.id;
-        const base = { profiles, active, auth: 'signed-in' as const, data: null };
-        setView({ ...base, state: active && other ? 'loading' : 'empty' });
-        if (!active || !other) return;
-
-        const [a, b] = selection?.every((id) => profiles.some((p) => p.id === id))
-          ? selection : [active, other];
-        const params = new URLSearchParams({ a, b, lang: locale });
-        const data = await get<CompatibilityDTO>('compatibility?' + params);
-        if (request !== current.current) return;
-        if (data.profileId !== active || data.partners[0].id !== a || data.partners[1].id !== b) {
-          if (mismatched.current) throw new Error('Profile changed');
-          mismatched.current = true;
-          refresh((v) => v + 1);
-          return;
-        }
-        mismatched.current = false;
-        setView({ ...base, data, state: 'ready' });
-      } catch (error) {
-        if (request === current.current) {
-          setView((v) => error === 401
-            ? { ...initial, state: 'empty', auth: 'signed-out' }
-            : { ...v, data: null, state: error === 409 ? 'empty' : 'error' },
-          );
-        }
+        // Bootstrap the active profile before reading data cached for that profile.
+        const session = await consumer<{ active_profile_id: string | null }>(locale, 'session', options);
+        const profiles = await consumer<Profile[]>(locale, 'profiles', options);
+        if (!abort.signal.aborted) setView({ active: session.active_profile_id, profiles });
+      } catch (failure) {
+        if (!abort.signal.aborted) setError(failure instanceof ConsumerError ? failure.status : 503);
       }
     }
     void load();
-    return () => {
-      ++current.current;
-      abort.abort();
-    };
-  }, [locale, revision, selection]);
+    return () => abort.abort();
+  }, [locale, revision, offline]);
+
+  useEffect(() => {
+    if (!endpoint || !active || !showingResult) return;
+    const abort = new AbortController();
+    const saved = offline ? savedConsumer<CompatibilityDTO>(endpoint, locale, true) : undefined;
+    if (offline) {
+      if (saved?.profileId === active) setReading({ endpoint, active, data: saved });
+      return;
+    }
+    void consumer<CompatibilityDTO>(locale, endpoint, { signal: abort.signal })
+      .then(data => {
+        if (abort.signal.aborted) return;
+        if (data.profileId !== active) {
+          setError(409);
+          return;
+        }
+        setReading({ endpoint, active, data });
+      })
+      .catch(failure => {
+        if (!abort.signal.aborted) setError(failure instanceof ConsumerError ? failure.status : 503);
+      });
+    return () => abort.abort();
+  }, [endpoint, active, locale, offline, revision, showingResult]);
+
+  function navigate(next: Screen, replace = false) {
+    showScreen(next);
+    window.scrollTo(0, 0);
+    const url = new URL(window.location.href);
+    if (next === 'picker') url.searchParams.delete('view');
+    else url.searchParams.set('view', next);
+    if (chosen) {
+      url.searchParams.delete('partner');
+      url.searchParams.set('a', chosen[0]);
+      url.searchParams.set('b', chosen[1]);
+    }
+    if (replace) window.history.replaceState(null, '', url);
+    else window.history.pushState({ compatibilityFrom: screen }, '', url);
+  }
+
+  useEffect(() => {
+    function restore() {
+      const query = new URLSearchParams(window.location.search);
+      const next = query.get('view');
+      showScreen(next === 'result' || next === 'nadi' || next === 'gana' ? next : 'picker');
+      const a = query.get('a'), b = query.get('b');
+      setSelection(a && b && a !== b ? [a, b] : undefined);
+    }
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
 
   async function switchProfile(id: string) {
-    if (pending.current || id === view.active) return;
-    ++current.current;
-    pending.current = true;
-    setView((v) => ({ ...v, active: null, data: null, state: 'loading' }));
+    if (offline || busy || id === active) return;
+    setBusy(true);
+    setError(undefined);
     try {
-      const response = await consumerFetch('profiles/' + encodeURIComponent(id) + '/switch', {
-        method: 'POST', cache: 'no-store',
-      });
-      if (!response.ok) throw response.status;
-      mismatched.current = false;
-      setSelection(null);
-      refresh((v) => v + 1);
-    } catch (error) {
-      setView((v) => error === 401
-        ? { ...initial, state: 'empty', auth: 'signed-out' }
-        : { ...v, state: 'error' },
-      );
+      await consumer(locale, 'profiles/' + encodeURIComponent(id) + '/switch', { body: {} });
+      setView(undefined);
+      setReading(undefined);
+      setSelection(undefined);
+      const url = new URL(window.location.href);
+      for (const param of ['a', 'b', 'partner']) url.searchParams.delete(param);
+      window.history.replaceState(null, '', url);
+      refresh(value => value + 1);
+    } catch (failure) {
+      setError(failure instanceof ConsumerError ? failure.status : 503);
     } finally {
-      pending.current = false;
+      setBusy(false);
     }
   }
 
-  function choosePair(ids: PairIds) {
-    mismatched.current = false;
-    ++current.current;
-    const key = deviceKey('compatibility-pair', locale);
-    if (key) saveConsumer(key, ids);
-    setSelection(ids);
-    setView((v) => ({ ...v, data: null, state: 'loading' }));
-  }
-
-  function add() {
-    window.location.assign((view.auth === 'signed-in' ? '/more/me/family' : '/signin') + '?lang=' + locale);
-  }
-
-  const profile = view.profiles.find((p) => p.id === view.active);
-  const first = view.data?.partners[0].id;
-  const second = view.data?.partners[1].id;
-  const needsBirthDetails = view.data?.partners.some(person => !person.birthInstantUtc) ?? false;
-  const [birthDetails, setBirthDetails] = useState<{
-    first: string; second: string; instants: Record<string, string>;
-  }>();
-
-  useEffect(() => {
-    if (!needsBirthDetails || !first || !second) return;
-    const controller = new AbortController();
-    void consumerFetch('profiles?details=1', { signal: controller.signal })
-      .then(async response => {
-        if (!response.ok) return;
-        const profiles: { id: string; birth_instant: string }[] = await response.json();
-        const instants = Object.fromEntries(profiles
-          .filter(person => person.id === first || person.id === second)
-          .map(person => [person.id, person.birth_instant]));
-        // Only the live view reads birth details. The compatibility cache stays scrubbed.
-        if (!controller.signal.aborted) setBirthDetails({ first, second, instants });
-      }).catch(() => {});
-    return () => controller.abort();
-  }, [first, needsBirthDetails, second]);
-
-  const instants = birthDetails?.first === first && birthDetails?.second === second ? birthDetails?.instants : undefined;
-  const content = view.data ? liveCompatibilityContent(view.data, locale, instants) : undefined;
-  function retry() {
-    mismatched.current = false;
-    refresh(value => value + 1);
-  }
-  const unavailable = view.auth === 'signed-out' ? <SignInCard locale={locale} />
-    : view.state === 'loading' ? <Skeleton locale={locale} label={c.moreCompatibility} retry={retry} />
-    : view.state === 'error' ? <>
-        <EmptyState title={c.homeLiveError} />
-        <Button className="compat-button" onClick={retry}>{c.homeLiveRetry}</Button>
-      </> : <>
-        <EmptyState title={c.compatPairEmpty} />
-        {view.active && <Button className="compat-button" onClick={() => setPreview({})}>{c.birthPreview}</Button>}
-      </>;
-
-  return (
-    <CompatibilityView
-      locale={locale}
-      content={content}
-      profileId={view.active}
-      profile={profile && { name: profile.name, initial: Array.from(profile.name)[0] }}
-      onProfile={() => setSheet('active')}
-      onChange={() => setSheet('pair')}
-      onSwap={() => { if (first && second) choosePair([second, first]); }}
-      onAdd={add}
-      unavailable={unavailable}
-    >
-      <Sheet open={Boolean(preview)} title={c.birthPreview} closeLabel={c.closeSheet}
-        onClose={() => setPreview(undefined)}>
-        {preview && <>
-          <p>{c.birthPreviewCopy}</p>
-          {preview.feed === undefined ? <BirthForm locale={locale} preview={{
-            endpoint: 'compatibility', onResult: result => setPreview(current =>
-              current && { feed: (result as Pick<CompatibilityDTO, 'feed'>).feed }),
-          }} /> : preview.feed?.overview ? <>
-            <strong>{preview.feed.band}</strong>
-            <p>{preview.feed.overview}</p>
-          </> : <EmptyState title={c.compatReadingsEmpty} />}
-        </>}
-      </Sheet>
-      <ProfileSwitcher
-        open={sheet === 'active'}
-        onClose={() => setSheet(undefined)}
-        profiles={view.profiles}
-        selected={view.active ?? ''}
-        onSelect={switchProfile}
-        locale={locale}
-        onAdd={add}
-        addLabel={c.peopleAdd}
-      />
-      <Sheet open={sheet === 'pair'} onClose={() => setSheet(undefined)}
-        title={c.compatChangeProfiles} closeLabel={c.closeSheet}>
-        {first && second && ([true, false] as const).map((left) => {
-          const title = left ? c.compatFirstProfile : c.compatSecondProfile;
-          const selected = left ? first : second;
-          const other = left ? second : first;
-          return (
-            <section key={title} aria-label={title}>
-              <h3>{title}</h3>
-              <div className="profile-options">
-                {view.profiles.filter(({ id }) => id !== other).map(({ id, name }) => (
-                  <button type="button" key={id} aria-pressed={id === selected} onClick={() => {
-                    setSheet(undefined);
-                    if (id !== selected) choosePair(left ? [id, second] : [first, id]);
-                  }}>
-                    <Avatar name={name} size="sm" />
-                    {name}
-                    {id === selected && <GlyphIcon name="check2" />}
-                  </button>
-                ))}
-              </div>
-            </section>
-          );
-        })}
-        {view.active && <Button className="compat-button" onClick={() => {
-          setSheet(undefined);
-          setPreview({});
-        }}>{c.birthPreview}</Button>}
-      </Sheet>
-    </CompatibilityView>
-  );
+  const data = reading && reading.active === active && reading.endpoint === endpoint ? reading.data : undefined;
+  const result = data && matchDisplay(data, locale);
+  const profiles = view?.profiles ?? [];
+  const unknown = data?.partners.some(person => person.timePrecision === 'unknown') ||
+    profiles.some(person => chosen?.includes(person.id) && person.time_precision === 'unknown');
+  const name = profiles.find(person => person.id === active)?.display_name;
+  const title = screen === 'gana' ? c.compatTemperament : screen === 'nadi' ? c.matchNadiTitle
+    : screen === 'result' && result ? result.title : c.moreCompatibility;
+  const add = () => window.location.assign(family + '&add=1');
+  const goBack = () => {
+    const previous = screen === 'gana' || screen === 'nadi' ? 'result' : 'picker';
+    if (screen !== 'picker') {
+      if (window.history.state?.compatibilityFrom === previous) window.history.back();
+      else navigate(previous, true);
+    } else if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
+      window.history.back();
+    } else {
+      window.location.assign('/more?lang=' + locale);
+    }
+  };
+  return <FlowShell locale={locale} title={title} back={goBack}
+    action={name && <Button variant="ghost" onClick={() => setSwitcher(true)} disabled={offline || busy}>{name}</Button>}
+    footer={!showingResult && active && <Button disabled={!chosen || offline || busy} onClick={() => navigate('result')}>{c.matchCheck}</Button>}>
+    {offline && <p role="status">{c.offlineTitle}</p>}
+    {error === 401 ? <SignInCard locale={locale} />
+      : error === 409 || (view && !active) ? <Button onClick={add} disabled={offline}>{c.addProfile}</Button>
+      : error && !result ? <><EmptyState title={c.homeLiveError} /><Button onClick={() => refresh(n => n + 1)}>{c.homeLiveRetry}</Button></>
+      : !view || (showingResult && chosen && !result && !offline) ? (offline ? <EmptyState title={c.offlineBody} />
+        : <Skeleton locale={locale} label={title} retry={() => refresh(n => n + 1)} />)
+      : <>
+        {error && <div role="alert"><p>{c.homeLiveError}</p>
+          <Button variant="ghost" onClick={() => refresh(n => n + 1)}>{c.homeLiveRetry}</Button></div>}
+        {unknown && <a href={family + '&manage=1'}>{c.homeV13AddTime}</a>}
+        {!showingResult && <MatchPicker locale={locale} people={profiles.map(p => ({ id: p.id, name: p.display_name }))}
+          first={chosen?.[0] ?? active ?? undefined} second={chosen?.[1]} disabled={offline || busy}
+          onFirst={id => chosen && setSelection([id, chosen[1]])}
+          onSecond={id => setSelection([chosen?.[0] ?? active!, id])} onAdd={add} />}
+        {showingResult && (result ? screen === 'result' ? <MatchResults locale={locale} result={result}
+          onBand={factor => navigate(factor)} onShare={() => setShareOpen(true)} /> : <MatchBand locale={locale} result={result}
+          factor={screen === 'gana' ? 'gana' : 'nadi'} back={goBack} /> : <EmptyState title={offline ? c.offlineBody : c.compatPairEmpty} />)}
+        {!chosen && active && <><EmptyState title={c.compatPairEmpty} />
+          <Button variant="ghost" onClick={() => setPreview({})} disabled={offline}>{c.birthPreview}</Button></>}
+      </>}
+    <ProfileSwitcher open={switcher} onClose={() => setSwitcher(false)}
+      profiles={profiles.map(p => ({ id: p.id, name: p.display_name }))} selected={active ?? ''}
+      onSelect={id => { setSwitcher(false); void switchProfile(id); }} locale={locale} onAdd={add} addLabel={c.peopleAdd} />
+    <Sheet open={shareOpen} title={c.homeV14Share} closeLabel={c.closeSheet} onClose={() => setShareOpen(false)}>
+      {result && <><p>{result.title}</p><p>{result.lead}</p>
+        <Button onClick={() => void shareHomeDay([result.title, result.lead, c.matchReflect].filter(Boolean).join('\n'))
+          .catch(() => {}).finally(() => setShareOpen(false))}>{c.homeV14Share}</Button></>}
+    </Sheet>
+    <Sheet open={Boolean(preview)} title={c.birthPreview} closeLabel={c.closeSheet} onClose={() => setPreview(undefined)}>
+      {preview?.feed === undefined ? preview && <><p>{c.birthPreviewCopy}</p><BirthForm locale={locale} preview={{
+        endpoint: 'compatibility', onResult: value => setPreview({ feed: (value as Pick<CompatibilityDTO, 'feed'>).feed }),
+      }} /></> : preview.feed?.overview ? <p>{preview.feed.overview}</p> : <EmptyState title={c.comingSoon} />}
+    </Sheet>
+  </FlowShell>;
 }
