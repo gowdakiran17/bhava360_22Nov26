@@ -6,7 +6,8 @@ import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { EmptyState, ProfileSwitcher, Skeleton } from '@bhava360/ui';
-import { SignInCard } from '../signin/sign-in-card';
+import { SignInCard, useSessionStatus } from '../signin/sign-in-card';
+import { SessionCheckNotice } from '../signin/session-fallback';
 
 type Profile = { id: string; name: string; timeZone: string; relation: string };
 type ProfileRow = { id: string; display_name: string; iana_zone: string; relation: string };
@@ -125,8 +126,12 @@ export function PlanningProfileSwitch({ locale, live, open, close }: {
     addLabel={catalogue(locale).peopleAdd} />;
 }
 
-export function PlanningFeedState({ locale, live }: { locale: Locale; live: LiveProfile<Feed> }) {
+export function PlanningFeedState({ locale, live, inlineSessionError }: { locale: Locale; live: LiveProfile<Feed>; inlineSessionError?: boolean }) {
   const c = catalogue(locale);
+  const sessionFailed = useSessionStatus() === 'failed';
+  if (inlineSessionError && sessionFailed && (live.status === 'loading' || live.status === 'error')) {
+    return <SessionCheckNotice locale={locale} title={c.homeLiveError} />;
+  }
   if (live.status === 'signed-out') return <SignInCard locale={locale} />;
   if (live.status === 'loading') return <Skeleton label={c.planningLiveLoading} />;
   if (live.status === 'error') return <>

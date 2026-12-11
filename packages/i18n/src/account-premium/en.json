@@ -81,7 +81,7 @@
   "support.4": "How is Premium billed?",
   "support.5": "How do I delete my data?",
   "support.6": "Write to us",
-  "support.7": "A reading",
+  "support.7": "Chart analysis",
   "support.8": "My account",
   "support.9": "Payments",
   "support.10": "Something else",
@@ -150,7 +150,7 @@
   "premium.confirm-price": "{price} (sample)",
   "premium.year-report": "Your year 2027, month by month",
   "premium-preview.sample": "Your year 2027 · sample page",
-  "premium-preview.example": "Mid-February may suit a role change or a new project. Keep the 3rd week for family.",
+  "premium-preview.example": "Mid-February may suit a role change or a new project. The third week may offer time for family.",
   "notification-settings.morning": "Your day at {time}",
   "privacy-data.cleared": "Ask history deleted",
   "legal.draft": "Draft · last updated {date} · pending legal review"

@@ -205,7 +205,9 @@ test('New clothes renders the sign-in, empty and retry states', async ({ page })
     : route.fulfill({ status }));
   await page.route('**/consumer/profiles', route => route.fulfill({ json: [] }));
   await page.goto(plan + '?lang=en');
-  await expect(page.getByRole('link', { name: c.signIn, exact: true })).toHaveAttribute('href', '/signin?lang=en');
+  await expect(page.getByRole('link', { name: c.signIn, exact: true })).toHaveAttribute(
+    'href', '/signin?lang=en&returnTo=' + encodeURIComponent(plan + '?lang=en'),
+  );
   status = 500;
   await page.reload();
   await expect(page.getByText(c.homeLiveError)).toBeVisible();

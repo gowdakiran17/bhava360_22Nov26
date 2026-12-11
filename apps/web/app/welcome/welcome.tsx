@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { catalogue, legalNotice, type Locale } from '@bhava360/i18n';
 import { Button, Card, GlyphIcon, ProfileSwitcher, Skeleton, SunOrb } from '@bhava360/ui';
 import { deviceKey, savedConsumer, saveConsumer } from '../../lib/consumer-device';
+import { withReturnTo } from '../../lib/return-to';
 import { rememberLocale } from '../more/locale';
 import { ConsumerError, consumer } from '../signin/consumer';
 import { BirthDetails } from './birth-details';
@@ -15,10 +16,11 @@ import { onboardingLinks, welcomeRedirect } from './navigation';
 type Session = { active_profile_id: string | null };
 const cacheRoute = 'view:first-look';
 
-export function Welcome({ locale, step, signedIn }: {
+export function Welcome({ locale, step, signedIn, returnTo }: {
   locale: Locale;
   step?: string;
   signedIn: boolean;
+  returnTo?: string;
 }) {
   const c = catalogue(locale), t = onboardingCopy(locale);
   const offline = useOffline();
@@ -26,7 +28,7 @@ export function Welcome({ locale, step, signedIn }: {
   const [reminderError, setReminderError] = useState('');
   const [pending, setPending] = useState(false);
   const { home, signIn, welcome } = onboardingLinks(locale);
-  const link = (destination: string, language = locale) => '/welcome?step=' + destination + '&lang=' + language;
+  const link = (destination: string, language = locale) => withReturnTo('/welcome?step=' + destination + '&lang=' + language, returnTo);
 
   useEffect(() => {
     if (step || !signedIn) return;
@@ -55,9 +57,9 @@ export function Welcome({ locale, step, signedIn }: {
       const first = profiles.find(profile => profile.relation === 'self') ?? profiles[0];
       if (first && !session.active_profile_id)
         await consumer(locale, 'profiles/' + encodeURIComponent(first.id) + '/switch', { body: {} });
-      location.assign(first ? home : link('birth'));
+      location.assign(first ? returnTo ?? home : link('birth'));
     } catch (failure) {
-      if (failure instanceof ConsumerError && failure.status === 401) return location.assign(signIn);
+      if (failure instanceof ConsumerError && failure.status === 401) return location.assign(withReturnTo(signIn, returnTo));
       setReminderError(c.unavailable);
       setPending(false);
     }
@@ -66,7 +68,7 @@ export function Welcome({ locale, step, signedIn }: {
   if (step === 'birth' && signedIn) return <main className="onboarding-flow" lang={locale}>
     <BirthDetails locale={locale} back={link('language')} next={link('building')} />
   </main>;
-  if (step === 'building' || step === 'first-look') return <LookStep locale={locale} building={step === 'building'} />;
+  if (step === 'building' || step === 'first-look') return <LookStep locale={locale} building={step === 'building'} returnTo={returnTo} />;
   if (step === 'reminders' && signedIn) return <main className="onboarding-flow" lang={locale}>
     {offline && <p role="status">{c.offlineBody}</p>}
     <Reminders locale={locale} disabled={pending || offline} onAllow={() => void reminders(true)} onSkip={() => void reminders(false)} />
@@ -96,7 +98,7 @@ export function Welcome({ locale, step, signedIn }: {
             body: JSON.stringify({ locale: selected }),
           }).catch(() => {});
         }
-        location.assign(signedIn ? link('birth', selected) : '/signin?lang=' + selected);
+        location.assign(signedIn ? link('birth', selected) : withReturnTo('/signin?lang=' + selected, returnTo));
       }}>{t('choose-language.5')}</Button>
     </footer>
   </main>;
@@ -121,10 +123,10 @@ export function Welcome({ locale, step, signedIn }: {
   </main>;
 }
 
-function LookStep({ locale, building }: { locale: Locale; building: boolean }) {
+function LookStep({ locale, building, returnTo }: { locale: Locale; building: boolean; returnTo?: string }) {
   const c = catalogue(locale), t = onboardingCopy(locale);
   const { signIn, home } = onboardingLinks(locale);
-  const link = (step: string) => '/welcome?step=' + step + '&lang=' + locale;
+  const link = (step: string) => withReturnTo('/welcome?step=' + step + '&lang=' + locale, returnTo);
   const [data, setData] = useState<FirstLookData>();
   const [profiles, setProfiles] = useState<LookProfile[]>([]);
   const [active, setActive] = useState('');
@@ -146,7 +148,7 @@ function LookStep({ locale, building }: { locale: Locale; building: boolean }) {
         ]);
         if (abort.signal.aborted) return;
         const id = session.active_profile_id;
-        if (!id) return location.replace('/welcome?step=birth&lang=' + locale);
+        if (!id) return location.replace(link('birth'));
         setProfiles(rows);
         setActive(id);
         const [details, chart, periods] = await Promise.allSettled([
@@ -157,8 +159,8 @@ function LookStep({ locale, building }: { locale: Locale; building: boolean }) {
         if (abort.signal.aborted) return;
         for (const response of [chart, periods]) {
           if (response.status === 'rejected' && response.reason instanceof ConsumerError) {
-            if (response.reason.status === 401) return location.replace(signIn);
-            if (response.reason.status === 409) return location.replace('/welcome?step=birth&lang=' + locale);
+            if (response.reason.status === 401) return location.replace(withReturnTo(signIn, returnTo));
+            if (response.reason.status === 409) return location.replace(link('birth'));
           }
         }
         if (chart.status === 'rejected' && periods.status === 'rejected') throw chart.reason;
@@ -173,7 +175,7 @@ function LookStep({ locale, building }: { locale: Locale; building: boolean }) {
         if (key) saveConsumer(key, { ...result, birth: profile.display_name });
       } catch (failure) {
         if (abort.signal.aborted) return;
-        if (failure instanceof ConsumerError && failure.status === 401) return location.replace(signIn);
+        if (failure instanceof ConsumerError && failure.status === 401) return location.replace(withReturnTo(signIn, returnTo));
         const saved = savedConsumer<FirstLookData>(cacheRoute, locale, true);
         if (saved) setData(saved);
         setOffline(!navigator.onLine);
@@ -190,7 +192,7 @@ function LookStep({ locale, building }: { locale: Locale; building: boolean }) {
       window.removeEventListener('online', online);
       window.removeEventListener('offline', disconnected);
     };
-  }, [locale, revision, signIn]);
+  }, [locale, revision, signIn, returnTo]);
 
   async function switchProfile(id: string) {
     if (offline || swapping || id === active) return;
@@ -216,7 +218,7 @@ function LookStep({ locale, building }: { locale: Locale; building: boolean }) {
       <Skeleton locale={locale} label={c.loadingContent} />
       <a className="onboarding-text-link" href={link('first-look')}>{t('building-your-chart.2')}</a>
     </> : <>
-      <FirstLook locale={locale} data={data} back={link('building')} next={home} save={false}
+      <FirstLook locale={locale} data={data} back={link('building')} next={returnTo ?? home} save={false}
         loading={!data && !error && !offline} />
       {profiles.length > 1 && <Button variant="ghost" disabled={offline} onClick={() => setSwitchOpen(true)}>
         {c.reportsProfileSwitch}

@@ -97,7 +97,7 @@ export function DayGallery({ locale, models, state, initialArea, story }: {
         share={area ? () => setOverlay('share') : undefined}
         remind={area && model.day?.verdict ? {
           label: fill(c.homeV14RemindOn, {
-            day: new Intl.DateTimeFormat(locale, { weekday: locale === 'hi' ? 'long' : 'short', timeZone: 'UTC' }).format(new Date('2026-12-09T12:00:00Z')),
+            day: new Intl.DateTimeFormat(locale, { weekday: locale !== 'en' ? 'long' : 'short', timeZone: 'UTC' }).format(new Date('2026-12-09T12:00:00Z')),
             time: clockFormatter(locale, { timeZone: 'Asia/Kolkata' }).format(new Date('2026-12-09T03:30:00Z')),
           }),
           onClick: () => setOverlay('reminder'),

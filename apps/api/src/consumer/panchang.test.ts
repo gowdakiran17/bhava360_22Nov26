@@ -3,7 +3,7 @@ import { createSwissEphemeris } from '@bhava360/ephemeris-swiss';
 import { createVedicEngine } from '@bhava360/engine-vedic';
 import { beforeAll, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { buildPanchang } from './panchang';
+import { buildPanchang, projectPanchangDay } from './panchang';
 import { buildHome } from './home';
 import { buildPlanner } from './planner';
 
@@ -48,6 +48,15 @@ it.each([['kn', /^\p{Script=Kannada}+$/u], ['hi', /^\p{Script=Devanagari}+$/u]] 
   },
   120_000,
 );
+
+it('localizes the Margashirsha month identifier in each supported language', async () => {
+  const engine = createVedicEngine(await createSwissEphemeris());
+  const day = engine.computePanchang({ ...fixture, instantUtc: '2026-12-09T06:30:00Z' });
+  const margashirsha = { ...day, masa: { ...day.masa, name: 'margashirsha' } };
+  expect(projectPanchangDay(margashirsha, 'kn').masa).toBe('ಮಾರ್ಗಶಿರ');
+  expect(projectPanchangDay(margashirsha, 'en').masa).toBe('Margashirsha');
+  expect(projectPanchangDay(margashirsha, 'hi').masa).toBe('मार्गशीर्ष');
+});
 
 it('shares all four full traditional intervals with Home and Planning on audit Sunday', async () => {
   const now = new Date('2026-12-05T19:19:00Z');

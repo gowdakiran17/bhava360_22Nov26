@@ -64,6 +64,7 @@ it('routes private comparisons through the session profile and bypasses AI', asy
   };
   const token = randomBytes(32).toString('base64url');
   const query = vi.fn(async (sql: string) => {
+    if (sql.startsWith('UPDATE sessions s SET expires_at')) return { rowCount: 1 };
     if (sql.includes('FROM users u JOIN sessions')) {
       return { rows: [{ active_profile_id: asha.id, user_id: 'fixture', locale: 'en' }] };
     }
@@ -74,7 +75,7 @@ it('routes private comparisons through the session profile and bypasses AI', asy
     if (['BEGIN', 'COMMIT', 'ROLLBACK'].includes(sql)) return { rows: [] };
     throw new Error('Unexpected database operation');
   });
-  const pool = { connect: async () => ({ query, release() {} }) } as unknown as Pool;
+  const pool = { query, connect: async () => ({ query, release() {} }) } as unknown as Pool;
   const call = (method: string, signedIn: boolean) => consumer(new Request(apiOrigin + '/consumer/decisions?lang=hi', {
     method, headers: {
       host: new URL(apiOrigin).host,

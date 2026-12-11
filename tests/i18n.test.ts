@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { accountPremiumCopy, dashaCatalogue } from '../packages/i18n/src';
+import { brandsCatalogueStrings } from '../packages/i18n/src/brands';
 import { catalogues, catalogue, chartDetailsCatalogue, chartDivisionCatalogue, decisionsPremiumCatalogue, notificationsCatalogue } from '../packages/i18n/src';
 
 const keys = Object.keys(catalogues.en);
@@ -42,4 +44,20 @@ it.each(['en', 'kn', 'hi'] as const)('covers chart details copy in %s', locale =
   const strings = chartDetailsCatalogue(locale);
   expect(Object.keys(strings).sort()).toEqual(Object.keys(chartDetailsCatalogue('en')).sort());
   expect(Object.values(strings).every(value => value.trim().length > 0)).toBe(true);
+});
+
+it('keeps retired chart terminology, brand spellings and placeholders out of Kannada copy', () => {
+  const strings = {
+    ...catalogues.kn,
+    ...accountPremiumCopy.kn,
+    ...brandsCatalogueStrings('kn'),
+    ...chartDetailsCatalogue('kn'),
+    ...chartDivisionCatalogue('kn'),
+    ...dashaCatalogue('kn'),
+    ...decisionsPremiumCatalogue('kn'),
+    ...notificationsCatalogue('kn'),
+  };
+  expect(Object.entries(strings).filter(([, value]) =>
+    /ಭಾವ360|ಭಾವ೩೬೦|ಕುಂಡಲಿ|ಜನ್ಮನಕ್ಷೆ|TODO-native-review/u.test(value),
+  )).toEqual([]);
 });

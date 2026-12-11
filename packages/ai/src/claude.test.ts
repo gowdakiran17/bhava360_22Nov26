@@ -102,3 +102,14 @@ it('aborts a stalled request', async () => {
     'Phrasing unavailable',
   );
 });
+
+it('sends the Kannada style rule with the phrasing instructions', async () => {
+  const send = vi.fn<typeof fetch>(async () => Response.json(message));
+  await createPhrasingPort(config, { fetch: send })!.phrase(payload, 'kn');
+  const system = JSON.parse(String(send.mock.calls[0][1]?.body)).system;
+  expect(system).toContain('natural everyday Kannada with one idea per sentence');
+  expect(system).toContain('Avoid circular repetition and literal translations of English idioms');
+  expect(system).toContain('use ಜಾತಕ for chart and ಜಾತಕ ವಿಶ್ಲೇಷಣೆ');
+  expect(system).toContain('Never use ಕುಂಡಲಿ or ಓದು');
+  expect(system).toContain('may/can wording and avoid fear words');
+});

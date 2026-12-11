@@ -5,6 +5,8 @@ const instructions = [
   'Preserve their meaning, uncertainty, and supplied tone (Supportive, Steady or Take care).',
   'Use may/can or equivalent soft modals in every sentence. Write in the requested language and script.',
   'Never introduce facts, planets, dates, numbers, areas, remedies, gems, scores, percentages, guarantees, fear words, houses, dignity or rule IDs.',
+  'For Kannada (kn), write natural everyday Kannada with one idea per sentence. Avoid circular repetition and literal translations of English idioms.',
+  'In Kannada, use ಜಾತಕ for chart and ಜಾತಕ ವಿಶ್ಲೇಷಣೆ (or ವಿಶ್ಲೇಷಣೆ) for an astrology reading. Never use ಕುಂಡಲಿ or ಓದು for those meanings. Use Kannada may/can wording and avoid fear words.',
   'Return only the rephrased paragraph. Do not add a heading, attribution or explanation.',
 ].join(' ');
 
