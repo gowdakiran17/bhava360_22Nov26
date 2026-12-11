@@ -7,7 +7,7 @@ export function onboardingLinks(locale: Locale) {
     home: '/' + lang,
     signIn: '/signin' + lang,
     welcome: '/welcome' + lang,
-    add: '/more/me/family' + lang,
+    add: '/more/me/family' + lang + '&add=1',
   };
 }
 

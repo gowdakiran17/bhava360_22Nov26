@@ -6,7 +6,8 @@ import { accountPremiumCopy, catalogue } from '../packages/i18n/src';
 
 const routes = [
   ['/more/me?view=settings', 'Me & settings'],
-  ['/more/me/family', 'Profiles'],
+  ['/more/me/family', 'Family & friends'],
+  ['/more/me/family?manage=1', 'Profiles'],
   ['/more/me?view=edit', 'Edit Asha'],
   ['/more/me?view=notifications', 'Notifications'],
   ['/more/me?view=privacy', 'Privacy & data'],

@@ -12,7 +12,7 @@ describe('onboarding links', () => {
       home: '/?lang=kn',
       signIn: '/signin?lang=kn',
       welcome: '/welcome?lang=kn',
-      add: '/more/me/family?lang=kn',
+      add: '/more/me/family?lang=kn&add=1',
     });
   });
 
