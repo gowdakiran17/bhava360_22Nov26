@@ -8224,6 +8224,16 @@ facts:
     origin: Under a selected Pythagorean profile the Expression number matches the named person’s Life Path. Preserve eligible
       master numbers.
     unknown_if: Required inputs or selected convention unavailable, unconfirmed or unstable.
+  checker.personal-baby-name.master-root-match:
+    type: boolean
+    producer: checker.personal-baby-name
+    origin: The displayed numbers differ and the name master reduces to the birth comparison root.
+    unknown_if: Either name or birth number is unavailable.
+  checker.personal-baby-name.ruler-pairing:
+    type: string
+    producer: checker.personal-baby-name
+    origin: The editorial two-way Ank ruler relationship for one birth-number comparison.
+    unknown_if: Either name or birth number is unavailable.
   checker.personal-baby-name.dictionary-hit:
     type: boolean
     producer: checker.personal-baby-name

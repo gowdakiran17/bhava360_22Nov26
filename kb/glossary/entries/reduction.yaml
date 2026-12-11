@@ -18,6 +18,7 @@ aliases:
 reference_rules: []
 used_by:
 - numerology.pythagorean.birthday
+- numerology.pythagorean.check-personal-baby-name-name-root
 - numerology.pythagorean.expression
 - numerology.pythagorean.karmic-debt-13
 - numerology.pythagorean.karmic-debt-14

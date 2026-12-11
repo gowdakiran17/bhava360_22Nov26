@@ -53,6 +53,9 @@ export const onboardingNativeReview = { kn: 'pending', hi: 'pending' } as const;
 // Kannada and Hindi Life areas and Planning copy is draft pending native review.
 export const areasNativeReview = { kn: 'draft', hi: 'draft' } as const;
 
+// TODO-native-review: Kannada and Hindi Baby Names report copy.
+export const babyNamesReportNativeReview = { kn: 'pending', hi: 'pending' } as const;
+
 // TODO-native-review: Compatibility and Family Kannada and Hindi drafts.
 const baseCatalogues = {
   en: { ...en, ...onboardingEn, ...compatibilityFamilyEn, ...areasEn, ...transitsEn, ...chartTransitsEn, ...chartPeriodsEn, ...chartReadingEn, ...askEn, ...reportsEn, ...planningPanchangEn, ...planningPlannerEn, ...planningFestivalsEn, ...planningDates.en, ...meHomeMoreEn, ...legalCopy.en },

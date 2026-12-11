@@ -18,6 +18,9 @@ aliases:
 reference_rules: []
 used_by:
 - numerology.chaldean.compound-30
+- numerology.pythagorean.master-11
+- numerology.pythagorean.master-22
+- numerology.pythagorean.master-33
 - numerology.pythagorean.personal-month-1
 - numerology.pythagorean.personal-month-4
 - vedic.nakshatras-krs.jyeshtha
