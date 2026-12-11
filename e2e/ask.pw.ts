@@ -488,8 +488,6 @@ test('the seeded profile renders real area timing through the API in all three l
         }[locale]);
       }
     }
-    await page.goto('/ask?lang=en&date=2026-12-07');
-
     const input = page.getByRole('textbox', { name: c.askPlaceholder });
     const asks: string[] = [];
     page.on('request', request => {

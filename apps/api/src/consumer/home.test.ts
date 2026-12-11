@@ -362,9 +362,9 @@ it('validates Home v14 areas and focus topics without relying on persisted prefe
   }
 });
 
-it('composes different Home v14 areas using the same synthetic chart and gates draft practices', async () => {
+it('composes different Home v14 areas using the same synthetic chart and releases reviewed practices', async () => {
   const now = new Date('2026-12-07T03:10:00Z');
-  const [work, business, family, tough, unreviewed] = await Promise.all(
+  const [work, business, family, tough, production] = await Promise.all(
     (['work', 'business', 'family', 'tough', 'work'] as const).map((area, index) =>
       buildHome(profile(0), 'today', 'en', new Set(), true, index === 4 ? 'production' : 'test', null,
         now, undefined, { areas: [area], topics: [], area })),
@@ -381,8 +381,8 @@ it('composes different Home v14 areas using the same synthetic chart and gates d
   expect(work.feed?.lifeArea?.headline).not.toEqual(business.feed?.lifeArea?.headline);
   expect(business.feed?.lifeArea?.actions).not.toEqual(tough.feed?.lifeArea?.actions);
   expect(family.feed?.lifeArea?.practices[0]).not.toEqual(work.feed?.lifeArea?.practices[0]);
-  expect(unreviewed.feed?.lifeArea?.headline).toBeUndefined();
-  expect(unreviewed.feed?.lifeArea?.practices.every(row => row === undefined)).toBe(true);
+  expect(production.feed?.lifeArea?.headline).toBe(work.feed?.lifeArea?.headline);
+  expect(production.feed?.lifeArea?.practices).toEqual(work.feed?.lifeArea?.practices);
 }, 180000);
 
 it('gives Dev only general timing and checks the Moon at both ends of the birth date', async () => {
