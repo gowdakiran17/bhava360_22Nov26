@@ -88,7 +88,7 @@ export async function homeTodayCalendar(
       })[0];
       if (!candidate) continue;
       nextStartDay = { ...yoga, ...candidate, personal };
-      nextHasBoth = segments.some(row => row.tara === 'support' && row.chandraDirection === 'support' && overlaps(row, candidate));
+      nextHasBoth = segments.some(row => row.taraDirection === 'support' && row.chandraDirection === 'support' && overlaps(row, candidate));
       break;
     }
     if (personal) {

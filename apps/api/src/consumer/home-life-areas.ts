@@ -660,7 +660,7 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, instant
     Date.parse(segment.startUtc) <= at && at < Date.parse(segment.endUtc));
   const beforeStar = covers(starChange - 1);
   const afterStar = covers(starChange);
-  const careAfterStar = hasBirthTime && !!afterStar?.tara && afterStar.tara !== 'support';
+  const careAfterStar = hasBirthTime && !!afterStar?.taraDirection && afterStar.taraDirection !== 'support';
   const unknownLine = vishti.length && hardEnd ? copy('work-why-nostar-line', { afterTime: on(hardEnd) }) : undefined;
   const nameList = new Intl.ListFormat(locale);
   const steadyNames = familyTones?.filter(row => row.tone === 'Steady' || row.tone === 'Supportive').map(row => row.name) ?? [];
@@ -671,7 +671,7 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, instant
     why = copy('tough-why', { satiPhase: phaseText });
   } else if (area === 'work' && difficultTithi) {
     if (!hasBirthTime && unknownLine) why = copy('work-why-nostar', { unknownLine });
-    else if (hasBirthTime && !moonUncertain && beforeStar?.tara === 'support' && afterStar?.chandraDirection === 'support') {
+    else if (hasBirthTime && !moonUncertain && beforeStar?.taraDirection === 'support' && afterStar?.chandraDirection === 'support') {
       why = copy('work-why');
     } else if (vishti.length && later && nextHasBoth && noStartToday && careAfterStar) {
       why = copy('work-why-later');
