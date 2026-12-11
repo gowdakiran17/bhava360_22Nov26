@@ -68,7 +68,9 @@ export function projectPanchangDay(p: CalendarDay, locale: Locale) {
       vara: glossaryMeaning('vara', locale),
     },
     tithiNote: kbReading('vedic', 'vedic.panchang.tithi', locale) ?? null,
-    masa: p.masa.name ? panchangPart(p.masa.name, locale) : null,
+    masa: p.masa.name === 'margashirsha'
+      ? catalogue(locale).clothesMargashirsha
+      : p.masa.name ? panchangPart(p.masa.name, locale) : null,
     paksha: p.tithi.paksha,
     sunriseUtc: p.sunriseUtc, sunsetUtc: p.sunsetUtc, moonriseUtc: p.moonriseUtc, moonsetUtc: p.moonsetUtc,
   };
