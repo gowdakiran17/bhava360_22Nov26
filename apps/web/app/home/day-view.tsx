@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { AIBadge, Card, GlyphIcon, Sheet, Skeleton } from '@bhava360/ui';
+import { AIBadge, Card, GlyphIcon, Sheet } from '@bhava360/ui';
 import { WhyAnswer } from './home-sheets';
 import type { NowModel } from './now';
 import { fill } from './chrome';
@@ -10,6 +10,11 @@ import { PeriodView, type HomePeriod } from './period-view';
 import { Ask } from './ask';
 import { areaOptions, type Area } from './choice';
 import type { TodayModel, WindowRow } from './today';
+import { Astrolabe, AreasStars, ActionsStars, AheadStars, AskStars, CareMark, PracticesStars, PracticesStrip,
+  SeasonStars, SkyStrip, SteadyMark, SupportiveMark, TimesStars, WeekStars, WorkTileIcon, MoneyTileIcon, FamilyTileIcon,
+  DeityIcon, MantraIcon, KindIcon, FoodIcon, PracticeLampIcon, PanchangStars, TithiIcon, NakshatraIcon,
+  YogaIcon, KaranaIcon, WeekdayIcon, DirectionIcon, JupiterArt, SaturnArt } from './story-art';
+import { StoryTabs } from './story';
 import './today.css';
 import './v14.css';
 
@@ -44,18 +49,20 @@ export type DayViewModel = TodayModel & {
 
 const areaSections = ['work', 'business', 'family', 'tough'] as const;
 const practiceRows = [
-  ['Deity', '♧'], ['Mantra', '📿'], ['Kind', '🤲'], ['Food', '🥣'], ['Habit', '🪔'],
+  ['Deity', '♧', DeityIcon], ['Mantra', '📿', MantraIcon], ['Kind', '🤲', KindIcon], ['Food', '🥣', FoodIcon], ['Habit', '🪔', PracticeLampIcon],
 ] as const;
 
-export function DayView({ locale, model, retry, onChoose, share, remind, onNow, onLocation, onSwitch }: {
+export function DayView({ locale, model, story, retry, onChoose, share, remind, onNow, onLocation, onSwitch, onMember }: {
   locale: Locale;
   model: DayViewModel;
+  story?: boolean;
   retry?: () => void;
   onChoose?: () => void;
   share?: () => void;
   onNow?: () => void;
   onLocation?: () => void;
   onSwitch?: (id: string) => void;
+  onMember?: (id: string) => void;
   remind?: { label: string; onClick: () => void };
 }) {
   const c = catalogue(locale);
@@ -69,6 +76,11 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
   const sectionArea =
     suffix === 'work' ? 'Work' : suffix === 'business' ? 'Business' : suffix === 'family' ? 'Family'
       : suffix === 'tough' ? 'Tough' : undefined;
+  const areaTitle = area && c[`homeV14Chip${areaOptions[area].label}`];
+  const areaTiles = [...(day?.areas ?? [])];
+  if (areaTitle && day?.tone && !areaTiles.some(tile => tile.label === areaTitle)) {
+    areaTiles.push({ label: areaTitle, tone: day.tone });
+  }
   const title = area ? c[`homeV14Kick${areaOptions[area].label}`] : c.homeV14KickGeneral;
   const href = (path: string) => path + (path.includes('?') ? '&' : '?') + 'lang=' + locale;
   const link = (label: string, path: string, accessibleLabel?: string) => <a className="today-action" href={href(path)} aria-label={accessibleLabel}>{label} <span aria-hidden="true">›</span></a>;
@@ -84,21 +96,49 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
     'Take care': c.panLiveTakeCare,
     another: c.homeV14PillAnother,
   })[tone];
-  const pill = (tone: Tone, answer = false) =>
-    <span className="today-pill" data-tone={tone === 'another' ? 'Steady' : tone}>
-      {answer ? '● ' + (tone === 'Supportive' ? c.homeV14DaySupportive : tone === 'Steady' ? c.homeV14DaySteady : c.homeV14DayGentle) : toneLabel(tone)}
+  const toneMarks = { Supportive: SupportiveMark, Steady: SteadyMark, 'Take care': CareMark, another: SteadyMark };
+  const pill = (tone: Tone, answer = false) => {
+    const Mark = toneMarks[tone];
+    return <span className="today-pill" data-tone={tone === 'another' ? 'Steady' : tone}>
+      {story && <Mark />}
+      {answer ? (story ? '' : '● ') + (tone === 'Supportive' ? c.homeV14DaySupportive : tone === 'Steady' ? c.homeV14DaySteady : c.homeV14DayGentle) : toneLabel(tone)}
     </span>;
-  function section(id: string, heading: string, content?: ReactNode, edge?: ReactNode) {
+  };
+  const strips = {
+    areas: [c.homeV15ChapterI, AreasStars, 'inner'],
+    actions: [c.homeV15ChapterII, ActionsStars, 'work'],
+    times: [c.homeV15ChapterIII, TimesStars, 'money'],
+    practices: [c.homeV15ChapterIV, PracticesStrip, 'sky'],
+    ask: [c.homeV15ChapterV, AskStars, 'love'],
+    week: [c.homeV15ChapterVI, WeekStars, 'work'],
+    season: [c.homeV15ChapterVII, SeasonStars, 'family'],
+    ahead: [c.homeV15ChapterVIII, AheadStars, 'money'],
+    sky: [c.homeV15ChapterIX, SkyStrip, 'sky'],
+  } as const;
+  function section(id: keyof typeof strips, heading: string, content?: ReactNode, edge?: ReactNode) {
+    if (story && !model.lowData) {
+      const [chapter, Illustration, tint] = strips[id];
+      return <section id={'home-' + id} className={`today-section today-${id} ch`}>
+        <header className={`strip ${tint === 'sky' ? 'sky' : 'strip-' + tint}`}>
+          {id === 'practices' && <PracticesStars />}
+          <Illustration />
+          <div className="num">{chapter}</div>
+          <h2>{heading}</h2>{edge}
+        </header>
+        <div className="cb">{content || missing}{retry && button(c.homeLiveRetry, retry)}</div>
+      </section>;
+    }
     return <section id={'home-' + id} className={'today-section today-' + id}>
       <header className="today-heading"><h2>{heading}</h2>{edge}</header>
       <Card>{content || missing}{retry && button(c.homeLiveRetry, retry)}</Card>
     </section>;
   }
   function actionRows(items: DayAction[]) {
-    return <ul className="v14-actions">{items.map(item => <li key={item.title}>
+    return <ol className="v14-actions">{items.map((item, index) => <li key={item.title}>
+      {story && <span className="live-step" aria-hidden="true">{index + 1}</span>}
       <div><button type="button" className="today-action v14-action-label" onClick={() => setActivity(item)}>{item.title}</button>{item.detail && <p>{item.detail}</p>}</div>
       {item.tone && pill(item.tone)}
-    </li>)}</ul>;
+    </li>)}</ol>;
   }
   function timeRows(rows: WindowRow[]) {
     return <ul className="today-windows">{rows.map(row => <li key={row.id} data-current={row.current}>
@@ -121,12 +161,12 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
   const timeSection = sectionArea ? c[`homeV14Times${sectionArea}`] : c.homeV14TimesGeneral;
   const weekHeading = sectionArea === 'Business' ? c.homeV14WeekBusiness
     : sectionArea ? c[`homeFigWeek${sectionArea}`] : c.homeTabWeek;
-  const addTime = link(c.homeV13AddTime, '/more/me/family');
+  const addTime = link(c.homeV13AddTime, '/more/me/family?manage=1');
   if (model.lowData && !area && onChoose) return <div className="today-content v14-day">
     <Card>
       <small>{c.homeV14PickPrompt}</small>
       <h2>{c.homeFigLowTitle}</h2>
-      <p>{c.homeFigLowLead}</p>
+      <p>{c.homeNoInterestsHint}</p>
       {button(c.homeFigPickAreas, onChoose)}
     </Card>
     {retry && <aside className="v14-dashed" role="status">
@@ -137,14 +177,13 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
     {section('sky', model.city ? c.homeFigLowSky.replace('{city}', model.city) : c.homeTodayPanchang,
       model.panchangRows?.length ? <dl className="v14-kv">{model.panchangRows.map(row =>
         <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl> : undefined)}
-    <section className="v14-dashed"><Skeleton label={c.homeV14LowTimes} /></section>
   </div>;
   return <div className="today-content v14-day">
-    <div className="plus-switch" role="group" aria-label={c.navigation}>
+    {story ? <StoryTabs locale={locale} onSelect={setPeriod} /> : <div className="plus-switch" role="group" aria-label={c.navigation}>
       <button type="button" aria-pressed="true">{c.today}</button>
       <button type="button" onClick={() => setPeriod('week')}>{c.homeTabWeek}</button>
       <button type="button" onClick={() => setPeriod('month')}>{c.homeTabMonth}</button>
-    </div>
+    </div>}
     {model.unknown && <aside className="v14-dashed">
       <strong>{c.homeFigUnknownTitle}</strong><p>{model.moonUncertain ? c.homeV14MoonSignTwo : c.homeFigUnknownBody}</p>{addTime}
     </aside>}
@@ -155,21 +194,32 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
     {onChoose && !area && <aside className="v14-dashed">
       <strong>{c.homeV14LowMatters}</strong> {button(c.homeV14LowChoose, onChoose)}
     </aside>}
-    <section id="home-answer" className="today-section today-period v14-answer">
+    <section id="home-answer" className={`today-section today-period v14-answer${story ? " ch" : ""}`}>
       <Card>
         <header className="today-heading"><h2>{title}</h2>{day?.tone && pill(day.tone, true)}</header>
-        {day?.verdict ? <h3>{day.verdict}</h3> : missing}
-        {model.hold && <p className="v14-hold">{model.hold}</p>}
-        {day?.ai && <p className="today-ai"><AIBadge label={c.aiBadge} /> {day.ai}</p>}
+        {day?.verdict ? <h3 className={story ? "pq" : undefined}>{day.verdict}</h3> : missing}
+        {model.hold && <p className={story ? "v14-hold dcap" : "v14-hold"}>{model.hold}</p>}
+        {day?.ai && <p className={story ? "today-ai quote" : "today-ai"}><AIBadge label={c.aiBadge} /> {day.ai}</p>}
         {(remind || share) && <div className="v14-answer-buttons">
           {remind && <button type="button" className="v14-chip" onClick={remind.onClick}>{remind.label}</button>}
           {share && <button type="button" className="v14-chip" onClick={share}>{c.homeV14Share}</button>}
         </div>}
         {button(c.homeV14Why, () => setWhy(true))}
+        {story && !!whyReasons?.length && <div className="whyb">{whyReasons.join(' ')}</div>}
         <WhyAnswer locale={locale} reasons={whyReasons} open={why} close={() => setWhy(false)} />
         {!day?.verdict && retry && button(c.homeLiveRetry, retry)}
       </Card>
     </section>
+    {story && !model.lowData && section('areas', c.homeV15Areas, areaTiles.length ? <div className="tiles">
+      {areaTiles.map((tile, index) => {
+        const Icon = index === 0 ? WorkTileIcon : index === 1 ? MoneyTileIcon : FamilyTileIcon;
+        return <div key={tile.label} className="tile" data-area-card={index % 4}>
+          <span className="big"><Icon /></span><h3>{tile.label}</h3>
+          {tile.label === areaTitle && model.hold && <p>{model.hold}</p>}
+          {pill(tile.tone)}
+        </div>;
+      })}
+    </div> : undefined)}
     {section('actions', sectionArea ? c[`homeV14Actions${sectionArea}`] : title,
       actions?.length || area === 'family' ? <>
         {actions?.length ? actionRows(actions) : missing}
@@ -178,20 +228,17 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
           {link(c.homeV14NamingOpen, '/more/baby-names')}
         </div>}
       </> : undefined,
-      area === 'family' ? link(c.homeV14AddFamily, '/more/me/family') : button(c.homeV14ActionsAll, () => setSheet('actions')))}
+      area === 'family' ? link(c.homeV14AddFamily, '/more/me/family?add=1') : button(c.homeV14ActionsAll, () => setSheet('actions')))}
     {area === 'tough' && <aside className="v14-dashed">
       {model.sadeSati ? <><strong>{model.sadeSati.title}</strong><p>{model.sadeSati.detail ?? c.comingSoon}</p></> : missing}
-      {link(c.homeFigReadMore, '/chart/transits/sade-sati')}
+      {link(c.chartSaturn, '/chart/transits/sade-sati')}
     </aside>}
     {area === 'tough' && <aside className="v14-dashed"><strong>{c.homeV14HelplineTitle}</strong><p>{c.homeV14HelplineBody}</p></aside>}
-    {section('times', model.moment ? fill(c.homeFigTimesNow, { section: timeSection, time: model.moment }) : timeSection, <>
+    {section('times', model.moment ? fill(c.homeFigTimesNow, { section: timeSection, time: model.moment.replaceAll(/\s+/g, '\u00a0') }) : timeSection, <>
       {times ? <>
         {track(times)}
         {times.rows.length ? timeRows(times.rows) : missing}
-      </> : <>
-        {model.lowData && <Skeleton label={c.homeV14LowTimes} />}
-        {missing}
-      </>}
+      </> : missing}
       {(model.nowTimes || onNow) && <dl className="v14-kv">
         <div><dt>{c.plusHora}</dt><dd>{model.nowTimes?.hora ?? c.comingSoon}</dd></div>
         <div><dt>{c.plusChoghadiya}</dt><dd>{model.nowTimes?.choghadiya ?? c.comingSoon}</dd></div>
@@ -214,10 +261,10 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
       {button(c.homeFullDay, () => setSheet('day'))}
     </div>)}
     {onLocation && model.city && <button type="button" className="today-action" onClick={onLocation}>📍 {model.city}</button>}
-    {section('practices', c.homeV14Remedies, <>
-      <p>{c.homeV14RemSub}</p>
-      <ul className="v14-practices">{practiceRows.map(([key, icon], index) => <li key={key}>
-        <span className="v14-practice-icon" aria-hidden="true">{icon}</span>
+    {section('practices', story ? c.homeV15Practices : c.homeV14Remedies, <div className={story ? 'dsky' : undefined}>
+      <p className={story ? "psub" : undefined}>{c.homeV14RemSub}</p>
+      <ul className="v14-practices">{practiceRows.map(([key, icon, Illustration], index) => <li key={key} className={story ? 'dp' + (key === 'Mantra' ? ' mantra' : '') : undefined}>
+        <span className={story ? "halo" : "v14-practice-icon"} aria-hidden="true">{story ? <Illustration /> : icon}</span>
         <div><small>{c[`homeV14Rem${key}`]}</small>
           {practices?.[index] ? <><strong>{practices[index]?.title}</strong><p>{practices[index]?.detail ?? c.comingSoon}</p></> : missing}
         </div>
@@ -226,8 +273,8 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
       <p>{c.homeV14RemFoot}</p>
       {model.unknown && <p className="today-start">{c.homeV14RemMoreTitle}</p>}
       {button(c.homeFigPracticesAll, () => setPracticesOpen(true))}
-      {model.practiceWhy && <details><summary>{c.homeV14RemWhy}</summary><p>{model.practiceWhy}</p></details>}
-    </>, <a className="v14-practice-link" href={href('/practices')}>{c.practiceLink}</a>)}
+      {model.practiceWhy && (story ? <div className="whyb"><b>{c.homeV14RemWhy}</b>{model.practiceWhy}</div> : <details><summary>{c.homeV14RemWhy}</summary><p>{model.practiceWhy}</p></details>)}
+    </div>, <a className="v14-practice-link" href={href('/practices')}>{c.practiceLink}</a>)}
     {section('ask', c.homeV14AskTitle, <><strong>{c.homeFigAskDay}</strong><Ask locale={locale} href={href('/ask')} prompts={prompts ?? []} hint={model.askHint} compact />
       {!prompts?.length && missing}</>)}
     {section('week', weekHeading, week?.length ? <>
@@ -235,7 +282,10 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
         aria-current={item.today ? 'date' : undefined}>
         {item.keyDate && <i className="today-key-date" />}
         <small>{item.day}</small><b>{item.number}</b>
-        {item.tone && <i className="today-dot" data-tone={item.tone} />}
+        {item.tone && (story ? <span className="dot" data-tone={item.tone}>{(() => {
+          const Mark = toneMarks[item.tone];
+          return <Mark />;
+        })()}</span> : <i className="today-dot" data-tone={item.tone} />)}
         <span className="sr-only">{item.tone && toneLabel(item.tone)}</span>
       </a>)}</div>
       <div className="today-legend">{(['Supportive', 'Steady', 'Take care'] as const).map(tone =>
@@ -251,7 +301,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
             {item.date && <div className="today-date-pills"><span>{item.date}</span></div>}
           </div>) : missing}
       {shifts?.length ? shifts.map(item => <div className="today-shift" key={item.icon}>
-        <span aria-hidden="true">{item.icon}</span><div><strong>{item.title}</strong><p>{item.detail ?? c.comingSoon}</p>
+        <span aria-hidden="true">{story ? item.icon === '♄' ? <SaturnArt /> : <JupiterArt /> : item.icon}</span><div><strong>{item.title}</strong><p>{item.detail ?? c.comingSoon}</p>
           <div className="today-date-pills">{item.dates.map(date => <span key={date}>{date}</span>)}</div>
         </div></div>) : missing}
     </>, link(c.homeFigPlanetPeriods, '/chart/dasha', c.homeFigPlanetPeriods + ' · ' + c.homeV13Timeline))}
@@ -261,16 +311,33 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
       <div><strong>{item.title}</strong>{item.detail && <p>{item.detail}</p>}</div>
       {item.personal && <small className="today-pill" data-tone="Steady">{c.homeV13ForYou}</small>}
     </div>) : undefined, link(c.homeV13Planner, '/planning'))}
-    {section('sky', model.city ? fill(c.homeFigLowSky, { city: model.city }) : c.homeTodayPanchang,
-      model.panchangRows?.length || sky?.tiles.length ? <>
+    {section('sky', story ? c.homeV15Panchang : model.city ? fill(c.homeFigLowSky, { city: model.city }) : c.homeTodayPanchang,
+      model.panchangRows?.length || sky?.tiles.length ? <div className={story ? 'skycard' : undefined}>
+        {story && <>
+          <PanchangStars /><div className="card-map"><Astrolabe /></div>
+          {model.chips?.[0] && <div className="cap"><b>{model.chips[0]}</b></div>}
+        </>}
         {!!model.panchangRows?.length && <dl className="v14-kv">{model.panchangRows.map(row =>
           <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>}
-        {!!sky?.tiles.length && <div className="today-tiles">
-          {sky.tiles.filter(item => !model.panchangRows?.length ||
-            ![c.homeV13Tithi, c.homeV14PanchangTithi, c.homeV14PanchangStar].includes(item.label)).map(item =>
-            <div key={item.label}><small>{item.label}</small><strong>{item.title}</strong><span>{item.detail}</span></div>)}
+        {!!sky?.tiles.length && <div className={story ? 'dots' : 'today-tiles'}>
+          {sky.tiles.filter((item, index, items) => {
+            if (story) return items.findIndex(tile => tile.label === item.label) === index;
+            return !model.panchangRows?.length ||
+              ![c.homeV13Tithi, c.homeV14PanchangTithi, c.homeV14PanchangStar].includes(item.label);
+          }).map(item => {
+            if (!story) return <div key={item.label}><small>{item.label}</small><strong>{item.title}</strong><span>{item.detail}</span></div>;
+            const Icon = ({
+              [c.homeV13Tithi]: TithiIcon, [c.homeV14PanchangTithi]: TithiIcon, [c.homeV14PanchangStar]: NakshatraIcon,
+              [c.homeV14PanchangYoga]: YogaIcon, [c.homeV14PanchangKarana]: KaranaIcon,
+              [c.homeV14PanchangWeekday]: WeekdayIcon, [c.homeV14PanchangDirection]: DirectionIcon,
+            })[item.label] ?? TithiIcon;
+            return <div key={item.label} className="dr">
+              <span className="hx"><Icon /></span><div><small>{item.label}</small><b>{item.title}</b></div>
+              {item.detail && <em>{item.detail}</em>}
+            </div>;
+          })}
         </div>}
-      </> : undefined, link(c.homeV14PanchangFull, '/planning/panchang'))}
+      </div> : undefined, link(c.homeV14PanchangFull, '/planning/panchang'))}
     <section id="home-explore"><header className="today-heading"><h2>{c.homeV14Explore}</h2></header>
       <div className="today-shortcuts">{([
         ['calday', c.homeV14ExploreDates, c.homeFigExploreDates, '/planning'],
@@ -280,13 +347,6 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
       ] as const).map(([icon, label, detail, path]) => <a key={path} href={href(path)}>
         <GlyphIcon name={icon} size={20} /><strong>{label}</strong><small>{detail}</small></a>)}</div>
     </section>
-    <Sheet open={!!activity} title={activity?.title ?? ''} closeLabel={c.closeSheet} onClose={() => setActivity(undefined)}>
-      <p>{activity?.detail ?? c.comingSoon}</p>
-      {activity?.profileId && onSwitch && <button type="button" className="v14-picker-save" onClick={() => {
-        if (activity.profileId) onSwitch(activity.profileId);
-        setActivity(undefined);
-      }}>{c.peopleSwitch}</button>}
-    </Sheet>
     <Sheet open={practicesOpen} title={c.homeV14Remedies} closeLabel={c.closeSheet} onClose={() => setPracticesOpen(false)}>
       <ul className="v14-practices">{practiceRows.map(([key], index) => <li key={key}>
         <div><small>{c[`homeV14Rem${key}`]}</small><strong>{practices?.[index]?.title ?? c.comingSoon}</strong>
@@ -314,6 +374,16 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
           <Card>{activity.tone && pill(activity.tone)}{activity.detail ? <p>{activity.detail}</p> : missing}</Card>
           <section><h3>{c.figBetterWeek}</h3>{missing}</section>
           <section><h3>{c.figIfToday}</h3>{times?.rows.length ? timeRows(times.rows) : missing}</section>
+          {activity.profileId && (onSwitch || onMember) && <div className="v14-answer-buttons">
+            {onSwitch && button(c.peopleSwitch, () => {
+              if (activity.profileId) onSwitch(activity.profileId);
+              setActivity(undefined);
+            })}
+            {onMember && button(c.homeFigFullDay, () => {
+              if (activity.profileId) onMember(activity.profileId);
+              setActivity(undefined);
+            })}
+          </div>}
         </>}
       </Sheet>
     </div>

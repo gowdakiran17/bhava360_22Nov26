@@ -24,6 +24,7 @@ used_by:
 - numerology.ank-jyotish.check-mobile-number-missing-digits
 - numerology.ank-jyotish.check-mobile-number-repeats
 - numerology.ank-jyotish.check-mobile-number-ruler-compatibility
+- numerology.ank-jyotish.check-personal-baby-name-ruler-compatibility
 - numerology.ank-jyotish.check-vehicle-number-root
 - numerology.ank-jyotish.check-vehicle-number-ruler-compatibility
 - numerology.ank-jyotish.check-vehicle-number-vehicle-total

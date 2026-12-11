@@ -35,7 +35,7 @@ export function ReportDetail({ c, localized, locale, kind, data, status }: Repor
           {c.reportsReports}
         </a>
       </header>
-      {status || <>
+      {status ? <><h1 className="sr-only">{title}</h1>{status}</> : <>
         <article ref={content}>
           <section className="reports-cover reports-panel">
             <div className="reports-cover-top">

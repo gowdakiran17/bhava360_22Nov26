@@ -102,6 +102,7 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
     ...legacy, area, lowData, unknown, moonUncertain: life?.moonUncertain, city, hold: life?.hold, actions, keepClear,
     practices: life?.practices, prompts: life?.prompts, hora: life?.hora ?? undefined, weekNote: life?.weekNote,
     day: {
+      areas: legacy.day?.areas,
       verdict: lowData ? panchang?.tithiNote ?? life?.headline ?? tithi : life?.headline,
       tone: life?.tone, ai: area && life?.area === area ? life.aiLine ?? undefined : undefined,
       why: lowData ? undefined : data?.feed?.why ?? undefined,

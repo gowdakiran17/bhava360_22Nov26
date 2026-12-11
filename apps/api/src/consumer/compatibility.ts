@@ -1,4 +1,5 @@
 import type { PhrasingPort } from '@bhava360/ai';
+import { kbJson } from '@bhava360/core/kb-json';
 import { calendarDate, resolveBirth } from '@bhava360/core';
 import { projectMatching } from '@bhava360/engine-vedic';
 import { numerology } from '@bhava360/engine-numerology';
@@ -125,11 +126,32 @@ export async function buildCompatibility(
   )('overview', lead, { areaLabels: [] }) : null;
   const aiLine = publicSentence(prose?.aiLine);
 
+  const temperament = north && (() => {
+    const table: number[][] = kbJson('admin/vedic').resources['vedic/matching/north-profile.yaml'].gana_stars;
+    const row = table.findIndex(stars => stars.includes(north.moons.row.star));
+    const column = table.findIndex(stars => stars.includes(north.moons.column.star));
+    const styles = [c.matchGanaDeva, c.matchGanaManushya, c.matchGanaRakshasa];
+    if (!styles[row] || !styles[column]) return null;
+    const stylesDiffer = (row === 2 && column !== 2) || (row !== 2 && column === 2);
+    const values: Record<string, string> = {
+      first: first.name, second: second.name, firstStyle: styles[row], secondStyle: styles[column],
+    };
+    return {
+      heading: stylesDiffer ? c.matchGanaLead : null,
+      description: c.matchGanaDescription.replace(/\{(\w+)\}/g, (_, attr: string) => values[attr]),
+    };
+  })();
+
   const checks = north ? factors.map((key) => {
     const value = north.factors[key];
     const relief = (key === 'nadi' || key === 'bhakoot') && north.exceptions[key];
     // matching/factors: maximum is supportive, zero invites care unless softened.
-    return check(value === north.maxima[key] ? 'Supportive' : value === 0 && !relief ? 'Take care' : 'Steady');
+    return {
+      factor: key,
+      ...check(value === north.maxima[key] ? 'Supportive' : value === 0 && !relief ? 'Take care' : 'Steady'),
+      ...(key === 'nadi' && { sameNadi: value === 0 }),
+      ...(key === 'gana' && temperament && { temperament }),
+    };
   }) : [];
   const additional = north?.mars.known ? {
     ...band(north.mars.difference ? 'Take care' : north.mars.balanced ? 'Supportive' : 'Steady'),

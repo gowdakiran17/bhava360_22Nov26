@@ -1,14 +1,11 @@
 import { consumerStorageKey } from '../apps/web/lib/consumer-device';
 import { mkdir } from 'node:fs/promises';
-import { execFile, spawn } from 'node:child_process';
-import { promisify } from 'node:util';
+import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { once } from 'node:events';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { catalogue } from '../packages/i18n/src';
-import type { CompatibilityDTO } from '../apps/api/src/consumer/compatibility';
-import { compatibilityPeople } from '../tests/compatibility/fixtures';
 
 const dir = 'artifacts/screens/S10';
 const phone = { width: 390, height: 844 };
@@ -84,23 +81,27 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
   }
 }
 
-test('live Compatibility changes with the pair through the consumer proxy', async ({ page, context }) => {
+test('live spec flows use synthetic profiles, refetch, and support both themes and locales', async ({ page, context }, testInfo) => {
   test.setTimeout(180000);
   const c = catalogue('en');
   const child = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts', '--request-in-app'], {
     env: { ...process.env, APP_ENV: 'test' },
     stdio: ['pipe', 'pipe', 'inherit'],
   });
+  const requests = monitorRequests(page);
+  const family = '/more/me/family?lang=en';
+  const compatibility = '/more/compatibility?lang=en';
+  async function shot(name: string, theme: string) {
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: testInfo.outputPath(name + '-' + theme + '-390x844.png'), scale: 'css' });
+  }
   try {
     const lines = createInterface({ input: child.stdout });
     await Promise.race([
       once(lines, 'line'),
       once(child, 'exit').then(() => { throw new Error('Local fixture exited before login'); }),
     ]);
-    await page.goto('/more?lang=en');
-    const entry = page.getByRole('link', { name: c.compatOpen });
-    await expect(entry).toHaveAttribute('href', '/more/compatibility?lang=en');
-    await entry.click();
+    await page.goto(compatibility);
     await expect(page.getByRole('link', { name: c.signIn })).toBeVisible();
 
     const req = context.request;
@@ -109,275 +110,102 @@ test('live Compatibility changes with the pair through the consumer proxy', asyn
     const requested = await req.post('/consumer/otp/request', { headers, data: login });
     expect(requested.status()).toBe(202);
     const { test_code: code } = await requested.json();
-    const auth = await req.post('/consumer/otp/verify', { headers, data: { ...login, code } });
-    expect(auth.status()).toBe(200);
+    expect((await req.post('/consumer/otp/verify', { headers, data: { ...login, code } })).status()).toBe(200);
 
-    const [seeded] = await (await req.get('/consumer/profiles')).json();
-    type Person = (typeof compatibilityPeople)[number];
-    async function saveProfile(person: Person, id?: string) {
-      const [place] = await (await req.get('/consumer/places?q=' + person.city)).json();
-      const saved = await req.fetch('/consumer/profiles' + (id ? '/' + id : ''), {
-        method: id ? 'PATCH' : 'POST', headers,
-        data: { display_name: person.name, place_id: place.id,
-          local_date: person.date, local_time: person.time, time_precision: 'known',
-          relation: id ? 'self' : 'other', adult_permission: true },
-      });
-      expect(saved.status()).toBe(200);
-      return (await saved.json()).id as string;
+    // Clear the pre-existing rows from this test's disposable account. Create the
+    // spec's Asha explicitly so the seeded birth date is never rendered.
+    const seed: { id: string }[] = await (await req.get('/consumer/profiles')).json();
+    for (const { id } of seed) expect((await req.delete('/consumer/profiles/' + id, { headers })).ok()).toBe(true);
+    async function create(name: string, date: string, time: string | null, city: string, relation: string) {
+      const [place] = await (await req.get('/consumer/places?q=' + city)).json();
+      const response = await req.post('/consumer/profiles', { headers, data: {
+        display_name: name, place_id: place.id, local_date: date, local_time: time,
+        time_precision: time ? 'known' : 'unknown', relation, adult_permission: true,
+      } });
+      expect(response.status()).toBe(200);
+      return (await response.json()).id as string;
     }
-    const asha = await saveProfile(compatibilityPeople[0], seeded.id);
-    expect((await req.get('/consumer/compatibility?a=' + asha + '&b=' + asha)).status()).toBe(409);
-    expect((await req.post('/consumer/profiles/' + asha + '/switch', { headers })).status()).toBe(200);
-    await page.reload();
-    await expect(page.getByText(c.compatPairEmpty)).toBeVisible();
-    await page.getByRole('button', { name: c.birthPreview, exact: true }).click();
-    const preview = page.getByRole('dialog', { name: c.birthPreview });
-    const partner = compatibilityPeople[1];
-    async function selectDate(date: string) {
-      const [year, month, day] = date.split('-');
-      await preview.getByRole('combobox', { name: c.peopleYear, exact: true }).selectOption(year);
-      await preview.getByRole('combobox', { name: c.peopleMonth, exact: true }).selectOption(String(Number(month)));
-      await preview.getByRole('combobox', { name: c.peopleDay, exact: true }).selectOption(String(Number(day)));
-    }
+    const asha = await create('Asha', '1999-01-20', '14:00', 'Bengaluru', 'self');
+    const ravi = await create('Ravi', '1985-08-03', '14:10', 'Mysuru', 'partner');
+    const kabir = await create('Kabir', '1978-06-09', '07:15', 'Mumbai', 'child');
+    expect((await req.post('/consumer/profiles/' + asha + '/switch', { headers })).ok()).toBe(true);
+    const pairing = await req.get('/consumer/compatibility?partner=' + ravi);
+    expect(pairing.ok()).toBe(true);
+    expect(pairing.headers()['cache-control']).toBe('no-store');
+    expect((await pairing.json()).feed.checks.map((check: { factor: string }) => check.factor))
+      .toEqual(['varna', 'bhakoot', 'nadi', 'vashya', 'tara', 'yoni', 'graha-maitri', 'gana']);
 
-    await selectDate(partner.date);
-    await preview.getByLabel(c.peopleBirthPlace).fill(partner.city);
-    await preview.getByRole('button', { name: new RegExp('^' + partner.city) }).click();
-    await preview.getByLabel(c.birthPreviewPermission).check();
-    const submitPreview = preview.getByRole('button', { name: c.birthPreviewSubmit });
-    await expect(submitPreview).toBeDisabled();
-    const [hour, minute] = partner.time.split(':').map(Number);
-    await preview.getByRole('combobox', { name: c.peopleHour, exact: true }).selectOption(String(hour % 12 || 12));
-    await preview.getByRole('combobox', { name: c.peopleMinute, exact: true }).selectOption(String(minute));
-    await preview.getByRole('combobox', { name: c.peopleMeridiem, exact: true }).selectOption(hour < 12 ? 'AM' : 'PM');
-    await preview.getByRole('combobox', { name: c.peopleMonth, exact: true }).selectOption('2');
-    await preview.getByRole('combobox', { name: c.peopleDay, exact: true }).selectOption('31');
-    await expect(preview.getByRole('alert')).toHaveText(c.peopleInvalidDate);
-    await expect(submitPreview).toBeDisabled();
-    await selectDate(partner.date);
-    const previewRequest = page.waitForResponse(response => response.request().method() === 'POST' &&
-      new URL(response.url()).pathname === '/consumer/compatibility');
-    await submitPreview.click();
-    const transient = await previewRequest;
-    expect(transient.status()).toBe(200);
-    expect(transient.headers()['cache-control']).toBe('no-store');
-    const result = await transient.json();
-    expect(Object.keys(result)).toEqual(['feed']);
-    await expect(preview).toContainText(result.feed.overview);
-    expect(await page.evaluate(({ date, city }) =>
-      Object.values(localStorage).some(value => value.includes(date) || value.includes(city)), partner)).toBe(false);
-    await page.keyboard.press('Escape');
-    await expect(page.getByText(c.compatPairEmpty)).toBeVisible();
-    expect(await (await req.get('/consumer/profiles')).json()).toHaveLength(1);
-
-    await page.goto('/more/baby-names?lang=en');
-    await page.getByRole('button', { name: c.birthPreview, exact: true }).click();
-    const childFixture = compatibilityPeople[2];
-    await selectDate(childFixture.date);
-    await preview.getByText(c.peopleUnknown, { exact: true }).click();
-    await preview.getByLabel(c.peopleBirthPlace).fill(childFixture.city);
-    await preview.getByRole('button', { name: new RegExp('^' + childFixture.city) }).click();
-    await preview.getByLabel(c.birthPreviewPermission).check();
-    const namesRequest = page.waitForResponse(response => response.request().method() === 'POST' &&
-      new URL(response.url()).pathname === '/consumer/baby-names');
-    await preview.getByRole('button', { name: c.birthPreviewSubmit }).click();
-    const names = await namesRequest;
-    expect(names.status()).toBe(200);
-    expect(names.headers()['cache-control']).toBe('no-store');
-    const namesData = await names.json();
-    expect(Object.keys(namesData)).toEqual(['feed']);
-    expect(namesData.feed.dueStars.length).toBeGreaterThan(0);
-    await expect(preview.locator('li').first()).toBeVisible();
-    expect(await page.evaluate(({ date }) => Object.values(localStorage).some(value => value.includes(date)), childFixture))
-      .toBe(false);
-    expect(await (await req.get('/consumer/profiles')).json()).toHaveLength(1);
-    await page.goto('/more/compatibility?lang=en');
-
-    const ravi = await saveProfile(compatibilityPeople[1]);
-    // Fixture writes use the API directly, outside the browser's mutation handler.
-    await page.evaluate(key => localStorage.removeItem(key), consumerStorageKey);
-    expect((await req.get('/consumer/compatibility?a=' + asha + '&b=00000000-0000-4000-a000-000000000000')).status()).toBe(404);
-
-    const requests = monitorRequests(page);
-    const response = await req.get('/consumer/compatibility?a=' + asha + '&b=' + ravi);
-    expect(response.status()).toBe(200);
-    expect(response.headers()['cache-control']).toBe('no-store');
-    const data = await response.json();
-    expect(data.partners.map((person: { id: string }) => person.id)).toEqual([asha, ravi]);
-    const raviIdea = data.feed.ideas[0].sentence;
-    const raviBands = data.feed.checks.map((item: { band: string }) => item.band);
     for (const theme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      const previous = requests.length;
-      await page.reload();
-      await expect(page.locator('.compat-ideas')).toContainText(raviIdea);
-      expect(requests.slice(previous).filter(item => item === 'GET /consumer/compatibility'))
-        .toHaveLength(theme === 'light' ? 1 : 0);
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Match for Asha & Ravi');
-      await expect(page.getByRole('heading', { name: data.feed.band })).toBeVisible();
-      await expect(page.locator('.compat-ideas')).toContainText(raviIdea);
-      await expect(page.getByText(c.compatAshaBirth, { exact: true })).toBeVisible();
-      await expect(page.getByText(c.compatRaviBirth, { exact: true })).toBeVisible();
-      await expect(page.getByRole('navigation').getByRole('link', { name: c.navMore })).toHaveAttribute('aria-current', 'page');
-      await expect(page.locator('.compat-check')).toHaveCount(8);
-      await expect(page.locator('.compat-shell .ai-badge')).toHaveCount(0);
-      const helpHeading = page.getByRole('heading', { name: c.compatHelp });
-      expect(await helpHeading.evaluate((el) => getComputedStyle(el, '::before').content)).toBe('none');
-      await expect(page.locator('.compat-content')).not.toContainText(/\b(?:Gana|Manglik|Best months)\b|\p{Nd}+\s*\/\s*\p{Nd}+|\p{Nd}\s*%/iu);
-      await page.evaluate(() => document.fonts.ready);
-      await checkAccessibility(page);
-      const path = dir + '/compat-live-en-' + theme;
-      await page.screenshot({ path: path + '-390x844.png' });
-      await page.screenshot({
-        path: path + '-full.png', fullPage: true,
-        style: '.compat-shell { position: relative; } .compat-shell .bottom-nav.floating { position: absolute; }',
-      });
-    }
-    await expect(page.locator('.compat-back')).toHaveAttribute('href', '/more?lang=en');
-    const temperament = page.getByRole('button', { name: c.compatTemperament, exact: false });
-    await expect(temperament).not.toContainText(data.feed.checks[7].sentence);
-    await temperament.click();
-    const detail = page.getByRole('dialog', { name: c.compatTemperament, exact: true });
-    await expect(detail.locator('.compat-band')).toHaveText(data.feed.checks[7].band);
-    await expect(detail.getByText(data.feed.checks[7].sentence)).toBeVisible();
-    await detail.getByRole('button', { name: c.closeSheet }).click();
-    await expect(temperament).toBeFocused();
-    await expect(page.locator('main')).not.toContainText(c.comingSoon);
+      await page.goto(compatibility + '&a=' + asha + '&b=' + ravi);
+      await expect(page.getByRole('heading', { name: c.moreCompatibility })).toHaveCount(1);
+      await expect(page.locator('legend')).toHaveText([c.matchFirst, c.matchSecond]);
+      await expect(page.getByRole('heading', { name: c.matchKnow })).toBeVisible();
+      await shot('compatibility', theme);
+      await page.getByRole('button', { name: c.matchCheck, exact: true }).click();
+      await expect(page.getByTestId('AppBar')).toContainText('Asha & Ravi');
+      await expect(page.locator('.cf-row h2')).toHaveText([
+        c.matchVarna, c.matchVashya, c.matchTara, c.matchYoni,
+        c.matchMaitri, c.matchGana, c.matchBhakoot, c.matchNadi,
+      ]);
+      await expect(page.locator('main')).not.toContainText(/\b(?:points|scores)\b|\p{Nd}+\s*%/iu);
+      await shot('result', theme);
+      for (const [trigger, section, key] of [
+        [c.matchNadi, c.matchNadiPart, 'nadi'], [c.matchGana, c.matchGanaPart, 'gana'],
+      ]) {
+        await page.getByRole('button', { name: trigger, exact: true }).click();
+        await expect(page.getByText(section, { exact: true })).toBeVisible();
+        await expect(page.getByRole('heading', { name: c.homeWhatMayHelp })).toBeVisible();
+        await shot(key, theme);
+        await page.getByRole('button', { name: c.dsBack, exact: true }).click();
+      }
 
-    const meera = await saveProfile(compatibilityPeople[2]);
+      await page.goto(family);
+      await expect(page.getByRole('heading', { name: c.familyFriends })).toHaveCount(1);
+      await expect(page.getByRole('button', { name: /Kabir/ })).toBeVisible();
+      await shot('family', theme);
+      const study = page.waitForResponse(response => response.url().includes('/consumer/home?') &&
+        new URL(response.url()).searchParams.get('area') === 'study');
+      await page.getByRole('button', { name: /Kabir/ }).click();
+      await expect(page.getByTestId('AppBar')).toContainText('Kabir’s day');
+      expect((await study).ok()).toBe(true);
+      await expect(page.locator('.cf-row h2')).toHaveText([c.familyStudy, c.familySports, c.familyVisit]);
+      await shot('family-day', theme);
+      expect(requests).toContain('POST /consumer/profiles/' + kabir + '/switch');
+      await page.getByRole('button', { name: 'Compare with Asha' }).click();
+      await page.getByRole('button', { name: c.matchCheck, exact: true }).click();
+      await expect(page.getByTestId('AppBar')).toContainText('Kabir & Asha');
+      await page.getByTestId('AppBar').getByRole('button', { name: 'Kabir' }).click();
+      await page.getByRole('dialog').getByRole('button', { name: /Asha/ }).click();
+      await expect(page.getByTestId('AppBar').getByRole('button', { name: 'Asha' })).toBeVisible();
+      await expect(page.getByTestId('AppBar')).not.toContainText('Kabir & Asha');
+    }
+
+    expect((await req.delete('/consumer/profiles/' + kabir, { headers })).ok()).toBe(true);
+    await create('Dev', '1995-01-05', null, 'Chennai', 'friend');
     await page.evaluate(key => localStorage.removeItem(key), consumerStorageKey);
-    await page.reload();
-    await expect(page.locator('.compat-pair')).toBeVisible();
-    if (await page.locator('.compat-pair').getByText('Ravi', { exact: true }).count() === 0) {
-      await page.getByRole('button', { name: c.compatChangeProfiles }).click();
-      await page.getByRole('region', { name: c.compatSecondProfile }).getByRole('button', { name: /Ravi/ }).click();
-      await expect(page.locator('.compat-ideas')).toContainText(raviIdea);
-    }
-    await page.getByRole('button', { name: c.compatChangeProfiles }).click();
-    const first = page.getByRole('region', { name: c.compatFirstProfile });
-    const changedFirst = await req.get('/consumer/compatibility?a=' + meera + '&b=' + ravi);
-    expect(changedFirst.status()).toBe(200);
-    const firstBands = (await changedFirst.json()).feed.checks.map((item: { band: string }) => item.band);
-    expect(firstBands).not.toEqual(raviBands);
-    await first.getByRole('button', { name: /Meera/ }).click();
-    await expect(page.locator('.compat-check .compat-band')).toHaveText(firstBands);
-    await page.getByRole('button', { name: c.compatChangeProfiles }).click();
-    await first.getByRole('button', { name: /Asha/ }).click();
-    await expect(page.locator('.compat-check .compat-band')).toHaveText(raviBands);
-
-    await page.getByRole('button', { name: c.compatChangeProfiles }).click();
-    const second = page.getByRole('region', { name: c.compatSecondProfile });
-    await expect(second.getByRole('button', { name: /Asha/ })).toHaveCount(0);
-    // The preselected pair may already have loaded Meera before Ravi was chosen.
-    const changedResponse = await req.get('/consumer/compatibility?a=' + asha + '&b=' + meera);
-    expect(changedResponse.status()).toBe(200);
-    const changedData = await changedResponse.json();
-    await second.getByRole('button', { name: /Meera/ }).click();
-    expect(changedData.feed.checks.map((item: { band: string }) => item.band)).not.toEqual(raviBands);
-    await expect(page.getByRole('heading', { name: changedData.feed.band })).toBeVisible();
-    await expect(page.locator('.compat-check .compat-band')).toHaveText(
-      changedData.feed.checks.map((item: { band: string }) => item.band),
-    );
-    await expect(page.locator('.compat-ideas')).toContainText(changedData.feed.ideas[0].sentence);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Match for Asha & Meera');
-
-    await page.getByRole('button', { name: c.compatSwap }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Match for Meera & Asha');
-
-    // A stale response for another active profile must never be displayed.
-    await page.route('**/consumer/compatibility?*', async (route) => {
-      const response = await route.fetch();
-      await route.fulfill({
-        response,
-        json: { ...(await response.json()), profileId: asha, feed: { band: 'STALE BAND' } },
-      });
-    }, { times: 1 });
-    await page.getByTestId('AppBar').getByRole('button', { name: /Asha/ }).click();
-    await page.getByRole('dialog', { name: c.dsSwitch }).getByRole('button', { name: /Meera/ }).click();
-    await expect(page.getByTestId('AppBar').getByRole('button', { name: /Meera/ })).toBeVisible();
-    await expect(page.locator('.compat-pair')).toBeVisible();
-    await expect(page.getByText('STALE BAND')).toHaveCount(0);
-    expect(requests).toContain('POST /consumer/profiles/' + meera + '/switch');
+    await page.goto(family);
+    await expect(page.getByText(c.familyUnknown, { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: /Dev/ }).click();
+    await expect(page.getByRole('link', { name: c.homeV13AddTime })).toBeVisible();
+    await expect(page.getByTestId('AppBar')).toContainText('Dev’s day');
+    await context.setOffline(true);
+    await expect(page.getByRole('status').filter({ hasText: c.offlineTitle })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Switch to Dev' })).toBeDisabled();
+    await expect(page.getByTestId('AppBar')).toContainText('Dev’s day');
+    await context.setOffline(false);
 
     for (const locale of ['kn', 'hi'] as const) {
-      const language = catalogue(locale);
-      await page.goto('/more/compatibility?lang=' + locale);
+      const copy = catalogue(locale);
+      await page.goto('/more/compatibility?lang=' + locale + '&a=' + asha + '&b=' + ravi + '&view=result');
+      await expect(page.getByText(copy.matchEight, { exact: true })).toBeVisible();
       await expect(page.locator('main')).toHaveAttribute('lang', locale);
-      await expect(page.getByText(language.compatGlance)).toBeVisible();
-      await expect(page.locator('.compat-glance h2')).toHaveText(locale === 'kn' ? /\p{Script=Kannada}/u : /\p{Script=Devanagari}/u);
+      await expect(page.getByRole('button', { name: copy.matchNadi })).toBeVisible();
+      await page.goto('/more/me/family?lang=' + locale);
+      await expect(page.getByText(copy.familyIntro, { exact: true })).toBeVisible();
     }
   } finally {
     child.stdin.end();
     if (child.exitCode === null) await once(child, 'exit');
   }
 });
-
-for (const locale of ['en', 'kn', 'hi'] as const) {
-  test(`signed-in Compatibility cards in ${locale} with both themes`, async ({ page }) => {
-    const c = catalogue(locale);
-    // Use the consumer builder with synthetic inputs and no database. The TSX
-    // process resolves the workspace package exports used by the engines.
-    const { stdout } = await promisify(execFile)(process.execPath, ['--import', 'tsx', '-e', `
-      const { resolveBirth } = require('./packages/core/src');
-      const { buildCompatibility } = require('./apps/api/src/consumer/compatibility');
-      const [asha, ravi] = JSON.parse(process.argv[1]).map(({ date, time, ...person }) => {
-        const timeZone = 'Asia/Kolkata';
-        return { ...person, id: person.name, timeZone, timePrecision: 'known',
-          birthInstantUtc: resolveBirth(date, time, timeZone) };
-      });
-      const modules = { western: true, numerology: true };
-      const read = (second) => buildCompatibility(asha, [asha, second], process.argv[2], new Set(),
-        true, 'test', null, undefined, undefined, modules);
-      Promise.all([read(ravi), read({ ...ravi, timePrecision: 'unknown' })])
-        .then(results => process.stdout.write(JSON.stringify(results)));
-    `, JSON.stringify(compatibilityPeople.slice(0, 2)), locale]);
-    const readings: [CompatibilityDTO, CompatibilityDTO] = JSON.parse(stdout);
-    let reading = readings[0];
-    await page.route('**/consumer/session', route => route.fulfill({ json: { active_profile_id: reading.profileId } }));
-    await page.route('**/consumer/profiles', route => route.fulfill({
-      json: reading.partners.map(({ id, name }) => ({ id, display_name: name })),
-    }));
-    await page.route('**/consumer/compatibility?*', route => route.fulfill({
-      headers: { 'cache-control': 'no-store' }, json: reading,
-    }));
-
-    for (const theme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.goto('/more/compatibility?lang=' + locale);
-      await expect(page.locator('.compat-check .compat-band')).toHaveCount(8);
-      await expect(page.locator('.compat-western .compat-band')).toHaveCount(3);
-      await expect(page.locator('.compat-numerology .compat-band')).toHaveCount(1);
-      await expect(page.locator('.compat-mars .compat-band')).toHaveCount(1);
-      await expect(page.locator('main')).not.toContainText(c.comingSoon);
-      await page.evaluate(() => document.fonts.ready);
-      await checkAccessibility(page);
-      await page.screenshot({ path: `${dir}/compat-live-cards-${locale}-${theme}.png`, fullPage: true });
-      for (const title of [c.compatTemperament, c.compatMoon, c.compatAdditionalCheck, c.compatLifePair]) {
-        const trigger = title === c.compatLifePair
-          ? page.getByRole('region', { name: title }).getByRole('button')
-          : page.getByRole('button', { name: title, exact: false });
-        await trigger.click();
-        const detail = page.getByRole('dialog', { name: title, exact: true });
-        await expect(detail.locator('.compat-band')).toBeVisible();
-        await detail.getByRole('button', { name: c.closeSheet }).click();
-      }
-    }
-
-    reading = readings[1];
-    await page.evaluate(key => localStorage.removeItem(key), consumerStorageKey);
-    await page.reload();
-    const birthTimeNote = c.compatBirthTimeNeeded.replace('{pair}', 'Ravi');
-    await expect(page.locator('.compat-section').filter({ has: page.getByRole('heading', { name: c.compatVedic }) }))
-      .toContainText(birthTimeNote);
-    await expect(page.locator('.compat-section').filter({ has: page.getByRole('heading', { name: c.compatMars }) }))
-      .toContainText(birthTimeNote);
-    const moon = page.getByRole('button', { name: c.compatMoon, exact: false });
-    await expect(moon).not.toContainText(birthTimeNote);
-    await moon.click();
-    const moonDetail = page.getByRole('dialog', { name: c.compatMoon, exact: true });
-    await expect(moonDetail).toContainText(birthTimeNote);
-    await page.keyboard.press('Escape');
-    await expect(page.locator('.compat-western .compat-band')).toHaveCount(2);
-    await expect(page.locator('.compat-numerology .compat-band')).toHaveCount(1);
-  });
-}

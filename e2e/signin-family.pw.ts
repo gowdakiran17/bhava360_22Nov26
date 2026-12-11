@@ -183,7 +183,7 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     await page.getByRole('button', { name: c['fig.onboarding.consent.12'] }).click();
     await page.getByRole('button', { name: c['fig.onboarding.allow-reminders.4'] }).click();
     await pickWork(page);
-    await expect(page.locator('.v14-profile')).toContainText('Asha');
+    await expect(page.locator('.home-story .prof')).toContainText('Asha');
     expect(
       (await context.cookies()).find(
         ({ name }) => name === '__Host-bhava-consumer',
@@ -267,7 +267,7 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     expect(response.ok()).toBe(true);
     // A correct switch can still yield the same plain reading on a given day.
     expect(await response.json()).toMatchObject({ profileId: ravi.id, name: 'Test Ravi' });
-    await expect(page.locator('.v14-profile')).toContainText('Test Ravi');
+    await expect(page.locator('.home-story .prof')).toContainText('Test Ravi');
     await expect(reading).toBeVisible({ timeout: 30000 });
     for (const colorScheme of themes) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
@@ -280,7 +280,7 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
       .getByRole('listitem')
       .filter({ has: page.getByText('Asha', { exact: true }) });
     await ashaRow.getByRole('button', { name: c.peopleSwitch }).click();
-    await expect(page.locator('.v14-profile')).toContainText('Asha');
+    await expect(page.locator('.home-story .prof')).toContainText('Asha');
     await expect(reading).toHaveText(asha, { useInnerText: true });
 
     await page.getByRole('button', { name: c.peopleAdd }).click();
@@ -295,7 +295,7 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     );
     await expect(capped.getByRole('checkbox')).toBeChecked();
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
-    await page.goto('/more/me/family?lang=kn');
+    await page.goto('/more/me/family?lang=kn&add=1');
     await expect(
       page.getByRole('form', { name: catalogue('kn').meAddProfile }),
     ).toBeVisible();

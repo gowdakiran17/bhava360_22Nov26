@@ -16,6 +16,12 @@ export function latinLetters(value: string) {
   return letters;
 }
 
+export class UnsupportedNameCharacter extends RangeError {
+  constructor(readonly character: string) {
+    super('Name character cannot be transliterated');
+  }
+}
+
 /** A preview is never passed to a letter map by this function. */
 export function previewNumerologyName(value: string, script: 'hi' | 'kn') {
   const { scheme, scripts } = catalogue().transliteration;
@@ -29,7 +35,9 @@ export function previewNumerologyName(value: string, script: 'hi' | 'kn') {
       let consonant = s.consonants[c],
         vowel = 'A';
       if (chars[i + 1] === s.nukta) {
-        consonant = s.nukta_consonants[c] ?? invalid();
+        const combined = s.nukta_consonants[c];
+        if (!combined) throw new UnsupportedNameCharacter(c + s.nukta);
+        consonant = combined;
         i++;
       }
       if (chars[i + 1] === s.virama) {
@@ -41,7 +49,7 @@ export function previewNumerologyName(value: string, script: 'hi' | 'kn') {
     } else if (s.vowels[c]) spelling += s.vowels[c];
     else if (s.marks[c] && /[A-Z]$/.test(spelling)) spelling += s.marks[c];
     else if (separator.test(c)) spelling += c;
-    else invalid();
+    else throw new UnsupportedNameCharacter(c);
   }
   latinLetters(spelling);
   return { scheme, script, spelling, requiresConfirmation: true } as const;

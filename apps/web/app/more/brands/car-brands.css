@@ -158,6 +158,7 @@
 .car-steps strong { margin-top: 2px; }
 .car-chain span:last-child { flex-basis: 100%; }
 .car-chain { column-gap: 8px; }
+.car-person, .car-star-label { text-transform: none; }
 .car-results h2::first-letter { text-transform: uppercase; }
 .car-list .car-note { margin: 0 2px; }
 .car-rules svg, .car-care svg { vertical-align: middle; }

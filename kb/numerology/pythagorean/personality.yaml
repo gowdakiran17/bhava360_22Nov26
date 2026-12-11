@@ -16,6 +16,8 @@ strength_notes: []
 exceptions: []
 traditions_differ:
 - profile: numerology-editorial-v1
+  note: This report counts Y as a consonant. Some schools classify it by pronunciation.
+- profile: numerology-editorial-v1
   note: Preserve a master input or intermediate digit sum at every component and final reduction, including cycles.
     Schools can differ on which stages preserve masters.
 sources:

@@ -13,11 +13,21 @@ import './car-brands.css';
 type Copy = ReturnType<typeof brandsCatalogue>;
 type Text = (key: BrandsKey, fields?: Record<string, string | number>) => string;
 const bands = ['supportive', 'steady', 'take_care'] as const;
-const bandLabels = { supportive: 'brandsSupportive', steady: 'brandsSteady', take_care: 'brandsTakeCarePill' } as const;
-const longLabels = { ...bandLabels, supportive: 'brandsV3BandSupportive', steady: 'brandsV3BandSteady' } as const;
+const bandLabels = { supportive: 'brandsV3Supportive', steady: 'brandsSteady', take_care: 'brandsV3TakeCare' } as const;
 const popular = new Set(['maruti', 'tata-motors', 'mahindra', 'hyundai', 'toyota', 'kia', 'honda', 'mg', 'suzuki', 'skoda']);
 const toggleKey = 'car-brands-v3:view';
+// Hindi house placements and rulership clauses take the oblique ordinal.
+function obliqueOrdinal(copy: Copy, locale: Locale, house: number) {
+  const value = ordinal(copy.common, house);
+  return locale === 'hi' && value ? value.replace(/वाँ$/u, 'वें').replace(/ा$/u, 'े') : value;
+}
+
 const area = (t: Text, n: number) => t(('brandsV3Area' + n) as BrandsKey);
+
+function relationshipArea(t: Text, locale: Locale, house: number) {
+  return locale === 'hi' && (house === 1 || house === 3 || house === 9 || house === 11)
+    ? t(`brandsV3Area${house}Oblique`) : area(t, house);
+}
 
 export function carText(copy: Copy): Text {
   return (key, fields = {}) => copy.text(key).replace(/\{(\w+)\}/g, (source, field: string) =>
@@ -119,8 +129,7 @@ export function ComfortCompactRow({ comfort, locale, href }: {
   if (comfort?.state !== 'shown') return null;
   return <a className="car-card car-comfort-link" href={href}>
     <GlyphIcon name="car" size={18} />
-    <span><strong>{t('brandsV3ComfortCompact')}</strong><small>{t(comfortCompact[comfort.band])}</small></span>
-    <Pill band={comfort.band}>{t(bandLabels[comfort.band])}</Pill>
+    <span><strong>{t('brandsV3ComfortCompact', { band: t(bandLabels[comfort.band]) })}</strong><small>{t(comfortCompact[comfort.band])}</small></span>
   </a>;
 }
 
@@ -189,7 +198,7 @@ export function CarList({ locale, name, rows, base, href, rising, sample, comfor
   const houseTitle = (n: number) => t('brandsYourHouse', { n: ordinal(copy.common, n) });
   const row = ({ name, slug, band, house, hit, star }: CarRow) => {
     const subtitle = house ? t(hit === 'sign' ? 'brandsV3RowTouches' : 'brandsV3RowLights', {
-      area: byArea && !search ? t('brandsV3ThisArea') : area(t, house),
+      area: byArea && !search ? t('brandsV3ThisArea') : relationshipArea(t, locale, house),
     }) : '';
     const showStar = star && (!house || byArea && !search);
     return <a className="car-row" href={href(base + '/' + slug)} onClick={() => {
@@ -202,7 +211,7 @@ export function CarList({ locale, name, rows, base, href, rising, sample, comfor
   };
   return <div className="car-list">
     <section className="car-hero">
-      <div className="car-eyebrow">{t('brandsV3For', { name })}{rising && ' · ' + t('brandsV3Rising', { sign: copy.common[`chart${rising}`] })}</div>
+      <div className="car-eyebrow car-person">{t('brandsV3For', { name })}{rising && ' · ' + t('brandsV3Rising', { sign: copy.common[`chart${rising}`] })}</div>
       <h2>{t('brandsV3ListTitle')}</h2><p>{t(hasBands ? 'brandsV3ListLead' : 'brandsV3NoTimeList')}</p>
       {hasBands && <div className="car-pills">{bands.map((band, index) => grouped[index].length > 0 &&
         <Pill key={band} band={band}>{grouped[index].length} {t(bandLabels[band])}</Pill>)}</div>}
@@ -236,7 +245,7 @@ export function CarList({ locale, name, rows, base, href, rising, sample, comfor
           {selected === 'all' && <RowGroup title={t('brandsV3Popular')} sub={t('brandsV3PopularSub')}
             entries={grouped.flat().filter(entry => popular.has(entry.slug))} row={row} t={t} />}
           {bands.map((band, index) => (selected === 'all' || selected === band) && <RowGroup key={band}
-            title={t(band === 'supportive' ? longLabels[band] : bandLabels[band])} sub={band === 'take_care' ? t('brandsV3CareSub') : undefined}
+            title={t(band === 'supportive' ? 'brandsV3BandSupportive' : bandLabels[band])} sub={band === 'take_care' ? t('brandsV3CareSub') : undefined}
             count entries={grouped[index]} limit={selected === 'all' ? 4 - index : undefined} row={row} t={t} />)}
         </>}
     </div>
@@ -292,8 +301,8 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain, ai
   const t = carText(copy);
   const { name, sound, star, pada, sign, activation } = reading;
   const lord = c[`chart${reading.lord}`];
-  const ord = (house: number) => ordinal(c, house);
-  const houseTitle = (house: number) => t('brandsYourHouse', { n: ord(house) });
+  const ord = (house: number) => obliqueOrdinal(copy, locale, house);
+  const houseTitle = (house: number) => t('brandsYourHouse', { n: ordinal(c, house) });
   const lordHouse = activation?.lord.house ?? 0;
   const rules = activation?.lord.via?.rules ?? activation?.lord.rules ?? [];
   const via = activation?.lord.via?.planet;
@@ -301,6 +310,7 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain, ai
     list: new Intl.ListFormat(locale).format(rules.map(n => t('brandsV3HouseOrder', { n: ord(n) }))), via: via ? c[`chart${via}`] : '',
   }) : '';
   const house = activation?.house ?? 0;
+  const location = activation ? whereKeys[activation.hit] : null;
   const care = activation?.care?.[0];
   const fields = { name, sound, star, lord, n: ord(house), sign: c[`chart${sign}`],
     planet: activation?.planets[0] ? c[`chart${activation.planets[0].planet}`] : lord };
@@ -318,19 +328,20 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain, ai
     <span className="car-eyebrow">{t(label)}</span><strong>{title}</strong><p>{body}</p>
   </li>;
   const gate = activation?.gateDetail;
+  const contactKeys = { venus_sign: 'brandsV3GateSharesVenus', near_venus: 'brandsV3GateNear', fourth: 'brandsV3NearFourth' } as const;
   const meaning = (n: number, body: string) => <div className="car-meaning" key={n + body}>
     <b>{n}</b><div><strong>{fullArea(n)}</strong><p>{body}</p></div>
   </div>;
   return <article className="car-detail">
     <section className="car-hero">
       <div className="car-hero-meta">{activation
-        ? <><Pill band={activation.band}>{t(longLabels[activation.band])}</Pill><span>{t('brandsV3For', { name: person })}</span></>
+        ? <><Pill band={activation.band}>{t('brandsV3NameMatch', { band: t(bandLabels[activation.band]) })}</Pill><span>{t('brandsV3For', { name: person })}</span></>
         : <span className="car-time-prompt">{t('brandsV3NoTimePill')}</span>}</div>
       <h2>{activation ? t(activation.hit === 'sign' && !care ? 'brandsV3HeadSign'
-        : (care ? `brandsV3HeadCare.${house}` : `brandsV3Head.${house}`) as BrandsKey, { name, area: area(t, house) })
+        : (care ? `brandsV3HeadCare.${house}` : `brandsV3Head.${house}`) as BrandsKey, { name, area: relationshipArea(t, locale, house) })
         : t('brandsV3NoTimeHead', fields)}</h2>
-      <p>{activation ? t(care ? 'brandsV3CarePlace' : 'brandsV3Lead', {
-        ...fields, where: t(`brandsV3Where${whereKeys[activation.hit]}`, fields),
+      <p>{location ? t(care ? 'brandsV3CarePlace' : 'brandsV3Lead', {
+        ...fields, where: t(`brandsV3Where${location}`, fields),
         areas: house === 4 ? t('brandsV3Area4Lead') : fullArea(house),
       })
         : t('brandsV3NoTimeLead', fields)}{care && ' ' + t(careOccupies ? 'brandsV3LeadCare' : 'brandsV3CareAspectLead', { planet: c[`chart${care.planet}`] })}</p>
@@ -344,8 +355,10 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain, ai
       <ol className="car-card car-steps">
         {step('brandsV3StepName', t('brandsV3StepNameTitle', fields), reading.alias
           ? t('brandsV3StepAlias', { ...fields, alias: reading.alias }) : t('brandsV3StepNameBody'))}
-        {step('brandsV3StepStar', t('brandsV3StepStarTitle', { star, ord: ord(pada), pada }), activation ? starBody : t('brandsV3StarOnlyBody', { ...fields, flavour }))}
-        {activation ? step('brandsV3StepWhere', houseTitle(house), t(`brandsV3Land${whereKeys[activation.hit]}`, fields))
+        {step('brandsV3StepStar', t('brandsV3StepStarTitle', { star, ord: ordinal(c, pada) }), activation ? starBody : t('brandsV3StarOnlyBody', { ...fields, flavour }))}
+        {location ? step('brandsV3StepWhere', houseTitle(house), t(`brandsV3Land${location}`, {
+          ...fields, n: location === 'Cusp' ? ordinal(c, house) : fields.n,
+        }))
           : step('brandsV3StepWhere', t('brandsV3NoTimeStep3'), t('brandsV3NoTimeStep3Body'))}
         {activation && lordHouse > 0 && step('brandsV3StepGuide', t('brandsV3StepGuideTitle', { lord, n: ord(lordHouse) }),
           t('brandsV3StepGuideBody', { star, lord, n: ord(lordHouse), rules: rulesClause, areas: fullArea(lordHouse) }))}
@@ -365,17 +378,18 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain, ai
           {gate && <li data-pass="true">{t(gate.fourthLord.house === activation.venusHouse ? 'brandsV3Gate4Same' : 'brandsV3Gate4Other', {
             planet: c[`chart${gate.fourthLord.planet}`], n: ord(gate.fourthLord.house),
           })}</li>}
-          <li data-pass={!gate?.near}>{gate?.near ? t(activation.chart.placements.some(p => p.planet === gate.near && carHouse(p.sign, activation.chart.lagna) === 4)
-            ? 'brandsV3NearFourth' : 'brandsV3GateNear', { planet: c[`chart${gate.near}`] }) : t('brandsV3GateClear')}</li>
+          {gate?.contacts?.map(({ planet, placement }) => <li key={planet + placement}>
+            {t(contactKeys[placement], { planet: c[`chart${planet}`] })}
+          </li>)}
         </ul>
         <Pill band={{ comfortable: 'supportive', steady: 'steady', gentle: 'take_care' }[activation.gate] as CarBand}>
           {t(({ comfortable: 'brandsV3GateResultComfortable', steady: 'brandsV3GateResultSteady', gentle: 'brandsV3GateResultGentle' } as const)[activation.gate])}
         </Pill>
       </div></section>
-      <section className="car-card"><h3 className="car-eyebrow">{t('brandsV3InStar', { star })}</h3>
+      <section className="car-card"><h3 className="car-eyebrow car-star-label">{t('brandsV3InStar', { star })}</h3>
         {activation.planets.length ? activation.planets.map(p => <p key={p.planet}>{t('brandsV3PlanetLine', {
           planet: p.samePada ? t('brandsV3SameQuarter', { planet: c[`chart${p.planet}`] }) : c[`chart${p.planet}`], n: ord(p.house),
-        })} · {t(`brandsV3Planet${p.planet}`)}</p>) : <p>{t('brandsV3None', fields)}</p>}
+        })} · {t(`brandsV3Planet${p.planet}`)}</p>) : <p>{t('brandsV3None', { ...fields, n: ordinal(c, house) })}</p>}
       </section>
       <section><h2>{t('brandsV3MayBring', { name })}</h2><div className="car-card">
         <Bring icon="home2" title={area(t, house)}>{support(house)}</Bring>

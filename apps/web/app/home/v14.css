@@ -130,3 +130,5 @@
   flex: none;
   white-space: nowrap;
 }
+
+.v14-day .today-times > .today-heading { flex-wrap: wrap; }

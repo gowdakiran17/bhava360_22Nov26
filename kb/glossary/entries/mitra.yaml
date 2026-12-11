@@ -17,4 +17,5 @@ aliases: []
 reference_rules:
 - vedic.nakshatras.anuradha
 used_by:
+- numerology.ank-jyotish.check-personal-baby-name-ruler-compatibility
 - vedic.nakshatras.anuradha

@@ -18,31 +18,14 @@ import {
   birthPayload,
   initialFields,
   relations,
-  type Precision,
 } from './fields';
 
-type Profile = {
-  id: string;
-  display_name: string;
-  relation: string;
-  time_precision: Precision;
-  local_date?: string;
-  local_time?: string;
-  city?: string;
-};
+import { relationLabels, type FamilyProfile as Profile } from './family-display';
+
 type Session = { active_profile_id: string | null };
-const relationLabels = {
-  partner: 'peoplePartner',
-  parent: 'peopleParent',
-  sibling: 'peopleSibling',
-  child: 'peopleChild',
-  friend: 'peopleFriend',
-  other: 'peopleOther',
-  self: 'peopleSelf',
-} as const;
 type SheetKey = 'meEditBirth' | 'peopleInvite' | 'peopleRemove';
 
-export function Family({ locale }: { locale: Locale }) {
+export function Family({ locale, add = false }: { locale: Locale; add?: boolean }) {
   const c = catalogue(locale), t = onboardingCopy(locale);
   const accountCopy = accountPremiumCopy[locale];
   const [auth, setAuth] = useState<'loading' | 'in' | 'out' | 'error'>(
@@ -72,12 +55,12 @@ export function Family({ locale }: { locale: Locale }) {
         const session = await consumer<Session>(locale, 'session', {
           signal: abort.signal,
         });
-        const rows = await consumer<Profile[]>(locale, 'profiles?details=1', {
+        const rows = await consumer<Profile[]>(locale, 'profiles?places=1', {
           signal: abort.signal,
         });
         if (abort.signal.aborted) return;
         setActive(session.active_profile_id);
-        setProfiles(rows);
+        setProfiles(rows.map(row => ({ ...row, city: row.birth_city?.[locale] })));
         setAuth('in');
       } catch (failure) {
         if (!abort.signal.aborted)
@@ -91,6 +74,10 @@ export function Family({ locale }: { locale: Locale }) {
     void load();
     return () => abort.abort();
   }, [locale, revision]);
+
+  useEffect(() => {
+    if (add && auth === 'in') document.getElementById('family-profile-form')?.scrollIntoView();
+  }, [add, auth]);
 
   function update<K extends keyof typeof initialFields>(
     key: K,
