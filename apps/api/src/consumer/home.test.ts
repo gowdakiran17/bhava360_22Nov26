@@ -506,7 +506,8 @@ it.each(['money', 'love', 'study', 'health'] as const)('composes %s timing and a
   const options = { areas: [area], topics: [], area };
   const fixture = await buildHome(profile(0), 'today', 'en', new Set(), true, 'test', null, now, undefined, options);
   const life = fixture.feed?.lifeArea;
-  expect(life?.headline).toMatch(/may|can/);
+  expect(life?.headline).toMatch(/may fit .*\d/);
+  expect(life?.headlineUntil).toBeTruthy();
   expect(life?.actions).toHaveLength(3);
   expect(life?.actions.every(action => /may|can/.test(action.detail))).toBe(true);
   expect(life?.askHint).toBeTruthy();

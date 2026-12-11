@@ -155,9 +155,14 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, environ
     return rendered.trim() || undefined;
   }
   const extraArea = area === 'money' || area === 'love' || area === 'study' || area === 'health' ? area : undefined;
-  const extraWindow = extraArea === 'health' ? routineWindow : startWindow;
+  const extraWindow = extraArea === 'health' ? routineWindow : startWindow ?? routineWindow;
   const extraHold = extraArea ? copy(extraArea + '-hold') : undefined;
-  const extraHeadline = extraArea && extraWindow ? copy(extraArea + '-answer', { window: range(extraWindow) }) : undefined;
+  const extraRoutineTitle = extraArea && copy('act-' + extraArea + '-' + additionalActions[extraArea][1][0] + '-title');
+  const extraHeadline = extraArea && extraWindow
+    ? extraArea === 'health' || startWindow
+      ? copy(extraArea + '-answer', { window: range(extraWindow) })
+      : extraRoutineTitle && [extraRoutineTitle, copy('area-action-window', { window: range(extraWindow) })].join(' · ')
+    : undefined;
   const suffix = area === 'work' || area === 'business' || area === 'tough' || area === 'family' ? area : undefined;
   const toughHold = area === 'tough' ? copy('tough-hold') ?? c.homeV14ToughHold : undefined;
   const headline = area === 'work' ? startWindow ? copy(startWindow.tone === 'Supportive' ? 'work-answer-good' : 'work-answer-steady',
@@ -329,7 +334,7 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, environ
   }
   const rowKey = area === 'work' ? 'routine' : area === 'business' ? 'biz-back'
     : area === 'family' ? 'fam-doctor' : area === 'tough' ? 'tough-easy' : undefined;
-  const timingLabel = rowKey ? copy('time-' + rowKey + '-title') : extraArea && extraActions[1]?.title;
+  const timingLabel = rowKey ? copy('time-' + rowKey + '-title') : extraRoutineTitle;
   const timingDetail = rowKey && rowKey !== 'fam-doctor' ? copy('time-' + rowKey + '-text') : extraHold;
   const best = hasBirthTime ? routine.find(item => Date.parse(item.endUtc) > now) : undefined;
   return {
