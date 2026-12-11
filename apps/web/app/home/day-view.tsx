@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { AIBadge, Card, GlyphIcon, Sheet, Skeleton } from '@bhava360/ui';
+import { AIBadge, Card, GlyphIcon, Sheet } from '@bhava360/ui';
 import { WhyAnswer } from './home-sheets';
 import type { NowModel } from './now';
 import { fill } from './chrome';
@@ -126,7 +126,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
     <Card>
       <small>{c.homeV14PickPrompt}</small>
       <h2>{c.homeFigLowTitle}</h2>
-      <p>{c.homeFigLowLead}</p>
+      <p>{c.homeNoInterestsHint}</p>
       {button(c.homeFigPickAreas, onChoose)}
     </Card>
     {retry && <aside className="v14-dashed" role="status">
@@ -137,7 +137,6 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
     {section('sky', model.city ? c.homeFigLowSky.replace('{city}', model.city) : c.homeTodayPanchang,
       model.panchangRows?.length ? <dl className="v14-kv">{model.panchangRows.map(row =>
         <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl> : undefined)}
-    <section className="v14-dashed"><Skeleton label={c.homeV14LowTimes} /></section>
   </div>;
   return <div className="today-content v14-day">
     <div className="plus-switch" role="group" aria-label={c.navigation}>
@@ -184,14 +183,11 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
       {link(c.homeFigReadMore, '/chart/transits/sade-sati')}
     </aside>}
     {area === 'tough' && <aside className="v14-dashed"><strong>{c.homeV14HelplineTitle}</strong><p>{c.homeV14HelplineBody}</p></aside>}
-    {section('times', model.moment ? fill(c.homeFigTimesNow, { section: timeSection, time: model.moment }) : timeSection, <>
+    {section('times', model.moment ? fill(c.homeFigTimesNow, { section: timeSection, time: model.moment.replaceAll(/\s+/g, '\u00a0') }) : timeSection, <>
       {times ? <>
         {track(times)}
         {times.rows.length ? timeRows(times.rows) : missing}
-      </> : <>
-        {model.lowData && <Skeleton label={c.homeV14LowTimes} />}
-        {missing}
-      </>}
+      </> : missing}
       {(model.nowTimes || onNow) && <dl className="v14-kv">
         <div><dt>{c.plusHora}</dt><dd>{model.nowTimes?.hora ?? c.comingSoon}</dd></div>
         <div><dt>{c.plusChoghadiya}</dt><dd>{model.nowTimes?.choghadiya ?? c.comingSoon}</dd></div>

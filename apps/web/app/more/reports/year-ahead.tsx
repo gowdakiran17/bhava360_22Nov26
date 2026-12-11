@@ -77,7 +77,7 @@ export function YearAhead({
         </>}
       </header>
 
-      {status}
+      {status && <><h1 className="sr-only">{c.reportsYear}</h1>{status}</>}
       {!status && <>
         {display.addBirthTime && <a className="reports-control" href={localized('/more/me/family')}>{c.reportLiveNeedsTime}</a>}
         <article ref={content}>

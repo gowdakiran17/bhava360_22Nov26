@@ -69,6 +69,7 @@ interface View {
   auth?: 'signed-in' | 'signed-out';
   offline?: boolean;
 }
+const homeLoadTimeout = 20_000;
 const initial: View = {
   state: 'loading',
   data: null,
@@ -92,12 +93,14 @@ export function Home(props: Props) {
     if (pending.current) return;
     const id = ++current.current,
       abort = new AbortController();
-    const signal = abort.signal;
+    const deadline = new AbortController();
+    const signal = AbortSignal.any([abort.signal, deadline.signal]);
+    const timer = window.setTimeout(() => deadline.abort(), homeLoadTimeout);
     let offline = false;
-    async function get(path: string) {
+    async function get(path: string, requestSignal = signal) {
       const res = await consumerFetch(path, {
         cache: 'no-store',
-        signal,
+        signal: requestSignal,
         refreshDevice: path.startsWith('home?') && revision > 0,
       }, props.locale);
       if (!res.ok) throw res.status;
@@ -105,7 +108,8 @@ export function Home(props: Props) {
       return res.json();
     }
     function loadPanchang(profileId: string, day?: string) {
-      void get(day ? 'panchang?date=' + encodeURIComponent(day) : 'panchang').then((cached: PanchangDTO) => {
+      const panchangSignal = AbortSignal.any([abort.signal, AbortSignal.timeout(homeLoadTimeout)]);
+      void get(day ? 'panchang?date=' + encodeURIComponent(day) : 'panchang', panchangSignal).then((cached: PanchangDTO) => {
         if (id === current.current && cached.profileId === profileId) setView(view => ({ ...view, cached }));
       }).catch(() => {});
     }
@@ -132,7 +136,7 @@ export function Home(props: Props) {
         if (id !== current.current) return;
         setView(v => v.state === 'ready' && v.active === active && v.area === area
           ? { ...v, ...base }
-          : { ...base, data: null, state: active ? 'loading' : 'empty' });
+          : { ...base, data: null, state: active && (choice !== null || nowOpen) ? 'loading' : 'empty' });
         if (active) void get('profiles?places=1').then((details: ProfileRow[]) => {
           if (id === current.current && Array.isArray(details) && details.some(profile => profile.id === active)) {
             base.profiles = details.map(row => displayProfile(row, props.locale));
@@ -166,9 +170,10 @@ export function Home(props: Props) {
         }
       }
     }
-    void load();
+    void load().finally(() => window.clearTimeout(timer));
     return () => {
       ++current.current;
+      window.clearTimeout(timer);
       abort.abort();
     };
   }, [revision, props.locale, nowOpen]);
@@ -324,7 +329,7 @@ export function HomeView({
     onClick: () => setReminderOpen(true),
   } : undefined;
   if (nowOpen && onBack) return <NowTimes locale={locale} model={nowTimes}
-    loading={state === 'loading'} retry={state === 'error' || state === 'empty' ? retry : undefined} back={onBack} />;
+    loading={state === 'loading'} retry={state !== 'ready' ? retry : undefined} back={onBack} />;
   if (picking) return <div className="home-feed v14-home" data-picker>
     <HomePicker locale={locale} initial={view.choice ?? { areas: [], topics: [] }} onSave={choice => {
       setPickingAgain(false);
@@ -361,8 +366,8 @@ export function HomeView({
       <div className="home-add-first"><Card>
         <span className="home-add-first-icon"><GlyphIcon name="plus" size={24} /></span>
         <h2>{c.homeAddFirstTitle}</h2><p>{c.welcomeAddHint}</p><a href={addHref}>{c.welcomeAdd}</a>
-      </Card></div> : state === 'loading' ? <div className="today-content"><Skeleton label={c.homeV13Day} /></div>
-        : <DayView key={view.active ?? ''} locale={locale} model={{ ...model, nowTimes }} retry={state === 'error' ? retry : undefined}
+      </Card></div> : state === 'loading' ? <div className="today-content"><Skeleton locale={locale} label={c.homeV13Day} retry={retry} /></div>
+        : <DayView key={view.active ?? ''} locale={locale} model={{ ...model, nowTimes }} retry={state === 'error' || state === 'empty' && !!view.area ? retry : undefined}
           onChoose={choose && (() => setPickingAgain(true))} remind={view.offline ? undefined : remind}
           onNow={onNow} onSwitch={select} onLocation={view.offline ? undefined : () => setLocationOpen(true)}
           share={shareLine ? () => setShareOpen(true) : undefined} />}

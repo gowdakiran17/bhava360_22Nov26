@@ -29,7 +29,7 @@
 .today-content [data-tone="Take care"] { --tone-ink: var(--care); --tone-fill: var(--carebg); }
 .today-dot[data-tone] { background: var(--tone-ink); }
 .today-pill { color: var(--tone-ink, var(--plum)); background: var(--tone-fill, var(--plumfill)); border-radius: 20px; font-size: 11px; font-weight: 750; white-space: nowrap; padding: 2px 7px; }
-.today-best { --tone-ink: var(--goldtext); --tone-fill: var(--chipline); }
+.today-best { --tone-ink: var(--gold-text); --tone-fill: var(--chip-bg); }
 .today-period h2 { font-family: inherit; font-size: 10px; font-weight: 750; line-height: 1.2; text-transform: uppercase; letter-spacing: .12em; color: var(--ink2); }
 .today-period .card { border-top-color: var(--gold); }
 .today-period .today-ai { margin-top: 8px; line-height: 1.45; }

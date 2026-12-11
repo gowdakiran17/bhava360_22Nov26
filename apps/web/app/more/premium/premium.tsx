@@ -230,6 +230,7 @@ export function Premium({ screen, locale, explicitLocale = false }: { screen: Sc
           </div>
         </section>{status}{shelf}
       </> : <>
+        {data?.kind !== 'year' && <h1 className="sr-only">{t('premiumYearTitle')}</h1>}
         {status}
         {data?.kind === 'year' && <>
           <header className="premium-card premium-report-hero">

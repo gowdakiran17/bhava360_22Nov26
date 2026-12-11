@@ -2356,6 +2356,7 @@
   "homeFigChangeLead": "Pick up to three. The first one leads your Home.",
   "homeFigChangeTopic": "For {area}, what is on your mind? (optional)",
   "homeFigLowTitle": "Tell us what is on your mind",
+  "homeNoInterestsHint": "You can pick an area to see a summary for it.",
   "homeFigLowLead": "Your Home answers your own questions first: work, money, family, health or a tough time.",
   "homeFigPickAreas": "Pick areas",
   "homeFigLowError": "Today’s reading didn’t load",

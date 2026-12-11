@@ -261,6 +261,6 @@ export function NotificationsInbox({ locale }: { locale: Locale }) {
       <Card title={c.homeFigEarlier}>{list(day ? visible.filter(item => item.date < day) : [])}</Card>
       <a href={'/more/me?lang=' + locale + '#me-reminders'}>{c.settingsNotifications} ›</a>
     </div>
-    <BottomNav label={c.navigation} active="home" labels={nav} hrefs={hrefs} />
+    <BottomNav label={c.navigation} floating labels={nav} hrefs={hrefs} />
   </main>;
 }

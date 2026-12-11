@@ -3,6 +3,12 @@
 .account-body { display: grid; gap: 16px; padding: 16px; }
 .account-body h1, .account-body h2, .account-body p { margin: 0; }
 .account-body h2 { font-size: 16px; }
+.account-body .empty-state h2 {
+  font: inherit;
+  font-size: var(--fs-body);
+  font-weight: bold;
+  letter-spacing: inherit;
+}
 .account-body small, .account-row small { color: var(--muted); }
 .account-body .card { display: grid; gap: 8px; }
 .account-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; min-height: 48px; background: transparent; border: 0; padding: 8px 0; text-align: start; color: inherit; text-decoration: none; font: inherit; cursor: pointer; }
