@@ -1,5 +1,8 @@
 'use client';
 
+import { TimingLocation } from '../../home/home-sheets';
+import { usePlanningPreference } from '../reminders';
+import '../../home/v14.css';
 import { useNotifications } from '../../notifications/sheet';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
@@ -82,6 +85,8 @@ export function PanchangView({
   const c = display?.copy ?? catalogue(locale);
   const notices = useNotifications(locale, sample ? null : active);
   const profile = profiles.find(row => row.id === active)?.name;
+  const [timingOpen, setTimingOpen] = useState(false);
+  const [timingCity, setTimingCity] = usePlanningPreference(sample ? null : active, 'timing-city');
   const [panel, setPanel] = useState<Panel | null>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const ready = display !== null;
@@ -126,6 +131,9 @@ export function PanchangView({
         art={<HomeSky />}
       />
       <div className="pan-content">
+        {display?.city && <button type="button" className="today-action" onClick={() => setTimingOpen(true)}>📍 {display.city}</button>}
+        <TimingLocation key={active} locale={locale} city={display?.city} open={timingOpen}
+          close={() => setTimingOpen(false)} savedCity={timingCity} onSave={setTimingCity} />
         <PlanningSegment
           active="panchang"
           plannerHref={href('/planning')}

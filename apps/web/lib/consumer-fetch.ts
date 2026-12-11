@@ -86,9 +86,35 @@ export async function consumerFetch(
   const locale = language ?? deviceLocale(params.get('lang'));
   if (route === 'home' && params.has('areas')) {
     params.set('lang', locale);
-    const response = await retryRead(() => network(route + '?' + params, init), init.signal);
-    if (response.status === 401 && scope) invalidateDevice();
-    return response;
+    const endpoint = route + '?' + params;
+    const key = deviceKey(endpoint, locale);
+    const epoch = deviceEpoch();
+    function offlineResponse() {
+      const cached = savedConsumer<object>(endpoint, locale);
+      return cached && Response.json(cached, { headers: { 'x-bhava-offline': '1' } });
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      const cached = offlineResponse();
+      if (cached) return cached;
+    }
+    try {
+      const response = await retryRead(() => network(endpoint, init), init.signal);
+      if (response.status === 401 && scope) invalidateDevice();
+      if (response.status !== 401 && key && epoch !== deviceEpoch())
+        throw new DOMException('The consumer session changed', 'AbortError');
+      if (retryStatuses.has(response.status)) return offlineResponse() ?? response;
+      if (response.ok && key) {
+        const value = await response.clone().json();
+        if (epoch === deviceEpoch() && value?.profileId === key.profile) saveConsumer(key, value);
+      }
+      return response;
+    } catch (error) {
+      init.signal?.throwIfAborted();
+      if (epoch !== deviceEpoch()) throw error;
+      const cached = offlineResponse();
+      if (!cached) throw error;
+      return cached;
+    }
   }
   // These reads also originate from notices and Me, including before device bootstrap.
   if (route === 'chart' || route === 'dasha') {

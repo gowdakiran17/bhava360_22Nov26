@@ -104,13 +104,17 @@ test('Clear all survives navigation and a profile switch shows different unread 
   await sheet.getByRole('button', { name: copy.clear }).click();
   await expect(sheet.getByText(copy.empty)).toBeVisible();
   await expect(sheet.getByRole('link', { name: c.meReminders })).toHaveAttribute('href', '/more/me?lang=en#me-reminders');
+  await expect(sheet.getByRole('link', { name: c.settingsNotifications + ' ›', exact: true }))
+    .toHaveAttribute('href', '/more/me?view=notifications&lang=en');
+  await expect(sheet.getByRole('link', { name: c.homeFigOpenInbox }))
+    .toHaveAttribute('href', '/notifications?lang=en');
   await page.reload();
   await bell.click();
   await expect(sheet.getByText(copy.empty)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(bell).not.toHaveAttribute('data-unread');
   await page.getByRole('button', { name: /Asha/ }).first().click();
-  await page.getByRole('dialog', { name: c.dsSwitch }).getByRole('button', { name: 'Ravi' }).click();
+  await page.getByRole('dialog', { name: c.homeFigWhoseDay }).getByRole('button', { name: /Ravi/ }).click();
   await expect(bell).toHaveAttribute('data-unread', 'true');
   await bell.click();
   await expect(sheet.getByRole('link', { name: new RegExp(c.festivalsPradosh) })).toBeVisible();

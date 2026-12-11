@@ -12,6 +12,7 @@ import { GalleryData } from './gallery-data';
 import * as sample from './sample';
 import type { ReactNode } from 'react';
 import { LiveBabyNames } from './live';
+import { format } from './copy';
 import { Inputs } from './inputs';
 import { Compare, Results } from './results';
 import { resultsFor, sharePreview, shortlist, stars } from './sample';
@@ -334,7 +335,7 @@ it('prioritizes suggestions and supports origin, numerology, the name check and 
     });
     render(<Screen />);
     fireEvent.click(screen.getByRole('radio', { name: c.namesGirl }));
-    expect(screen.getByText('Few traditional names start with Vu. You can also explore these nearby sounds from the same star: Vi.')).toBeDefined();
+    expect(screen.getByText(format(c.namesRareStartingSound, { sound: 'Vu', alternatives: 'Vi' }))).toBeDefined();
     expect(screen.queryByText('Vijaya')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Vi' }));
     expect(screen.getByText('Vijaya')).toBeDefined();
@@ -345,7 +346,8 @@ it('prioritizes suggestions and supports origin, numerology, the name check and 
   }
 });
 
-it('keeps the rare-sound empty state honest and suggests populated sounds from the same star', () => {
+it.each(['en', 'kn', 'hi'] as const)('fills rare-sound alternatives and handles an empty catalogue in %s', (locale) => {
+  const copy = catalogue(locale);
   const data: LiveNames = {
     profileId: 'kabir', name: 'Kabir', city: 'Mumbai', timeZone: 'Asia/Kolkata',
     timePrecision: 'known', birthInstantUtc: '1978-06-09T01:45:00Z',
@@ -359,9 +361,15 @@ it('keeps the rare-sound empty state honest and suggests populated sounds from t
     },
   };
   try {
-    const { container } = render(<LiveNamesView locale="en" initial="input" data={data}
-      gender="girl" onGenderChange={noop} openProfiles={noop} openPreview={noop} />);
-    expect(screen.getByText('Few traditional names start with Vo. You can also explore these nearby sounds from the same star: Ka.')).toBeDefined();
+    const view = (entry: LiveNames) => <LiveNamesView locale={locale} initial="input" data={entry}
+      gender="girl" onGenderChange={noop} openProfiles={noop} openPreview={noop} />;
+    const { container, rerender } = render(view(data));
+    expect(screen.getByText(format(copy.namesRareStartingSound, { sound: 'Vo', alternatives: 'Ka' }))).toBeDefined();
+    expect(container.textContent).not.toContain('{alternatives}');
+    rerender(view({ ...data, feed: { ...data.feed!, names: [] } }));
+    expect(screen.getByText(format(copy.namesRareStartingSoundOnly, { sound: 'Vo' }))).toBeDefined();
+    expect(container.textContent).not.toContain('{alternatives}');
+    rerender(view(data));
     expect(container.querySelector('.names-name-list')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Ka' }));
     expect(screen.getByText('Kavita')).toBeDefined();

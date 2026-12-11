@@ -3,7 +3,7 @@
 import { localizedDateTime, timeRangeFormatter } from '../../../lib/time-range';
 import { useId, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { accountPremiumCopy, catalogue, type Locale } from '@bhava360/i18n';
 import {
   AIBadge,
   Avatar,
@@ -436,6 +436,7 @@ export function Me({
         </Section>
 
         <footer className="me-footer">
+          {!sample && <a href={'/more/me?view=settings&lang=' + locale}>{accountPremiumCopy[locale]['me.title']}</a>}
           <Button className="me-outline" onClick={signOut ?? (() => setSheet('meSignOut'))}>
             <GlyphIcon name="out" size={17} />{c.meSignOut}
           </Button>

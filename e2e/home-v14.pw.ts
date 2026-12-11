@@ -4,6 +4,8 @@ import { promisify } from 'node:util';
 import type { HomeDTO } from '../apps/api/src/consumer/home';
 import { catalogue } from '../packages/i18n/src';
 
+test.use({ deviceScaleFactor: 1 });
+
 const gallery = '/dev/gallery/home?version=14';
 const scenarios = [
   ['picker', '&state=picker', 'homeV14PickTitle'],
@@ -11,8 +13,8 @@ const scenarios = [
   ['business', '&area=business', 'homeV14ActionsBusiness'],
   ['family', '&area=family', 'homeV14ActionsFamily'],
   ['tough', '&area=tough', 'homeV14ActionsTough'],
-  ['unknown-time', '&state=unknown-time', 'homeV14BannerUnknownTitle'],
-  ['low-data', '&state=low-data', 'homeV14LowTitle'],
+  ['unknown-time', '&state=unknown-time', 'homeFigUnknownTitle'],
+  ['low-data', '&state=low-data', 'homeFigLowTitle'],
 ] as const;
 
 for (const locale of ['en', 'kn', 'hi'] as const) {
@@ -83,3 +85,30 @@ test('live Home switches area AI lines, shows family notes and supports Tough af
   await expect(page.locator('#home-actions .v14-actions')).not.toContainText(c.comingSoon);
   await expect(change.locator('p')).toContainText('Jan 23');
 });
+
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`Home v14 sheets and Now in ${theme}`, async ({ page }, info) => {
+    const c = catalogue('en');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+    await page.goto(gallery + '&area=work&lang=en');
+    const dialog = page.getByRole('dialog');
+    const sheet = async (label: string | RegExp, title: string, file: string) => {
+      await page.getByRole('button', { name: label }).first().click();
+      await expect(dialog.getByRole('heading', { name: title })).toBeVisible();
+      await page.screenshot({ path: info.outputPath(file + '-' + theme + '.png') });
+      await dialog.getByRole('button', { name: c.closeSheet, exact: true }).click();
+    };
+    await sheet(c.homeV14Why, c.homeFigWhyTitle, 'why');
+    await sheet(c.homeV14Change, c.homeFigChangeTitle, 'change');
+    await sheet(/Asha/, c.homeFigWhoseDay, 'profiles');
+    await sheet(/Remind me/, c.homeFigReminderSet, 'reminder');
+    await sheet(c.homeV14Share, c.homeV14Share, 'share');
+    await sheet(/Bengaluru/, c.homeFigLocation, 'location');
+    await page.getByRole('button', { name: c.homeFigNowLink }).click();
+    await expect(page.getByRole('heading', { name: c.chartRightNow })).toBeVisible();
+    await expect(page.getByText('Jupiter · till 9:20 AM')).toBeVisible();
+    await page.screenshot({ path: info.outputPath('now-' + theme + '.png') });
+  });
+}

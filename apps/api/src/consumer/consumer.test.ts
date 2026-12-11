@@ -1661,3 +1661,33 @@ it('updates Home when one session switches among the five synthetic birth profil
     await pool.query('DELETE FROM users WHERE id=$1', [owner.id]);
   }
 }, 120000);
+
+it('queues consumer export once, schedules account deletion, and revokes every session', async () => {
+  const auth = await login('email', 'dev@example.test');
+  const second = await login('phone', '+919000000005');
+  expect((await call('requests', 'POST', { kind: 'other' }, auth)).status).toBe(400);
+  expect((await call('requests', 'POST', { kind: 'export' }, '')).status).toBe(401);
+  const responses = await Promise.all([
+    call('requests', 'POST', { kind: 'export' }, auth),
+    call('requests', 'POST', { kind: 'export' }, second),
+  ]);
+  expect(responses.map(response => response.status)).toEqual([202, 202]);
+  const [first, retry] = await Promise.all(responses.map(response => response.json()));
+  expect(retry).toEqual(first);
+  expect(first).toEqual({ id: expect.any(String), status: 'pending' });
+
+  const deleted = await call('requests', 'POST', { kind: 'delete' }, auth);
+  expect(deleted.status).toBe(202);
+  expect(deleted.headers.get('set-cookie')).toContain('Max-Age=0');
+  const request = await deleted.json();
+  const queue = await pool.query(
+    'SELECT id,kind,status FROM data_requests WHERE id=ANY($1::uuid[])',
+    [[first.id, request.id]],
+  );
+  expect(queue.rows).toHaveLength(2);
+  expect(queue.rows).toEqual(expect.arrayContaining([
+    { id: first.id, kind: 'export', status: 'pending' },
+    { id: request.id, kind: 'delete', status: 'pending' },
+  ]));
+  expect((await call('session', 'GET', undefined, second)).status).toBe(401);
+});

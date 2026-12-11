@@ -11,6 +11,7 @@ export type AccountProfile = {
   id: string;
   display_name: string;
   relation: string;
+  gender?: string | null;
   local_date?: string;
   local_time?: string;
   birth_city?: Partial<Record<Locale, string>>;

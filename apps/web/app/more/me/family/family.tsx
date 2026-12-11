@@ -1,8 +1,10 @@
 'use client';
 
 import { localizedDateTime } from '../../../../lib/time-range';
+
+import { consumerFetch } from '../../../../lib/consumer-fetch';
 import { useEffect, useState, type FormEvent } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { accountPremiumCopy, catalogue, type Locale } from '@bhava360/i18n';
 import { Avatar, BottomNav, Sheet } from '@bhava360/ui';
 import { ConsumerError, consumer } from '../../../signin/consumer';
 import { optionalDate } from '../../../../lib/optional-date';
@@ -42,6 +44,7 @@ type SheetKey = 'meEditBirth' | 'peopleInvite' | 'peopleRemove';
 
 export function Family({ locale }: { locale: Locale }) {
   const c = catalogue(locale), t = onboardingCopy(locale);
+  const accountCopy = accountPremiumCopy[locale];
   const [auth, setAuth] = useState<'loading' | 'in' | 'out' | 'error'>(
     'loading',
   );
@@ -185,9 +188,7 @@ export function Family({ locale }: { locale: Locale }) {
         <header className="people-hero">
           <p>{c.peopleTitle}</p>
           <h1>
-            {c.peopleHeading}
-            <br />
-            <em>{c.peopleHeadingAccent}</em>
+            {c.settingsProfiles}
           </h1>
           {auth === 'in' && (
             <span>{c.peopleCount.replace('{n}', String(profiles.length))}</span>
@@ -245,7 +246,7 @@ export function Family({ locale }: { locale: Locale }) {
                     <span className="people-pill">
                       {row.id === active
                         ? c.peopleActive
-                        : c[precisionLabels[row.time_precision]]}
+                        : row.relation === 'self' ? accountCopy['manage-profiles.2'] : c[precisionLabels[row.time_precision]]}
                     </span>
                     <div className="people-row-actions">
                       {row.id !== active && (
@@ -265,7 +266,7 @@ export function Family({ locale }: { locale: Locale }) {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setSheet('peopleRemove')}
+                        onClick={() => { setEditing(row); setSheet('peopleRemove'); }}
                       >
                         {c.peopleRemove}
                       </button>
@@ -274,6 +275,8 @@ export function Family({ locale }: { locale: Locale }) {
                 );
               })}
             </ul>
+            <a href="#family-profile-form">{accountCopy['manage-profiles.7']}</a>
+            <small>{c.profileCap}</small>
             {actionError && <p role="alert">{actionError}</p>}
             {saved && (
               <div className="people-card people-saved">
@@ -410,7 +413,22 @@ export function Family({ locale }: { locale: Locale }) {
       >
         {sheet === 'meEditBirth' && editing ? <BirthForm key={editing.id} profile={editing} locale={locale} savedCity={editing.city}
           onSave={() => { setSheet(undefined); refresh(value => value + 1); }} />
-          : sheet === 'peopleInvite' ? <>
+          : sheet === 'peopleRemove' && editing ? <>
+            <p>{c.meLaneFamilyRemove}</p>
+            <button type="button" disabled={pending} onClick={async () => {
+              if (!navigator.onLine || pending) return;
+              setPending(true);
+              setActionError('');
+              try {
+                const result = await consumerFetch('profiles/' + encodeURIComponent(editing.id), { method: 'DELETE' }, locale);
+                if (!result.ok) throw new Error('Profile removal failed');
+                setSheet(undefined);
+                refresh(value => value + 1);
+              } catch { setActionError(c.meLaneRetry); }
+              finally { setPending(false); }
+            }}>{accountCopy['edit-profile.9']}</button>
+            {actionError && <p role="alert">{actionError}</p>}
+          </> : sheet === 'peopleInvite' ? <>
             <p>{c.meLaneFamilyInvite}</p>
             <a href="#family-profile-form" onClick={() => setSheet(undefined)}>{c.addProfile}</a>
           </> : <p>{c.meLaneFamilyRemove}</p>}

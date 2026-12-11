@@ -325,10 +325,12 @@ export function LiveNamesView({ locale, initial, data, unavailable, openProfiles
           })}</Note>}
           {!selectedSound && <Note>{c.namesLiveChooseSound}</Note>}
           {selectedSound && (!availableNames ? <Note>{copy.namesNoDictionary}</Note> : <>
-            {rareSound && <Note>{format(c.namesRareStartingSound, { sound: soundLabel(selectedSound) })}
-              {soundAlternatives.length > 0 && <> {format(c.namesRareAlternatives, {
-                alternatives: soundAlternatives.map(soundLabel).join(', '),
-              })}</>}
+            {rareSound && <Note>{soundAlternatives.length
+              ? format(c.namesRareStartingSound, {
+                  sound: soundLabel(selectedSound),
+                  alternatives: soundAlternatives.map(soundLabel).join(', '),
+                })
+              : format(c.namesRareStartingSoundOnly, { sound: soundLabel(selectedSound) })}
             </Note>}
             <div className="names-result-tools">
             <details className="names-live-filter-disclosure">

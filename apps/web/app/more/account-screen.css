@@ -1,0 +1,34 @@
+.account-screen { background: var(--bg); color: var(--ink); min-height: 100dvh; max-width: 480px; margin-inline: auto; }
+.account-screen[data-nav="true"] { padding-bottom: 80px; }
+.account-body { display: grid; gap: 16px; padding: 16px; }
+.account-body h1, .account-body h2, .account-body p { margin: 0; }
+.account-body h2 { font-size: 16px; }
+.account-body .empty-state h2 {
+  font: inherit;
+  font-size: var(--fs-body);
+  font-weight: bold;
+  letter-spacing: inherit;
+}
+.account-body small, .account-row small { color: var(--muted); }
+.account-body .card { display: grid; gap: 8px; }
+.account-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; min-height: 48px; background: transparent; border: 0; padding: 8px 0; text-align: start; color: inherit; text-decoration: none; font: inherit; cursor: pointer; }
+.account-row + .account-row { border-top: 1px solid var(--hair); }
+.account-row small { display: block; margin-top: 4px; }
+.account-notice { background: var(--warnbg); color: var(--ink); border-radius: 12px; padding: 12px; }
+.account-notice p { margin: 6px 0 0; }
+.account-actions { display: grid; gap: 8px; }
+.account-link-button { display: grid; place-items: center; text-decoration: none; }
+.account-fields { display: grid; gap: 8px; }
+.account-fields input:not([type="radio"]):not([type="checkbox"]), .account-fields textarea { width: 100%; background: var(--card); color: var(--ink); border: 1px solid var(--chipline); padding: 12px; border-radius: 12px; font: inherit; }
+.account-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.account-options label, .account-toggle { display: flex; justify-content: space-between; align-items: center; min-height: 48px; gap: 12px; }
+.account-options small, .account-toggle small { display: block; margin-top: 4px; color: var(--muted); }
+.account-kv { display: grid; grid-template-columns: 1fr auto; gap: 12px; margin: 0; }
+.account-kv dd { margin: 0; text-align: end; }
+.account-hero { background: linear-gradient(135deg, var(--hero1), var(--hero2)); border: 1px solid var(--line); border-radius: 20px; padding: 20px; display: grid; gap: 8px; }
+.account-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.account-body .card:has(> .account-row) { gap: 0; padding-block: 8px; }
+.account-row { min-height: 44px; padding-block: 6px; }
+.account-body select { background: var(--card2); color: var(--ink); border: 1px solid var(--chipline); border-radius: 10px; min-height: 36px; padding: 4px 10px; font: inherit; }
+.account-body fieldset { min-inline-size: 0; border: 0; padding: 0; margin: 0; }
+.account-body fieldset legend { margin-block: 8px; color: var(--muted); font-size: 13px; }

@@ -79,3 +79,56 @@
 
 .v14-bell[data-unread] { position: relative; }
 .v14-bell[data-unread]::after { content: ''; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--plum); inset: 6px 6px auto auto; }
+
+.v14-sheet {
+  display: grid;
+  gap: 12px;
+}
+
+.v14-sheet ul {
+  padding-inline-start: 20px;
+}
+
+.v14-kv {
+  margin: 0;
+}
+
+.v14-kv > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.v14-kv > div:last-child {
+  border-bottom: 0;
+}
+
+.v14-kv dd {
+  margin: 0;
+  text-align: end;
+  color: var(--ink2);
+}
+
+.v14-back-icon {
+  display: inline-flex;
+  transform: rotate(180deg);
+}
+
+.profile-options[data-details] button > span:nth-child(2) {
+  flex: 1;
+  text-align: start;
+}
+
+.profile-options[data-details] small {
+  display: block;
+  color: var(--muted);
+}
+
+.v14-practice-link {
+  flex: none;
+  white-space: nowrap;
+}
+
+.v14-day .today-times > .today-heading { flex-wrap: wrap; }

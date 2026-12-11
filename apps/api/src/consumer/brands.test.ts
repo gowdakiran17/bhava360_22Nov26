@@ -143,11 +143,22 @@ it.each(ashaPlacements)('places Asha’s %s by VB-06 to VB-08', async (
       hit, house, cusp: cuspPada ? { house, pada: cuspPada, samePada: false } : null, band,
       lord: { planet, house: lordHouse, sign: lordSign, rules, via },
       planets: occupants[slug as keyof typeof occupants] ?? [],
-      gate: 'comfortable', gateDetail: { venus: { house: 9, sign: 'Capricorn' }, fourthLord: { planet: 'Sun', house: 9 }, near: null },
+      gate: 'comfortable', gateDetail: { venus: { house: 9, sign: 'Capricorn' }, fourthLord: { planet: 'Sun', house: 9 }, contacts: [{ planet: 'Ketu', placement: 'venus_sign' }] },
       care: band === 'take_care' ? [{ planet: 'Rahu', house: 3, why: 'enemy_sign' }] : [],
     },
   });
   expect(JSON.stringify(feed)).not.toMatch(/"(?:longitude|ruleChain|score|tara)"|vedic\./i);
+});
+
+it('uses the selected profile for the MG placement notes', async () => {
+  const read = (profile: typeof asha) => buildBrands(profile, 'cars', 'en', new Set(), true,
+    'test', date, undefined, undefined, { brand: 'mg' });
+  const [first, second] = await Promise.all([read(asha), read(meera)]);
+  const ketuNearVenus = { planet: 'Ketu', placement: 'venus_sign' };
+  expect(first.feed?.detail?.activation?.gateDetail.contacts).toEqual([ketuNearVenus]);
+  expect(second.feed?.detail?.activation?.gateDetail.contacts).toEqual([
+    { planet: 'Sun', placement: 'venus_sign' }, ketuNearVenus,
+  ]);
 });
 
 it('records all 12 cusps, nodal disposition and the VB-06 and VB-07 components for staff', async () => {

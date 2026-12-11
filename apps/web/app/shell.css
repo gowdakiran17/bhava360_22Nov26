@@ -1,7 +1,21 @@
+html {
+  --floating-nav-clearance: calc(86px + env(safe-area-inset-bottom));
+}
+html:has(.bottom-nav.floating) {
+  scroll-padding-bottom: var(--floating-nav-clearance);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .phone-shell {
   max-width: 390px;
   margin: auto;
-  padding-bottom: calc(86px + env(safe-area-inset-bottom));
+  padding-bottom: var(--floating-nav-clearance);
 }
 .shell-content {
   display: grid;

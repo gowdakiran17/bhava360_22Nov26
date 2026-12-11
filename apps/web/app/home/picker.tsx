@@ -8,9 +8,10 @@ import './v14.css';
 import { areaOptions, areas, type Area, type HomeChoice } from './choice';
 
 type CopyKey = keyof ReturnType<typeof catalogue>;
-export function HomePicker({ locale, initial, onSave }: {
+export function HomePicker({ locale, initial, onSave, editing = false }: {
   locale: Locale;
   initial: HomeChoice;
+  editing?: boolean;
   onSave: (choice: HomeChoice) => void;
 }) {
   const c = catalogue(locale);
@@ -18,6 +19,7 @@ export function HomePicker({ locale, initial, onSave }: {
   const first = choice.areas[0];
   const focus = first && areaOptions[first];
   const toggleArea = (area: Area) => setChoice(previous => {
+    if (previous.areas.length >= 3 && !previous.areas.includes(area)) return previous;
     const chosen = previous.areas.includes(area)
       ? previous.areas.filter(item => item !== area)
       : [...previous.areas, area];
@@ -29,6 +31,18 @@ export function HomePicker({ locale, initial, onSave }: {
       ? previous.topics.filter(item => item !== topic)
       : [...previous.topics, topic],
   }));
+
+  if (editing) return <div className="v14-sheet">
+    <p>{c.homeFigChangeLead}</p>
+    <div className="v14-area-chips">{areas.map(area => <button type="button" key={area} className="v14-chip"
+      aria-pressed={choice.areas.includes(area)} onClick={() => toggleArea(area)}>{c[`homeV14Chip${areaOptions[area].label}`]}</button>)}</div>
+    {focus && <fieldset className="v14-picker-focus">
+      <legend>{fill(c.homeFigChangeTopic, { area: c[`homeV14Chip${focus.label}`] })}</legend>
+      {focus.topics.map(topic => <button type="button" key={topic} className="v14-chip" aria-pressed={choice.topics.includes(topic)}
+        onClick={() => toggleTopic(topic)}>{c[`homeV14Topic${focus.label}${topic}` as CopyKey]}</button>)}
+    </fieldset>}
+    <button type="button" className="v14-picker-save" onClick={() => onSave(choice)}>{c.dsSave}</button>
+  </div>;
 
   return <section className="v14-picker">
     <div className="v14-picker-rule" aria-hidden="true"><i /><i /><i /></div>

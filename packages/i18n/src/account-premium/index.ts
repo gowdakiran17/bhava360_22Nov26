@@ -1,0 +1,6 @@
+import en from './en.json';
+import kn from './kn.json';
+import hi from './hi.json';
+
+export const accountPremiumCopy = { en, kn, hi } satisfies Record<'en' | 'kn' | 'hi', Record<keyof typeof en, string>>;
+export const accountPremiumNativeReview = { kn: 'pending', hi: 'pending' } as const;

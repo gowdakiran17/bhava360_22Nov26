@@ -58,3 +58,18 @@ button[data-unread]::after {
 .notice-list a:focus-visible {
   outline-offset: -3px;
 }
+
+.notice-inbox {
+  display: grid;
+  gap: 16px;
+}
+
+.notice-inbox > header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.notice-inbox > header a {
+  font-size: 28px;
+}

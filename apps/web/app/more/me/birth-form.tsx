@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
-import { Button } from '@bhava360/ui';
+import { accountPremiumCopy, catalogue, type Locale } from '@bhava360/i18n';
+import { Button, Chip } from '@bhava360/ui';
 import { consumerFetch } from '../../../lib/consumer-fetch';
 import { BirthConsent, BirthDateFields, BirthTimeFields } from './birth-fields';
 import { birthDate, birthTime, type BirthDetails, type initialFields } from './family/fields';
@@ -35,6 +35,9 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
   | { profile?: never; savedCity?: never; onSave?: never; preview: Preview }
 )) {
   const c = catalogue(locale);
+  const t = accountPremiumCopy[locale];
+  const [name, setName] = useState(profile?.display_name ?? '');
+  const [gender, setGender] = useState(profile?.gender ?? null);
   const inFlight = useRef<AbortController | null>(null);
   useEffect(() => () => inFlight.current?.abort(), []);
   const [fields, setFields] = useState<BirthDetails>(() => {
@@ -63,12 +66,13 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
   const editRequest = profile && date && (time || precision === 'unknown') ? {
     path: 'profiles/' + encodeURIComponent(profile.id),
     method: 'PATCH',
-    body: { local_date: date, time_precision: precision, ...(time && { local_time: time }), ...place },
+    body: { local_date: date, time_precision: precision, ...(time && { local_time: time }),
+      ...(profile.display_name !== undefined && { display_name: name.trim(), gender }), ...place },
   } : undefined;
   const submission = preview
     ? birthPreviewRequest(preview.endpoint, locale, { date, time, precision, permission, place })
     : editRequest;
-  const blocked = pending || needsPlace;
+  const blocked = pending || (profile?.display_name !== undefined && !name.trim()) || needsPlace;
 
   async function save(choice?: TimeChoice) {
     if (blocked || !submission) return;
@@ -103,10 +107,23 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
   return (
     <><form className="me-sheet-form" onSubmit={(event: FormEvent) => { event.preventDefault(); void save(); }}
       onChange={() => setChooseTime(false)}>
+      {profile?.display_name !== undefined && <label className="account-fields">
+        {c.dsName}<input value={name} maxLength={120} required onChange={event => setName(event.target.value)} />
+      </label>}
       <BirthDateFields locale={locale} fields={fields} update={update} />
       <BirthTimeFields locale={locale} fields={fields} update={update} preview={preview?.endpoint} />
       <PlacePicker locale={locale} value={city} selection={place} savedCity={savedCity}
         onChange={(value, selection) => { setCity(value); setPlace(selection); }} />
+      {profile?.display_name !== undefined && <>
+        <fieldset><legend>{t['edit-profile.3']}</legend>
+          <div className="account-chips">
+            <Chip selected={gender === 'female'} onClick={() => setGender('female')}>{t['edit-profile.4']}</Chip>
+            <Chip selected={gender === 'male'} onClick={() => setGender('male')}>{t['edit-profile.5']}</Chip>
+            <Chip selected={gender === null} onClick={() => setGender(null)}>{t['edit-profile.6']}</Chip>
+          </div>
+        </fieldset>
+        <div className="account-notice"><strong>{t['edit-profile.7']}</strong><p>{t['edit-profile.8']}</p></div>
+      </>}
       {preview && <BirthConsent label={c.birthPreviewPermission} checked={permission} onChange={setPermission} />}
       {error && <p role="alert">{error}</p>}
       <Button type="submit" disabled={blocked || chooseTime || !submission}>{preview ? c.birthPreviewSubmit : c.meLaneSave}</Button>

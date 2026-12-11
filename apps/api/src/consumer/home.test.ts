@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { buildHome } from './home';
 import { profiles } from '../../../../tests/period/fixtures';
 import { calendarDate, resolveBirth } from '@bhava360/core';
+import { catalogue } from '@bhava360/i18n';
 const profile = (index: number) => ({
   ...profiles[index],
   ...(index === 0 && {
@@ -420,6 +421,38 @@ it('phrases each selected Home area from its own source and returns no AI line w
   ]);
 }, 180000);
 
+it('projects area-specific AI copy for all five synthetic profiles', async () => {
+  const now = new Date('2026-12-07T03:10:00Z');
+  const fixtures = [
+    { name: 'Asha', area: 'work', label: 'Work', line: 'You may share a brief work update.' },
+    { name: 'Ravi', area: 'business', label: 'Business', line: 'You can look over an open business deal before making a decision.' },
+    { name: 'Meera', area: 'family', label: 'Family', line: 'A short family check-in can help you make plans together.' },
+    { name: 'Kabir', area: 'tough', label: 'Tough', line: 'You can take small steps to make a delayed task easier to handle.' },
+    { name: 'Dev', area: 'study', label: 'Study', line: 'You can begin studying by reviewing a familiar topic.' },
+  ] as const;
+  const c = catalogue('en');
+  const port = {
+    async phrase(input: string) {
+      const { sentences } = JSON.parse(input);
+      const fixture = fixtures.find(({ label }) => sentences[0] === c[`homeV14Ai${label}`]);
+      if (!fixture) throw new Error('No synthetic phrasing for this input');
+      return { text: fixture.line, attribution: '✦ AI' as const };
+    },
+  };
+
+  for (const [index, { name, area, line }] of fixtures.entries()) {
+    const result = await buildHome(profile(index), 'today', 'en', new Set(), true, 'test', null, now, port,
+      { areas: [area], topics: [], area });
+    expect(result.profileId).toBe(name);
+    expect(result.feed?.lifeArea).toMatchObject({ area, aiLine: line });
+  }
+
+  const unavailable = await buildHome(profile(4), 'today', 'en', new Set(), true, 'test', null, now, {
+    async phrase() { throw new Error('Synthetic provider failure'); },
+  }, { areas: ['study'], topics: [], area: 'study' });
+  expect(unavailable.feed?.lifeArea).toMatchObject({ area: 'study', aiLine: null });
+}, 180000);
+
 it('uses each family member’s own prediction and names the account’s child in suggested questions', async () => {
   const { planningDayAnchor } = await import('./planning-calendar');
   const { catalogue } = await import('@bhava360/i18n');
@@ -455,4 +488,15 @@ it('returns a Tough headline and five action details after all of today’s wind
     expect(life?.actions).toHaveLength(5);
     expect(life?.actions.every(action => action.detail && !action.detail.includes('Coming soon'))).toBe(true);
   }
+}, 180000);
+
+it('keeps the Work headline and major decision row aligned for a supportive window', async () => {
+  const result = await buildHome(profile(0), 'today', 'en', new Set(), true, 'test', null,
+    new Date('2026-12-09T07:00:00Z'), undefined, { areas: ['work'], topics: [], area: 'work' });
+  const work = result.feed?.lifeArea;
+  const decision = work?.actions.find(row => row.title === 'Resign, accept an offer, ask for a raise');
+  expect(decision).toMatchObject({ tone: 'Supportive', detail: expect.any(String) });
+  expect(work?.headline).toContain(decision!.detail);
+  const headlineCard = [work?.headline, work?.hold].join(' ');
+  expect(headlineCard).not.toMatch(/(?:resigning|signing an offer|asking for a raise).*another day/i);
 }, 180000);

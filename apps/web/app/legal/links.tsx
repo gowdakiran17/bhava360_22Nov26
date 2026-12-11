@@ -1,10 +1,10 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
 
-export type LegalPageName = 'privacy' | 'terms';
+export type LegalPageName = 'privacy' | 'terms' | 'refunds' | 'disclaimer';
 export type LegalSource = 'signin' | 'consent' | 'welcome' | 'settings';
 
 export function legalHref(page: LegalPageName, locale: Locale, from?: LegalSource) {
-  return '/' + page + '?lang=' + locale + (from ? '&from=' + from : '');
+  return (page === 'refunds' || page === 'disclaimer' ? '/legal/' : '/') + page + '?lang=' + locale + (from ? '&from=' + from : '');
 }
 
 export function LegalLinks({ locale, from }: { locale: Locale; from: LegalSource }) {
