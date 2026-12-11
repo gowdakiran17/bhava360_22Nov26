@@ -54,7 +54,11 @@ for (const theme of ['light', 'dark'] as const) {
         }
         for (const chapter of ['practices', 'sky']) {
           const path = info.outputPath(`home-v15-d-${theme}-${chapter}.png`);
-          await story.locator('#home-' + chapter).screenshot({ path, animations: 'disabled' });
+          await story.locator('#home-' + chapter).screenshot({
+            path,
+            animations: 'disabled',
+            style: '.bottom-nav { visibility: hidden }',
+          });
           await info.attach(chapter, { path, contentType: 'image/png' });
         }
       }
