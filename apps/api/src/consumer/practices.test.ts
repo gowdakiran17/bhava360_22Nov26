@@ -50,6 +50,15 @@ describe('Home weekday practices', () => {
     expect(mars.trace.remedyRules).not.toContain('v14-rem-kind-work');
   });
 
+  it('uses the weekday’s deity in a Tough phase explanation', async () => {
+    const { result } = await practices(6, {
+      options: { areas: ['tough'], topics: [], area: 'tough' }, sadeSati: true, saturnPhase: 'middle',
+    });
+    expect(result.practiceWhy).toMatch(/^Saturday is Saturn's day/);
+    expect(result.practiceWhy).toContain('middle phase');
+    expect(result.practiceWhy).not.toContain('Monday');
+  });
+
   it.each(['rising', 'middle', 'closing'] as const)('requires a certain Moon for the %s phase', async saturnPhase => {
     const options = { area: 'tough', areas: ['tough'], topics: [] } as const;
     const setup = { options: { ...options, areas: [...options.areas], topics: [] }, sadeSati: true, saturnPhase };

@@ -611,7 +611,6 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, instant
       const mentorMantra = remedyCopy('mantra-guru');
       if (mentorMantra) practices[1] = practice('mantra-title', 'mantra-body-work', { mantra, mantra2: mentorMantra, count });
     }
-    if (area === 'tough' && satiPhase) practiceWhy = remedyCopy('rem-why-tough' + phaseSuffix);
     practices[3] = practice('food-' + practiceArea, 'food-' + practiceArea + '-body');
     const habit = practiceArea === 'business' || practiceArea === 'tough' ? 'habit-' + practiceArea : 'habit-lamp';
     practices[4] = practice(habit, habit !== 'habit-lamp' ? habit + '-body'
@@ -639,11 +638,23 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, instant
     if (addition) practices[2] = { ...practices[2], detail: [practices[2].detail, addition].filter(Boolean).join(' ') };
   }
   if (area === 'tough' && satiPhase && practices[2]) {
+    practiceWhy = remedyCopy('rem-why-tough' + phaseSuffix);
+    const deityDetail = practices[0]?.detail;
+    if (weekdaySet && deityDetail && practiceWhy) {
+      const sentences = new Intl.Segmenter(locale, { granularity: 'sentence' });
+      const lead = sentences.segment(deityDetail)[Symbol.iterator]().next().value?.segment;
+      const [, ...explanation] = [...sentences.segment(practiceWhy)];
+      if (lead && explanation.length) {
+        practiceWhy = [lead.trim(), ...explanation.map(sentence => sentence.segment.trim())].join(' ');
+      }
+    }
     const addition = remedyCopy('rem-kind-tough-sati' + phaseSuffix);
     if (addition) practices[2] = { ...practices[2], detail: [practices[2].detail, addition].filter(Boolean).join(' ') };
     if (satiPhase === 'rising') {
       const title = remedyCopy('rem-habit-tough-sati-rising');
       if (title) practices[4] = { title };
+    } else if (satiPhase === 'middle') {
+      practices[4] = practice('habit-tough', 'habit-tough-body') ?? practices[4];
     }
   }
   if (mainLord === 'rahu' || mainLord === 'ketu') remedyRules.push('home.remedy.dasha-node-omitted');
