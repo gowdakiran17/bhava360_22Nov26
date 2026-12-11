@@ -96,7 +96,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const query = '?lang=' + locale + '&date=' + date;
       const range = '&from=' + from + '&to=' + to;
       await page.goto(festivalPath + query + '&month=2026-12');
-      await expect(page.locator('.festivals-context')).toHaveText('Bengaluru');
+      await expect(page.locator('.festivals-context')).toHaveText(c.meBengaluru);
       const pradoshTime = data.map(({ festival }) => {
         const event = festival.feed!.festivals.find(event => event.id === 'pradosh')!;
         return timeRangeFormatter(locale, festival.timeZone)({ startUtc: event.startUtc, endUtc: event.endUtc! });
