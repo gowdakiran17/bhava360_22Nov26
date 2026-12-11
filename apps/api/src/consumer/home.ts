@@ -438,8 +438,7 @@ export async function buildHome(
     const dates = weekDays.map(row => ({ ...row, noon: resolveBirth(row.date, '12:00', timeZone) }));
     const direct = dates.every(({ noon }) =>
       port.longitude(birthEpoch(noon, timeZone, 'known').jdUt, 'mercury', 'lahiri').speed > 0);
-    const mercury = direct && dates.find(row => row.date >= localDate && row.tone === 'Supportive' &&
-      localDayBounds(row.noon, timeZone).weekday === 3);
+    const mercury = direct && dates.find(row => row.date >= localDate && row.tone === 'Supportive');
     const amavasya = approvedRules.has('vedic.panchang.amavasya') && dates.find(({ noon }) => {
       const day = calendarEngine.computePanchang({ ...timingCity, instantUtc: noon });
       return day.tithi.number === 30;
