@@ -3,19 +3,29 @@ system: numerology
 topic: pythagorean
 title: personal-baby-name · name-root
 doctrine_profile: numerology-editorial-v1
-approval: draft
+approval: approved
+approval_scope: baby-name-report-editorial
 rule: Under a selected Pythagorean profile the Expression number matches the named person’s Life Path. Preserve eligible master
-  numbers.
+  numbers. Distinguish an equal displayed number from an equal comparison root after reducing a master.
 conditions:
-  all:
+  any:
   - fact: checker.personal-baby-name.name-root
+    op: eq
+    value: true
+  - fact: checker.personal-baby-name.master-root-match
     op: eq
     value: true
 meaning: This spelling and the birth date share a number in the selected system.
 life_areas: []
 strength_notes: []
 exceptions: []
-traditions_differ: []
+traditions_differ:
+- profile: numerology-editorial-v1
+  note: Pythagorean and Chaldean use different letter maps. The latter is display-only here.
+- profile: numerology-editorial-v1
+  note: Schools vary in which reduction stages preserve masters and whether they recognise 33.
+- profile: numerology-editorial-v1
+  note: Western Life Path can be calculated by components or full digit sum. This report uses components.
 sources:
 - book: Bhava360 checker conventions
   work_id: bhava360-checker-conventions
@@ -26,7 +36,7 @@ sources:
   supports: Original product or reflection wording only; any historical or calculation claim requires its own evidence.
   verification: editorial-no-classical-claim
 confidence: medium
-review_notes: Review exact locator, convention and native copy before release.
+review_notes: Jyoti reviewed the editorial convention. This is one independent reason and cannot alone yield Supportive. Kannada and Hindi await native review.
 user_text:
   en: "You may notice a shared theme between this spelling and the birth date."
   kn: "ಹೆಸರಿನ ಈ ಬರವಣಿಗೆ ಮತ್ತು ಜನ್ಮದಿನಾಂಕದಲ್ಲಿ ಒಂದೇ ರೀತಿಯ ವಿಷಯವನ್ನು ಗಮನಿಸಬಹುದು."
@@ -36,8 +46,13 @@ native_review:
   hi: pending
 remedy: null
 evidence:
-  direction: support
+  direction: context
   weight_class: secondary
   time_scope: event
   reference: none
   area_strength: {}
+master_match_text:
+  en: The name number is a master number, and its root matches the birth number, so you may notice a shared
+    theme.
+  kn: ಹೆಸರಿನ ಸಂಖ್ಯೆ ಮಾಸ್ಟರ್ ಸಂಖ್ಯೆ. ಅದರ ಮೂಲ ಸಂಖ್ಯೆ ಜನ್ಮ ಸಂಖ್ಯೆಗೆ ಹೊಂದುವುದರಿಂದ ಒಂದು ಸಾಮಾನ್ಯ ವಿಷಯವನ್ನು ಗಮನಿಸಬಹುದು.
+  hi: नाम अंक एक मास्टर अंक है। उसका मूल अंक जन्म अंक से मेल खाता है, इसलिए आप एक साझा पहलू देख सकते हैं।

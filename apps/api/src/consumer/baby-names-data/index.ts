@@ -1,4 +1,4 @@
-import dataset from './baby-names.v3.json';
+import dataset from './baby-names.v4.json';
 
 export type NameGender = 'boy' | 'girl' | 'unisex';
 
@@ -9,6 +9,7 @@ type NameSuggestion = {
   meaning: string;
   origin?: string;
   source?: string;
+  scriptForms?: string[];
 };
 
 export function loadNameSuggestions(): readonly NameSuggestion[] {

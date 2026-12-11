@@ -1,0 +1,74 @@
+id: numerology.ank-jyotish.check-personal-baby-name-ruler-compatibility
+system: numerology
+topic: ank-jyotish
+title: Baby name ruler pairing
+doctrine_profile: numerology-editorial-v1
+approval: approved
+approval_scope: baby-name-report-editorial
+rule: Use ank-ruler-compatibility-v1 in both directions. Friendly contributes +1, neutral 0, challenging
+  −1. Positive is Supportive, zero Steady, negative Take care. Reduce masters only for comparison. Compare
+  the Pythagorean name number separately with Life Path and birth-day. This is not an overall name tone.
+conditions:
+  all:
+  - fact: checker.personal-baby-name.ruler-pairing
+    op: in
+    value:
+    - supportive
+    - steady
+    - care
+meaning: You can consider how this option fits your own preferences.
+life_areas: []
+strength_notes: []
+exceptions: []
+traditions_differ:
+- profile: numerology-editorial-v1
+  note: Nodal edges and same-root affinity use the editorial Ank convention. Other tables differ.
+sources:
+- book: Brihat Jataka
+  work_id: brihat-jataka
+  edition: brihat-jataka-iyer-brihatjataka00varaiala
+  chapter: '2'
+  verse: 15–17
+  other_locator: null
+  supports: Seven planetary relationships only. The two-way combination and nodal edges are editorial.
+  verification: verified
+  tag: CLASSICAL
+- book: null
+  work_id: null
+  edition: null
+  chapter: null
+  verse: null
+  other_locator: null
+  supports: Bhava360 editorial convention.
+  verification: editorial
+  tag: EDITORIAL
+confidence: medium
+review_notes: Jyoti reviewed the editorial combination. Classical evidence covers seven planets. Nodal
+  edges and same-root affinity are editorial. Kannada and Hindi await native review.
+user_text:
+  en: You can consider how this option fits your own preferences.
+  kn: ಈ ಆಯ್ಕೆ ನಿಮ್ಮ ಇಚ್ಛೆಗೆ ಹೇಗೆ ಹೊಂದಬಹುದು ಎಂದು ನೋಡಬಹುದು.
+  hi: आप विचार कर सकते हैं कि यह विकल्प आपकी पसंद से कैसे मेल खाता है।
+native_review:
+  kn: pending
+  hi: pending
+remedy: null
+evidence:
+  direction: context
+  weight_class: secondary
+  time_scope: event
+  reference: none
+  area_strength: {}
+pairing_text:
+  supportive:
+    en: '{a} and {b} are natural friends in this tradition, so this pairing can feel supportive.'
+    kn: ಈ ಸಂಪ್ರದಾಯದಲ್ಲಿ {a} ಮತ್ತು {b} ಸಹಜ ಮಿತ್ರರು. ಈ ಜೋಡಿ ಬೆಂಬಲದಂತೆ ಅನಿಸಬಹುದು.
+    hi: इस परंपरा में {a} और {b} स्वाभाविक मित्र हैं, इसलिए यह जोड़ी सहायक लग सकती है।
+  steady:
+    en: '{a} and {b} sit side by side without a strong pull either way, so this pairing can feel steady.'
+    kn: '{a} ಮತ್ತು {b} ನಡುವೆ ತೀವ್ರ ಒಲವು ಕಾಣದಿರುವುದರಿಂದ ಈ ಜೋಡಿ ಸ್ಥಿರವಾಗಿ ಅನಿಸಬಹುದು.'
+    hi: '{a} और {b} के बीच किसी ओर प्रबल खिंचाव नहीं है, इसलिए यह जोड़ी स्थिर लग सकती है।'
+  care:
+    en: '{a} and {b} form a pairing to take care with in this tradition. Meaning and sound can matter more than the number.'
+    kn: ಈ ಸಂಪ್ರದಾಯದಲ್ಲಿ {a} ಮತ್ತು {b} ಜೋಡಿಯನ್ನು ಗಮನದಿಂದ ಪರಿಗಣಿಸಬಹುದು. ಸಂಖ್ಯೆಗಿಂತ ಅರ್ಥ ಮತ್ತು ಧ್ವನಿ ಮುಖ್ಯವಾಗಬಹುದು.
+    hi: इस परंपरा में {a} और {b} की जोड़ी पर ध्यान दे सकते हैं। अंक से अधिक महत्व अर्थ और ध्वनि का हो सकता है।

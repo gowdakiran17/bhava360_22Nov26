@@ -5,7 +5,7 @@ import {
 } from '@bhava360/core';
 import { catalogue, type Alphabet } from './catalogue';
 import { latinLetters } from './names';
-export { previewNumerologyName } from './names';
+export { previewNumerologyName, UnsupportedNameCharacter } from './names';
 export type System = Alphabet | 'ank-jyotish' | 'lo-shu' | 'kua';
 type LifePath = 'components' | 'full-digit-sum';
 type KuaConvention = 'male-convention' | 'female-convention';
@@ -309,3 +309,4 @@ export function createNumerologyEngine(
 }
 export const numerology = createNumerologyEngine();
 export { projectNumerology } from './projection';
+export { computeNameReport, isMasterNumber, namePairing } from './name-report';

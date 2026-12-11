@@ -20,7 +20,7 @@ import {
 } from './common';
 import { sessionLifetimeSeconds } from './session-lifetime';
 import { OtpRateLimitError, otp, tokenHash, type Settings } from './otp';
-import { babyNameNumerologyRule, buildBabyNames, checkBabyName } from './baby-names';
+import { babyNameNumerologyRule, buildBabyNames, checkBabyName, UnreadableBabyName } from './baby-names';
 import { buildHome, type HomeProfile } from './home';
 import { parseHomeInterests } from './home-life-areas';
 import { buildChartAreas } from './chart-areas';
@@ -206,7 +206,7 @@ export async function consumer(
         const babyNames = route === 'baby-names' || nameCheck;
         const requestedProfile = babyNames ? url.searchParams.get('profile') : null;
         if (requestedProfile !== null && uuid(requestedProfile).toLowerCase() !== session.active_profile_id)
-          throw new ApiError(404, 'missing');
+          throw new ApiError(404, nameCheck ? 'namesCheckProfile' : 'missing');
         // These reads and actions accept a locale override.
         const lang = locale(url.searchParams.get('lang') || session.locale);
         const ownedProfile = async (id: string | null) => (
@@ -219,7 +219,8 @@ export async function consumer(
           )
         ).rows[0];
         const profile = await ownedProfile(session.active_profile_id);
-        if (requestedProfile !== null && !profile) throw new ApiError(404, 'missing');
+        if (requestedProfile !== null && !profile)
+          throw new ApiError(404, nameCheck ? 'namesCheckProfile' : 'missing');
         if ((!profile && !(preview && babyNames)) || (!preview && babyNames && profile.relation !== 'child'))
           throw new ApiError(409, 'addProfile');
         const partnerId = route === 'dates' ? url.searchParams.get('partner') : null;
@@ -228,8 +229,9 @@ export async function consumer(
         if (partner?.id === profile.id) return invalid();
         let pair: readonly [typeof profile, typeof profile] | undefined;
         if (route === 'compatibility' && !preview) {
-          const a = uuid(url.searchParams.get('a')).toLowerCase();
-          const b = uuid(url.searchParams.get('b')).toLowerCase();
+          const matchPartner = url.searchParams.get('partner');
+          const a = matchPartner === null ? uuid(url.searchParams.get('a')).toLowerCase() : profile.id;
+          const b = uuid(matchPartner ?? url.searchParams.get('b')).toLowerCase();
           const { rows } = await db.query(
             `SELECT p.id,p.display_name AS name,p.birth_instant,p.time_precision AS "timePrecision",
             l.latitude,l.longitude,l.iana_zone AS "timeZone",l.city,l.name_kn,l.name_hi
@@ -318,7 +320,7 @@ export async function consumer(
           const reflection = approvedRules.has(babyNameNumerologyRule)
             ? await approvedCopy(db, babyNameNumerologyRule, lang) : null;
           return async () => json(await checkBabyName({ ...input, timeZone: profile.birthZone },
-            approvedRules, enabled, settings.environment, body, reflection?.text));
+            approvedRules, enabled, settings.environment, body, reflection?.text, lang));
         }
         const homeInterests = route === 'home' ? parseHomeInterests(url.searchParams) : undefined;
         if (homeInterests && period !== 'today') return invalid();
@@ -487,6 +489,7 @@ export async function consumer(
     return json(
       {
         error: failure.key, message: catalogue(language)[failure.key],
+        ...(failure instanceof UnreadableBabyName && failure.character ? { character: failure.character } : {}),
         ...(failure instanceof OtpRateLimitError ? { retry_after_seconds: failure.retryAfterSeconds } : {}),
         ...(failure instanceof AskRateLimitError ? { daily: failure.daily } : {}),
       },

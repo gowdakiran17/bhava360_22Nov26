@@ -16,6 +16,7 @@ admin_note: Use this label for a name-reading system that cycles the letters thr
 aliases: []
 reference_rules: []
 used_by:
+- numerology.ank-jyotish.check-personal-baby-name-ruler-compatibility
 - numerology.pythagorean.birthday
 - numerology.pythagorean.check-personal-baby-name-name-root
 - numerology.pythagorean.expression
