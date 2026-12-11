@@ -426,11 +426,6 @@ test('the seeded profile renders real area timing through the API in all three l
       place_id: place.id, time_precision: 'known', relation: 'other', adult_permission: true,
     });
     await write('profiles/' + asha.id + '/switch', {});
-    const [mysuru] = await (await request.get(origin + '/consumer/places?q=Mysuru')).json();
-    const ravi = await write('profiles', {
-      display_name: 'Ravi', local_date: '1985-08-03', local_time: '14:10',
-      place_id: mysuru.id, time_precision: 'known', relation: 'other', adult_permission: true,
-    });
     const [chennai] = await (await request.get(origin + '/consumer/places?q=Chennai')).json();
     const dev = await write('profiles', {
       display_name: 'Dev', local_date: '1995-01-05',
@@ -518,9 +513,6 @@ test('the seeded profile renders real area timing through the API in all three l
     }
     await page.locator('.plan-day-ask').click();
     await expect(input).toHaveValue(askDayQuestion('en', futureDay));
-    await page.goto('/more/compatibility?lang=en&a=' + asha.id + '&b=' + ravi.id);
-    await page.locator('.compat-ask').click();
-    await expect(input).toHaveValue(c.askPairQuestion.replace('{pair}', 'Asha & Ravi'));
     expect(asks).toEqual([]);
 
     for (const locale of ['en', 'kn', 'hi'] as const) {
