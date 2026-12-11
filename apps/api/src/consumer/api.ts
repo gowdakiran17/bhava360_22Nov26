@@ -212,8 +212,9 @@ export async function consumer(
         if (partner?.id === profile.id) return invalid();
         let pair: readonly [typeof profile, typeof profile] | undefined;
         if (route === 'compatibility' && !preview) {
-          const a = uuid(url.searchParams.get('a')).toLowerCase();
-          const b = uuid(url.searchParams.get('b')).toLowerCase();
+          const matchPartner = url.searchParams.get('partner');
+          const a = matchPartner === null ? uuid(url.searchParams.get('a')).toLowerCase() : profile.id;
+          const b = uuid(matchPartner ?? url.searchParams.get('b')).toLowerCase();
           const { rows } = await db.query(
             `SELECT p.id,p.display_name AS name,p.birth_instant,p.time_precision AS "timePrecision",
             l.latitude,l.longitude,l.iana_zone AS "timeZone",l.city,l.name_kn,l.name_hi

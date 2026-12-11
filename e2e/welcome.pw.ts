@@ -82,13 +82,16 @@ for (const { locale, theme } of scenarios) {
     await sessionCookie(context);
     await page.goto('/?lang=' + locale);
     const add = page.getByRole('link', { name: c.welcomeAdd });
-    const addHref = '/more/me/family?lang=' + locale;
+    const addHref = '/more/me/family?lang=' + locale + '&add=1';
     await expect(page.getByRole('heading', { name: c.homeAddFirstTitle })).toBeVisible();
     await expect(page.getByText(c.welcomeAddHint)).toBeVisible();
     await expect(add).toHaveAttribute('href', addHref);
     await tapTarget(add);
     await noOverflow(page);
     await page.screenshot({ path: `artifacts/screens/onboarding/home-${locale}-${theme}.png` });
+    await add.click();
+    await expect(page).toHaveURL(url => url.pathname + url.search === addHref);
+    await expect(page.getByRole('form', { name: c.meAddProfile })).toBeVisible();
   });
 }
 

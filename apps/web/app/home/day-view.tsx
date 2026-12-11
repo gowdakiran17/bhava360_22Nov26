@@ -47,7 +47,7 @@ const practiceRows = [
   ['Deity', '♧'], ['Mantra', '📿'], ['Kind', '🤲'], ['Food', '🥣'], ['Habit', '🪔'],
 ] as const;
 
-export function DayView({ locale, model, retry, onChoose, share, remind, onNow, onLocation, onSwitch }: {
+export function DayView({ locale, model, retry, onChoose, share, remind, onNow, onLocation, onSwitch, onMember }: {
   locale: Locale;
   model: DayViewModel;
   retry?: () => void;
@@ -56,6 +56,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
   onNow?: () => void;
   onLocation?: () => void;
   onSwitch?: (id: string) => void;
+  onMember?: (id: string) => void;
   remind?: { label: string; onClick: () => void };
 }) {
   const c = catalogue(locale);
@@ -121,7 +122,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
   const timeSection = sectionArea ? c[`homeV14Times${sectionArea}`] : c.homeV14TimesGeneral;
   const weekHeading = sectionArea === 'Business' ? c.homeV14WeekBusiness
     : sectionArea ? c[`homeFigWeek${sectionArea}`] : c.homeTabWeek;
-  const addTime = link(c.homeV13AddTime, '/more/me/family');
+  const addTime = link(c.homeV13AddTime, '/more/me/family?manage=1');
   if (model.lowData && !area && onChoose) return <div className="today-content v14-day">
     <Card>
       <small>{c.homeV14PickPrompt}</small>
@@ -177,7 +178,7 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
           {link(c.homeV14NamingOpen, '/more/baby-names')}
         </div>}
       </> : undefined,
-      area === 'family' ? link(c.homeV14AddFamily, '/more/me/family') : button(c.homeV14ActionsAll, () => setSheet('actions')))}
+      area === 'family' ? link(c.homeV14AddFamily, '/more/me/family?add=1') : button(c.homeV14ActionsAll, () => setSheet('actions')))}
     {area === 'tough' && <aside className="v14-dashed">
       {model.sadeSati ? <><strong>{model.sadeSati.title}</strong><p>{model.sadeSati.detail ?? c.comingSoon}</p></> : missing}
       {link(c.homeFigReadMore, '/chart/transits/sade-sati')}
@@ -276,13 +277,6 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
       ] as const).map(([icon, label, detail, path]) => <a key={path} href={href(path)}>
         <GlyphIcon name={icon} size={20} /><strong>{label}</strong><small>{detail}</small></a>)}</div>
     </section>
-    <Sheet open={!!activity} title={activity?.title ?? ''} closeLabel={c.closeSheet} onClose={() => setActivity(undefined)}>
-      <p>{activity?.detail ?? c.comingSoon}</p>
-      {activity?.profileId && onSwitch && <button type="button" className="v14-picker-save" onClick={() => {
-        if (activity.profileId) onSwitch(activity.profileId);
-        setActivity(undefined);
-      }}>{c.peopleSwitch}</button>}
-    </Sheet>
     <Sheet open={practicesOpen} title={c.homeV14Remedies} closeLabel={c.closeSheet} onClose={() => setPracticesOpen(false)}>
       <ul className="v14-practices">{practiceRows.map(([key], index) => <li key={key}>
         <div><small>{c[`homeV14Rem${key}`]}</small><strong>{practices?.[index]?.title ?? c.comingSoon}</strong>
@@ -310,6 +304,16 @@ export function DayView({ locale, model, retry, onChoose, share, remind, onNow, 
           <Card>{activity.tone && pill(activity.tone)}{activity.detail ? <p>{activity.detail}</p> : missing}</Card>
           <section><h3>{c.figBetterWeek}</h3>{missing}</section>
           <section><h3>{c.figIfToday}</h3>{times?.rows.length ? timeRows(times.rows) : missing}</section>
+          {activity.profileId && (onSwitch || onMember) && <div className="v14-answer-buttons">
+            {onSwitch && button(c.peopleSwitch, () => {
+              if (activity.profileId) onSwitch(activity.profileId);
+              setActivity(undefined);
+            })}
+            {onMember && button(c.homeFigFullDay, () => {
+              if (activity.profileId) onMember(activity.profileId);
+              setActivity(undefined);
+            })}
+          </div>}
         </>}
       </Sheet>
     </div>
