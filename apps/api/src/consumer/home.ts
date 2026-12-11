@@ -439,6 +439,8 @@ export async function buildHome(
     moonUncertain,
     child: homeOptions.child === true,
     trace: homeOptions.trace,
+    weekDays,
+    festivals: [...(homeCalendar?.todayFestivals ?? []), ...(homeCalendar?.upcomingFestivals ?? [])],
     familyNames: familyQuestionNames(homeOptions.family ?? [], localDate),
     mainLord: active.find(period => period.level === 'maha')?.lord,
     subLord: active.find(period => period.level === 'antar')?.lord,

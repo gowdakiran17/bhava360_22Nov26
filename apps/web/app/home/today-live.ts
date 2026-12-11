@@ -185,9 +185,9 @@ export function liveToday(data: HomeDTO, locale: Locale, nowUtc: string): TodayM
       favour: p.nakshatra.mayFavour ?? undefined, easy: p.nakshatra.goEasy ?? undefined,
       tiles: [
         { label: c.homeV13Tithi, title: tithi.name, detail: at(tithi.until) },
-        { label: c.homeV13Yoga, title: p.yoga.name, detail: p.yoga.until ? at(p.yoga.until) : c.comingSoon },
-        { label: c.homeV13Karana, title: p.karana?.name ?? c.comingSoon, detail: p.karana ? at(p.karana.until) : undefined },
-        { label: c.homeV13SunMoon, title: p.rise && p?.set ? '☀ ' + at(p.rise) + ' – ' + at(p.set) : c.comingSoon },
+        { label: c.homeV13Yoga, title: p.yoga.name, detail: p.yoga.until ? at(p.yoga.until) : c.homeV15Unavailable },
+        { label: c.homeV13Karana, title: p.karana?.name ?? c.homeV15Unavailable, detail: p.karana ? at(p.karana.until) : undefined },
+        { label: c.homeV13SunMoon, title: p.rise && p?.set ? '☀ ' + at(p.rise) + ' – ' + at(p.set) : c.homeV15Unavailable },
       ],
     } : undefined,
     periods, unknownPeriod: data.timePrecision === 'unknown', shifts, upcoming, prompts: feed.askSuggestions,

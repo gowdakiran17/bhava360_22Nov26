@@ -340,7 +340,7 @@ export function HomeView({
   </div>;
   return <div className={`home-feed today-home v14-home${name ? ' home-story home-story-surface home-story-live' : ''}`}>
     {name ? <StoryHeader locale={locale} name={name} recent={recent} area={view.area} areas={view.choice?.areas ?? []}
-      unread={notices.bellDescription} moon={model.chips?.[0]}
+      unread={notices.bellDescription} moon={model.chips?.[0]} instant={displayInstant} timeZone={displayZone}
       date={displayDate && <>
         {new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
           weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',

@@ -27,10 +27,9 @@ export function TimingLocation({ locale, city, open, close, onSave, savedCity }:
     {open && <div className="v14-sheet">
       <p>{c.homeFigLocationLead}</p>
       <Card>
-        <strong>{city ?? c.comingSoon}</strong>
+        <strong>{city ?? c.homeV15NoCity}</strong>
         {savedCity && city && <p>{c.homeTimesPlaceFor.replace('{place}', city)}</p>}
         <p>{c.homeFigCurrentCity}{savedCity && ' · ' + savedCity}</p>
-        <button type="button" disabled className="v14-chip">{c.homeFigUseLocation} · {c.comingSoon}</button>
         <p>{c.homeFigCityLocal}</p>
         {search ? <PlacePicker locale={locale} value={value} selection={selection} cityOnly
           onChange={(label, place) => { setValue(label); setSelection(place); }} />
@@ -54,7 +53,7 @@ export function WhyAnswer({ locale, reasons, open, close }: {
   return <Sheet open={open} title={c.homeFigWhyTitle} closeLabel={c.closeSheet} onClose={close}>
     <div className="v14-sheet">
       <p>{c.homeFigWhyLead}</p>
-      {reasons?.length ? <ul>{reasons.map(reason => <li key={reason}>{reason}</li>)}</ul> : <p>{c.comingSoon}</p>}
+      {reasons?.length ? <ul>{reasons.map(reason => <li key={reason}>{reason}</li>)}</ul> : <p>{c.homeV15NoReasons}</p>}
       <p><small>{c.homeFigWhyFoot}</small></p>
       <button type="button" className="v14-picker-save" onClick={close}>{c.homeFigGotIt}</button>
     </div>
@@ -75,7 +74,7 @@ export function ShareToday({ locale, open, close, heading, line, next, onShare }
     <div className="v14-sheet">
       <Card>
         <strong>{heading ?? c.appName}</strong>
-        <p>{line ?? c.comingSoon}</p>
+        <p>{line ?? c.homeV15Unavailable}</p>
         {next && <p>{next}</p>}
       </Card>
       <small>{c.homeFigSharePrivacy}</small>
@@ -108,7 +107,7 @@ export function ReminderSet({ locale, open, close, title, when, window, lead, se
     <div className="v14-sheet">
       <Card>
         {when && <p>{when}</p>}
-        <strong>{title ?? c.comingSoon}</strong>
+        <strong>{title ?? c.homeV15Unavailable}</strong>
         {window && <p>{c.homeFigReminderBody.replace('{window}', window)}</p>}
       </Card>
       <div className="v14-area-chips">{leads.map(([value, label]) =>

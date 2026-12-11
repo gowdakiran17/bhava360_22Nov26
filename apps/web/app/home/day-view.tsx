@@ -33,6 +33,7 @@ export type DayViewModel = TodayModel & {
   practices?: (Practice | undefined)[];
   practiceWhy?: string;
   weekNote?: string;
+  localDate?: string;
   choghadiya?: Choghadiya[];
   hora?: { line: string; leftOut?: boolean };
   keepClear?: string;
@@ -85,7 +86,18 @@ export function DayView({ locale, model, story, retry, onChoose, share, remind, 
   const href = (path: string) => path + (path.includes('?') ? '&' : '?') + 'lang=' + locale;
   const link = (label: string, path: string, accessibleLabel?: string) => <a className="today-action" href={href(path)} aria-label={accessibleLabel}>{label} <span aria-hidden="true">›</span></a>;
   const button = (label: string, onClick: () => void) => <button type="button" className="today-action" onClick={onClick}>{label} <span aria-hidden="true">›</span></button>;
-  const missing = <p className="today-missing">{c.comingSoon}</p>;
+  const missing = <p className="today-missing">{c.homeV15Unavailable}</p>;
+  const noActions = <p className="today-missing">{c.homeV15NoActions}</p>;
+  const hasPractices = practices?.some(Boolean);
+  const practiceFoot = story ? 'pfoot' : undefined;
+  const dayFormat = new Intl.DateTimeFormat(locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const currentDate = model.localDate ?? week?.find(item => item.today)?.date;
+  const betterDays = (week ?? []).filter(item => currentDate && item.date > currentDate && item.tone === 'Supportive')
+    .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+  const betterDayLabel = (date: string) => dayFormat.format(new Date(date + 'T12:00:00Z'));
+  const weekNote = model.weekNote ?? (betterDays.length ? fill(c.homeV15WeekSupportive, {
+    days: new Intl.ListFormat(locale).format(betterDays.map(item => betterDayLabel(item.date))),
+  }) : c.homeV15NoSupportiveDays);
   const whyReasons = day?.why
     ? [...new Set(Array.from(new Intl.Segmenter(locale, { granularity: 'sentence' }).segment(day.why),
       ({ segment }) => segment.trim()).filter(Boolean))]
@@ -197,7 +209,7 @@ export function DayView({ locale, model, story, retry, onChoose, share, remind, 
     <section id="home-answer" className={`today-section today-period v14-answer${story ? " ch" : ""}`}>
       <Card>
         <header className="today-heading"><h2>{title}</h2>{day?.tone && pill(day.tone, true)}</header>
-        {day?.verdict ? <h3 className={story ? "pq" : undefined}>{day.verdict}</h3> : missing}
+        {day?.verdict ? <h3 className={story ? "pq" : undefined}>{day.verdict}</h3> : <p>{c.homeV15NoAreaReading}</p>}
         {model.hold && <p className={story ? "v14-hold dcap" : "v14-hold"}>{model.hold}</p>}
         {day?.ai && <p className={story ? "today-ai quote" : "today-ai"}><AIBadge label={c.aiBadge} /> {day.ai}</p>}
         {(remind || share) && <div className="v14-answer-buttons">
@@ -222,15 +234,15 @@ export function DayView({ locale, model, story, retry, onChoose, share, remind, 
     </div> : undefined)}
     {section('actions', sectionArea ? c[`homeV14Actions${sectionArea}`] : title,
       actions?.length || area === 'family' ? <>
-        {actions?.length ? actionRows(actions) : missing}
+        {actions?.length ? actionRows(actions) : noActions}
         {area === 'family' && <div className="v14-naming">
           <div><strong>{c.homeV14NamingTitle}</strong><p>{c.homeV14NamingBody}</p></div>
           {link(c.homeV14NamingOpen, '/more/baby-names')}
         </div>}
-      </> : undefined,
+      </> : noActions,
       area === 'family' ? link(c.homeV14AddFamily, '/more/me/family?add=1') : button(c.homeV14ActionsAll, () => setSheet('actions')))}
     {area === 'tough' && <aside className="v14-dashed">
-      {model.sadeSati ? <><strong>{model.sadeSati.title}</strong><p>{model.sadeSati.detail ?? c.comingSoon}</p></> : missing}
+      {model.sadeSati ? <><strong>{model.sadeSati.title}</strong>{model.sadeSati.detail && <p>{model.sadeSati.detail}</p>}</> : missing}
       {link(c.chartSaturn, '/chart/transits/sade-sati')}
     </aside>}
     {area === 'tough' && <aside className="v14-dashed"><strong>{c.homeV14HelplineTitle}</strong><p>{c.homeV14HelplineBody}</p></aside>}
@@ -240,9 +252,9 @@ export function DayView({ locale, model, story, retry, onChoose, share, remind, 
         {times.rows.length ? timeRows(times.rows) : missing}
       </> : missing}
       {(model.nowTimes || onNow) && <dl className="v14-kv">
-        <div><dt>{c.plusHora}</dt><dd>{model.nowTimes?.hora ?? c.comingSoon}</dd></div>
-        <div><dt>{c.plusChoghadiya}</dt><dd>{model.nowTimes?.choghadiya ?? c.comingSoon}</dd></div>
-        <div><dt>{c.homeFigNext}</dt><dd>{model.nowTimes?.next ?? c.comingSoon}</dd></div>
+        <div><dt>{c.plusHora}</dt><dd>{model.nowTimes?.hora ?? c.homeV15Unavailable}</dd></div>
+        <div><dt>{c.plusChoghadiya}</dt><dd>{model.nowTimes?.choghadiya ?? c.homeV15Unavailable}</dd></div>
+        <div><dt>{c.homeFigNext}</dt><dd>{model.nowTimes?.next ?? c.homeV15NoNextWindow}</dd></div>
       </dl>}
       {model.hora && <div className="v14-hora">
         {!model.hora.leftOut && <b>{c.homeV14HoraTitle}</b>}
@@ -266,18 +278,20 @@ export function DayView({ locale, model, story, retry, onChoose, share, remind, 
       <ul className="v14-practices">{practiceRows.map(([key, icon, Illustration], index) => <li key={key} className={story ? 'dp' + (key === 'Mantra' ? ' mantra' : '') : undefined}>
         <span className={story ? "halo" : "v14-practice-icon"} aria-hidden="true">{story ? <Illustration /> : icon}</span>
         <div><small>{c[`homeV14Rem${key}`]}</small>
-          {practices?.[index] ? <><strong>{practices[index]?.title}</strong><p>{practices[index]?.detail ?? c.comingSoon}</p></> : missing}
+          {practices?.[index] && <><strong>{practices[index]?.title}</strong>{practices[index]?.detail && <p>{practices[index]?.detail}</p>}</>}
         </div>
       </li>)}</ul>
-      {(!practices || practices.some(item => !item)) && <p>{c.homeV14RemInReview}</p>}
-      <p>{c.homeV14RemFoot}</p>
+      {!hasPractices ? <p className={practiceFoot}>{c.homeV15PracticesUnavailable}</p>
+        : practices?.some(item => !item) && <p className={practiceFoot}>{c.homeV14RemInReview}</p>}
+      <p className={practiceFoot}>{c.homeV14RemFoot}</p>
       {model.unknown && <p className="today-start">{c.homeV14RemMoreTitle}</p>}
-      {button(c.homeFigPracticesAll, () => setPracticesOpen(true))}
+      {hasPractices ? button(c.homeFigPracticesAll, () => setPracticesOpen(true)) : link(c.homeFigPracticesAll, '/practices')}
       {model.practiceWhy && (story ? <div className="whyb"><b>{c.homeV14RemWhy}</b>{model.practiceWhy}</div> : <details><summary>{c.homeV14RemWhy}</summary><p>{model.practiceWhy}</p></details>)}
     </div>, <a className="v14-practice-link" href={href('/practices')}>{c.practiceLink}</a>)}
-    {section('ask', c.homeV14AskTitle, <><strong>{c.homeFigAskDay}</strong><Ask locale={locale} href={href('/ask')} prompts={prompts ?? []} hint={model.askHint} compact />
-      {!prompts?.length && missing}</>)}
-    {section('week', weekHeading, week?.length ? <>
+    {section('ask', c.homeV14AskTitle, <><strong>{prompts?.length ? c.homeFigAskDay : c.homeV15AskDay}</strong><Ask locale={locale} href={href('/ask')} prompts={prompts?.length ? prompts : [c.homeAskWork, c.homeAskMoney, c.homeAskFamily]}
+      hint={model.askHint ?? (prompts?.length ? undefined : c.homeV15AskDay)} compact /></>)}
+    {section('week', weekHeading, <>
+      {!!week?.length && <>
       <div className="today-week-strip">{week.map(item => <a key={item.date} href={href('/planning?view=week&date=' + item.date)}
         aria-current={item.today ? 'date' : undefined}>
         {item.keyDate && <i className="today-key-date" />}
@@ -292,25 +306,27 @@ export function DayView({ locale, model, story, retry, onChoose, share, remind, 
         <span key={tone}><i className="today-dot" data-tone={tone} />{toneLabel(tone)}</span>)}
         <span><i className="today-dot today-key-date" />{c.homeV13KeyDate}</span>
       </div>
-      {model.weekNote ? <p className="v14-hold">{model.weekNote}</p> : missing}
-    </> : undefined, link(c.homeV13Planner, '/planning'))}
+      </>}
+      <p className="v14-hold">{weekNote}</p>
+    </>, link(c.homeV13Planner, '/planning'))}
     {section('season', area ? c.homeFigSeason : c.homeV14LowPeriodsTitle, <>
       {model.unknown ? <div className="v14-dashed"><strong>{c.homeV14PeriodsNeedTitle}</strong>
         <p>{c.homeV14PeriodsNeedBody}</p>{addTime}</div> : periods?.length ? periods.map(item =>
-          <div key={item.label} className="today-chapter"><strong>{item.title}</strong><p>{item.detail ?? c.comingSoon}</p>
+          <div key={item.label} className="today-chapter"><strong>{item.title}</strong>{item.detail && <p>{item.detail}</p>}
             {item.date && <div className="today-date-pills"><span>{item.date}</span></div>}
-          </div>) : missing}
+          </div>) : null}
       {shifts?.length ? shifts.map(item => <div className="today-shift" key={item.icon}>
-        <span aria-hidden="true">{story ? item.icon === '♄' ? <SaturnArt /> : <JupiterArt /> : item.icon}</span><div><strong>{item.title}</strong><p>{item.detail ?? c.comingSoon}</p>
+        <span aria-hidden="true">{story ? item.icon === '♄' ? <SaturnArt /> : <JupiterArt /> : item.icon}</span><div><strong>{item.title}</strong>{item.detail && <p>{item.detail}</p>}
           <div className="today-date-pills">{item.dates.map(date => <span key={date}>{date}</span>)}</div>
-        </div></div>) : missing}
+        </div></div>) : null}
+      {!model.unknown && !periods?.length && !shifts?.length && <p>{c.homeV15NoShifts}</p>}
     </>, link(c.homeFigPlanetPeriods, '/chart/dasha', c.homeFigPlanetPeriods + ' · ' + c.homeV13Timeline))}
     {section('ahead', c.homeV13ComingUp, upcoming?.length ? upcoming.map(item => <div className="today-upcoming" key={item.date + item.title}>
       <time dateTime={item.date}><small>{new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(item.date))}</small>
         <b>{new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone: 'UTC' }).format(new Date(item.date))}</b></time>
       <div><strong>{item.title}</strong>{item.detail && <p>{item.detail}</p>}</div>
       {item.personal && <small className="today-pill" data-tone="Steady">{c.homeV13ForYou}</small>}
-    </div>) : undefined, link(c.homeV13Planner, '/planning'))}
+    </div>) : <p>{c.homeV15NoUpcoming}</p>, link(c.homeV13Planner, '/planning'))}
     {section('sky', story ? c.homeV15Panchang : model.city ? fill(c.homeFigLowSky, { city: model.city }) : c.homeTodayPanchang,
       model.panchangRows?.length || sky?.tiles.length ? <div className={story ? 'skycard' : undefined}>
         {story && <>
@@ -349,7 +365,7 @@ export function DayView({ locale, model, story, retry, onChoose, share, remind, 
     </section>
     <Sheet open={practicesOpen} title={c.homeV14Remedies} closeLabel={c.closeSheet} onClose={() => setPracticesOpen(false)}>
       <ul className="v14-practices">{practiceRows.map(([key], index) => <li key={key}>
-        <div><small>{c[`homeV14Rem${key}`]}</small><strong>{practices?.[index]?.title ?? c.comingSoon}</strong>
+        <div><small>{c[`homeV14Rem${key}`]}</small><strong>{practices?.[index]?.title}</strong>
           {practices?.[index]?.detail && <p>{practices[index]?.detail}</p>}</div>
       </li>)}</ul>
     </Sheet>
@@ -362,7 +378,7 @@ export function DayView({ locale, model, story, retry, onChoose, share, remind, 
         closeLabel={c.homeV13Done} onClose={() => setSheet(undefined)}>
         {sheet === 'actions' ? <>
           {model.city && <p>{model.city}</p>}
-          {actions?.length ? actionRows(actions) : missing}
+          {actions?.length ? actionRows(actions) : noActions}
           {link(c.figPanchangLink, '/planning/panchang')}
         </> : sheet === 'names' ? <><p>{c.homeV14ChogSheetNote}</p>
           {model.choghadiya?.length ? <ul>{model.choghadiya.map(item => <li key={item.time}>
@@ -372,7 +388,11 @@ export function DayView({ locale, model, story, retry, onChoose, share, remind, 
       <Sheet open={Boolean(activity)} title={activity?.title ?? ''} closeLabel={c.homeV13Done} onClose={() => setActivity(undefined)}>
         {activity && <>
           <Card>{activity.tone && pill(activity.tone)}{activity.detail ? <p>{activity.detail}</p> : missing}</Card>
-          <section><h3>{c.figBetterWeek}</h3>{missing}</section>
+          <section><h3>{c.figBetterWeek}</h3>
+            {betterDays.length ? <ul>{betterDays.map(item => <li key={item.date}>
+              {link(betterDayLabel(item.date), '/planning?view=day&date=' + item.date)}
+            </li>)}</ul> : <p>{c.homeV15NoSupportiveDays}</p>}
+          </section>
           <section><h3>{c.figIfToday}</h3>{times?.rows.length ? timeRows(times.rows) : missing}</section>
           {activity.profileId && (onSwitch || onMember) && <div className="v14-answer-buttons">
             {onSwitch && button(c.peopleSwitch, () => {

@@ -77,7 +77,7 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
   const calendarRows = legacy.times?.full.filter(row => /^(rahu|gulika|yama|abhijit|dur\d+|vishti\d+)$/.test(row.id))
     .map(({ tone, current, range, ...row }) => row) ?? [];
   const blocked = data?.feed?.times?.durmuhurta;
-  const keepClear = area && ['work', 'business', 'family'].includes(area) && blocked?.length === 2 && formatRange
+  const keepClear = area && area !== 'health' && area !== 'tough' && blocked?.length === 2 && formatRange
     ? fill(area === 'family' ? c.homeV14KeepClearCeremony : c.homeV14KeepClear, {
       first: formatRange(blocked[0]), second: formatRange(blocked[1]),
     }) : undefined;
@@ -87,12 +87,13 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
   const rahu = data?.feed?.times?.traditional?.rahuKaal ?? panchang?.windows?.rahu;
   const star = sky?.nakshatra.name ?? panchang?.nakshatra.name;
   const panchangRows = [
-    { label: c.homeFigSunTimes, value: sunrise && sunset ? at(new Date(sunrise)) + ' · ' + at(new Date(sunset)) : c.comingSoon },
-    { label: c.homeTithi, value: tithi ?? c.comingSoon },
-    { label: c.homeV14PanchangStar, value: star ?? c.comingSoon },
-    { label: c.panRahu, value: rahu && formatRange ? formatRange(rahu) : c.comingSoon },
+    { label: c.homeFigSunTimes, value: sunrise && sunset ? at(new Date(sunrise)) + ' · ' + at(new Date(sunset)) : c.homeV15Unavailable },
+    { label: c.homeTithi, value: tithi ?? c.homeV15Unavailable },
+    { label: c.homeV14PanchangStar, value: star ?? c.homeV15Unavailable },
+    { label: c.panRahu, value: rahu && formatRange ? formatRange(rahu) : c.homeV15Unavailable },
   ];
   return {
+    localDate: data?.localDate ?? cached?.localDate,
     panchangRows: sky || panchang ? panchangRows : undefined,
     moment: localTime && zone ? at(new Date(localTime)) : undefined,
     sadeSati: data?.feed?.saturn?.phase ? {
@@ -100,7 +101,7 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
       detail: life?.season?.saturn ?? data.feed.saturn.phaseReading ?? undefined,
     } : undefined,
     ...legacy, area, lowData, unknown, moonUncertain: life?.moonUncertain, city, hold: life?.hold, actions, keepClear,
-    practices: life?.practices, prompts: life?.prompts, hora: life?.hora ?? undefined, weekNote: life?.weekNote,
+    practices: life?.practices, practiceWhy: life?.practiceWhy, askHint: life?.askHint, prompts: life?.prompts?.length ? life.prompts : legacy.prompts, hora: life?.hora ?? undefined, weekNote: life?.weekNote,
     day: {
       areas: legacy.day?.areas,
       verdict: lowData ? panchang?.tithiNote ?? life?.headline ?? tithi : life?.headline,
