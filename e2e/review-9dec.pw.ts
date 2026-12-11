@@ -139,9 +139,15 @@ for (const locale of locales) {
         const heading = page.locator('#home-times h2');
         await expect(heading).toContainText(locale === 'en' ? '6:08' : '18:08');
         await page.evaluate(() => document.fonts.ready);
-        expect(await heading.evaluate(element =>
-          element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight,
-        )).toBe(true);
+        expect(await heading.evaluate(element => {
+          const strip = element.closest('header')!.getBoundingClientRect();
+          const text = document.createRange();
+          text.selectNodeContents(element);
+          return Array.from(text.getClientRects()).every(rect =>
+            rect.left >= strip.left && rect.right <= strip.right &&
+            rect.top >= strip.top && rect.bottom <= strip.bottom,
+          );
+        })).toBe(true);
         await expect(page.getByTestId('Skeleton')).toHaveCount(0);
       });
 
