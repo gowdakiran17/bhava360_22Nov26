@@ -1,5 +1,6 @@
 'use client';
 
+import { sampleClock } from '../../../lib/time-range';
 import { steadyWindowLabel } from '../date-quality';
 import { Fragment, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { decisionsPremiumCatalogue, catalogue, type Locale } from '@bhava360/i18n';
@@ -55,13 +56,13 @@ function Section({ title, children, id }: { title: string; children: ReactNode; 
   return <section className="dates-section" id={id}><h2>{title}</h2>{children}</section>;
 }
 
-function DateRows({ c, rows, monthISO, openDetails }: { c: Copy; rows: DateRow[]; monthISO: string; openDetails?: () => void }) {
+function DateRows({ c, locale, rows, monthISO, openDetails }: { c: Copy; locale: Locale; rows: DateRow[]; monthISO: string; openDetails?: () => void }) {
   return (
     <ul className="dates-panel dates-day-list">
       {rows.map(({ day, weekday, name, time, windows, details }) => {
         const content = <>
           <time className="dates-day" dateTime={monthISO + '-' + String(day).padStart(2, '0')}><b>{day}</b><small>{c[weekday]}</small></time>
-          <span><strong>{c[name]}</strong><small>{time} · {windows === 1 ? c.datesOneWindow : c.datesWindows.replace('{count}', String(windows))}</small></span>
+          <span><strong>{c[name]}</strong><small>{sampleClock(locale, time)} · {windows === 1 ? c.datesOneWindow : c.datesWindows.replace('{count}', String(windows))}</small></span>
           <span className="dates-badge">{c.datesHarmonious}</span>
         </>;
         return <li key={day}>
@@ -289,7 +290,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
           {message && <p role="status">{message}</p>}
           {sample?.results.map(({ month, monthISO, rows }) => {
             const visible = onlyTogether ? rows.filter(row => row.withRavi) : rows;
-            return visible.length > 0 && <Section key={month} title={c[month]}><DateRows c={c} rows={visible} monthISO={monthISO} openDetails={() => setDetailsOpen(true)} /></Section>;
+            return visible.length > 0 && <Section key={month} title={c[month]}><DateRows c={c} locale={locale} rows={visible} monthISO={monthISO} openDetails={() => setDetailsOpen(true)} /></Section>;
           })}
           {data && ranked.length > 0 && <Section title={c.datesTopPicks}>
             <LiveRows days={ranked.map(result => result.day)} locale={locale} data={data} title={eventTitle} selected={activeDay?.date} open={setActiveDay} top={top} />
@@ -328,7 +329,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
           </div>
           {sample && <>
           <Section title={c.datesFoodHeading} id="first-food">
-            <DateRows c={c} rows={sample.firstFood} monthISO="2026-12" />
+            <DateRows c={c} locale={locale} rows={sample.firstFood} monthISO="2026-12" />
           </Section>
           <button type="button" className="dates-pill dates-see-all" onClick={() => setPending(c.datesSeeAll)}>
             {c.datesSeeAll}
@@ -350,7 +351,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
       <div className="dates-detail">
         <Sheet open={detailsOpen || Boolean(activeDay && data)} onClose={() => { setDetailsOpen(false); setActiveDay(null); }}
           title={c.datesDetails} closeLabel={c.closeSheet}>
-          {sample ? <DateDetails c={c} onUnavailable={setPending} /> : activeDay && data &&
+          {sample ? <DateDetails c={c} locale={locale} onUnavailable={setPending} /> : activeDay && data &&
             <LiveDateDetails locale={locale} day={activeDay} data={data} title={eventTitle} />}
         </Sheet>
       </div>

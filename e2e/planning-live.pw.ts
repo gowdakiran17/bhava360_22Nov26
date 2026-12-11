@@ -1,3 +1,4 @@
+import { clockFormatter } from '../packages/i18n/src';
 import { execFile } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import { promisify } from 'node:util';
@@ -95,7 +96,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       const query = '?lang=' + locale + '&date=' + date;
       const range = '&from=' + from + '&to=' + to;
       await page.goto(festivalPath + query + '&month=2026-12');
-      await expect(page.locator('.festivals-context')).toHaveText('Bengaluru');
+      await expect(page.locator('.festivals-context')).toHaveText(c.meBengaluru);
       const pradoshTime = data.map(({ festival }) => {
         const event = festival.feed!.festivals.find(event => event.id === 'pradosh')!;
         return timeRangeFormatter(locale, festival.timeZone)({ startUtc: event.startUtc, endUtc: event.endUtc! });
@@ -167,10 +168,8 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await expect(first.locator('time')).toHaveAttribute('datetime', ranked[0].day.date);
         await expect(first).toContainText(expected.localized_tone === c.supportive ? c.datesTopSupportive : c.datesTopFlexible);
       }
-      const format = new Intl.DateTimeFormat(locale, { timeZone: data[1].dates.timeZone, hour: 'numeric', minute: '2-digit' });
-      const start = new Date(expected.startLocal);
-      const startHour = format.formatToParts(start).filter(part => part.type === 'hour' || part.type === 'minute');
-      await expect(first).toContainText(startHour.map(part => part.value).join(':'));
+      const start = clockFormatter(locale, { timeZone: data[1].dates.timeZone }).format(new Date(expected.startLocal));
+      await expect(first).toContainText(locale === 'en' ? start.replace(/ (AM|PM)$/, '') : start);
       await capture(page, prefix + '-results');
       await first.click();
       const details = page.getByRole('dialog', { name: c.datesDetails });

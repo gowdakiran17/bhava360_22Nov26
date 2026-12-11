@@ -597,7 +597,7 @@ test.describe('daily Ask quota', () => {
       await page.screenshot({ path: liveDir + '/audit-' + theme + '-draft.png' });
       await page.getByRole('button', { name: c.homeAskSend }).click();
       const sheet = page.getByRole('dialog', { name: c.askDailyLimitTitle.replace('{count}', '5') });
-      await expect(sheet).toContainText(/December 6.*6:30.*PM UTC/);
+      await expect(sheet).toContainText(/6 December.*6:30.*PM UTC/);
       await page.screenshot({ scale: 'css', path: liveDir + '/audit-' + theme + '-limit.png' });
       await sheet.getByRole('button', { name: c.closeSheet }).click();
       await expect(page.locator('.ask-footer')).toHaveText(c.askDailyRemaining.replace('{count}', '0'));

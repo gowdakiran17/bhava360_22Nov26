@@ -77,6 +77,7 @@ for (const { locale, theme } of scenarios) {
       ]);
       await expect(page.getByRole('heading', { name: catalogue('en')['fig.onboarding.birth-details.title'] })).toBeVisible();
       expect((await context.cookies()).find(cookie => cookie.name === 'bhava-lang')?.value).toBe('en');
+      await context.clearCookies({ name: 'bhava-lang' });
     }
 
     await sessionCookie(context);

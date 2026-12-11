@@ -53,6 +53,10 @@ export function projectPanchangDay(p: CalendarDay, locale: Locale) {
   const yoga = { ...limb(p.yoga), name: panchangYogaName(p.yoga.name, locale) };
   const weekday = p.vara === null ? null : new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
     .format(new Date(Date.UTC(2026, 0, 4 + p.vara)));
+  const masa = p.masa.name;
+  const month = masa === 'margashirsha'
+    ? catalogue(locale).clothesMargashirsha
+    : masa ? panchangPart(masa, locale) : null;
   return {
     tithi: { ...limb(p.tithi), day: (p.tithi.number - 1) % 15 + 1 },
     nakshatra: limb(p.nakshatra), yoga,
@@ -68,9 +72,7 @@ export function projectPanchangDay(p: CalendarDay, locale: Locale) {
       vara: glossaryMeaning('vara', locale),
     },
     tithiNote: kbReading('vedic', 'vedic.panchang.tithi', locale) ?? null,
-    masa: p.masa.name === 'margashirsha'
-      ? catalogue(locale).clothesMargashirsha
-      : p.masa.name ? panchangPart(p.masa.name, locale) : null,
+    masa: month,
     paksha: p.tithi.paksha,
     sunriseUtc: p.sunriseUtc, sunsetUtc: p.sunsetUtc, moonriseUtc: p.moonriseUtc, moonsetUtc: p.moonsetUtc,
   };

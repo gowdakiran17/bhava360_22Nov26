@@ -11,7 +11,7 @@ export function liveToday(data: HomeDTO, locale: Locale, nowUtc: string): TodayM
   const c = catalogue(locale);
   const now = Date.parse(nowUtc);
   const formatter = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone, ...options });
-  const civil = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
+  const civil = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', weekday: locale === 'hi' ? 'long' : 'short', day: 'numeric', month: 'short' });
   const time = localizedDateTime(locale, { timeZone, hour: 'numeric' });
   const formatRange = timeRangeFormatter(locale, timeZone);
   const weekday = formatter({ weekday: 'short' });
@@ -160,7 +160,7 @@ export function liveToday(data: HomeDTO, locale: Locale, nowUtc: string): TodayM
   return {
     chips: [...(tithi ? [tithi.name] : []), ...(feed.todayFestivals ?? []).map(item => festival(item.id))],
     week: feed.weekDays?.map(item => ({
-      date: item.date, day: new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(item.date)),
+      date: item.date, day: new Intl.DateTimeFormat(locale, { weekday: locale === 'hi' ? 'long' : 'short', timeZone: 'UTC' }).format(new Date(item.date)),
       number: new Intl.NumberFormat(locale).format(Number(item.date.slice(-2))),
       tone: item.tone ?? undefined, today: item.date === localDate, keyDate: keyDates.has(item.date),
     })),

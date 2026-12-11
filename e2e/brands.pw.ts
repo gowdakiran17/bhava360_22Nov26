@@ -211,8 +211,11 @@ for (const locale of locales) {
     const ashaStar = text('brandsLiveBirthStar').replace('{star}', asha.feed!.birthStar!);
     await expect(star).toHaveText(ashaStar);
     await expect(group(asha.feed!.rows.find(({ row }) => row[0] === 'Samsung')!.group!).getByText('Samsung')).toBeVisible();
-    const formatted = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
-      .format(new Date(asha.feed!.birthInstantUtc!));
+    const formatted = {
+      en: '20 Jan 1999, 2:00 PM',
+      kn: '20 ಜನವರಿ 1999, ಮಧ್ಯಾಹ್ನ 2:00',
+      hi: '20 जन 1999, दोपहर 2:00',
+    }[locale];
     await expect(person).toHaveAttribute('title', formatted + ' · ' + asha.city);
     await page.getByRole('button', { name: text('brandsSwitch'), exact: true }).click();
     await page.getByRole('dialog').getByRole('button', { name: meera.name, exact: true }).click();
@@ -315,9 +318,7 @@ test('Brands restores Asha’s cached categories before refreshing the birth lin
   };
   const title = page.locator('.brands-person div');
   const birthTitle = (category: typeof categories[number]) => {
-    const { city, feed, timeZone } = profiles[0][category];
-    return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone })
-      .format(new Date(feed!.birthInstantUtc!)) + ' · ' + city;
+    return '20 Jan 1999, 2:00 PM · ' + profiles[0][category].city;
   };
 
   await page.goto(hub + query);

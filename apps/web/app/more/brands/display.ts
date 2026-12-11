@@ -1,3 +1,4 @@
+import { localizedDateTime } from '../../../lib/time-range';
 import type { VehicleComfort } from '../../../../api/src/consumer/car-d16';
 import type { BrandsDTO } from '../../../../api/src/consumer/brands';
 import type { BrandCategory, BrandDetail, BrandGroup, BrandRow } from '../../../../api/src/consumer/brands-data';
@@ -28,10 +29,10 @@ export function liveDisplay(data: BrandsDTO, locale: Locale): BrandsDisplay | nu
   const cars = feed.rows.flatMap(entry => 'hit' in entry ? [entry] : []);
   const { text } = brandsCatalogue(locale);
   const at = optionalDate(feed.birthInstantUtc);
-  const localBirth = at && new Intl.DateTimeFormat(locale, {
+  const localBirth = at && localizedDateTime(locale, {
     dateStyle: 'medium', timeZone: data.timeZone,
     ...(feed.timePrecision === 'unknown' ? {} : { timeStyle: 'short' }),
-  }).format(at);
+  })(at);
   return {
     person: {
       name: data.name,

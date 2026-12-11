@@ -117,6 +117,7 @@ test('onboarding screens and profile-specific first look', async ({ page, contex
     await expect(page.getByText(/Dev · 5 Jan 1995/)).toBeVisible();
     await expect(page.getByText(c.homeV13AddTime, { exact: true })).toBeVisible();
     await expect(page.getByText(/Asha · 20 Jan 1999/)).toHaveCount(0);
+    await context.clearCookies({ name: 'bhava-lang' });
     for (const locale of ['kn', 'hi'] as const) {
       await page.goto('/welcome?step=first-look&lang=' + locale);
       await expect(page.getByRole('main')).toHaveAttribute('lang', locale);

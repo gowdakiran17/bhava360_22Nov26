@@ -47,9 +47,9 @@ export function AccountSettings({ locale, view, submit, consentSettings }: {
     { value: 'dark', label: c.themeDark, detail: t['theme.3'] },
   ] as const;
   const languages = [
-    { value: 'en', label: catalogue('en').english },
-    { value: 'kn', label: catalogue('kn').kannada, detail: catalogue('en').kannada },
-    { value: 'hi', label: catalogue('hi').hindi, detail: catalogue('en').hindi },
+    { value: 'en', label: c.english },
+    { value: 'kn', label: c.kannada },
+    { value: 'hi', label: c.hindi },
   ] as const;
 
   if (view === 'deleted') return <AccountRequests view={view} locale={locale} />;
@@ -124,8 +124,7 @@ export function AccountSettings({ locale, view, submit, consentSettings }: {
     <Sheet open={Boolean(sheet)} closeLabel={c.closeSheet} onClose={() => { if (!pending) setSheet(undefined); }}
       title={sheet === 'language' ? c.peopleLanguage : sheet === 'theme' ? c.meTheme : c.meSignOut}>
       {sheet === 'language' && <div className="account-options">
-        {languages.map(option => <label key={option.value}><span lang={option.value}>{option.label}
-          {'detail' in option && <small lang="en">{option.detail}</small>}</span>
+        {languages.map(option => <label key={option.value}><span>{option.label}</span>
           <input type="radio" name="account-language" disabled={offline} checked={(account.pendingLocale ?? account.locale) === option.value}
             onChange={() => { account.changeLocale(option.value); setSheet(undefined); }} /></label>)}
       </div>}

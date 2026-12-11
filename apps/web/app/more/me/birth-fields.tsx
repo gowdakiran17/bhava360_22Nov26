@@ -1,6 +1,6 @@
 'use client';
 
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, formatCivilClock, type Locale } from '@bhava360/i18n';
 import { localizedDateTime } from '../../../lib/time-range';
 import { birthDate, precisions, type BirthDetails, type initialFields } from './family/fields';
 import './birth-fields.css';
@@ -10,6 +10,7 @@ const range = (start: number, end: number) =>
 const days = range(1, 31),
   months = range(1, 12),
   hours = range(1, 12),
+  hours24 = range(0, 23),
   minutes = range(0, 59);
 export const precisionLabels = {
   known: 'peopleExact',
@@ -107,6 +108,10 @@ export function BirthDateFields({ locale, fields, update }: Props<'day' | 'month
 export function BirthTimeFields({ locale, fields, update, preview }: Props<'hour' | 'minute' | 'meridiem' | 'precision'> & { preview?: 'baby-names' | 'compatibility' }) {
   const c = catalogue(locale);
   const unknown = fields.precision === 'unknown';
+  const useLocalPeriods = locale !== 'en';
+  const hour24 = fields.hour && fields.meridiem
+    ? String(Number(fields.hour) % 12 + (fields.meridiem === 'PM' ? 12 : 0))
+    : '';
   const options = preview ? precisions.filter(precision => precision !== 'approximate') : precisions;
   return (
     <>
@@ -118,9 +123,15 @@ export function BirthTimeFields({ locale, fields, update, preview }: Props<'hour
           <SelectField
             disabled={unknown}
             label={c.peopleHour}
-            value={unknown ? '' : fields.hour}
-            values={hours}
-            onChange={(value) => update('hour', value)}
+            value={unknown ? '' : useLocalPeriods ? hour24 : fields.hour}
+            values={useLocalPeriods ? hours24 : hours}
+            display={useLocalPeriods ? value => formatCivilClock(locale, Number(value), '') : undefined}
+            onChange={(value) => {
+              if (!useLocalPeriods) return update('hour', value);
+              const hour = Number(value);
+              update('hour', value ? String(hour % 12 || 12) : '');
+              update('meridiem', value ? (hour < 12 ? 'AM' : 'PM') : '');
+            }}
           />
           <SelectField
             disabled={unknown}
@@ -130,13 +141,13 @@ export function BirthTimeFields({ locale, fields, update, preview }: Props<'hour
             display={(item) => item.padStart(2, '0')}
             onChange={(value) => update('minute', value)}
           />
-          <SelectField
+          {!useLocalPeriods && <SelectField
             disabled={unknown}
             label={c.peopleMeridiem}
             value={unknown ? '' : fields.meridiem}
             values={['AM', 'PM']}
             onChange={(value) => update('meridiem', value)}
-          />
+          />}
         </div>
       </fieldset>
       {preview !== 'compatibility' && <fieldset className="people-birth-fieldset">

@@ -138,7 +138,7 @@ for (const locale of ['kn', 'hi'] as const) {
     }
     await page.goto('/chart?lang=' + locale);
     await expect(page.locator('.hero-copy p')).toContainText(locale === 'kn' ? 'ಜನವರಿ' : 'जनवरी');
-    await expect(page.locator('.hero-copy p')).toContainText('14:00');
+    await expect(page.locator('.hero-copy p')).toContainText(locale === 'kn' ? 'ಮಧ್ಯಾಹ್ನ 2:00' : 'दोपहर 2:00');
     await expect(page.locator('.hero-copy p')).not.toContainText('PM');
     await page.goto('/chart/dasha?lang=' + locale);
     await expect(page.locator('.dasha-list').first()).toContainText(dashaCatalogue(locale).jupiter);

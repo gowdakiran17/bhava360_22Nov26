@@ -4,7 +4,7 @@ import { useDailyView } from '../../lib/use-daily-view';
 import { optionalDate } from '../../lib/optional-date';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { clockFormatter, catalogue, type Locale } from '@bhava360/i18n';
 import type { ChartDTO } from '../../../api/src/consumer/chart';
 import { fill } from '../home/chrome';
 import { Chart, type ChartView } from './chart';
@@ -42,9 +42,7 @@ export function LiveChart({ locale }: { locale: Locale }) {
           day: 'numeric', month: locale === 'en' ? 'short' : 'long', year: 'numeric', timeZone,
         }).format(date);
         const birthTime = row.time_precision === 'unknown' ? null
-          : new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, {
-            hour: 'numeric', minute: '2-digit', hour12: locale === 'en', timeZone,
-          }).format(date);
+          : clockFormatter(locale, { timeZone }).format(date);
         // A restored chart omits raw birth details. Keep the caption in this view only.
         if (!signal.signal.aborted) setBirthCaption({ profile, locale, label: chartBirth(c, { birthDate, birthTime }) });
       }).catch(() => {});

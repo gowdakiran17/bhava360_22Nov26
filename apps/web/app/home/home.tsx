@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { localizedDateTime, timeRangeFormatter } from '../../lib/time-range';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, clockFormatter, type Locale } from '@bhava360/i18n';
 import {
   AppBar,
   Hero,
@@ -311,17 +311,17 @@ export function HomeView({
   const displayDate = data?.localDate ?? view.cached?.localDate;
   const displayInstant = instant ?? view.cached?.instantUtc;
   const displayZone = data?.timeZone ?? view.cached?.timeZone;
-  const moment = displayInstant && localizedDateTime(locale, { hour: 'numeric', minute: '2-digit', timeZone: displayZone })(new Date(displayInstant));
+  const clock = clockFormatter(locale, { timeZone: displayZone });
+  const moment = displayInstant && clock.format(new Date(displayInstant));
   const picking = !!name && !!choose && (view.choice === null || pickingAgain);
   const recent = (view.recent ?? []).filter(id => id !== view.active)
     .flatMap(id => view.profiles.filter(profile => profile.id === id)).slice(0, 2);
   const next = data?.feed?.lifeArea?.nextStartDay;
   const shareLine = data?.feed?.lifeArea?.headline;
-  const clock = localizedDateTime(locale, { hour: 'numeric', timeZone: displayZone });
-  const reminderWeekday = locale === 'kn' ? 'long' : 'short';
+  const reminderWeekday = locale !== 'en' ? 'long' : 'short';
   const weekday = new Intl.DateTimeFormat(locale, { weekday: reminderWeekday, timeZone: displayZone });
   const shortDate = localizedDateTime(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: displayZone });
-  const reminderDate = locale === 'kn' ? localizedDateTime(locale, {
+  const reminderDate = locale !== 'en' ? localizedDateTime(locale, {
     weekday: reminderWeekday, day: 'numeric', month: 'short', timeZone: displayZone,
   }) : shortDate;
   const nextWindow = next && displayZone ? timeRangeFormatter(locale, displayZone)(next, true) : undefined;
@@ -332,8 +332,8 @@ export function HomeView({
   const distantReminder = reminderDay && currentDay && reminderDay !== currentDay && reminderDay !== addDays(currentDay, 1);
   const remind = defaultReminder && shareLine ? {
     label: distantReminder
-      ? fill(c.homeFigRemindDated, { when: reminderDate(defaultReminder) + ', ' + clock(defaultReminder) })
-      : fill(c.homeV14RemindOn, { day: weekday.format(defaultReminder), time: clock(defaultReminder) }),
+      ? fill(c.homeFigRemindDated, { when: reminderDate(defaultReminder) + ', ' + clock.format(defaultReminder) })
+      : fill(c.homeV14RemindOn, { day: weekday.format(defaultReminder), time: clock.format(defaultReminder) }),
     onClick: () => setReminderOpen(true),
   } : undefined;
   const accountNotice = sessionFailed ? <SessionCheckNotice locale={locale} title={c.homeLiveError} />
@@ -352,7 +352,8 @@ export function HomeView({
     {name ? <StoryHeader locale={locale} name={name} recent={recent} area={view.area} areas={view.choice?.areas ?? []}
       unread={notices.bellDescription} moon={model.chips?.[0]}
       date={displayDate && <>
-        {new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+        {locale === 'hi' ? localizedDateTime(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })(
+          new Date(displayDate + 'T12:00:00Z')) : new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
           weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
         }).format(new Date(displayDate + 'T12:00:00Z'))}
         {model.city && <> · <button type="button" className="story-city" onClick={() => setLocationOpen(true)} disabled={view.offline}>{model.city}</button></>}
@@ -391,14 +392,14 @@ export function HomeView({
       }} />
     <ReminderSet locale={locale} open={reminderOpen && !!next} close={() => setReminderOpen(false)}
       title={model.actions?.[0]?.title ?? c.homeV14ReminderTitle}
-      when={defaultReminder ? reminderDate(defaultReminder) + ' · ' + clock(defaultReminder) : undefined}
+      when={defaultReminder ? reminderDate(defaultReminder) + ' · ' + clock.format(defaultReminder) : undefined}
       window={nextWindow} lead={lead} setLead={setLead} save={() => {
         if (!next || !shareLine || !reminderKey) return;
         reminders.current.get(reminderKey)?.();
         void remindHomeDay(next, c.homeV14ReminderTitle, shareLine, Date.now(), lead, displayZone)
           .then(cancel => {
             if (cancel) reminders.current.set(reminderKey, cancel);
-            saveHomeReminder(JSON.stringify({ startUtc: next.startUtc, title: model.actions?.[0]?.title ?? c.homeV14ReminderTitle }));
+            saveHomeReminder(JSON.stringify({ startUtc: next.startUtc }));
             setReminderOpen(false);
           })
           .catch(() => setStatus(c.homeV14RemindError));

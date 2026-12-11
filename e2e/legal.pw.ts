@@ -49,7 +49,7 @@ test('sign-in notice link opens in the same tab and can return to sign-in', asyn
   await page.locator('form').getByRole('link', { name: c['legal.privacy'] }).click();
   await expect(page).toHaveURL(/\/privacy\?lang=en&from=signin$/);
   await page.route('**/consumer/session', route => route.fulfill({ status: 401 }));
-  await page.getByRole('button', { name: catalogue('hi').hindi }).click();
+  await page.getByRole('button', { name: c.hindi }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(accountPremiumCopy.hi['privacy-policy.title']);
   await page.getByRole('link', { name: catalogue('hi').dsBack }).click();
   await expect(page).toHaveURL(/\/signin\?lang=hi$/);

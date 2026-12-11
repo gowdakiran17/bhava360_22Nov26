@@ -138,7 +138,7 @@ export function Detail({
   const detail = details[name];
   return (
     <div className="names-detail">
-      <ScriptCards values={detail.entry} compact />
+      <ScriptCards c={c} values={detail.entry} compact />
       <div className="names-pronunciation">
         <button
           type="button"
@@ -243,14 +243,13 @@ export function Share({
             <button
               type="button"
               key={key}
-              lang={key}
               aria-pressed={language === key}
               onClick={() => {
                 setLanguage(key);
                 setCopied(false);
               }}
             >
-              {languages[key]}
+              {c[languages[key]]}
             </button>
           ))}
         </div>

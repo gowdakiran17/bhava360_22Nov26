@@ -25,3 +25,8 @@ export function resolveLocale(
     (choices.sort((a, b) => b.weight - a.weight)[0]?.locale as Locale) || 'en'
   );
 }
+
+/** Page preferences apply before a route's language hint. */
+export function resolvePageLocale(query?: string | null, cookie?: string | null, accept = ''): Locale {
+  return supported(cookie) ? cookie : resolveLocale(query, undefined, accept);
+}

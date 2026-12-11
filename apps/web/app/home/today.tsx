@@ -127,7 +127,7 @@ export function TodaySections({ locale, model, retry, sheetOpen = false }: {
         <p>{shift.detail ?? c.comingSoon}</p><div className="today-date-pills">{shift.dates.map(date => <span key={date}>{date}</span>)}</div>
       </div></div>) : undefined, action(c.homeV13Transits, '/chart/transits'))}
     {block('ahead', c.homeV13ComingUp, upcoming?.length ? upcoming.map(item => <div className="today-upcoming" key={item.date + item.title}>
-      <time dateTime={item.date}><small>{new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(item.date))}</small>
+      <time dateTime={item.date}><small>{new Intl.DateTimeFormat(locale, { weekday: locale === 'hi' ? 'long' : 'short', timeZone: 'UTC' }).format(new Date(item.date))}</small>
         <b>{new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone: 'UTC' }).format(new Date(item.date))}</b></time>
       <div><strong>{item.title}</strong>{item.detail && <p>{item.detail}</p>}</div>{item.personal && <small className="today-pill">{c.homeV13ForYou}</small>}
     </div>) : undefined, action(c.homeV13Planner, '/planning'))}
