@@ -1755,4 +1755,89 @@ messages:
     en: "{day} is Amavasya; many keep new launches for another day."
     kn: "{day} ಅಮಾವಾಸ್ಯೆ. ಹಲವರು ಹೊಸ ಆರಂಭವನ್ನು ಇನ್ನೊಂದು ದಿನಕ್ಕೆ ಇಡುತ್ತಾರೆ."
     hi: "{day} अमावस्या है। कई लोग नई शुरुआत किसी और दिन के लिए रखते हैं।"
+  v14-money-answer:
+    en: "A planned purchase may fit {window}."
+    kn: "ಖರೀದಿಗೆ {window} ಹೊಂದಬಹುದು."
+    hi: "खरीदारी के लिए {window} ठीक हो सकता है।"
+  v14-money-hold:
+    en: "You can use today to compare costs and review your budget."
+    kn: "ಇಂದು ವೆಚ್ಚ ಹೋಲಿಸಿ ನಿಮ್ಮ ಬಜೆಟ್ ಪರಿಶೀಲಿಸಬಹುದು."
+    hi: "आज आप खर्च की तुलना और अपने बजट की समीक्षा कर सकते हैं।"
+  v14-act-money-purchase-title:
+    en: "Make a planned purchase"
+    kn: "ಖರೀದಿ ಮಾಡಿ"
+    hi: "खरीदारी करें"
+  v14-act-money-budget-title:
+    en: "Review your budget"
+    kn: "ನಿಮ್ಮ ಬಜೆಟ್ ಪರಿಶೀಲಿಸಿ"
+    hi: "अपने बजट की समीक्षा करें"
+  v14-act-money-compare-title:
+    en: "Compare costs and terms"
+    kn: "ಬೆಲೆ ಮತ್ತು ಷರತ್ತುಗಳನ್ನು ಹೋಲಿಸಿ"
+    hi: "खर्च और शर्तों की तुलना करें"
+  v14-love-answer:
+    en: "An important relationship conversation may fit {window}."
+    kn: "ಸಂಬಂಧದ ಮುಖ್ಯ ಮಾತುಕತೆಗೆ {window} ಹೊಂದಬಹುದು."
+    hi: "रिश्ते की अहम बातचीत के लिए {window} ठीक हो सकता है।"
+  v14-love-hold:
+    en: "You can make room to listen and leave a bigger decision for another day."
+    kn: "ಕೇಳಲು ಸಮಯ ಮಾಡಿಕೊಳ್ಳಬಹುದು ಮತ್ತು ದೊಡ್ಡ ನಿರ್ಧಾರಕ್ಕೆ ಇನ್ನೊಂದು ದಿನ ಆಯ್ಕೆ ಮಾಡಬಹುದು."
+    hi: "आप सुनने के लिए समय निकाल सकते हैं और बड़ा फ़ैसला किसी और दिन के लिए रख सकते हैं।"
+  v14-act-love-talk-title:
+    en: "Make time for an important conversation"
+    kn: "ಮುಖ್ಯ ಮಾತುಕತೆಗೆ ಸಮಯ ಮಾಡಿ"
+    hi: "अहम बातचीत के लिए समय रखें"
+  v14-act-love-check-title:
+    en: "Check in with someone close"
+    kn: "ಆಪ್ತರ ಜೊತೆ ಮಾತನಾಡಿ"
+    hi: "किसी करीबी का हाल पूछें"
+  v14-act-love-plans-title:
+    en: "Review a shared plan"
+    kn: "ಜಂಟಿ ಯೋಜನೆ ಪರಿಶೀಲಿಸಿ"
+    hi: "साझी योजना की समीक्षा करें"
+  v14-study-answer:
+    en: "Starting a new study task may fit {window}."
+    kn: "ಹೊಸ ಅಧ್ಯಯನ ಕೆಲಸ ಆರಂಭಿಸಲು {window} ಹೊಂದಬಹುದು."
+    hi: "पढ़ाई का नया काम शुरू करने के लिए {window} ठीक हो सकता है।"
+  v14-study-hold:
+    en: "You can revise familiar material or plan your next study session."
+    kn: "ನೀವು ಪರಿಚಿತ ಪಾಠಗಳನ್ನು ಮತ್ತೆ ಓದಬಹುದು ಅಥವಾ ಮುಂದಿನ ಅಧ್ಯಯನ ಅವಧಿಯನ್ನು ಯೋಜಿಸಬಹುದು."
+    hi: "आप परिचित पाठ फिर से देख सकते हैं या अगले अध्ययन का समय की योजना बना सकते हैं।"
+  v14-act-study-start-title:
+    en: "Start a new study task"
+    kn: "ಹೊಸ ಅಧ್ಯಯನ ಕೆಲಸ ಆರಂಭಿಸಿ"
+    hi: "पढ़ाई का नया काम शुरू करें"
+  v14-act-study-review-title:
+    en: "Revise familiar material"
+    kn: "ಪರಿಚಿತ ಪಾಠಗಳನ್ನು ಮತ್ತೆ ನೋಡಿ"
+    hi: "परिचित पाठ फिर से देखें"
+  v14-act-study-plan-title:
+    en: "Plan your next study session"
+    kn: "ಮುಂದಿನ ಅಧ್ಯಯನ ಅವಧಿಯನ್ನು ಯೋಜನೆ ಮಾಡಿ"
+    hi: "अगले अध्ययन का समय की योजना बनाएँ"
+  v14-health-answer:
+    en: "Preparing questions for your doctor may fit {window}."
+    kn: "ವೈದ್ಯರ ಜೊತೆ ಮಾತಿಗೆ ಸಿದ್ಧತೆ ಮಾಡಲು {window} ಹೊಂದಬಹುದು."
+    hi: "डॉक्टर के लिए सवाल तैयार करने में {window} ठीक हो सकता है।"
+  v14-health-hold:
+    en: "You can follow your doctor’s advice."
+    kn: "ನಿಮ್ಮ ವೈದ್ಯರ ಸಲಹೆ ಅನುಸರಿಸಬಹುದು."
+    hi: "आप अपने डॉक्टर की सलाह मान सकते हैं।"
+  v14-act-health-prepare-title:
+    en: "Write down questions for your doctor"
+    kn: "ವೈದ್ಯರ ಜೊತೆ ಮಾತಿನ ಪ್ರಶ್ನೆಗಳನ್ನು ಬರೆಯಿರಿ"
+    hi: "डॉक्टर से पूछने के लिए सवाल लिखें"
+  v14-act-health-notes-title:
+    en: "Review notes for your next appointment"
+    kn: "ಮುಂದಿನ ಭೇಟಿಗೆ ಟಿಪ್ಪಣಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ"
+    hi: "अगली मुलाक़ात के लिए नोट व्यवस्थित करें"
+  v14-act-health-plan-title:
+    en: "Review your doctor’s advice"
+    kn: "ವೈದ್ಯರ ಸಲಹೆ ಪರಿಶೀಲಿಸಿ"
+    hi: "डॉक्टर की सलाह देखें"
+  v14-area-action-window:
+    en: "This may fit {window}."
+    kn: "ಇದಕ್ಕೆ {window} ಹೊಂದಬಹುದು."
+    hi: "इसके लिए {window} ठीक हो सकता है।"
+
 period_v3: {approval: draft, native_review: {kn: pending, hi: pending}, tag: MODERN/POPULAR, verification: editorial-no-classical-claim, locator: bhava360-period-v3}

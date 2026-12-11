@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { accountPremiumCopy, catalogue, type Locale } from '@bhava360/i18n';
 import { AIText } from '@bhava360/ui';
 import { PlanningFeedState, usePlanningProfile } from '../../planning/live-profile';
 import { premiumDisplay, premiumEndpoint, type PremiumFeed } from './feed';
@@ -23,9 +23,13 @@ export function LiveStorefront({ screen, locale }: { screen: 'hub' | 'preview'; 
       </label> : <span>{live.profiles.find(profile => profile.id === live.active)?.name}</span>}
     </div>}
   </>;
-  return <Storefront screen={screen} locale={locale} live account={account}
-    reading={summary?.lines.length ? summary.ai
+  const example = screen === 'preview' && ['ready', 'empty', 'error'].includes(live.status)
+    ? <p>{accountPremiumCopy[locale]['premium-preview.example']}</p>
+    : undefined;
+  const reading = summary?.lines.length
+    ? summary.ai
       ? <AIText label={c.aiBadge}>{summary.lines.join(' ')}</AIText>
       : <p>{summary.lines.join(' ')}</p>
-      : undefined} />;
+    : example;
+  return <Storefront screen={screen} locale={locale} live account={account} reading={reading} />;
 }

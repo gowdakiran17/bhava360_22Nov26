@@ -17,6 +17,14 @@ import {
   type Body,
 } from './common';
 
+import { sessionLifetimeSeconds } from './session-lifetime';
+
+export class OtpRateLimitError extends ApiError {
+  constructor(readonly retryAfterSeconds: number) {
+    super(429, 'wait');
+  }
+}
+
 export type Channel = 'phone' | 'email';
 
 // Process-local development mailbox. Never expose this through an HTTP route.
@@ -72,35 +80,57 @@ async function limit(
   pool: Pool,
   settings: Settings,
   operation: string,
-  identifier: string,
+  who: ReturnType<typeof recipient>,
   ip: string,
 ) {
   const verify = operation === 'verify';
-  const allowed = await transaction(pool, async (db) => {
+  const fixture = !verify && isTestPhone(settings, who);
+  const window = fixture ? 300 : 600;
+  const retryAfter = await transaction(pool, async (db) => {
     await db.query(
       "DELETE FROM otp_rate_limits WHERE window_start < now()-interval '1 day'",
     );
-    let accepted = true;
+    let wait = 0;
+    let blocked = false;
     for (const [scope, value, max] of [
-      ['ip', ip, verify ? 60 : 30],
-      ['identifier', identifier, verify ? 20 : 6],
+      ['ip', ip, fixture ? 40 : verify ? 60 : 30],
+      ['identifier', who.address, fixture ? 8 : verify ? 20 : 6],
     ] as const) {
+      const bucket = keyed(settings, (fixture ? 'fixture-phone:' : '') + operation + scope, value);
+      if (blocked) {
+        const remaining = await db.query(
+          `SELECT ceil(extract(epoch FROM
+            (window_start + $3::int * interval '1 second' - clock_timestamp())))::int AS retry_after
+          FROM otp_rate_limits WHERE bucket=$1 AND hits>=$2`,
+          [bucket, max, window],
+        );
+        wait = Math.max(wait, remaining.rows[0]?.retry_after ?? 0);
+        continue;
+      }
       const result = await db.query(
         `INSERT INTO otp_rate_limits VALUES ($1,now(),1)
         ON CONFLICT (bucket) DO UPDATE SET
-          hits=CASE WHEN otp_rate_limits.window_start <= now()-interval '10 minutes' THEN 1 ELSE least(otp_rate_limits.hits+1,1000) END,
-          window_start=CASE WHEN otp_rate_limits.window_start <= now()-interval '10 minutes' THEN now() ELSE otp_rate_limits.window_start END
-        RETURNING hits`,
-        [keyed(settings, operation + scope, value)],
+          hits=CASE WHEN otp_rate_limits.window_start <= now()-$2::int * interval '1 second' THEN 1 ELSE least(otp_rate_limits.hits+1,1000) END,
+          window_start=CASE WHEN otp_rate_limits.window_start <= now()-$2::int * interval '1 second' THEN now() ELSE otp_rate_limits.window_start END
+        RETURNING hits, greatest(1, ceil(extract(epoch FROM
+          (window_start + $2::int * interval '1 second' - clock_timestamp()))))::int AS retry_after`,
+        [bucket, window],
       );
-      if (result.rows[0].hits > max) {
-        accepted = false;
-        break;
-      }
+      const { hits, retry_after } = result.rows[0];
+      if (hits >= max) wait = Math.max(wait, retry_after);
+      if (hits > max) blocked = true;
     }
-    return accepted;
+    return blocked ? wait : 0;
   });
-  if (!allowed) throw new ApiError(429, 'wait');
+  if (retryAfter) throw new OtpRateLimitError(retryAfter);
+}
+
+function isTestPhone(settings: Settings, who: ReturnType<typeof recipient>) {
+  return settings.environment === 'test' && who.channel === 'phone' && Boolean(who.fixture);
+}
+
+function resendSeconds(settings: Settings, who: ReturnType<typeof recipient>) {
+  return isTestPhone(settings, who) ? 5 : 30;
 }
 
 async function fixtureIdentity(
@@ -130,10 +160,13 @@ export async function issueFixtureCode(
   const identity = await fixtureIdentity(db, who);
   if (!identity) return undefined;
   const recent = await db.query(
-    "SELECT id FROM otp_challenges WHERE identity_id=$1 AND created_at>now()-interval '30 seconds'",
-    [identity.id],
+    `SELECT greatest(1, ceil(extract(epoch FROM
+      (created_at + $2::int * interval '1 second' - clock_timestamp()))))::int AS retry_after
+      FROM otp_challenges WHERE identity_id=$1 AND created_at>now()-$2::int * interval '1 second'
+      ORDER BY created_at DESC LIMIT 1`,
+    [identity.id, resendSeconds(settings, who)],
   );
-  if (recent.rowCount) throw new ApiError(429, 'wait');
+  if (recent.rowCount) throw new OtpRateLimitError(recent.rows[0].retry_after);
   await db.query(
     'UPDATE otp_challenges SET consumed_at=now() WHERE identity_id=$1 AND consumed_at IS NULL',
     [identity.id],
@@ -156,13 +189,13 @@ export async function otp(
   if (!['test', 'development'].includes(settings.environment))
     throw new ApiError(503, 'unavailable');
   const who = recipient(body);
-  await limit(pool, settings, mode, who.address, ip);
+  await limit(pool, settings, mode, who, ip);
   if (mode === 'request') {
     const code = await transaction(pool, (db) =>
       issueFixtureCode(db, settings, body, ip),
     );
     if (code) settings.delivery.send(who.channel, who.address, code);
-    return { mode, code } as const;
+    return { mode, code, resendAfterSeconds: resendSeconds(settings, who) } as const;
   }
   const language = locale(body.locale ?? 'en');
   const code = text(body.code, 6);
@@ -194,8 +227,8 @@ export async function otp(
     ]);
     const token = randomBytes(32).toString('base64url');
     await db.query(
-      "INSERT INTO sessions(user_id,token_hash,locale,expires_at) VALUES ($1,$2,$3,now()+interval '30 days')",
-      [identity.user_id, tokenHash(settings, token), language],
+      "INSERT INTO sessions(user_id,token_hash,locale,expires_at) VALUES ($1,$2,$3,now()+$4::int * interval '1 second')",
+      [identity.user_id, tokenHash(settings, token), language, sessionLifetimeSeconds],
     );
     return token;
   });

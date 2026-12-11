@@ -9,10 +9,43 @@ const predictions = new Set([
   'home', 'chart', 'transits', 'planner', 'planner-dates', 'panchang', 'festivals',
   'reports', 'year-ahead', 'report-area', 'brands', 'compatibility', 'new-clothes', 'dates', 'baby-names',
 ]);
+type SessionStatus = 'unknown' | 'valid' | 'signed-out' | 'ended' | 'failed';
+let sessionStatus: SessionStatus = 'unknown';
+let sessionGeneration = 0;
+let sessionRead: Promise<Response> | undefined;
+const sessionListeners = new Set<() => void>();
+const sessionMarker = 'bhava-session-seen';
+
+export function readSessionStatus() { return sessionStatus; }
+
+export function subscribeSessionStatus(listener: () => void) {
+  sessionListeners.add(listener);
+  return () => { sessionListeners.delete(listener); };
+}
+
+function setSessionStatus(status: SessionStatus) {
+  if (status === sessionStatus) return;
+  sessionStatus = status;
+  sessionListeners.forEach(listener => listener());
+}
+
+function rememberSession(active: boolean) {
+  try {
+    if (active) sessionStorage.setItem(sessionMarker, '1');
+    else sessionStorage.removeItem(sessionMarker);
+  } catch { /* Device storage is optional. */ }
+}
+
+function hadSession() {
+  if (consumerScope() || sessionStatus === 'valid' || sessionStatus === 'ended') return true;
+  try { return sessionStorage.getItem(sessionMarker) === '1'; }
+  catch { return false; }
+}
+
 const pending = new Map<string, Promise<Response>>();
 
-function network(path: string, init: RequestInit) {
-  const timeout = AbortSignal.timeout(consumerTimeoutMs);
+function network(path: string, init: RequestInit, timeoutMs = consumerTimeoutMs) {
+  const timeout = AbortSignal.timeout(timeoutMs);
   return fetch('/consumer/' + path, {
     cache: 'no-store',
     ...init,
@@ -28,6 +61,69 @@ function untilAbort<T>(request: Promise<T>, signal?: AbortSignal | null): Promis
     else signal.addEventListener('abort', cancel, { once: true });
     void request.then(resolve, reject).finally(() => signal.removeEventListener('abort', cancel));
   });
+}
+
+function resetSessionReads() {
+  sessionGeneration++;
+  sessionRead = undefined;
+}
+
+export function clearConsumerSession() {
+  resetSessionReads();
+  invalidateDevice();
+  if (consumerScope()) delete document.documentElement.dataset.consumerScope;
+  rememberSession(false);
+  setSessionStatus('signed-out');
+}
+
+function readSession(init: RequestInit, refresh: boolean, confirming = false) {
+  const scope = consumerScope();
+  const endpoint = scope ? 'session?device=1' : 'session';
+  if (sessionRead) return untilAbort(sessionRead.then(response => response.clone()), init.signal);
+  const cached = !refresh && sessionStatus !== 'ended' && deviceSession();
+  if (cached) {
+    rememberSession(true);
+    return Promise.resolve(Response.json(cached));
+  }
+  if (!refresh && ((!scope && sessionStatus === 'signed-out') || sessionStatus === 'ended')) {
+    return Promise.resolve(Response.json({ error: 'signIn' }, { status: 401 }));
+  }
+
+  const generation = sessionGeneration;
+  const sharedInit = { ...init, signal: undefined };
+  const request: Promise<Response> = network(endpoint, sharedInit, 4_000).then(async response => {
+    const value = response.ok ? await response.clone().json() : undefined;
+    if (generation !== sessionGeneration) return readSession(sharedInit, refresh, confirming);
+    if (response.ok) {
+      if (scope) saveBootstrap('session', value);
+      rememberSession(true);
+      setSessionStatus('valid');
+    } else if (response.status === 401) {
+      const ended = hadSession();
+      if (ended && sessionStatus !== 'ended') {
+        rememberSession(true);
+        invalidateDevice();
+      }
+      setSessionStatus(ended ? 'ended' : 'signed-out');
+    } else {
+      if (!confirming) setSessionStatus('failed');
+    }
+    return response;
+  }).catch(error => {
+    if (!confirming && generation === sessionGeneration) setSessionStatus('failed');
+    throw error;
+  }).finally(() => {
+    if (sessionRead === request) sessionRead = undefined;
+  });
+  sessionRead = request;
+  return untilAbort(request.then(response => response.clone()), init.signal);
+}
+
+async function confirmUnauthorized(response: Response, signal?: AbortSignal | null) {
+  if (response.status !== 401 || sessionStatus === 'ended' || !hadSession()) return response;
+  const session = await readSession({ signal }, true, true);
+  // An endpoint failure can only sign the user out when the session check also returns 401.
+  return session.status === 401 ? response : new Response(null, { status: 503 });
 }
 
 const retryDelays = [2_000, 4_000, 8_000];
@@ -69,18 +165,25 @@ export async function consumerFetch(
   const [route, query] = path.split('?');
   const method = (init.method ?? 'GET').toUpperCase();
   const scope = consumerScope();
+  if (method === 'GET' && route === 'session') return readSession(init, refreshDevice);
   if (method !== 'GET') {
-    if (route === 'logout' || route === 'logout-all' || route === 'otp/verify') invalidateDevice();
     const response = await network(path, init);
     if (response.ok && (route === 'logout' || route === 'logout-all')) {
-      if (scope) delete document.documentElement.dataset.consumerScope;
+      clearConsumerSession();
+    } else if (response.ok && route === 'otp/verify') {
+      resetSessionReads();
       invalidateDevice();
+      rememberSession(true);
+      setSessionStatus('valid');
     } else if (response.ok && (route === 'session' || route === 'consents' || /^profiles(?:\/|$)/.test(route))) {
+      resetSessionReads();
       invalidateDevice();
-    } else if (response.status === 401 && scope) invalidateDevice();
+    } else if (route !== 'otp/verify' && route !== 'otp/request') {
+      return confirmUnauthorized(response, init.signal);
+    }
     return response;
   }
-  const bootstrap = path === 'session' || path === 'profiles' ? path : undefined;
+  const bootstrap = path === 'profiles' ? path : undefined;
   const isPrediction = predictions.has(route);
   const params = new URLSearchParams(query);
   const locale = language ?? deviceLocale(params.get('lang'));
@@ -99,7 +202,7 @@ export async function consumerFetch(
     }
     try {
       const response = await retryRead(() => network(endpoint, init), init.signal);
-      if (response.status === 401 && scope) invalidateDevice();
+      if (response.status === 401) return confirmUnauthorized(response, init.signal);
       if (response.status !== 401 && key && epoch !== deviceEpoch())
         throw new DOMException('The consumer session changed', 'AbortError');
       if (retryStatuses.has(response.status)) return offlineResponse() ?? response;
@@ -121,20 +224,20 @@ export async function consumerFetch(
     params.set('lang', locale);
     path = route + '?' + params;
   }
-  if (!scope) return bootstrap || isPrediction || route === 'dasha'
-    ? retryRead(() => network(path, init), init.signal)
-    : network(path, init);
-  const cached = bootstrap === 'session' ? deviceSession()
-    : bootstrap === 'profiles' ? deviceProfiles() : savedConsumer(path, locale, isBackNavigation());
+  if (!scope) {
+    const response = bootstrap || isPrediction || route === 'dasha'
+      ? await retryRead(() => network(path, init), init.signal)
+      : await network(path, init);
+    return confirmUnauthorized(response, init.signal);
+  }
+  const cached = bootstrap ? deviceProfiles() : savedConsumer(path, locale, isBackNavigation());
   if (cached !== undefined && !refreshDevice) return Response.json(cached);
   if (!bootstrap && !isPrediction) {
     const response = route === 'dasha'
       ? await retryRead(() => network(path, init), init.signal)
       : await network(path, init);
-    if (response.status === 401) invalidateDevice();
-    return response;
+    return confirmUnauthorized(response, init.signal);
   }
-  if (bootstrap === 'session') params.set('device', '1');
   if (isPrediction) params.set('lang', locale);
   const endpoint = route + (params.size ? '?' + params : '');
   prepareDevice();
@@ -145,12 +248,11 @@ export async function consumerFetch(
     if (deviceEpoch() !== epoch)
       throw new DOMException('The consumer session changed', 'AbortError');
   }
-  return retryRead(() => {
+  const response = await retryRead(() => {
     checkEpoch();
     let request = pending.get(pendingKey);
     if (!request) {
       request = network(endpoint, { ...init, signal: undefined }).then(async response => {
-        if (response.status === 401 && deviceEpoch() === epoch) invalidateDevice();
         if (response.ok) {
           const value = await response.clone().json();
           if (deviceEpoch() === epoch) {
@@ -167,4 +269,5 @@ export async function consumerFetch(
       return response.clone();
     }), init.signal);
   }, init.signal);
+  return confirmUnauthorized(response, init.signal);
 }

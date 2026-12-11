@@ -18,6 +18,10 @@ it('shares planner builds and misses after changes to birth details, locale, pin
     timeZone: 'Asia/Kolkata', birth_instant: new Date('1999-01-20T08:30:00Z'), timePrecision: 'known',
   };
   const pool = {
+    async query(sql: string) {
+      if (sql.startsWith('UPDATE sessions s SET expires_at')) return { rowCount: 1 };
+      throw new Error('Unexpected database operation');
+    },
     async connect() {
       return {
         async query(sql: string) {

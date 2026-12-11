@@ -241,7 +241,7 @@ export function sampleAreaDay(
     nowTimes: {
       hora: fill(c.homeFigTill, { name: c.chartJupiter, time: at(9, 20) }),
       choghadiya: fill(c.homeFigTill, { name: c.homeV14ChogKaal, time: at(9, 20) }),
-      star: moonStar, rising: c.chartCapricorn, rahu: range(7, 54, 9, 20), next: window,
+      star: moonStar, rahu: range(7, 54, 9, 20), next: window,
     },
     panchangRows: [
       { label: c.homeFigSunTimes, value: at(6, 29) + ' · ' + at(17, 52) },

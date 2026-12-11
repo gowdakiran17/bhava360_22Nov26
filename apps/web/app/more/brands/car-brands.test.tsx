@@ -16,9 +16,9 @@ import { sampleBirth } from './sample-view';
 
 const asha = { ...sampleBirth, id: 'asha', name: 'Asha', city: 'Bengaluru' };
 const href = (path: string) => path;
-async function feed(brand?: string, unknown = false) {
+async function feed(brand?: string, unknown = false, locale: 'en' | 'kn' = 'en') {
   return buildBrands(unknown ? { ...asha, timePrecision: 'unknown' } : asha,
-    'cars', 'en', new Set(), true, 'test', null, undefined, undefined, { brand });
+    'cars', locale, new Set(), true, 'test', null, undefined, undefined, { brand });
 }
 let readings: Record<string, CarReading>;
 let rows: readonly CarRow[];
@@ -90,6 +90,14 @@ it('shows the star, with no band, chart, buying check or house when time is unkn
   expect(screen.getByRole('heading', { name: 'Toyota’s star is Uttara Phalguni' })).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Add birth time' }).getAttribute('href')).toBe('/more/me/family');
   expect(container.querySelector('.car-chart, .car-pill, .car-meaning, .car-checks')).toBeNull();
+});
+
+it('uses the Kannada star spelling and noun forms throughout the Toyota detail', async () => {
+  const reading = (await feed('toyota', false, 'kn')).feed!.detail!;
+  render(<CarDetail reading={reading} locale="kn" person="Asha" href={href} />);
+  expect(screen.getByText('ಉತ್ತರಫಲ್ಗುಣಿ ನಕ್ಷತ್ರದಲ್ಲಿ ನಿಮ್ಮ ಗ್ರಹಗಳು')).toBeTruthy();
+  expect(screen.getByText('ಉತ್ತರಫಲ್ಗುಣಿ — ಸ್ನೇಹ, ಉದಾರ ಆಶ್ರಯದಾತರು ಮತ್ತು ಕೊಟ್ಟ ಮಾತು ಉಳಿಸಿಕೊಳ್ಳುವುದಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ನಕ್ಷತ್ರ.')).toBeTruthy();
+  expect(screen.getByText('ಈ ನಕ್ಷತ್ರ ಸ್ನೇಹ, ಉದಾರ ಆಶ್ರಯದಾತರು ಮತ್ತು ಕೊಟ್ಟ ಮಾತುಗಳ ಕಡೆಗೆ ಹೆಚ್ಚು ಗಮನ ತರಬಹುದು.')).toBeTruthy();
 });
 
 it('expands and focuses the first new row, groups by area, and handles an unmatched search', () => {

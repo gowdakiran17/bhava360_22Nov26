@@ -23,9 +23,14 @@ it('keeps every section in order and marks unavailable sections', () => {
   expect(sections.map(section => section[1])).toEqual([
     'answer', 'actions', 'times', 'practices', 'ask', 'week', 'season', 'ahead', 'sky', 'explore',
   ]);
-  for (const [markup, id] of sections) {
-    if (id !== 'explore') expect(markup).toContain(catalogue('en').comingSoon);
+  const c = catalogue('en');
+  for (const key of ['homeV15NoAreaReading', 'homeV15NoActions', 'homeV15NoShifts', 'homeV15NoUpcoming',
+    'homeV15AskDay', 'homeV15NoSupportiveDays', 'homeAskWork', 'homeAskMoney', 'homeAskFamily'] as const) {
+    expect(html).toContain(c[key]);
   }
+  expect(html).not.toContain(c.comingSoon);
+  expect(html.match(/class="v14-practice-icon"/g)).toHaveLength(5);
+  expect(html.replaceAll('&#x27;', "'").split(c.homeV15PracticesUnavailable)).toHaveLength(2);
   expect(html).not.toContain('✦');
 });
 

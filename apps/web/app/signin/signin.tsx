@@ -5,6 +5,7 @@ import { catalogue, legalNotice, type Locale } from '@bhava360/i18n';
 import { GlyphIcon, Card, SegmentedControl } from '@bhava360/ui';
 import { ConsumerError, consumer } from './consumer';
 
+import { withReturnTo } from '../../lib/return-to';
 import { LegalLinks } from '../legal/links';
 import { OnboardingConsent, OnboardingHeader, onboardingCopy, type ConsentSelections } from '../welcome/onboarding-views';
 import { useOffline } from '../welcome/use-offline';
@@ -19,11 +20,13 @@ export function SignIn({
   testMode,
   initialChannel = 'phone',
   initialConsent = false,
+  returnTo,
 }: {
   locale: Locale;
   testMode: boolean;
   initialChannel?: 'phone' | 'email';
   initialConsent?: boolean;
+  returnTo?: string;
 }) {
   const c = catalogue(locale);
   const t = onboardingCopy(locale);
@@ -39,6 +42,13 @@ export function SignIn({
   const [testCode, setTestCode] = useState('');
   const [deadline, setDeadline] = useState(0);
   const [seconds, setSeconds] = useState(0);
+  const [limited, setLimited] = useState(false);
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+  const waitDuration = limited ? new Intl.ListFormat(locale, { type: 'unit' }).format([
+    ...(minutes ? [new Intl.NumberFormat(locale, { style: 'unit', unit: 'minute', unitDisplay: 'long' }).format(minutes)] : []),
+    ...(remainingSeconds ? [new Intl.NumberFormat(locale, { style: 'unit', unit: 'second', unitDisplay: 'long' }).format(remainingSeconds)] : []),
+  ]) : '';
   const [error, setError] = useState('');
   const [pending, setPending] = useState<'send' | 'verify' | null>(null);
   const busy = pending !== null;
@@ -64,6 +74,10 @@ export function SignIn({
   }, [codeStep]);
 
   function changeNumber() {
+    if (!limited) {
+      setDeadline(0);
+      setSeconds(0);
+    }
     setCodeStep(false);
     setVerified(false);
     setTestCode('');
@@ -72,11 +86,11 @@ export function SignIn({
   }
 
   async function requestCode() {
-    if (!validIdentifier || busy || offline) return;
+    if (!validIdentifier || busy || offline || seconds) return;
     setPending('send');
     setError('');
     try {
-      const result = await consumer<{ test_code?: string }>(
+      const result = await consumer<{ test_code?: string; resend_after_seconds?: number }>(
         locale,
         'otp/request',
         {
@@ -94,21 +108,19 @@ export function SignIn({
       setVerified(false);
       setTestCode(visibleCode);
       setDigits(emptyCode());
-      setSeconds(30);
-      setDeadline(Date.now() + 30000);
+      setLimited(false);
+      const resendAfter = result.resend_after_seconds ?? 30;
+      setSeconds(resendAfter);
+      setDeadline(Date.now() + resendAfter * 1000);
       setCodeStep(true);
       inputs.current[0]?.focus();
     } catch (failure) {
-      setError(
-        (failure instanceof ConsumerError && failure.message) || c.unavailable,
-      );
-      if (
-        codeStep &&
-        failure instanceof ConsumerError &&
-        failure.status === 429
-      ) {
-        setSeconds(30);
-        setDeadline(Date.now() + 30000);
+      if (failure instanceof ConsumerError && failure.status === 429 && failure.retryAfterSeconds) {
+        setLimited(true);
+        setSeconds(failure.retryAfterSeconds);
+        setDeadline(Date.now() + failure.retryAfterSeconds * 1000);
+      } else {
+        setError((failure instanceof ConsumerError && failure.message) || c.unavailable);
       }
     } finally {
       setPending(null);
@@ -169,7 +181,7 @@ export function SignIn({
     const profiles = await consumer<{ id: string; relation: string }[]>(locale, 'profiles');
     const first = profiles.find((profile) => profile.relation === 'self') ?? profiles[0];
     if (first) await consumer(locale, 'profiles/' + encodeURIComponent(first.id) + '/switch', { body: {} });
-    window.location.assign(afterSignIn(locale, profiles));
+    window.location.assign(afterSignIn(locale, profiles, returnTo));
   }
 
   async function saveConsent(selection: ConsentSelections) {
@@ -178,7 +190,7 @@ export function SignIn({
     setError('');
     try {
       await consumer(locale, 'consents', { body: { ...selection, consent_version: legalNotice.version } });
-      window.location.assign('/welcome?step=reminders&lang=' + locale);
+      window.location.assign(withReturnTo('/welcome?step=reminders&lang=' + locale, returnTo));
     } catch (failure) {
       setError((failure instanceof ConsumerError && failure.message) || c.unavailable);
       setSavingConsent(false);
@@ -285,13 +297,16 @@ export function SignIn({
         )}
         {codeStep && <button className="onboarding-text-button" type="button" onClick={requestCode}
           disabled={busy || !!seconds || verified || offline}>
-          {seconds ? t('verify-code.resend').replace('{time}', '0:' + String(seconds).padStart(2, '0')) :
+          {seconds && !limited ? t('verify-code.resend').replace('{time}', '0:' + String(seconds).padStart(2, '0')) :
             pending === 'send' ? c.loginSending : c.loginResend}
         </button>}
+        {limited && seconds > 0 && <p className="signin-error" role="timer">
+          {c.otpWaitDuration.replace('{duration}', waitDuration)}
+        </p>}
         {error && <p className="signin-error" role="alert">{error}</p>}
         <footer className="onboarding-actions">
           <SignInSubmit locale={locale} codeStep={codeStep} pending={pending}
-            valid={!offline && (codeStep ? digits.join('').length === 6 : validIdentifier)} />
+            valid={!offline && (codeStep ? digits.join('').length === 6 : validIdentifier && !seconds)} />
           {!codeStep && channel === 'phone' && <div className="onboarding-small">
             {t('sign-in-phone.6')}
             <LegalLinks locale={locale} from="signin" />

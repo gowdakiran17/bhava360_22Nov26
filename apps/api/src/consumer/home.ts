@@ -32,6 +32,7 @@ import {
 } from '@bhava360/interpretation';
 import type { PhrasingPort } from '@bhava360/ai';
 import { homePhrasing } from './home-phrasing';
+import { kannadaSourceCopy } from './kannada-source-copy';
 import { buildPlanner } from './planner';
 import { invalid } from './common';
 import { factsCache } from './facts-cache';
@@ -469,6 +470,8 @@ export async function buildHome(
     jupiterSupport: !moonUncertain && jupiter?.direction === 'support',
     jupiterUntil: jupiter?.until ?? undefined,
     businessWeek,
+    weekDays,
+    festivals: [...(homeCalendar?.todayFestivals ?? []), ...(homeCalendar?.upcomingFestivals ?? [])],
   }) : undefined;
   const area = lifeArea?.area;
   const areaPhrase = area && rephrase('area-day:' + area, [c[`homeV14Ai${areaLabels[area]}`]], {
@@ -487,7 +490,7 @@ export async function buildHome(
         return { ...a, text: result.text || null, aiLine: result.aiLine };
       }),
     ),
-    rephrase('reading', paragraph, {
+    rephrase('reading', kind === 'month' ? paragraph.map(line => kannadaSourceCopy(line, locale)) : paragraph, {
       firstName,
       areaLabels: [],
       tone: kind === 'day' ? (await planningDayAnchor(profile, localDate)).dayTone : periodTone,

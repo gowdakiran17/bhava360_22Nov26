@@ -32,7 +32,12 @@ export function resolveCarNakshatra([, sound, slug]: BrandRow) {
 
 export function carNakshatraName(star: string, locale: Locale) {
   if (star === 'shatabhisha') return brandsCatalogue(locale).text('brandsV3Shatabhisha');
+  const label = glossaryTerm(star, locale);
+  // Use the glossary directly once its Kannada spelling is corrected.
+  if (star === 'uttara-phalguni' && locale === 'kn' && label === 'ಉತ್ತರಫಲ್ಗುನೀ') {
+    return brandsCatalogue(locale).common.namesUttaraPhalguni;
+  }
   return star === 'dhanishta'
     ? brandsCatalogue(locale).text('brandsDhanishtha')
-    : glossaryTerm(star, locale) ?? star;
+    : label ?? star;
 }

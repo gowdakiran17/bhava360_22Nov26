@@ -77,16 +77,11 @@ it('retries a timeout, a network failure and a gateway error on the backoff sche
   expect(fetch).toHaveBeenCalledTimes(4);
 });
 
-it('cancels a retry during backoff and never retries writes', async () => {
+it('does not retry a failed session check or a write', async () => {
   vi.useFakeTimers();
   const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
     new Response(null, { status: 502 }));
-  const caller = new AbortController();
-  const reading = consumerFetch('session', { signal: caller.signal });
-  const cancelled = expect(reading).rejects.toMatchObject({ name: 'AbortError' });
-  await vi.advanceTimersByTimeAsync(1);
-  caller.abort();
-  await cancelled;
+  expect((await consumerFetch('session')).status).toBe(502);
   await vi.runAllTimersAsync();
   expect(fetch).toHaveBeenCalledTimes(1);
   expect((await consumerFetch('session', { method: 'PATCH' })).status).toBe(502);
@@ -109,3 +104,21 @@ it.each([['chart', 'kn'], ['dasha', 'hi']] as const)(
     ]);
   },
 );
+
+it('shares an unauthenticated session request when one subscriber aborts', async () => {
+  let reply!: (response: Response) => void;
+  const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(
+    () => new Promise(resolve => { reply = resolve; }),
+  );
+  const caller = new AbortController();
+  const first = consumerFetch('session', { signal: caller.signal });
+  const second = consumerFetch('session');
+  const cancelled = expect(first).rejects.toMatchObject({ name: 'AbortError' });
+  caller.abort();
+  expect(fetch.mock.calls[0][1]?.signal?.aborted).toBe(false);
+  reply(Response.json({ error: 'signIn' }, { status: 401 }));
+  await cancelled;
+  expect((await second).status).toBe(401);
+  expect((await consumerFetch('session')).status).toBe(401);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});

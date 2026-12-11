@@ -174,7 +174,12 @@ it('rejects production dummy delivery and verification, even with a valid test c
 it('enforces resend delay, hash rotation, expiry and five attempts', async () => {
   const email = 'ravi@example.test';
   await send('email', email);
-  expect((await send('email', email)).status).toBe(429);
+  const throttled = await send('email', email);
+  expect(throttled.status).toBe(429);
+  const seconds = Number(throttled.headers.get('retry-after'));
+  expect(seconds).toBeGreaterThan(0);
+  expect(seconds).toBeLessThanOrEqual(30);
+  expect(await throttled.json()).toMatchObject({ retry_after_seconds: seconds });
   const before = (
     await pool.query(
       'SELECT code_hash FROM otp_challenges ORDER BY created_at DESC LIMIT 1',
@@ -1690,4 +1695,69 @@ it('queues consumer export once, schedules account deletion, and revokes every s
     { id: request.id, kind: 'delete', status: 'pending' },
   ]));
   expect((await call('session', 'GET', undefined, second)).status).toBe(401);
+});
+
+it('uses a five-second cooldown and a shorter request window for fixture phones', async () => {
+  await pool.query('DELETE FROM otp_rate_limits');
+  await pool.query("UPDATE otp_challenges SET created_at=now()-interval '31 seconds'");
+  const request = (identifier = '9000000001', environment = 'test') =>
+    call('otp/request', 'POST', { channel: 'phone', identifier }, '', environment, origin, '127.0.0.83');
+  const first = await request();
+  expect(first.status).toBe(202);
+  expect((await first.json()).resend_after_seconds).toBe(5);
+  const cooldown = await request();
+  expect(cooldown.status).toBe(429);
+  expect(Number(cooldown.headers.get('retry-after'))).toBeGreaterThan(0);
+  expect(Number(cooldown.headers.get('retry-after'))).toBeLessThanOrEqual(5);
+
+  for (let count = 2; count < 8; count++) {
+    await pool.query("UPDATE otp_challenges SET created_at=now()-interval '6 seconds'");
+    expect((await request()).status).toBe(202);
+  }
+  const blocked = await request();
+  expect(blocked.status).toBe(429);
+  const seconds = Number(blocked.headers.get('retry-after'));
+  expect(seconds).toBeGreaterThan(5);
+  expect(seconds).toBeLessThanOrEqual(300);
+  expect(await blocked.json()).toMatchObject({ retry_after_seconds: seconds });
+
+  for (let count = 0; count < 6; count++) expect((await request('+10000000000')).status).toBe(202);
+  const ordinary = await request('+10000000000');
+  expect(ordinary.status).toBe(429);
+  expect(Number(ordinary.headers.get('retry-after'))).toBeLessThanOrEqual(600);
+
+  await pool.query("UPDATE otp_rate_limits SET window_start=now()-interval '6 minutes'");
+  await pool.query("UPDATE otp_challenges SET created_at=now()-interval '6 seconds'");
+  expect((await request()).status).toBe(202);
+  const development = await request('9000000001', 'development');
+  expect(development.status).toBe(429);
+  expect(Number(development.headers.get('retry-after'))).toBeGreaterThan(5);
+});
+
+it('renews the database and browser session on authenticated activity without reviving an expired session', async () => {
+  const token = randomBytes(32).toString('base64url');
+  const hash = tokenHash(settings, token);
+  const auth = '__Host-bhava-consumer=' + token;
+  await pool.query(`INSERT INTO sessions(user_id,token_hash,expires_at)
+    VALUES (md5('fixture:user:Asha')::uuid,$1,now()+interval '1 minute')`, [hash]);
+  for (const [route, status] of [['profiles', 200], ['unknown', 404], ['session?device=1', 200]] as const) {
+    await pool.query("UPDATE sessions SET expires_at=now()+interval '1 minute' WHERE token_hash=$1", [hash]);
+    const response = await call(route, 'GET', undefined, auth);
+    expect(response.status).toBe(status);
+    expect(response.headers.get('set-cookie')?.endsWith('; Max-Age=2592000')).toBe(true);
+    const result = await pool.query(
+      'SELECT extract(epoch FROM expires_at - clock_timestamp())::int AS remaining FROM sessions WHERE token_hash=$1', [hash],
+    );
+    expect(result.rows[0].remaining).toBeGreaterThan(2591990);
+    expect(result.rows[0].remaining).toBeLessThanOrEqual(2592000);
+    if (route.startsWith('session')) {
+      expect(Date.parse((await response.json()).expires)).toBeGreaterThan(Date.now() + 2591990000);
+    }
+  }
+  await pool.query("UPDATE sessions SET expires_at=now()-interval '1 second' WHERE token_hash=$1", [hash]);
+  const expired = await call('session', 'GET', undefined, auth);
+  expect(expired.status).toBe(401);
+  expect(expired.headers.has('set-cookie')).toBe(false);
+  const result = await pool.query('SELECT expires_at<=now() AS expired FROM sessions WHERE token_hash=$1', [hash]);
+  expect(result.rows[0].expired).toBe(true);
 });

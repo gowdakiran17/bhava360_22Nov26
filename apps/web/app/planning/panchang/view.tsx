@@ -20,7 +20,8 @@ import {
 import { panchangHref, PanchangPlusBlock } from './plus/block';
 import { PlanningSegment } from './planning-segment';
 import type { Display } from './display';
-import { SignInCard } from '../../signin/sign-in-card';
+import { SignInCard, useSessionStatus } from '../../signin/sign-in-card';
+import { SessionCheckNotice } from '../../signin/session-fallback';
 import {
   Ask,
   DayCard,
@@ -90,7 +91,8 @@ export function PanchangView({
   const [panel, setPanel] = useState<Panel | null>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const ready = display !== null;
-  const unavailable = signedOut || state === 'loading' || state === 'error' || (!sample && state === 'empty');
+  const sessionFailed = useSessionStatus() === 'failed';
+  const unavailable = sessionFailed || signedOut || state === 'loading' || state === 'error' || (!sample && state === 'empty');
   const tithiOpen = panel?.kind === 'tithi';
   const switchProfile = () => setPanel({ kind: 'profiles' });
   const close = () => setPanel(null);
@@ -141,12 +143,13 @@ export function PanchangView({
           locale={locale}
         />
         {!unavailable && <WeekStrip c={c} ready={ready} display={display} open={open} navigate={sample ? undefined : navigate} />}
-        {signedOut && <SignInCard locale={locale} />}
-        {state === 'loading' && <Skeleton label={c.panTitle} />}
-        {!signedOut && (state === 'empty' || state === 'error') && (
+        {!sessionFailed && signedOut && <SignInCard locale={locale} />}
+        {sessionFailed && <SessionCheckNotice locale={locale} title={c.homeLiveError} />}
+        {!sessionFailed && state === 'loading' && <Skeleton label={c.panTitle} />}
+        {!sessionFailed && !signedOut && (state === 'empty' || state === 'error') && (
           <EmptyState heading="h2" title={state === 'error' ? c.homeLiveError : active ? c.panNoSchedule : c.dsEmpty} />
         )}
-        {state === 'error' && <button type="button" className="pan-ask" onClick={retry}>{c.homeLiveRetry}</button>}
+        {!sessionFailed && state === 'error' && <button type="button" className="pan-ask" onClick={retry}>{c.homeLiveRetry}</button>}
         {!unavailable && <>
         <Section title={c.panDay} className="pan-day">
           {fallback(data => <DayCard c={c} display={data} />)}

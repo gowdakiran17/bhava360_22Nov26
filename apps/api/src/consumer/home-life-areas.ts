@@ -62,6 +62,13 @@ function activityFit(day: Calendar, area: HomeArea, window: HomeRange) {
     Number(factors.tithi.support.includes(tithi)) - Number(factors.tithi.avoid.includes(tithi));
 }
 
+const additionalActions = {
+  money: [['purchase', 'start'], ['budget', 'routine'], ['compare', 'routine']],
+  love: [['talk', 'start'], ['check', 'routine'], ['plans', 'routine']],
+  study: [['start', 'start'], ['review', 'routine'], ['plan', 'routine']],
+  health: [['prepare', 'routine'], ['notes', 'routine'], ['plan', 'untimed']],
+} as const;
+
 const popular = {
   amrit: ['Amrit', 'VeryGood'], shubh: ['Shubh', 'Good'], labh: ['Labh', 'Trade'],
   char: ['Chal', 'Moving'], kaal: ['Kaal', 'Care'], rog: ['Rog', 'Care'], udveg: ['Udveg', 'Care'],
@@ -380,6 +387,27 @@ const reviewApprovals: ReadonlySet<string> = new Set([
   'v14-fam-child-study',
   'v14-act-work-finish-text-nostar',
   'v14-work-why-nostar-line',
+  'v14-act-health-notes-title',
+  'v14-act-health-plan-title',
+  'v14-act-health-prepare-title',
+  'v14-act-love-check-title',
+  'v14-act-love-plans-title',
+  'v14-act-love-talk-title',
+  'v14-act-money-budget-title',
+  'v14-act-money-compare-title',
+  'v14-act-money-purchase-title',
+  'v14-act-study-plan-title',
+  'v14-act-study-review-title',
+  'v14-act-study-start-title',
+  'v14-area-action-window',
+  'v14-health-answer',
+  'v14-health-hold',
+  'v14-love-answer',
+  'v14-love-hold',
+  'v14-money-answer',
+  'v14-money-hold',
+  'v14-study-answer',
+  'v14-study-hold',
   'v14-work-why-later',
 ]);
 const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
@@ -399,7 +427,7 @@ const weekdayDirections = {
 } as const;
 const weekdaysShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
-export function homeAreaDay({ options, day, today, vishti, next, locale, instantUtc, timeZone, hasBirthTime, sadeSati, child, moonUncertain, familyNames, familyTones, eveningStar, nextHasBoth, mainLord, saturnPhase, jupiterSupport, jupiterUntil, businessWeek, trace }: {
+export function homeAreaDay({ options, day, today, vishti, next, locale, instantUtc, timeZone, hasBirthTime, sadeSati, child, moonUncertain, familyNames, familyTones, eveningStar, nextHasBoth, mainLord, saturnPhase, jupiterSupport, jupiterUntil, businessWeek, weekDays, festivals, trace }: {
   options: HomeOptions;
   day: Calendar;
   today: Today;
@@ -421,6 +449,8 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, instant
   jupiterSupport?: boolean;
   jupiterUntil?: string;
   businessWeek?: { mercuryDay?: string; amavasyaDay?: string };
+  weekDays?: readonly { date: string; tone?: Window['tone'] | null }[] | null;
+  festivals?: readonly { id: string; date: string }[];
   trace?: (evidence: HomeAreaTrace) => void;
 }) {
   const c = catalogue(locale);
@@ -463,15 +493,16 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, instant
   const nextStar = eveningStar?.name ?? day.nextNakshatra.name;
   const star = glossaryTerm(nextStar.toLowerCase(), locale) ?? nextStar;
   const params: Record<string, string> = {
-    ...(later ?? {}), tithi, star, day: later?.nextDay ?? c.comingSoon,
-    until: on(day.nakshatra.endUtc), vishtiEnd: vishti.length ? on(vishti[0].endUtc) : c.comingSoon,
-    rahuEnd: windows ? on(windows.rahuKaal.endUtc) : c.comingSoon,
-    time: on(day.nakshatra.endUtc), afterTime: windows ? on(windows.yamaganda.endUtc) : c.comingSoon,
-    yamaStart: windows ? on(windows.yamaganda.startUtc) : c.comingSoon,
-    sunrise: day.sunriseUtc ? on(day.sunriseUtc) : c.comingSoon,
-    sunset: day.sunsetUtc ? on(day.sunsetUtc) : c.comingSoon,
-    yama: windows ? range(windows.yamaganda) : c.comingSoon,
-    gulika: windows ? range(windows.gulika) : c.comingSoon,
+    ...(later && { ...later, day: later.nextDay }), tithi, star,
+    until: on(day.nakshatra.endUtc), time: on(day.nakshatra.endUtc),
+    ...(vishti.length && { vishtiEnd: on(vishti[0].endUtc) }),
+    ...(day.sunriseUtc && { sunrise: on(day.sunriseUtc) }),
+    ...(day.sunsetUtc && { sunset: on(day.sunsetUtc) }),
+    ...(windows && {
+      rahuEnd: on(windows.rahuKaal.endUtc), afterTime: on(windows.yamaganda.endUtc),
+      yamaStart: on(windows.yamaganda.startUtc),
+      yama: range(windows.yamaganda), gulika: range(windows.gulika),
+    }),
   };
   const fill = (pattern: string, values: Record<string, string>) =>
     pattern.replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? '');
@@ -480,11 +511,21 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, instant
     if (!reviewApprovals.has(key)) return undefined;
     const values = { ...params, ...extra };
     const pattern = message('modules/home/copy.yaml#messages/' + key, locale);
+    if ([...pattern.matchAll(/\{(\w+)\}/g)].some(([, name]) => !values[name])) return undefined;
     const rendered = fill(pattern, values);
     return rendered.trim() || undefined;
   }
   const hardEnd = windows && [windows.rahuKaal, ...vishti, ...day.durmuhurta]
     .map(window => window.endUtc).reduce((latest, value) => Date.parse(latest) < Date.parse(value) ? value : latest);
+  const extraArea = area === 'money' || area === 'love' || area === 'study' || area === 'health' ? area : undefined;
+  const extraWindow = extraArea === 'health' ? routineWindow : startWindow ?? routineWindow;
+  const extraHold = extraArea ? copy(extraArea + '-hold') : undefined;
+  const extraRoutineTitle = extraArea && copy('act-' + extraArea + '-' + additionalActions[extraArea][1][0] + '-title');
+  const extraHeadline = extraArea && extraWindow
+    ? extraArea === 'health' || startWindow
+      ? copy(extraArea + '-answer', { window: range(extraWindow) })
+      : extraRoutineTitle && [extraRoutineTitle, copy('area-action-window', { window: range(extraWindow) })].join(' · ')
+    : undefined;
   const suffix = area === 'work' || area === 'business' || area === 'tough' || area === 'family' ? area : undefined;
   const toughHold = area === 'tough' ? copy('tough-hold') ?? c.homeV14ToughHold : undefined;
   const noStartToday = !!daylight && !!windows && !startWindow;
@@ -494,14 +535,14 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, instant
       : later ? fill(c.homeV14ToughLater, later) : toughHold
     : area === 'business' || area === 'family'
       ? noStartToday && (area === 'business' || familyNames?.child) ? copy(area + '-answer') : undefined
-      : !area ? copy('low-answer') : undefined;
+      : !area ? copy('low-answer') : extraHeadline ?? extraHold;
   const hold = area === 'work' ? startWindow ? undefined : later ? copy('work-sub-later') : copy('work-hold')
     : suffix === 'tough' && selected && hasBirthTime ? toughHold
     : suffix === 'business' && later ? copy('business-hold')
     : area === 'family' && noStartToday && later && familyNames?.child && familyNames.grownChild &&
       familyTones?.some(row => row.name === familyNames.child && (row.tone === 'Supportive' || row.tone === 'Steady')) &&
       familyTones?.some(row => row.name === familyNames.grownChild && row.tone)
-      ? copy('family-hold', { child: familyNames.child, grownChild: familyNames.grownChild }) : undefined;
+      ? copy('family-hold', { child: familyNames.child, grownChild: familyNames.grownChild }) : extraHeadline ? extraHold : undefined;
   const laterAction = later ? fill(c.homeV14ActionLater, later) : c.homeV14ActionHold;
   function action(id: string, mode: 'start' | 'routine', variant = ''): Action | undefined {
     const title = copy('act-' + id + '-title');
@@ -573,13 +614,42 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, instant
   const directions = kbJson('admin/vedic').resources['vedic/panchang/election-yogas.yaml'].disha_shoola as Record<string, string>;
   const direction = directions[weekdays[weekdayIndex]];
   const remedyRules: string[] = [];
+  const civilDate = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+    timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short',
+  });
+  const calendarLabel = (day: string) => civilDate.format(new Date(day + 'T12:00:00Z'));
+  const list = new Intl.ListFormat(locale);
+  const futureWeek = (weekDays ?? []).filter(row => row.date >= dayDate);
+  const supportive = futureWeek.filter(row => row.tone === 'Supportive');
+  const steady = futureWeek.filter(row => row.tone === 'Steady');
+  const supportiveDate = supportive[0]?.date;
+  const vinayaka = festivals?.find(item => item.id === 'vinayaka' && futureWeek.some(row => row.date === item.date));
+  const weekCopy = area === 'work' && supportive.length && (steady.length || !hasBirthTime)
+    ? copy('week-note-work' + (hasBirthTime ? '' : '-nostar'), {
+      days: list.format(supportive.map(item => calendarLabel(item.date))),
+      gentleDays: list.format(steady.map(item => calendarLabel(item.date))),
+    })
+      : area === 'family' && vinayaka ? copy('week-note-family', { date: calendarLabel(vinayaka.date) })
+      : area === 'tough' && hasBirthTime && supportive.length === 1 && supportiveDate
+        ? copy('week-note-tough', { day: calendarLabel(supportiveDate) })
+        : undefined;
+  const weekNote = weekCopy ?? (supportive.length
+    ? fill(c.homeV15WeekSupportive, { days: list.format(supportive.map(item => calendarLabel(item.date))) })
+    : undefined);
+  const extraActions = extraArea ? additionalActions[extraArea].flatMap(([name, mode]): Action[] => {
+    const title = copy('act-' + extraArea + '-' + name + '-title');
+    if (!title) return [];
+    const window = mode === 'start' ? startWindow : mode === 'routine' ? routineWindow : undefined;
+    const detail = window && copy('area-action-window', { window: range(window) });
+    return [{ title, detail: detail || extraHold || c.homeV15NoNextWindow, tone: window?.tone }];
+  }) : [];
   const actions = area === 'work' ? [
     action('work-talk', 'start', '-later'), action('work-interview', 'start', '-later'),
     action('work-finish', 'routine'), action('work-bigstep', 'start'),
   ] : area === 'business' ? [
     action('biz-client', 'start', '-later'), action('biz-collect', 'routine'),
     businessTrip(), action('biz-sign', 'start'), action('biz-purchase', 'routine'),
-  ] : area === 'tough' ? toughActions() : [];
+  ] : area === 'tough' ? toughActions() : extraActions;
   const practices: (Practice | undefined)[] = [undefined, undefined, undefined, undefined, undefined];
   const practiceArea = hasBirthTime && suffix ? suffix : 'generic';
   const count = new Intl.NumberFormat(locale).format(child ? 5 : 11);
@@ -611,7 +681,7 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, instant
       const mentorMantra = remedyCopy('mantra-guru');
       if (mentorMantra) practices[1] = practice('mantra-title', 'mantra-body-work', { mantra, mantra2: mentorMantra, count });
     }
-    practices[3] = practice('food-' + practiceArea, 'food-' + practiceArea + '-body');
+    if (area !== 'health') practices[3] = practice('food-' + practiceArea, 'food-' + practiceArea + '-body');
     const habit = practiceArea === 'business' || practiceArea === 'tough' ? 'habit-' + practiceArea : 'habit-lamp';
     practices[4] = practice(habit, habit !== 'habit-lamp' ? habit + '-body'
       : practiceArea === 'family' ? 'habit-family-body'
@@ -694,6 +764,13 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, instant
   } else if (!area && difficultTithi) {
     why = copy('low-line');
   }
+  if (!practiceWhy && weekdayIndex === 1 && practices.some(Boolean)) {
+    const reason = !hasBirthTime && !moonUncertain ? 'unknown'
+      : practiceArea === 'business' ? 'business' : !area ? 'low' : undefined;
+    practiceWhy = (reason ? remedyCopy('rem-why-' + reason) : undefined)
+      ?? remedyCopy('rem-deity-shiva-body-generic');
+  }
+  const askHint = copy('ask-hint-' + (suffix ?? 'low'));
   const showHora = routine.find(row => row.hora);
   const leftOut = windows?.hora.find(hora =>
     preferredLords.has(hora.lord) && Date.parse(hora.startUtc) >= now &&
@@ -720,18 +797,18 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, instant
   }
   const rowKey = area === 'work' ? 'routine' : area === 'business' ? 'biz-back'
     : area === 'family' ? 'fam-doctor' : area === 'tough' ? 'tough-easy' : undefined;
-  const timingLabel = rowKey ? copy('time-' + rowKey + '-title') : undefined;
-  const timingDetail = rowKey ? copy('time-' + rowKey + '-text') : undefined;
+  const timingLabel = rowKey ? copy('time-' + rowKey + '-title') : extraRoutineTitle;
+  const timingDetail = rowKey ? copy('time-' + rowKey + '-text') : extraHold;
   const best = hasBirthTime ? routine.find(item => Date.parse(item.endUtc) > now) : undefined;
   return {
     area, headline, hold, timingLabel, timingDetail,
-    headlineUntil: area === 'tough' ? selected?.endUtc : undefined,
+    headlineUntil: area === 'tough' ? selected?.endUtc : extraHeadline ? extraWindow?.endUtc : undefined,
     best: best ? { startUtc: best.startUtc, endUtc: best.endUtc } : undefined, actions: actions.filter((item): item is Action => !!item), practices,
-    practiceWhy, why,
+    practiceWhy, why, askHint,
     windows: routine.map(({ hora, ...item }) => item).sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc)),
     nextStartDay: next, choghadiya, weekday, weekdayIndex, direction,
     day: dayDate,
-    tone: selected?.tone ?? (area === 'tough' ? undefined : 'Steady' as const),
+    tone: (extraHeadline ? extraWindow?.tone : selected?.tone) ?? (area === 'tough' ? undefined : 'Steady' as const),
     moonUncertain,
     season: {
       period: periodsFitWork && area === 'work' ? copy('season-work-dasha')
@@ -743,7 +820,7 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, instant
       jupiter: !moonUncertain && jupiterSupport && jupiterUntil && suffix ? copy('season-jupiter-' + (area === 'business' ? 'biz' : suffix),
         { date: date.format(new Date(jupiterUntil)) }) : undefined,
     },
-    weekNote: businessNotes.length ? businessNotes.join(' ') : later ? fillNext(later) : undefined,
+    weekNote: businessNotes.length ? businessNotes.join(' ') : weekNote ?? (later ? fillNext(later) : undefined),
     hora: displayHora ? { line: displayHora, leftOut: !showHora } : null,
     prompts: (rule?.ask ?? ['low-moon', 'low-start', 'low-amavasya'])
       .map(prompt).filter((line): line is string => !!line),

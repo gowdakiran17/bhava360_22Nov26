@@ -18,7 +18,8 @@ import type { AskHistory, AskHistoryThread } from '../../../api/src/consumer/ask
 import type { OtherDate, Range } from '../../../api/src/consumer/ask-timing';
 import { addSaved } from '../saved/store';
 import { downloadCalendar } from './calendar';
-import { SignInCard } from '../signin/sign-in-card';
+import { SignInCard, useSessionStatus } from '../signin/sign-in-card';
+import { SessionCheckNotice } from '../signin/session-fallback';
 import { askDayQuestion } from './prefill';
 import { AskScreen } from './ask';
 import type { AskTurn } from './thread';
@@ -551,7 +552,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
         id, question, title: shown.answer.title, date: data.timingDate ?? data.localDate, windows,
         answer: data.feed?.text ? { text: data.feed.text, ai: Boolean(data.feed.aiLine) } : undefined,
       }),
-      calendarLabel: first ? fill(c.askFrameRemind, { day: localizedDateTime(locale, { weekday: 'short', timeZone: data.timeZone })(new Date(first.startUtc)) }) : undefined,
+      calendarLabel: first ? fill(c.askFrameRemind, { day: localizedDateTime(locale, { weekday: locale === 'kn' ? 'long' : 'short', timeZone: data.timeZone })(new Date(first.startUtc)) }) : undefined,
       calendar: first ? () => downloadCalendar(first, interpolate(c.askCalendarTitle, 'area', first.general ? c.askTiming : data.feed?.title ?? shown.answer.title), id) : undefined,
       vote: data.answerId ? async category => {
         await consumer('feedback', new AbortController().signal, post({ threadId: data.threadId, answerId: data.answerId, category }));
@@ -571,7 +572,9 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   const recent = turns.at(-1)?.data;
   const name = view.active?.display_name;
   const add = () => window.location.assign('/more/me/family?lang=' + locale);
-  const unavailable = offline && view.status !== 'ready' ? <EmptyState title={c.offlineTitle}><p>{c.offlineBody}</p></EmptyState>
+  const sessionFailed = useSessionStatus() === 'failed';
+  const unavailable = sessionFailed ? <SessionCheckNotice locale={locale} title={c.askLiveError} />
+    : offline && view.status !== 'ready' ? <EmptyState title={c.offlineTitle}><p>{c.offlineBody}</p></EmptyState>
     : view.status === 'loading' ? <Skeleton locale={locale} label={c.askThread} retry={() => refresh(v => v + 1)} />
     : view.status === 'signed-out' ? <SignInCard locale={locale} />
     : view.status === 'error' ? <EmptyState title={c.askLiveError}><Button onClick={() => refresh(v => v + 1)}>{c.homeLiveRetry}</Button></EmptyState>

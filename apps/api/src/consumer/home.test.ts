@@ -500,3 +500,32 @@ it('keeps the Work headline and major decision row aligned for a supportive wind
   const headlineCard = [work?.headline, work?.hold].join(' ');
   expect(headlineCard).not.toMatch(/(?:resigning|signing an offer|asking for a raise).*another day/i);
 }, 180000);
+
+it.each(['money', 'love', 'study', 'health'] as const)('composes %s timing and actions from the draft Asha fixture', async area => {
+  const now = new Date('2026-12-07T03:10:00Z');
+  const options = { areas: [area], topics: [], area };
+  const fixture = await buildHome(profile(0), 'today', 'en', new Set(), true, 'test', null, now, undefined, options);
+  const life = fixture.feed?.lifeArea;
+  expect(life?.headline).toMatch(/may fit .*\d/);
+  expect(life?.headlineUntil).toBeTruthy();
+  expect(life?.actions).toHaveLength(3);
+  expect(life?.actions.every(action => /may|can/.test(action.detail))).toBe(true);
+  expect(life?.askHint).toBeTruthy();
+  expect(life?.practiceWhy).toBeTruthy();
+  if (area === 'health') {
+    expect(life?.practices[3]).toBeUndefined();
+    expect(JSON.stringify(life?.actions)).toContain('doctor');
+  }
+  const release = await buildHome(profile(0), 'today', 'en', new Set(), true, 'production', null, now, undefined, options);
+  expect(release.feed?.lifeArea?.headline).toBeUndefined();
+  expect(release.feed?.lifeArea?.actions).toEqual([]);
+  expect(release.feed?.lifeArea?.practiceWhy).toBeUndefined();
+}, 180000);
+
+it('keeps the practices explanation off days without a set', async () => {
+  const area = 'work';
+  const dto = await buildHome(profile(0), 'today', 'en', new Set(), true, 'test', null,
+    new Date('2026-12-08T03:10:00Z'), undefined, { areas: [area], topics: [], area });
+  expect(dto.feed?.lifeArea?.practices.every(row => !row)).toBe(true);
+  expect(dto.feed?.lifeArea?.practiceWhy).toBeUndefined();
+}, 180000);

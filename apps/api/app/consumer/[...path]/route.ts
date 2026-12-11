@@ -8,6 +8,11 @@ const phrasingPort = createPhrasingPort(process.env);
 const mailbox = new FixtureMailbox();
 let pool: Pool | undefined;
 let localSecret: string | undefined;
+function loopback(origin: string | undefined) {
+  const url = origin && URL.canParse(origin) ? new URL(origin) : undefined;
+  return url && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+}
+
 async function handle(request: Request) {
   const {
     WEB_ORIGIN,
@@ -18,7 +23,8 @@ async function handle(request: Request) {
     TRUSTED_CLIENT_IP_HEADER,
   } = process.env;
   const apiOrigin = process.env.API_ORIGIN || process.env.RENDER_EXTERNAL_URL;
-  const local = APP_ENV === 'development' || APP_ENV === 'test';
+  const local = (APP_ENV === 'development' || APP_ENV === 'test') &&
+    loopback(WEB_ORIGIN) && loopback(apiOrigin);
   const secret = SESSION_SECRET ?? (local ? (localSecret ??= randomBytes(32).toString('hex')) : undefined);
   if (
     !apiOrigin ||

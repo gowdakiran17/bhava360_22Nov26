@@ -14,7 +14,8 @@ import {
   GlyphIcon,
   Skeleton,
 } from '@bhava360/ui';
-import { SignInCard } from '../signin/sign-in-card';
+import { SignInCard, useSessionStatus } from '../signin/sign-in-card';
+import { SessionCheckNotice } from '../signin/session-fallback';
 import { GradePill } from './grade';
 import { Kundali } from './kundali';
 import { Venus, CareerHouse } from './detail';
@@ -171,6 +172,7 @@ export function Chart({
   add?: () => void;
 }) {
   const c = catalogue(locale);
+  const sessionFailed = useSessionStatus() === 'failed';
   const notices = useNotifications(locale, view.auth === 'signed-in' ? view.active : null);
   const [sheet, open] = useState('');
   const profile = view.profiles.find(({ id }) => id === view.active)?.name;
@@ -252,8 +254,9 @@ export function Chart({
         art={<HomeSky />}
       />
       <div className="chart-content">
-        {view.auth === 'signed-out' && <SignInCard locale={locale} />}
-        {view.auth !== 'signed-out' && sections.map(([title, body]) => (
+        {sessionFailed && <SessionCheckNotice locale={locale} title={c.chartLiveError} />}
+        {!sessionFailed && view.auth === 'signed-out' && <SignInCard locale={locale} />}
+        {!sessionFailed && view.auth !== 'signed-out' && sections.map(([title, body]) => (
           <section key={title}>
             <h2>{title}</h2>
             {body ?? (
