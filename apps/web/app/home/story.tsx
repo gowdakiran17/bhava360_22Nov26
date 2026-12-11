@@ -6,6 +6,7 @@ import { GlyphIcon, Sheet } from '@bhava360/ui';
 import { askHref } from '../ask/prefill';
 import { areaOptions, type Area } from './choice';
 import { fill } from './chrome';
+import { homeGreeting } from './greeting';
 import { SendIcon } from './illustrations';
 import {
   SteadyMark,
@@ -206,6 +207,8 @@ export function StoryHeader({
   moon,
   tabs,
   sample,
+  instant,
+  timeZone,
   onProfile,
   onSwitch,
   onAdd,
@@ -217,6 +220,8 @@ export function StoryHeader({
   moon?: string;
   tabs?: ReactNode;
   sample?: boolean;
+  instant?: string;
+  timeZone?: string;
 }) {
   const c = catalogue(locale);
   return (
@@ -260,7 +265,7 @@ export function StoryHeader({
       <header className="intro">
         <p className="idate">{date}</p>
         <h1>
-          {c.homeV15Greeting} <em>{name}</em>
+          {sample ? c.homeV15Greeting : homeGreeting(locale, instant, timeZone)} <em>{name}</em>
         </h1>
         <div className="chips" role="group" aria-label={c.homeV14ChipsAria}>
           {areas.map((item) => (

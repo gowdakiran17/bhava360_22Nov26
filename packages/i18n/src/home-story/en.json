@@ -175,5 +175,20 @@
   "homeV15GoodDates": "Good dates",
   "homeV15Match": "Match",
   "homeV15Footer": "Guidance for reflection, not a guarantee.",
-  "homeV15FooterSample": "Sample for a made-up person. Times are for Bengaluru."
+  "homeV15FooterSample": "Sample for a made-up person. Times are for Bengaluru.",
+  "homeV15GreetingAfternoon": "Good afternoon,",
+  "homeV15GreetingEvening": "Good evening,",
+  "homeV15GreetingHello": "Hello,",
+  "homeV15PracticesUnavailable": "Today's traditional practices are being prepared. You can see Monday's set under See all practices.",
+  "homeV15NoUpcoming": "Nothing notable is coming up in the next few weeks.",
+  "homeV15NoShifts": "No big period or planet shifts are showing for you right now.",
+  "homeV15AskDay": "Ask anything about your day.",
+  "homeV15NoReasons": "There are no additional reasons for this reading.",
+  "homeV15NoSupportiveDays": "No more Supportive days are showing this week.",
+  "homeV15WeekSupportive": "Supportive days this week: {days}.",
+  "homeV15Unavailable": "This information is unavailable right now.",
+  "homeV15NoAreaReading": "A reading for this area is unavailable today. You can still check the timings below.",
+  "homeV15NoActions": "There are no specific actions to show for this area today.",
+  "homeV15NoCity": "Pick a city to see its local time.",
+  "homeV15NoNextWindow": "No later window is showing right now."
 }

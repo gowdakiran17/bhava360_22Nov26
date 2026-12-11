@@ -20,7 +20,7 @@ export function PeriodView({ period, locale, onSelect }: {
   const date = (value: string) => civilDate(locale, value, { day: 'numeric', month: 'short', weekday: 'short' });
   const days = period === 'month' ? feed?.month?.days : feed?.strip;
   const highlights = new Map(feed?.highlights.map(item => [item.date, item.text]));
-  const missing = <p>{c.comingSoon}</p>;
+  const missing = <p>{c.homeV15Unavailable}</p>;
   return <>
     <div className="plus-switch" role="group" aria-label={c.navigation}>
       <button type="button" onClick={() => onSelect()}>{c.today}</button>
@@ -47,13 +47,13 @@ export function PeriodView({ period, locale, onSelect }: {
         <h3>{c.homeV13KeyDate}</h3>
         {period === 'week' && feed?.strip.length ? <ul className="today-windows">
           {feed.strip.map(day => <li key={day.date}><strong>{date(day.date)}</strong>
-            <span>{highlights.get(day.date) ?? c.comingSoon}</span>
+            {highlights.has(day.date) && <span>{highlights.get(day.date)}</span>}
             {day.tone && <span>{tones[day.tone]}</span>}</li>)}
         </ul> : feed?.highlights.length ? <ul className="today-windows">
           {feed.highlights.map(row => <li key={row.date}><strong>{date(row.date)}</strong><span>{row.text}</span></li>)}
         </ul> : missing}
       </section>
-      <section><h3>{c.homeV13ComingUp}</h3>{feed?.goGentlyDay?.text ? <p>{feed.goGentlyDay.text}</p> : missing}</section>
+      <section><h3>{c.homeV13ComingUp}</h3>{feed?.goGentlyDay?.text ? <p>{feed.goGentlyDay.text}</p> : <p>{c.homeV15NoUpcoming}</p>}</section>
       {feed?.addBirthTime && <a href={'/more/me/family?lang=' + locale}>{c.homeV13AddTime}</a>}
     </>}
   </>;

@@ -69,7 +69,8 @@ test('Home uses fresh synthetic profiles, local overlays, timing feeds and the i
     await expect(page.locator('#home-answer')).toBeVisible({ timeout: 60_000 });
     await page.getByRole('button', { name: /Bengaluru/ }).first().click();
     await expect(page.getByRole('dialog')).toContainText(c.homeFigLocationLead);
-    await expect(page.getByRole('button', { name: new RegExp(c.homeFigUseLocation) })).toBeDisabled();
+    await expect(page.getByRole('button', { name: c.homeFigPickCity })).toBeEnabled();
+    await expect(page.getByRole('button', { name: new RegExp(c.homeFigUseLocation) })).toHaveCount(0);
     await page.getByRole('dialog').getByRole('button', { name: c.homeV13Done }).click();
     await page.locator('.home-story .prof').click();
     await page.getByRole('dialog').getByRole('button', { name: /Dev/ }).click();

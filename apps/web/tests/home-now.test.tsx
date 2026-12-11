@@ -42,11 +42,14 @@ it('maps consecutive timing slots and the earliest future window at the profile 
 it.each(['en', 'kn', 'hi'] as const)('keeps timing headings and unavailable values in %s', locale => {
   const c = catalogue(locale);
   const html = render(<NowTimes locale={locale} model={{}} back={() => {}} />).replaceAll('&#x27;', "'");
-  const labels = [c.chartRightNow, c.plusHora, c.plusChoghadiya, c.homeV14PanchangStar, c.homeFigRising,
-    c.panRahu, c.homeFigNext, c.homeFigPakshi, c.homeFigPanchak, c.homeFigBhuta, c.homeFigFullDay];
+  const labels = [c.chartRightNow, c.plusHora, c.plusChoghadiya, c.homeV14PanchangStar,
+    c.panRahu, c.homeFigNext, c.homeFigFullDay];
   expect(labels.map(label => html.indexOf(label))).toEqual(labels.map(label => html.indexOf(label)).sort((a, b) => a - b));
   expect(labels.every(label => html.includes(label))).toBe(true);
-  expect(html).toContain(c.comingSoon);
+  expect(html).toContain(c.homeV15Unavailable);
+  for (const label of [c.comingSoon, c.homeFigRising, c.homeFigPakshi, c.homeFigPanchak, c.homeFigBhuta]) {
+    expect(html).not.toContain(label);
+  }
 });
 
 it('uses saved panchang for the four low-data rows', () => {
