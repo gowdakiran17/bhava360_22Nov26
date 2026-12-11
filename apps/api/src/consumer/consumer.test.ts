@@ -1653,8 +1653,8 @@ it('uses a five-second cooldown and a shorter request window for fixture phones'
   expect(seconds).toBeLessThanOrEqual(300);
   expect(await blocked.json()).toMatchObject({ retry_after_seconds: seconds });
 
-  for (let count = 0; count < 6; count++) expect((await request('9000000006')).status).toBe(202);
-  const ordinary = await request('9000000006');
+  for (let count = 0; count < 6; count++) expect((await request('+10000000000')).status).toBe(202);
+  const ordinary = await request('+10000000000');
   expect(ordinary.status).toBe(429);
   expect(Number(ordinary.headers.get('retry-after'))).toBeLessThanOrEqual(600);
 
