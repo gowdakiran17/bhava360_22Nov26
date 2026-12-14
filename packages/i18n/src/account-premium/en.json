@@ -153,5 +153,16 @@
   "premium-preview.example": "Mid-February may suit a role change or a new project. The third week may offer time for family.",
   "notification-settings.morning": "Your day at {time}",
   "privacy-data.cleared": "Ask history deleted",
-  "legal.draft": "Draft · last updated {date} · pending legal review"
+  "legal.draft": "Draft · last updated {date} · pending legal review",
+  "sessions.current": "This session",
+  "sessions.other": "Another active session",
+  "sessions.expiry": "Expires on {date} if inactive",
+  "support.day": "Your birth details, selected profile and local date can change the reading. You can check the active profile and birthplace under Me.",
+  "support.time": "You can mark the birth time as unknown when editing a profile. The chart may omit the ascendant and time-sensitive readings until you add a time.",
+  "support.billing": "The Premium checkout in this build is a sample. It does not charge you.",
+  "support.safe": "Please leave out passwords, verification codes and payment details.",
+  "support.received": "Your message has been recorded.",
+  "support.limit": "You can try again in an hour.",
+  "notification-settings.note": "This saves your preferences. Scheduled alerts are not active in this build.",
+  "privacy-data.device": "For this profile on this device. Turning this off keeps past questions and stops saving new ones."
 }

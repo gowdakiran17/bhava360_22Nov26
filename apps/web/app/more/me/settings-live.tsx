@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import type { Locale } from '@bhava360/i18n';
+import { askPreferenceKey, clearAskCache } from '../../../lib/consumer-device';
 import { clearConsumerSession, consumerFetch } from '../../../lib/consumer-fetch';
 import { consumer } from '../../signin/consumer';
 import { clearMeDevice } from './data';
-import { ConsentSettings, type SettingsConsent, type SettingsConsentFeed } from './consent-settings';
+import { ConsentSettings, type AlertChannel, type SettingsConsent, type SettingsConsentFeed } from './consent-settings';
 import { AccountSettings, type SettingsView } from './settings';
 import type { AccountAction } from './account-requests';
 
@@ -38,21 +39,54 @@ function LiveConsentSettings({ locale, view, active, offline }: {
   useEffect(() => {
     if (offline) return;
     const controller = new AbortController();
-    void consumer<ConsentRecord[]>(locale, 'consents', { signal: controller.signal }).then(
-      rows => { if (!controller.signal.aborted) { setConsents(displayConsents(rows)); setError(false); } },
-      () => { if (!controller.signal.aborted) setError(true); },
-    );
+    const { signal } = controller;
+    setConsents(undefined);
+    setError(false);
+    function failed() { if (!signal.aborted) setError(true); }
+    void consumer<ConsentRecord[]>(locale, 'consents', { signal }).then(rows => {
+      if (!signal.aborted) setConsents(previous => ({ ...previous, ...displayConsents(rows) }));
+    }, failed);
+    if (view === 'notifications') {
+      void consumer<Record<AlertChannel, boolean>>(locale, 'notification-preferences', { signal }).then(rows => {
+        if (!signal.aborted) setConsents(previous => ({ ...previous, ...rows }));
+      }, failed);
+    } else {
+      const key = askPreferenceKey(active);
+      function sync() {
+        try {
+          if (!key) return failed();
+          const history = localStorage.getItem(key) !== '1';
+          setConsents(previous => ({ ...previous, history }));
+        } catch { failed(); }
+      }
+      sync();
+      const listener = (event: StorageEvent) => { if (event.key === key) sync(); };
+      window.addEventListener('storage', listener, { signal });
+    }
     return () => controller.abort();
-  }, [locale, offline]);
+  }, [locale, offline, active, view]);
 
   async function change(purpose: SettingsConsent, granted: boolean) {
     setPending(true);
     setError(false);
     try {
-      const rows = await consumer<ConsentRecord[]>(locale, 'consents', {
-        body: { consent_version: 'account-settings-v1', [purpose]: granted },
-      });
-      setConsents(displayConsents(rows));
+      if (purpose === 'history') {
+        const key = askPreferenceKey(active);
+        if (!key) throw new Error('No active profile');
+        if (granted) localStorage.removeItem(key);
+        else localStorage.setItem(key, '1');
+        setConsents(previous => ({ ...previous, history: granted }));
+      } else if (purpose === 'analytics' || purpose === 'updates') {
+        const rows = await consumer<ConsentRecord[]>(locale, 'consents', {
+          body: { consent_version: 'account-settings-v1', [purpose]: granted },
+        });
+        setConsents(previous => ({ ...previous, ...displayConsents(rows) }));
+      } else {
+        const rows = await consumer<Record<AlertChannel, boolean>>(locale, 'notification-preferences', {
+          body: { channel: purpose, enabled: granted },
+        });
+        setConsents(previous => ({ ...previous, ...rows }));
+      }
     } catch {
       setError(true);
     } finally {
@@ -65,6 +99,7 @@ function LiveConsentSettings({ locale, view, active, offline }: {
       method: 'DELETE', cache: 'no-store',
     }, locale);
     if (!response.ok) throw new Error('Could not clear Ask history');
+    clearAskCache(active);
   }
 
   return <ConsentSettings view={view} locale={locale} offline={offline} error={error} consents={consents}

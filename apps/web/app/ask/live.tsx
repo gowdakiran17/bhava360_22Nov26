@@ -1,7 +1,7 @@
 'use client';
 
 import { localizedDateTime } from '../../lib/time-range';
-import { consumerScope, deviceEpoch, deviceKey, saveConsumer, savedConsumer } from '../../lib/consumer-device';
+import { askPreferenceKey, deviceEpoch, deviceKey, saveConsumer, savedConsumer } from '../../lib/consumer-device';
 import { useOffline } from '../../lib/use-offline';
 import { Horary } from './horary';
 import { askLanding } from './frame';
@@ -271,15 +271,22 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
 
   const historyEndpoint = 'ask-history' + path;
   const profileId = view.active?.id;
-  const scope = consumerScope();
-  const preference = scope && profileId ? 'bhava360.ask.no-history.' + scope + '.' + profileId : null;
+  const preference = askPreferenceKey(profileId);
   useLayoutEffect(() => {
-    try {
-      saveChoice.current = preference && localStorage.getItem(preference) === '1' ? false : undefined;
-    } catch {
-      saveChoice.current = undefined;
+    function sync() {
+      try {
+        saveChoice.current = preference && localStorage.getItem(preference) === '1' ? false : undefined;
+      } catch {
+        saveChoice.current = false;
+      }
+      setSaveQuestions(saveChoice.current !== false);
     }
-    setSaveQuestions(saveChoice.current !== false);
+    function updated(event: StorageEvent) {
+      if (event.key === preference) sync();
+    }
+    sync();
+    window.addEventListener('storage', updated);
+    return () => window.removeEventListener('storage', updated);
   }, [preference]);
   useEffect(() => {
     if (!profileId || offline) return;

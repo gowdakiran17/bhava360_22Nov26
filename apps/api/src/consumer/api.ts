@@ -1,3 +1,4 @@
+import { notificationOptions, receiveSupport } from './account-options';
 import { submitAccountRequest } from './account-requests';
 import { resolveFlagEnvironment } from '../flag-environment';
 import { readPlace, searchPlaces } from './places';
@@ -429,6 +430,19 @@ export async function consumer(
         return async () => new Response(await cachedDaily(key, build, expiresAt), {
           headers: { 'cache-control': 'no-store', 'content-type': 'application/json' },
         });
+      }
+      if (route === 'support' && req.method === 'POST')
+        return json(await receiveSupport(db, session.user_id, body), 201);
+      if (route === 'notification-preferences')
+        return json(await notificationOptions(db, session.user_id, req.method, body));
+      if (route === 'sessions' && req.method === 'GET') {
+        const { rows } = await db.query(
+          `SELECT id=$2 AS current, expires_at AS expires FROM sessions
+           WHERE user_id=$1 AND revoked_at IS NULL AND expires_at>clock_timestamp()
+           ORDER BY (id=$2) DESC, expires_at DESC`,
+          [session.user_id, session.id],
+        );
+        return json(rows);
       }
       if (route === 'session' && ['GET', 'PATCH'].includes(req.method)) {
         if (req.method === 'PATCH') {
