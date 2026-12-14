@@ -91,3 +91,4 @@ export { homeAreaTopics, isHomeArea, validHomeInterests, type HomeArea, type Hom
 export { accountPremiumCopy, accountPremiumNativeReview } from './account-premium';
 
 export { solarLabels } from './solar-labels';
+export { horaryCopy, horaryQuestion, type HoraryTopic } from './horary';

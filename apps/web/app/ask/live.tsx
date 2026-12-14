@@ -3,6 +3,7 @@
 import { localizedDateTime } from '../../lib/time-range';
 import { consumerScope, deviceEpoch, deviceKey, saveConsumer, savedConsumer } from '../../lib/consumer-device';
 import { useOffline } from '../../lib/use-offline';
+import { Horary } from './horary';
 import { askLanding } from './frame';
 import { legalHref } from '../legal/links';
 import { fill } from '../home/chrome';
@@ -587,6 +588,9 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     landing={askLanding(locale, name ?? '', daily?.limit ?? 5, remaining, view.home?.feed?.askSuggestions ?? [])}
     offline={offline}
     notice={<>
+      {!offline && !unavailable && !shown.length && !pending && view.home?.feed?.horary && view.home.profileId === view.active?.id &&
+        <Horary key={JSON.stringify([locale, view.home.profileId, view.home.feed.horary])}
+          options={view.home.feed.horary} locale={locale} city={view.home.city} submit={submit} />}
       {offline && <p role="status" className="ask-basis">{c.offlineTitle}</p>}
       {view.home?.timePrecision === 'unknown' && <a className="ask-basis" href={'/more/me/family?lang=' + locale}>{c.homeV13AddTime}</a>}
     </>}
