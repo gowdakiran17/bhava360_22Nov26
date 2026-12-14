@@ -1251,6 +1251,9 @@ it('serves each signed-in chart for the active profile and only projects approve
       expect(response.headers.get('cache-control')).toBe('no-store');
     }
     expect(await (await get(dasha + '&system=vimshottari')).text()).toBe(await res.clone().text());
+    for (const selection of ['', 'unsupported', 'chara&system=yogini']) {
+      expect((await get(dasha + '&system=' + selection)).status).toBe(400);
+    }
     for (const system of ['yogini', 'chara']) {
       const response = await get('dasha?date=2010-12-03&lang=en&system=' + system);
       expect(response.status).toBe(200);

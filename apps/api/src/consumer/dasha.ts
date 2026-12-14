@@ -3,6 +3,7 @@ import { calendarDate } from '@bhava360/core';
 import { projectVedicDashaWindow } from '@bhava360/engine-vedic';
 import { catalogue, dashaCatalogue, type Locale } from '@bhava360/i18n';
 import { fromVedicDashaWindow, homeCopySelection, reading, validPhrasing } from '@bhava360/interpretation';
+import { invalid } from './common';
 import { chartContext } from './chart-context';
 import type { HomeProfile } from './home';
 import { getVedicEngine, getVedicDashaWindowEngine } from './runtime';
@@ -81,6 +82,7 @@ export async function buildDasha(
   if (!enabled) return { ...meta, feed: null };
   if (system === 'yogini' || system === 'chara')
     return { ...meta, feed: await systemFeed(profile, locale, meta.instantUtc, system) };
+  if (system != null && system !== 'vimshottari') return invalid();
   const dashaEngine = await getVedicDashaWindowEngine();
   const { birthInstantUtc, timePrecision, latitude, longitude, timeZone } = profile;
   const birth = { birthInstantUtc, timePrecision, timeZone };

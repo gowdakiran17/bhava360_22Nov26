@@ -402,7 +402,9 @@ export async function consumer(
             }, ...args));
           return json(await buildPanchang(input, ...args, true, url.searchParams.get('date')));
         };
-        if (homeInterests) return build;
+        if (route === 'dasha' && url.searchParams.getAll('system').length > 1) return invalid();
+        // Active periods can change at any instant within this local day.
+        if (homeInterests || route === 'dasha') return build;
         const params = new URLSearchParams(url.searchParams);
         params.delete('lang');
         params.sort();

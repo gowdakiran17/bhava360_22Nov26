@@ -25,7 +25,6 @@ it.each([
   const bytes = JSON.stringify(await build(profile));
   expect(createHash('sha256').update(bytes).digest('hex')).toBe(before);
   expect(JSON.stringify(await build(profile, 'vimshottari'))).toBe(bytes);
-  expect(JSON.stringify(await build(profile, 'ashtottari'))).toBe(bytes);
 });
 
 it.each(['yogini', 'chara'] as const)('projects personalized %s periods', async system => {
@@ -66,4 +65,16 @@ it('withholds Chara for Dev and keeps the Moon-based fallback', async () => {
   expect(vimshottari.feed?.missingBirthTime).toBe(true);
   expect(yogini.feed).toMatchObject({ missingBirthTime: true, main: null, sub: null, mainPeriods: [] });
   expect(chara.feed).toMatchObject({ missingBirthTime: true, main: null, sub: null, nextMain: null, mainPeriods: [] });
+});
+
+it.each(['', 'unsupported', 'ashtottari'])('rejects unsupported selection %j', async system => {
+  await expect(build(fixtures[0], system)).rejects.toMatchObject({ status: 400 });
+});
+
+it('switches the active Yogini major at its exact end', async () => {
+  const read = (at: Date) => build(fixtures[0], 'yogini', at);
+  const { feed } = await read(now);
+  const boundary = Date.parse(feed!.main!.end);
+  expect((await read(new Date(boundary - 1))).feed?.main).toEqual(feed?.main);
+  expect((await read(new Date(boundary))).feed?.main?.start).toBe(feed?.main?.end);
 });
