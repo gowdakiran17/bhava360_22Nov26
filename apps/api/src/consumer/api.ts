@@ -250,10 +250,14 @@ export async function consumer(
             ? 'development'
             : settings.environment;
         const flag = await db.query(
-          "SELECT key,value FROM feature_flags WHERE environment=$1 AND (key='module.vedic' OR ($2 AND key IN ('module.western','module.numerology')))",
+          "SELECT key,value FROM feature_flags WHERE environment=$1 AND (key='module.vedic' OR ($2 AND (key IN ('module.western','module.numerology') OR key LIKE 'engine.western.%')))",
           [env, chartAreas || Boolean(pair) || (preview && !babyNames) || route === 'decisions'],
         );
         const moduleEnabled = (key: string) => flag.rows.some(row => row.key === key && row.value === true);
+        const westernFeatures = chartAreas && moduleEnabled('module.western')
+          ? flag.rows.filter(row => row.value === true && row.key.startsWith('engine.western.'))
+            .map(row => String(row.key)).sort()
+          : [];
         if (route === 'decisions') return json(buildDecisions(
           { ...profile, birthInstantUtc: profile.birth_instant.toISOString() },
           moduleEnabled('module.numerology'), settings.environment, req.method === 'POST' ? body : undefined, lang,
@@ -385,6 +389,7 @@ export async function consumer(
           if (route === 'chart') return json(await buildChart(input, ...args));
           if (route === 'dasha') return json(await buildDasha(input, ...args, url.searchParams.get('system')));
           if (chartAreas) return json(await buildChartAreas(input, lang, approvedRules, enabled, settings.environment, pin, now, {
+            westernFeatures,
             western: moduleEnabled('module.western'), numerology: moduleEnabled('module.numerology'),
           }));
           if (route === 'transits' && view) return json(await buildTransits(input, view, ...args));
@@ -418,7 +423,7 @@ export async function consumer(
           session.user_id, input, partner && toInput(partner), pair?.map(toInput),
           pin ?? localDate, route === 'planner' ? localDate : null,
           lang, route, params.toString(), settings.environment, enabled, report?.numerologyEnabled,
-          (chartAreas || pair) && [moduleEnabled('module.western'), moduleEnabled('module.numerology')],
+          (chartAreas || pair) && [moduleEnabled('module.western'), moduleEnabled('module.numerology'), westernFeatures],
           [...approvedRules].sort(), phrasing && portIds.get(phrasing),
         ])).digest('hex');
         return async () => new Response(await cachedDaily(key, build, expiresAt), {
