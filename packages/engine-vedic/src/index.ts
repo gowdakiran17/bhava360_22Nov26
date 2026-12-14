@@ -1,3 +1,4 @@
+import { conditional, type ConditionalSystem } from './conditional';
 import { kalachakra, type WheelInput } from './kalachakra';
 import { computeAshtottari } from './ashtottari';
 import {
@@ -167,6 +168,8 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
     computeAshtottari: (input: VedicInput) => computeAshtottari(port, catalogue, input),
     computeYogini: (input: YoginiInput) =>
       computeYogini(port, catalogue, input),
+    computeConditional: (input: VedicInput, system: ConditionalSystem) =>
+      access?.audience === 'admin' ? conditional(port, catalogue, input, system) : null,
     computeKalachakra: (input: WheelInput) => kalachakra(port, catalogue, input, access?.audience === 'admin'),
     computeNarayana: (input: CharaInput) => computeChara(port, catalogue, input, 'narayana'),
     computeChara: (input: CharaInput) => computeChara(port, catalogue, input),
@@ -335,6 +338,7 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
     computeJaimini(input: JaiminiInput): ReturnType<typeof computeJaimini>;
     computeStrength(input: StrengthInput): ReturnType<typeof computeStrength>;
     computeAshtottari(input: VedicInput): ReturnType<typeof computeAshtottari>;
+    computeConditional(input: VedicInput, system: ConditionalSystem): ReturnType<typeof conditional>;
     computeKalachakra(input: WheelInput): ReturnType<typeof kalachakra>;
     computeNarayana(input: CharaInput): ReturnType<typeof computeChara>;
     computeYogini(input: YoginiInput): ReturnType<typeof computeYogini>;
