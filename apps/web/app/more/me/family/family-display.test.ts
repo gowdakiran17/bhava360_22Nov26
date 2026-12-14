@@ -21,6 +21,9 @@ it.each(['en', 'kn', 'hi'] as const)('maps localized row badges and missing day 
   } satisfies HomeDTO;
   const day = familyDayDisplay(data, dev, locale);
   expect(day.title).toBe(c.familyDay.replace('{name}', 'Dev'));
-  expect(day.rows.map(row => row.title)).toEqual([c.familyStudy, c.familySports, c.familyVisit]);
-  expect(day.rows.every(row => !row.detail)).toBe(true);
+  expect(day.rows).toEqual([]);
+  const child = familyDayDisplay(data, { ...dev, relation: 'child' }, locale);
+  expect(child.rows.map(row => row.title)).toEqual([c.familyStudy, c.familySports, c.familyVisit]);
+  expect(child.rows.map(row => row.detail)).toEqual([c.familyStudyIdea, c.familySportsIdea, c.familyVisitIdea]);
+  expect(child.rows.every(row => !row.tone)).toBe(true);
 });

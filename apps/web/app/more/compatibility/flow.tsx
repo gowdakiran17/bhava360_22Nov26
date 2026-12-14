@@ -42,7 +42,3 @@ export function FlowHero({ locale, eyebrow, label, tone, heading, children }: {
     {children}
   </section>;
 }
-
-export function PendingSection({ title, locale }: { title?: string; locale: Locale }) {
-  return <Card title={title}><p className="cf-muted">{catalogue(locale).comingSoon}</p></Card>;
-}

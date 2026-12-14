@@ -33,6 +33,10 @@ export function matchDisplay(data: CompatibilityDTO, locale: Locale): MatchResul
     lead: tone === 'Supportive' ? c.matchWarm : tone && labels[tone],
     overview: feed?.overview === feed?.aiLine ? null : feed?.overview,
     aiLine: feed?.aiLine,
+    missingTime: data.partners.some(person => person.timePrecision === 'unknown'),
+    mars: feed?.additional && { tone: tones[feed.additional.tone], summary: feed.additional.sentence },
+    ideas: [...new Set(feed?.ideas?.filter(idea => !idea.ai).map(idea => idea.sentence))]
+      .filter(text => text !== feed?.overview && text !== feed?.aiLine && text !== feed?.additional?.sentence),
     western: feed?.western?.map(item => item && labels[tones[item.tone]]),
     numerology: feed?.numerology && labels[tones[feed.numerology.tone]],
   };

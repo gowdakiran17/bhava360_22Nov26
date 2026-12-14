@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { Button, EmptyState, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
+import { AIBadge, Button, EmptyState, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
 import type { CompatibilityDTO } from '../../../../api/src/consumer/compatibility';
 import { deviceProfiles, deviceSession, savedConsumer } from '../../../lib/consumer-device';
 import { useOffline } from '../../../lib/use-offline';
@@ -200,7 +200,10 @@ export function Compatibility({ locale, pair, partner, initialScreen = 'picker' 
     <Sheet open={Boolean(preview)} title={c.birthPreview} closeLabel={c.closeSheet} onClose={() => setPreview(undefined)}>
       {preview?.feed === undefined ? preview && <><p>{c.birthPreviewCopy}</p><BirthForm locale={locale} preview={{
         endpoint: 'compatibility', onResult: value => setPreview({ feed: (value as Pick<CompatibilityDTO, 'feed'>).feed }),
-      }} /></> : preview.feed?.overview ? <p>{preview.feed.overview}</p> : <EmptyState title={c.comingSoon} />}
+      }} /></> : preview.feed?.overview ? <>
+        {preview.feed.aiLine === preview.feed.overview && <AIBadge label={c.aiBadge} />}
+        <p>{preview.feed.overview}</p>
+      </> : <EmptyState title={c.compatReadingsEmpty} />}
     </Sheet>
   </FlowShell>;
 }

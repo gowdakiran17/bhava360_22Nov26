@@ -83,13 +83,14 @@ export function AccountSettings({ locale, view, submit, consentSettings }: {
     {view === 'home' && <>
       <Card>
         {profile ? <>
-          <h2>{profile.name}</h2><p>{profile.birth || c.comingSoon}</p>
+          <h2>{profile.name}</h2>{profile.birth && <p>{profile.birth}</p>}
           <a href={settingsHref('edit')}>{active?.time_precision === 'unknown' ? t['edit-profile.add-time'] : t['me.1']}</a>
           {account.profiles.length > 1 && <select aria-label={c.settingsProfiles} value={account.active ?? ''}
             disabled={offline} onChange={event => void account.select(event.target.value)}>
             {account.profiles.map(item => <option value={item.id} key={item.id}>{item.display_name}</option>)}
           </select>}
-        </> : <p>{account.status === 'loading' ? c.peopleLoading : c.comingSoon}</p>}
+        </> : account.status === 'ready' ? <a href={href('/more/me/family?add=1')}>{c.addProfile}</a>
+          : <p>{account.status === 'loading' ? c.peopleLoading : offline ? c.offlineBody : c.homeV15Unavailable}</p>}
       </Card>
       <Card>
         <AccountRow title={c.settingsProfiles} href={href('/more/me/family')} />

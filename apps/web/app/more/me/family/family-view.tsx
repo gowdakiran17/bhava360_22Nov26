@@ -1,6 +1,6 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { Avatar, Button, Card, ToneTag } from '@bhava360/ui';
-import { FlowHero, PendingSection, type LabelledTone } from '../../compatibility/flow';
+import { FlowHero, type LabelledTone } from '../../compatibility/flow';
 
 export type FamilyRow = { id: string; name: string; label: string; detail: string; badge?: string };
 export type FamilyDay = {
@@ -29,7 +29,7 @@ export function FamilyList({ locale, rows, onMember, onAdd, onCompare, disabled 
         </span>
       </button>
       {row.badge && <span className="cf-pill">{row.badge}</span>}
-    </li>)}</ul></Card> : <PendingSection title={c.familyFriends} locale={locale} />}
+    </li>)}</ul></Card> : null}
     <div className="cf-actions">
       <Button onClick={onAdd} disabled={disabled}>{c.familyAdd}</Button>
       <Button variant="ghost" onClick={onCompare}>{c.matchCheck}</Button>
@@ -42,14 +42,16 @@ export function FamilyDayView({ locale, day, switchLabel, compareLabel, onSwitch
   onSwitch: () => void; onCompare: () => void; disabled?: boolean;
 }) {
   const c = catalogue(locale);
+  const rows = day.rows.filter(row => row.detail || row.tone);
   return <>
     <FlowHero locale={locale} eyebrow={day.date} heading={day.heading} tone={day.tone} label={day.toneLabel}>
-      <p>{day.detail ?? c.comingSoon}</p>
+      {day.detail && <p>{day.detail}</p>}
+      {!day.detail && !day.tone && !rows.length && day.heading === day.title && <p>{c.homeV15Unavailable}</p>}
     </FlowHero>
-    <Card>{day.rows.map(row => <div key={row.title} className="cf-row">
-      <div><h2>{row.title}</h2><p>{row.detail ?? c.comingSoon}</p></div>
+    {!!rows.length && <Card>{rows.map(row => <div key={row.title} className="cf-row">
+      <div><h2>{row.title}</h2>{row.detail && <p>{row.detail}</p>}</div>
       {row.tone && <ToneTag tone={row.tone} locale={locale} />}
-    </div>)}</Card>
+    </div>)}</Card>}
     <div className="cf-actions">
       <Button onClick={onSwitch} disabled={disabled}>{switchLabel}</Button>
       <Button variant="ghost" onClick={onCompare}>{compareLabel}</Button>

@@ -149,6 +149,7 @@ test('live spec flows use synthetic profiles, refetch, and support both themes a
         c.matchMaitri, c.matchGana, c.matchBhakoot, c.matchNadi,
       ]);
       await expect(page.locator('main')).not.toContainText(/\b(?:points|scores)\b|\p{Nd}+\s*%/iu);
+      await expect(page.locator('main')).not.toContainText(c.comingSoon);
       await shot('result', theme);
       for (const [trigger, section, key] of [
         [c.matchNadi, c.matchNadiPart, 'nadi'], [c.matchGana, c.matchGanaPart, 'gana'],
@@ -170,6 +171,8 @@ test('live spec flows use synthetic profiles, refetch, and support both themes a
       await expect(page.getByTestId('AppBar')).toContainText('Kabir’s day');
       expect((await study).ok()).toBe(true);
       await expect(page.locator('.cf-row h2')).toHaveText([c.familyStudy, c.familySports, c.familyVisit]);
+      await expect(page.locator('main')).toContainText(c.familySportsIdea);
+      await expect(page.locator('main')).not.toContainText(c.comingSoon);
       await shot('family-day', theme);
       expect(requests).toContain('POST /consumer/profiles/' + kabir + '/switch');
       await page.getByRole('button', { name: 'Compare with Asha' }).click();

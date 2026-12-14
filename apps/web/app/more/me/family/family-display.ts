@@ -60,10 +60,10 @@ export function familyDayDisplay(data: HomeDTO, profile: FamilyProfile, locale: 
     detail: feed?.aiLine ? null : feed?.reading,
     tone: focus?.tone,
     toneLabel: focus?.tone === 'Steady' ? c.familySteadyDay : undefined,
-    rows: [
-      { title: c.familyStudy, detail: time ? c.familyBest.replace('{time}', () => time) : undefined, tone: time ? 'Supportive' : undefined },
-      { title: c.familySports },
-      { title: c.familyVisit },
-    ],
+    rows: profile.relation === 'child' ? [
+      { title: c.familyStudy, detail: time ? c.familyBest.replace('{time}', () => time) : c.familyStudyIdea, tone: time ? focus?.tone : undefined },
+      { title: c.familySports, detail: c.familySportsIdea },
+      { title: c.familyVisit, detail: c.familyVisitIdea },
+    ] : [],
   };
 }
