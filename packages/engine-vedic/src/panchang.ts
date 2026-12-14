@@ -1,3 +1,4 @@
+import { solarCycle } from './solar-cycle';
 import {
   birthEpoch,
   localDayBounds,
@@ -303,6 +304,7 @@ export function computePanchang(port: EphemerisPort, kb: Catalogue, input: Panch
   return {
     moonriseUtc: moonEvent('rise'),
     moonsetUtc: moonEvent('set'),
+    solarCycle: rise === null ? null : solarCycle(today.date, sun(rise)),
     masa: calendar.month(at),
     sunriseTithis: sunriseTithis(rise, next.sunrise, elongation),
     windows,

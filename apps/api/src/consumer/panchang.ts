@@ -1,7 +1,7 @@
 import { calendarDate, gregorianDay, resolveBirth } from '@bhava360/core';
 import { projectVedicTodayWindows } from '@bhava360/engine-vedic';
 import { combinedWeekSignals, composePeriod, fromVedicToday, glossaryMeaning, glossaryTerm, reading as kbReading, homeCopySelection, homeSentences, homeStar, label, projectPeriod } from '@bhava360/interpretation';
-import { catalogue, festivalNameKeys, type Locale } from '@bhava360/i18n';
+import { catalogue, solarLabels, festivalNameKeys, type Locale } from '@bhava360/i18n';
 import type { PhrasingPort } from '@bhava360/ai';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
@@ -180,6 +180,7 @@ export async function buildPanchangWithCalendar(
     ...meta,
     feed: {
       ...projectPanchangDay(p, locale),
+      ...(p.solarCycle && { solarCalendar: solarLabels(p.solarCycle, locale) }),
       windows,
       festivals: p.festivals.map(({ id, date, startUtc, endUtc }) => ({ id, name: catalogue(locale)[`festivals${festivalNameKeys[id]}`], date, startUtc, endUtc })),
       suits: suits.text || null, aiLine: suits.aiLine,
