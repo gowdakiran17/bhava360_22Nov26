@@ -80,7 +80,7 @@ export default {
   "dashaSystemYogini": "Yogini",
   "dashaSystemChara": "Chara",
   "dashaSystemAshtottari": "Ashtottari",
-  "dashaSystemAshtottariComingSoon": "{system} · {status}",
+  "dashaSystemAshtottariUnavailable": "Ashtottari dates are unavailable for these birth details.",
   "dashaSystemMangala": "Mangala",
   "dashaSystemPingala": "Pingala",
   "dashaSystemDhanya": "Dhanya",

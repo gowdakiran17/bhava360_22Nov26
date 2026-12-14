@@ -1,3 +1,4 @@
+import { computeAshtottari } from './ashtottari';
 import {
   birthEpoch,
   utcAtJulianDay,
@@ -162,6 +163,7 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
         input,
       );
     },
+    computeAshtottari: (input: VedicInput) => computeAshtottari(port, catalogue, input),
     computeYogini: (input: YoginiInput) =>
       computeYogini(port, catalogue, input),
     computeChara: (input: CharaInput) => computeChara(port, catalogue, input),

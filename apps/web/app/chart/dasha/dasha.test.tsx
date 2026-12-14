@@ -84,7 +84,7 @@ describe.each(['en', 'kn', 'hi'] as const)('Dasha systems in %s', locale => {
     for (const label of [c.dashaSystemVimshottari, c.dashaSystemYogini, c.dashaSystemChara, c.dashaSystemAshtottari])
       expect(html).toContain(label);
     expect(html.match(/checked=""/g)).toHaveLength(1);
-    expect(html).toMatch(/class="chip"[^>]* disabled=""/);
+    expect(html).not.toMatch(/class="chip"[^>]* disabled=""/);
     expect(display.main.find(p => p.current)?.note).toContain(' – ');
     expect(display.overview.text).toBeTruthy();
     if (system === 'chara') {

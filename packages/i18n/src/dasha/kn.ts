@@ -81,7 +81,7 @@ export default {
   "dashaSystemYogini": "ಯೋಗಿನಿ",
   "dashaSystemChara": "ಚರ",
   "dashaSystemAshtottari": "ಅಷ್ಟೋತ್ತರಿ",
-  "dashaSystemAshtottariComingSoon": "{system} · {status}",
+  "dashaSystemAshtottariUnavailable": "ಈ ಜನನ ವಿವರಗಳಿಗೆ ಅಷ್ಟೋತ್ತರಿ ದಶೆಯ ದಿನಾಂಕಗಳು ಲಭ್ಯವಿಲ್ಲ.",
   "dashaSystemMangala": "ಮಂಗಳಾ",
   "dashaSystemPingala": "ಪಿಂಗಳಾ",
   "dashaSystemDhanya": "ಧಾನ್ಯಾ",

@@ -258,13 +258,11 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     ]) {
       await page.goto(path(route, locale));
       await expect(page.locator(ready).first()).toBeVisible();
-      let content = await page.getByRole('main').innerText();
+      const content = await page.getByRole('main').innerText();
       if (route === 'dasha') {
         const copy = dashaCatalogue(locale);
-        const label = copy.dashaSystemAshtottariComingSoon
-          .replace('{system}', copy.dashaSystemAshtottari).replace('{status}', c.comingSoon);
-        await expect(page.getByRole('button', { name: label, exact: true })).toBeDisabled();
-        content = content.replace(label, '');
+        const selector = page.getByRole('radio', { name: copy.dashaSystemAshtottari, exact: true });
+        await expect(selector).toBeEnabled();
       }
       expect(content).not.toMatch(placeholders);
       if (route === 'transits') {

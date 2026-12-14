@@ -67,14 +67,19 @@ it('withholds Chara for Dev and keeps the Moon-based fallback', async () => {
   expect(chara.feed).toMatchObject({ missingBirthTime: true, main: null, sub: null, nextMain: null, mainPeriods: [] });
 });
 
-it.each(['', 'unsupported', 'ashtottari'])('rejects unsupported selection %j', async system => {
+it.each(['', 'unsupported', 'kalachakra'])('rejects unsupported selection %j', async system => {
   await expect(build(fixtures[0], system)).rejects.toMatchObject({ status: 400 });
 });
 
 it('switches the active Yogini major at its exact end', async () => {
   const read = (at: Date) => build(fixtures[0], 'yogini', at);
   const { feed } = await read(now);
-  const boundary = Date.parse(feed!.main!.end);
+  const boundary = Date.parse(String(feed!.main!.end));
   expect((await read(new Date(boundary - 1))).feed?.main).toEqual(feed?.main);
   expect((await read(new Date(boundary))).feed?.main?.start).toBe(feed?.main?.end);
+});
+
+it('withholds conditional dates for an unknown birth time', async () => {
+  const { feed } = await build(fixtures[2], 'ashtottari');
+  expect(feed).toMatchObject({ missingBirthTime: true, main: null, sub: null, mainPeriods: [] });
 });
