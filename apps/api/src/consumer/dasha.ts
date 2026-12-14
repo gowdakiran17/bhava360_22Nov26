@@ -20,7 +20,7 @@ const signLabels = {
   sagittarius: 'Sagittarius', capricorn: 'Capricorn', aquarius: 'Aquarius', pisces: 'Pisces',
 } as const;
 
-async function systemFeed(profile: HomeProfile, locale: Locale, instantUtc: string, system: 'yogini' | 'chara' | 'ashtottari', approved: ReadonlySet<string>) {
+async function systemFeed(profile: HomeProfile, locale: Locale, instantUtc: string, system: 'yogini' | 'chara' | 'narayana' | 'ashtottari', approved: ReadonlySet<string>) {
   const engine = await getVedicEngine();
   const copy = dashaCatalogue(locale);
   const labels = catalogue(locale);
@@ -33,7 +33,9 @@ async function systemFeed(profile: HomeProfile, locale: Locale, instantUtc: stri
   const yoginiRow = ({ lord, startUtc, endUtc }: { lord: string; startUtc: string; endUtc: string }) =>
     ({ lord: copy[yoginiKey(lord)], startUtc, endUtc });
   const yogini = system === 'yogini' ? engine.computeYogini(birth).timeline ?? [] : [];
-  const chara = system === 'chara' ? engine.computeChara({ ...birth, latitude, longitude }).timeline ?? [] : [];
+  const chart = { ...birth, latitude, longitude };
+  const signPeriods = system === 'chara' ? engine.computeChara(chart).timeline ?? []
+    : system === 'narayana' ? engine.computeNarayana(chart).timeline ?? [] : [];
   const ashtottari = system === 'ashtottari'
     ? engine.computeAshtottari({ ...birth, latitude, longitude }) : [];
   const planetRow = ({ lord, startUtc, endUtc }: { lord: string; startUtc: string; endUtc: string }) =>
@@ -45,9 +47,9 @@ async function systemFeed(profile: HomeProfile, locale: Locale, instantUtc: stri
   const mainPeriods: { lord: string; startUtc: string; endUtc: string; years?: number; text: string | null }[] = [
     ...ashtottari.map(p => ({ ...planetRow(p), text: meaning })),
     ...yogini.map(p => ({ ...yoginiRow(p), text: copy[`${yoginiKey(p.lord)}Meaning`] })),
-    ...chara.map(({ sign, years, startUtc, endUtc }) => {
+    ...signPeriods.map(({ sign, years, startUtc, endUtc }) => {
       const name = signLabels[sign as keyof typeof signLabels];
-      return { lord: labels[`chart${name}`], startUtc, endUtc, years, text: copy[`dashaSystem${name}Meaning`] };
+      return { lord: labels[`chart${name}`], startUtc, endUtc, years, text: system === 'chara' ? copy[`dashaSystem${name}Meaning`] : null };
     }),
   ];
   // The Chara engine marks its unverified children as admin-only.
@@ -91,7 +93,7 @@ export async function buildDasha(
       ? copy[body as 'sun' | 'moon' | 'mars' | 'mercury' | 'jupiter' | 'venus' | 'saturn' | 'rahu' | 'ketu']
       : context.planet(body);
   if (!enabled) return { ...meta, feed: null };
-  if (system === 'yogini' || system === 'chara' || system === 'ashtottari')
+  if (system === 'yogini' || system === 'chara' || system === 'narayana' || system === 'ashtottari')
     return { ...meta, feed: await systemFeed(profile, locale, meta.instantUtc, system, approvedRules) };
   if (system != null && system !== 'vimshottari') return invalid();
   const dashaEngine = await getVedicDashaWindowEngine();

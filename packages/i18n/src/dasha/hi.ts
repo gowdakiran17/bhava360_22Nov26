@@ -80,6 +80,7 @@ export default {
   "dashaSystemVimshottari": "विंशोत्तरी",
   "dashaSystemYogini": "योगिनी",
   "dashaSystemChara": "चर",
+  "dashaSystemNarayana": "नारायण",
   "dashaSystemAshtottari": "अष्टोत्तरी",
   "dashaSystemAshtottariUnavailable": "इन जन्म विवरणों के लिए अष्टोत्तरी दशा की तिथियाँ उपलब्ध नहीं हैं।",
   "dashaSystemMangala": "मंगला",

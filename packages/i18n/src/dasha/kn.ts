@@ -80,6 +80,7 @@ export default {
   "dashaSystemVimshottari": "ವಿಂಶೋತ್ತರಿ",
   "dashaSystemYogini": "ಯೋಗಿನಿ",
   "dashaSystemChara": "ಚರ",
+  "dashaSystemNarayana": "ನಾರಾಯಣ",
   "dashaSystemAshtottari": "ಅಷ್ಟೋತ್ತರಿ",
   "dashaSystemAshtottariUnavailable": "ಈ ಜನನ ವಿವರಗಳಿಗೆ ಅಷ್ಟೋತ್ತರಿ ದಶೆಯ ದಿನಾಂಕಗಳು ಲಭ್ಯವಿಲ್ಲ.",
   "dashaSystemMangala": "ಮಂಗಳಾ",

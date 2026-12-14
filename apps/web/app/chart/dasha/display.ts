@@ -3,7 +3,7 @@ import { catalogue, dashaCatalogue, type Locale } from '@bhava360/i18n';
 import { optionalDate } from '../../../lib/optional-date';
 import { chartCivilDate, chartDate, chartPosition } from '../live-display';
 
-export type DashaSystem = 'vimshottari' | 'yogini' | 'chara' | 'ashtottari';
+export type DashaSystem = 'vimshottari' | 'yogini' | 'chara' | 'ashtottari' | 'narayana';
 export type Segment = { start: number; end: number; active?: boolean };
 type Period = {
   id: string; lord: string; caption: string; title: string; note: string;

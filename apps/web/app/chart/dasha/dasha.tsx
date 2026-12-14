@@ -198,6 +198,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
             { key: 'yogini', label: c.dashaSystemYogini },
             { key: 'chara', label: c.dashaSystemChara },
             { key: 'ashtottari', label: c.dashaSystemAshtottari },
+            { key: 'narayana', label: c.dashaSystemNarayana },
           ]}
           onChange={selected => router.push(href(root, selected), { scroll: false })} />
       </div>}

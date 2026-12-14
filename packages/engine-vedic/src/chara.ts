@@ -90,8 +90,9 @@ export function computeChara(
   port: EphemerisPort,
   kb: Catalogue,
   input: CharaInput,
+  system: 'chara' | 'narayana' = 'chara',
 ) {
-  const table = kb.resources['vedic/dashas/chara/periods.yaml'];
+  const table = kb.resources[`vedic/dashas/${system}/periods.yaml`];
   const signs: Sign[] = kb.resources['vedic/signs/catalog.yaml'].signs;
   const dignities = kb.resources['vedic/dignity/sign-dignities.yaml'].grahas;
   const yearClock: YearClock = input.yearClock ?? table.default_year;
@@ -109,7 +110,7 @@ export function computeChara(
     throw new RangeError('Invalid birthplace or node type');
   const { epoch, bounds } = birthWindow(input);
   const base = {
-    variantId: table.profile as string,
+    variantId: (table.profile ?? system) as string,
     yearClock,
     yearDays,
     workingInstantUtc: epoch.utc,
@@ -140,7 +141,7 @@ export function computeChara(
       throw error;
     }
   }
-  const seed = ascSign(epoch.jdUt);
+  let seed = ascSign(epoch.jdUt);
   if (!signs[seed]) return withheld('lagna-unavailable');
   // Include both endpoints and the interior, including fast motion at high latitudes.
   const count = Math.ceil((bounds[1] - bounds[0]) * 2880);
@@ -154,39 +155,77 @@ export function computeChara(
     nodeType === 'mean' ? 'meanNode' : 'trueNode',
     'lahiri',
   );
+  const degrees: Record<string, number> = {
+    rahu: 30 - node.longitude % 30, ketu: 30 - node.longitude % 30,
+  };
   positions.rahu = Math.floor(node.longitude / 30);
   positions.ketu = (positions.rahu + 6) % 12;
   for (const planet of planets) {
     const value = port.longitude(epoch.jdUt, planet, 'lahiri');
     if (value.flag !== node.flag)
       throw new Error('Mixed ephemerides in Chara chart');
+    degrees[planet] = value.longitude % 30;
     positions[planet] = Math.floor(value.longitude / 30);
   }
   const foot = (s: number) =>
     table.even_footed.includes(signs[s].id) ? -1 : 1;
-  const step = foot((seed + 8) % 12);
-  const order = Array.from({ length: 12 }, (_, i) => mod(seed + i * step, 12));
+  const owners = signs.map((_, i) => resolvePeriod(i, signs, positions, dignities, foot(i)));
+  if (owners.some(value => !value)) return withheld('dual-lord-tie', signs[seed].id);
+  function rank(s: number) {
+    const lord = owners[s]!.lord;
+    return [
+      Object.values(positions).filter(pos => pos === s).length,
+      ['jupiter', 'mercury', lord].filter(g => connected(positions[g], s)).length,
+      Number(planets.some(g => positions[g] === s && dignities[g]?.exaltation === signs[s].id)),
+      Number(s % 2 !== positions[lord] % 2),
+      s % 3, degrees[lord],
+    ];
+  }
+  function stronger(s: number) {
+    const opposite = (s + 6) % 12;
+    const a = rank(s), b = rank(opposite);
+    const index = a.findIndex((n, i) => n !== b[i]);
+    return index < 0 ? null : a[index] > b[index] ? s : opposite;
+  }
+  const direction = (s: number, initial: number) =>
+    positions.saturn === s ? 1 : positions.ketu === s ? -initial : initial;
+  if (system === 'narayana') {
+    const strong = stronger(seed);
+    if (strong === null) return withheld('sign-strength-tie');
+    seed = strong;
+  }
+  const baseStep = foot((seed + 8) % 12);
+  const step = system === 'narayana' ? direction(seed, baseStep) : baseStep;
+  const offsets: number[] = system === 'narayana' && positions.saturn !== seed
+    ? table.normal_offsets[['movable', 'fixed', 'dual'][seed % 3]]
+    : Array.from({ length: 12 }, (_, i) => i);
+  const order = offsets.map(i => mod(seed + i * step, 12));
   const timeline: CharaMajor[] = [];
   let elapsed = 0;
   const instant = (years: number) =>
     utcAtJulianDay(epoch.jdUt + years * yearDays);
-  const resolved = order.map((sign) =>
-    resolvePeriod(sign, signs, positions, dignities, foot(sign)),
-  );
-  if (resolved.some((value) => value === null))
-    return withheld('dual-lord-tie', signs[seed].id);
-  for (let cycle = 1; cycle <= table.cycles; cycle++) {
-    for (const [i, s] of order.entries()) {
-      const period = resolved[i]!;
+  const cycles = system === 'narayana' ? 2 : table.cycles;
+  for (let cycle = 1; cycle <= cycles; cycle++) {
+    for (const s of order) {
+      const period = owners[s]!;
       const first = Math.min(table.first_pass_max_years, period.years);
       const years = cycle === 1 ? first : 12 - first;
       if (!years) continue;
-      const sign = signs[s].id,
+      const sign = signs[s].id;
+      let antarStep: number, firstChild: number;
+      if (system === 'narayana') {
+        const strong = stronger(s);
+        if (strong === null) return withheld('sign-strength-tie');
+        firstChild = positions[owners[strong]!.lord];
+        antarStep = direction(strong, firstChild % 2 === 0 ? 1 : -1);
+      } else {
         antarStep = table.antar_forward.includes(sign) ? 1 : -1;
+        firstChild = s + antarStep;
+      }
       const children: CharaMajor['children'] = Array.from(
         { length: 12 },
         (_, j) => ({
-          sign: signs[mod(s + (j + 1) * antarStep, 12)].id,
+          sign: signs[mod(firstChild + j * antarStep, 12)].id,
           startUtc: instant(elapsed + (years * j) / 12),
           endUtc: instant(elapsed + (years * (j + 1)) / 12),
           verification: 'unverified',
