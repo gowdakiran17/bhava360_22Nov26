@@ -46,7 +46,5 @@ export function HoraExplorer({ locale, days }: { locale: Locale; days: ExplorerD
         </table> : <p>{c.panNoSchedule}</p>}
       </section>;
     })}
-    <p>{c.comingSoon}</p>
-    <p>{c.figHoraMoreSystems}</p>
   </section>;
 }

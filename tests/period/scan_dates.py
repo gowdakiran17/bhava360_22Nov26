@@ -37,7 +37,7 @@ def build():
     events = {
         "solarEclipse": civil(swe.sol_eclipse_when_glob(start, swe.FLG_MOSEPH)[1][0])
     }
-    for name, d, clock, *_ in FIXTURES[:-1]:
+    for name, d, clock, *_ in FIXTURES[1:2]:  # snapshot.ts checks Ravi’s antar boundary
         when = jd(datetime.fromisoformat(d + "T" + clock).replace(tzinfo=ZONE))
         phase = moon(when) * 27 / 360
         lord = int(phase) % 9
@@ -55,8 +55,8 @@ def build():
     natal = int(moon(birth) / 30)
     for i in range(365):
         a = start + i
-        if saturn(a) != saturn(a + 1) and saturn(a + 1) == (natal - 1) % 12:
-            events["ashaSadeSatiStart"] = civil(a + 0.5)
+        if saturn(a) != saturn(a + 1) and saturn(a + 1) == (natal + 2) % 12:
+            events["ashaSadeSatiEnd"] = civil(a + 0.5)
         if speed(a) * speed(a + 1) < 0:
             events.setdefault("mercuryStation", civil(a + 0.5))
         if (int(moon(a + 0.5) / 30) - natal) % 12 == 7:

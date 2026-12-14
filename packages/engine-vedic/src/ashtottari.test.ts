@@ -13,7 +13,7 @@ it('applies the natal exclusion before the angular and trinal gate', () => {
 
 it('wraps the final lunar arc and starts each new arc on its left edge', () => {
   const seed = (minutes: number) => ashtottariSeed(table, minutes / 60, 0, 30, 30);
-  expect(seed(0)?.first).toBe(7);
+  expect(seed(0)?.first).toBe(6); // Rahu spans the zodiac wrap, Venus starts at 1600′.
   for (const [i, edge] of [4000, 7200, 9600, 12800, 15200, 17600, 20000, 23200].entries()) {
     expect(seed(edge % 21600)?.first).toBe(i);
     expect(seed((edge - 1) % 21600)?.first).toBe((i + 7) % 8);

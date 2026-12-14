@@ -1,7 +1,7 @@
 'use client';
 
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { BottomNav, ComingSoon, Diya, GlyphIcon } from '@bhava360/ui';
+import { BottomNav, GlyphIcon } from '@bhava360/ui';
 import { GradePill } from '../grade';
 import { chartHref } from '../live-display';
 import { ChartFeedStatus, ChartProfile, useChartFeed } from '../live-feed';
@@ -54,14 +54,16 @@ export function Planets({ locale, preserveLocale = false, date }: {
                   </dl>
                   {p.retrograde && <small>{c.chartPlanetRetrograde}</small>}
                   {p.tone && <p>{c[p.tone.note]}</p>}
+                  {p.reading && <p>{p.reading}</p>}
                 </div>
               </article>
             ))}
           </section>
         )}
-        {live.data && (
-          <ComingSoon heading="h2" title={c.chartPlanetReading} areaKey="learning"
-            text={c.comingSoon} icon={<Diya />} />
+        {!!live.data?.length && (
+          <a className="chart-link" href={href('/chart/details')}>
+            {c.chartPlanetReading}<GlyphIcon name="chev" size={16} />
+          </a>
         )}
       </div>
       <BottomNav floating active="chart" label={c.navigation}

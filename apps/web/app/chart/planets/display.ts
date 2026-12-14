@@ -17,6 +17,7 @@ export function livePlanets(data: ChartDTO, locale: Locale) {
       : null;
     return {
       key: p.key,
+      reading: p.text,
       name: p.name ?? c[`chartAbbr${p.key}`],
       sign: p.sign.name ?? c[`chartShort${p.sign.key}`],
       house: houseLabel(c, p.house),

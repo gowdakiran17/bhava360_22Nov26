@@ -677,7 +677,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
           <button type="button" key={row.id} disabled={offline} onClick={() => {
             setLimited(undefined);
             void loadHistory(row.threadId);
-          }}><span>{row.body}<small>{historyDate(row.createdAt)}</small></span></button>) : <p>{c.comingSoon}</p>}</div>
+          }}><span>{row.body}<small>{historyDate(row.createdAt)}</small></span></button>) : <p>{c.askHistoryEmpty}</p>}</div>
       </>}
     </Sheet>
     <Sheet open={whyOpen} title={c.homeV13Why} closeLabel={c.closeSheet} onClose={() => setWhyOpen(false)}>

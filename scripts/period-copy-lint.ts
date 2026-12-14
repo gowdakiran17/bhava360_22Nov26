@@ -1,3 +1,4 @@
+import { homeWording } from '../packages/interpretation/src/home-wording';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
@@ -85,7 +86,7 @@ export function lintText(
     .map(([reason]) => reason);
   if (/^(?:सहायक|ಬೆಂಬಲದಾಯಕ)$/u.test(text.trim()) ||
       (toneLabel && /सहायक|ಬೆಂಬಲದಾಯಕ/u.test(text))) hits.push('legacy tone label');
-  if (/[{}]/u.test(text.replace(/\{(?:area|action|when|mover|target|date|day|day1|day2|start|end|planet|month|mainReading|nextReading|pairText)\}/gu, '')))
+  if (/[{}]/u.test(text.replace(/\{(?:area|action|when|mover|target|date|day|day1|day2|start|end|planet|month|mainReading|nextReading|pairText|afterTime|child|childCount|count|counter|days|direction|gentleDays|grownChild|gulika|mantra|mantra2|movers|name|nextDay|others|quietNames|rahuEnd|range|reflection|ruler|satiPhase|star|steadyNames|sunset|time|tithi|unknownLine|until|vishtiEnd|weekday|window|yama|yamaStart)\}/gu, '')))
     hits.push('unknown template slot');
   if (toneLabel && text === label('tone/Take care', locale)) return hits;
   for (const sentence of text.split(/[.!?।\n]+/u)) {
@@ -100,7 +101,12 @@ function* translations(
   key: string,
   values: Record<string, unknown> | undefined,
 ): Generator<Copy> {
-  for (const locale of locales) yield { key, locale, text: values?.[locale] };
+  for (const locale of locales) {
+    const raw = values?.[locale];
+    const text = key.startsWith('modules/home/copy.yaml#') && typeof raw === 'string' && raw.trim()
+      ? homeWording(key.split('#')[1], locale, raw) : raw;
+    yield { key, locale, text };
+  }
 }
 export function* kbCopy(repo = root): Generator<Copy> {
   const readYaml = (name: string) =>
@@ -137,7 +143,7 @@ export function* kbCopy(repo = root): Generator<Copy> {
             key + '#' + name,
             copy as Record<string, unknown>,
           );
-      } else if (data.id || data.user_text)
+      } else if (data.visibility !== 'admin-only' && (data.id || data.user_text))
         yield* translations(data.id ?? key, data.user_text);
     }
   }

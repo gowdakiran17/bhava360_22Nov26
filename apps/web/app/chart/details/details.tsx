@@ -39,10 +39,10 @@ function PlanetCard({ planet, locale, view }: { planet: Planet; locale: Locale; 
       {view === 'details' && <Tone tone={p.tone} locale={locale} />}
     </header>
     {view === 'interpretation' ? <dl className="details-interpretation">
-      <div><dt>{p.signLabel}</dt><dd>{p.signLine ?? c.comingSoon}</dd></div>
+      <div><dt>{p.signLabel}</dt><dd>{p.signLine ?? c.chartReadingUnavailable}</dd></div>
       <div>
         <dt>{p.house === null ? c.chartHouse : p.houseLabel}</dt>
-        <dd>{p.house === null ? c.chartAddBirthTime : p.houseLine ?? c.comingSoon}</dd>
+        <dd>{p.house === null ? c.chartAddBirthTime : p.houseLine ?? c.chartReadingUnavailable}</dd>
       </div>
     </dl> : <dl className="details-facts">
       <div><dt>{c.chartSign}</dt><dd>{p.signLabel}</dd></div>

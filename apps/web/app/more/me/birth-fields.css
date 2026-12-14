@@ -64,7 +64,7 @@
   font-size: 0.85rem;
   border-radius: 14px;
   background: var(--card2);
-  align-items: start;
+  align-items: flex-start;
   flex-direction: column;
   color: var(--ink);
   height: 100%;

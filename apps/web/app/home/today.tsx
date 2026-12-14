@@ -44,7 +44,7 @@ export function TodaySections({ locale, model, retry, sheetOpen = false }: {
 }) {
   const c = catalogue(locale);
   const [sheet, setSheet] = useState(sheetOpen);
-  const missing = <p className="today-missing">{c.comingSoon}</p>;
+  const missing = <p className="today-missing">{c.homeV15Unavailable}</p>;
   const link = (path: string) => path + (path.includes('?') ? '&' : '?') + 'lang=' + locale;
   const toneLabel = (tone: Tone) => tone === 'Supportive' ? c.supportive : tone === 'Steady' ? c.steady : c.panLiveTakeCare;
   const pill = (tone: Tone) => <span className="today-pill" data-tone={tone}>{toneLabel(tone)}</span>;
@@ -96,22 +96,22 @@ export function TodaySections({ locale, model, retry, sheetOpen = false }: {
     {block('period', c.homeV13Day, day && <>
       {day.verdict ? <h3>{day.verdict}</h3> : missing}
       {day.ai && <p className="today-ai"><AIBadge label={c.aiBadge} /> {day.ai}</p>}
-      <dl className="today-person"><div><dt>{c.homeV13Moon}</dt><dd>{day.moon ?? c.comingSoon}</dd></div>
-        <div><dt>{c.homeV13Star}</dt><dd>{day.star ?? c.comingSoon}</dd></div></dl>
+      <dl className="today-person"><div><dt>{c.homeV13Moon}</dt><dd>{day.moon ?? c.homeV15Unavailable}</dd></div>
+        <div><dt>{c.homeV13Star}</dt><dd>{day.star ?? c.homeV15Unavailable}</dd></div></dl>
       {day.areas?.length ? <div className="today-area-chips">{day.areas.map(area =>
         <span key={area.label} className="today-pill" data-tone={area.tone}><b>{area.label}</b> {toneLabel(area.tone)}</span>)}</div> : missing}
-      <details><summary>{c.homeV13Why}</summary><p>{day.why ?? c.comingSoon}</p></details>
+      {day.why && <details><summary>{c.homeV13Why}</summary><p>{day.why}</p></details>}
     </>, day?.tone && pill(day.tone), true)}
     {block('times', c.homeV13RightNow, times && <>
       {track(times)}{rows(times.rows)}
-      <p className="today-start"><b>{c.homeV13NewStart}</b> {times.note ?? c.comingSoon}</p>
+      {times.note && <p className="today-start"><b>{c.homeV13NewStart}</b> {times.note}</p>}
       <div className="today-times-footer"><span>{times.past}</span>
         <button className="today-action" onClick={() => setSheet(true)}>{c.homeFullDay} <span aria-hidden="true">›</span></button></div>
     </>)}
     {block('sky', c.homeV13Sky, sky && <>
       <div className="today-star"><span aria-hidden="true" className="today-moon-art" />
-        <div><small>{c.homeV13MoonStar}</small><h3>{sky.star ?? c.comingSoon}</h3></div></div>
-      <p><b>{c.homeV13Favour}</b> {sky.favour ?? c.comingSoon}</p><p><b>{c.homeV13Easy}</b> {sky.easy ?? c.comingSoon}</p>
+        <div><small>{c.homeV13MoonStar}</small><h3>{sky.star ?? c.homeV15Unavailable}</h3></div></div>
+      <p><b>{c.homeV13Favour}</b> {sky.favour ?? c.homeV15Unavailable}</p><p><b>{c.homeV13Easy}</b> {sky.easy ?? c.homeV15Unavailable}</p>
       <div className="today-tiles">{sky.tiles.map(tile => <div key={tile.label}><small>{tile.label}</small>
         <strong>{tile.title}</strong><span>{tile.detail}</span></div>)}</div>
     </>, action(c.panTitle, '/planning/panchang'))}
@@ -124,7 +124,7 @@ export function TodaySections({ locale, model, retry, sheetOpen = false }: {
     </div>) : undefined, !model.unknownPeriod && action(c.homeV13Timeline, '/chart/dasha'))}
     {block('shifts', c.homeV13Shifts, shifts?.length ? shifts.map(shift => <div className="today-shift" key={shift.icon}>
       <span aria-hidden="true">{shift.icon}</span><div><strong>{shift.title}</strong>
-        <p>{shift.detail ?? c.comingSoon}</p><div className="today-date-pills">{shift.dates.map(date => <span key={date}>{date}</span>)}</div>
+        {shift.detail && <p>{shift.detail}</p>}<div className="today-date-pills">{shift.dates.map(date => <span key={date}>{date}</span>)}</div>
       </div></div>) : undefined, action(c.homeV13Transits, '/chart/transits'))}
     {block('ahead', c.homeV13ComingUp, upcoming?.length ? upcoming.map(item => <div className="today-upcoming" key={item.date + item.title}>
       <time dateTime={item.date}><small>{new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(item.date))}</small>
@@ -132,7 +132,7 @@ export function TodaySections({ locale, model, retry, sheetOpen = false }: {
       <div><strong>{item.title}</strong>{item.detail && <p>{item.detail}</p>}</div>{item.personal && <small className="today-pill">{c.homeV13ForYou}</small>}
     </div>) : undefined, action(c.homeV13Planner, '/planning'))}
     {block('ask', c.homeV13Explore, <><Ask locale={locale} href={link('/ask')} prompts={prompts ?? []} compact />
-      {!prompts?.length && missing}</>)}
+      </>)}
     <div className="today-shortcuts">{([
       ['chart', c.homeV13Chart, '/chart'], ['sun', c.panTitle, '/planning/panchang'],
       ['calday', c.homeV13Planner, '/planning'], ['heart', c.homeV13Match, '/more/compatibility'],

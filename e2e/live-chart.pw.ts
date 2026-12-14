@@ -11,7 +11,7 @@ import type { TransitsDTO } from '../apps/api/src/consumer/transits';
 
 const dir = 'artifacts/screens/LIVE-06';
 const date = '2026-12-03';
-type Fixture = { chart: ChartDTO; areas: ChartAreasDTO; dasha: DashaDTO; transits: TransitsDTO[] };
+type Fixture = { chart: ChartDTO; areas: ChartAreasDTO; dasha: DashaDTO; ashtottari: DashaDTO; narayana: DashaDTO; transits: TransitsDTO[] };
 const run = promisify(execFile);
 const fixtures = new Map<Locale, Promise<Fixture[]>>();
 const technicalDetails = /Lahiri|\bkakshya\b|vedic\.(?:dashas|transits)|\d+°|Best months/i;
@@ -50,7 +50,9 @@ async function mockSession(page: Page, locale: Locale) {
       const current = active === 1 && !stale ? 0 : active;
       if (active === 1) stale = true;
       const fixture = data[current];
-      const payload = url.pathname.endsWith('/dasha') ? fixture.dasha :
+      const system = url.searchParams.get('system');
+      const selected = system === 'ashtottari' || system === 'narayana' ? fixture[system] : fixture.dasha;
+      const payload = url.pathname.endsWith('/dasha') ? selected :
         fixture.transits.find(p => p.feed?.view === url.searchParams.get('view'));
       return route.fulfill({ json: current !== active ? { ...payload, name: 'Stale profile' } : payload });
     }
@@ -365,4 +367,20 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await page.screenshot({ path: prefix + '-dev-dasha.png' });
     });
   }
+}
+
+for (const locale of ['en', 'kn', 'hi'] as const) {
+  test(`Switches between conditional and sign periods in ${locale}`, async ({ page }) => {
+    const { data } = await mockSession(page, locale);
+    const c = dashaCatalogue(locale);
+    await page.goto(path('dasha', locale));
+    for (const [key, label] of [['ashtottari', c.dashaSystemAshtottari], ['narayana', c.dashaSystemNarayana]] as const) {
+      const control = page.getByRole('radio', { name: label, exact: true });
+      await control.locator('..').click();
+      await expect(control).toBeChecked();
+      await expect(page.locator('.dasha-hero h2')).toHaveText(data[0][key].feed!.main!.lord!);
+      await expect(page.locator('.dasha-system-sub')).toHaveCount(key === 'ashtottari' ? 1 : 0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+  });
 }

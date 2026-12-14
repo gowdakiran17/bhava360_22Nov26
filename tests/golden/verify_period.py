@@ -151,7 +151,7 @@ def daily(row, zone, targets):
 
 
 def monthly(row, zone, targets):
-    start, end = [midnight(date(2024, m, 1), zone) for m in (3, 4)]
+    start, end = [midnight(date(2026, m, 1), zone) for m in (11, 12)]
     expected = []
     for mover in BODIES[5:]:
         for target, natal in targets.items():
@@ -256,7 +256,7 @@ def main():
     targets = natal_targets()
     # The daily Mercury square remains inside the one-degree transit orb
     # at the opening midnight for both ends of Asha's birth-time interval.
-    start = midnight(date(2027, 1, 1), "Asia/Kolkata")
+    start = midnight(date(2027, 9, 18), "Asia/Kolkata")
     for offset in [-1 / 24, 0, 1 / 24]:
         natal = position(birth(0) + offset, "mercury")
         assert abs(signed(position(start, "mercury") - natal + 90)) <= 1

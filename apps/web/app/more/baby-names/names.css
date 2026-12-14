@@ -1412,7 +1412,7 @@
 .rpt-consider-pair { display: flex; align-items: center; gap: 8px; }
 .rpt-consider-pair .rpt-tag { flex-shrink: 0; }
 .rpt-pair p { margin-top: 4px; }
-.rpt-theme { display: flex; gap: 8px; align-items: start; }
+.rpt-theme { display: flex; gap: 8px; align-items: flex-start; }
 .rpt-spelling small { display: block; }
 
 .rpt-fits .names-note { background: var(--goodbg); color: var(--good); }

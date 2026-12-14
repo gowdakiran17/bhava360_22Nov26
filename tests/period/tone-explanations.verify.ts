@@ -16,7 +16,8 @@ it('keeps the deciding evidence visible through a week of localized reading hist
       days.set([name, date, locale].join('/'), tone);
       const key = (
         {
-          Asha10: 'vedic.transits.moon-moon-house-9',
+          // Lahiri Moon at birth 308.87°, at Bengaluru sunrise 289° (twelfth from Aquarius).
+          Asha10: 'vedic.transits.moon-moon-house-12',
           Dev10: 'vedic.transits.moon-moon-house-12',
           Meera07: 'star-caution',
           Kabir10: 'star-caution',

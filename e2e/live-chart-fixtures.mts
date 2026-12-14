@@ -21,8 +21,10 @@ for (const [id, name, city, latitude, longitude, day, time] of [
   const chart = await buildChart(profile, ...args);
   const areas = await buildChartAreas(profile, ...args);
   const dasha = await buildDasha(profile, ...args);
+  const ashtottari = await buildDasha(profile, ...args, undefined, undefined, 'ashtottari');
+  const narayana = await buildDasha(profile, ...args, undefined, undefined, 'narayana');
   const transits = [];
   for (const view of views) transits.push(await buildTransits(profile, view, ...args));
-  fixtures.push({ chart, areas, dasha, transits });
+  fixtures.push({ chart, areas, dasha, ashtottari, narayana, transits });
 }
 process.stdout.write(JSON.stringify(fixtures));

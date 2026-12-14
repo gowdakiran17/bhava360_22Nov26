@@ -27,12 +27,14 @@ export function AskLanding({ locale, usage, questions, onAsk, onHistory }: {
       <p>{usage}</p>
     </div>
     <div className="ask-frame-sections">
+      {questions.length > 0 && <>
       <h3>{c.askFrameTry}</h3>
       <div className="frame-rows">
-        {questions.length ? questions.map(question => <button key={question} type="button" onClick={() => onAsk(question)}>
+        {questions.map(question => <button key={question} type="button" onClick={() => onAsk(question)}>
           <span>{question}</span><GlyphIcon name="chev" size={16} />
-        </button>) : <p>{c.comingSoon}</p>}
+        </button>)}
       </div>
+      </>}
       <Button variant="ghost" onClick={onHistory}>{c.askFrameHistoryLink}</Button>
       <small>{c.askFrameDisclaimer}</small>
     </div>

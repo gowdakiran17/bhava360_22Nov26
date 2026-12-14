@@ -1,3 +1,4 @@
+import { homeWording } from './home-wording';
 import { createHash } from 'node:crypto';
 import { kbJson } from '@bhava360/core/kb-json';
 
@@ -29,7 +30,9 @@ export function message(name: string, locale: Locale) {
   const key = entries[token(name)]?.user_text;
   if (!key || !messages[locale][key])
     throw new RangeError('Missing period copy: ' + name);
-  return messages[locale][key];
+  const text = messages[locale][key];
+  const prefix = 'modules/home/copy.yaml#messages/';
+  return name.startsWith(prefix) ? homeWording(name.slice(prefix.length), locale, text) : text;
 }
 export function reading(system: string, id: string, locale: Locale) {
   const key = readings[system]?.[token(id)]?.user_text;
