@@ -53,7 +53,7 @@ for (const theme of ['light', 'dark'] as const) {
     });
 
     await page.goto('/?lang=en');
-    await expect(page.getByRole('button', { name: 'Remind me on Fri 25 Dec, 5:13 PM' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Remind me on Wed at 1:17 PM' })).toBeVisible();
     await page.screenshot({ path: info.outputPath(`reminder-${theme}.png`) });
     const practices = page.locator('#home-practices');
     const practicesLink = practices.getByRole('link', { name: c.practiceLink });

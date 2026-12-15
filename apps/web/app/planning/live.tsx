@@ -59,6 +59,7 @@ export function Planner({ locale, initialDate, initialWeek, showLaunchers }: { l
     async function get(path: string) {
       const res = await consumerFetch(path, {
         cache: 'no-store',
+        refreshDevice: path === 'planner' && revision > 0,
         signal,
       });
       if (!res.ok) throw res.status;
@@ -115,7 +116,7 @@ export function Planner({ locale, initialDate, initialWeek, showLaunchers }: { l
     async function loadDates(data: PlannerDTO) {
       let from = data.localDate;
       const cached = savedConsumer<{ picks: PlannerPick[]; care: string[] }>(picksCacheKey, locale);
-      if (cached) {
+      if (cached && (datesRevision === 0 || cached.picks.length)) {
         setDates({ ...key, state: 'ready', ...cached });
         return;
       }
@@ -127,7 +128,7 @@ export function Planner({ locale, initialDate, initialWeek, showLaunchers }: { l
         // Start with the closest dates and stop once the design's three cards are filled.
         for (let batch = 0; batch < 11; batch++) {
           const path = 'planner-dates?' + new URLSearchParams({ activity, from, v: '3' });
-          const res = await consumerFetch(path, { signal }, locale);
+          const res = await consumerFetch(path, { signal, refreshDevice: datesRevision > 0 }, locale);
           if (!res.ok) throw res.status;
           const result: PlannerDatesDTO = await res.json();
           if (signal.aborted) return;

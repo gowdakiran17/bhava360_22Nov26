@@ -47,6 +47,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         if (query) await page.getByRole('searchbox', { name: text('brandsSearch') }).fill(query);
         const label = text(stateText[state]).replace('{q}', query);
         await expect(state === 'unknown-time' ? page.getByRole('link', { name: label, exact: true })
+          : state === 'no-result' ? page.getByText(label, { exact: true }).and(page.locator('strong'))
           : page.getByRole('heading', { name: label, exact: true })).toBeVisible();
         await expect(page.getByRole('navigation').getByRole('link', { name: common.navMore }))
           .toHaveAttribute('aria-current', 'page');
@@ -214,7 +215,7 @@ for (const locale of locales) {
         .replace('{house}', c[`chartOrdinal${placement.house}` as keyof typeof c]);
     }
     await expect(subheading).toHaveText(expected(asha));
-    await page.getByRole('button', { name: text('brandsSwitchProfile'), exact: true }).click();
+    await page.getByRole('button', { name: text('brandsSwitch'), exact: true }).click();
     await page.getByRole('dialog').getByRole('button', { name: meera.name, exact: true }).click();
     await expect(subheading).toHaveText(expected(meera));
     await expect(subheading).not.toHaveText(expected(asha));
@@ -255,15 +256,16 @@ test('unknown birth time shows the star and withholds chart-dependent details', 
   await expect(page.getByText('Needs your birth time')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Add birth time' })).toHaveAttribute('href', '/more/me/family?lang=en');
   await expect(page.locator('.car-chart, .car-pill')).toHaveCount(0);
-  await expect(page.locator('.car-planner')).toBeVisible();
+  await expect(page.locator('.car-planner')).toHaveCount(0);
+  await expect(page.getByText('Safety and budget come first')).toBeVisible();
   await expect(page.getByText('How vehicles sit in your chart')).toHaveCount(0);
 });
 
 test('Brands shows the sign-in card for a 401', async ({ page }) => {
   await page.route('**/consumer/session', route => route.fulfill({ status: 401 }));
-  await page.goto('/more/brands');
+  await page.goto('/more/brands/mobiles');
   await expect(page.getByRole('link', { name: brandsCatalogue('en').common.signIn, exact: true })).toHaveAttribute(
-    'href', '/signin?lang=en&returnTo=' + encodeURIComponent('/more/brands'),
+    'href', '/signin?lang=en&returnTo=' + encodeURIComponent('/more/brands/mobiles'),
   );
   await expect(page.locator('.brands-person')).toHaveCount(0);
 });

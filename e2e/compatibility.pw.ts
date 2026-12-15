@@ -1,4 +1,4 @@
-import { galleryOrigin } from './fixtures/gallery';
+import { galleryOrigin, isGalleryHotUpdate } from './fixtures/gallery';
 import { consumerStorageKey } from '../apps/web/lib/consumer-device';
 import { mkdir } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -21,6 +21,7 @@ async function checkAccessibility(page: Page) {
 function monitorRequests(page: Page) {
   const requests: string[] = [];
   page.on('request', (request) => {
+    if (isGalleryHotUpdate(request.url())) return;
     const path = new URL(request.url()).pathname;
     if (path.startsWith('/consumer/') || ['fetch', 'xhr'].includes(request.resourceType())) {
       requests.push(request.method() + ' ' + path);

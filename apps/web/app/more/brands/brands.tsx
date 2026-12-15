@@ -411,6 +411,7 @@ export function Brands({ locale, screen, brandName, mobileDetail, data, state = 
         {state !== 'loading' && data && screen === 'mobiles' && ((data.sample || !data.mobile)
           ? <Mobiles t={t} act={act} href={href} base={base} data={data} soon={copy.brandsTrySearch} />
           : <>
+            <Person t={t} act={act} person={data.person} />
             <MobileList rows={data.mobile ?? []} locale={locale} href={slug => href(base + '/' + slug)} />
             {data.timeUnknown && <a href={href('/more/me')}>{toolCopy.homeV13AddTime}</a>}
           </>)}

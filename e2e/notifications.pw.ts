@@ -110,7 +110,7 @@ test('Clear all survives navigation and a profile switch shows different unread 
     .toHaveAttribute('href', '/notifications?lang=en');
   await page.reload();
   await bell.click();
-  await expect(sheet.getByRole('heading', { name: c.stateNoticeTitle })).toBeVisible();
+  await expect(sheet.getByText(copy.empty)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(bell).toHaveAccessibleDescription('');
   await page.getByRole('button', { name: /Asha/ }).first().click();

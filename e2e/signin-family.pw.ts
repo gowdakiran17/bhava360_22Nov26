@@ -51,17 +51,17 @@ async function fillPerson(page: Page, unknown = false) {
   const form = page.getByRole('form', { name: c.meAddProfile });
   await form
     .getByLabel(c.dsName, { exact: true })
-    .fill(unknown ? 'Test Meera' : 'Test Ravi');
+    .fill(unknown ? 'Dev' : 'Ravi');
   await form.getByText(c.peoplePartner, { exact: true }).click();
   await form
     .getByRole('combobox', { name: c.peopleDay, exact: true })
-    .selectOption(unknown ? '5' : '14');
+    .selectOption(unknown ? '5' : '3');
   await form
     .getByRole('combobox', { name: c.peopleMonth, exact: true })
-    .selectOption(unknown ? '8' : '3');
+    .selectOption(unknown ? '1' : '8');
   await form
     .getByRole('combobox', { name: c.peopleYear, exact: true })
-    .selectOption(unknown ? '2001' : '1996');
+    .selectOption(unknown ? '1995' : '1985');
   if (unknown) {
     await form.getByText(c.peopleUnknown, { exact: true }).click();
     await expect(
@@ -70,16 +70,16 @@ async function fillPerson(page: Page, unknown = false) {
   } else {
     await form
       .getByRole('combobox', { name: c.peopleHour, exact: true })
-      .selectOption('7');
+      .selectOption('2');
     await form
       .getByRole('combobox', { name: c.peopleMinute, exact: true })
-      .selectOption('15');
+      .selectOption('10');
     await form
       .getByRole('combobox', { name: c.peopleMeridiem, exact: true })
-      .selectOption('AM');
+      .selectOption('PM');
     await expect(form.getByRole('radio', { name: /Exact time/ })).toBeChecked();
   }
-  const city = unknown ? 'Bengaluru' : 'Mysuru';
+  const city = unknown ? 'Chennai' : 'Mysuru';
   await form.getByRole('button', { name: c.peopleBirthPlace }).click();
   const placeDialog = page.getByRole('dialog', { name: c.peopleBirthPlace });
   await placeDialog.getByRole('searchbox').fill(city.slice(0, 3));
@@ -174,7 +174,9 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
       );
     }, wrong);
     await page.getByRole('button', { name: c['fig.onboarding.verify-code.2'] }).click();
-    await expect(page.locator('.signin-error')).toHaveText(c.invalidCode);
+    await expect(page.locator('.signin-error')).toHaveText(
+      [c.stateWrongTitle, c.stateWrongBody, c.stateTriesLeft.replace('{count}', '4')].join(' '),
+    );
     await capture(page, 'otp-error-dark');
     await page.getByRole('button', { name: c.loginFill }).click();
     await page.getByRole('button', { name: c['fig.onboarding.verify-code.2'] }).click();
@@ -183,7 +185,7 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     await page.getByRole('button', { name: c['fig.onboarding.consent.12'] }).click();
     await page.getByRole('button', { name: c['fig.onboarding.allow-reminders.4'] }).click();
     await pickWork(page);
-    await expect(page.locator('.home-story .prof')).toContainText('Asha');
+    await expect(page.locator('.home-story .profile-name')).toContainText('Asha');
     expect(
       (await context.cookies()).find(
         ({ name }) => name === '__Host-bhava-consumer',
@@ -226,7 +228,7 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     }
     await placeButton.click();
     await placeDialog.getByRole('searchbox').fill('Mawlynnong');
-    await expect(placeDialog.getByText(c.peopleNoPlace)).toBeVisible();
+    await expect(placeDialog.getByRole('heading', { name: c.statePlaceTitle })).toBeVisible();
     await placeDialog.getByRole('button', { name: c.peopleManualPlace }).click();
     await expect(placeDialog.getByRole('button', { name: c.peoplePinMap })).toBeVisible();
     await placeDialog.getByLabel(c.peopleLatitude).fill('25.2');
@@ -244,7 +246,7 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     }
     await raviForm.getByRole('button', { name: c['fig.onboarding.add-profile.4'] }).click();
     const seeHome = page.getByRole('button', {
-      name: /See Home for Test Ravi/,
+      name: /See Home for Ravi/,
     });
     await expect(seeHome).toBeVisible();
     for (const colorScheme of themes) {
@@ -254,7 +256,7 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     const profiles = await context.request.get('/consumer/profiles');
     expect(profiles.ok()).toBe(true);
     const ravi = (await profiles.json()).find(
-      (profile: { display_name: string }) => profile.display_name === 'Test Ravi',
+      (profile: { display_name: string }) => profile.display_name === 'Ravi',
     );
     expect(ravi).toBeDefined();
     const home = page.waitForResponse((response) =>
@@ -266,8 +268,8 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     const response = await home;
     expect(response.ok()).toBe(true);
     // A correct switch can still yield the same plain reading on a given day.
-    expect(await response.json()).toMatchObject({ profileId: ravi.id, name: 'Test Ravi' });
-    await expect(page.locator('.home-story .prof')).toContainText('Test Ravi');
+    expect(await response.json()).toMatchObject({ profileId: ravi.id, name: 'Ravi' });
+    await expect(page.locator('.home-story .profile-name')).toContainText('Ravi');
     await expect(reading).toBeVisible({ timeout: 30000 });
     for (const colorScheme of themes) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
@@ -280,7 +282,7 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
       .getByRole('listitem')
       .filter({ has: page.getByText('Asha', { exact: true }) });
     await ashaRow.getByRole('button', { name: c.peopleSwitch }).click();
-    await expect(page.locator('.home-story .prof')).toContainText('Asha');
+    await expect(page.locator('.home-story .profile-name')).toContainText('Asha');
     await expect(reading).toHaveText(asha, { useInnerText: true });
 
     await page.getByRole('button', { name: c.peopleAdd }).click();
@@ -289,9 +291,9 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     await expect(page.getByText('3 of 3 profiles')).toBeVisible();
     const capped = await fillPerson(page);
     await capped.getByRole('button', { name: c['fig.onboarding.add-profile.4'] }).click();
-    await expect(capped.getByRole('alert')).toHaveText(c.profileCap);
+    await expect(page.getByRole('heading', { name: c.stateLimitTitle.replace('{count}', '3') })).toBeVisible();
     await expect(capped.getByLabel(c.dsName, { exact: true })).toHaveValue(
-      'Test Ravi',
+      'Ravi',
     );
     await expect(capped.getByRole('checkbox')).toBeChecked();
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });

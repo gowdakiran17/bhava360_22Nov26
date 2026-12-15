@@ -185,6 +185,11 @@ export function PlannerView({
   }
   const empty = <EmptyState title={c.planNoDates} />;
   const sessionFailed = useSessionStatus() === 'failed';
+  const upcomingRetry = sessionFailed || auth === 'signed-out' || state === 'loading'
+    ? undefined
+    : data && activity !== 'plannerHealth'
+      ? datesState === 'loading' ? undefined : retryDates
+      : retry;
   const unavailable = sessionFailed ? null :
     state === 'loading' ? (
       <Skeleton locale={locale} label={c.plannerHero} retry={retry} />
@@ -238,8 +243,13 @@ export function PlannerView({
         }
       />
       <div className="plan-content">
-        {showLaunchers && <PlanningLaunchers locale={locale} upcoming={picks[0]} datePart={data?.datePart} onDay={n => day(n, data)} />}
-        {auth === 'signed-out' && <SignInCard locale={locale} />}
+        {showLaunchers && <PlanningLaunchers
+          locale={locale}
+          upcoming={picks[0]}
+          retry={upcomingRetry}
+          datePart={data?.datePart}
+          onDay={n => day(n, data)}
+        />}
         {sessionFailed && <SessionCheckNotice locale={locale} title={c.homeLiveError} />}
         {!sessionFailed && auth === 'signed-out' && <SignInCard locale={locale} />}
         {auth !== 'signed-out' && <><section>
@@ -273,7 +283,7 @@ export function PlannerView({
               onMove={loadCalendar && visibleMonth ? moveMonth : undefined}
             />}
           </div>
-          {!sessionFailed && state === 'error' && retry && (
+          {!sessionFailed && (!showLaunchers || picks[0]) && state === 'error' && retry && (
             <button type="button" className="plan-link" onClick={retry}>
               {c.homeLiveRetry}
             </button>
@@ -299,7 +309,7 @@ export function PlannerView({
             {picks.length > 0 && (
               <BestDates c={c} picks={picks} datePart={data.datePart} soon={soon} day={n => day(n, data)} />
             )}
-            {datesState === 'error' ? (
+            {datesState === 'error' && (!showLaunchers || picks.length > 0) ? (
               <Card>
                 <EmptyState title={c.homeLiveError}>
                   <button type="button" className="plan-link" onClick={retryDates}>{c.homeLiveRetry}</button>

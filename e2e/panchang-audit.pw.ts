@@ -109,7 +109,7 @@ for (const [locale, yoga] of [['kn', 'ಶೋಭನ'], ['hi', 'शोभन']] as
     await expect(strip).toContainText(yoga, { timeout: 15000 });
     const clock = localizedDateTime(locale, { timeZone: home.timeZone, hour: 'numeric' });
     await expect(strip.locator('.dr').filter({ has: page.getByText(yoga, { exact: true }) }))
-      .toContainText(clock(new Date(home.feed!.panchang.yoga.until!)));
+      .toContainText(clock(Math.round(Date.parse(home.feed!.panchang.yoga.until!) / 60_000) * 60_000));
     await expect(strip).not.toContainText(/\b(?:am|pm|ist)\b/i);
 
     await page.goto('/panchang?lang=' + locale);

@@ -73,7 +73,7 @@ export function Storefront({ screen, locale, monthly = false, reading, live, acc
       <AccountLinkButton href={href(root)}>{t['premium-preview.5']}</AccountLinkButton>
     </>}
     {(screen === 'success' || sampleConfirmed) && <>
-      <EmptyState title={t[sampleConfirmed ? 'premium-success.sample' : 'premium-success.2']}>
+      <EmptyState heading="h2" title={t[sampleConfirmed ? 'premium-success.sample' : 'premium-success.2']}>
         {sampleConfirmed && <p>{t['premium-confirm.5']}</p>}
       </EmptyState>
       <AccountLinkButton href={href(root)}>{t['premium-success.back']}</AccountLinkButton>

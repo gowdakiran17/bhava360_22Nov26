@@ -14,6 +14,7 @@ const c = dashaCatalogue('en');
 const labels = catalogue('en');
 const systems = [
   ['vimshottari', c.dashaSystemVimshottari],
+  ['ashtottari', c.dashaSystemAshtottari],
   ['yogini', c.dashaSystemYogini],
   ['chara', c.dashaSystemChara],
 ] as const;
@@ -57,10 +58,6 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await page.goto(path);
-    await page.getByRole('radio', { name: c.dashaSystemAshtottari, exact: true }).check();
-    await expect(page.getByRole('heading', { name: labels.statePeriodTitle })).toBeVisible();
-    await page.reload();
-    await expect(page).toHaveURL(path);
     for (const [system, name] of systems) {
       const option = page.getByRole('radio', { name });
       if (system !== 'vimshottari') {
