@@ -2,7 +2,7 @@
 import { LoadState, CouldNotLoad } from '../global-states';
 import { useNotifications } from '../notifications/sheet';
 import { Fragment, useState } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { chartToolsCatalogue, catalogue, type Locale } from '@bhava360/i18n';
 import {
   Hero,
   HomeSky,
@@ -21,6 +21,7 @@ import { Kundali } from './kundali';
 import { Venus, CareerHouse } from './detail';
 import { houseLabel, houseTitle, type ChartData, type Copy } from './model';
 import './chart.css';
+import './tools/tools.css';
 
 function Identity({ c, data }: { c: Copy; data: ChartData }) {
   const entries = [
@@ -161,6 +162,7 @@ export function Chart({
   select,
   retry,
   add,
+  overview,
 }: {
   locale: Locale;
   view: ChartView;
@@ -170,6 +172,7 @@ export function Chart({
   select: (id: string) => void;
   retry?: () => void;
   add?: () => void;
+  overview?: { north: boolean; moonSign?: string | null; moonStar?: string | null; period?: string };
 }) {
   const c = catalogue(locale);
   const sessionFailed = useSessionStatus() === 'failed';
@@ -181,7 +184,7 @@ export function Chart({
   const bar = {
     addLabel: c.addProfile,
     bellLabel: c.settingsNotifications,
-    onAdd: add ?? (() => open(c.addProfile)),
+    onAdd: () => { if (!offline) (add ?? (() => open(c.addProfile)))(); },
     onBell: notices.onBell,
     bellDescription: notices.bellDescription,
   };
@@ -261,10 +264,12 @@ export function Chart({
           </section>
         )))}
         {data && data.details !== 'sample' && <Card>
+          <a className="chart-link" href={'/chart/tools?lang=' + locale}>{chartToolsCatalogue(locale).allTools}</a>
           <a className="chart-link" href={'/chart/areas?lang=' + locale}>{c.areasTitle}</a>
           <a className="chart-link" href={'/chart/transits?lang=' + locale}>{c.transitsTitle}</a>
           <a className="chart-link" href={'/chart/planets?lang=' + locale}>{c.chartPlanetTableLink}</a>
         </Card>}
+        </>}
         <footer>
           {c.footer}
           {convention && <p>{convention}</p>}

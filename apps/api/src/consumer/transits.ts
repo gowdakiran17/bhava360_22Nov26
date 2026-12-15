@@ -58,6 +58,9 @@ export async function buildTransits(
       approved.add('vedic.transits.' + row.body + '-moon-house-' + row.moonHouse);
     return publicLine(projectGochara({ admin: { ...facts.admin, rows: [row] } }, approved, locale)[0]?.text);
   };
+  const moonSign = rows.find(row => row.moonHouse !== null && row.windows.length);
+  const moonWindow = moonSign?.windows.find(contains);
+  const natalMoonSign = moonWindow?.moonHouse ? sign((moonWindow.sign - moonWindow.moonHouse + 12) % 12 + 1) : null;
   const currentPhase = saturn?.segments.find(contains)?.phase ?? null;
   const activeEpisode = saturn?.episodes.find(contains);
   const nextEpisode = saturn?.episodes.find(p => Date.parse(p.startUtc) > at);
@@ -98,7 +101,7 @@ export async function buildTransits(
     const planetCopy = { sun: c.chartPlanetThemeSun, moon: c.chartPlanetThemeMoon, mars: c.chartPlanetThemeMars,
       mercury: c.chartPlanetThemeMercury, jupiter: c.chartPlanetThemeJupiter, venus: c.chartPlanetThemeVenus,
       saturn: c.chartPlanetThemeSaturn, rahu: c.chartPlanetThemeRahu, ketu: c.chartPlanetThemeKetu };
-    const direction = (house: number | null | undefined) => {
+    const direction = (house: number | null | undefined): 'support' | 'neutral' | 'caution' | null => {
       if (house == null) return null;
       const value = kbJson('admin/vedic').rules['vedic.transits.jupiter-moon-house-' + house]?.rule.evidence.direction;
       return value === 'support' || value === 'neutral' || value === 'caution' ? value : null;
@@ -113,6 +116,8 @@ export async function buildTransits(
     } : null;
     const movers = windows.map(({ row, current, next }) => ({
       body: row.body, name: planet(row.body), sign: current ? sign(current.sign) : null,
+      fromMoon: row.moonHouse,
+      tone: row.body === 'saturn' && currentPhase ? 'caution' as const : direction(row.moonHouse),
       next: next ? { sign: sign(next.sign), startUtc: next.startUtc } : null,
       text: forRow(row) ?? [
         planetCopy[row.body],
@@ -126,7 +131,7 @@ export async function buildTransits(
     const move = await context.reading('move', moveText ? [moveText] : []);
     const moon = movers.find(p => p.body === 'moon')?.text ?? null;
     return { ...meta, feed: {
-      view, movers, jupiterFromMoon, areas, move, moon, phase: currentPhase, phaseAvailable: saturn !== null,
+      view, movers, jupiterFromMoon, areas, move, moon, natalMoonSign, phase: currentPhase, phaseAvailable: saturn !== null,
       cycleEnd: activeEpisode?.endUtc ?? null,
     } };
   }
@@ -148,9 +153,11 @@ export async function buildTransits(
     const phaseReading = await context.reading('phase', text ? [text] : []);
     return { ...meta, feed: {
       view, phase: currentPhase, phaseAvailable: saturn !== null, phases: phaseRows,
-      cycle: cycle ? range(cycle) : null, upcomingReturn, phaseReading, areas: await areaLines(),
+      cycle: cycle ? range(cycle) : null, natalMoonSign, upcomingReturn, phaseReading, areas: await areaLines(),
     } };
   }
+  const following = activeEpisode && rows.find(row => row.body === 'saturn')?.windows.find(window =>
+    Date.parse(window.startUtc) >= Date.parse(activeEpisode.endUtc) && window.moonHouse === 3);
   const fourth = saturn?.segments.filter(p => p.dhaiya === 'ardhashtama' && Date.parse(p.startUtc) > at) ?? [];
   const nextPhase = fourth[0];
   const phaseEnd = nextPhase && fourth.filter(p =>
@@ -160,6 +167,8 @@ export async function buildTransits(
   return { ...meta, feed: {
     view,
     cycleEnd: activeEpisode?.endUtc ?? null,
+    upcomingReturn,
+    following: following ? { sign: sign(following.sign), fromMoon: following.moonHouse, startUtc: following.startUtc } : null,
     nextPhase: nextPhase && phaseEnd ? { startUtc: nextPhase.startUtc, endUtc: phaseEnd } : null,
     nextMainStart: nextMain?.startUtc ?? null,
     nextCycleStart: nextEpisode?.startUtc ?? null,

@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, type ComponentProps, type ReactNode, type CSSProperties } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, chartToolsCatalogue, type Locale } from '@bhava360/i18n';
 import { BottomNav, GlyphIcon, Sheet } from '@bhava360/ui';
 import type { TransitView, TransitsDTO } from '../../../../api/src/consumer/transits';
+import { ChartOffline, useChartOffline } from '../offline';
 import { ChartFeedStatus, ChartProfile, useChartFeed } from '../live-feed';
 import { useChartReminder } from '../reminder';
 import { chartHref } from '../live-display';
@@ -88,8 +89,9 @@ function MoveSheet({ c, open, close, sample, reading }: {
   </div>;
 }
 
-function SadeSati({ c, ahead, sample, live }: {
+function SadeSati({ c, ahead, sample, live, toolCopy: t }: {
   c: Copy; ahead: string; sample: boolean; live: ReturnType<typeof liveTransits> | null;
+  toolCopy: ReturnType<typeof chartToolsCatalogue>;
 }) {
   const active = sample ? 2 : live?.phaseIndex ?? -1;
   const years = sample ? ['2020', '2023', '2025', '2028'] : live?.years ?? [];
@@ -98,7 +100,7 @@ function SadeSati({ c, ahead, sample, live }: {
   } as CSSProperties;
   const inactive = { background: 'var(--tr-band)' };
   return <>
-    <Hero stamp={c.transitsCycle} title={c.transitsStretch}>{c.transitsCycleIntro}</Hero>
+    <Hero stamp={live?.phaseSummary?.stamp ?? c.transitsCycle} title={c.transitsStretch}>{live?.phaseSummary?.intro ?? c.transitsCycleIntro}</Hero>
     <section className="transits-group">
       <div className="transits-card">
         <div className="transits-timeline" aria-hidden="true" style={barStyle}>
@@ -127,9 +129,9 @@ function SadeSati({ c, ahead, sample, live }: {
     </section>
     <Reading c={c} ai={sample || Boolean(live?.reading?.aiLine)}>{sample ? c.transitsSadeAI : live?.reading?.text ?? null}</Reading>
     <section className="transits-group">
-      <h2>{c.transitsHelp}</h2>
+      <h2>{sample ? c.transitsHelp : t.saturnHelp}</h2>
       <ul className="transits-card">
-        {[c.transitsRoutine, c.transitsSaving, c.transitsElders].map((help, index) => (
+        {(sample ? [c.transitsRoutine, c.transitsSaving, c.transitsElders] : [t.saturnBudget, t.saturnSpeak, t.saturnSaturday]).map((help, index) => (
           <li key={index} className="transits-help"><span aria-hidden="true"><GlyphIcon name="check2" size={14} /></span>{help}</li>
         ))}
       </ul>
@@ -141,9 +143,21 @@ function SadeSati({ c, ahead, sample, live }: {
   </>;
 }
 
-function SaturnAhead({ c, familyTone }: { c: Copy; familyTone?: string }) {
+function SaturnAhead({ c, live, toolCopy: t }: {
+  c: Copy; live: ReturnType<typeof liveTransits> | null; toolCopy: ReturnType<typeof chartToolsCatalogue>;
+}) {
+  const following = live?.following;
   return <>
-    <Hero stamp={c.transitsAhead} title={c.transitsAheadHeading} />
+    {following
+      ? <Hero stamp={following.stamp} title={t.easier}>{following.intro} {t.saturnEasier}</Hero>
+      : <Hero stamp={c.transitsAhead} title={c.transitsAheadHeading}>{live && c.comingSoon}</Hero>}
+    {live && <section className="transits-group">
+      <h2>{t.whatChanges}</h2>
+      <ul className="transits-card">{following ? <>
+        <li className="transits-row"><span><strong>{t.effort}</strong><small>{t.effortLine}</small></span></li>
+        <li className="transits-row"><span><strong>{t.siblings}</strong><small>{t.siblingsLine}</small></span></li>
+      </> : <li className="transits-row">{c.comingSoon}</li>}</ul>
+    </section>}
     <section className="transits-group">
       <ol className="transits-card transits-steps">
         {steps.map((step, index) => <li key={step} className="transits-row">
@@ -156,7 +170,7 @@ function SaturnAhead({ c, familyTone }: { c: Copy; familyTone?: string }) {
     <section className="transits-row transits-family">
       <Icon glyph="family" />
       <div><h2>{c.transitsFamily}</h2><small>{c.transitsFamilyCopy}</small></div>
-      {familyTone && <span className="transits-pill">{familyTone}</span>}
+      {live?.familyTone && <span className="transits-pill">{live.familyTone}</span>}
     </section>
   </>;
 }
@@ -172,11 +186,14 @@ export function Transits({ locale, view, preserveLocale = false, sample = false,
     (date ? '&date=' + encodeURIComponent(date) : ''), locale);
   const live = state.data?.feed ? liveTransits(state.data, locale) : null;
   const c = live?.copy ?? catalogue(locale);
+  const offline = useChartOffline();
   const [moveOpen, setMoveOpen] = useState(false);
   const [remind, toggleReminder] = useChartReminder(sample, state.active);
   const href = (path: string) => chartHref(path, locale, preserveLocale, date, sample);
   const back = view === 'sky' ? '/chart' : view === 'sade-sati' ? root : root + '/sade-sati';
-  const title = view === 'sky' ? c.transitsTitle : view === 'sade-sati' ? c.transitsSade : c.transitsAhead;
+  const t = chartToolsCatalogue(locale);
+  const title = view === 'sky' ? sample ? c.transitsTitle : t.transitCaption
+    : view === 'sade-sati' ? sample ? c.transitsSade : t.saturnYears : c.transitsAhead;
 
   return <main className="phone-shell transits-shell" lang={locale}>
     <header className="transits-header">
@@ -186,24 +203,32 @@ export function Transits({ locale, view, preserveLocale = false, sample = false,
     </header>
     <ChartProfile className="transits-banner" locale={locale} {...state} caption={sample ? c.transitsBanner : undefined} />
     <div className="transits-content" data-view={view}>
+      {!sample && <ChartOffline locale={locale} />}
       {!sample && !live && <ChartFeedStatus locale={locale} title={title} {...state} />}
       {(sample || live) && view === 'sky' && <>
-        <Hero stamp={<time dateTime={live?.instantUtc ?? '2026-12-03T09:40:00+05:30'}>{c.transitsSkyStamp}</time>} title={c.transitsSkyHeading}>{c.transitsSkyIntro}</Hero>
+        {sample ? <Hero stamp={<time dateTime={live?.instantUtc ?? '2026-12-03T09:40:00+05:30'}>{c.transitsSkyStamp}</time>} title={c.transitsSkyHeading}>{c.transitsSkyIntro}</Hero> : <p>{live?.skyIntro ?? c.comingSoon}</p>}
         <a className="transits-card transits-row transits-entry" href={href(root + '/sade-sati')}>
           <Icon glyph="clock" tone="current" />
           <span><strong>{c.transitsLastEntry}</strong><small>{c.transitsLastEntryCopy}</small></span>
           <GlyphIcon name="chev" size={15} />
         </a>
-        <Movers c={c} group="slow" openMove={() => setMoveOpen(true)} />
+        {sample ? <Movers c={c} group="slow" openMove={() => setMoveOpen(true)} /> : <ul className="transits-card">
+          {live?.highlights.map(row => <li key={row.body}><div className="transits-row">
+            <Icon glyph={row.body === 'moon' ? 'moon' : 'orbit'} />
+            <span><strong>{row.title}</strong><small>{row.text ?? c.comingSoon}</small></span>
+            {row.label && <b className="transits-pill">{row.label}</b>}
+          </div></li>)}
+        </ul>}
+        {!sample && <a className="chart-link" href={href(root + '/saturn-ahead')}>{t.saturnAfter}</a>}
         <Movers c={c} group="fast" openMove={() => setMoveOpen(true)} />
         <button className="transits-card transits-remind" type="button" role="switch"
-          aria-checked={remind} onClick={toggleReminder}>
+          aria-checked={remind} disabled={offline} onClick={toggleReminder}>
           <strong>{sample ? c.transitsRemind : c.chartReminderDevice}</strong><span aria-hidden="true" />
         </button>
         {!sample && remind && <p className="transits-aside">{c.transitsLastEntryCopy}</p>}
       </>}
-      {(sample || live) && view === 'sade-sati' && <SadeSati c={c} sample={sample} live={live} ahead={href(root + '/saturn-ahead')} />}
-      {(sample || live) && view === 'saturn-ahead' && <SaturnAhead c={c} familyTone={live?.familyTone} />}
+      {(sample || live) && view === 'sade-sati' && <SadeSati c={c} toolCopy={t} sample={sample} live={live} ahead={href(root + '/saturn-ahead')} />}
+      {(sample || live) && view === 'saturn-ahead' && <SaturnAhead c={c} toolCopy={t} live={live} />}
       <footer>{sample ? c.transitsFooter : c.chartLiveFooter}</footer>
     </div>
     <BottomNav floating active="chart" label={c.navigation}

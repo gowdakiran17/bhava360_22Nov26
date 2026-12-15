@@ -82,9 +82,7 @@ it('projects the engine positions, nakshatra, pada and qualitative strengths for
     for (const placement of chart!.placements) {
       const id = placement.key.toLowerCase() as keyof typeof expected.grahas;
       const p = expected.grahas[id];
-      const signDegrees = p.longitude % 30;
       expect(placement).toMatchObject({
-        degree: { deg: Math.floor(signDegrees), min: Math.floor((signDegrees % 1) * 60) },
         name: label('vedic/planets/catalog.yaml#grahas/' + id, 'en'),
         sign: { number: p.sign },
         house: p.house,
@@ -187,10 +185,7 @@ it('withholds unapproved copy, date pins outside test and Lagna for unknown birt
     expect(p.house).toBeNull();
     expect(p.nakshatra).toEqual(expect.any(String));
     expect(p.pada).toBeGreaterThanOrEqual(1);
-    expect(p.degree.deg).toBeGreaterThanOrEqual(0);
-    expect(p.degree.deg).toBeLessThan(30);
-    expect(p.degree.min).toBeGreaterThanOrEqual(0);
-    expect(p.degree.min).toBeLessThan(60);
+    expect(p).not.toHaveProperty('degree');
     if (p.key === 'Rahu' || p.key === 'Ketu') expect(p.dignity.tone).toBeNull();
     else expect(p.dignity.tone).toMatch(/^(Supportive|Steady|Take care)$/);
   }
