@@ -49,8 +49,8 @@ export function liveDisplay(data: BrandsDTO, locale: Locale): BrandsDisplay | nu
       comfort: 'comfort' in feed ? feed.comfort : null,
       ...(feed.detail ? { reading: feed.detail } : {
         rising: feed.rising as CarSign | null,
-        rows: cars.flatMap(({ row: [name, , slug], group, star, hit, house }) => slug ? [{
-          name, slug, star, hit, house, band: group === 'supportive' || group === 'steady' || group === 'take_care' ? group : null,
+        rows: cars.flatMap(({ row: [name, , slug], group, star, hit, house, related }) => slug ? [{
+          name, slug, star, hit, house, related, band: group === 'supportive' || group === 'steady' || group === 'take_care' ? group : null,
         }] : []),
       }),
     } : undefined,

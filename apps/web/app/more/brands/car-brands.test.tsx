@@ -243,3 +243,29 @@ it.each(reviewCopy)('renders all 68 car details with complete and accurate copy 
   }
   expect(byBand).toEqual({ supportive: 30, steady: 29, take_care: 9 });
 });
+
+it.each(['en', 'kn', 'hi'] as const)('compares two distinct manufacturers by goal in %s', locale => {
+  const { text } = brandsCatalogue(locale);
+  const { container } = render(<CarList locale={locale} name="Asha" rows={rows} base="/more/brands" href={href} />);
+  fireEvent.click(screen.getByText(text('carCompare')));
+  const panel = within(container.querySelector<HTMLElement>('.car-compare')!);
+  const [goal, previous, next, use] = panel.getAllByRole('combobox');
+  fireEvent.change(goal, { target: { value: '4' } });
+  expect(next.querySelector('option[value="maruti"]')?.parentElement?.getAttribute('label')).toBe(text('carDirect'));
+  fireEvent.change(previous, { target: { value: 'maruti' } });
+  expect(next.querySelector('option[value="maruti"]')?.hasAttribute('disabled')).toBe(true);
+  fireEvent.change(next, { target: { value: 'mazda' } });
+  expect(panel.getByText(text('carShared'))).toBeTruthy();
+  fireEvent.change(next, { target: { value: 'toyota' } });
+  expect(panel.queryByText(text('carShared'))).toBeNull();
+  expect(panel.getAllByRole('link').map(link => link.getAttribute('href'))).toEqual(['/more/brands/maruti', '/more/brands/toyota']);
+  fireEvent.change(use, { target: { value: 'lease' } });
+  expect(panel.getByText(text('carLeaseNote'))).toBeTruthy();
+  expect(container.textContent).not.toMatch(/\{\w+\}/);
+});
+
+it('withholds personal comparison without a birth time', async () => {
+  const unknown = liveDisplay(await feed(undefined, true), 'en')!.carV3!.rows!;
+  render(<CarList locale="en" name="Asha" rows={unknown} base="/more/brands" href={href} />);
+  expect(screen.queryByText('Compare car brands')).toBeNull();
+});

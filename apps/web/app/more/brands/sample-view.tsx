@@ -66,7 +66,7 @@ export async function SampleBrands({ locale, screen, explicitLocale, base, sampl
     const rows: CarRow[] = brandCatalogue.cars.map(({ row }) => {
       const { reading } = activateCar(row, context, locale);
       const { name, star, activation } = reading;
-      return { name, star, slug: row[2]!, band: activation?.band ?? null, house: activation?.house ?? null, hit: activation?.hit ?? null };
+      return { name, star, related: activation?.related, slug: row[2]!, band: activation?.band ?? null, house: activation?.house ?? null, hit: activation?.hit ?? null };
     });
     return <Brands locale={locale} screen={screen} explicitLocale={explicitLocale} base={base} data={null}
       sampleLink={sampleLink} carV3={{ comfort, comfortTrace, person: profile.name, rows, rising: context.natal?.chart.lagna, sample: true }} />;
