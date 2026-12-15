@@ -1,3 +1,4 @@
+import { clockFormatter } from '@bhava360/i18n';
 import { horaryOptions, parseHorary } from './horary';
 import type { PhrasingPort } from '@bhava360/ai';
 import { calendarDate, resolveBirth } from '@bhava360/core';
@@ -223,7 +224,7 @@ export async function buildAsk(
     inspectRules([...new Set([...(segment?.ruleIds ?? []), ...readingRules])]);
   }
   const first = reply.windows[0];
-  const range = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone });
+  const range = clockFormatter(locale, { timeZone });
   const datedGuidance = requestedDate && !activity && (
     area === 'career' ? copy.askCareerDate : area === 'money' ? copy.askMoneyDate
       : area === 'love-marriage' ? copy.askLoveDate : copy.askDateGuidance

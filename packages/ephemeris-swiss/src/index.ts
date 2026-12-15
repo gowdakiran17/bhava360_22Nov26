@@ -87,6 +87,7 @@ export async function createSwissEphemeris(): Promise<EphemerisPort & TropicalHo
             throw new RangeError('Eclipse contacts unavailable');
           return {
             kind, visible,
+            ...(!solar && tret[2] === 0 ? { penumbral: true } : {}),
             firstContactUtc: utcAtJulianDay(tret[first]),
             maximumUtc: utcAtJulianDay(max),
             lastContactUtc: utcAtJulianDay(tret[last]),

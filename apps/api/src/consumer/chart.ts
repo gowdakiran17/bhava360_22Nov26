@@ -1,3 +1,4 @@
+import { clockFormatter } from '@bhava360/i18n';
 import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
 import type { NatalMatch, VedicFacts } from '@bhava360/engine-vedic';
 import {
@@ -9,7 +10,7 @@ import {
   validPhrasing,
 } from '@bhava360/interpretation';
 import type { PhrasingPort } from '@bhava360/ai';
-import type { Locale } from '@bhava360/i18n';
+import { catalogue, type Locale } from '@bhava360/i18n';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
@@ -42,12 +43,6 @@ const planets = [
   'Ketu',
 ] as const;
 const strengthHouses = [11, 6, 9] as const;
-const strengthWords = {
-  Supportive: 'supported',
-  Steady: 'steady',
-  'Take care': 'modest',
-} as const;
-
 const dignityTones = {
   'own-sign': 'Supportive',
   'exaltation-peak': 'Supportive',
@@ -109,12 +104,7 @@ export async function buildChart(
   const birthTime =
     timePrecision === 'unknown'
       ? null
-      : new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, {
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: locale === 'en',
-          timeZone,
-        }).format(birth);
+      : clockFormatter(locale, { timeZone }).format(birth);
   const meta = {
     profileId: profile.id,
     name: profile.name,
@@ -153,13 +143,13 @@ export async function buildChart(
     );
     for (const { readingId } of signals) if (readingId) approved.add(readingId);
   }
-  function text(match?: Pick<NatalMatch, 'ruleId'>) {
+  function text(match?: Pick<NatalMatch, 'ruleId'>, accepts = (_line: string) => true) {
     if (!match || !approved.has(match.ruleId)) return null;
     return (
       homeSentences(reading('vedic', match.ruleId, locale) ?? '', locale).find(
         (line) =>
           (locale !== 'en' || /\b(?:may|can)\b/i.test(line)) &&
-          validPhrasing(line, line, locale, []),
+          validPhrasing(line, line, locale, []) && accepts(line),
       ) ?? null
     );
   }
@@ -202,23 +192,25 @@ export async function buildChart(
   const active = timeline.findIndex(contains);
   const major = timeline[active];
   const minor = major?.children?.find(contains);
+  const placementOpenings = new Set<string>();
+  const opening = (line: string) => line.split(/[,،]/, 1)[0].trim().toLocaleLowerCase(locale);
   const placements = planets.map((key) => {
     const id = key.toLowerCase() as keyof VedicFacts['grahas'];
     const p = facts.grahas[id];
-    const withinSign = p.longitude % 30;
-    const deg = Math.floor(withinSign);
+    const line = text(
+      matches.find((m) => m.factor === 'placement' && m.evidence[0] === id),
+      candidate => !placementOpenings.has(opening(candidate)),
+    );
+    if (line) placementOpenings.add(opening(line));
     return {
       ...position(p),
       key,
       name: name(id),
-      degree: { deg, min: Math.floor((withinSign - deg) * 60) },
       dignity: publicDignity(dignity[id]),
       retrograde: p.retrograde,
       activeMain: major?.lord === id,
       activeSub: minor?.lord === id,
-      text: text(
-        matches.find((m) => m.factor === 'placement' && m.evidence[0] === id),
-      ),
+      text: line,
     };
   });
   const lagna = facts.lagna ? position(facts.lagna) : null;
@@ -228,20 +220,24 @@ export async function buildChart(
         number: ((index + 1 - lagna.sign.number + 12) % 12) + 1,
       }))
     : [];
-  const d9 = facts.vargas.D9;
-  const d9Rising = timePrecision === 'unknown' ? null : d9.positions.lagna?.interpretationSign;
-  const navamsa = d9.read_access === 'MVP' ? {
-    ...(d9Rising ? { rising: sign(d9Rising) } : {}),
-    houses: signs.map((_, index) => ({
-      sign: sign(index + 1),
-      number: d9Rising ? ((index + 1 - d9Rising + 12) % 12) + 1 : null,
-    })),
-    placements: placements.map(p => {
-      const point = d9.positions[p.key.toLowerCase() as keyof VedicFacts['grahas']];
-      return { key: p.key, name: p.name, sign: sign(point.sign), house: point.house, retrograde: p.retrograde };
-    }),
-    text: [...new Set(navamsaMatches.flatMap(match => text(match) ?? []))].join(' ') || null,
-  } : null;
+  function division(key: 'D9' | 'D10', interpretation: string | null) {
+    const varga = facts.vargas[key];
+    if (!varga || varga.read_access !== 'MVP') return null;
+    const rising = timePrecision === 'unknown' ? null : varga.positions.lagna?.interpretationSign;
+    return {
+      ...(rising ? { rising: sign(rising) } : {}),
+      houses: signs.map((_, index) => ({
+        sign: sign(index + 1),
+        number: rising ? ((index + 1 - rising + 12) % 12) + 1 : null,
+      })),
+      placements: placements.map(p => {
+        const point = varga.positions[p.key.toLowerCase() as keyof VedicFacts['grahas']];
+        return { key: p.key, name: p.name, sign: sign(point.sign), house: point.house, retrograde: p.retrograde };
+      }),
+      text: interpretation,
+    };
+  }
+  const navamsa = division('D9', [...new Set(navamsaMatches.flatMap(match => text(match) ?? []))].join(' ') || null);
   const ruler = (house: number) =>
     placements.find(
       (p) => p.key.toLowerCase() === houseLord(house)?.evidence[0],
@@ -285,6 +281,7 @@ export async function buildChart(
     chart: {
       lagna,
       navamsa,
+      careerDivision: division('D10', null),
       houses: houses.map(house => {
         const lord = ruler(house.number);
         return {
@@ -299,11 +296,7 @@ export async function buildChart(
       strengths: strengthHouses.map((house) => {
         const tone = strengths.houses?.[house - 1]?.tone ?? null;
         const strength =
-          tone &&
-          label(
-            'vedic/strength/user-words.yaml#labels/' + strengthWords[tone],
-            locale,
-          );
+          tone && (tone === 'Supportive' ? catalogue(locale).supportive : catalogue(locale).steady);
         const line =
           text(houseLord(house)) ??
           placements.find((p) => p.house === house && p.text)?.text ??

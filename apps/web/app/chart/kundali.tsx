@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { chartDivisionCatalogue, type Locale } from '@bhava360/i18n';
+import { chartToolsCatalogue, chartDivisionCatalogue, type Locale } from '@bhava360/i18n';
 import { Card, Chip, SegmentedControl, EmptyState } from '@bhava360/ui';
 import { cells, houseLabel, houseTitle, ordinal, type ChartData, type Copy } from './model';
+
+const signOrder = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
 
 // The North chart fixes house one at the top and counts counterclockwise.
 export const northHouses = [
@@ -20,7 +22,7 @@ export const northHouses = [
 ] as const;
 
 export function Kundali({
-  c, locale, data, placeholder, open, selected,
+  c, locale, data, placeholder, open, selected, fixedDivision, compact, initialNorth = false, onLayout,
 }: {
   c: Copy;
   locale: Locale;
@@ -28,12 +30,19 @@ export function Kundali({
   placeholder?: ReactNode;
   open: (sheet: string) => void;
   selected: string;
+  compact?: boolean;
+  initialNorth?: boolean;
+  onLayout?: (layout: 'South' | 'North') => void;
+  fixedDivision?: 'D1' | 'D9' | 'D10';
 }) {
-  const [layout, setLayout] = useState<'South' | 'North'>('South');
-  const [division, setDivision] = useState<'D1' | 'D9'>('D1');
+  const [layout, setLayout] = useState<'South' | 'North'>(initialNorth ? 'North' : 'South');
+  const [selectedDivision, setDivision] = useState<'D1' | 'D9'>('D1');
+  const division = fixedDivision ?? selectedDivision;
   const copy = chartDivisionCatalogue(locale);
+  const t = chartToolsCatalogue(locale);
   const natal = division === 'D1';
-  const chart = natal ? data : data?.navamsa;
+  const chart = natal ? data : division === 'D10' ? data?.careerDivision : data?.navamsa;
+  const divisionLabel = division === 'D10' ? t.career : c.chartD9;
   const showTerms = data && data.details !== 'sample';
   const houses = cells.flatMap(cell => {
     const house = chart?.houses[cell.sign];
@@ -49,24 +58,24 @@ export function Kundali({
 
   return (
     <Card>
-      <div className="kundali-controls">
+      {!fixedDivision && <div className="kundali-controls">
         <SegmentedControl
           label={c.chartLayout}
           options={(['South', 'North'] as const).map(key => ({ key, label: c[`chart${key}`] }))}
           value={layout}
-          onChange={setLayout}
+          onChange={value => { setLayout(value); onLayout?.(value); }}
         />
-        <SegmentedControl
+        {!compact && <SegmentedControl
           label={c.chartDivision}
           options={(['D1', 'D9'] as const).map(key => ({ key, label: c[`chart${key}`] }))}
-          value={division}
+          value={selectedDivision}
           onChange={setDivision}
-        />
-      </div>
-      {showTerms && <p className="chart-help">{natal ? c.learnD1Meaning : c.learnD9Meaning}</p>}
+        />}
+      </div>}
+      {!compact && !fixedDivision && showTerms && <p className="chart-help">{natal ? c.learnD1Meaning : c.learnD9Meaning}</p>}
       {visible ? <>
         <div className={north ? 'kundali-grid kundali-north' : 'kundali-grid'} role="group"
-          aria-label={natal ? c.chartCenter : c.chartD9}>
+          aria-label={natal ? c.chartCenter : divisionLabel}>
           {north && <svg className="kundali-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 0L100 100M100 0L0 100M50 0L100 50L50 100L0 50Z" />
           </svg>}
@@ -78,8 +87,8 @@ export function Kundali({
               ? { left: geometry[1] + '%', top: geometry[2] + '%' } : undefined}>
               <span className="kundali-cell-heading">
                 <span className="sign-name">{c[`chartShort${sign}`]}</span>
-                {n !== null && <small>{n}</small>}
-                {n === 1 && <strong>{c.chartLagna}</strong>}
+                {n !== null && <small>{new Intl.NumberFormat(locale).format(north && compact ? signOrder.indexOf(sign) + 1 : n)}</small>}
+                {n === 1 && <strong>{compact ? t.lagnaAbbr : c.chartLagna}</strong>}
               </span>
               <span className="cell-planets">
                 {planets.map(({ key, motion }) => <b key={key} data-active={natal && key === 'Venus' && selected === c.chartVenusTitle}>
@@ -97,24 +106,24 @@ export function Kundali({
               'data-side': geometry ? geometry[1] < 10 || geometry[1] > 90 : undefined,
               style: geometry ? { clipPath: `polygon(${geometry[0]})` } : { gridRow: row, gridColumn: col },
             };
-            return natal ? <button key={sign} {...props} type="button"
+            return natal && !fixedDivision ? <button key={sign} {...props} type="button"
               aria-pressed={selected === title} onClick={() => open(title)}>
                 {content}<span className="sr-only">{accessible}</span>
               </button>
               : <div key={sign} {...props} tabIndex={0} role="group" aria-label={accessible}>{content}</div>;
           })}
           {!north && <div className="kundali-center">
-            <b>{natal ? c.chartCenter : c.chartD9}</b>
+            <b>{natal ? c.chartCenter : divisionLabel}</b>
             <span>{natal ? c.chartLahiri : c.chartLahiri.replace(/^D1/, division)}</span>
             <span>{c.chartWhole}</span>
           </div>}
         </div>
         <p className="chart-help">{north
-          ? copy.chartNorthHelp.replace('{sign}', rising!.label)
-          : chart!.gridHelp}{showTerms && ' ' + c.learnLagnaMeaning}</p>
+          ? compact ? t.northHelp : copy.chartNorthHelp.replace('{sign}', rising!.label)
+          : chart!.gridHelp}{!compact && showTerms && ' ' + c.learnLagnaMeaning}</p>
         {southFallback && <p className="chart-help">{copy.chartChooseSouth}</p>}
       </> : (placeholder ?? <EmptyState title={empty} />)}
-      {chart && <>
+      {chart && !fixedDivision && !compact && <>
         <div className="chart-chips">
           {chart.planets.map(({ key, name, sign, house }) => natal
             ? <Chip key={key} selected={key === 'Venus' && (!selected || selected === c.chartVenusTitle)}
@@ -125,7 +134,7 @@ export function Kundali({
         </div>
         {natal && <p className="chart-help">{c.chartTap}</p>}
       </>}
-      {!natal && data?.navamsa?.text && <p className="chart-help">{data.navamsa.text}</p>}
+      {!fixedDivision && !natal && data?.navamsa?.text && <p className="chart-help">{data.navamsa.text}</p>}
     </Card>
   );
 }

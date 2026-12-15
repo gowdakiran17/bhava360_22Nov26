@@ -10,7 +10,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
     <Shell
       locale={locale}
       appName={catalogue(locale).appName}
-      planning={<Planner locale={locale} initialDate={date} initialWeek={view === 'week'} />}
+      planning={<Planner showLaunchers={!view && !date} locale={locale} initialDate={date} initialWeek={view === 'week'} />}
     />
   );
 }

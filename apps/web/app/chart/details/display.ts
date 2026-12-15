@@ -1,6 +1,7 @@
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, chartToolsCatalogue, type Locale } from '@bhava360/i18n';
 import type { ChartDetailsDTO } from '../../../../api/src/consumer/chart-details';
 import { starKeys } from '../../more/baby-names/copy';
+import { chartDate } from '../live-display';
 import { houseLabel } from '../model';
 
 const signs = [
@@ -12,7 +13,7 @@ const planetNames = {
   venus: 'Venus', saturn: 'Saturn', rahu: 'Rahu', ketu: 'Ketu',
 } as const;
 
-export function liveChartDetails({ feed }: ChartDetailsDTO, locale: Locale) {
+export function liveChartDetails({ feed, timeZone }: ChartDetailsDTO, locale: Locale) {
   if (!feed) return null;
   const c = catalogue(locale);
   const number = new Intl.NumberFormat(locale);
@@ -24,6 +25,9 @@ export function liveChartDetails({ feed }: ChartDetailsDTO, locale: Locale) {
     planets: feed.planets.map(p => ({
       ...p,
       name: planetLabel(p.key),
+      periodLabel: p.periodEnd ? chartToolsCatalogue(locale).periodUntil
+        .replace('{planet}', planetLabel(p.key))
+        .replace('{date}', chartDate(locale, timeZone, p.periodEnd, { month: 'short', year: 'numeric' })) : undefined,
       symbol: c[`chartAbbr${planetNames[p.key]}`],
       signLabel: signLabel(p.sign),
       houseLabel: houseLabel(c, p.house),
@@ -35,6 +39,7 @@ export function liveChartDetails({ feed }: ChartDetailsDTO, locale: Locale) {
       name: houseLabel(c, h.number),
       sign: signLabel(h.sign),
       ruler: planetLabel(h.ruler.key),
+      rulerHouse: h.ruler.house,
       rulerPlacement: [signLabel(h.ruler.sign), houseLabel(c, h.ruler.house)].join(' · '),
       occupants: h.occupants.map(planetLabel),
       aspects: h.aspects.map(planetLabel),

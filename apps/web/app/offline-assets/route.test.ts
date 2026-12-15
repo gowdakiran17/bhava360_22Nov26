@@ -26,9 +26,9 @@ it('serves the public manifest and localized copy without .next/static', async (
         Object.entries(catalogues).map(([lang, c]) => [
           lang,
           {
-            title: c.offlineTitle,
-            body: c.offlineBody,
-            home: c.navHome,
+            title: c.stateOfflineTitle,
+            body: c.stateOfflineEmpty,
+            home: c.homeLiveRetry,
             brand: process.env.APP_DISPLAY_NAME || c.appName,
           },
         ]),

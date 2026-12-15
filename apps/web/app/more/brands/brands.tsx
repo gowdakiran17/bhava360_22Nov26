@@ -1,12 +1,15 @@
 'use client';
+import { MobileDetail, MobileList } from './mobile';
+
 
 import { useState, type ReactNode } from 'react';
-import { brandsNamesCopy } from '@bhava360/i18n';
+import { brandsNamesCopy, catalogue } from '@bhava360/i18n';
 import type { Locale } from '@bhava360/i18n';
 import { BottomNav, EmptyState, GlyphIcon, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
 import { SignInCard } from '../../signin/sign-in-card';
 import { brandsCatalogue, type BrandsKey } from '../../../../../packages/i18n/src/brands';
 import { isBrandCategory } from '../../../../api/src/consumer/brand-categories';
+import { useToolsOffline } from '../tools-shell';
 import { MonitorIcon } from '../me/illustrations';
 import { groups, type BrandsDisplay, type RowData, type Screen, type Tone } from './display';
 import './brands.css';
@@ -183,6 +186,30 @@ function Hub({ t, act, href, base, data, soon }: LinkedProps) {
   );
 }
 
+function CategoryGrid({ t, href, base, locale }: Pick<LinkedProps, 't' | 'href' | 'base'> & { locale: Locale }) {
+  const c = catalogue(locale);
+  const labels = {
+    brandsBikes: c.toolsCategoryBikes,
+    brandsTvs: c.toolsCategoryTvs,
+    brandsClothing: c.toolsCategoryClothing,
+    brandsFuel: c.toolsCategoryFuel,
+  } as Partial<Record<BrandsKey, string>>;
+  return <>
+    <p>{c.toolsBrandIntro}</p>
+    <div className="brands-grid">
+      {categoryTiles.map(([key, icon, page], index) => (
+        <a key={key} className="brands-tile" data-tile={index} href={href(base + '/' + page)}>
+          <span className="brands-tile-top">
+            <span className="brands-icon"><CategoryIcon icon={icon} /></span><GlyphIcon name="chev" />
+          </span>
+          <strong>{labels[key] ?? t(key)}</strong>
+        </a>
+      ))}
+    </div>
+    <p className="brands-footer">{c.toolsManufacturers}</p>
+  </>;
+}
+
 function Row({ name, sound, description, label, tone, href, act }: {
   name: string;
   sound: string;
@@ -310,11 +337,12 @@ function LiveList({ t, act, data, href, base, screen, empty, searchLabel, guide 
   </>;
 }
 
-export function Brands({ locale, screen, brandName, data, state = 'ready', signedOut, profiles = [], active, select, retry,
+export function Brands({ locale, screen, brandName, mobileDetail, data, state = 'ready', signedOut, profiles = [], active, select, retry,
   explicitLocale = false, base = root, date, carV3, sampleLink, galleryContent }: {
   locale: Locale;
   screen: Screen;
   brandName?: string;
+  mobileDetail?: boolean;
   data: BrandsDisplay | null;
   state?: 'loading' | 'empty' | 'error' | 'ready';
   signedOut?: boolean;
@@ -330,6 +358,7 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
   carV3?: { comfort?: VehicleComfort | null; comfortTrace?: readonly string[]; person: string; rows?: readonly CarRow[]; reading?: CarReading; rising?: CarSign | null; sample?: boolean; ruleChain?: readonly string[] };
 }) {
   const { common: c, text: t } = brandsCatalogue(locale);
+  const offline = useToolsOffline();
   const [sheet, setSheet] = useState('');
   const [switcher, openSwitcher] = useState(false);
   const act: Action = label => {
@@ -347,9 +376,10 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
     return query.size ? pathname + '?' + query : pathname;
   };
   const copy = brandsNamesCopy(locale);
+  const toolCopy = catalogue(locale);
   const brand = brandName;
-  const isCar = screen === 'cars' || Boolean(brand);
-  const back = screen === 'hub' ? '/more' : brand ? base + '/cars' : base;
+  const isCar = screen === 'cars' || Boolean(brand && !mobileDetail);
+  const back = screen === 'hub' ? '/more' : mobileDetail ? base + '/mobiles' : brand ? base + '/cars' : base;
   const titles: Record<string, string> = { hub: t('brandsHub'), cars: t('brandsV3Cars'), mobiles: t('brandsMobiles'), bikes: t('brandsBikes'), laptops: t('brandsLaptops'), tvs: t('brandsTvs'), banks: t('brandsBanks'), clothing: t('brandsClothing'), fuel: t('brandsFuel') };
   return (
     <main className="phone-shell brands-shell" lang={locale} data-screen={screen} data-car-v3={isCar || undefined}>
@@ -376,8 +406,15 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
             )}
           </div>
         )}
-        {state !== 'loading' && data && screen === 'hub' && <Hub t={t} act={act} href={href} base={base} data={data} soon={copy.brandsTrySearch} />}
-        {state !== 'loading' && data && screen === 'mobiles' && <Mobiles t={t} act={act} href={href} base={base} data={data} soon={copy.brandsTrySearch} />}
+        {screen === 'hub' && (data?.sample ? <Hub t={t} act={act} href={href} base={base} data={data} soon={copy.brandsTrySearch} />
+          : <CategoryGrid t={t} href={href} base={base} locale={locale} />)}
+        {state !== 'loading' && data && screen === 'mobiles' && ((data.sample || !data.mobile)
+          ? <Mobiles t={t} act={act} href={href} base={base} data={data} soon={copy.brandsTrySearch} />
+          : <>
+            <MobileList rows={data.mobile ?? []} locale={locale} href={slug => href(base + '/' + slug)} />
+            {data.timeUnknown && <a href={href('/more/me')}>{toolCopy.homeV13AddTime}</a>}
+          </>)}
+        {mobileDetail && data?.mobileDetail && <MobileDetail row={data.mobileDetail} locale={locale} edit={data.timeUnknown ? href('/more/me') : undefined} />}
         {state === 'ready' && data && !data.sample && isBrandCategory(screen) && screen !== 'cars' && screen !== 'mobiles' &&
           <LiveList t={t} act={act} href={href} base={base} screen={screen} data={data} soon="" empty={copy.brandsTrySearch} searchLabel={copy.brandsSearchCategory}
             guide={screen === 'bikes' ? t('brandsPracticalExtra') : copy.brandsPurchaseGuide} />}

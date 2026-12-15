@@ -4,6 +4,7 @@ import { accountPremiumCopy, catalogue, decisionsPremiumCatalogue, type Locale }
 import { Button, Card, Sheet, useTheme } from '@bhava360/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AccountActions, AccountNotice, AccountRow, AccountScreen } from '../account-screen';
+import { versionLabel } from '../version';
 import { AccountStatus } from '../account-status';
 import { useAccount } from '../account';
 import { legalHref } from '../../legal/links';
@@ -47,9 +48,9 @@ export function AccountSettings({ locale, view, submit, consentSettings }: {
     { value: 'dark', label: c.themeDark, detail: t['theme.3'] },
   ] as const;
   const languages = [
-    { value: 'en', label: catalogue('en').english },
-    { value: 'kn', label: catalogue('kn').kannada, detail: catalogue('en').kannada },
-    { value: 'hi', label: catalogue('hi').hindi, detail: catalogue('en').hindi },
+    { value: 'en', label: c.english },
+    { value: 'kn', label: c.kannada },
+    { value: 'hi', label: c.hindi },
   ] as const;
 
   if (view === 'deleted') return <AccountRequests view={view} locale={locale} />;
@@ -112,7 +113,7 @@ export function AccountSettings({ locale, view, submit, consentSettings }: {
         <Button variant="ghost" disabled={offline || !active} onClick={() => setSheet('signout')}>{c.meSignOut}</Button>
         <a className="button ghost account-link-button" href={settingsHref('delete')}>{t['me.10']}</a>
       </AccountActions>
-      <small>{t['me.11']}</small>
+      <small>{versionLabel(account.locale)}</small>
     </>}
     {view === 'edit' && active && <fieldset disabled={offline}>
       <BirthForm key={active.id} profile={active} locale={account.locale} savedCity={account.city}
@@ -125,8 +126,7 @@ export function AccountSettings({ locale, view, submit, consentSettings }: {
     <Sheet open={Boolean(sheet)} closeLabel={c.closeSheet} onClose={() => { if (!pending) setSheet(undefined); }}
       title={sheet === 'language' ? c.peopleLanguage : sheet === 'theme' ? c.meTheme : c.meSignOut}>
       {sheet === 'language' && <div className="account-options">
-        {languages.map(option => <label key={option.value}><span lang={option.value}>{option.label}
-          {'detail' in option && <small lang="en">{option.detail}</small>}</span>
+        {languages.map(option => <label key={option.value}><span>{option.label}</span>
           <input type="radio" name="account-language" disabled={offline} checked={(account.pendingLocale ?? account.locale) === option.value}
             onChange={() => { account.changeLocale(option.value); setSheet(undefined); }} /></label>)}
       </div>}

@@ -8,7 +8,7 @@ export function TithiDetails({ c, display }: { c: Copy; display: Display }) {
       <p>{c.panKeepText}</p>
     </section>
     <dl className="pan-tithi-facts">
-      <div><dt>{c.panEnds}</dt><dd>{display.tithiTimes[1]} · {display.tithiDates[1]}</dd></div>
+      <div><dt>{c.panEnds}</dt><dd>{display.sample ? [display.tithiTimes[1], display.tithiDates[1]].join(' · ') : display.tithiTimes[1]}</dd></div>
       <div><dt>{c.chartLiveNext}</dt><dd>{c.panNextTithiName}</dd></div>
     </dl>
     <div className="pan-date-quick">

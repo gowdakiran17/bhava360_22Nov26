@@ -168,9 +168,14 @@ export function SignIn({
         setNeedsConsent(true);
       }
     } catch (failure) {
-      setError(
-        (failure instanceof ConsumerError && failure.message) || c.unavailable,
-      );
+      if (failure instanceof ConsumerError && failure.key === 'invalidCode') {
+        const remaining = failure.remaining;
+        const hint = remaining === undefined ? '' : remaining === 1 ? c.stateOneTryLeft
+          : c.stateTriesLeft.replace('{count}', new Intl.NumberFormat(locale).format(remaining));
+        setError([c.stateWrongTitle, c.stateWrongBody, hint].filter(Boolean).join(' '));
+      } else {
+        setError((failure instanceof ConsumerError && failure.message) || c.unavailable);
+      }
       inputs.current[5]?.blur();
     } finally {
       setPending(null);

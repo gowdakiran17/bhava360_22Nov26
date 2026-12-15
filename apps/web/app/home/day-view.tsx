@@ -35,6 +35,7 @@ export type DayViewModel = TodayModel & {
   weekNote?: string;
   localDate?: string;
   choghadiya?: Choghadiya[];
+  moonIcon?: string;
   hora?: { line: string; leftOut?: boolean };
   keepClear?: string;
   unknown?: boolean;
@@ -265,7 +266,7 @@ export function DayView({ locale, model, story, retry, onChoose, share, remind, 
       <div className="v14-hora">
         <b>{c.homeV14ChogTitle} · {button(c.homeV14ChogNames, () => setSheet('names'))}</b>
         {model.choghadiya?.length ? <ol className="v14-chog">
-          {model.choghadiya.map(item => <li key={item.time} data-kind={item.label}>{c[`homeV14Chog${item.label}`]}<small>{item.time}</small></li>)}
+          {model.choghadiya.map(item => <li key={item.time} data-kind={item.label}>{c[`homeV14Chog${item.name}`]} · {item.label === 'Care' ? c.panLiveTakeCare : item.label === 'Moving' ? c.steady : c.supportive}<small>{item.time}</small></li>)}
         </ol> : missing}
       </div>
       {model.keepClear && <p className="today-start">{model.keepClear}</p>}
@@ -324,7 +325,7 @@ export function DayView({ locale, model, story, retry, onChoose, share, remind, 
       {!model.unknown && !periods?.length && !shifts?.length && <p>{c.homeV15NoShifts}</p>}
     </>, link(c.homeFigPlanetPeriods, '/chart/dasha', c.homeFigPlanetPeriods + ' · ' + c.homeV13Timeline))}
     {section('ahead', c.homeV13ComingUp, upcoming?.length ? upcoming.map(item => <div className="today-upcoming" key={item.date + item.title}>
-      <time dateTime={item.date}><small>{new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(item.date))}</small>
+      <time dateTime={item.date}><small>{new Intl.DateTimeFormat(locale, { weekday: locale === 'hi' ? 'long' : 'short', timeZone: 'UTC' }).format(new Date(item.date))}</small>
         <b>{new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone: 'UTC' }).format(new Date(item.date))}</b></time>
       <div><strong>{item.title}</strong>{item.detail && <p>{item.detail}</p>}</div>
       {item.personal && <small className="today-pill" data-tone="Steady">{c.homeV13ForYou}</small>}

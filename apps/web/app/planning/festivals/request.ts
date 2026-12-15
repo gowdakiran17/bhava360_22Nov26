@@ -1,5 +1,5 @@
 import { cookies, headers } from 'next/headers';
-import { resolveLocale } from '../../../lib/locale';
+import { resolvePageLocale } from '../../../lib/locale';
 
 export type FestivalQuery = Promise<{ lang?: string | string[]; month?: string; date?: string }>;
 
@@ -13,7 +13,7 @@ export async function festivalPreferences(searchParams: FestivalQuery) {
   return {
     month: typeof month === 'string' ? month : undefined,
     date: process.env.APP_ENV === 'test' && typeof date === 'string' ? date : undefined,
-    locale: resolveLocale(
+    locale: resolvePageLocale(
       query,
       preferences.get('bhava-lang')?.value,
       requestHeaders.get('accept-language') ?? '',

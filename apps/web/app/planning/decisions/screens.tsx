@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { catalogue, decisionsPremiumCatalogue, type Locale } from '@bhava360/i18n';
 import { GlyphIcon, type GlyphName } from '@bhava360/ui';
 import type { DecisionKind, DecisionResponse, NumberResult } from '../../../../api/src/consumer/decisions';
@@ -8,7 +8,6 @@ import { addSaved, listSaved, savedChangeEvent, type SavedItems } from '../../sa
 type Copy = ReturnType<typeof catalogue>;
 const bandCopy = { supportive: 'supportive', steady: 'steady', 'take-care': 'takeCare' } as const;
 const bandStyle = { supportive: 'Good', steady: 'Neutral', 'take-care': 'Different' } as const;
-const bands = ['supportive', 'steady', 'take-care'] as const;
 
 const dated = [
   ['decisionsGriha', 'nav-home', 'health', 'griha-pravesha'],
@@ -21,14 +20,6 @@ function Icon({ name, tone }: { name: GlyphName; tone?: string }) {
 
 function Badge({ band, c }: { band: keyof typeof bandCopy; c: Copy }) {
   return <span className="decisions-badge" data-tone={bandStyle[band]}>{c[bandCopy[band]]}</span>;
-}
-
-function Hero({ label, title, children }: { label: string; title: string; children: ReactNode }) {
-  return <section className="decisions-panel decisions-hero">
-    <p className="decisions-kicker">{label}</p>
-    <h2>{title}</h2>
-    {children}
-  </section>;
 }
 
 export function Hub({ locale, href, datesHref, access, profileId }: {
@@ -50,17 +41,14 @@ export function Hub({ locale, href, datesHref, access, profileId }: {
     </a>;
   }
   return <>
-    <Hero label={c.decisionsBefore} title={c.decisionsIntro}>
-      <p>{decisionsPremiumCatalogue(locale).dpIntro}</p>
-      <div className="decisions-legend">{bands.map(band => <Badge key={band} band={band} c={c} />)}</div>
-    </Hero>
-    {access === 'enabled' && <section className="decisions-section">
-      <h2>{c.decisionsDaily}</h2>
-      <div className="decisions-tiles">
-        {tile(c.decisionsVehicle, c.decisionsVehicleCopy, 'car', 'work', href('/planning/decisions/vehicle'))}
-        {tile(c.decisionsMobile, c.decisionsMobileCopy, 'phone', 'love', href('/planning/decisions/mobile'))}
-      </div>
-    </section>}
+    <p className="decisions-intro">{c.planningDecisionIntro}</p>
+    <section className="decisions-tiles">
+      {tile(c.planningDecisionHouse, c.planningDecisionHouseDetail, 'nav-home', 'family', href('/planning/decisions/house'))}
+      {access === 'enabled' && <>
+        {tile(c.planningDecisionVehicle, c.planningDecisionVehicleDetail, 'car', 'work', href('/planning/decisions/vehicle'))}
+        {tile(c.planningDecisionMobile, c.planningDecisionMobileDetail, 'phone', 'love', href('/planning/decisions/mobile'))}
+      </>}
+    </section>
     <section className="decisions-section">
       <h2>{c.decisionsDates}</h2>
       <div className="decisions-tiles">

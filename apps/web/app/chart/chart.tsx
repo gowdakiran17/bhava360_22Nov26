@@ -1,7 +1,7 @@
 'use client';
 import { useNotifications } from '../notifications/sheet';
 import { Fragment, useState } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { chartToolsCatalogue, catalogue, type Locale } from '@bhava360/i18n';
 import {
   Hero,
   HomeSky,
@@ -14,13 +14,15 @@ import {
   GlyphIcon,
   Skeleton,
 } from '@bhava360/ui';
-import { SignInCard, useSessionStatus } from '../signin/sign-in-card';
 import { SessionCheckNotice } from '../signin/session-fallback';
+import { SignInCard, useSessionStatus } from '../signin/sign-in-card';
+import { ChartOffline, useChartOffline } from './offline';
 import { GradePill } from './grade';
 import { Kundali } from './kundali';
 import { Venus, CareerHouse } from './detail';
 import { houseLabel, houseTitle, type ChartData, type Copy } from './model';
 import './chart.css';
+import './tools/tools.css';
 
 function Identity({ c, data }: { c: Copy; data: ChartData }) {
   const entries = [
@@ -161,6 +163,7 @@ export function Chart({
   select,
   retry,
   add,
+  overview,
 }: {
   locale: Locale;
   view: ChartView;
@@ -170,11 +173,15 @@ export function Chart({
   select: (id: string) => void;
   retry?: () => void;
   add?: () => void;
+  overview?: { north: boolean; moonSign?: string | null; moonStar?: string | null; period?: string };
 }) {
   const c = catalogue(locale);
   const sessionFailed = useSessionStatus() === 'failed';
+  const offline = useChartOffline();
   const notices = useNotifications(locale, view.auth === 'signed-in' ? view.active : null);
   const [sheet, open] = useState('');
+  const [north, setNorth] = useState(overview?.north ?? false);
+  const t = chartToolsCatalogue(locale);
   const profile = view.profiles.find(({ id }) => id === view.active)?.name;
   const placeholder =
     view.state === 'loading' ? (
@@ -193,7 +200,7 @@ export function Chart({
   const bar = {
     addLabel: c.addProfile,
     bellLabel: c.settingsNotifications,
-    onAdd: add ?? (() => open(c.addProfile)),
+    onAdd: () => { if (!offline) (add ?? (() => open(c.addProfile)))(); },
     onBell: notices.onBell,
     bellDescription: notices.bellDescription,
   };
@@ -230,7 +237,9 @@ export function Chart({
         : '';
   return (
     <div className="home-feed chart-feed">
-      <Hero
+      {overview ? <header className="chart-tool-header chart-overview-header"><h1>{c.navChart}</h1>{profile
+        ? <AppBar {...bar} profile={profile} initial={Array.from(profile)[0]} onProfile={() => { if (!offline) open(c.dsSwitch); }} />
+        : <AppBar {...bar} appName={c.appName} />}{birth && <p className="chart-birth-caption">{birth}</p>}</header> : <Hero
         bar={
           profile ? (
             <AppBar
@@ -252,11 +261,44 @@ export function Chart({
           birth ?? (view.auth ? '' : view.state === 'empty' ? c.chartReadingDisabled : '')
         }
         art={<HomeSky />}
-      />
+      />}
       <div className="chart-content">
-        {sessionFailed && <SessionCheckNotice locale={locale} title={c.chartLiveError} />}
+        {overview && <ChartOffline locale={locale} />}
+        {sessionFailed && <SessionCheckNotice locale={locale} title={c.homeLiveError} />}
         {!sessionFailed && view.auth === 'signed-out' && <SignInCard locale={locale} />}
-        {!sessionFailed && view.auth !== 'signed-out' && sections.map(([title, body]) => (
+        {view.auth !== 'signed-out' && overview ? <>
+          <Kundali c={c} locale={locale} data={data} selected={sheet} open={open} compact
+            initialNorth={overview.north} onLayout={layout => setNorth(layout === 'North')}
+            placeholder={!data ? placeholder : undefined} />
+          {data && <>
+            {!north && <Card>
+              <h2>{t.keySigns}</h2>
+              <dl className="chart-key-signs">
+                {!data.missingBirthTime && <div><dt>{c.reportLiveRising}</dt><dd>{t.lagnaValue.replace('{sign}', data.identity[0].value)}</dd></div>}
+                <div><dt>{t.moonSign}</dt><dd>{overview.moonSign ?? c.comingSoon}</dd></div>
+                <div><dt>{c.homeV14PanchangStar}</dt><dd>{overview.moonStar ?? c.comingSoon}</dd></div>
+                <div><dt>{c.chartSunSign}</dt><dd>{data.identity[2].value}</dd></div>
+              </dl>
+            </Card>}
+            <Card><ul className="chart-tool-list">
+              {[
+                ['/chart/planets', c.moreLanePlanets, t.planetCaption],
+                ...(!north ? [['/chart/divisional', t.divisions, t.divisionCaption]] : []),
+                ['/chart/dasha', t.planetPeriods, overview.period ?? c.comingSoon],
+                ...(!north ? [
+                  ['/chart/transits', c.homeV13Transits, t.transitsNow],
+                  ['/chart/areas', c.devGalleryAreas, t.areasCaption],
+                  ['/chart/tools', t.allTools, t.toolsCaption],
+                ] : []),
+              ].map(([path, title, caption]) => <li key={path}><a href={path + '?lang=' + locale}>
+                <span><strong>{title}</strong>{!north && <small>{caption}</small>}</span><GlyphIcon name="chev" size={16} />
+              </a></li>)}
+            </ul></Card>
+          </>}
+          {data?.missingBirthTime && <a className="chart-link" href={'/more/me/family?lang=' + locale}>{c.chartAddBirthTime}</a>}
+          {view.state === 'error' && retry && <button className="button" onClick={retry}>{c.homeLiveRetry}</button>}
+          {view.auth === 'signed-in' && !view.active && view.state === 'empty' && <button className="button" onClick={add}>{c.addProfile}</button>}
+        </> : <>        {view.auth !== 'signed-out' && sections.map(([title, body]) => (
           <section key={title}>
             <h2>{title}</h2>
             {body ?? (
@@ -272,10 +314,12 @@ export function Chart({
           </section>
         ))}
         {data && data.details !== 'sample' && <Card>
+          <a className="chart-link" href={'/chart/tools?lang=' + locale}>{chartToolsCatalogue(locale).allTools}</a>
           <a className="chart-link" href={'/chart/areas?lang=' + locale}>{c.areasTitle}</a>
           <a className="chart-link" href={'/chart/transits?lang=' + locale}>{c.transitsTitle}</a>
           <a className="chart-link" href={'/chart/planets?lang=' + locale}>{c.chartPlanetTableLink}</a>
         </Card>}
+        </>}
         <footer>
           {c.footer}
           {convention && <p>{convention}</p>}

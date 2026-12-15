@@ -213,6 +213,25 @@ export async function content(db: PoolClient, s: Staff, op: Action, b: Input) {
     );
     return { state: b.state };
   }
+  if (op === 'kb' && b.view === 'review' && !b.entry) {
+    const rows = (await db.query(
+      'SELECT rule_key,state,draft_patch FROM rule_catalogue ORDER BY rule_key LIMIT 200',
+    )).rows;
+    return rows.map(({ rule_key, state, draft_patch }) => {
+      const rule = { ...knowledge().get(rule_key), ...draft_patch } as {
+        user_text?: Record<string, string>; topic?: string; tier?: string;
+      };
+      const languages = s.role === 'native-language reviewer'
+        ? [s.assigned_locale ?? ''] : ['en', 'kn', 'hi'];
+      return {
+        id: rule_key,
+        state,
+        topic: rule.topic ?? null,
+        tier: rule.tier ?? null,
+        languages: Object.fromEntries(languages.filter(Boolean).map(locale => [locale, Boolean(rule.user_text?.[locale])])),
+      };
+    });
+  }
   if (op === 'kb' && !b.entry)
     return [...knowledge().keys()]
       .filter((k) => k.startsWith(String(b.prefix ?? '')))

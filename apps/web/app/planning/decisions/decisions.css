@@ -314,3 +314,25 @@
 .decisions-profile > strong { flex: 1; }
 .decisions-shell .decisions-number .decisions-action { flex: 0 0 44px; width: 44px; padding: 0; }
 .decisions-shell .decisions-number { gap: 8px; }
+
+.city-check, .decisions-cards { display: grid; gap: 12px; margin-block: 16px; }
+.city-check :is(h2, p, a) + p { margin-top: 8px; }
+.city-check-input { min-width: 0; margin: 0; padding: 0; border: 0; }
+.decisions-shell .decisions-intro { margin-block: 12px; }
+.city-check-input .people-place { display: grid; gap: 4px; color: var(--muted); }
+.city-check-input .people-place input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--chipline);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+.city-check .city-moving-link { color: var(--goldtext); padding-block: 12px; }
+
+.vehicle-delivery { padding: 0; list-style: none; }
+.vehicle-delivery li { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding-block: 8px; }
+.vehicle-delivery li + li { border-top: 1px solid var(--line); }
+.vehicle-delivery li span { grid-row: 2; color: var(--muted); }

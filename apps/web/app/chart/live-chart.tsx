@@ -4,10 +4,10 @@ import { useDailyView } from '../../lib/use-daily-view';
 import { optionalDate } from '../../lib/optional-date';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { clockFormatter, catalogue, chartToolsCatalogue, type Locale } from '@bhava360/i18n';
 import type { ChartDTO } from '../../../api/src/consumer/chart';
-import { fill } from '../home/chrome';
 import { Chart, type ChartView } from './chart';
+import { chartDate } from './live-display';
 import { chartBirth, presentChart } from './presentation';
 
 type State = ChartView & { data: ChartDTO | null };
@@ -19,7 +19,7 @@ const initial: State = {
 };
 const signedOut: State = { ...initial, state: 'empty', auth: 'signed-out' };
 
-export function LiveChart({ locale }: { locale: Locale }) {
+export function LiveChart({ locale, north = false }: { locale: Locale; north?: boolean }) {
   const c = catalogue(locale);
   const [view, setView] = useDailyView<State>(initial, 'chart', locale);
   const [revision, refresh] = useState(0);
@@ -42,9 +42,7 @@ export function LiveChart({ locale }: { locale: Locale }) {
           day: 'numeric', month: locale === 'en' ? 'short' : 'long', year: 'numeric', timeZone,
         }).format(date);
         const birthTime = row.time_precision === 'unknown' ? null
-          : new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, {
-            hour: 'numeric', minute: '2-digit', hour12: locale === 'en', timeZone,
-          }).format(date);
+          : clockFormatter(locale, { timeZone }).format(date);
         // A restored chart omits raw birth details. Keep the caption in this view only.
         if (!signal.signal.aborted) setBirthCaption({ profile, locale, label: chartBirth(c, { birthDate, birthTime }) });
       }).catch(() => {});
@@ -155,18 +153,19 @@ export function LiveChart({ locale }: { locale: Locale }) {
     }
   }
 
+  const moon = activeData?.chart?.placements.find(planet => planet.key === 'Moon');
+  const period = activeData?.chart?.periods.find(row => row.current);
+  const periodLabel = activeData && period?.lord ? chartToolsCatalogue(locale).periodUntil
+    .replace('{planet}', period.lord)
+    .replace('{date}', chartDate(locale, activeData.timeZone, period.end, { month: 'short', year: 'numeric' })) : undefined;
   return (
     <Chart
+      overview={{ north, moonSign: moon?.sign.name, moonStar: moon?.nakshatra, period: periodLabel }}
       locale={locale}
       view={view}
       data={activeData && presentChart(locale, activeData)}
-      birth={view.data?.birthDate ? chartBirth(c, view.data)
-        : birthCaption?.profile === profile && birthCaption?.locale === locale ? birthCaption.label : undefined}
-      convention={
-        view.data?.chart
-          ? fill(c.chartLiveConvention, { city: view.data.city })
-          : undefined
-      }
+      birth={activeData?.birthDate ? chartBirth(c, activeData)
+        : profile && birthCaption?.profile === profile && birthCaption.locale === locale ? birthCaption.label : undefined}
       select={select}
       retry={retry}
       add={() =>

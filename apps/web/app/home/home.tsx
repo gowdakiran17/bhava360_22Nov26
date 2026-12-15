@@ -1,18 +1,22 @@
 'use client';
+import { Skeleton } from '@bhava360/ui';
+
+import { deviceKey, deviceSession, saveConsumer } from '../../lib/consumer-device';
+
+import { LoadState, CouldNotLoad } from '../global-states';
 import { useNotifications } from '../notifications/sheet';
 import { useDailyView } from '../../lib/use-daily-view';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { localizedDateTime, timeRangeFormatter } from '../../lib/time-range';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, clockFormatter, type Locale } from '@bhava360/i18n';
 import {
   AppBar,
   Hero,
   GlyphIcon,
   Card,
   ProfileSwitcher,
-  Skeleton,
 } from '@bhava360/ui';
 import type { HomeDTO } from '../../../api/src/consumer/home';
 import { fill } from './chrome';
@@ -68,6 +72,7 @@ interface View {
   area?: Area;
   cached?: PanchangDTO;
   recent?: string[];
+  savedAt?: string;
   auth?: 'signed-in' | 'signed-out';
   offline?: boolean;
 }
@@ -115,7 +120,15 @@ export function Home(props: Props) {
         if (id === current.current && cached.profileId === profileId) setView(view => ({ ...view, cached }));
       }).catch(() => {});
     }
+    function restoreSaved() {
+      if (navigator.onLine || !deviceSession()?.active_profile_id) return false;
+      const cached = savedConsumer<View>('view:home-day', props.locale, true);
+      if (!cached?.data?.feed || cached.active !== deviceSession()?.active_profile_id) return false;
+      setView({ ...cached, offline: true });
+      return true;
+    }
     async function load() {
+      if (restoreSaved()) return;
       setView(v => v.state === 'ready' ? v : { ...v, state: 'loading', data: null });
       let profileId: string | null = null;
       try {
@@ -155,7 +168,13 @@ export function Home(props: Props) {
             throw 503;
           }
           setChanging(false);
-          setView({ ...base, data, offline, state: data.feed ? 'ready' : 'empty' });
+          const next: View = { ...base, data, offline, state: data.feed ? 'ready' : 'empty' };
+          const key = deviceKey('view:home-day', props.locale);
+          if (!offline && data.feed && key?.profile === data.profileId) {
+            next.savedAt = new Date().toISOString();
+            saveConsumer(key, next);
+          }
+          setView(next);
           if (!base.cached || base.cached.localDate !== data.localDate || nowOpen) {
             loadPanchang(base.active, data.localDate);
           }
@@ -163,24 +182,30 @@ export function Home(props: Props) {
       } catch (e) {
         if (id === current.current) {
           setChanging(false);
+          if (e !== 401 && e !== 409 && restoreSaved()) return;
           setView((v) =>
             e === 401
               ? { ...initial, state: 'empty', auth: 'signed-out' }
-              : { ...v, data: null, state: e === 409 ? 'empty' : 'error' },
+              : { ...v, data: e === 409 ? null : v.data, state: e === 409 ? 'empty' : 'error' },
           );
           if (profileId && e !== 401 && e !== 409) loadPanchang(profileId);
         }
       }
     }
     void load().finally(() => window.clearTimeout(timer));
+    const reconnect = () => refresh(value => value + 1);
+    window.addEventListener('offline', reconnect);
+    window.addEventListener('online', reconnect);
     return () => {
+      window.removeEventListener('offline', reconnect);
+      window.removeEventListener('online', reconnect);
       ++current.current;
       window.clearTimeout(timer);
       abort.abort();
     };
   }, [revision, props.locale, nowOpen]);
   async function select(id: string, memberDay = false) {
-    if (pending.current || id === view.active) return;
+    if (view.offline || pending.current || id === view.active) return;
     ++current.current;
     pending.current = true;
     setChanging(true);
@@ -275,7 +300,7 @@ export function HomeView({
   const nowTimes = liveNow(data, view.cached, locale, instant);
   const refetched = useRef({ key: '', at: 0 });
   useEffect(() => {
-    if (!data?.feed) return;
+    if (!data?.feed || view.offline) return;
     const tick = () => setNowUtc(new Date().toISOString());
     const visible = () => { if (!document.hidden) tick(); };
     tick();
@@ -285,11 +310,11 @@ export function HomeView({
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', visible);
     };
-  }, [data?.feed]);
+  }, [data?.feed, view.offline]);
   useEffect(() => {
-    if (!data?.feed?.panchang || !instant) return;
+    if (!data?.feed?.panchang || !instant || view.offline) return;
     const p = data.feed.panchang;
-    const expiry = [p.tithi.until, p.nakshatra.until, p.yoga.until, p.karana?.until, data.feed.lifeArea?.headlineUntil]
+    const expiry = [p.tithi.until, p.nakshatra.until, p.yoga.until, p.karana?.until, p.set, data.feed.lifeArea?.headlineUntil]
       .filter((utc): utc is string => Boolean(utc))
       .map(Date.parse).filter(value => value > Date.parse(data.instantUtc)).sort((a, b) => a - b)[0];
     const day = new Intl.DateTimeFormat('en-CA', { timeZone: data.timeZone, dateStyle: 'short' }).format(new Date(instant));
@@ -299,7 +324,7 @@ export function HomeView({
     if (day === originalDay && !(at >= expiry) || refetched.current.key === key && at - refetched.current.at < 300000) return;
     refetched.current = { key, at };
     retry();
-  }, [data, instant, retry]);
+  }, [data, instant, retry, view.offline]);
   const addHref = onboardingLinks(locale).add;
   const addFirst = state === 'empty' && view.auth === 'signed-in' && !view.profiles.length;
   const name = view.profiles.find(profile => profile.id === view.active)?.name;
@@ -311,17 +336,17 @@ export function HomeView({
   const displayDate = data?.localDate ?? view.cached?.localDate;
   const displayInstant = instant ?? view.cached?.instantUtc;
   const displayZone = data?.timeZone ?? view.cached?.timeZone;
-  const moment = displayInstant && localizedDateTime(locale, { hour: 'numeric', minute: '2-digit', timeZone: displayZone })(new Date(displayInstant));
+  const clock = clockFormatter(locale, { timeZone: displayZone });
+  const moment = displayInstant && clock.format(new Date(displayInstant));
   const picking = !!name && !!choose && (view.choice === null || pickingAgain);
   const recent = (view.recent ?? []).filter(id => id !== view.active)
     .flatMap(id => view.profiles.filter(profile => profile.id === id)).slice(0, 2);
   const next = data?.feed?.lifeArea?.nextStartDay;
   const shareLine = data?.feed?.lifeArea?.headline;
-  const clock = localizedDateTime(locale, { hour: 'numeric', timeZone: displayZone });
-  const reminderWeekday = locale === 'kn' ? 'long' : 'short';
+  const reminderWeekday = locale !== 'en' ? 'long' : 'short';
   const weekday = new Intl.DateTimeFormat(locale, { weekday: reminderWeekday, timeZone: displayZone });
   const shortDate = localizedDateTime(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: displayZone });
-  const reminderDate = locale === 'kn' ? localizedDateTime(locale, {
+  const reminderDate = locale !== 'en' ? localizedDateTime(locale, {
     weekday: reminderWeekday, day: 'numeric', month: 'short', timeZone: displayZone,
   }) : shortDate;
   const nextWindow = next && displayZone ? timeRangeFormatter(locale, displayZone)(next, true) : undefined;
@@ -332,8 +357,8 @@ export function HomeView({
   const distantReminder = reminderDay && currentDay && reminderDay !== currentDay && reminderDay !== addDays(currentDay, 1);
   const remind = defaultReminder && shareLine ? {
     label: distantReminder
-      ? fill(c.homeFigRemindDated, { when: reminderDate(defaultReminder) + ', ' + clock(defaultReminder) })
-      : fill(c.homeV14RemindOn, { day: weekday.format(defaultReminder), time: clock(defaultReminder) }),
+      ? fill(c.homeFigRemindDated, { when: reminderDate(defaultReminder) + ', ' + clock.format(defaultReminder) })
+      : fill(c.homeV14RemindOn, { day: weekday.format(defaultReminder), time: clock.format(defaultReminder) }),
     onClick: () => setReminderOpen(true),
   } : undefined;
   const accountNotice = sessionFailed ? <SessionCheckNotice locale={locale} title={c.homeLiveError} />
@@ -352,7 +377,8 @@ export function HomeView({
     {name ? <StoryHeader locale={locale} name={name} recent={recent} area={view.area} areas={view.choice?.areas ?? []}
       unread={notices.bellDescription} moon={model.chips?.[0]} instant={displayInstant} timeZone={displayZone}
       date={displayDate && <>
-        {new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+        {locale === 'hi' ? localizedDateTime(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })(
+          new Date(displayDate + 'T12:00:00Z')) : new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
           weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
         }).format(new Date(displayDate + 'T12:00:00Z'))}
         {model.city && <> · <button type="button" className="story-city" onClick={() => setLocationOpen(true)} disabled={view.offline}>{model.city}</button></>}
@@ -391,14 +417,14 @@ export function HomeView({
       }} />
     <ReminderSet locale={locale} open={reminderOpen && !!next} close={() => setReminderOpen(false)}
       title={model.actions?.[0]?.title ?? c.homeV14ReminderTitle}
-      when={defaultReminder ? reminderDate(defaultReminder) + ' · ' + clock(defaultReminder) : undefined}
+      when={defaultReminder ? reminderDate(defaultReminder) + ' · ' + clock.format(defaultReminder) : undefined}
       window={nextWindow} lead={lead} setLead={setLead} save={() => {
         if (!next || !shareLine || !reminderKey) return;
         reminders.current.get(reminderKey)?.();
         void remindHomeDay(next, c.homeV14ReminderTitle, shareLine, Date.now(), lead, displayZone)
           .then(cancel => {
             if (cancel) reminders.current.set(reminderKey, cancel);
-            saveHomeReminder(JSON.stringify({ startUtc: next.startUtc, title: model.actions?.[0]?.title ?? c.homeV14ReminderTitle }));
+            saveHomeReminder(JSON.stringify({ startUtc: next.startUtc }));
             setReminderOpen(false);
           })
           .catch(() => setStatus(c.homeV14RemindError));
@@ -409,7 +435,7 @@ export function HomeView({
       }} />
     <footer>{c.footer}{data?.city && <><br />{fill(c.homeTimesPlaceFor, { place: data.city })}</>}</footer>
     <ProfileSwitcher locale={locale} selected={view.active ?? ''} open={switching} onClose={() => setSwitching(false)}
-      onSelect={select} profiles={view.profiles} onAdd={add} addLabel={c.peopleAdd}
+      onSelect={select} profiles={view.profiles} onAdd={view.offline ? undefined : add} addLabel={c.peopleAdd}
       showDetails manageHref={'/more/me/family?lang=' + locale} />
     {notices.sheet}
   </div>;

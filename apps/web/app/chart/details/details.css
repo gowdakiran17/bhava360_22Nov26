@@ -93,3 +93,5 @@
 .details-house-tone, .details-table details { margin-top: 5px; }
 .details-table summary { color: var(--plum); cursor: pointer; }
 .details-table td p { margin-top: 4px; }
+.details-house-table table { min-width: 0; }
+.details-house-table :is(th, td) { padding-inline: 6px; }

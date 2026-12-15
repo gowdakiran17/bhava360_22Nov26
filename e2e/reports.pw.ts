@@ -1,10 +1,11 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { mkdir } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import type { AreaReportDTO } from '../apps/api/src/consumer/reports-areas';
-import { catalogue, notificationsCatalogue, type Locale } from '../packages/i18n/src';
+import { catalogue, type Locale } from '../packages/i18n/src';
 
 const dir = 'artifacts/screens/S12';
 const hub = '/more/reports';
@@ -79,7 +80,7 @@ test.beforeAll(async () => {
 for (const locale of ['en', 'kn'] as const) {
   for (const theme of ['light', 'dark'] as const) {
     for (const [screen, suffix] of [['hub', ''], ['year-2027', yearPath]] as const) {
-      for (const [mode, route] of [['frozen', gallery], ['live', hub]] as const) {
+      for (const [mode, route] of [['frozen', galleryOrigin + gallery], ['live', hub]] as const) {
         test(`Reports ${mode} ${screen} ${locale} ${theme}`, async ({ page }) => {
           const c = catalogue(locale);
           if (mode === 'live') {
@@ -202,7 +203,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       ['', '.reports-feature'], [yearPath, '.reports-cover h1'],
       ['/career', '.reports-summary h2'], ['/love-marriage', '.reports-summary h2'],
       ['/money', '.reports-summary h2'], ['/health', '.reports-summary h2'],
-      ['/numerology', '.reports-area h2'], ['/western', '.reports-area h2'],
+      ['/numerology', '.tools-header h1'], ['/western', '.tools-header h1'],
     ] as const;
     for (const [suffix, ready] of screens) {
       await page.goto(hub + suffix + '?lang=' + locale);
@@ -215,12 +216,12 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await expect(main.getByRole('link', { name: new RegExp(c.reportsWesternTitle) })).toBeVisible();
         await page.getByRole('button', { name: c.reportsAll, exact: true }).click();
         await page.getByRole('button', { name: c.settingsNotifications }).click();
-        const notice = page.getByRole('dialog', { name: c.settingsNotifications });
-        await expect(notice).toContainText(notificationsCatalogue(locale).empty);
+        const notice = page.getByRole('dialog', { name: c.devGalleryAlerts });
+        await expect(notice).toContainText(c.stateNoticeTitle);
         await expect(notice).not.toContainText(unfinished);
         await page.keyboard.press('Escape');
       }
-      await expect(main).not.toContainText(unfinished);
+      if (suffix !== '/numerology' && suffix !== '/western') await expect(main).not.toContainText(unfinished);
     }
   });
 }
@@ -231,8 +232,8 @@ test('numerology explains the disabled module on the hub and report', async ({ p
   await page.goto(hub + '?lang=en');
   await expect(page.getByText(c.reportLiveNumbersOff)).toBeVisible();
   await page.locator('a[href^="/more/reports/numerology"]').click();
-  await expect(page.getByText(c.reportLiveNumbersOff)).toBeVisible();
-  await expect(page.locator('main')).not.toContainText(unfinished);
+  await expect(page.getByRole('heading', { name: c.comingSoon })).toBeVisible();
+  await expect(page.getByRole('heading', { name: c.toolsNumbers })).toBeVisible();
 });
 
 test('year actions copy locally, print locally and link to a prefilled Ask question', async ({ page }) => {
@@ -281,4 +282,12 @@ test('saves, reopens and removes reports on this device for the active profile',
   await page.getByText(c.reportsSaved, { exact: true }).click();
   await saved.getByRole('button', { name: c.reportLiveRemove }).click();
   await expect(saved.getByText(c.reportLiveSavedEmpty)).toBeVisible();
+});
+
+test('gallery report cards link to available pages', async ({ page, request }) => {
+  await page.goto(galleryOrigin + gallery + '?lang=en');
+  for (const slug of ['career', 'love-marriage', 'money', 'health', 'numerology', 'western']) {
+    const href = await page.locator(`a[href^="${gallery}/${slug}?"]`).getAttribute('href');
+    expect((await request.get(new URL(href!, galleryOrigin).href)).ok(), slug).toBe(true);
+  }
 });

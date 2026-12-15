@@ -82,9 +82,7 @@ it('projects the engine positions, nakshatra, pada and qualitative strengths for
     for (const placement of chart!.placements) {
       const id = placement.key.toLowerCase() as keyof typeof expected.grahas;
       const p = expected.grahas[id];
-      const signDegrees = p.longitude % 30;
       expect(placement).toMatchObject({
-        degree: { deg: Math.floor(signDegrees), min: Math.floor((signDegrees % 1) * 60) },
         name: label('vedic/planets/catalog.yaml#grahas/' + id, 'en'),
         sign: { number: p.sign },
         house: p.house,
@@ -187,10 +185,7 @@ it('withholds unapproved copy, date pins outside test and Lagna for unknown birt
     expect(p.house).toBeNull();
     expect(p.nakshatra).toEqual(expect.any(String));
     expect(p.pada).toBeGreaterThanOrEqual(1);
-    expect(p.degree.deg).toBeGreaterThanOrEqual(0);
-    expect(p.degree.deg).toBeLessThan(30);
-    expect(p.degree.min).toBeGreaterThanOrEqual(0);
-    expect(p.degree.min).toBeLessThan(60);
+    expect(p).not.toHaveProperty('degree');
     if (p.key === 'Rahu' || p.key === 'Ketu') expect(p.dignity.tone).toBeNull();
     else expect(p.dignity.tone).toMatch(/^(Supportive|Steady|Take care)$/);
   }
@@ -223,3 +218,14 @@ it.each(['kn', 'hi'] as const)(
     ).toBe(true);
   },
 );
+
+it('shows qualitative strengths and distinct planet copy for Asha on December 9', async () => {
+  const { chart } = await buildChart(asha, 'en', approved, true, 'test', null, new Date('2026-12-09T13:20:00Z'));
+  expect(chart?.strengths).toHaveLength(3);
+  expect(chart?.strengths.every(strength => ['Supportive', 'Steady'].includes(strength.label ?? ''))).toBe(true);
+  const { placements } = chart!;
+  const lines = placements.flatMap(planet => planet.text ?? []);
+  expect(lines.length).toBeGreaterThan(1);
+  expect(new Set(lines).size).toBe(lines.length);
+  expect(lines.filter(line => line.includes('advice from a teacher'))).toHaveLength(1);
+});

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { clockFormatter, catalogue, type Locale } from '@bhava360/i18n';
 import { GlyphIcon, ProfileSwitcher, Sheet } from '@bhava360/ui';
 import { useNotifications } from '../notifications/sheet';
 import { onboardingLinks } from '../welcome/navigation';
@@ -41,9 +41,9 @@ export function DayGallery({ locale, models, state, initialArea, story }: {
     dateStyle: 'full', timeZone: 'Asia/Kolkata',
   }).format(date);
   const formattedDay = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
-    weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata',
+    weekday: locale === 'hi' ? 'long' : 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata',
   }).format(date);
-  const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: 'numeric', timeZone: 'Asia/Kolkata' }).format(date);
+  const time = clockFormatter(locale, { timeZone: 'Asia/Kolkata' }).format(date);
   const galleryProfiles = profiles.map((profile, index) => ({
     ...profile,
     relation: [c.peopleSelf, c.peoplePartner, c.peopleSibling, c.peopleChild, c.peopleFriend][index],
@@ -97,8 +97,8 @@ export function DayGallery({ locale, models, state, initialArea, story }: {
         share={area ? () => setOverlay('share') : undefined}
         remind={area && model.day?.verdict ? {
           label: fill(c.homeV14RemindOn, {
-            day: new Intl.DateTimeFormat(locale, { weekday: locale === 'kn' ? 'long' : 'short', timeZone: 'UTC' }).format(new Date('2026-12-09T12:00:00Z')),
-            time: new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date('2026-12-09T03:30:00Z')),
+            day: new Intl.DateTimeFormat(locale, { weekday: locale !== 'en' ? 'long' : 'short', timeZone: 'UTC' }).format(new Date('2026-12-09T12:00:00Z')),
+            time: clockFormatter(locale, { timeZone: 'Asia/Kolkata' }).format(new Date('2026-12-09T03:30:00Z')),
           }),
           onClick: () => setOverlay('reminder'),
         } : undefined} />

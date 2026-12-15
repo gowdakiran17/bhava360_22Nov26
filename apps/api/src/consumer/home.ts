@@ -1,10 +1,10 @@
 import { horaryOptions } from './horary';
 import { reviewedHomeFestival } from './home-festivals';
 import { homeAreaDay, type HomeAreaTrace, type HomeOptions } from './home-life-areas';
-import { homeTodayCalendar, overlaps, permitsPersonalTiming, publicSegments, todayCopy } from './home-today';
+import { homeTodayCalendar, overlaps, permitsPersonalTiming, homeDayTone, publicSegments, todayCopy } from './home-today';
 import { buildDasha } from './dasha';
 import { buildTransits } from './transits';
-import { panchangYogaName, traditionalDayWindows } from './panchang';
+import { clearAmritKalam, panchangYogaName, traditionalDayWindows } from './panchang';
 import { planningDayAnchor } from './planning-calendar';
 import { birthEpoch, calendarDate, calendarWindow, localDayBounds, resolveBirth } from '@bhava360/core';
 import { catalogue, type HomeArea, type Locale } from '@bhava360/i18n';
@@ -272,7 +272,7 @@ export async function buildHome(
         < Math.abs(Date.parse(closest.startUtc) - Date.parse(preferred.startUtc)) ? range : closest, null)
     : null;
   const weekday = localDayBounds(instantUtc, timeZone).weekday;
-  const mondayOffset = weekday - 1;
+  const mondayOffset = (weekday + 6) % 7;
   const weekDates = Array.from({ length: 7 }, (_, index) => localDayBounds(instantUtc, timeZone, index - mondayOffset).date);
   const clock = new Date(instantUtc);
   const [homeCalendar, dasha, saturn, sky, weekDays] = kind === 'day'
@@ -281,9 +281,12 @@ export async function buildHome(
         profile.timePrecision === 'unknown' ? null : buildDasha(profile, locale, approved, true, environment, null, clock),
         buildTransits(profile, 'sade-sati', locale, approved, true, environment, null, clock, undefined, true),
         buildTransits(profile, 'sky', locale, approved, true, environment, null, clock, undefined, true),
-        Promise.all(weekDates.map(async date => month?.days.find(item => item.date === date && item.tone) ?? {
-          date, tone: (await planningDayAnchor(profile, date)).dayTone,
-        })),
+        Promise.all(weekDates.map(async date => ({
+          date,
+          tone: homeDayTone(date === localDate ? today : (await getConsumerTodayFacts(profile.id, {
+            ...natal, timingCity, localDate: date,
+          })).today),
+        }))),
       ])
     : [null, null, null, null, null] as const;
   const saturnFeed = saturn?.feed?.view === 'sade-sati' ? saturn.feed : null;
@@ -313,7 +316,8 @@ export async function buildHome(
     const unique = (ranges: { startUtc: string; endUtc: string }[]) =>
       [...new Map(ranges.filter(inDay).map(range => [range.startUtc, range])).values()];
     return {
-      amrit: unique(samples.map(sample => sample.amritKalam)),
+      amrit: clearAmritKalam(unique(samples.map(sample => sample.amritKalam)),
+        [...(p.windows ? [p.windows.rahuKaal] : []), ...p.durmuhurta]),
       vishti: unique(samples.flatMap(sample => sample.karanas.filter(karana => karana.name.toLowerCase() === 'vishti')
         .map(({ startUtc, endUtc }) => ({ startUtc, endUtc })))),
       starChanges: changes,
@@ -435,34 +439,52 @@ export async function buildHome(
     ).longitude / 30);
     moonUncertain = moonSignAt('00:00') !== moonSignAt('23:59');
   }
+  let businessWeek: { mercuryDay?: string; amavasyaDay?: string } | undefined;
+  if (kind === 'day' && homeOptions?.area === 'business' && weekDays) {
+    const port = await getSwissEphemeris();
+    const dates = weekDays.map(row => ({ ...row, noon: resolveBirth(row.date, '12:00', timeZone) }));
+    const direct = dates.every(({ noon }) =>
+      port.longitude(birthEpoch(noon, timeZone, 'known').jdUt, 'mercury', 'lahiri').speed > 0);
+    const mercury = direct && dates.find(row => row.date >= localDate && row.tone === 'Supportive');
+    const amavasya = approvedRules.has('vedic.panchang.amavasya') && dates.find(({ noon }) => {
+      const day = calendarEngine.computePanchang({ ...timingCity, instantUtc: noon });
+      return day.tithi.number === 30;
+    });
+    businessWeek = { mercuryDay: mercury ? mercury.noon : undefined, amavasyaDay: amavasya ? amavasya.noon : undefined };
+  }
   const c = catalogue(locale);
-  const lifeArea = kind === 'day' && homeOptions ? homeAreaDay({
-    options: homeOptions, day: p, today, vishti, next: homeCalendar?.nextStartDay ?? null, locale, environment,
-    instantUtc, timeZone, hasBirthTime: profile.timePrecision !== 'unknown', sadeSati: !moonUncertain && !!saturnFeed?.phase,
-    moonUncertain,
-    child: homeOptions.child === true,
-    trace: homeOptions.trace,
-    weekDays,
-    festivals: [...(homeCalendar?.todayFestivals ?? []), ...(homeCalendar?.upcomingFestivals ?? [])],
-    familyNames: familyQuestionNames(homeOptions.family ?? [], localDate),
-    mainLord: active.find(period => period.level === 'maha')?.lord,
-    subLord: active.find(period => period.level === 'antar')?.lord,
-    saturnPhase: moonUncertain ? null : saturnFeed?.phase,
-    jupiterSupport: !moonUncertain && jupiter?.direction === 'support',
-    jupiterUntil: jupiter?.until ?? undefined,
-  }) : undefined;
-  const familyRows = kind === 'day' && homeOptions?.area === 'family' ? Promise.all((homeOptions.family ?? []).map(async person => {
+  const family = kind === 'day' && homeOptions?.area === 'family' ? await Promise.all((homeOptions.family ?? []).map(async person => {
     const { dayTone: tone } = await planningDayAnchor(person, calendarDate({ instantUtc, timeZone: person.timeZone }));
     const note = tone === 'Supportive' ? c.homeV14FamilyNoteSupportive : tone === 'Steady' ? c.homeV14FamilyNoteSteady
       : tone === 'Take care' ? c.homeV14FamilyNoteCare : c.homeV14FamilyNoteGeneral;
     return { id: person.id, name: person.name, relation: person.relation, tone, note };
   })) : undefined;
+  const eveningStar = kind === 'day' && homeOptions?.area === 'family' && p.sunsetUtc
+    ? calendarEngine.computePanchang({ ...timingCity, instantUtc: p.sunsetUtc }).nakshatra : undefined;
+  const lifeArea = kind === 'day' && homeOptions ? homeAreaDay({
+    options: homeOptions, day: p, today, vishti, next: homeCalendar?.nextStartDay ?? null, locale,
+    instantUtc, timeZone, hasBirthTime: profile.timePrecision !== 'unknown', sadeSati: !moonUncertain && !!saturnFeed?.phase,
+    moonUncertain,
+    child: homeOptions.child === true,
+    trace: homeOptions.trace,
+    familyNames: familyQuestionNames(homeOptions.family ?? [], localDate),
+    familyTones: family,
+    eveningStar,
+    nextHasBoth: homeCalendar?.nextHasBoth,
+    mainLord: active.find(period => period.level === 'maha')?.lord,
+    saturnPhase: moonUncertain ? null : saturnFeed?.phase,
+    jupiterSupport: !moonUncertain && jupiter?.direction === 'support',
+    jupiterUntil: jupiter?.until ?? undefined,
+    businessWeek,
+    weekDays,
+    festivals: [...(homeCalendar?.todayFestivals ?? []), ...(homeCalendar?.upcomingFestivals ?? [])],
+  }) : undefined;
   const area = lifeArea?.area;
   const areaPhrase = area && rephrase('area-day:' + area, [c[`homeV14Ai${areaLabels[area]}`]], {
     areaLabels: [c[`homeV14Chip${areaLabels[area]}`]],
     tone: lifeArea?.tone,
   });
-  const [areas, phrased, phrasedArea, family] = await Promise.all([
+  const [areas, phrased, phrasedArea] = await Promise.all([
     Promise.all(
       content.areas.map(async (a) => {
         const area = label('life-areas/catalog.yaml#' + a.area, locale);
@@ -480,7 +502,6 @@ export async function buildHome(
       tone: kind === 'day' ? (await planningDayAnchor(profile, localDate)).dayTone : periodTone,
     }),
     areaPhrase,
-    familyRows,
   ]);
   const festival = lifeArea && environment === 'test' ? reviewedHomeFestival(p, calendarEngine, profile, homeCalendar?.todayFestivals ?? [], approvedRules, locale) : undefined;
   return {
@@ -530,7 +551,7 @@ export async function buildHome(
       ahead: upcoming.map(({ date, tone }) => ({ date, tone, text: highlights.find(item => item.date === date)?.text ?? '' })),
       month: month ? { days: month.days, events } : null,
       times: {
-        traditional: traditionalDayWindows(p.windows),
+        traditional: traditionalDayWindows(p.windows, p.civilWeekday),
         good: lifeArea
           ? profile.timePrecision === 'unknown' ? [] : lifeArea.windows
             .filter(window => window.tone === 'Supportive' && (!lifeArea.best || !overlaps(window, lifeArea.best)))
@@ -577,8 +598,8 @@ export async function buildHome(
                 ),
               )
             : null,
-        tithi: { name: publicTerm(p.tithi.name), until: p.tithi.endUtc },
-        nextTithi: { name: publicTerm(p.nextTithi.name), until: p.nextTithi.endUtc },
+        tithi: { name: publicTerm(p.tithi.name), until: p.tithi.endUtc, paksha: p.tithi.paksha, number: p.tithi.number },
+        nextTithi: { name: publicTerm(p.nextTithi.name), until: p.nextTithi.endUtc, paksha: p.nextTithi.paksha, number: p.nextTithi.number },
         nakshatra: {
           name: publicTerm(p.nakshatra.name),
           from: p.nakshatra.startUtc,
@@ -592,6 +613,10 @@ export async function buildHome(
         },
         yoga: { name: panchangYogaName(p.yoga.name, locale), from: p.yoga.startUtc, ...(kind === 'day' && { until: p.yoga.endUtc }) },
         ...(kind === 'day' && { karana: { name: publicTerm(p.karana.name), until: p.karana.endUtc } }),
+        abhijitExcluded: p.civilWeekday === 3,
+        nextSunriseUtc: p.nextSunriseUtc,
+        sunriseYoga: { name: panchangYogaName(p.sunriseYoga.name, locale), until: p.sunriseYoga.endUtc },
+        nextYoga: p.nextYoga && { name: panchangYogaName(p.nextYoga.name, locale), until: p.nextYoga.endUtc },
         rise: p.sunriseUtc,
         set: p.sunsetUtc,
       },

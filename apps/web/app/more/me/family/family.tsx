@@ -1,5 +1,10 @@
 'use client';
+import { profileLimit } from '../profile';
 
+
+import { rememberLocale } from '../../locale';
+
+import { StateLink, StateMessage } from '../../../global-states';
 import { localizedDateTime } from '../../../../lib/time-range';
 
 import { consumerFetch } from '../../../../lib/consumer-fetch';
@@ -37,6 +42,7 @@ export function Family({ locale, add = false }: { locale: Locale; add?: boolean 
   const [query, setQuery] = useState('');
   const [place, setPlace] = useState<PlaceSelection>();
   const [error, setError] = useState('');
+  const [capReached, setCapReached] = useState(false);
   const [actionError, setActionError] = useState('');
   const [pending, setPending] = useState(false);
   const [saved, setSaved] = useState<Profile>();
@@ -121,6 +127,10 @@ export function Family({ locale, add = false }: { locale: Locale; add?: boolean 
       setChoiceRequired(false);
       setSaved(profile);
     } catch (failure) {
+      if (failure instanceof ConsumerError && failure.key === 'profileCap') {
+        setCapReached(true);
+        return;
+      }
       if (failure instanceof ConsumerError && failure.key === 'chooseTime') {
         setChoiceRequired(true);
         return;
@@ -154,7 +164,7 @@ export function Family({ locale, add = false }: { locale: Locale; add?: boolean 
   return (
     <main className="phone-shell people" lang={locale}>
       <header className="people-bar">
-        <a href={href('/more/me')}>‹ {c.meTitle}</a>
+        <a href={href('/more/me')}><span aria-hidden="true">‹ </span>{c.meTitle}</a>
         <span className="people-brand">
           Bhava<em>360</em>
         </span>
@@ -162,11 +172,11 @@ export function Family({ locale, add = false }: { locale: Locale; add?: boolean 
           {(['en', 'kn', 'hi'] as const).map((language, index) => (
             <a
               key={language}
-              href={'?lang=' + language}
-              lang={language}
+              href={'?lang=' + language + (add ? '&add=1' : '&manage=1')}
+              onClick={() => rememberLocale(language, { clearOverride: false })}
               aria-current={language === locale ? 'page' : undefined}
             >
-              {['EN', 'ಕನ್ನಡ', 'हिंदी'][index]}
+              {[c.english, c.kannada, c.hindi][index]}
             </a>
           ))}
         </nav>
@@ -193,7 +203,11 @@ export function Family({ locale, add = false }: { locale: Locale; add?: boolean 
         )}
         {auth === 'in' && (
           <>
-            <ul className="people-profiles people-card">
+            {profiles.length === 1 && profiles[0]?.relation === 'self' &&
+              <StateMessage icon="family" title={c.stateFamilyTitle} body={c.stateFamilyBody}>
+                <StateLink href="#family-profile-form">{c.stateAdd}</StateLink>
+              </StateMessage>}
+            <ul id="manage-profiles" className="people-profiles people-card">
               {profiles.map((row) => {
                 const relation =
                   relationLabels[row.relation as keyof typeof relationLabels];
@@ -394,7 +408,7 @@ export function Family({ locale, add = false }: { locale: Locale; add?: boolean 
       />
       <Sheet
         open={!!sheet}
-        title={sheet ? c[sheet] : ''}
+        title={sheet === 'meEditBirth' && editing ? c.stateEdit.replace('{name}', () => editing.display_name) : sheet ? c[sheet] : ''}
         closeLabel={c.closeSheet}
         onClose={() => setSheet(undefined)}
       >
@@ -419,6 +433,15 @@ export function Family({ locale, add = false }: { locale: Locale; add?: boolean 
             <p>{c.meLaneFamilyInvite}</p>
             <a href="#family-profile-form" onClick={() => setSheet(undefined)}>{c.addProfile}</a>
           </> : <p>{c.meLaneFamilyRemove}</p>}
+      </Sheet>
+      <Sheet open={capReached} title={c.settingsProfiles} closeLabel={c.closeSheet} onClose={() => setCapReached(false)}>
+        <StateMessage icon="family" title={c.stateLimitTitle.replace('{count}', new Intl.NumberFormat(locale).format(profileLimit))}
+          body={c.stateLimitBody.replace('{count}', new Intl.NumberFormat(locale).format(profileLimit))}>
+          <button type="button" className="global-state-link" onClick={() => {
+            setCapReached(false);
+            document.getElementById('manage-profiles')?.scrollIntoView();
+          }}>{c.stateManage}</button>
+        </StateMessage>
       </Sheet>
     </main>
   );

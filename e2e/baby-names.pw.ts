@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { execFile } from 'node:child_process';
@@ -8,7 +9,7 @@ import { mkdir } from 'node:fs/promises';
 import { brandsNamesCopy, catalogue } from '../packages/i18n/src';
 import { sharePreview } from '../apps/web/app/more/baby-names/sample';
 
-const route = '/dev/gallery/baby-names';
+const route = galleryOrigin + '/dev/gallery/baby-names';
 const liveRoute = '/more/baby-names';
 const dir = 'artifacts/screens/S11';
 const phone = { width: 390, height: 844 };
@@ -246,7 +247,7 @@ test('Baby names keeps unsupported input, saving, filters and sharing on the sam
   await expect(dialog.getByRole('status')).toHaveText(c.namesCopied);
   const clipboard = await page.evaluate(() => navigator.clipboard.readText());
   expect(clipboard).toBe(sharePreview('en', true));
-  const kannada = catalogue('kn').kannada;
+  const kannada = c.kannada;
   await dialog.getByRole('button', { name: kannada, exact: true }).click();
   await expect(dialog.locator('.names-preview')).toHaveAttribute('lang', 'kn');
   await dialog.getByRole('switch', { name: c.namesIncludeMeanings }).click();
@@ -340,7 +341,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       });
       const prefix = `artifacts/screens/LIVE-09/${locale}-${theme}`;
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.goto(liveRoute + lang);
+      await page.goto(liveRoute + lang + '&view=saved');
       await expect(page.locator('a.names-row')).toContainText(kabir.name);
       await capture(page, prefix, 'input');
       await page.getByRole('radio', { name: c.namesDue }).check();
@@ -635,7 +636,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         return route.fulfill({ status: 404 });
       });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.goto(liveRoute + '?lang=' + locale);
+      await page.goto(liveRoute + '?lang=' + locale + '&view=saved');
       await expect(page.getByText(c.namesChildExplanation)).toBeVisible();
       await expect(page.getByRole('button', { name: c.namesLiveAddChild })).toBeVisible();
       const sheet = page.getByRole('dialog', { name: c.birthPreview });
@@ -671,13 +672,13 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await expect(submit).toBeDisabled();
 
       await sheet.getByText(c.peopleUnknown, { exact: true }).click();
-      for (const picker of [hour, minute, meridiem]) await expect(picker).toBeDisabled();
+      for (const picker of locale === 'en' ? [hour, minute, meridiem] : [hour, minute]) await expect(picker).toBeDisabled();
       await expect(submit).toBeEnabled();
       await sheet.getByText(c.peopleExact, { exact: true }).click();
       await expect(submit).toBeDisabled();
-      await hour.selectOption('2');
+      await hour.selectOption(locale === 'en' ? '2' : '14');
       await minute.selectOption('0');
-      await meridiem.selectOption('PM');
+      if (locale === 'en') await meridiem.selectOption('PM');
       await checkbox.uncheck();
       await expect(submit).toBeDisabled();
       await checkbox.check();
@@ -702,7 +703,7 @@ test('LIVE-09 Baby names shows sign-in, empty, and retry states without sample d
   await page.route('**/consumer/profiles', async (route) => route.fulfill({
     json: [{ id: 'asha', display_name: 'Asha', relation: 'self' }],
   }));
-  await page.goto(liveRoute + '?lang=en');
+  await page.goto(liveRoute + '?lang=en&view=saved');
   await expect(page.getByRole('link', { name: c.signIn })).toBeVisible();
   await expect(page.getByText(c.namesBirthDate, { exact: true })).toHaveCount(0);
   state = 'error';

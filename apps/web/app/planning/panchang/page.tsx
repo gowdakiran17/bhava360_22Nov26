@@ -1,5 +1,5 @@
 import { cookies, headers } from 'next/headers';
-import { resolveLocale } from '../../../lib/locale';
+import { resolvePageLocale } from '../../../lib/locale';
 import { LivePanchang } from './live';
 
 export default async function PanchangPage({
@@ -13,7 +13,7 @@ export default async function PanchangPage({
     headers(),
   ]);
   const queryLocale = typeof lang === 'string' ? lang : undefined;
-  const locale = resolveLocale(
+  const locale = resolvePageLocale(
     queryLocale,
     cookieStore.get('bhava-lang')?.value,
     requestHeaders.get('accept-language') ?? '',

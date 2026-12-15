@@ -45,7 +45,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const [asha] = await mockSession(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    await page.goto(`/chart/details?lang=en&date=${date}`);
+    await page.goto(`/chart/details?view=interpretation&lang=en&date=${date}`);
     await expect(page.getByRole('heading', { name: copy.interpretationTitle })).toBeVisible();
     const cards = page.locator('.details-planets .card');
     await expect(cards).toHaveCount(9);
@@ -76,7 +76,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
 test('switches to Ravi and keeps only available placements for Dev', async ({ page }) => {
   const [, ravi, dev] = await mockSession(page);
-  await page.goto(`/chart/details?lang=en&date=${date}`);
+  await page.goto(`/chart/details?view=interpretation&lang=en&date=${date}`);
   await page.getByRole('button', { name: 'Asha · ' + c.dsSwitch }).click();
   await page.getByRole('button', { name: 'Ravi', exact: true }).click();
   await expect(page.locator('.details-planets .card').first()).toContainText(ravi.feed!.planets[0].houseLine!);

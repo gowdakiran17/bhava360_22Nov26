@@ -1,3 +1,4 @@
+import { sampleClock } from '../../lib/time-range';
 import type { Locale } from '@bhava360/i18n';
 import { activities, type Copy, type PlannerData } from './data';
 export const bestDates = [
@@ -93,6 +94,7 @@ export function datePart(
 }
 
 export function samplePlanner(c: Copy, locale: Locale): PlannerData {
+  const clock = (value: string) => sampleClock(locale, value);
   return {
     detail: c.sampleHeroDate,
     monthTitle: c.sampleMonthSubtitle,
@@ -107,7 +109,7 @@ export function samplePlanner(c: Copy, locale: Locale): PlannerData {
         day,
         title: c[title],
         text: c[text],
-        windows,
+        windows: windows.map(clock),
       })),
     },
     care: careDates.map(([date, title, text]) => ({
@@ -117,14 +119,14 @@ export function samplePlanner(c: Copy, locale: Locale): PlannerData {
     })),
     times: todayTimes.map(([title, time, note, kind]) => ({
       title: c[title],
-      time,
+      time: clock(time),
       note: c[note],
       kind,
     })),
     lightTitle: c.plannerLightDay,
     lightNote: c.plannerLightNote,
-    rise: '6:27 AM',
-    set: '5:52 PM',
+    rise: clock('6:27 AM'),
+    set: clock('5:52 PM'),
     reminder: c.plannerAddMineText,
     datePart: (day, format) => datePart(locale, day, format),
     day: (day) =>
@@ -135,10 +137,10 @@ export function samplePlanner(c: Copy, locale: Locale): PlannerData {
             reading: c.plannerReading,
             ai: true,
             fits: activities.slice(0, 5),
-            windows: bestDates[0].windows,
+            windows: bestDates[0].windows.map(clock),
             avoid: dayAvoid.map(([key, time]) => ({
               title: c[key],
-              time,
+              time: clock(time),
               note: c.plannerNotIdeal,
               kind: 'care',
             })),

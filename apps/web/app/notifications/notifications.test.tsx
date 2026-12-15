@@ -77,3 +77,20 @@ describe('in-app notices', () => {
     expect(recordNotices(cleared, [], +now + 63 * 86_400_000)).toEqual({});
   });
 });
+
+it('shows a single notice per observance for Asha on December 16 and 20', () => {
+  const festivals: NoticeFeeds['festivals'] = [{
+    ...meta, city: 'Bengaluru', name: 'Asha', month: '2026-12',
+    feed: { festivals: [
+      { id: 'dhanu', date: '2026-12-16', startUtc: '2026-12-16T05:00:00Z', endUtc: undefined, parana: undefined },
+      { id: 'sankranti', date: '2026-12-16', startUtc: '2026-12-16T05:00:00Z', endUtc: undefined, parana: undefined },
+      { id: 'ekadashi', date: '2026-12-20', startUtc: '2026-12-19T16:39:00Z', endUtc: undefined, parana: undefined },
+      { id: 'mokshada', date: '2026-12-20', startUtc: '2026-12-19T16:39:00Z', endUtc: undefined, parana: undefined },
+    ] },
+  }];
+  const items = noticeItems('asha', 'en', { festivals }, off, new Date('2026-12-09T13:20:00Z'), true);
+  expect(items.map(({ date, title }) => [date, title])).toEqual([
+    ['2026-12-16', 'Dhanu Sankranti · Dhanurmasa begins'],
+    ['2026-12-20', 'Mokshada Ekadashi · Gita Jayanti'],
+  ]);
+});

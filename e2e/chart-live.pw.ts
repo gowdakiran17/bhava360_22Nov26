@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { consumerStorageKey } from '../apps/web/lib/consumer-device';
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
@@ -14,7 +15,7 @@ const origin = 'http://127.0.0.1:3215';
 
 function geometry(page: Page) {
   return page
-    .locator('.hero, .kundali-grid, .bottom-nav')
+    .locator('.kundali-grid, .bottom-nav')
     .evaluateAll((elements) =>
       elements.map((element) => {
         const { width, height, x } = element.getBoundingClientRect();
@@ -131,12 +132,12 @@ test('live Chart uses the engine through the proxy and rejects an older profile 
     for (const theme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
       await page.reload();
-      await expect(page.locator('.hero-copy p')).toHaveText(/20 Jan 1999/);
+      await expect(page.getByRole('heading', { name: c.navChart, level: 1 })).toBeVisible();
       await expect(
         page.locator('.kundali-cell[data-rising="true"] .sign-name'),
       ).toHaveText(c[`chartShort${ashaData.chart!.lagna!.sign.key}`]);
       await expect(page.locator('.kundali-cell')).toHaveCount(12);
-      await expect(page.locator('.planet-list article')).toHaveCount(9);
+      await expect(page.locator('.chart-key-signs > div')).toHaveCount(4);
       await expect(page.getByTestId('AIBadge')).toHaveCount(0);
       await page.evaluate(() => document.fonts.ready);
 
@@ -145,7 +146,7 @@ test('live Chart uses the engine through the proxy and rejects an older profile 
         colorScheme: theme,
         reducedMotion: 'reduce',
       });
-      await gallery.goto('/dev/gallery/chart?lang=en');
+      await gallery.goto(galleryOrigin + '/dev/gallery/chart?lang=en');
       await gallery.evaluate(() => document.fonts.ready);
       await expect(gallery.locator('.kundali-cell')).toHaveCount(12);
       expect((await geometry(page)).map(({ width }) => width)).toEqual((await geometry(gallery)).map(({ width }) => width));
@@ -160,23 +161,15 @@ test('live Chart uses the engine through the proxy and rejects an older profile 
       expect(
         (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
       ).toEqual([]);
-      await page.locator('.chart-chips').getByRole('button', { name: /Venus/ }).click();
-      const venus = page.getByRole('dialog', { name: c.chartVenusTitle });
-      await expect(venus).toContainText(c.chartMeaning);
-      await expect(venus).not.toContainText(c.comingSoon);
-      await expect(venus).toContainText(c.chartActive);
-      await expect(venus).not.toContainText(c.chartAddBirthTime);
-      await expect(venus.getByTestId('AIBadge')).toHaveCount(0);
-      await page.keyboard.press('Escape');
-      await page.locator('.chart-chips').getByRole('button', { name: /Jupiter/ }).click();
-      await expect(page.getByRole('dialog')).toContainText(c.chartActiveMain);
+      await page.locator('.kundali-cell[data-rising="true"]').click();
+      await expect(page.getByRole('dialog').locator('.house-number')).toHaveText('1');
       await page.keyboard.press('Escape');
       const cached = await page.evaluate(key => localStorage.getItem(key), consumerStorageKey);
       expect(cached).toBeTruthy();
       expect(cached).not.toMatch(/"birth(?:Date|Time|InstantUtc)":/);
     }
     const ashaPlacements = await page
-      .locator('.planet-list article strong')
+      .locator('.chart-key-signs dd')
       .allTextContents();
 
     await page.unroute(chartPath);
@@ -200,7 +193,8 @@ test('live Chart uses the engine through the proxy and rejects an older profile 
       .click();
     await expect.poll(() => requests).toBeGreaterThanOrEqual(2);
     await expect(page.locator('.planet-list')).toHaveCount(0);
-    await expect(page.locator('.hero-copy p')).not.toHaveText(c.chartBorn);
+    await expect(page.locator('.state-loading-chart')).toBeVisible();
+    await expect(page.getByRole('main')).not.toContainText(c.chartBorn);
     releaseOldResponse?.();
 
     const raviData: ChartDTO = await (
@@ -211,9 +205,9 @@ test('live Chart uses the engine through the proxy and rejects an older profile 
     await expect(
       page.locator('.kundali-cell[data-rising="true"] .sign-name'),
     ).toHaveText(c[`chartShort${raviData.chart!.lagna!.sign.key}`]);
-    await expect(page.locator('.planet-list article')).toHaveCount(9);
+    await expect(page.locator('.chart-key-signs > div')).toHaveCount(4);
     expect(
-      await page.locator('.planet-list article strong').allTextContents(),
+      await page.locator('.chart-key-signs dd').allTextContents(),
     ).not.toEqual(ashaPlacements);
   } finally {
     releaseOldResponse?.();

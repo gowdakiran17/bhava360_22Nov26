@@ -1,6 +1,6 @@
 'use client';
 
-import webPackage from '../../package.json';
+import { versionLabel } from './version';
 
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -25,11 +25,7 @@ import { AccountStatus } from './account-status';
 import type { AccountStatus as StatusValue } from './account';
 import './more.css';
 
-const languages = {
-  en: catalogue('en').english,
-  kn: catalogue('kn').kannada,
-  hi: catalogue('hi').hindi,
-};
+const languages = { en: 'english', kn: 'kannada', hi: 'hindi' } as const;
 
 type TileProps = {
   art: TileArtName;
@@ -88,7 +84,7 @@ function Tile({
   );
 }
 
-function FeedbackForm({ locale }: { locale: Locale }) {
+export function FeedbackForm({ locale }: { locale: Locale }) {
   const c = catalogue(locale);
   const [status, setStatus] = useState('');
   function save(event: FormEvent<HTMLFormElement>) {
@@ -305,11 +301,10 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
             {(Object.keys(languages) as Locale[]).map((code) => (
               <Chip
                 key={code}
-                lang={code}
                 selected={code === (pendingLocale ?? locale)}
                 onClick={() => changeLocale(code)}
               >
-                {languages[code]}
+                {c[languages[code]]}
               </Chip>
             ))}
           </div>
@@ -354,7 +349,7 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
               <span className="more-support-copy">
                 <strong>{c.moreAbout}</strong>
                 <span className="more-description">
-                  {c.moreLaneVersion.replace('{version}', webPackage.version)}
+                  {versionLabel(locale)}
                 </span>
               </span>
               <GlyphIcon name="chev" size={16} />
@@ -379,7 +374,7 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
       >
         {sheet === c.moreAbout && <>
           <p>{c.moreLaneAbout}</p>
-          <p>{c.moreLaneVersion.replace('{version}', webPackage.version)}</p>
+          <p>{versionLabel(locale)}</p>
         </>}
         {sheet === c.moreHelp && <>
           <p>{c.moreLaneHelp}</p>

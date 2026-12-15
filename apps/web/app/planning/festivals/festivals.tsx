@@ -38,6 +38,13 @@ function eventKind(id: LiveEvent['id']) {
 function festivalTime(event: LiveEvent, locale: Locale, timeZone: string) {
   const format = localizedDateTime(locale, { hour: 'numeric', minute: '2-digit', timeZone });
   const start = format(new Date(event.startUtc));
+  const c = catalogue(locale);
+  if (event.id === 'sankashti')
+    return c.homeSankashtiMoonrise.replace('{date}', civilDate(locale, event.date, { weekday: 'short', day: 'numeric', month: 'short' }))
+      .replace('{time}', start);
+  if ((event.id === 'datta' || event.id === 'purnima-fast') && event.endUtc)
+    return c.homeFullMoonEnds.replace('{date}', localizedDateTime(locale, { timeZone, weekday: 'short', day: 'numeric', month: 'short' })(new Date(event.endUtc)))
+      .replace('{time}', format(new Date(event.endUtc)));
   return event.endUtc ? timeRangeFormatter(locale, timeZone)({ startUtc: event.startUtc, endUtc: event.endUtc }, true) : start;
 }
 import './festivals.css';
@@ -47,6 +54,10 @@ type Copy = ReturnType<typeof catalogue>;
 type FestivalKey =
   Extract<keyof Copy, `festivals${string}`> extends `festivals${infer Key}` ? Key : never;
 type Text = (key: FestivalKey) => string;
+
+function festivalCity(city: string | undefined, bengaluru: string) {
+  return city === 'Bengaluru' ? bengaluru : city;
+}
 type Detail = 'Vivah' | 'Mokshada';
 type Open = { tithi: true } | { eclipses: true } | { detail: Detail } | { placeholder: string } | { event: LiveEvent };
 
@@ -98,7 +109,7 @@ function Month({
   const month = data?.month ?? '';
   const monthTitle = sample ? t('Month') : month
     ? civilDate(locale, month + '-01', { month: 'long', year: 'numeric' }) : c.panNoData;
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: locale === 'hi' ? 'long' : 'short', timeZone: 'UTC' });
   const weekdays = Array.from({ length: 7 }, (_, i) => weekday.format(Date.UTC(2026, 10, 30 + i)));
   const firstDay = month ? new Date(month + '-01T00:00:00Z') : null;
   const offset = firstDay ? (firstDay.getUTCDay() + 6) % 7 : sample ? 1 : 0;
@@ -127,7 +138,7 @@ function Month({
       />
       <section className="festivals-section">
         <h2>{monthTitle}</h2>
-        <p className="festivals-context">{sample ? t('Context') : data?.city ?? c.panNoData}</p>
+        <p className="festivals-context">{sample ? t('Context') : festivalCity(data?.city, c.meBengaluru) ?? c.panNoData}</p>
         <div className="festivals-panel festivals-calendar">
           <div className="festivals-grid">
             {weekdays.map((day, index) => (
@@ -345,7 +356,7 @@ function Reminders({ t, soon, sample, city, pending, profile, calendarProfile, s
           <span className="festivals-icon">
             <GlyphIcon name="pin" size={16} />
           </span>
-          <strong>{sample ? t('Bengaluru') : city ?? pending}</strong>
+          <strong>{sample ? t('Bengaluru') : festivalCity(city, copy.meBengaluru) ?? pending}</strong>
           <GlyphIcon name="chev" size={18} />
         </button>
       </section>
@@ -476,7 +487,7 @@ function LiveDetails({ event, locale, data, t }: {
     ...(event.id === 'christmas' ? [] : [[c.festivalsLiveStarts, time(new Date(event.startUtc))]]),
     ...(event.endUtc ? [[c.festivalsLiveEnds, time(new Date(event.endUtc))]] : []),
     [t('Observed'), day],
-    [t('Region'), data.city],
+    [t('Region'), festivalCity(data.city, c.meBengaluru)],
     ...(event.parana ? [[t('Parana'), timeRangeFormatter(locale, data.timeZone)(event.parana, true)]] : []),
   ];
   return <div className="festivals-details">
@@ -553,12 +564,12 @@ export function Festivals({
   return (
     <main className="phone-shell festivals-shell" lang={locale}>
       <header className="festivals-header">
-        {reminders && (
-          <a href={href(root)} aria-label={c.dsBack}>
+        {(reminders || !sample) && (
+          <a href={href(reminders ? root : '/planning')} aria-label={c.dsBack}>
             <GlyphIcon name="back" size={23} />
           </a>
         )}
-        <h1>{reminders ? t('ReminderTitle') : c.navPlanning}</h1>
+        <h1>{reminders ? c.meFestival : sample ? c.navPlanning : c.festivalsTab}</h1>
         <button
           type="button"
           className="festivals-orb"

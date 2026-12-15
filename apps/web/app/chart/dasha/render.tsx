@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { cookies, headers } from 'next/headers';
-import { resolveLocale } from '../../../lib/locale';
+import { resolvePageLocale } from '../../../lib/locale';
 import { galleryEnabled } from '../../dev/gallery/access';
 import { Dasha } from './dasha';
 import type { DashaSystem } from './display';
@@ -10,7 +10,7 @@ export type DashaSearchParams = Promise<{ lang?: string | string[]; date?: strin
 export async function renderDasha(view: 'timeline' | 'period' | 'events', searchParams: DashaSearchParams) {
   const [query, preferences, requestHeaders] = await Promise.all([searchParams, cookies(), headers()]);
   const lang = Array.isArray(query.lang) ? query.lang[0] : query.lang;
-  const locale = resolveLocale(lang, preferences.get('bhava-lang')?.value, requestHeaders.get('accept-language') ?? '');
+  const locale = resolvePageLocale(lang, preferences.get('bhava-lang')?.value, requestHeaders.get('accept-language') ?? '');
   const selected = query.system ?? 'vimshottari';
   if (selected !== 'vimshottari' && selected !== 'yogini' && selected !== 'chara' && selected !== 'ashtottari' && selected !== 'narayana') return notFound();
   const system: DashaSystem = selected;

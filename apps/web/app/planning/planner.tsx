@@ -21,6 +21,7 @@ import { SessionCheckNotice } from '../signin/session-fallback';
 import { Month, Week } from './month';
 import { Ask, BestDates, Care, GoodTimes, Reminders } from './sections';
 import { Day } from './day';
+import { PlanningLaunchers } from './launchers';
 import './planner.css';
 type Overlay =
   | { kind: 'day'; number: number; date?: string; title: string }
@@ -45,6 +46,7 @@ export function PlannerView({
   loadCalendar,
   initialDate,
   initialWeek = false,
+  showLaunchers = false,
 }: {
   locale: Locale;
   profile?: string;
@@ -63,6 +65,7 @@ export function PlannerView({
   retryDates?: () => void;
   initialDate?: string;
   initialWeek?: boolean;
+  showLaunchers?: boolean;
   loadCalendar?: (query: Record<string, string>, signal: AbortSignal) => Promise<PlannerData>;
 }) {
   const c = catalogue(locale);
@@ -211,7 +214,7 @@ export function PlannerView({
     <div className="home-feed planner">
       <Hero
         greeting={
-          <>
+          showLaunchers ? c.navPlanning : <>
             {c.plannerHero} <em>{c.plannerHeroEm}</em>
           </>
         }
@@ -235,6 +238,8 @@ export function PlannerView({
         }
       />
       <div className="plan-content">
+        {showLaunchers && <PlanningLaunchers locale={locale} upcoming={picks[0]} datePart={data?.datePart} onDay={n => day(n, data)} />}
+        {auth === 'signed-out' && <SignInCard locale={locale} />}
         {sessionFailed && <SessionCheckNotice locale={locale} title={c.homeLiveError} />}
         {!sessionFailed && auth === 'signed-out' && <SignInCard locale={locale} />}
         {auth !== 'signed-out' && <><section>

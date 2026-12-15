@@ -58,7 +58,7 @@ it('renders cached manufacturer bands without profile birth data', () => {
     feed: {
       comfort: null,
       birthStar: null, rising: null, moon: null, birthInstantUtc: undefined, timePrecision: 'known',
-      rows: [{ row: ['Toyota', 'To', 'toyota'], group: 'supportive', star: 'Uttara Phalguni', house: 5, hit: 'cusp' }],
+      rows: [{ row: ['Toyota', 'To', 'toyota'], group: 'supportive', placement: { star: 'Uttara Phalguni', pada: 1, sign: 'Leo', house: 5 }, star: 'Uttara Phalguni', house: 5, hit: 'cusp' }],
       intro: null, aiLine: null, counts: { cars: 68, mobiles: 15 }, detail: null,
     },
   };

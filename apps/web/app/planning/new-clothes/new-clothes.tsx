@@ -41,18 +41,20 @@ export function NewClothes({ locale, keepLocale = false, view, content, place, s
   const openProfiles = () => setSwitching(true);
   const plan = view === 'plan';
   const href = (path: string) => keepLocale ? path + '?lang=' + locale : path;
+  const title = plan ? c.clothesTitle : sample ? c.panTitle : c.planningClothesWhyDays;
   return (
     <main className="phone-shell clothes-shell" lang={locale} data-clothes-view={view}>
       <header className="clothes-header">
-        <a href={href(plan ? '/planning' : '/more')} aria-label={c.dsBack}>
+        <a href={href(plan ? '/planning' : sample ? '/more' : '/planning/new-clothes')} aria-label={c.dsBack}>
           <GlyphIcon name="back" size={17} />
         </a>
-        <h1>{plan ? c.clothesTitle : c.panTitle}</h1>
+        <h1>{title}</h1>
       </header>
 
       <div className="clothes-content">
+        {plan && !sample && <p>{c.planningClothesIntro}</p>}
         {live?.signedOut && <SignInCard locale={locale} />}
-        {live?.state === 'loading' && <Skeleton label={plan ? c.clothesTitle : c.panTitle} />}
+        {live?.state === 'loading' && <Skeleton label={title} />}
         {live && !live.signedOut && (live.state === 'empty' || live.state === 'error') && (
           <EmptyState title={live.state === 'error' ? c.homeLiveError : live.active ? c.clothesNoWindow : c.clothesNoProfile} />
         )}
@@ -63,6 +65,9 @@ export function NewClothes({ locale, keepLocale = false, view, content, place, s
         {(!live || live.state === 'ready') && (plan
           ? <ClothesPlan c={c} data={content} sample={sample} openSoon={openSoon} openDay={live?.openDay} calendar={live?.calendar} />
           : <CompactPanchang c={c} day={content} planHref={href('/planning/new-clothes')} openSoon={openSoon} moveDay={live?.moveDay} />)}
+        {plan && !sample && <a className="clothes-secondary" href={href('/planning/new-clothes/panchang')}>
+          {c.planningClothesPanchangLink}
+        </a>}
         <footer className="clothes-footer">
           <p>{c.footer}</p>
           <p>{live?.profiles.length ? (
@@ -81,7 +86,7 @@ export function NewClothes({ locale, keepLocale = false, view, content, place, s
 
       <BottomNav
         floating
-        active={plan ? 'planning' : 'more'}
+        active={plan || !sample ? 'planning' : 'more'}
         hrefs={{ home: href('/'), chart: href('/chart'), planning: href('/planning'), ask: href('/ask'), more: href('/more') }}
         label={c.navigation}
         labels={{ home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore }}

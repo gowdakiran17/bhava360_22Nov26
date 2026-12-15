@@ -1,5 +1,6 @@
 import { defineConfig, chromium } from '@playwright/test';
 import { existsSync } from 'node:fs';
+import { galleryOrigin, galleryPort } from './e2e/fixtures/gallery';
 const port = 3215;
 // Managed cloud images provide Chromium when the Playwright download host is unavailable.
 const executablePath = existsSync(chromium.executablePath())
@@ -33,6 +34,12 @@ export default defineConfig({
       port,
     env: { APP_ENV: 'test', GEONAMES_SKIP_DOWNLOAD: '1', API_ORIGIN: 'http://127.0.0.1:3216' },
     url: 'http://127.0.0.1:' + port,
+    timeout: 240000,
+  }, {
+    // Gallery samples are available only outside production builds.
+    command: 'pnpm --filter @bhava360/web exec next dev -H 127.0.0.1 -p ' + galleryPort,
+    env: { APP_ENV: 'test', API_ORIGIN: 'http://127.0.0.1:3216' },
+    url: galleryOrigin,
     timeout: 240000,
   }, {
     command: 'pnpm --filter @bhava360/admin build && pnpm --filter @bhava360/admin start',

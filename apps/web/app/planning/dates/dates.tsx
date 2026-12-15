@@ -1,5 +1,6 @@
 'use client';
 
+import { sampleClock } from '../../../lib/time-range';
 import { steadyWindowLabel } from '../date-quality';
 import { Fragment, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { decisionsPremiumCatalogue, catalogue, type Locale } from '@bhava360/i18n';
@@ -10,7 +11,7 @@ import type { Copy, DateRow } from './sample';
 import type { DatesDTO } from '../../../../api/src/consumer/dates';
 import { civilDate, PlanningFeedState, PlanningProfileSwitch, type LiveProfile } from '../live-profile';
 import { eventFor, events, type Activity } from './events';
-import { defaultRange, localizedDateInput, threeMonthsAfter } from './range-values';
+import { dateAfter, defaultRange, localizedDateInput } from './range-values';
 import { dateTone, groupDates, rankDates, preferredDateWindow, windowDuration, windowTime, type ResultDay } from './live-results';
 
 export type DateSample = typeof import('./sample');
@@ -55,13 +56,13 @@ function Section({ title, children, id }: { title: string; children: ReactNode; 
   return <section className="dates-section" id={id}><h2>{title}</h2>{children}</section>;
 }
 
-function DateRows({ c, rows, monthISO, openDetails }: { c: Copy; rows: DateRow[]; monthISO: string; openDetails?: () => void }) {
+function DateRows({ c, locale, rows, monthISO, openDetails }: { c: Copy; locale: Locale; rows: DateRow[]; monthISO: string; openDetails?: () => void }) {
   return (
     <ul className="dates-panel dates-day-list">
       {rows.map(({ day, weekday, name, time, windows, details }) => {
         const content = <>
           <time className="dates-day" dateTime={monthISO + '-' + String(day).padStart(2, '0')}><b>{day}</b><small>{c[weekday]}</small></time>
-          <span><strong>{c[name]}</strong><small>{time} · {windows === 1 ? c.datesOneWindow : c.datesWindows.replace('{count}', String(windows))}</small></span>
+          <span><strong>{c[name]}</strong><small>{sampleClock(locale, time)} · {windows === 1 ? c.datesOneWindow : c.datesWindows.replace('{count}', String(windows))}</small></span>
           <span className="dates-badge">{c.datesHarmonious}</span>
         </>;
         return <li key={day}>
@@ -130,7 +131,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
   const [activeDay, setActiveDay] = useState<ResultDay | null>(null);
   const [partnerId, setPartner] = useState(search.partner ?? '');
   const [custom, setCustom] = useState(search.from && search.to ? { from: search.from, to: search.to } : null);
-  const [preset, setPreset] = useState<'month' | 'quarter' | 'custom'>(custom ? 'custom' : 'month');
+  const [preset, setPreset] = useState<'week' | 'month' | 'custom'>(custom ? 'custom' : 'month');
   const [pickRange, setPickRange] = useState(false);
   const [message, setMessage] = useState('');
   const [saved, setSaved] = useState<{ profileId: string; searches: SavedItems['date-search'][] }>();
@@ -159,7 +160,8 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
   const decisionCopy = decisionsPremiumCatalogue(locale);
   const dateActivityCopy = { ...c, datesJob: decisionCopy.datesJob };
   const eventTitle = event === 'Job' ? decisionCopy.datesJob : c[`dates${event}`];
-  const title = view === 'pick' ? c.datesTitle : view === 'child' ? c.datesChild : eventTitle;
+  const title = view === 'pick' ? c.datesTitle : view === 'child' ? c.datesChild
+    : view === 'range' ? c.datesWhen : search.partner ? c.planningPartnerDates : eventTitle;
   const data = live?.data;
   const activeProfile = live?.profiles.find(profile => profile.id === live.active);
   const otherProfiles = live?.profiles.filter(profile => profile.id !== live.active) ?? [];
@@ -169,7 +171,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
   const range = activeProfile ? defaultRange(activeProfile.timeZone, search.date) : null;
   const chosenRange = preset === 'custom' && custom ? custom : range && {
     from: range.from,
-    to: preset === 'quarter' ? threeMonthsAfter(range.from) : range.to,
+    to: preset === 'week' ? dateAfter(range.from, 6) : range.to,
   };
   const date = (iso: string) => civilDate(locale, iso, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
   const summaryDate = (from: string, to: string) => new Intl.DateTimeFormat(locale, {
@@ -238,8 +240,8 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
           <div className="dates-panel"><Row title={eventTitle} copy={event === 'Job' ? decisionCopy.datesJobCopy : sample || event !== 'Naming' ? c[`dates${event}Copy`] : c.datesLiveNaming}
             icon={icon} tone={tone} href={datesHref()} /></div>
           <Section title={c.datesWhen}>
-            <div className="dates-segment">{choice(c.datesThirty, !sample && preset === 'month', sample ? undefined : () => setPreset('month'))}
-              {choice(c.datesThreeMonths, !sample && preset === 'quarter', sample ? undefined : () => setPreset('quarter'))}
+            <div className="dates-segment">{choice(c.planningNextWeek, !sample && preset === 'week', sample ? undefined : () => setPreset('week'))}
+              {choice(c.datesThirty, !sample && preset === 'month', sample ? undefined : () => setPreset('month'))}
               {choice(c.datesPick, !!sample || preset === 'custom', sample ? undefined : () => { setRangeError(false); setPickRange(true); })}</div>
             <div className="dates-pair">
               <div><small>{c.datesFrom}</small><strong>{sample ? c.datesStart : chosenRange ? date(chosenRange.from) : ''}</strong></div>
@@ -289,7 +291,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
           {message && <p role="status">{message}</p>}
           {sample?.results.map(({ month, monthISO, rows }) => {
             const visible = onlyTogether ? rows.filter(row => row.withRavi) : rows;
-            return visible.length > 0 && <Section key={month} title={c[month]}><DateRows c={c} rows={visible} monthISO={monthISO} openDetails={() => setDetailsOpen(true)} /></Section>;
+            return visible.length > 0 && <Section key={month} title={c[month]}><DateRows c={c} locale={locale} rows={visible} monthISO={monthISO} openDetails={() => setDetailsOpen(true)} /></Section>;
           })}
           {data && ranked.length > 0 && <Section title={c.datesTopPicks}>
             <LiveRows days={ranked.map(result => result.day)} locale={locale} data={data} title={eventTitle} selected={activeDay?.date} open={setActiveDay} top={top} />
@@ -328,7 +330,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
           </div>
           {sample && <>
           <Section title={c.datesFoodHeading} id="first-food">
-            <DateRows c={c} rows={sample.firstFood} monthISO="2026-12" />
+            <DateRows c={c} locale={locale} rows={sample.firstFood} monthISO="2026-12" />
           </Section>
           <button type="button" className="dates-pill dates-see-all" onClick={() => setPending(c.datesSeeAll)}>
             {c.datesSeeAll}
@@ -350,7 +352,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
       <div className="dates-detail">
         <Sheet open={detailsOpen || Boolean(activeDay && data)} onClose={() => { setDetailsOpen(false); setActiveDay(null); }}
           title={c.datesDetails} closeLabel={c.closeSheet}>
-          {sample ? <DateDetails c={c} onUnavailable={setPending} /> : activeDay && data &&
+          {sample ? <DateDetails c={c} locale={locale} onUnavailable={setPending} /> : activeDay && data &&
             <LiveDateDetails locale={locale} day={activeDay} data={data} title={eventTitle} />}
         </Sheet>
       </div>

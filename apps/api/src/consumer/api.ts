@@ -1,3 +1,4 @@
+import { WrongOtpError } from './otp';
 import { notificationOptions, receiveSupport } from './account-options';
 import { submitAccountRequest } from './account-requests';
 import { resolveFlagEnvironment } from '../flag-environment';
@@ -6,7 +7,7 @@ import type { PhrasingPort } from '@bhava360/ai';
 import type { Pool } from 'pg';
 import { approvedCopy } from '../staff/kb';
 import { createHash } from 'node:crypto';
-import { calendarDate, calendarWindow, localDayBounds, resolveBirth } from '@bhava360/core';
+import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
 import { dailyCache } from './daily-cache';
 import { isIP } from 'node:net';
 import { catalogue } from '@bhava360/i18n';
@@ -27,6 +28,7 @@ import { parseHomeInterests } from './home-life-areas';
 import { buildChartAreas } from './chart-areas';
 import { buildChart } from './chart';
 import { buildChartDetails } from './chart-details';
+import { buildChartTool, isChartToolView } from './chart-tools';
 import { buildCompatibility } from './compatibility';
 import { buildPlanner, buildPlannerDates } from './planner';
 import { buildNewClothes } from './new-clothes';
@@ -42,15 +44,10 @@ import { buildDates } from './dates';
 import { isBrandCategory } from './brands-data';
 import { buildBrands } from './brands';
 import { buildDecisions } from './decisions';
+import { buildNameDecision } from './name-decision';
+import { buildCityCheck } from './city-check';
 import { prepareReport } from './reports-areas';
 import { consents, profiles } from './profiles';
-
-export function practiceMonday(now: Date, timeZone: string): Date {
-  const instant = now.toISOString();
-  const weekday = localDayBounds(instant, timeZone).weekday;
-  const monday = localDayBounds(instant, timeZone, (8 - weekday) % 7).date;
-  return new Date(resolveBirth(monday, '12:00', timeZone));
-}
 
 const cookie = '__Host-bhava-consumer';
 const cachedDaily = dailyCache(8 * 1024 * 1024);
@@ -255,6 +252,32 @@ export async function consumer(
           [env, chartAreas || Boolean(pair) || (preview && !babyNames) || route === 'decisions'],
         );
         const moduleEnabled = (key: string) => flag.rows.some(row => row.key === key && row.value === true);
+        if (route === 'decisions' && req.method === 'POST' && body.kind === 'city') {
+          if (body.profileId !== undefined && body.profileId !== profile.id) return invalid();
+          const selection = body.selection;
+          if (!selection || typeof selection !== 'object' || Array.isArray(selection)) return invalid();
+          const destination = await readPlace(db, undefined, selection as Record<string, unknown>);
+          const approved = await db.query("SELECT rule_key FROM rule_catalogue WHERE state='approved' AND rule_key LIKE 'vedic.relocation.%'");
+          return async () => json(await buildCityCheck({
+            ...profile,
+            timeZone: profile.birthZone ?? profile.timeZone,
+            birthInstantUtc: profile.birth_instant.toISOString(),
+            latitude: Number(profile.latitude),
+            longitude: Number(profile.longitude),
+          }, {
+            id: destination.id,
+            city: (lang === 'en' ? destination.city : lang === 'kn' ? destination.name_kn : destination.name_hi) || destination.city,
+            latitude: Number(destination.latitude),
+            longitude: Number(destination.longitude),
+            timeZone: destination.iana_zone,
+          }, lang, new Set<string>(approved.rows.map(row => row.rule_key)), moduleEnabled('module.vedic')));
+        }
+        if (route === 'decisions' && req.method === 'POST' && body.kind === 'name')
+          return async () => json(await buildNameDecision(
+            { ...profile, birthInstantUtc: profile.birth_instant.toISOString(), timeZone: profile.birthZone,
+              latitude: Number(profile.latitude), longitude: Number(profile.longitude) },
+            body, lang, moduleEnabled('module.vedic'),
+          ));
         const westernFeatures = chartAreas && moduleEnabled('module.western')
           ? flag.rows.filter(row => row.value === true && row.key.startsWith('engine.western.'))
             .map(row => String(row.key)).sort()
@@ -341,7 +364,7 @@ export async function consumer(
         if (ask) {
           const answer = await prepareAsk(pool, db, session, input, body, {
             locale: lang, approved: approvedRules, enabled, environment: settings.environment,
-            pin, phrasingPort: phrasing,
+            pin, phrasingPort: phrasing, requestSecret: settings.secret,
           });
           return async () => json(await answer());
         }
@@ -371,12 +394,9 @@ export async function consumer(
           if (route === 'planner')
             return json(await buildPlanner(input, ...args, { month: url.searchParams.get('month'), day: url.searchParams.get('day') }));
           if (period && route === 'home') {
-            // The Practices catalogue has reviewed Monday entries. Resolve Monday
-            // on the server for regular visits, while retaining test-only date pins.
             const practices = period === 'today' && requestedView === 'practices';
-            const monday = practices && pin === null ? practiceMonday(now, input.timeZone) : now;
             const home = await buildHome(input, period, lang, approvedRules, enabled, settings.environment,
-              pin, monday, practices ? undefined : phrasing, homeInterests && {
+              pin, now, practices ? undefined : phrasing, homeInterests && {
               ...homeInterests, family, child: input.relation === 'child',
             });
             if (period === 'today' && requestedView === 'ask' && home.feed && input.timePrecision !== 'unknown') {
@@ -387,6 +407,8 @@ export async function consumer(
           }
           if (route === 'chart' && requestedView === 'details')
             return json(await buildChartDetails(input, lang, approvedRules, enabled, settings.environment, pin, now));
+          if (route === 'chart' && isChartToolView(requestedView))
+            return json(await buildChartTool(requestedView, input, lang, approvedRules, enabled, settings.environment, pin, now));
           if (route === 'chart') return json(await buildChart(input, ...args));
           if (route === 'dasha') return json(await buildDasha(input, ...args, url.searchParams.get('system')));
           if (chartAreas) return json(await buildChartAreas(input, lang, approvedRules, enabled, settings.environment, pin, now, {
@@ -513,6 +535,7 @@ export async function consumer(
         ...(failure instanceof UnreadableBabyName && failure.character ? { character: failure.character } : {}),
         ...(failure instanceof OtpRateLimitError ? { retry_after_seconds: failure.retryAfterSeconds } : {}),
         ...(failure instanceof AskRateLimitError ? { daily: failure.daily } : {}),
+        ...(failure instanceof WrongOtpError ? { remaining: failure.remaining } : {}),
       },
       failure.status,
       {

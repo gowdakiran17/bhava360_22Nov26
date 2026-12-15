@@ -2,14 +2,35 @@ import type { Locale } from './period-copy';
 
 // Localized presentation copy keyed by the original Home message identifier.
 const wording: Record<string, Partial<Record<Locale, string>>> = {
+  "v14-rem-habit-sun-body": {
+    "hi": "{sunrise} के आसपास आप बाहर या खिड़की के पास बैठ सकते हैं। सीधे सूरज की ओर देखना आँखों के लिए हानिकारक है।"
+  },
+  "v14-rem-habit-tue-body": {
+    "hi": "तबीयत ठीक हो तभी आप यह कर सकते हैं। अस्वस्थ हों तो छोड़ सकते हैं। थोड़ा ही काफ़ी है।"
+  },
+  "v14-rem-habit-wed": {
+    "hi": "आप शांति से कुछ पंक्तियाँ पढ़ या लिख सकते हैं",
+    "kn": "ನೀವು ಶಾಂತವಾಗಿ ಕೆಲವು ಸಾಲುಗಳನ್ನು ಓದಬಹುದು ಅಥವಾ ಬರೆಯಬಹುದು"
+  },
+  "v14-rem-habit-thu": {
+    "hi": "आप आज सीखी हुई एक बात लिख सकते हैं",
+    "kn": "ಇಂದು ಕಲಿತ ಒಂದು ವಿಷಯವನ್ನು ಬರೆಯಬಹುದು"
+  },
+  "v14-rem-habit-fri": {
+    "hi": "आप घर का एक छोटा कोना सँवार सकते हैं",
+    "kn": "ಮನೆಯ ಒಂದು ಸಣ್ಣ ಜಾಗವನ್ನು ಅಚ್ಚುಕಟ್ಟಾಗಿ ಮಾಡಬಹುದು"
+  },
+  "v14-rem-habit-tough-sati-rising": {
+    "hi": "इस हफ़्ते आप रोज़ एक ही समय पर सोने की कोशिश कर सकते हैं"
+  },
   "v14-work-hold": {
     "en": "You can finish open tasks and follow up today. A resignation, an offer or a pay discussion may benefit from more time.",
     "kn": "ಇಂದು ಬಾಕಿ ಕೆಲಸ ಮುಗಿಸಿ ಹಿಂದಿನ ಮಾತುಕತೆಯನ್ನು ಮುಂದುವರಿಸಬಹುದು. ರಾಜೀನಾಮೆ, ಉದ್ಯೋಗದ ಒಪ್ಪಂದ ಅಥವಾ ವೇತನದ ಚರ್ಚೆಗೆ ಇನ್ನಷ್ಟು ಸಮಯ ತೆಗೆದುಕೊಳ್ಳಬಹುದು.",
     "hi": "आज आप अधूरे काम पूरे कर सकते हैं। इस्तीफ़े, नौकरी के प्रस्ताव या वेतन पर चर्चा के लिए थोड़ा और समय ले सकते हैं।"
   },
   "v14-work-why-nostar": {
-    "kn": "{unknownLine} ಇಂದಿನ ತಿಥಿ ಬಾಕಿ ಕೆಲಸ ಮುಗಿಸಲು ಅನುಕೂಲವಾಗಬಹುದು. ಜನನ ಸಮಯ ಸೇರಿಸಿದರೆ ನಿಮ್ಮ ನಕ್ಷತ್ರದ ಮಾಹಿತಿಯೂ ಸಿಗಬಹುದು.",
-    "hi": "{unknownLine} आज की तिथि अधूरे काम पूरे करने में सहायक हो सकती है। जन्म समय जोड़ने पर अपने नक्षत्र की जानकारी भी मिल सकती है।"
+    "kn": "{unknownLine} ಇಂದಿನ ತಿಥಿ ({tithi}) ಬಾಕಿ ಕೆಲಸ ಮುಗಿಸಲು ಅನುಕೂಲವಾಗಬಹುದು. ಜನನ ಸಮಯ ಸೇರಿಸಿದರೆ ನಿಮ್ಮ ನಕ್ಷತ್ರದ ಮಾಹಿತಿಯೂ ಸಿಗಬಹುದು.",
+    "hi": "{unknownLine} आज की तिथि ({tithi}) अधूरे काम पूरे करने में सहायक हो सकती है। जन्म समय जोड़ने पर अपने नक्षत्र की जानकारी भी मिल सकती है।"
   },
   "v14-business-answer": {
     "hi": "आज आप बकाया भुगतान के बारे में बात कर सकते हैं। बड़े फ़ैसलों के लिए थोड़ा और समय ले सकते हैं।"
@@ -59,8 +80,8 @@ const wording: Record<string, Partial<Record<Locale, string>>> = {
     "en": "You can consider {nextDay} from {time}, or today after {afterTime}. Some traditions associate {weekday} travel towards {direction} with {counter}."
   },
   "v14-act-tough-doctor-text": {
-    "en": "Your doctor's advice comes first. For routine visits, {window} may suit you. You can leave extra time after {afterTime}.",
-    "hi": "डॉक्टर की सलाह सबसे पहले है। सामान्य मुलाक़ात के लिए {window} ठीक हो सकता है। {afterTime} के बाद थोड़ा अतिरिक्त समय रख सकते हैं।"
+    "en": "Your doctor's advice comes first. For routine visits, {window} may suit you.",
+    "hi": "डॉक्टर की सलाह सबसे पहले है। सामान्य मुलाक़ात के लिए {window} ठीक हो सकता है।"
   },
   "v14-act-tough-followup-title": {
     "hi": "लंबित काम की जानकारी"
@@ -81,8 +102,8 @@ const wording: Record<string, Partial<Record<Locale, string>>> = {
     "hi": "राहुकाल में सामान्य संदेशों तक सीमित रह सकते हैं"
   },
   "v14-time-fam-doctor-text": {
-    "en": "Routine appointments may fit here. You can allow more time after {afterTime}.",
-    "hi": "सामान्य मुलाक़ात के लिए यह समय ठीक हो सकता है। {afterTime} के बाद थोड़ा अतिरिक्त समय रख सकते हैं।"
+    "en": "Routine appointments may fit here.",
+    "hi": "सामान्य मुलाक़ात के लिए यह समय ठीक हो सकता है।"
   },
   "v14-time-tough-slow-title": {
     "hi": "आराम का समय"

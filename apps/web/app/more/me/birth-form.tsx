@@ -11,7 +11,12 @@ import { TimeChoiceSheet, type TimeChoice } from './time-choice-sheet';
 import type { EditableBirth } from './profile';
 import './me.css';
 
-type Preview = { endpoint: 'baby-names' | 'compatibility'; onResult: (result: unknown) => void };
+type Preview = {
+  endpoint: 'baby-names' | 'compatibility';
+  onResult: (result: unknown) => void;
+  labels?: { date: string; time: string; place: string; submit: string };
+  offline?: boolean;
+};
 
 export function birthPreviewRequest(endpoint: Preview['endpoint'], locale: Locale, input: {
   date: string | undefined;
@@ -59,6 +64,12 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
   const [chooseTime, setChooseTime] = useState(false);
   const [permission, setPermission] = useState(false);
   const [pending, setPending] = useState(false);
+  const [savedAt, setSavedAt] = useState(0);
+  useEffect(() => {
+    if (!savedAt) return;
+    const timeout = window.setTimeout(() => setSavedAt(0), 4500);
+    return () => window.clearTimeout(timeout);
+  }, [savedAt]);
   const [error, setError] = useState('');
   const date = birthDate(fields);
   const time = birthTime(fields);
@@ -72,7 +83,7 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
   const submission = preview
     ? birthPreviewRequest(preview.endpoint, locale, { date, time, precision, permission, place })
     : editRequest;
-  const blocked = pending || (profile?.display_name !== undefined && !name.trim()) || needsPlace;
+  const blocked = preview?.offline || pending || (profile?.display_name !== undefined && !name.trim()) || needsPlace;
 
   async function save(choice?: TimeChoice) {
     if (blocked || !submission) return;
@@ -97,7 +108,10 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
       if (preview) {
         const result = await response.json();
         if (!request.signal.aborted) preview.onResult(result);
-      } else if (!request.signal.aborted) onSave();
+      } else if (!request.signal.aborted) {
+        setSavedAt(Date.now());
+        onSave();
+      }
     } catch {
       if (!request.signal.aborted) setError(c.meLaneRetry);
     } finally {
@@ -110,9 +124,9 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
       {profile?.display_name !== undefined && <label className="account-fields">
         {c.dsName}<input value={name} maxLength={120} required onChange={event => setName(event.target.value)} />
       </label>}
-      <BirthDateFields locale={locale} fields={fields} update={update} />
-      <BirthTimeFields locale={locale} fields={fields} update={update} preview={preview?.endpoint} />
-      <PlacePicker locale={locale} value={city} selection={place} savedCity={savedCity}
+      <BirthDateFields label={preview?.labels?.date} locale={locale} fields={fields} update={update} />
+      <BirthTimeFields label={preview?.labels?.time} locale={locale} fields={fields} update={update} preview={preview?.endpoint} />
+      <PlacePicker fieldLabel={preview?.labels?.place} locale={locale} value={city} selection={place} savedCity={savedCity}
         onChange={(value, selection) => { setCity(value); setPlace(selection); }} />
       {profile?.display_name !== undefined && <>
         <fieldset><legend>{t['edit-profile.3']}</legend>
@@ -126,7 +140,7 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
       </>}
       {preview && <BirthConsent label={c.birthPreviewPermission} checked={permission} onChange={setPermission} />}
       {error && <p role="alert">{error}</p>}
-      <Button type="submit" disabled={blocked || chooseTime || !submission}>{preview ? c.birthPreviewSubmit : c.meLaneSave}</Button>
+      <Button type="submit" disabled={blocked || chooseTime || !submission}>{preview ? preview.labels?.submit ?? c.birthPreviewSubmit : c.meLaneSave}</Button>
     </form>
     {chooseTime && time && <TimeChoiceSheet locale={locale} time={time} pending={pending}
       onClose={() => setChooseTime(false)} onConfirm={save} />}

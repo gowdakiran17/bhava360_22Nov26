@@ -1,10 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { catalogue, chartDetailsCatalogue, type Locale } from '@bhava360/i18n';
-import { BottomNav, Card, GlyphIcon, SegmentedControl } from '@bhava360/ui';
+import { catalogue, chartDetailsCatalogue, chartToolsCatalogue, type Locale } from '@bhava360/i18n';
+import { BottomNav, Card, GlyphIcon, SegmentedControl, Sheet } from '@bhava360/ui';
 import type { ChartDetailsDTO } from '../../../../api/src/consumer/chart-details';
 import { GradePill, type Grade } from '../grade';
+import { houseLabel, ordinal, type HouseNumber } from '../model';
+import { ToolShell } from '../tools/screens';
 import { chartHref } from '../live-display';
 import { ChartFeedStatus, ChartProfile, useChartFeed } from '../live-feed';
 import { liveChartDetails, type ChartDetailsDisplay } from './display';
@@ -89,10 +91,11 @@ function Houses({ houses, locale }: { houses: ChartDetailsDisplay['houses']; loc
   </section>;
 }
 
-export function ChartDetails({ locale, preserveLocale = false, date }: {
+export function ChartDetails({ locale, preserveLocale = false, date, legacy = true }: {
   locale: Locale;
   preserveLocale?: boolean;
   date?: string;
+  legacy?: boolean;
 }) {
   const c = catalogue(locale);
   const copy = chartDetailsCatalogue(locale);
@@ -105,6 +108,8 @@ export function ChartDetails({ locale, preserveLocale = false, date }: {
   const display = live.data;
   const title = view === 'interpretation' ? copy.interpretationTitle : copy.detailsTitle;
   const href = (path: string) => chartHref(path, locale, preserveLocale, date);
+
+  if (!legacy) return <HousesView locale={locale} preserveLocale={preserveLocale} date={date} live={live} />;
 
   return <main className="phone-shell chart-feed details-shell" lang={locale}>
     <header className="details-header">
@@ -130,4 +135,51 @@ export function ChartDetails({ locale, preserveLocale = false, date }: {
       labels={{ home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore }}
       hrefs={{ home: href('/'), chart: href('/chart'), planning: href('/planning'), ask: href('/ask'), more: href('/more') }} />
   </main>;
+}
+
+
+function HousesView({ locale, preserveLocale, date, live }: {
+  locale: Locale; preserveLocale: boolean; date?: string;
+  live: ReturnType<typeof useChartFeed<ChartDetailsDTO, ChartDetailsDisplay | null>>;
+}) {
+  const c = catalogue(locale);
+  const t = chartToolsCatalogue(locale);
+  const copy = chartDetailsCatalogue(locale);
+  const list = new Intl.ListFormat(locale);
+  const [selection, select] = useState<{ profile: string | null; house: number }>();
+  const houses = live.data?.houses;
+  const selected = selection?.profile === live.active ? houses?.find(h => h.number === selection?.house) : undefined;
+  const open = (house: number) => select({ profile: live.active, house });
+  const title = t.housesTitle;
+  return <ToolShell locale={locale} preserveLocale={preserveLocale} date={date} title={title}
+    profile={<ChartProfile className="chart-tool-profile" locale={locale} {...live} />}>
+    {!houses ? <ChartFeedStatus locale={locale} title={title} {...live} /> : houses.length ? <>
+      <Card><div className="details-table details-house-table">
+        <table aria-label={title}>
+          <thead><tr>{[c.chartHouse, c.chartSign, t.lordIn, c.moreLanePlanets].map(label =>
+            <th key={label} scope="col">{label}</th>)}</tr></thead>
+          <tbody>{houses.map(h => <tr key={h.number}>
+            <th scope="row"><button className="chart-link" type="button" onClick={() => open(h.number)}>{ordinal(c, h.number)}</button></th>
+            <td>{h.sign}</td><td>{h.rulerHouse ? ordinal(c, h.rulerHouse) : '—'}</td>
+            <td>{list.format(h.occupants) || '—'}</td>
+          </tr>)}</tbody>
+        </table>
+      </div></Card>
+      <button className="chart-link" type="button" onClick={() => open(10)}>{t.openHouse.replace('{house}', houseLabel(c, 10))}</button>
+    </> : <Card><a href={chartHref('/more/me/family', locale, preserveLocale)}>{c.chartAddBirthTime}</a></Card>}
+    <Sheet open={Boolean(selected)} onClose={() => select(undefined)} closeLabel={c.closeSheet}
+      title={selected ? selected.name + ' · ' + (selected.number === 10 ? t.workTheme : c[`chartHouseTheme${selected.number as HouseNumber}`].toLocaleLowerCase(locale)) : title}>
+      {selected && <>
+        <p>{selected.number === 10 ? t.workHouseIntro : c[`chartHouseTheme${selected.number as HouseNumber}`]}</p>
+        <dl className="details-facts">
+          <div><dt>{c.chartSign}</dt><dd>{selected.sign}</dd></div>
+          <div><dt>{t.lord}</dt><dd>{selected.rulerHouse ? t.lordPlacement.replace('{planet}', selected.ruler)
+            .replace('{house}', ordinal(c, selected.rulerHouse)) : selected.ruler}</dd></div>
+          <div><dt>{t.planetsHere}</dt><dd>{list.format(selected.occupants) || copy.none}</dd></div>
+          <div><dt>{copy.aspects}</dt><dd>{list.format(selected.aspects) || copy.none}</dd></div>
+        </dl>
+        <Card><h3>{c.askForYou}</h3><p>{selected.line ?? c.comingSoon}</p></Card>
+      </>}
+    </Sheet>
+  </ToolShell>;
 }

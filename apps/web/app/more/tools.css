@@ -1,0 +1,87 @@
+.tools-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.tools-header h1 {
+  flex: 1;
+  margin: 0;
+}
+
+.tools-header a,
+.tools-header button {
+  color: var(--ink);
+}
+
+.tools-tile {
+  display: grid;
+  gap: 8px;
+  min-height: 104px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.tools-tile .more-description {
+  align-self: start;
+}
+
+.tools-result {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.tools-result :is(h2, p) {
+  margin: 0;
+}
+
+.tools-name-input {
+  display: grid;
+  gap: 8px;
+}
+
+.tools-hero {
+  background: linear-gradient(135deg, var(--hero1), var(--hero2));
+}
+
+.tools-info {
+  background: var(--highlight);
+}
+
+.more-support-card dd {
+  margin-inline-start: auto;
+}
+
+.tools-header button {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.tools-list a.more-support-row {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.tools-name-input input {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--chipline);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}

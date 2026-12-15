@@ -41,9 +41,9 @@ test('first visit installs offline styles and serves styled navigation without c
   ).toEqual([]);
   await context.setOffline(true);
   await page.goto('/planning');
-  await expect(page.getByRole('heading', { name: 'Offline' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'You’re offline' })).toBeVisible();
   await expect(page.locator('main')).toHaveCSS('max-width', '390px');
-  await expect(page.locator('main')).toContainText('You appear to be offline.');
+  await expect(page.locator('main')).toContainText('Connect to see today’s panchang.');
 });
 
 test('published install and Apple icons decode at their declared sizes offline', async ({
@@ -85,4 +85,27 @@ test('published install and Apple icons decode at their declared sizes offline',
     }, icon.src);
     expect(dimensions).toBe(icon.sizes);
   }
+});
+
+test('first visit respects the device language before and after worker activation',async({browser,baseURL})=>{
+  const context=await browser.newContext({baseURL,locale:'kn-IN'});
+  try {
+    const page=await context.newPage();
+    await page.goto('/planning');
+    await expect(page.locator('html')).toHaveAttribute('lang','kn');
+    await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang','kn');
+  } finally { await context.close(); }
+});
+
+test('production closes every gallery route even with APP_ENV=test', async ({ request }) => {
+  for (const route of [
+    '/design-system', '/dev/gallery', '/dev/gallery/ask', '/dev/gallery/baby-names',
+    '/dev/gallery/baby-names/profile', '/dev/gallery/brands', '/dev/gallery/chart',
+    '/dev/gallery/compatibility', '/dev/gallery/home', '/dev/gallery/new-clothes',
+    '/dev/gallery/planner', '/dev/gallery/planning/dates', '/dev/gallery/reports',
+    '/dev/gallery/reports/year-2027', '/chart/dasha?sample=1',
+    '/chart/transits?sample=1', '/more/brands/cars?sample=1', '/more/brands/maruti?sample=1',
+  ]) expect((await request.get(route)).status(), route).toBe(404);
 });

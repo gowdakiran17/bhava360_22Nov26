@@ -1,3 +1,3 @@
 export function galleryEnabled(environment: string | undefined) {
-  return environment === 'development' || environment === 'test';
+  return process.env.NODE_ENV !== 'production' && (environment === 'development' || environment === 'test');
 }

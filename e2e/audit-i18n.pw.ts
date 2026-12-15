@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { expect, test, type Locator } from '@playwright/test';
 import { catalogue } from '../packages/i18n/src';
 import { mockAccount } from './fixtures/me-account';
@@ -34,7 +35,7 @@ for (const width of [360, 412]) {
 
       await page.goto('/more/me/family?lang=hi');
       await fitsHorizontally(page.getByRole('heading', { level: 1 }), width);
-      await expect.soft(page.getByRole('list').filter({ has: page.getByRole('button', { name: /Asha/ }) })).toContainText('20 जनवरी 1999');
+      await expect.soft(page.getByRole('list').filter({ has: page.getByRole('button', { name: /Asha/ }) })).toContainText('20 जन 1999');
       await page.screenshot({ path: dir + '-family.png' });
 
       await page.goto('/more/baby-names?lang=kn');
@@ -46,10 +47,10 @@ for (const width of [360, 412]) {
         .toBeLessThanOrEqual((await add.boundingBox())!.y);
       await page.screenshot({ path: dir + '-baby-names.png' });
 
-      await page.goto('/dev/gallery/ask?lang=hi&view=empty');
+      await page.goto(galleryOrigin + '/dev/gallery/ask?lang=hi&view=empty');
       for (const chip of await page.locator('.ask-topics button').all()) await fitsHorizontally(chip, width);
       await page.screenshot({ path: dir + '-ask.png' });
-      await page.goto('/dev/gallery/ask?lang=hi&view=chat');
+      await page.goto(galleryOrigin + '/dev/gallery/ask?lang=hi&view=chat');
       const date = page.getByRole('button', { name: hi.askFollowAvoid });
       await fitsHorizontally(date, width);
       await date.scrollIntoViewIfNeeded();
