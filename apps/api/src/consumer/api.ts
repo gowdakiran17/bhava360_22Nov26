@@ -42,6 +42,7 @@ import { buildDates } from './dates';
 import { isBrandCategory } from './brands-data';
 import { buildBrands } from './brands';
 import { buildDecisions } from './decisions';
+import { buildCityCheck } from './city-check';
 import { prepareReport } from './reports-areas';
 import { consents, profiles } from './profiles';
 

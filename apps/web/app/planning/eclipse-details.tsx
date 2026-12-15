@@ -4,7 +4,7 @@ import { localizedDateTime, timeRangeFormatter } from '../../lib/time-range';
 import { useEffect, useState } from 'react';
 import type { EclipsesDTO } from '../../../api/src/consumer/eclipses';
 import { catalogue, type Locale } from '@bhava360/i18n';
-import { EmptyState, Skeleton } from '@bhava360/ui';
+import { Card, EmptyState, Skeleton } from '@bhava360/ui';
 import { consumerFetch } from '../../lib/consumer-fetch';
 
 export function EclipseDetails({ locale, profileId }: { locale: Locale; profileId: string }) {
@@ -31,26 +31,31 @@ export function EclipseDetails({ locale, profileId }: { locale: Locale; profileI
     <EmptyState title={c.homeLiveError} />
     <button type="button" onClick={() => retry(value => value + 1)}>{c.homeLiveRetry}</button>
   </>;
-  if (!data.feed) return <EmptyState title={c.panNoSchedule} />;
   const format = localizedDateTime(locale, {
     dateStyle: 'medium', timeStyle: 'short', timeZone: data.timeZone,
   });
   const range = timeRangeFormatter(locale, data.timeZone);
-  const next = data.feed.nextVisible;
+  const eventDate = localizedDateTime(locale, {
+    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: data.timeZone,
+  });
+  const next = data.feed?.nextVisible;
   const year = new Date(data.localDate + 'T00:00:00Z');
   year.setUTCFullYear(year.getUTCFullYear() + 1);
-  const events = data.feed.events;
+  const events = data.feed?.events ?? [];
   const showNext = next && Date.parse(next.maximumUtc) < year.getTime();
   const rows = showNext && !events.some(event => event.maximumUtc === next.maximumUtc)
     ? [...events, next] : events;
   return <>
-    {!showNext && <p>{c.panEclipseNone}</p>}
-    {rows.map(event => <section key={event.maximumUtc}>
-      <h3>{event.kind === 'solar' ? c.panEclipseSolar : c.panEclipseLunar}</h3>
+    {!rows.length && <EmptyState title={c.comingSoon} />}
+    {rows.slice(0, 2).map(event => <div key={event.maximumUtc}><Card>
+      <h3>{event.kind === 'solar' ? c.panEclipseSolar : c.panEclipseLunar} · {eventDate(new Date(event.maximumUtc))}</h3>
+      <small>{c.planningEclipseNote}</small>
       <p>{event.visible ? c.panEclipseVisible : c.panEclipseNotVisible}</p>
       <p>{range({ startUtc: event.firstContactUtc, endUtc: event.lastContactUtc }, 'always')}</p>
       <p>{c.panEclipseMaximum.replace('{time}', format(new Date(event.maximumUtc)))}</p>
       {event.sutak && <p>{c.panEclipseSutak.replace('{times}', range(event.sutak, 'always'))}</p>}
-    </section>)}
+    </Card></div>)}
+    <Card title={c.planningEclipseTradition}><p>{c.planningEclipseTraditionCopy}</p></Card>
+    <small>{c.planningEclipseEyeSafety}</small>
   </>;
 }
