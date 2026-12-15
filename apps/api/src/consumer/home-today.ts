@@ -67,6 +67,7 @@ export async function homeTodayCalendar(
     }
     return result;
   }
+  let nextHasBoth = false;
   let nextStartDay: (typeof yogas)[number] & { personal: boolean } | null = null;
   const engine = lifeArea ? await getVedicEngine() : undefined;
   const timingCity = { timeZone, latitude, longitude };
@@ -76,12 +77,13 @@ export async function homeTodayCalendar(
       if (!p.windows || !p.sunriseUtc || !p.sunsetUtc) continue;
       const dawn = engine.computePanchang({ ...timingCity, instantUtc: p.sunriseUtc });
       const dusk = engine.computePanchang({ ...timingCity, instantUtc: p.sunsetUtc });
+      const segments = personal ? await segmentsFor(yoga.date) : [];
       const candidate = homeWindows({
         daylight: { startUtc: p.sunriseUtc, endUtc: p.sunsetUtc },
         rahu: p.windows.rahuKaal, durmuhurta: p.durmuhurta, yamaganda: p.windows.yamaganda, gulika: p.windows.gulika,
         vishti: [...dawn.karanas, ...p.karanas, ...dusk.karanas].filter(item => item.name.toLowerCase() === 'vishti'),
         tithis: [dawn.tithi, dawn.nextTithi, p.tithi, p.nextTithi, dusk.tithi],
-        segments: personal ? await segmentsFor(yoga.date) : [],
+        segments,
         hora: p.windows.hora.slice(0, 12), choghadiya: p.windows.choghadiya.day,
         hasBirthTime: personal, newStart: true, affinity: () => 0,
         preferredLords: new Set(['jupiter', 'venus', 'mercury', 'moon']),
@@ -93,6 +95,7 @@ export async function homeTodayCalendar(
       })[0];
       if (!candidate) continue;
       nextStartDay = { ...yoga, ...candidate, personal };
+      nextHasBoth = segments.some(row => row.taraDirection === 'support' && row.chandraDirection === 'support' && overlaps(row, candidate));
       break;
     }
     if (personal) {
@@ -119,7 +122,7 @@ export async function homeTodayCalendar(
   const festivalRows = festivals.flatMap(result => result.feed?.festivals ?? []);
   const visible = eclipse.feed?.nextVisible;
   return {
-    nextStartDay, nextGoGently,
+    nextStartDay, nextGoGently, nextHasBoth,
     todayFestivals: festivalRows.filter(row => row.date === localDate),
     upcomingFestivals: mergeFestivalEntries(festivalRows.filter(row => row.date > localDate &&
       ['ekadashi', 'utpanna', 'mokshada', 'amavasya', 'vinayaka', 'sankashti', 'sankranti', 'dhanu', 'datta', 'purnima-fast', 'masik-shivaratri'].includes(row.id))),
