@@ -40,6 +40,15 @@ const approvalOps = [
   'payments/live',
 ];
 const approvers = ['owner', 'admin'];
+export async function staffDirectory(db: PoolClient) {
+  return (await db.query(
+    `SELECT u.id,u.role,u.assigned_locale,
+      EXISTS (SELECT 1 FROM staff_mfa_devices m WHERE m.staff_id=u.id) AS enrolled,
+      (SELECT max(s.last_seen) FROM staff_sessions s WHERE s.staff_id=u.id) AS last_active
+    FROM staff_users u WHERE u.disabled_at IS NULL ORDER BY u.id LIMIT 100`,
+  )).rows;
+}
+
 export async function operate(
   db: PoolClient,
   s: Staff,
