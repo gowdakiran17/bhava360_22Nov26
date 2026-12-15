@@ -133,7 +133,7 @@ export function carActivationContext(facts: VedicFacts | null) {
   const gateFacts = { venusDebilitated, venusCombust, troublesomeVenusHouse, fourthWeak };
   return { stars, natal: {
     lagna, grahas, chart, cusps, signs, gate, gateDetail, gateFacts, houseCare, dispositor,
-    twelfthSupportive, naturalBenefic,
+    twelfthSupportive, naturalBenefic, lordOf, dignified, debilitated, enemySign,
   } } as const;
 }
 
@@ -188,8 +188,24 @@ export function activateCar(row: BrandRow, context: Context, locale: Locale) {
   for (const planet of starPlanets) {
     if (areas.length < 4 && !areas.some(entry => entry.house === planet.house)) areas.push({ house: planet.house, role: 'planet' });
   }
+  // The ruler of the activated house is distinct from the star ruler.
+  // Secondary links explain the reading without changing its primary band.
+  const guide = natal.lordOf(house);
+  const houseRuler = {
+    planet: planets[guide], house: grahas[guide].house!, sign: carSigns[grahas[guide].sign - 1],
+    condition: natal.dignified(guide) ? 'strong'
+      : natal.debilitated(guide) || natal.enemySign(guide) ? 'strained' : 'mixed',
+  } satisfies NonNullable<Activation['houseRuler']>;
+  const connections = inStar.map(g => {
+    const owner = isNode(g) ? natal.dispositor(g) : g;
+    return { planet: planets[g], rules: rules(owner), ...(owner !== g && { via: planets[owner] }) };
+  });
+  const related = [...new Set([
+    houseRuler.house, lord.house, ...starPlanets.map(p => p.house),
+    ...connections.flatMap(p => p.rules),
+  ])].filter(n => n !== house);
   const activation: Activation = {
-    band, hit, house, chart, planets: starPlanets, lord, areas,
+    band, hit, house, chart, planets: starPlanets, lord, areas, houseRuler, connections, related,
     cusp: cusp ? { house: cusp.house, pada: cusp.pada, samePada: cusp.pada === origin.pada } : null,
     lordHouses: lord.rules, venusHouse: grahas.venus.house!, gate, gateDetail, care, careHouses: care.length ? [house] : [],
   };

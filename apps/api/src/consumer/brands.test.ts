@@ -272,3 +272,21 @@ it('checks a natural malefic pair against the primary house lord and tests the 1
   expect(activate('chevrolet', { ...natal, grahas: { ...grahas, jupiter } })?.band).toBe('steady');
   expect(activate('chevrolet', { ...pair, grahas: { ...pair.grahas, jupiter } })?.band).toBe('supportive');
 });
+
+it('distinguishes the activated house ruler from the star ruler and accounts for every matching planet', async () => {
+  const facts = (await getVedicEngine()).computeFacts(asha);
+  const context = carActivationContext(facts);
+  const read = (slug: string) => activateCar(carBrand(slug)!, context, 'en').reading.activation!;
+  expect(read('maruti')).toMatchObject({
+    houseRuler: { planet: 'Sun', house: 9, sign: 'Capricorn', condition: 'strained' },
+    lord: { planet: 'Ketu' }, related: [9],
+  });
+  expect(read('dodge').connections).toContainEqual({ planet: 'Rahu', via: 'Moon', rules: [3] });
+  expect(read('chevrolet').connections).toContainEqual({ planet: 'Saturn', rules: [9, 10] });
+  for (const { row } of brandCatalogue.cars) {
+    const activation = read(row[2]!);
+    expect(activation.connections!.map(p => p.planet)).toEqual(activation.planets.map(p => p.planet));
+    expect(activation.related).not.toContain(activation.house);
+    expect(activation.related!.length).toBe(new Set(activation.related).size);
+  }
+});

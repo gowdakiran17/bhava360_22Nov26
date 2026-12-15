@@ -438,3 +438,24 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByText('D16 lagna is unstable. Factor 3 omitted.')).toBeVisible();
   });
 }
+
+for (const locale of locales) {
+  test(`Car comparison and house ruler in ${locale}`, async ({ page }) => {
+    await signIn(page, locale);
+    const { text } = brandsCatalogue(locale);
+    await page.goto('/more/brands/cars?lang=' + locale + '&date=' + date);
+    const panel = page.locator('.car-compare');
+    await panel.locator('summary').click();
+    const fields = panel.getByRole('combobox');
+    await fields.nth(0).selectOption('4');
+    await fields.nth(1).selectOption('maruti');
+    await fields.nth(2).selectOption('toyota');
+    await fields.nth(3).selectOption('family');
+    await expect(panel).toContainText(text('carFamilyNote'));
+    await expect(panel.getByRole('article')).toHaveCount(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await panel.getByRole('link', { name: /Maruti/ }).click();
+    await expect(page.locator('.car-links')).toContainText(text('carLinks'));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}

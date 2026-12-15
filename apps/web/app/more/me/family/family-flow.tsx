@@ -130,7 +130,10 @@ export function FamilyFlow({ locale, memberDay = false }: { locale: Locale; memb
             switchLabel={c.familySwitchTo.replace('{name}', () => active.display_name)}
             compareLabel={self && self.id !== active.id ? c.familyCompareWith.replace('{name}', () => self.display_name) : c.matchCheck}
             onSwitch={() => setSwitcher(true)} onCompare={compare} />
-        </> : <EmptyState title={offline ? c.offlineBody : c.comingSoon} />)}
+        </> : <>
+          <EmptyState title={offline ? c.offlineBody : c.homeLiveError} />
+          {!offline && <Button onClick={() => refresh(n => n + 1)}>{c.homeLiveRetry}</Button>}
+        </>)}
       </>}
     <ProfileSwitcher open={switcher} locale={locale} selected={active?.id ?? ''}
       profiles={view?.profiles.map(profile => ({ id: profile.id, name: profile.display_name })) ?? []}

@@ -3,6 +3,7 @@ import { calendarDate } from '@bhava360/core';
 import { projectVedicDashaWindow } from '@bhava360/engine-vedic';
 import { catalogue, dashaCatalogue, type Locale } from '@bhava360/i18n';
 import { fromVedicDashaWindow, homeCopySelection, reading, validPhrasing } from '@bhava360/interpretation';
+import { invalid } from './common';
 import { chartContext } from './chart-context';
 import type { HomeProfile } from './home';
 import { getVedicEngine, getVedicDashaWindowEngine } from './runtime';
@@ -19,7 +20,7 @@ const signLabels = {
   sagittarius: 'Sagittarius', capricorn: 'Capricorn', aquarius: 'Aquarius', pisces: 'Pisces',
 } as const;
 
-async function systemFeed(profile: HomeProfile, locale: Locale, instantUtc: string, system: 'yogini' | 'chara') {
+async function systemFeed(profile: HomeProfile, locale: Locale, instantUtc: string, system: 'yogini' | 'chara' | 'narayana' | 'ashtottari', approved: ReadonlySet<string>) {
   const engine = await getVedicEngine();
   const copy = dashaCatalogue(locale);
   const labels = catalogue(locale);
@@ -32,16 +33,29 @@ async function systemFeed(profile: HomeProfile, locale: Locale, instantUtc: stri
   const yoginiRow = ({ lord, startUtc, endUtc }: { lord: string; startUtc: string; endUtc: string }) =>
     ({ lord: copy[yoginiKey(lord)], startUtc, endUtc });
   const yogini = system === 'yogini' ? engine.computeYogini(birth).timeline ?? [] : [];
-  const chara = system === 'chara' ? engine.computeChara({ ...birth, latitude, longitude }).timeline ?? [] : [];
-  const mainPeriods: { lord: string; startUtc: string; endUtc: string; years?: number; text: string }[] = [
+  const chart = { ...birth, latitude, longitude };
+  const signPeriods = system === 'chara' ? engine.computeChara(chart).timeline ?? []
+    : system === 'narayana' ? engine.computeNarayana(chart).timeline ?? [] : [];
+  const ashtottari = system === 'ashtottari'
+    ? engine.computeAshtottari({ ...birth, latitude, longitude }) : [];
+  const planetRow = ({ lord, startUtc, endUtc }: { lord: string; startUtc: string; endUtc: string }) =>
+    ({ lord: copy[lord as 'sun' | 'moon' | 'mars' | 'mercury' | 'saturn' | 'jupiter' | 'rahu' | 'venus'], startUtc, endUtc });
+  const id = 'vedic.dashas-ashtottari.conditional-cycle';
+  const line = ashtottari.length && approved.has(id)
+    ? homeCopySelection(locale, 'consumer')(reading('vedic', id, locale)) : null;
+  const meaning = line && validPhrasing(line, line, locale, []) ? line : null;
+  const mainPeriods: { lord: string; startUtc: string; endUtc: string; years?: number; text: string | null }[] = [
+    ...ashtottari.map(p => ({ ...planetRow(p), text: meaning })),
     ...yogini.map(p => ({ ...yoginiRow(p), text: copy[`${yoginiKey(p.lord)}Meaning`] })),
-    ...chara.map(({ sign, years, startUtc, endUtc }) => {
+    ...signPeriods.map(({ sign, years, startUtc, endUtc }) => {
       const name = signLabels[sign as keyof typeof signLabels];
-      return { lord: labels[`chart${name}`], startUtc, endUtc, years, text: copy[`dashaSystem${name}Meaning`] };
+      return { lord: labels[`chart${name}`], startUtc, endUtc, years, text: system === 'chara' ? copy[`dashaSystem${name}Meaning`] : null };
     }),
   ];
   // The Chara engine marks its unverified children as admin-only.
-  const subPeriods = yogini.find(contains)?.children?.map(yoginiRow) ?? [];
+  const subPeriods: { lord: string; startUtc: string; endUtc: string }[] = system === 'ashtottari'
+    ? ashtottari.find(contains)?.children?.map(planetRow) ?? []
+    : yogini.find(contains)?.children?.map(yoginiRow) ?? [];
   const current = (p: (typeof subPeriods)[number] | undefined) =>
     p ? { lord: p.lord, start: p.startUtc, end: p.endUtc } : null;
   const next = (periods: typeof subPeriods) => {
@@ -79,8 +93,9 @@ export async function buildDasha(
       ? copy[body as 'sun' | 'moon' | 'mars' | 'mercury' | 'jupiter' | 'venus' | 'saturn' | 'rahu' | 'ketu']
       : context.planet(body);
   if (!enabled) return { ...meta, feed: null };
-  if (system === 'yogini' || system === 'chara')
-    return { ...meta, feed: await systemFeed(profile, locale, meta.instantUtc, system) };
+  if (system === 'yogini' || system === 'chara' || system === 'narayana' || system === 'ashtottari')
+    return { ...meta, feed: await systemFeed(profile, locale, meta.instantUtc, system, approvedRules) };
+  if (system != null && system !== 'vimshottari') return invalid();
   const dashaEngine = await getVedicDashaWindowEngine();
   const { birthInstantUtc, timePrecision, latitude, longitude, timeZone } = profile;
   const birth = { birthInstantUtc, timePrecision, timeZone };

@@ -191,3 +191,16 @@
 .car-comfort-gallery > section > .car-eyebrow { margin: 6px 2px 10px; }
 .car-comfort .car-eyebrow { color: var(--goldtext); line-height: 15px; }
 .car-comfort .car-pill, .car-comfort-link .car-pill { font-size: 11.5px; }
+
+.car-compare, .car-links { padding: 16px; min-width: 0; overflow-wrap: anywhere; }
+.car-compare summary { cursor: pointer; font-weight: 600; color: var(--car-accent); padding-block: 4px; }
+.car-compare label { display: grid; gap: 6px; margin-block: 14px; font-size: 14px; }
+.car-compare select {
+  width: 100%; min-width: 0; min-height: 44px; border-radius: 12px; font: inherit;
+  color: var(--car-title); background: var(--car-bg); border: 1px solid var(--car-border); padding: 8px;
+}
+.car-compare article, .car-links > div { border-top: 1px solid var(--car-border); padding-top: 12px; margin-top: 12px; }
+.car-compare article > div { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+.car-compare article a { color: var(--car-accent); font-weight: 600; padding-block: 8px; }
+.car-compare p, .car-links p { margin: 6px 0; font-size: 14px; line-height: 1.55; }
+.car-compare small { color: var(--car-muted); }

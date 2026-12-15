@@ -62,9 +62,9 @@ export function Storefront({ screen, locale, monthly = false, reading, live, acc
       </Sheet>
     </>}
     {screen === 'preview' && <>
-      <Card><h2>{t['premium-preview.sample']}</h2>
-        {live ? reading ?? <p>{c.comingSoon}</p> : <><h2>{t['premium-preview.1']}</h2><p>{t['premium-preview.example']}</p></>}
-      </Card>
+      {(!live || reading) && <Card><h2>{t['premium-preview.sample']}</h2>
+        {live ? reading : <><h2>{t['premium-preview.1']}</h2><p>{t['premium-preview.example']}</p></>}
+      </Card>}
       <Card><h2>{t['premium-preview.2']}</h2><strong>{t['premium-preview.3']}</strong><p>{t['premium-preview.4']}</p></Card>
       <AccountLinkButton href={href(root)}>{t['premium-preview.5']}</AccountLinkButton>
     </>}

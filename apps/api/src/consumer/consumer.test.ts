@@ -326,9 +326,31 @@ it('persists scoped sessions, profiles and consent decisions', async () => {
     "UPDATE otp_challenges SET created_at=created_at-interval '31 seconds'",
   );
   const second = await login('email', address);
+  const sessions = async (auth: string) => (await call('sessions', 'GET', undefined, auth)).json();
+  const before = await sessions(second);
+  expect(before[0]).toEqual({ current: true, expires: expect.any(String) });
+  expect(before.slice(1)).toContainEqual({ current: false, expires: expect.any(String) });
+  expect(await sessions(other)).toEqual([{ current: true, expires: expect.any(String) }]);
+  const preferences = 'notification-preferences';
+  expect((await call(preferences, 'POST', { channel: 'analytics', enabled: true })).status).toBe(400);
+  expect((await call(preferences, 'POST', { channel: 'morning', enabled: 'yes' })).status).toBe(400);
+  expect((await call(preferences, 'POST', { channel: 'morning', enabled: true })).status).toBe(200);
+  expect(await (await call(preferences, 'GET', undefined, second)).json()).toEqual({
+    morning: true, reminders: false, rahu: false, festivals: false,
+  });
+  expect((await (await call(preferences, 'GET', undefined, other)).json()).morning).toBe(false);
+  const ticket = (message: string, topic = 'chart') => call('support', 'POST', { topic, message }, other);
+  expect((await ticket('  ')).status).toBe(400);
+  expect((await ticket('x'.repeat(2001))).status).toBe(400);
+  expect((await ticket('Help', 'ask-useful')).status).toBe(400);
+  for (let i = 0; i < 5; i++) expect(await (await ticket(' Chart help ')).json()).toEqual({ received: true });
+  expect((await ticket('Help')).status).toBe(429);
+  expect((await pool.query("SELECT body FROM feedback WHERE category='support-chart'")).rows)
+    .toEqual(Array(5).fill({ body: 'Chart help' }));
   await call('logout', 'POST', {}, cookie);
   expect((await call('session')).status).toBe(401);
   expect((await call('session', 'GET', undefined, second)).status).toBe(200);
+  expect(await sessions(second)).toHaveLength(before.length - 1);
   await call('logout-all', 'POST', {}, second);
   expect((await call('session', 'GET', undefined, second)).status).toBe(401);
   expect((await call('session', 'GET', undefined, other)).status).toBe(200);
@@ -1251,6 +1273,9 @@ it('serves each signed-in chart for the active profile and only projects approve
       expect(response.headers.get('cache-control')).toBe('no-store');
     }
     expect(await (await get(dasha + '&system=vimshottari')).text()).toBe(await res.clone().text());
+    for (const selection of ['', 'unsupported', 'chara&system=yogini']) {
+      expect((await get(dasha + '&system=' + selection)).status).toBe(400);
+    }
     for (const system of ['yogini', 'chara']) {
       const response = await get('dasha?date=2010-12-03&lang=en&system=' + system);
       expect(response.status).toBe(200);

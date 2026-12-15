@@ -25,7 +25,7 @@ it('renders Hora Explorer copy in each locale', () => {
     const c = catalogue(locale);
     const html = renderToStaticMarkup(<HoraExplorer locale={locale} days={[day]} />);
     expect(html).toContain(c.figHoraTime);
-    expect(html).toContain(c.figHoraMoreSystems);
+    expect(html).not.toContain(c.figHoraMoreSystems);
     expect(html).toContain(c.plusKaal);
   }
 });

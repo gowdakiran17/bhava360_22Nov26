@@ -1,3 +1,4 @@
+import { horaryOptions } from './horary';
 import { reviewedHomeFestival } from './home-festivals';
 import { homeAreaDay, type HomeAreaTrace, type HomeOptions } from './home-life-areas';
 import { homeTodayCalendar, overlaps, permitsPersonalTiming, publicSegments, todayCopy } from './home-today';
@@ -209,6 +210,7 @@ export async function buildHome(
   const starId = 'vedic.star-readings.lord-' + p.nakshatra.lord;
   const dayBounds = calendarWindow(localDate, 'day', timeZone);
   const dayAreas = kind === 'day' ? areaFacts : await areasFor(dayBounds);
+  const horary = horaryOptions(approvedRules);
   const approved = new Set(approvedRules);
   if (environment === 'test') {
     if (segment?.tara && segment.moonStar === p.nakshatra.number)
@@ -491,6 +493,7 @@ export async function buildHome(
         })) : segments },
         ...(lifeArea && { lifeArea: { ...lifeArea, aiLine: phrasedArea?.aiLine ?? null, family, festival } }),
         verdict: todayCopy(locale, 'verdict-' + (periodTone ?? 'Steady'))?.replace('{name}', firstName),
+        ...(horary && { horary }),
         askSuggestions: ['start', 'period', 'saturn'].map(key => todayCopy(locale,
           'ask-' + (profile.timePrecision === 'unknown' && key === 'period' ? 'birth-time' : key))).filter((line): line is string => !!line),
         weekDays,

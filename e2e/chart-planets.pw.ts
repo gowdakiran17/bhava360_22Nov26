@@ -50,7 +50,8 @@ for (const theme of ['light', 'dark'] as const) {
       if (placement.dignity.key) await expect(row.locator('.grade')).toHaveText(c[placement.dignity.key]);
       else await expect(row.locator('.grade')).toHaveCount(0);
     }
-    await expect(page.getByTestId('ComingSoon')).toContainText(c.comingSoon);
+    await expect(page.getByRole('link', { name: c.chartPlanetReading })).toHaveAttribute('href', '/chart/details?lang=en');
+    await expect(page.getByTestId('ComingSoon')).toHaveCount(0);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `${dir}/planets-en-${theme}-390x844.png` });
     await page.screenshot({ path: `${dir}/planets-en-${theme}-full.png`, fullPage: true,

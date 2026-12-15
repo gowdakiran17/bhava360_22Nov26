@@ -3,7 +3,7 @@
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react';
 import { catalogue, chartDivisionCatalogue, dashaCatalogue, type Locale } from '@bhava360/i18n';
 import { useRouter } from 'next/navigation';
-import { BottomNav, Chip, GlyphIcon, SegmentedControl, Sheet } from '@bhava360/ui';
+import { BottomNav, GlyphIcon, SegmentedControl, Sheet } from '@bhava360/ui';
 import { addSaved, listSaved, removeSaved, savedChangeEvent, type SavedItems } from '../../saved/store';
 import type { DashaDTO } from '../../../../api/src/consumer/dasha';
 import { ChartFeedStatus, ChartProfile, useChartFeed } from '../live-feed';
@@ -197,13 +197,14 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
             { key: 'vimshottari', label: c.dashaSystemVimshottari },
             { key: 'yogini', label: c.dashaSystemYogini },
             { key: 'chara', label: c.dashaSystemChara },
+            { key: 'ashtottari', label: c.dashaSystemAshtottari },
+            { key: 'narayana', label: c.dashaSystemNarayana },
           ]}
           onChange={selected => router.push(href(root, selected), { scroll: false })} />
-        <Chip disabled>{c.dashaSystemAshtottariComingSoon
-          .replace('{system}', c.dashaSystemAshtottari).replace('{status}', nav.comingSoon)}</Chip>
       </div>}
       {display && !sample && !alternate && <p className="dasha-intro">{nav.learnDashaMeaning}</p>}
-      {(!display || emptySystem) && <ChartFeedStatus locale={locale} title={title} {...live} emptyLabel={display?.empty} />}
+      {(!display || emptySystem) && <ChartFeedStatus locale={locale} title={title} {...live} emptyLabel={system === 'ashtottari' && emptySystem && display?.empty === nav.chartNoDates
+        ? c.dashaSystemAshtottariUnavailable : display?.empty} />}
       {display && !emptySystem && view === 'timeline' && <>
         {alternate ? (currentMain ? <section className="dasha-panel dasha-hero">
           <p className="dasha-label">{c.now} · {format(display.today, { day: 'numeric', month: 'short', year: 'numeric' })}</p>

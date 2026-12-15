@@ -760,7 +760,6 @@ export function composePeriod(input: ComposePeriodInput) {
         (t) =>
           t.s.factor === 'tara' && t.s.window.startUtc === i.s.window.startUtc,
       );
-      if (tara) rows.push(tara);
       key = 'headline-day';
       if (area === 'friends-gains') {
         const reflection = body(i);
@@ -770,8 +769,9 @@ export function composePeriod(input: ComposePeriodInput) {
       } else
         text = copy(key, { area: areaLabel(area), action: areaAction(area) });
       const moonReading = tara && body(i);
-      if (moonReading && !text.includes(moonReading.text))
-        text += ' ' + moonReading.text;
+      // Attribute Tara only when its presence adds a sentence to the final headline.
+      const addedMoonText = moonReading && !text.includes(moonReading.text);
+      if (addedMoonText) text += ' ' + moonReading.text;
       if (repeated(text) || (moonReading && repeated(moonReading.text))) {
         const activity = topics.find((t) => t.s.factor === 'sunrise-activity');
         const alternative = activity && body(activity);
@@ -794,6 +794,7 @@ export function composePeriod(input: ComposePeriodInput) {
           break;
         }
       }
+      if (tara && addedMoonText && key === 'headline-day') rows.push(tara);
     } else if (i.s.factor === 'go-gently-day') {
       key = 'go-gently-day-4';
       text = copy(key, { day: formatDate(civil(i.at)) });

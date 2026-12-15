@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { consumerFetch } from './consumer-fetch';
 import {
-  civilDay, consumerStorageKey, deviceKey, deviceSession, endpointKey, invalidateDevice, saveConsumer, savedConsumer, setBackNavigation,
+  askPreferenceKey, clearAskCache, deviceEpoch, civilDay, consumerStorageKey, deviceKey, deviceSession, endpointKey, invalidateDevice, saveConsumer, savedConsumer, setBackNavigation,
 } from './consumer-device';
 
 const profile = { id: 'asha', iana_zone: 'Asia/Kolkata', local_date: '1999-01-20', local_time: '14:00' };
@@ -195,4 +195,23 @@ it('restores the selected Home area offline and isolates the saved feed by profi
   await consumerFetch('profiles/ravi/switch', { method: 'POST' });
   await bootstrap();
   expect(savedConsumer(endpoint, 'kn')).toBeUndefined();
+});
+
+it('scopes Ask saving choices and clears cached history across languages only for the affected profile', async () => {
+  await bootstrap();
+  expect(askPreferenceKey('asha')).not.toBe(askPreferenceKey('ravi'));
+  expect(askPreferenceKey(undefined)).toBeNull();
+  const languages = ['en', 'kn', 'hi'] as const;
+  for (const locale of languages) {
+    saveConsumer(deviceKey('ask-history?period=today', locale)!, { turns: ['question'] });
+  }
+  saveConsumer(deviceKey('home?period=today', 'en')!, { profileId: 'asha' });
+  clearAskCache('ravi');
+  expect(savedConsumer('ask-history?period=today', 'en')).toEqual({ turns: ['question'] });
+  const previous = deviceEpoch();
+  clearAskCache('asha');
+  expect(deviceEpoch()).not.toBe(previous);
+  for (const locale of languages)
+    expect(savedConsumer('ask-history?period=today', locale, true)).toBeUndefined();
+  expect(savedConsumer('home?period=today', 'en')).toEqual({ profileId: 'asha' });
 });

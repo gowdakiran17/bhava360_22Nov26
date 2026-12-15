@@ -1,6 +1,7 @@
 'use client';
 
 import { accountPremiumCopy, catalogue, type Locale } from '@bhava360/i18n';
+import { ActiveSessions } from './active-sessions';
 import { Button, Card, EmptyState, Sheet } from '@bhava360/ui';
 import { useState } from 'react';
 import { AccountActions, AccountLinkButton, AccountNotice, AccountScreen } from '../account-screen';
@@ -40,7 +41,7 @@ export function AccountRequests({ view, locale, submit, offline }: {
   return <AccountScreen title={title} locale={locale} nav={view !== 'deleted'}>
     {offline && <AccountNotice title={c.offlineTitle}>{c.offlineBody}</AccountNotice>}
     {view === 'devices' && <>
-      <Card><h2>{t['signed-in-devices.1']}</h2><p>{c.comingSoon}</p></Card>
+      <ActiveSessions locale={locale} offline={offline} />
       <Button disabled={offline} onClick={() => setConfirm(true)}>{t['signed-in-devices.4']}</Button>
     </>}
     {view === 'export' && <>
@@ -63,13 +64,13 @@ export function AccountRequests({ view, locale, submit, offline }: {
       <p>{t['account-deleted.2']}</p><AccountLinkButton href={'/welcome?lang=' + locale}>{t['account-deleted.3']}</AccountLinkButton>
     </EmptyState>}
     {error && !confirm && <p role="alert">{c.meLaneRetry}</p>}
-    <Sheet open={confirm} title={view === 'delete' ? title : c.meSignOut} closeLabel={c.closeSheet}
+    <Sheet open={confirm} title={view === 'delete' ? title : t['signed-in-devices.4']} closeLabel={c.closeSheet}
       onClose={() => { if (!pending) { setError(false); setConfirm(false); } }}>
       <p>{view === 'delete' ? t['delete-account-confirm.1'] : t['sign-out.1']}</p>
       {error && <p role="alert">{c.meLaneRetry}</p>}
       <AccountActions>
         <Button loading={pending} disabled={offline || !submit} onClick={() => void request(view === 'delete' ? 'delete' : 'logout-all')}>
-          {view === 'delete' ? t['delete-account-confirm.2'] : c.meSignOut}
+          {view === 'delete' ? t['delete-account-confirm.2'] : t['signed-in-devices.4']}
         </Button>
         <Button variant="ghost" disabled={pending} onClick={() => { setError(false); setConfirm(false); }}>{t['sign-out.2']}</Button>
       </AccountActions>

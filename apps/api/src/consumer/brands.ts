@@ -69,7 +69,7 @@ export async function buildBrands(
         comfort, birthStar: null, rising: context.natal?.chart.lagna ?? null, moon: null, timePrecision,
         birthInstantUtc: undefined,
         rows: cars.map(({ row, group, reading }) => ({
-          row, group, star: reading.star, house: reading.activation?.house ?? null, hit: reading.activation?.hit ?? null,
+          row, group, star: reading.star, ...(reading.activation && { related: reading.activation.related }), house: reading.activation?.house ?? null, hit: reading.activation?.hit ?? null,
         })),
         counts: { cars: brandCatalogue.cars.length, mobiles: brandCatalogue.mobiles.length },
         detail: cars.find(({ row }) => row[2] === slug)?.reading ?? null,

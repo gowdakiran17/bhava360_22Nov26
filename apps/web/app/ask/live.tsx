@@ -1,8 +1,9 @@
 'use client';
 
 import { localizedDateTime } from '../../lib/time-range';
-import { consumerScope, deviceEpoch, deviceKey, saveConsumer, savedConsumer } from '../../lib/consumer-device';
+import { askPreferenceKey, deviceEpoch, deviceKey, saveConsumer, savedConsumer } from '../../lib/consumer-device';
 import { useOffline } from '../../lib/use-offline';
+import { Horary } from './horary';
 import { askLanding } from './frame';
 import { legalHref } from '../legal/links';
 import { fill } from '../home/chrome';
@@ -270,15 +271,22 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
 
   const historyEndpoint = 'ask-history' + path;
   const profileId = view.active?.id;
-  const scope = consumerScope();
-  const preference = scope && profileId ? 'bhava360.ask.no-history.' + scope + '.' + profileId : null;
+  const preference = askPreferenceKey(profileId);
   useLayoutEffect(() => {
-    try {
-      saveChoice.current = preference && localStorage.getItem(preference) === '1' ? false : undefined;
-    } catch {
-      saveChoice.current = undefined;
+    function sync() {
+      try {
+        saveChoice.current = preference && localStorage.getItem(preference) === '1' ? false : undefined;
+      } catch {
+        saveChoice.current = false;
+      }
+      setSaveQuestions(saveChoice.current !== false);
     }
-    setSaveQuestions(saveChoice.current !== false);
+    function updated(event: StorageEvent) {
+      if (event.key === preference) sync();
+    }
+    sync();
+    window.addEventListener('storage', updated);
+    return () => window.removeEventListener('storage', updated);
   }, [preference]);
   useEffect(() => {
     if (!profileId || offline) return;
@@ -587,6 +595,9 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     landing={askLanding(locale, name ?? '', daily?.limit ?? 5, remaining, view.home?.feed?.askSuggestions ?? [])}
     offline={offline}
     notice={<>
+      {!offline && !unavailable && !shown.length && !pending && view.home?.feed?.horary && view.home.profileId === view.active?.id &&
+        <Horary key={JSON.stringify([locale, view.home.profileId, view.home.feed.horary])}
+          options={view.home.feed.horary} locale={locale} city={view.home.city} submit={submit} />}
       {offline && <p role="status" className="ask-basis">{c.offlineTitle}</p>}
       {view.home?.timePrecision === 'unknown' && <a className="ask-basis" href={'/more/me/family?lang=' + locale}>{c.homeV13AddTime}</a>}
     </>}
@@ -673,7 +684,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
           <button type="button" key={row.id} disabled={offline} onClick={() => {
             setLimited(undefined);
             void loadHistory(row.threadId);
-          }}><span>{row.body}<small>{historyDate(row.createdAt)}</small></span></button>) : <p>{c.comingSoon}</p>}</div>
+          }}><span>{row.body}<small>{historyDate(row.createdAt)}</small></span></button>) : <p>{c.askHistoryEmpty}</p>}</div>
       </>}
     </Sheet>
     <Sheet open={whyOpen} title={c.homeV13Why} closeLabel={c.closeSheet} onClose={() => setWhyOpen(false)}>

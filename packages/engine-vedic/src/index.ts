@@ -1,3 +1,6 @@
+import { conditional, type ConditionalSystem } from './conditional';
+import { kalachakra, type WheelInput } from './kalachakra';
+import { computeAshtottari } from './ashtottari';
 import {
   birthEpoch,
   utcAtJulianDay,
@@ -162,8 +165,13 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
         input,
       );
     },
+    computeAshtottari: (input: VedicInput) => computeAshtottari(port, catalogue, input),
     computeYogini: (input: YoginiInput) =>
       computeYogini(port, catalogue, input),
+    computeConditional: (input: VedicInput, system: ConditionalSystem) =>
+      access?.audience === 'admin' ? conditional(port, catalogue, input, system) : null,
+    computeKalachakra: (input: WheelInput) => kalachakra(port, catalogue, input, access?.audience === 'admin'),
+    computeNarayana: (input: CharaInput) => computeChara(port, catalogue, input, 'narayana'),
     computeChara: (input: CharaInput) => computeChara(port, catalogue, input),
     computeFestivalDays: (place: Omit<PanchangInput, 'instantUtc'>, instants: readonly string[]) =>
       computeFestivalDays(port, catalogue, place, instants),
@@ -329,6 +337,10 @@ export function createVedicEngine(port: EphemerisPort, access?: NadiAccess) {
     computeGochara(input: GocharaInput): ReturnType<typeof computeGochara>;
     computeJaimini(input: JaiminiInput): ReturnType<typeof computeJaimini>;
     computeStrength(input: StrengthInput): ReturnType<typeof computeStrength>;
+    computeAshtottari(input: VedicInput): ReturnType<typeof computeAshtottari>;
+    computeConditional(input: VedicInput, system: ConditionalSystem): ReturnType<typeof conditional>;
+    computeKalachakra(input: WheelInput): ReturnType<typeof kalachakra>;
+    computeNarayana(input: CharaInput): ReturnType<typeof computeChara>;
     computeYogini(input: YoginiInput): ReturnType<typeof computeYogini>;
     computeChara(input: CharaInput): ReturnType<typeof computeChara>;
     computeFestivalDays(place: Omit<PanchangInput, 'instantUtc'>, instants: readonly string[]): ReturnType<typeof computeFestivalDays>;

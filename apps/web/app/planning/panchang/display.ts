@@ -67,7 +67,7 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
   c.panMoonNext = c.panNextStar;
   c.panAllDec = c.panAllMonth.replace('{month}', civil(localDate, { month: 'long' }));
   c.panRemind = c.panRemindLive;
-  c.panWaning = phase;
+  c.panWaning = p.solarCalendar ? phase + ' · ' + p.solarCalendar : phase;
   c.panDaylight = p.sunriseUtc && p.sunsetUtc
     ? c.panDaylightLive.replace('{duration}', duration(p.sunriseUtc, p.sunsetUtc, locale))
     : absent;

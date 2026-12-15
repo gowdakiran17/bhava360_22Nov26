@@ -7,7 +7,14 @@ export const carSigns = [
 export type CarSign = (typeof carSigns)[number];
 export type CarPlanet = 'Sun' | 'Moon' | 'Mars' | 'Mercury' | 'Jupiter' | 'Venus' | 'Saturn' | 'Rahu' | 'Ketu';
 export type CarPlacement = { planet: CarPlanet; sign: CarSign };
-export type CarRow = { name: string; slug: string; band: CarBand | null; house: number | null; hit: CarHit | null; star: string };
+export type CarRuler = {
+  planet: CarPlanet; house: number; sign: CarSign;
+  condition: 'strong' | 'mixed' | 'strained';
+};
+export type CarConnection = {
+  planet: CarPlanet; via?: CarPlanet; rules: number[];
+};
+export type CarRow = { related?: readonly number[]; name: string; slug: string; band: CarBand | null; house: number | null; hit: CarHit | null; star: string };
 export type CarCare = {
   planet: CarPlanet; house: number;
   why: 'enemy_sign' | 'debilitated' | 'two_malefics' | 'aspect' | 'lord_debilitated' | 'functional_malefic';
@@ -27,6 +34,9 @@ export type CarReading = {
   sign: CarSign;
   lord: CarPlanet;
   activation: {
+    houseRuler?: CarRuler;
+    connections?: CarConnection[];
+    related?: number[];
     band: CarBand;
     hit: CarHit;
     house: number;

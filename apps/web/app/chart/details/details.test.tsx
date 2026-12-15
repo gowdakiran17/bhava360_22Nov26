@@ -26,7 +26,7 @@ it.each(['en', 'kn', 'hi'] as const)('renders localized interpretation and unkno
   expect(html).toContain(copy.details);
   expect(html).toContain(c.chartSun);
   expect(html).toContain(live.data!.planets[0].signLabel);
-  expect(html.split(c.comingSoon)).toHaveLength(10);
+  expect(html.split(c.chartReadingUnavailable)).toHaveLength(10);
   expect(html.split(c.chartAddBirthTime)).toHaveLength(10);
   expect(html).toContain('/chart?lang=' + locale);
   expect(html).not.toMatch(/✦|vedic\./);

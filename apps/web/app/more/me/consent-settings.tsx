@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { localizedDateTime } from '../../../lib/time-range';
 import { AccountActions, AccountRow } from '../account-screen';
 
-export type SettingsConsent = 'analytics' | 'updates';
+export type AlertChannel = 'morning' | 'reminders' | 'rahu' | 'festivals';
+export type SettingsConsent = 'analytics' | 'updates' | 'history' | AlertChannel;
 export type SettingsConsentFeed = Partial<Record<SettingsConsent, boolean>>;
 
 export function ConsentSettings({ view, locale, offline, consents, change, clear, error }: {
@@ -24,33 +25,33 @@ export function ConsentSettings({ view, locale, offline, consents, change, clear
   const time = localizedDateTime(locale, { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
   const clock = (hour: string) => time(new Date('2027-01-01T' + hour + ':00:00Z'));
 
-  function toggle(title: string, detail?: string, purpose?: SettingsConsent) {
+  function toggle(title: string, detail: string | undefined, purpose: SettingsConsent) {
     return <label className="account-toggle">
-      <span>{title}<small>{detail}</small>{!purpose && <small>{c.comingSoon}</small>}</span>
-      <input type="checkbox" role="switch" checked={purpose ? consents?.[purpose] ?? false : false}
-        disabled={offline || !purpose || !change || !consents}
-        onChange={event => { if (purpose) change?.(purpose, event.target.checked); }} />
+      <span>{title}{detail && <small>{detail}</small>}</span>
+      <input type="checkbox" role="switch" checked={consents?.[purpose] ?? false}
+        disabled={offline || !change || consents?.[purpose] === undefined}
+        onChange={event => change?.(purpose, event.target.checked)} />
     </label>;
   }
 
   if (view === 'notifications') return <>
     <Card>
-      {toggle(t['notification-settings.1'], t['notification-settings.morning'].replace('{time}', clock('08')))}
-      {toggle(t['notification-settings.2'], t['notification-settings.3'])}
-      {toggle(t['notification-settings.4'], t['notification-settings.5'])}
-      {toggle(t['notification-settings.6'])}
+      {toggle(t['notification-settings.1'], t['notification-settings.morning'].replace('{time}', clock('08')), 'morning')}
+      {toggle(t['notification-settings.2'], t['notification-settings.3'], 'reminders')}
+      {toggle(t['notification-settings.4'], t['notification-settings.5'], 'rahu')}
+      {toggle(t['notification-settings.6'], undefined, 'festivals')}
       {toggle(t['notification-settings.7'], undefined, 'updates')}
     </Card>
     <label className="account-fields">{t['notification-settings.8']}
       <input readOnly value={clock('22') + ' – ' + clock('07')} />
     </label>
-    <small>{c.comingSoon}</small>
+    <small>{t['notification-settings.note']}</small>
     {error && <p role="alert">{c.meLaneRetry}</p>}
   </>;
 
   return <>
     <Card>
-      {toggle(t['privacy-data.1'], t['privacy-data.2'])}
+      {toggle(t['privacy-data.1'], t['privacy-data.device'], 'history')}
       {toggle(c.meLaneImprove, t['privacy-data.3'], 'analytics')}
     </Card>
     <Card>

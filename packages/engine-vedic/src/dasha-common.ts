@@ -81,6 +81,7 @@ export function lunarTimeline(
   weights: Record<string, number>,
   cycle: number,
   maxDepth: number,
+  childOffset = 0,
 ) {
   // Accumulate each level from its full parent, pinning its final end to that parent.
   function subdivide(
@@ -104,7 +105,7 @@ export function lunarTimeline(
         endUtc: utcAtJulianDay(next),
       };
       if (depth < maxDepth)
-        item.children = subdivide(previous, next, idx, depth + 1);
+        item.children = subdivide(previous, next, idx + childOffset, depth + 1);
       previous = next;
       return item;
     });

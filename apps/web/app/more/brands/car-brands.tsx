@@ -157,6 +157,59 @@ function RowGroup({ title, sub, count, entries, limit, row, t }: {
   </section>;
 }
 
+function CompareCars({ rows, locale, link }: {
+  rows: readonly CarRow[]; locale: Locale; link: (slug: string) => string;
+}) {
+  const t = carText(brandsCatalogue(locale));
+  const [goal, setGoal] = useState(0);
+  const [first, setFirst] = useState('');
+  const [second, setSecond] = useState('');
+  const [use, setUse] = useState('own');
+  const current = rows.find(row => row.slug === first);
+  const next = rows.find(row => row.slug === second);
+  function match(row: CarRow) {
+    if (row.house === goal) return row.hit === 'sign' ? 'carLoose' : 'carDirect';
+    return row.related?.includes(goal) ? 'carSecondary' : 'carOther';
+  }
+  const options = (list: readonly CarRow[], excluded: string) => list.map(row =>
+    <option key={row.slug} value={row.slug} disabled={row.slug === excluded}>{row.name}</option>);
+  const summary = (row?: CarRow) => row?.house && row.band ? <article>
+    <div><a href={link(row.slug)}>{row.name} ›</a><Pill band={row.band}>{t(bandLabels[row.band])}</Pill></div>
+    <p>{row.star} · {area(t, row.house)}</p>
+    {goal > 0 && match(row) !== 'carOther' && <small>{area(t, goal)} · {t(match(row))}</small>}
+    {row.hit === 'sign' && row.house !== goal && <small>{t('carLoose')}</small>}
+    {!!row.related?.length && <p><strong>{t('carSecondary')}</strong> · {row.related.map(n => area(t, n)).join(' · ')}</p>}
+  </article> : null;
+  return <details className="car-card car-compare">
+    <summary>{t('carCompare')}</summary>
+    <label>{t('carGoal')}<select value={goal} onChange={e => setGoal(Number(e.target.value))}>
+      <option value={0}>{t('brandsAll')}</option>
+      {Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{area(t, i + 1)}</option>)}
+    </select></label>
+    <label>{t('carCurrent')}<select value={first} onChange={e => setFirst(e.target.value)}>
+      <option value="">{t('carPick')}</option>{options(rows, second)}
+    </select></label>
+    <label>{t('carNext')}<select value={second} onChange={e => setSecond(e.target.value)}>
+      <option value="">{t('carPick')}</option>
+      {goal ? (['carDirect', 'carSecondary', 'carLoose', 'carOther'] as const).map(key => {
+        const entries = rows.filter(row => match(row) === key);
+        return entries.length ? <optgroup key={key} label={t(key)}>{options(entries, first)}</optgroup> : null;
+      }) : options(rows, first)}
+    </select></label>
+    <div aria-live="polite">
+      {summary(current)}{summary(next)}
+      {current?.house && next?.house && <p>{current.house === next.house ? t('carShared')
+        : t('carDifferent', { first: area(t, current.house), second: area(t, next.house) })}</p>}
+    </div>
+    <label>{t('carUse')}<select value={use} onChange={e => setUse(e.target.value)}>
+      <option value="own">{t('carOwn')}</option><option value="lease">{t('carLease')}</option>
+      <option value="family">{t('carFamily')}</option>
+    </select></label>
+    <p>{t(use === 'own' ? 'carOwnNote' : use === 'lease' ? 'carLeaseNote' : 'carFamilyNote')}</p>
+    <small>{t('carLimits')}</small>
+  </details>;
+}
+
 export function CarList({ locale, name, rows, base, href, rising, sample, comfort, comfortTrace }: {
   locale: Locale; name: string; rows: readonly CarRow[]; base: string;
   href: (path: string) => string; rising?: CarSign | null; sample?: boolean;
@@ -218,6 +271,7 @@ export function CarList({ locale, name, rows, base, href, rising, sample, comfor
     </section>
     {comfort && <ComfortCard comfort={comfort} locale={locale} timeHref={href('/more/me/family')} />}
     {!hasBands && <a className="car-add-time" href={href('/more/me/family')}>{t('brandsAddTimeButton')}</a>}
+    {hasBands && <CompareCars rows={sorted} locale={locale} link={slug => href(base + '/' + slug)} />}
     <label className="car-search">
       <GlyphIcon name="search" size={19} />
       <input type="search" maxLength={50} value={query} onChange={event => setQuery(event.target.value)}
@@ -391,6 +445,20 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain, ai
           planet: p.samePada ? t('brandsV3SameQuarter', { planet: c[`chart${p.planet}`] }) : c[`chart${p.planet}`], n: ord(p.house),
         })} · {t(`brandsV3Planet${p.planet}`)}</p>) : <p>{t('brandsV3None', { ...fields, n: ordinal(c, house) })}</p>}
       </section>
+      {activation.houseRuler && <section className="car-card car-links">
+        <h3>{t('carLinks')}</h3>
+        <p>{t('carRulerLine', {
+          planet: c[`chart${activation.houseRuler.planet}`], sign: c[`chart${activation.houseRuler.sign}`],
+        })} {activation.houseRuler.condition !== 'mixed' &&
+          t(activation.houseRuler.condition === 'strong' ? 'carStrong' : 'carStrained')}</p>
+        <p><strong>{houseTitle(activation.houseRuler.house)}</strong> · {fullArea(activation.houseRuler.house)}</p>
+        {activation.houseRuler.house !== house && <p>{support(activation.houseRuler.house)}</p>}
+        {activation.connections?.map(({ planet, via, rules }) => <div key={planet}>
+          <strong>{via ? t('carVia', { planet: c[`chart${planet}`], via: c[`chart${via}`] })
+            : t('carRules', { planet: c[`chart${planet}`] })}</strong>
+          <p>{rules.map(fullArea).join(' · ')}</p>
+        </div>)}
+      </section>}
       <section><h2>{t('brandsV3MayBring', { name })}</h2><div className="car-card">
         <Bring icon="home2" title={area(t, house)}>{support(house)}</Bring>
         <Bring icon="family" title={copy.has(titleKey) ? t(titleKey) : flavour}>

@@ -25,13 +25,15 @@ it.each(['en', 'kn', 'hi'] as const)('keeps the picker, all bands and detail cop
   const result = matchDisplay(fixture, locale);
   expect(result.bands.nadi).toEqual({ tone: 'Take care', summary: c.matchNadiLine });
   const html = renderToStaticMarkup(<MatchResults locale={locale} result={result} onBand={noop} onShare={noop} />);
-  expect(html.match(/<h2/g)?.length).toBeGreaterThanOrEqual(8);
-  expect(html).toContain(c.comingSoon);
+  expect(html).toContain(c.matchNadi);
+  expect(html).not.toContain(c.matchEight);
+  expect(html).not.toContain(c.compatWesternHeading);
+  expect(html).not.toContain(c.comingSoon);
   expect(html).not.toMatch(/✦|\d+%|\d+\s*\/\s*36/);
   const nadi = renderToStaticMarkup(<MatchBand locale={locale} result={result} factor="nadi" back={noop} />);
   expect(nadi).toContain(c.matchNadiBody);
   expect(nadi.indexOf(c.matchMoonCheck)).toBeLessThan(nadi.indexOf(c.matchHealthTalk));
-  const gana = renderToStaticMarkup(<MatchBand locale={locale} result={result} factor="gana" back={noop} />);
+  const gana = renderToStaticMarkup(<MatchBand locale={locale} result={{ ...result, bands: { gana: { tone: 'Steady' } } }} factor="gana" back={noop} />);
   expect(gana).toContain(c.matchGanaPart);
   expect(gana).toContain(c.matchDisagreement);
 });
@@ -41,4 +43,20 @@ it('does not duplicate AI prose in the plain-language overview', () => {
   const result = matchDisplay({ ...fixture, feed: { ...fixture.feed, overview: aiLine, aiLine } }, 'en');
   expect(result.overview).toBeNull();
   expect(result.aiLine).toBe(aiLine);
+});
+
+it.each(['en', 'kn', 'hi'] as const)('shows approved Mars and conversation copy only once in %s', locale => {
+  const c = catalogue(locale);
+  const result = matchDisplay({ ...fixture, feed: { ...fixture.feed,
+    additional: { tone: 'good', band: 'Steady', sentence: c.compatMarsSteadyLine },
+    ideas: [
+      { kind: 'conversation', sentence: c.compatMarsSteadyLine, ai: false },
+      { kind: 'calendar', sentence: c.compatCalendarLine, ai: false },
+    ],
+  } }, locale);
+  const html = renderToStaticMarkup(<MatchResults locale={locale} result={result} onBand={noop} onShare={noop} />);
+  expect(html).toContain(c.compatMars);
+  expect(html.split(c.compatMarsSteadyLine)).toHaveLength(2);
+  expect(html).toContain(c.compatCalendarLine);
+  expect(html).not.toContain(c.comingSoon);
 });

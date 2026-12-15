@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import { cookies, headers } from 'next/headers';
 import { resolveLocale } from '../../../lib/locale';
 import { galleryEnabled } from '../../dev/gallery/access';
@@ -10,8 +11,9 @@ export async function renderDasha(view: 'timeline' | 'period' | 'events', search
   const [query, preferences, requestHeaders] = await Promise.all([searchParams, cookies(), headers()]);
   const lang = Array.isArray(query.lang) ? query.lang[0] : query.lang;
   const locale = resolveLocale(lang, preferences.get('bhava-lang')?.value, requestHeaders.get('accept-language') ?? '');
-  const system: DashaSystem = query.system === 'yogini' || query.system === 'chara'
-    ? query.system : 'vimshottari';
+  const selected = query.system ?? 'vimshottari';
+  if (selected !== 'vimshottari' && selected !== 'yogini' && selected !== 'chara' && selected !== 'ashtottari' && selected !== 'narayana') return notFound();
+  const system: DashaSystem = selected;
   const sample = system === 'vimshottari' && galleryEnabled(process.env.APP_ENV) && query.sample === '1'
     ? (await import('./sample')).dashaSample(locale) : undefined;
   const date = process.env.APP_ENV === 'test' && typeof query.date === 'string' ? query.date : undefined;

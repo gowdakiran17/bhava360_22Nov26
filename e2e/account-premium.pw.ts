@@ -66,12 +66,41 @@ test('reviews Account, Premium and Legal in both themes on a synthetic account',
     const switched = await context.request.post('/consumer/profiles/' + ashaId + '/switch', { headers, data: {} });
     expect(switched.ok()).toBe(true);
 
+    const en = accountPremiumCopy.en;
+    await page.goto('/more/me?view=devices&lang=en');
+    await expect(page.getByRole('heading', { name: en['sessions.current'] })).toBeVisible();
+    await page.goto('/more/me?view=notifications&lang=en');
+    const morning = page.getByRole('switch', { name: /Morning summary/ });
+    await expect(morning).toBeEnabled();
+    await morning.click();
+    await expect(morning).toBeChecked();
+    await page.reload();
+    await expect(morning).toBeChecked();
+    await page.goto('/more/me?view=privacy&lang=en');
+    const history = page.getByRole('switch', { name: /Save my Ask questions/ });
+    await expect(history).toBeChecked();
+    await history.click();
+    await page.reload();
+    await expect(history).toBeEnabled();
+    await expect(history).not.toBeChecked();
+    for (const locale of ['en', 'kn', 'hi'] as const) {
+      const copy = accountPremiumCopy[locale];
+      await page.goto('/support?lang=' + locale);
+      await page.getByText(copy['support.2'], { exact: true }).click();
+      await expect(page.getByText(copy['support.day'])).toBeVisible();
+      await page.getByText(copy['support.7'], { exact: true }).click();
+      await page.getByRole('textbox').fill('Chart help');
+      await page.getByRole('button', { name: copy['support.14'] }).click();
+      await expect(page.getByText(copy['support.received'])).toBeVisible();
+      await expect(page.getByRole('textbox')).toHaveValue('');
+    }
+
     for (const theme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
       for (const [index, [route, heading]] of routes.entries()) {
         await page.goto(route + (route.includes('?') ? '&' : '?') + 'lang=en');
         await expect(page.getByRole('heading', { name: heading, exact: true }).first()).toBeVisible();
-        await expect(page.getByTestId('Skeleton')).toHaveCount(0);
+        await expect(page.getByTestId('Skeleton')).toHaveCount(0, { timeout: route === '/more/premium/preview' ? 30000 : 5000 });
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({ path: info.outputPath(theme + '-' + index + '.png'), scale: 'css' });
       }

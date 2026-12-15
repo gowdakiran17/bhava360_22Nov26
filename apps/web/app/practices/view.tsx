@@ -59,14 +59,14 @@ export function PracticesView({ locale, rows, notice, unavailable, offline }: {
           <small>{c.practiceMondayOptional}</small>
           <Chip>{c.practiceFree}</Chip>
           <h2>{practice.mantra && practice.sample ? c.practiceChantSlow : practice.title}</h2>
-          <p>{practice.mantra && practice.sample ? c.practiceChantBody : practice.detail ?? c.comingSoon}</p>
+          <p>{practice.mantra && practice.sample ? c.practiceChantBody : practice.detail ?? c.practiceIntro}</p>
         </div>
         <Card><dl className="practice-facts">
-          <div><dt>{c.festivalsWhen}</dt><dd>{practice.mantra && practice.sample ? c.practiceQuietToday : practice.when ?? c.comingSoon}</dd></div>
-          <div><dt>{c.practiceDuration}</dt><dd>{practice.mantra && practice.sample ? c.practiceThreeMinutes : c.comingSoon}</dd></div>
+          <div><dt>{c.festivalsWhen}</dt><dd>{practice.mantra && practice.sample ? c.practiceQuietToday : practice.when ?? c.datesAny}</dd></div>
+          {practice.mantra && practice.sample && <div><dt>{c.practiceDuration}</dt><dd>{c.practiceThreeMinutes}</dd></div>}
           {practice.mantra && <div><dt>{c.practiceCount}</dt><dd>{practice.sample ? c.practiceChantCount : practice.title}</dd></div>}
         </dl></Card>
-        {practice.mantra && <Card title={c.practiceScripts}>
+        {practice.mantra && practice.sample && <Card title={c.practiceScripts}>
           <p lang="kn">{c.practiceMantraKn}</p><p lang="hi">{c.practiceMantraHi}</p>
         </Card>}
         <Button disabled={offline || done.includes(practice.id)} onClick={() => setDone(previous => [...previous, practice.id])}>
@@ -80,9 +80,9 @@ export function PracticesView({ locale, rows, notice, unavailable, offline }: {
           <Card title={c.practiceMonday}><Chip>{c.practiceOptional}</Chip><p>{c.practiceIntro}</p></Card>
           <div className="frame-rows">{rows.map(row => row.title ?
             <button key={row.id} type="button" onClick={() => setSelected(row.id)}>
-              <span><strong>{row.title}</strong><small>{row.when ?? row.detail ?? c.comingSoon}</small></span>
+              <span><strong>{row.title}</strong><small>{row.when ?? row.detail ?? c.practiceOptional}</small></span>
               <GlyphIcon name="chev" size={16} />
-            </button> : <p key={row.id}>{c.comingSoon}</p>)}</div>
+            </button> : null)}{!rows.some(row => row.title) && <p>{c.homeV15Unavailable}</p>}</div>
           <small>{c.practiceFooter}</small>
         </> : <EmptyState title={c.practiceUpcoming.replace('{day}', day === 1 ? c.practiceTuesday : dayName)}>
           <p>{c.practiceReview}</p>

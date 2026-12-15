@@ -1,3 +1,4 @@
+import { westernAreaLines } from './western-areas';
 import { calendarDate, calendarWindow } from '@bhava360/core';
 import { numerology, projectNumerology } from '@bhava360/engine-numerology';
 import { createWesternEngine, projectWestern } from '@bhava360/engine-western';
@@ -8,7 +9,7 @@ import { chartContext } from './chart-context';
 import type { HomeProfile } from './home';
 import { getSwissEphemeris, getVedicEngine, getVedicTransitAreaEngine } from './runtime';
 
-type Modules = { western: boolean; numerology: boolean };
+type Modules = { westernFeatures?: readonly string[]; western: boolean; numerology: boolean };
 const disabled = { western: false, numerology: false };
 type TransitFacts = ReturnType<Awaited<ReturnType<typeof getVedicTransitAreaEngine>>['computeFacts']>;
 const windows = new Map<string, TransitFacts>();
@@ -96,15 +97,19 @@ async function areaFeed(
   const western = modules.western
     ? projectWestern(createWesternEngine(await getSwissEphemeris()).computeFacts(profile), locale, approvedRules)
     : null;
+  const extras = modules.western && modules.westernFeatures?.length
+    ? westernAreaLines(await getSwissEphemeris(), profile, locale, approvedRules, modules.westernFeatures, bounds[0])
+    : [];
+  const westernLines = [...new Set([...publicLines(western?.user_text ?? []), ...publicLines(extras)])];
   const numbers = modules.numerology
     ? projectNumerology(numerology.computeFacts({ system: 'pythagorean', birthDate, targetDate: day }), locale, approvedRules)
     : null;
-  return { scopes, upcoming, western: publicLines(western?.user_text ?? []), numerology: publicLines(numbers?.user_text ?? []) };
+  return { scopes, upcoming, western: westernLines, numerology: publicLines(numbers?.user_text ?? []) };
 }
 
 export async function buildChartAreas(
   profile: HomeProfile, locale: Locale, approved: ReadonlySet<string>, enabled: boolean,
-  environment: string, pin: string | null, now = new Date(), modules = disabled,
+  environment: string, pin: string | null, now = new Date(), modules: Modules = disabled,
 ) {
   const { meta, planet } = chartContext(profile, locale, environment, pin, now, 'areas');
   if (!enabled) return { ...meta, feed: null };

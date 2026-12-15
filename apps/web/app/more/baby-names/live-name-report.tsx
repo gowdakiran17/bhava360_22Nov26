@@ -20,7 +20,7 @@ function toneText(c: Copy, tone: Pairing['tone']) {
 }
 
 function soundText(c: Copy, vedic: Report['vedic']) {
-  if (!vedic) return c.comingSoon;
+  if (!vedic) return c.namesCheckSoundUnavailable;
   if (vedic.namePada && !vedic.sameStar) return c.rptAnotherStar;
   if (vedic.soundAlike && vedic.sameStar) return c.rptSoundAlike;
   return vedic.match === 'exact' ? c.rptExact : vedic.match === 'star' ? vedic.timeKnown ? c.rptSameStar : c.rptStarFit.replace('{star}', vedic.star)
@@ -28,12 +28,14 @@ function soundText(c: Copy, vedic: Report['vedic']) {
 }
 
 function SoundTag({ c, vedic }: { c: Copy; vedic: Report['vedic'] }) {
+  if (!vedic) return null;
   return <span className="rpt-tag" data-tone="steady">{soundText(c, vedic)}</span>;
 }
 
 function ToneTag({ c, pairing }: { c: Copy; pairing: Pairing | null }) {
-  return <span className="rpt-tag" data-tone={pairing?.tone ?? 'steady'}>
-    {pairing ? toneText(c, pairing.tone) : c.comingSoon}
+  if (!pairing) return null;
+  return <span className="rpt-tag" data-tone={pairing.tone}>
+    {toneText(c, pairing.tone)}
   </span>;
 }
 
@@ -62,7 +64,7 @@ export function NameReportSummary({ locale, value, onOpen }: {
       <GlyphIcon name="moon" size={17} />
       <span>{pada ? format(vedic?.soundAlike ? c.rptNameSoundsLike : c.rptFromPada, {
         sound: soundLabel(pada.sound), pada: pada.pada, n: pada.pada, star: pada.star, name: value.name,
-      }) : vedic ? soundText(c, vedic) : c.comingSoon}</span>
+      }) : soundText(c, vedic)}</span>
       <SoundTag c={c} vedic={vedic} />
     </div>
     <div className="rpt-summary-row">
@@ -216,7 +218,7 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
         })} {format(vedic.timing.nearBoundary ? c.rptTimeEdge : c.rptTimeInside, {
           time: time(vedic.timing.birth, vedic.timing.timeZone),
         })}</Note> : <Note>{c.rptTimeUnknown}</Note>}
-      </> : <Note>{c.comingSoon}</Note>}
+      </> : <Note>{c.namesCheckSoundUnavailable}</Note>}
     </section>
 
     <section className="names-panel rpt-card">
@@ -277,7 +279,7 @@ export function LiveNameReport({ locale, child, value, onSeeNames, onAnother }: 
         [c.rptPersonality, n.consonants.value, themes.consonants],
       ].map(([label, value, text]) => <div className="rpt-theme" key={label}>
         <b className="rpt-tag">{value ?? '—'}</b>
-        <div><strong>{label}</strong><p>{text ?? (typeof value === 'number' && master(value) ? format(c.rptMasterTheme, { n: value }) : c.comingSoon)}</p></div>
+        <div><strong>{label}</strong><p>{text ?? (typeof value === 'number' && master(value) ? format(c.rptMasterTheme, { n: value }) : value == null ? c.rptUnavailable : c.homeV15Unavailable)}</p></div>
       </div>)}
     </section>
 

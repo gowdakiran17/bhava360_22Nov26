@@ -138,6 +138,19 @@ export function invalidateDevice() {
   }
 }
 
+export function askPreferenceKey(profile?: string) {
+  const scope = consumerScope();
+  return scope && profile ? 'bhava360.ask.no-history.' + scope + '.' + profile : null;
+}
+
+export function clearAskCache(profile: string) {
+  const device = read();
+  if (!device) return;
+  device.entries = device.entries.filter(entry => entry.profile !== profile || !entry.endpoint.startsWith('ask-history'));
+  device.epoch = globalThis.crypto.randomUUID();
+  write(device);
+}
+
 export function deviceSession() {
   return read()?.session;
 }

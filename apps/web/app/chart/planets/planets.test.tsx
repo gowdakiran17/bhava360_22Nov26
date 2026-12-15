@@ -33,7 +33,8 @@ it.each(['en', 'kn', 'hi'] as const)('renders Dev’s planet data with localized
   expect(html).toContain(c.chartPlanetPada);
   expect(html).toContain(c.chartAddBirthTime);
   expect(html).toContain(c.chartPlanetRetrograde);
-  expect(html).toContain(c.comingSoon);
+  expect(html).not.toContain(c.comingSoon);
+  expect(html).toContain('/chart/details?lang=' + locale);
   expect(html).toContain(`href="/chart?lang=${locale}"`);
   for (const planet of planets) {
     expect(html).toContain(planet.name);

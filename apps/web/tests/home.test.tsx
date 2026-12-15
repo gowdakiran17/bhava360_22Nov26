@@ -12,7 +12,8 @@ it('keeps every section in order with a plain fallback and a retry', () => {
   expect([...html.matchAll(/<section id="home-([^"]+)"/g)].map(match => match[1])).toEqual(order);
   for (const id of order) {
     const section = html.split('id="home-' + id + '"')[1].split('</section>')[0];
-    expect(section).toContain(c.comingSoon);
+    expect(section).not.toContain(c.comingSoon);
+    expect(section).toContain(id === 'ask' ? '<form action="/ask"' : c.homeV15Unavailable);
     expect(section).toContain(c.homeLiveRetry);
   }
   expect(html).not.toContain('Asha');

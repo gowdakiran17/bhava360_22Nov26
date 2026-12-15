@@ -56,7 +56,7 @@ export function FirstLook({ locale, data, back, next, save, loading = false }: {
       {value && <strong>{value}</strong>}
       {note && <p>{note}</p>}
       {loading && <Skeleton locale={locale} label={c.loadingContent} />}
-      {!loading && !value && <p>{index === 0 && data?.unknownTime ? c.homeV13AddTime : c.comingSoon}</p>}
+      {!loading && !value && !note && <p>{data?.unknownTime ? index === 0 ? c.homeV13AddTime : c.homeV13NeedsTime : c.homeV15Unavailable}</p>}
     </Card>)}
     <p className="onboarding-small">{c.footer}</p>
     <footer className="onboarding-actions">

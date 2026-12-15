@@ -20,7 +20,7 @@ describe('practice display', () => {
   it('projects approved practice rows without using samples to fill missing data', () => {
     const rows = practiceRows('en', [{ title: 'Water a plant' }, null, { title: 'Help an elder' }]);
     expect(rows.map(row => row.title)).toEqual(['Water a plant', undefined, undefined, undefined, 'Help an elder']);
-    expect(renderToStaticMarkup(<PracticesView locale="en" rows={rows} />)).toContain(catalogue('en').comingSoon);
+    expect(renderToStaticMarkup(<PracticesView locale="en" rows={rows} />)).not.toContain(catalogue('en').comingSoon);
   });
 
   it.each(['kn', 'hi'] as const)('renders the translated sample in %s', locale => {

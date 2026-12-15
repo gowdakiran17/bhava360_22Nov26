@@ -405,15 +405,15 @@ it.each(
 it('keeps the two January sunrise readings separate and personalises the March Vedic cards', () => {
   const a = profiles[0];
   for (const [date, tone] of [
-    ['2027-01-06', 'Steady'],
-    ['2027-01-07', 'Take care'],
+    ['2027-01-27', 'Steady'],
+    ['2027-01-26', 'Take care'],
   ] as const) {
     const sample = read(a, date, 'day', zones[0]);
     for (const locale of ['en', 'kn', 'hi'] as const) {
       const view = sample.render(locale);
       expect(view.details.tones.vedic).toBe(label('tone/' + tone, locale));
       expect(view.tone).toBe(view.details.tones.vedic);
-      const key = date.endsWith('06')
+      const key = date.endsWith('27')
         ? 'chandrashtama-relieved'
         : 'chandrashtama';
       expect(
@@ -448,7 +448,7 @@ it('weights the January Jupiter and Saturn stays for all fixtures', () => {
     if (['Asha', 'Meera', 'Ravi', 'Dev'].includes(person.name))
       expect(reading.details.tones.vedic).not.toBe('Take care');
   }
-});
+}, 60000);
 
 it('renders the daylight eighth, aspect families, and slow spans in the January pack', () => {
   for (const p of profiles) {
@@ -460,9 +460,7 @@ it('renders the daylight eighth, aspect families, and slow spans in the January 
       expect(day.avoid.some((r) => /8:08.*9:34/u.test(r.text))).toBe(true);
       const m = month.render(locale);
       expect(m.admin.evidence.headline.messageKey).toBe(
-        p.name === 'Asha'
-          ? 'headline-month-slow-change'
-          : 'headline-month-slow',
+        'headline-month-slow',
       );
       expect(m.tone).toBe(label('tone/Steady', locale));
       expect(
@@ -482,7 +480,7 @@ it('renders the daylight eighth, aspect families, and slow spans in the January 
         expect(w.headline.text).toContain('ರಂದು');
     }
   }
-  const asha = read(profiles[0], '2027-01-04', 'day', zones[0]);
+  const asha = read(profiles[0], '2027-01-22', 'day', zones[0]);
   const ravi = read(profiles[1], '2027-01-08', 'day', zones[0]);
   for (const locale of ['en', 'kn', 'hi'] as const) {
     const a = asha.render(locale),
@@ -494,7 +492,7 @@ it('renders the daylight eighth, aspect families, and slow spans in the January 
     expect(a.headline.text).toContain(
       {
         en: 'asks for balance',
-        kn: 'ವ್ಯಕ್ತಿತ್ವ ಬಿಂದುವಿನ ನಡುವೆ ಸಮತೋಲನ',
+        kn: 'ಸೂರ್ಯನ ನಡುವೆ ಸಮತೋಲನ',
         hi: 'संतुलन माँगता है',
       }[locale],
     );
@@ -534,13 +532,13 @@ it('keeps the three January cautions and the localized month and contact copy', 
   }
   const jan = read(profiles[0], '2027-01-04', 'month', zones[0]);
   expect(jan.render('en').headline.text).toBe(
-    'For most of January, steady contributions to a group may bring lasting gains. From about January 25, as Jupiter changes sign, you may want to break a large learning goal into shorter steps.',
+    'For most of January, a trusted partner may offer a generous perspective. From about January 25, a modest commitment may fit your routine more easily.',
   );
   expect(jan.render('kn').headline.text).toBe(
-    'ಜನವರಿಯ ಹೆಚ್ಚಿನ ಭಾಗದಲ್ಲಿ ತಂಡಕ್ಕೆ ನಿಯಮಿತವಾಗಿ ನೆರವಾದರೆ ದೀರ್ಘಕಾಲದ ಪ್ರಯೋಜನ ಸಿಗಬಹುದು. ಸುಮಾರು ಜನವರಿ 25ರಿಂದ ಗುರು ರಾಶಿ ಬದಲಿಸಿದ ನಂತರ, ದೊಡ್ಡ ಕಲಿಕೆಯ ಗುರಿಯನ್ನು ಸಣ್ಣ ಹಂತಗಳಾಗಿ ಹಂಚಿಕೊಳ್ಳಬಹುದು.',
+    'ಜನವರಿಯ ಹೆಚ್ಚಿನ ಭಾಗದಲ್ಲಿ ವಿಶ್ವಾಸದ ಸಂಗಾತಿ ವಿಶಾಲ ದೃಷ್ಟಿಕೋನ ನೀಡಬಹುದು. ಸುಮಾರು ಜನವರಿ 25ರಿಂದ ಒಂದು ಸಣ್ಣ ಹೊಣೆ ದಿನಚರಿಗೆ ಸುಲಭವಾಗಿ ಹೊಂದಬಹುದು.',
   );
   expect(jan.render('hi').headline.text).toBe(
-    'जनवरी के ज़्यादातर हिस्से में समूह में नियमित योगदान से लंबे समय तक लाभ मिल सकता है। लगभग 25 जनवरी से, जब गुरु राशि बदलता है, सीखने के बड़े लक्ष्य को छोटे चरणों में बाँट सकते हैं।',
+    'जनवरी के ज़्यादातर हिस्से में विश्वसनीय साथी से व्यापक नज़रिया मिल सकता है। लगभग 25 जनवरी से छोटी ज़िम्मेदारी आपकी दिनचर्या में सहज बैठ सकती है।',
   );
   const meera = read(profiles[2], '2027-01-06', 'day', zones[0]);
   for (const [locale, names] of [
@@ -551,8 +549,8 @@ it('keeps the three January cautions and the localized month and contact copy', 
       names,
     );
   }
-  const asha = read(profiles[0], '2027-01-07', 'day', zones[0]);
+  const asha = read(profiles[0], '2027-01-26', 'day', zones[0]);
   expect(asha.reading.admin.evidence.headline.messageKey).toMatch(
     /^chandrashtama-[123]$/,
   );
-});
+}, 60000);

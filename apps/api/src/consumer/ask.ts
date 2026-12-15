@@ -1,9 +1,10 @@
+import { horaryOptions, parseHorary } from './horary';
 import type { PhrasingPort } from '@bhava360/ai';
 import { calendarDate, resolveBirth } from '@bhava360/core';
 import {
-  projectVedicTodayWindows,
+  projectPrashna, projectVedicTodayWindows,
 } from '@bhava360/engine-vedic';
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, horaryCopy, type Locale } from '@bhava360/i18n';
 import {
   fromVedicDashaWindow, fromVedicToday,
   hasHomeTechnicalCopy, homeCopySelection, homeSentences, label, message, phrase, reading, type Signal,
@@ -79,6 +80,28 @@ export async function buildAsk(
     };
   }
   const copy = catalogue(locale);
+  const selection = parseHorary(question, locale);
+  if (selection) {
+    const { category, number } = selection;
+    const options = horaryOptions(approvedRules);
+    const labels = horaryCopy[locale];
+    const title = number === undefined ? labels.title : labels.kp;
+    const unavailable = { ...meta, feed: { ...reply, title, text: labels.unavailable } };
+    if (!options?.categories.includes(category) || !(number === undefined ? options.standard : options.kp))
+      return unavailable;
+    const engine = await getVedicEngine();
+    const result = engine.computePrashna({
+      category, ...(number === undefined ? { method: 'standard' as const } : { method: 'kp-number' as const, number }),
+      place: { latitude: profile.latitude, longitude: profile.longitude, timeZone },
+      accepted: { utc: instantUtc }, horizonDays: 30,
+    });
+    const view = projectPrashna(result, locale, approvedRules);
+    if (!view) return unavailable;
+    const text = 'user_text' in view ? view.user_text : 'message' in view ? view.message
+      : [view.leaning, ...view.reason_copy].join(' ');
+    if (!text || restricted.test(text) || hasHomeTechnicalCopy(text, locale)) return unavailable;
+    return { ...meta, feed: { ...reply, title, text, grounded: true } };
+  }
   const requestedDate = askDate(question, locale, localDate, timeZone);
   if (requestedDate === null) return { ...meta, feed: { ...reply, text: copy.askNoWindow } };
   const earlier = intent.timing && !intent.area

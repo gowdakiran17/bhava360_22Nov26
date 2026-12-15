@@ -70,9 +70,9 @@ async function main() {
         windowEndUtc: windows.endUtc,
       })
       .boundaries.filter((b) => b.level === 'antar');
-    const march = western.computeFacts({
+    const november = western.computeFacts({
       ...input,
-      localDate: '2024-03-10',
+      localDate: '2026-11-01',
       period: 'month',
     }).admin;
     return {
@@ -81,8 +81,8 @@ async function main() {
       stations,
       sankranti,
       boundaries,
-      lunations: march.lunations,
-      series: march.series,
+      lunations: november.lunations,
+      series: november.series,
     };
   });
   console.log(JSON.stringify(rows));
