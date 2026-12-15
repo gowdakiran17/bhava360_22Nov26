@@ -46,7 +46,6 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         if (query) await page.getByRole('searchbox', { name: text('brandsSearch') }).fill(query);
         const label = text(stateText[state]).replace('{q}', query);
         await expect(state === 'unknown-time' ? page.getByRole('link', { name: label, exact: true })
-          : state === 'no-result' ? page.getByText(label, { exact: true })
           : page.getByRole('heading', { name: label, exact: true })).toBeVisible();
         await expect(page.getByRole('navigation').getByRole('link', { name: common.navMore }))
           .toHaveAttribute('aria-current', 'page');

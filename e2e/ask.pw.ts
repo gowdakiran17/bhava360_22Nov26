@@ -157,7 +157,8 @@ async function liveFixture(page: Page, {
     if (path === '/consumer/ask/history') {
       if (request.method() === 'DELETE') return route.fulfill({ json: { profileId: active } });
       const row = { id: 'history-fixture', body: catalogue('en').askCar, createdAt: instantUtc };
-      return route.fulfill({ json: new URL(request.url()).searchParams.has('thread')
+      const query = new URL(request.url()).searchParams;
+      return route.fulfill({ json: query.has('thread')
         ? { profileId: active, messages: [{ ...row, speaker: 'user' }] }
         : { profileId: active, daily: { used: 0, limit: 5, resetAt: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString() },
           questions: [{ ...row, threadId: 'thread-fixture' }] } });

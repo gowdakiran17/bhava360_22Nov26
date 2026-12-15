@@ -1,5 +1,6 @@
 'use client';
 
+import { RemindersOff, StateMessage } from '../global-states';
 import { useEffect, useState } from 'react';
 import { catalogue, notificationsCatalogue, type Locale } from '@bhava360/i18n';
 import { BottomNav, Button, Card, GlyphIcon, Sheet, Skeleton } from '@bhava360/ui';
@@ -203,7 +204,8 @@ export function useNotifications(locale: Locale, active: string | null | undefin
     bellLabel: c.settingsNotifications,
     bellDescription: unseen.length ? copy.unread : undefined,
     onBell: () => setOpened({ profile, ids: new Set() }),
-    sheet: <Sheet open={open} onClose={close} title={c.settingsNotifications} closeLabel={c.closeSheet}>
+    sheet: <Sheet open={open} onClose={close} title={c.devGalleryAlerts} closeLabel={c.closeSheet}>
+      {typeof Notification !== 'undefined' && Notification.permission === 'denied' && <RemindersOff locale={locale} />}
       {visible.length ? <>
         <ul className="notice-list">
           {visible.map(item => <li key={item.id}>

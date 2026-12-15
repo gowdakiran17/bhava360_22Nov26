@@ -1,5 +1,6 @@
 'use client';
 
+import { StateMessage } from '../global-states';
 import { localizedDateTime } from '../../lib/time-range';
 import { askPreferenceKey, deviceEpoch, deviceKey, saveConsumer, savedConsumer } from '../../lib/consumer-device';
 import { useOffline } from '../../lib/use-offline';
@@ -160,6 +161,7 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
   const [consentError, setConsentError] = useState(false);
   const [savingConsent, setSavingConsent] = useState(false);
   const [error, setError] = useState('');
+  const [aiUnavailable, setAiUnavailable] = useState(false);
   const [retryQuestion, setRetryQuestion] = useState<string>();
   const [historyOpen, setHistoryOpen] = useState(false);
   const [history, setHistory] = useState<AskHistory['questions']>();
@@ -459,11 +461,20 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
         if (remaining === 0) setLimited(daily);
         else setError(c.askBurstLimit);
       } else {
+        setAiUnavailable(e === 503);
         setError(e === 429 ? c.askBurstLimit : c.askLiveError);
         setRetryQuestion(e === 429 ? undefined : question);
       }
     } finally {
       if (!signal.aborted) setPending(undefined);
+    }
+  }
+
+  function retryFailedQuestion(question: string) {
+    if (submit(question)) {
+      setError('');
+      setAiUnavailable(false);
+      setRetryQuestion(undefined);
     }
   }
 
@@ -690,13 +701,10 @@ export function Ask({ locale, date }: { locale: Locale; date?: string }) {
     <Sheet open={whyOpen} title={c.homeV13Why} closeLabel={c.closeSheet} onClose={() => setWhyOpen(false)}>
       <p>{recent && display({ question: '', data: recent }, locale).answer.basis || c.askFrameReflection}</p>
     </Sheet>
-    <Sheet open={Boolean(error)} title={error} closeLabel={c.closeSheet} onClose={() => setError('')}>
-      {retryQuestion && <Button onClick={() => {
-        if (submit(retryQuestion)) {
-          setError('');
-          setRetryQuestion(undefined);
-        }
-      }}>{c.homeLiveRetry}</Button>}
+    <Sheet open={Boolean(error)} title={aiUnavailable ? c.navAsk : error} closeLabel={c.closeSheet} onClose={() => { setError(''); setAiUnavailable(false); }}>
+      {aiUnavailable ? <StateMessage icon="pause" tone="warn" title={c.stateAskTitle} body={c.stateAskBody}>
+        {retryQuestion && <Button onClick={() => retryFailedQuestion(retryQuestion)}>{c.homeLiveRetry}</Button>}
+      </StateMessage> : retryQuestion && <Button onClick={() => retryFailedQuestion(retryQuestion)}>{c.homeLiveRetry}</Button>}
     </Sheet>
   </AskScreen>;
 }

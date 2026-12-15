@@ -133,6 +133,12 @@ function resendSeconds(settings: Settings, who: ReturnType<typeof recipient>) {
   return isTestPhone(settings, who) ? 5 : 30;
 }
 
+export class WrongOtpError extends ApiError {
+  constructor(readonly remaining: number) {
+    super(401, 'invalidCode');
+  }
+}
+
 async function fixtureIdentity(
   db: PoolClient,
   who: ReturnType<typeof recipient>,
@@ -200,16 +206,17 @@ export async function otp(
   const language = locale(body.locale ?? 'en');
   const code = text(body.code, 6);
   if (!/^\d{6}$/.test(code)) return invalid();
-  const token = await transaction(pool, async (db) => {
+  const result = await transaction(pool, async (db) => {
     const identity = await fixtureIdentity(db, who);
     if (!identity) return;
     const result = await db.query(
-      `SELECT id,code_hash FROM otp_challenges WHERE identity_id=$1
-      AND consumed_at IS NULL AND expires_at>now() AND attempts<5 ORDER BY created_at DESC LIMIT 1 FOR UPDATE`,
+      `SELECT id,code_hash,attempts FROM otp_challenges WHERE identity_id=$1
+      AND consumed_at IS NULL AND expires_at>now() ORDER BY created_at DESC LIMIT 1 FOR UPDATE`,
       [identity.id],
     );
     const challenge = result.rows[0];
     if (!challenge) return;
+    if (challenge.attempts >= 5) return { remaining: 0 };
     if (
       !timingSafeEqual(
         Buffer.from(challenge.code_hash),
@@ -220,7 +227,7 @@ export async function otp(
         'UPDATE otp_challenges SET attempts=attempts+1 WHERE id=$1',
         [challenge.id],
       );
-      return;
+      return { remaining: 4 - Number(challenge.attempts) };
     }
     await db.query('UPDATE otp_challenges SET consumed_at=now() WHERE id=$1', [
       challenge.id,
@@ -230,8 +237,10 @@ export async function otp(
       "INSERT INTO sessions(user_id,token_hash,locale,expires_at) VALUES ($1,$2,$3,now()+$4::int * interval '1 second')",
       [identity.user_id, tokenHash(settings, token), language, sessionLifetimeSeconds],
     );
-    return token;
+    return { token };
   });
-  if (!token) throw new ApiError(401, 'invalidCode');
-  return { mode, token } as const;
+  if (!result) throw new ApiError(401, 'invalidCode');
+  if (result.remaining === 0) throw new ApiError(429, 'wait');
+  if (result.remaining !== undefined) throw new WrongOtpError(result.remaining);
+  return { mode, token: result.token } as const;
 }

@@ -59,6 +59,12 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
   const [chooseTime, setChooseTime] = useState(false);
   const [permission, setPermission] = useState(false);
   const [pending, setPending] = useState(false);
+  const [savedAt, setSavedAt] = useState(0);
+  useEffect(() => {
+    if (!savedAt) return;
+    const timeout = window.setTimeout(() => setSavedAt(0), 4500);
+    return () => window.clearTimeout(timeout);
+  }, [savedAt]);
   const [error, setError] = useState('');
   const date = birthDate(fields);
   const time = birthTime(fields);
@@ -97,7 +103,10 @@ export function BirthForm({ profile, locale, savedCity, onSave, preview }: { loc
       if (preview) {
         const result = await response.json();
         if (!request.signal.aborted) preview.onResult(result);
-      } else if (!request.signal.aborted) onSave();
+      } else if (!request.signal.aborted) {
+        setSavedAt(Date.now());
+        onSave();
+      }
     } catch {
       if (!request.signal.aborted) setError(c.meLaneRetry);
     } finally {

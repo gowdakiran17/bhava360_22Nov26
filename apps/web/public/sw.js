@@ -1,7 +1,7 @@
 import { strategy, cacheable } from './sw-routes.js';
 
 const prefix = 'bhava-shell-';
-const name = prefix + 'f2-v3';
+const name = prefix + 'f2-v4';
 const offline = '/offline';
 const offlineKey = new Request(new URL(offline, self.location.origin), {
   headers: { accept: 'application/json' },
@@ -75,15 +75,13 @@ async function fallback(request) {
     styles +
     '<title>' +
     escapeMarkup(c.title) +
-    '</title></head><body><main class="phone-shell"><header class="tab-header"><strong class="shell-brand display">' +
-    escapeMarkup(c.brand) +
-    '</strong><h1>' +
+    '</title></head><body><main class="phone-shell"><section class="global-state"><div class="empty-state"><h1>' +
     escapeMarkup(c.title) +
-    '</h1></header><div class="shell-content"><section class="card"><p>' +
+    '</h1><p>' +
     escapeMarkup(c.body) +
-    '</p></section><a class="button secondary" href="/">' +
-    escapeMarkup(c.home) +
-    '</a></div></main></body></html>';
+    '</p><div class="global-state-actions"><a class="global-state-link" href="/?lang=' +
+    escapeMarkup(language) +
+    '">' + escapeMarkup(c.home) + '</a></div></div></section></main></body></html>';
   return new Response(html, {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',

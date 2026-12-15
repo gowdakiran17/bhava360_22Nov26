@@ -1,5 +1,6 @@
 'use client';
 
+import { ComingSoonState } from '../../global-states';
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react';
 import { catalogue, chartDivisionCatalogue, dashaCatalogue, type Locale } from '@bhava360/i18n';
 import { useRouter } from 'next/navigation';
@@ -182,6 +183,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
   }}><GlyphIcon name="plus" size={17} />{sample ? c.add : division.chartAddOwnEvent}</button>;
   const lifeEvents = [...upcoming, ...personal].sort((a, b) => a.date.localeCompare(b.date));
 
+  const [comingSoon, setComingSoon] = useState(false);
   return <main className="phone-shell dasha-shell" lang={locale}>
     <header className="dasha-header">
       <a href={href(view === 'timeline' ? '/chart' : root)} aria-label={c.back}><GlyphIcon name="back" size={23} /></a>
@@ -192,9 +194,10 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
     <ChartProfile className="dasha-sample" locale={locale} {...live} caption={sample && c.sample} />
     <div className="dasha-content">
       {view === 'timeline' && !sample && <div className="dasha-systems">
-        <SegmentedControl<DashaSystem> label={c.dashaSystemLabel} value={system}
+        <SegmentedControl<DashaSystem | 'ashtottari'> label={c.dashaSystemLabel} value={comingSoon ? 'ashtottari' : system}
           options={[
             { key: 'vimshottari', label: c.dashaSystemVimshottari },
+            { key: 'ashtottari', label: c.dashaSystemAshtottari },
             { key: 'yogini', label: c.dashaSystemYogini },
             { key: 'chara', label: c.dashaSystemChara },
             { key: 'ashtottari', label: c.dashaSystemAshtottari },

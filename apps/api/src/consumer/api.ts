@@ -514,6 +514,7 @@ export async function consumer(
         ...(failure instanceof UnreadableBabyName && failure.character ? { character: failure.character } : {}),
         ...(failure instanceof OtpRateLimitError ? { retry_after_seconds: failure.retryAfterSeconds } : {}),
         ...(failure instanceof AskRateLimitError ? { daily: failure.daily } : {}),
+        ...(failure instanceof WrongOtpError ? { remaining: failure.remaining } : {}),
       },
       failure.status,
       {

@@ -98,7 +98,7 @@ it.each(['en', 'kn', 'hi'] as const)('prefills saved birth pickers in %s', local
   const c = catalogue(locale);
   const city = { en: 'Bengaluru', kn: 'ಬೆಂಗಳೂರು', hi: 'बेंगलुरु' }[locale];
   const html = renderToStaticMarkup(<BirthForm profile={{
-    id: 'asha', local_date: '1999-01-20', local_time: '14:00:00', time_precision: 'known',
+    id: 'asha', display_name: 'Asha', local_date: '1999-01-20', local_time: '14:00:00', time_precision: 'known',
   }} savedCity={city} locale={locale} onSave={() => {}} />);
   for (const text of [city, c.peopleDay, c.peopleMonth, c.peopleYear, c.peopleHour, c.peopleMinute, c.peopleMeridiem]) {
     expect(html).toContain(text);

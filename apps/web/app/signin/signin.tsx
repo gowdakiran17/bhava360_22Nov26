@@ -168,9 +168,12 @@ export function SignIn({
         setNeedsConsent(true);
       }
     } catch (failure) {
-      setError(
-        (failure instanceof ConsumerError && failure.message) || c.unavailable,
-      );
+      if (failure instanceof ConsumerError && (failure.status === 429 || failure.key === 'invalidCode')) {
+        setOtpFailure({ locked: failure.status === 429, remaining: failure.remaining });
+        setError('');
+      } else {
+        setError((failure instanceof ConsumerError && failure.message) || c.unavailable);
+      }
       inputs.current[5]?.blur();
     } finally {
       setPending(null);

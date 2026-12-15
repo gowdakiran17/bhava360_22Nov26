@@ -1,4 +1,5 @@
 'use client';
+import { LoadState, CouldNotLoad } from '../global-states';
 import { useNotifications } from '../notifications/sheet';
 import { Fragment, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
@@ -12,7 +13,6 @@ import {
   ProfileSwitcher,
   EmptyState,
   GlyphIcon,
-  Skeleton,
 } from '@bhava360/ui';
 import { SignInCard, useSessionStatus } from '../signin/sign-in-card';
 import { SessionCheckNotice } from '../signin/session-fallback';
@@ -175,21 +175,9 @@ export function Chart({
   const sessionFailed = useSessionStatus() === 'failed';
   const notices = useNotifications(locale, view.auth === 'signed-in' ? view.active : null);
   const [sheet, open] = useState('');
+  const [layout, setLayout] = useState<'South' | 'North'>('South');
+  const [division, setDivision] = useState<'D1' | 'D9'>('D1');
   const profile = view.profiles.find(({ id }) => id === view.active)?.name;
-  const placeholder =
-    view.state === 'loading' ? (
-      <Skeleton locale={locale} label={c.chartBirth} retry={retry} />
-    ) : (
-      <EmptyState
-        title={
-          view.state === 'error'
-            ? c.chartLiveError
-            : view.auth && !view.active
-              ? c.dsEmpty
-              : c.chartReadingDisabled
-        }
-      />
-    );
   const bar = {
     addLabel: c.addProfile,
     bellLabel: c.settingsNotifications,
@@ -198,6 +186,7 @@ export function Chart({
     bellDescription: notices.bellDescription,
   };
 
+  const empty = <EmptyState title={view.auth && !view.active ? c.dsEmpty : c.chartReadingDisabled} />;
   const sections = [
     [c.chartWho, data && <Identity c={c} data={data} />],
     [
@@ -208,7 +197,11 @@ export function Chart({
         data={data}
         selected={sheet}
         open={open}
-        placeholder={!data ? placeholder : undefined}
+        placeholder={!data ? empty : undefined}
+        layout={layout}
+        setLayout={setLayout}
+        division={division}
+        setDivision={setDivision}
       />,
     ],
     [c.chartStrengths, data && <Strengths c={c} data={data} />],
@@ -230,7 +223,12 @@ export function Chart({
         : '';
   return (
     <div className="home-feed chart-feed">
-      <Hero
+      {view.state === 'loading'
+        ? <header className="tab-header">
+          <AppBar {...bar} appName={c.appName} />
+          <h1>{c.navChart}</h1>
+        </header>
+        : <Hero
         bar={
           profile ? (
             <AppBar
@@ -252,25 +250,16 @@ export function Chart({
           birth ?? (view.auth ? '' : view.state === 'empty' ? c.chartReadingDisabled : '')
         }
         art={<HomeSky />}
-      />
+      />}
       <div className="chart-content">
         {sessionFailed && <SessionCheckNotice locale={locale} title={c.chartLiveError} />}
         {!sessionFailed && view.auth === 'signed-out' && <SignInCard locale={locale} />}
         {!sessionFailed && view.auth !== 'signed-out' && sections.map(([title, body]) => (
           <section key={title}>
             <h2>{title}</h2>
-            {body ?? (
-              <Card>
-                {placeholder}
-                {view.state === 'error' && title === c.chartWho && retry && (
-                  <button className="chart-link" onClick={retry}>
-                    {c.homeLiveRetry}
-                  </button>
-                )}
-              </Card>
-            )}
+            {body ?? <Card>{empty}</Card>}
           </section>
-        ))}
+        )))}
         {data && data.details !== 'sample' && <Card>
           <a className="chart-link" href={'/chart/areas?lang=' + locale}>{c.areasTitle}</a>
           <a className="chart-link" href={'/chart/transits?lang=' + locale}>{c.transitsTitle}</a>

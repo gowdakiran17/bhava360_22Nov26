@@ -1,5 +1,6 @@
 'use client';
 
+import { StateMessage } from '../../global-states';
 import { useEffect, useRef, useState } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { Sheet } from '@bhava360/ui';
@@ -124,7 +125,7 @@ export function PlacePicker({ locale, value, selection, savedCity, onChange, sea
       </label>
       {selection && <p>{value} ✓</p>}
       {current?.rows === null && <p role="alert">{c.unavailable}</p>}
-      {current?.rows?.length === 0 && <p role="status">{c.peopleNoPlace}</p>}
+      {current?.rows?.length === 0 && <div role="status"><StateMessage icon="pin" title={c.statePlaceTitle} body={c.statePlaceBody} /></div>}
       {!!current?.rows?.length && (
         <ul className="people-matches">
           {current.rows.map(row => (

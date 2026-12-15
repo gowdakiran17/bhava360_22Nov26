@@ -1,4 +1,5 @@
 'use client';
+import { LoadState, CouldNotLoad } from '../global-states';
 import { useNotifications } from '../notifications/sheet';
 import { useDailyView } from '../../lib/use-daily-view';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -12,7 +13,6 @@ import {
   GlyphIcon,
   Card,
   ProfileSwitcher,
-  Skeleton,
 } from '@bhava360/ui';
 import type { HomeDTO } from '../../../api/src/consumer/home';
 import { fill } from './chrome';
@@ -68,6 +68,8 @@ interface View {
   area?: Area;
   cached?: PanchangDTO;
   recent?: string[];
+  savedAt?: string;
+  offline?: boolean;
   auth?: 'signed-in' | 'signed-out';
   offline?: boolean;
 }
@@ -115,7 +117,15 @@ export function Home(props: Props) {
         if (id === current.current && cached.profileId === profileId) setView(view => ({ ...view, cached }));
       }).catch(() => {});
     }
+    function restoreSaved() {
+      if (navigator.onLine || !deviceSession()?.active_profile_id) return false;
+      const cached = savedConsumer<View>('view:home-day', props.locale, true);
+      if (!cached?.data?.feed || cached.active !== deviceSession()?.active_profile_id) return false;
+      setView({ ...cached, offline: true });
+      return true;
+    }
     async function load() {
+      if (restoreSaved()) return;
       setView(v => v.state === 'ready' ? v : { ...v, state: 'loading', data: null });
       let profileId: string | null = null;
       try {
@@ -163,10 +173,11 @@ export function Home(props: Props) {
       } catch (e) {
         if (id === current.current) {
           setChanging(false);
+          if (restoreSaved()) return;
           setView((v) =>
             e === 401
               ? { ...initial, state: 'empty', auth: 'signed-out' }
-              : { ...v, data: null, state: e === 409 ? 'empty' : 'error' },
+              : { ...v, data: e === 409 ? null : v.data, state: e === 409 ? 'empty' : 'error' },
           );
           if (profileId && e !== 401 && e !== 409) loadPanchang(profileId);
         }
@@ -174,6 +185,8 @@ export function Home(props: Props) {
     }
     void load().finally(() => window.clearTimeout(timer));
     return () => {
+      window.removeEventListener('offline', reconnect);
+      window.removeEventListener('online', reconnect);
       ++current.current;
       window.clearTimeout(timer);
       abort.abort();
@@ -275,7 +288,7 @@ export function HomeView({
   const nowTimes = liveNow(data, view.cached, locale, instant);
   const refetched = useRef({ key: '', at: 0 });
   useEffect(() => {
-    if (!data?.feed) return;
+    if (!data?.feed || view.offline) return;
     const tick = () => setNowUtc(new Date().toISOString());
     const visible = () => { if (!document.hidden) tick(); };
     tick();
@@ -285,9 +298,9 @@ export function HomeView({
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', visible);
     };
-  }, [data?.feed]);
+  }, [data?.feed, view.offline]);
   useEffect(() => {
-    if (!data?.feed?.panchang || !instant) return;
+    if (!data?.feed?.panchang || !instant || view.offline) return;
     const p = data.feed.panchang;
     const expiry = [p.tithi.until, p.nakshatra.until, p.yoga.until, p.karana?.until, data.feed.lifeArea?.headlineUntil]
       .filter((utc): utc is string => Boolean(utc))
@@ -299,7 +312,7 @@ export function HomeView({
     if (day === originalDay && !(at >= expiry) || refetched.current.key === key && at - refetched.current.at < 300000) return;
     refetched.current = { key, at };
     retry();
-  }, [data, instant, retry]);
+  }, [data, instant, retry, view.offline]);
   const addHref = onboardingLinks(locale).add;
   const addFirst = state === 'empty' && view.auth === 'signed-in' && !view.profiles.length;
   const name = view.profiles.find(profile => profile.id === view.active)?.name;

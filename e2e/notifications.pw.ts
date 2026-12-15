@@ -75,7 +75,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         const bell = page.getByRole('button', { name: c.settingsNotifications });
         await expect(bell).toHaveAccessibleDescription(copy.unread);
         await bell.click();
-        const sheet = page.getByRole('dialog', { name: c.settingsNotifications });
+        const sheet = page.getByRole('dialog', { name: c.devGalleryAlerts });
         await expect(sheet.getByRole('link', { name: new RegExp(copy.dasha) })).toHaveAttribute('href', '/chart/dasha?lang=' + locale);
         await expect(sheet.getByRole('link', { name: new RegExp(c.festivalsEkadashi) })).toBeVisible();
         await expect(sheet.getByRole('link', { name: new RegExp(copy.best) })).toBeVisible();
@@ -110,7 +110,7 @@ test('Clear all survives navigation and a profile switch shows different unread 
     .toHaveAttribute('href', '/notifications?lang=en');
   await page.reload();
   await bell.click();
-  await expect(sheet.getByText(copy.empty)).toBeVisible();
+  await expect(sheet.getByRole('heading', { name: c.stateNoticeTitle })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(bell).toHaveAccessibleDescription('');
   await page.getByRole('button', { name: /Asha/ }).first().click();
