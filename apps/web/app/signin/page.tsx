@@ -1,5 +1,5 @@
 import { cookies, headers } from 'next/headers';
-import { resolveLocale } from '../../lib/locale';
+import { resolvePageLocale } from '../../lib/locale';
 import { returnToPath } from '../../lib/return-to';
 import { SignIn } from './signin';
 import './signin.css';
@@ -17,7 +17,7 @@ export default async function SignInPage({
     cookies(),
     headers(),
   ]);
-  const locale = resolveLocale(
+  const locale = resolvePageLocale(
     typeof lang === 'string' ? lang : lang?.[0],
     preferences.get('bhava-lang')?.value,
     requestHeaders.get('accept-language') ?? '',

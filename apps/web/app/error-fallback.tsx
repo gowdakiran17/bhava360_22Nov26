@@ -12,7 +12,7 @@ export function useErrorLocale() {
   useEffect(() => {
     const query = new URLSearchParams(window.location.search).get('lang');
     const preferred = document.cookie.match(/(?:^|;\s*)bhava-lang=([^;]*)/)?.[1];
-    setLocale(resolveLocale(query, preferred, navigator.languages.join(',')));
+    setLocale(resolvePageLocale(query, preferred, navigator.languages.join(',')));
   }, []);
   return locale;
 }

@@ -9,11 +9,7 @@ export const styles = [
 ] as const;
 export const origins = ['namesSanskrit', 'namesKannada', 'namesOther'] as const;
 
-export const languages = {
-  en: catalogue('en').english,
-  kn: catalogue('kn').kannada,
-  hi: catalogue('hi').namesHindi,
-};
+export const languages = { en: 'english', kn: 'kannada', hi: 'hindi' } as const;
 
 export function format(text: string, values: Record<string, string | number>) {
   return text.replace(/\{(\w+)\}/g, (match, key) =>

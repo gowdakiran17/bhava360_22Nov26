@@ -1,5 +1,5 @@
 import { cookies, headers } from 'next/headers';
-import { resolveLocale } from '../../../lib/locale';
+import { resolvePageLocale } from '../../../lib/locale';
 
 export type ReportSearchParams = Promise<{ lang?: string | string[]; date?: string | string[] }>;
 
@@ -10,7 +10,7 @@ export async function reportLocale(searchParams: ReportSearchParams) {
     headers(),
   ]);
 
-  return resolveLocale(
+  return resolvePageLocale(
     typeof lang === 'string' ? lang : lang?.[0],
     preferences.get('bhava-lang')?.value,
     requestHeaders.get('accept-language') ?? '',

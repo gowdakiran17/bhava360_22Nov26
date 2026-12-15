@@ -1,4 +1,5 @@
-import { catalogue, type Locale } from '@bhava360/i18n';
+import { localizedDateTime } from '../../../lib/time-range';
+import { clockFormatter, catalogue, type Locale } from '@bhava360/i18n';
 import { groupDates, windowTime } from '../dates/live-results';
 import type { NewClothesDTO } from '../../../../api/src/consumer/new-clothes';
 
@@ -31,15 +32,15 @@ export function clothesDisplay(locale: Locale, data: NewClothesDTO | null) {
   const localDate = data?.localDate;
   const city = data?.city ?? '';
   const zone = data?.timeZone ?? 'UTC';
-  const timeFormat = new Intl.DateTimeFormat(locale, {
-    timeZone: zone, hour: 'numeric', minute: '2-digit', hour12: true,
-  });
+  const timeFormat = clockFormatter(locale, { timeZone: zone });
   const time = (instant?: string | null) => instant ? timeFormat.format(new Date(instant)) : '';
   const range = (window?: { startUtc: string; endUtc: string } | null) =>
     window ? time(window.startUtc) + '–' + time(window.endUtc) : '';
   function civil(date: string, options: Intl.DateTimeFormatOptions) {
-    return new Intl.DateTimeFormat(locale === 'en' ? 'en-IN' : locale, { ...options, timeZone: 'UTC' })
-      .format(new Date(date + 'T12:00:00Z'));
+    const day = new Date(date + 'T12:00:00Z');
+    const fields = { ...options, timeZone: 'UTC' };
+    return locale === 'hi' ? localizedDateTime(locale, fields)(day)
+      : new Intl.DateTimeFormat(locale === 'en' ? 'en-IN' : locale, fields).format(day);
   }
   const shortDate = { weekday: 'short', day: 'numeric', month: 'short' } as const;
   const verdict = fact?.verdict;
@@ -78,7 +79,7 @@ export function clothesDisplay(locale: Locale, data: NewClothesDTO | null) {
   const compact: CompactDisplay = {
     date: localDate ? civil(localDate, { ...shortDate, weekday: 'long' }) : '',
     localDate,
-    month: fact?.masa ?? '',
+    month: fact?.masa === 'margashirsha' ? c.clothesMargashirsha : fact?.masa ?? '',
     city,
     title: c.clothesPurchaseTiming,
     summary: verdict ? [verdict.localized_tone, windowTime(verdict, locale, zone)].join(' · ') : c.clothesNoWindow,

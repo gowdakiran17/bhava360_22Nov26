@@ -40,7 +40,7 @@ describe('normal-user review', () => {
   it.each(['en', 'kn', 'hi'] as const)('shows a localized next-day label in %s', locale => {
     const result = timeRangeFormatter(locale, timeZone)({ startUtc: '2026-12-05T17:05:00Z', endUtc: '2026-12-05T18:40:00Z' });
     expect(result).not.toMatch(/12\/5|12\/6|2026/);
-    expect(result).toMatch(locale === 'en' ? /10:35.*12:10/ : /22:35.*0:10/);
+    expect(result).toMatch(locale === 'en' ? /10:35.*12:10/ : /10:35.*12:10/);
     expect(result).toContain(catalogue(locale).timeRangeNextDay.replace('{range}', '').trim());
   });
 
@@ -48,7 +48,7 @@ describe('normal-user review', () => {
     const args = [locale, new Set<string>(), true, 'test', day] as const;
     const [chart, dasha] = await Promise.all([buildChart(asha, ...args), buildDasha(asha, ...args)]);
     expect(chart.birthDate).toContain(locale === 'kn' ? 'ಜನವರಿ' : 'जनवरी');
-    expect(chart.birthTime).toBe('14:00');
+    expect(chart.birthTime).toBe(locale === 'kn' ? 'ಮಧ್ಯಾಹ್ನ 2:00' : 'दोपहर 2:00');
     const planets = dashaCatalogue(locale);
     const lords = dasha.feed?.mainPeriods.map(period => period.lord);
     expect(lords).toEqual(expect.arrayContaining([planets.jupiter, planets.mars, planets.rahu]));

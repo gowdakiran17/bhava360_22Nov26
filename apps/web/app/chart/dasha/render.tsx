@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { cookies, headers } from 'next/headers';
-import { resolveLocale } from '../../../lib/locale';
+import { resolvePageLocale } from '../../../lib/locale';
 import { galleryEnabled } from '../../dev/gallery/access';
 import { Dasha } from './dasha';
 import type { DashaSystem } from './display';

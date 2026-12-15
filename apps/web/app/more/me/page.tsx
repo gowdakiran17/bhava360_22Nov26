@@ -1,5 +1,5 @@
 import { cookies, headers } from 'next/headers';
-import { resolveLocale } from '../../../lib/locale';
+import { resolvePageLocale } from '../../../lib/locale';
 import type { SettingsView } from './settings';
 import { LiveAccountSettings } from './settings-live';
 import { LiveMe } from './live';
@@ -10,13 +10,12 @@ export default async function MePage({
 }: {
   searchParams: Promise<{ lang?: string | string[]; view?: string }>;
 }) {
-  // This route resolves locale locally so the existing middleware stays untouched.
   const [{ lang, view }, preferences, requestHeaders] = await Promise.all([
     searchParams,
     cookies(),
     headers(),
   ]);
-  const locale = resolveLocale(
+  const locale = resolvePageLocale(
     typeof lang === 'string' ? lang : lang?.[0],
     preferences.get('bhava-lang')?.value,
     requestHeaders.get('accept-language') ?? '',

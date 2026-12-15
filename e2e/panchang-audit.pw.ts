@@ -120,7 +120,7 @@ for (const [locale, yoga] of [['kn', 'ಶೋಭನ'], ['hi', 'शोभन']] as
     await expect(sheet).toContainText('27');
     await expect(sheet).not.toContainText(/[೦-೯०-९]/);
     await page.goto('/planning/festivals?lang=' + locale + '&month=2026-12');
-    await expect(page.locator('.festivals-list')).toContainText('22:09');
+    await expect(page.locator('.festivals-list')).toContainText('10:09');
     await expect(page.locator('.festivals-list')).not.toContainText(/\b(?:am|pm|ist)\b/i);
   });
 }

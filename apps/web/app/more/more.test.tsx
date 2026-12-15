@@ -106,7 +106,8 @@ it.each(['en', 'kn', 'hi'] as const)(
       const local = catalogue(locale);
       const html = renderMore(locale);
       expect(html).toMatch(
-        new RegExp('<button lang="' + locale + '"[^>]* aria-pressed="true"'),
+        new RegExp('<button[^>]* aria-pressed="true"[^>]*>' +
+          local[{ en: 'english', kn: 'kannada', hi: 'hindi' }[locale] as 'english' | 'kannada' | 'hindi'] + '</button>'),
       );
       expect(html).toContain(local.moreSampleName);
       expect(html).toContain(
@@ -142,5 +143,6 @@ it.each(['en', 'kn', 'hi'] as const)('shows language feedback while the account 
     </ThemeProvider>,
   );
   expect(html).toContain(catalogue(locale).changingLanguage);
-  expect(html).toMatch(new RegExp('lang="' + pendingLocale + '"[^>]+aria-pressed="true"'));
+  const pendingLabel = catalogue(locale)[pendingLocale === 'hi' ? 'hindi' : 'kannada'];
+  expect(html).toMatch(new RegExp('<button[^>]* aria-pressed="true"[^>]*>' + pendingLabel + '</button>'));
 });

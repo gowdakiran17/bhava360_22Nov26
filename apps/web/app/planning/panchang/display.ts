@@ -60,7 +60,8 @@ export function liveDisplay(data: PanchangDTO, locale: Locale): Display | null {
   c.panDayDate = civil(localDate, { weekday: 'long', day: 'numeric', month: 'long' });
   c.panHeroDetail = civil(localDate, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + data.city;
   const paksha = p.paksha === 'krishna' ? c.panKrishna : c.panShukla;
-  c.panMasa = p.masa ? p.masa + ' · ' + paksha + ' ' + c.panPaksha : absent;
+  const masa = p.masa === 'margashirsha' ? c.clothesMargashirsha : p.masa;
+  c.panMasa = masa ? masa + ' · ' + paksha + ' ' + c.panPaksha : absent;
   c.panMoonAlt = phase;
   c.panDots = c.panDotsLive.replace('{name}', data.name);
   c.panNow = c.panNowAlt = c.panNowLive.replace('{time}', time(data.instantUtc));

@@ -164,11 +164,11 @@ export function Family({ locale, add = false }: { locale: Locale; add?: boolean 
           {(['en', 'kn', 'hi'] as const).map((language, index) => (
             <a
               key={language}
-              href={'?lang=' + language}
-              lang={language}
+              href={'?lang=' + language + (add ? '&add=1' : '&manage=1')}
+              onClick={() => rememberLocale(language, { clearOverride: false })}
               aria-current={language === locale ? 'page' : undefined}
             >
-              {['EN', 'ಕನ್ನಡ', 'हिंदी'][index]}
+              {[c.english, c.kannada, c.hindi][index]}
             </a>
           ))}
         </nav>

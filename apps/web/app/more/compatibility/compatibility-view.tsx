@@ -195,7 +195,7 @@ function Numerology({ c, people, life, onAction }: {
         <span className="compat-life-paths">
           {people.map((profile) => (
             <span key={profile.id}>
-              <span className="compat-eyebrow">{profile.life?.title ?? profile.name}</span>
+              <span className={profile.life ? "compat-eyebrow" : undefined}>{profile.life?.title ?? profile.name}</span>
               {profile.life && <strong className="display">{profile.life.path}</strong>}
               {profile.life?.reduction && <span>{profile.life.reduction}</span>}
             </span>

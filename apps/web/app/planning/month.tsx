@@ -145,7 +145,7 @@ export function Week({ c, locale, data, date, today, onDay, onMove }: {
   const monday = focus.getUTCDate() - (focus.getUTCDay() + 6) % 7;
   const stamp = (offset: number) => new Date(Date.UTC(focus.getUTCFullYear(), focus.getUTCMonth(), monday + offset))
     .toISOString().slice(0, 10);
-  const label = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
+  const label = new Intl.DateTimeFormat(locale, { weekday: locale === 'hi' ? 'long' : 'short', timeZone: 'UTC' });
   const caption = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' });
   const number = new Intl.NumberFormat(locale);
   const days = Array.from({ length: 7 }, (_, index) => stamp(index));

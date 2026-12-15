@@ -42,9 +42,7 @@ export function LiveChart({ locale, north = false }: { locale: Locale; north?: b
           day: 'numeric', month: locale === 'en' ? 'short' : 'long', year: 'numeric', timeZone,
         }).format(date);
         const birthTime = row.time_precision === 'unknown' ? null
-          : new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, {
-            hour: 'numeric', minute: '2-digit', hour12: locale === 'en', timeZone,
-          }).format(date);
+          : clockFormatter(locale, { timeZone }).format(date);
         // A restored chart omits raw birth details. Keep the caption in this view only.
         if (!signal.signal.aborted) setBirthCaption({ profile, locale, label: chartBirth(c, { birthDate, birthTime }) });
       }).catch(() => {});

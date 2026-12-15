@@ -105,8 +105,8 @@ test('tab history, settings, signed-out language persistence and sheets', async 
   await expect(page).toHaveURL(/\/chart\?lang=en$/);
   await page.goto('/more?lang=en');
   for (const [name, code] of [
-    ['ಕನ್ನಡ', 'kn'],
-    ['हिंदी', 'hi'],
+    [catalogue('en').kannada, 'kn'],
+    [catalogue('kn').hindi, 'hi'],
   ]) {
     const patch = page.waitForRequest(
       (r) => r.url().endsWith('/consumer/session') && r.method() === 'PATCH',
@@ -120,7 +120,8 @@ test('tab history, settings, signed-out language persistence and sheets', async 
       (await context.cookies()).find((c) => c.name === 'bhava-lang')?.value,
     ).toBe(code);
   }
-  await page.goto('/more?lang=en');
+  await page.getByRole('button', { name: catalogue('hi').english, exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.getByRole('radio', { name: 'Dark', exact: true }).check();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

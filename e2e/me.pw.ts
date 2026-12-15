@@ -117,7 +117,7 @@ test('Me gallery actions and language remain local', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(requests).toEqual([]);
 
-  await page.getByRole('radio', { name: catalogue('kn').kannada }).click();
+  await page.getByRole('radio', { name: catalogue('en').kannada }).click();
   await expect(page).toHaveURL(/\/dev\/gallery\?screen=me&lang=kn$/);
   await expect(page.locator('main')).toHaveAttribute('lang', 'kn');
   expect(requests).toEqual([]);

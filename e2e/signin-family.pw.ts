@@ -295,6 +295,7 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     );
     await expect(capped.getByRole('checkbox')).toBeChecked();
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await page.context().clearCookies({ name: 'bhava-lang' });
     await page.goto('/more/me/family?lang=kn&add=1');
     await expect(
       page.getByRole('form', { name: catalogue('kn').meAddProfile }),

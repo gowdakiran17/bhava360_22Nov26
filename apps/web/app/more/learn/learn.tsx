@@ -18,8 +18,18 @@ const groups = {
   ],
 } as const;
 
+const houseMeanings = {
+  'house-6': { key: 'learnHouse6Meaning', en: 'daily routines', hi: 'दिनचर्या' },
+  'house-8': { key: 'learnHouse8Meaning', en: 'shared resources', hi: 'साझा संसाधन' },
+} as const;
+
+const devanagariDigits = '०१२३४५६७८९';
+const hindiCopy = (value: string) => value
+  .replace(/[०-९]/g, digit => String(devanagariDigits.indexOf(digit)));
+
 export function Learn({ locale }: { locale: Locale }) {
   const c = catalogue(locale);
+  const text = (value: string) => locale === 'hi' ? hindiCopy(value) : value;
   const href = (path: string) => path + '?lang=' + locale;
   const basics = [
     [glossaryTerm('lagna', locale), c.moreLearnLagna],
@@ -37,7 +47,7 @@ export function Learn({ locale }: { locale: Locale }) {
           <h2 className="more-section-heading" id="learn-chart-basics">{c.moreLearnChartBasics}</h2>
           <dl className="more-support-card learn-entries">
             {basics.map(([term, meaning]) => <div key={term} className="more-support-row">
-              <dt>{term}</dt><dd className="more-description">{meaning}</dd>
+              <dt>{term && text(term)}</dt><dd className="more-description">{meaning && text(meaning)}</dd>
             </div>)}
           </dl>
         </section>
@@ -46,8 +56,8 @@ export function Learn({ locale }: { locale: Locale }) {
           <dl className="more-support-card learn-entries">
             {extraTerms.filter(key => key !== 'Lagna' && key !== 'D9' && key !== 'Dasha').map(key => (
               <div className="more-support-row" key={key}>
-                <dt>{c[`learn${key}`]}</dt>
-                <dd className="more-description">{c[`learn${key}Meaning`]}</dd>
+                <dt>{text(c[`learn${key}`])}</dt>
+                <dd className="more-description">{text(c[`learn${key}Meaning`])}</dd>
               </div>
             ))}
           </dl>
@@ -59,11 +69,17 @@ export function Learn({ locale }: { locale: Locale }) {
               {groups[group].map(key => {
                 const term = glossaryTerm(key, locale);
                 const planet = planetKeys.find(planet => planet.toLowerCase() === key);
-                const meaning = planet ? c[`chartPlanetTheme${planet}`] : glossaryMeaning(key, locale);
+                const glossary = glossaryMeaning(key, locale);
+                const house = key === 'house-6' || key === 'house-8' ? houseMeanings[key] : undefined;
+                let meaning = planet ? c[`chartPlanetTheme${planet}`] : glossary;
+                // Prefer the glossary once its description covers the house's public theme.
+                if (house && locale !== 'kn' && !glossary?.includes(house[locale])) {
+                  meaning = c[house.key];
+                }
                 return term && meaning && (
                   <div className="more-support-row" key={key}>
-                    <dt>{term}</dt>
-                    <dd className="more-description">{meaning}</dd>
+                    <dt>{text(term)}</dt>
+                    <dd className="more-description">{text(meaning)}</dd>
                   </div>
                 );
               })}

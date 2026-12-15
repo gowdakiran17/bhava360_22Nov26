@@ -121,3 +121,41 @@ test('Clear all survives navigation and a profile switch shows different unread 
   await expect(sheet.getByText(copy.dasha)).toHaveCount(0);
   await expect(sheet.locator('.notice-list')).not.toContainText(c.meToday);
 });
+
+for (const locale of ['kn', 'hi'] as const) {
+  test(`Notifications inbox in ${locale}`, async ({ page }) => {
+    const c = catalogue(locale);
+    const copy = notificationsCatalogue(locale);
+    await mockConsumer(page, locale);
+    await page.addInitScript(() => {
+      localStorage.setItem('bhava-planning:asha:home-reminder', JSON.stringify({
+        startUtc: '2027-01-09T12:03:00Z',
+        title: 'Saved earlier in English',
+      }));
+    });
+    await page.goto('/notifications?lang=' + locale);
+    const inbox = page.getByRole('main');
+    await expect(inbox).toHaveAttribute('lang', locale);
+    await expect(inbox.getByRole('heading', { name: c.devGalleryAlerts })).toBeVisible();
+    for (const title of [c.today, c.homeFigInboxUpcoming, c.homeFigEarlier]) {
+      await expect(inbox.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    }
+    for (const label of [c.namesAll, c.meReminders, c.festivalsTab]) {
+      await expect(inbox.getByRole('button', { name: label, exact: true })).toBeVisible();
+    }
+    await expect(inbox.getByRole('link', { name: c.dsBack, exact: true })).toBeVisible();
+    const nav = inbox.getByRole('navigation', { name: c.navigation });
+    for (const label of [c.navHome, c.navChart, c.navPlanning, c.navAsk, c.navMore]) {
+      await expect(nav.getByRole('link', { name: label, exact: true })).toBeVisible();
+    }
+    await expect(inbox.getByRole('link', { name: new RegExp(copy.dasha) })).toBeVisible();
+    await expect(inbox.getByRole('link', { name: new RegExp(c.homeV14ReminderTitle) })).toContainText(locale === 'kn' ? 'ಸಂಜೆ 5:33' : 'शाम 5:33');
+    await expect(inbox.getByText('Saved earlier in English')).toHaveCount(0);
+    await expect(inbox.getByRole('link', { name: new RegExp(copy.best) })).not.toContainText(/\b(?:am|pm)\b/i);
+    await inbox.getByRole('button', { name: c.festivalsTab, exact: true }).click();
+    const festival = inbox.getByRole('link', { name: new RegExp(c.festivalsEkadashi) });
+    await expect(festival).toBeVisible();
+    await expect(festival).toContainText(locale === 'hi' ? '9 जनवरी' : '9 ಜನವರಿ');
+    await expect(inbox.getByRole('link', { name: new RegExp(copy.best) })).toHaveCount(0);
+  });
+}

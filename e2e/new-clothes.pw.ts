@@ -1,3 +1,4 @@
+import { clockFormatter } from '../packages/i18n/src';
 import { mkdir, readFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -141,7 +142,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
       }
       function time(dto: NewClothesDTO, instant: string) {
-        return new Intl.DateTimeFormat(locale, { timeZone: dto.timeZone, hour: 'numeric', minute: '2-digit', hour12: true })
+        return clockFormatter(locale, { timeZone: dto.timeZone })
           .format(new Date(instant));
       }
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });

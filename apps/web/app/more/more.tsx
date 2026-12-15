@@ -25,11 +25,7 @@ import { AccountStatus } from './account-status';
 import type { AccountStatus as StatusValue } from './account';
 import './more.css';
 
-const languages = {
-  en: catalogue('en').english,
-  kn: catalogue('kn').kannada,
-  hi: catalogue('hi').hindi,
-};
+const languages = { en: 'english', kn: 'kannada', hi: 'hindi' } as const;
 
 type TileProps = {
   art: TileArtName;
@@ -305,11 +301,10 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
             {(Object.keys(languages) as Locale[]).map((code) => (
               <Chip
                 key={code}
-                lang={code}
                 selected={code === (pendingLocale ?? locale)}
                 onClick={() => changeLocale(code)}
               >
-                {languages[code]}
+                {c[languages[code]]}
               </Chip>
             ))}
           </div>
