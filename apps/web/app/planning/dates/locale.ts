@@ -3,7 +3,7 @@ import { resolvePageLocale } from '../../../lib/locale';
 
 import { events } from './events';
 
-export type DateSearchParams = Promise<{ lang?: string | string[]; activity?: string; from?: string; to?: string; partner?: string; date?: string }>;
+export type DateSearchParams = Promise<{ lang?: string | string[]; activity?: string; daytime?: string; from?: string; to?: string; partner?: string; date?: string }>;
 
 export async function dateLocale(searchParams: DateSearchParams) {
   const [query, preferences, requestHeaders] = await Promise.all([searchParams, cookies(), headers()]);
@@ -12,6 +12,7 @@ export async function dateLocale(searchParams: DateSearchParams) {
     locale: resolvePageLocale(lang, preferences.get('bhava-lang')?.value, requestHeaders.get('accept-language') ?? ''),
     preserveLocale: Boolean(lang),
     search: {
+      daytime: query.daytime === '1',
       activity: query.activity === 'joining-job' ? 'joining-job' as const : events.find(event => event[3] === query.activity)?.[3],
       from: validDate(query.from),
       to: validDate(query.to),

@@ -45,6 +45,7 @@ import { isBrandCategory } from './brands-data';
 import { buildBrands } from './brands';
 import { buildDecisions } from './decisions';
 import { buildNameDecision } from './name-decision';
+import { buildHouseCheck } from './house-check';
 import { buildCityCheck } from './city-check';
 import { prepareReport } from './reports-areas';
 import { consents, profiles } from './profiles';
@@ -248,10 +249,19 @@ export async function consumer(
             ? 'development'
             : settings.environment;
         const flag = await db.query(
-          "SELECT key,value FROM feature_flags WHERE environment=$1 AND (key='module.vedic' OR ($2 AND (key IN ('module.western','module.numerology') OR key LIKE 'engine.western.%')))",
+          "SELECT key,value FROM feature_flags WHERE environment=$1 AND (key='module.vedic' OR ($2 AND (key IN ('module.western','module.numerology','module.vastu') OR key LIKE 'engine.western.%')))",
           [env, chartAreas || Boolean(pair) || (preview && !babyNames) || route === 'decisions'],
         );
         const moduleEnabled = (key: string) => flag.rows.some(row => row.key === key && row.value === true);
+        if (route === 'decisions' && req.method === 'POST' && body.kind === 'house') {
+          const approved = await db.query(
+            "SELECT rule_key FROM rule_catalogue WHERE state='approved' AND (rule_key LIKE 'vastu.%' OR rule_key LIKE 'numerology.ank-jyotish.%')",
+          );
+          return json(buildHouseCheck(profile.id, body, lang, {
+            vastu: moduleEnabled('module.vastu'), numerology: moduleEnabled('module.numerology'),
+            approved: new Set(approved.rows.map(row => row.rule_key)),
+          }));
+        }
         if (route === 'decisions' && req.method === 'POST' && body.kind === 'city') {
           if (body.profileId !== undefined && body.profileId !== profile.id) return invalid();
           const selection = body.selection;

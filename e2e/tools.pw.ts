@@ -21,7 +21,7 @@ async function sectionOrder(page: Page, labels: readonly string[]) {
 
 test('views Tools with synthetically created profiles and keeps private results scoped', async ({ page, context }, info) => {
   test.setTimeout(180_000);
-  const api = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts', '--request-in-app'], {
+  const api = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts', '--request-in-app', '--enable-numerology'], {
     env: { ...process.env, APP_ENV: 'test' }, stdio: ['pipe', 'pipe', 'inherit'],
   });
   try {
@@ -56,16 +56,16 @@ test('views Tools with synthetically created profiles and keeps private results 
 
     const routes = [
       ['more', '/more', c.navMore, [c.moreCompatibility, c.toolsBrands, c.namesTitle, c.meReports, c.toolsNameCheck, c.toolsLearn]],
-      ['categories', '/more/brands', c.toolsBrands, [c.toolsBrandIntro, 'Cars', 'Mobiles', c.toolsCategoryBikes, 'Laptops', c.toolsCategoryTvs, 'Banks', c.toolsCategoryClothing, c.toolsCategoryFuel, c.toolsManufacturers]],
-      ['cars', '/more/brands/cars', c.toolsCarBrands, ['Taurus rising', 'Toyota', 'manufacturers']],
-      ['toyota', '/more/brands/toyota', 'Toyota', ['What this car activates in your life', 'Where it lands in your chart', 'The lord of this star', 'Safety first']],
-      ['maruti', '/more/brands/maruti', 'Maruti', ['The star this name lights up', 'Your planets in this star', 'Safety first']],
-      ['honda', '/more/brands/honda', 'Honda', ['The star this name lights up', 'How vehicles sit in your chart', 'Safety first']],
+      ['categories', '/more/brands', 'Brands for you', [c.toolsBrandIntro, 'Cars', 'Mobiles', c.toolsCategoryBikes, 'Laptops', c.toolsCategoryTvs, 'Banks', c.toolsCategoryClothing, c.toolsCategoryFuel, c.toolsManufacturers]],
+      ['cars', '/more/brands/cars', c.toolsCarBrands, ['Taurus rising', 'All 68', 'Toyota', 'Supportive for you']],
+      ['toyota', '/more/brands/toyota', 'Toyota', ['THE NAME', 'ITS STAR', 'WHERE IT FALLS FOR YOU', 'THE STAR’S GUIDE', 'Safety and budget come first']],
+      ['maruti', '/more/brands/maruti', 'Maruti', ['THE NAME', 'ITS STAR', 'WHERE IT FALLS FOR YOU', 'THE STAR’S GUIDE', 'Safety and budget come first']],
+      ['honda', '/more/brands/honda', 'Honda', ['THE NAME', 'ITS STAR', 'WHERE IT FALLS FOR YOU', 'THE STAR’S GUIDE', 'Safety and budget come first']],
       ['numerology', '/more/reports/numerology', c.compatNumerology, [c.toolsNumbers, c.toolsKua, c.toolsCheckMobile]],
       ['western', '/more/reports/western', c.toolsWesternView, [c.toolsDifferentZodiac, c.toolsWesternSigns]],
-      ['baby-names', '/more/baby-names', c.namesTitle, [c.toolsBabyIntro, c.toolsBabyDate, c.toolsBabyPlace, c.toolsFindNameSounds]],
+      ['baby-names', '/more/baby-names?view=sounds', c.namesTitle, [c.toolsBabyIntro, c.toolsBabyDate, c.toolsBabyPlace, c.toolsFindNameSounds]],
       ['learn', '/more/learn', c.toolsLearn, [c.toolsNakshatra, c.toolsRahuKalam, c.toolsDasha, c.toolsZodiacDifference, c.toolsMethod]],
-      ['mobiles', '/more/brands/mobiles', c.toolsMobileBrands, ['Samsung']],
+      ['mobiles', '/more/brands/mobiles', 'Mobiles', ['Samsung']],
       ['samsung', '/more/brands/samsung', 'Samsung', [c.toolsFirstSound, c.toolsStar, c.toolsYourHouse, c.toolsWhy, c.toolsBrandReflection]],
       ['name-check', '/more/name-check', c.toolsNameCheck, [c.toolsPerson, c.dsName, 'Asha', c.toolsNameFooter]],
     ] as const;
@@ -79,7 +79,7 @@ test('views Tools with synthetically created profiles and keeps private results 
     }
 
     for (const [id, route, title, sections] of routes) {
-      await page.goto(route + '?lang=en');
+      await page.goto(route + (route.includes('?') ? '&' : '?') + 'lang=en');
       await expect(page.getByRole('heading', { name: title, level: 1, exact: true })).toBeVisible();
       await expect(page.getByText(sections.at(-1)!, { exact: id !== 'cars' })).toBeVisible();
       await sectionOrder(page, sections);
@@ -99,8 +99,8 @@ test('views Tools with synthetically created profiles and keeps private results 
     await expect(page.getByRole('heading', { name: 'Dev', level: 2, exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: c.homeV13AddTime })).toBeVisible();
     await page.goto('/more/brands/toyota?lang=en');
-    await expect(page.getByRole('heading', { name: 'Toyota · time not known', level: 1 })).toBeVisible();
-    await sectionOrder(page, ['The star this name lights up', 'Add your birth time', 'The lord of this star']);
+    await expect(page.getByRole('heading', { name: 'Toyota', level: 1 })).toBeVisible();
+    await sectionOrder(page, ['THE NAME', 'ITS STAR', 'Needs your birth time', 'Add birth time']);
     await capture('toyota-unknown');
 
     await select(asha);
@@ -110,7 +110,7 @@ test('views Tools with synthetically created profiles and keeps private results 
       await expect(page.getByText(catalogue(locale).toolsNameFooter)).toBeVisible();
     }
 
-    await page.goto('/more/baby-names?lang=en');
+    await page.goto('/more/baby-names?view=sounds&lang=en');
     for (const [label, value] of [[c.peopleDay, '20'], [c.peopleMonth, '1'], [c.peopleYear, '1999'],
       [c.peopleHour, '2'], [c.peopleMinute, '0'], [c.peopleMeridiem, 'PM']]) {
       await page.getByRole('combobox', { name: label, exact: true }).selectOption(value);

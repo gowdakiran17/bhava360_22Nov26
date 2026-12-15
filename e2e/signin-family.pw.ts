@@ -174,7 +174,7 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
       );
     }, wrong);
     await page.getByRole('button', { name: c['fig.onboarding.verify-code.2'] }).click();
-    await expect(page.locator('.signin-error')).toHaveText(c.invalidCode);
+    await expect(page.locator('.signin-error')).toContainText(c.stateWrongTitle);
     await capture(page, 'otp-error-dark');
     await page.getByRole('button', { name: c.loginFill }).click();
     await page.getByRole('button', { name: c['fig.onboarding.verify-code.2'] }).click();
@@ -226,7 +226,7 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     }
     await placeButton.click();
     await placeDialog.getByRole('searchbox').fill('Mawlynnong');
-    await expect(placeDialog.getByText(c.peopleNoPlace)).toBeVisible();
+    await expect(placeDialog.getByText(c.statePlaceTitle)).toBeVisible();
     await placeDialog.getByRole('button', { name: c.peopleManualPlace }).click();
     await expect(placeDialog.getByRole('button', { name: c.peoplePinMap })).toBeVisible();
     await placeDialog.getByLabel(c.peopleLatitude).fill('25.2');
@@ -289,7 +289,8 @@ test('sign in with a real test OTP, add and switch live profiles, and retain the
     await expect(page.getByText('3 of 3 profiles')).toBeVisible();
     const capped = await fillPerson(page);
     await capped.getByRole('button', { name: c['fig.onboarding.add-profile.4'] }).click();
-    await expect(capped.getByRole('alert')).toHaveText(c.profileCap);
+    await expect(page.getByRole('dialog').getByRole('heading', { name: c.stateLimitTitle.replace('{count}', '3') })).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(capped.getByLabel(c.dsName, { exact: true })).toHaveValue(
       'Test Ravi',
     );
@@ -363,7 +364,7 @@ test('a non-test server page ignores an unexpected test_code response', async ({
     ).toBeVisible();
     await expect(page.locator('.signin-test-code')).toHaveCount(0);
     await page.goto(origin + '/signin?channel=email&lang=en');
-    await expect(page.getByRole('heading', { name: c['admin.comingSoon'] })).toBeVisible();
+    await expect(page.getByRole('heading', { name: c.unavailable })).toBeVisible();
     await page.getByRole('textbox', { name: c['fig.onboarding.sign-in-email.4'] }).fill('ravi@example.test');
     await expect(page.getByRole('button', { name: c.loginSend })).toBeDisabled();
   } finally {

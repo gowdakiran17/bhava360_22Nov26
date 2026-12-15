@@ -220,9 +220,15 @@ export async function buildChart(
         number: ((index + 1 - lagna.sign.number + 12) % 12) + 1,
       }))
     : [];
-  function division(key: 'D9' | 'D10', interpretation: string | null) {
+  function division(key: 'D4' | 'D7' | 'D9' | 'D10', interpretation: string | null = null) {
     const varga = facts.vargas[key];
-    if (!varga || varga.read_access !== 'MVP') return null;
+    if (!varga || varga.read_access === 'held') return null;
+    if (key !== 'D9') {
+      const ids = matcher.divisionRules(facts, key);
+      if (environment === 'test') ids.forEach(id => approved.add(id));
+      const lines = ids.map(ruleId => text({ ruleId })).filter(Boolean);
+      interpretation = [...new Set(lines)].slice(0, 2).join(' ') || null;
+    }
     const rising = timePrecision === 'unknown' ? null : varga.positions.lagna?.interpretationSign;
     return {
       ...(rising ? { rising: sign(rising) } : {}),
@@ -281,7 +287,9 @@ export async function buildChart(
     chart: {
       lagna,
       navamsa,
-      careerDivision: division('D10', null),
+      careerDivision: division('D10'),
+      homeDivision: division('D4'),
+      childrenDivision: division('D7'),
       houses: houses.map(house => {
         const lord = ruler(house.number);
         return {

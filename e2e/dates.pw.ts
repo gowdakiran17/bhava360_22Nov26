@@ -60,12 +60,14 @@ test('approved navigation and unavailable actions stay on device', async ({ page
   await expect(page.getByRole('link', { name: c.datesBack })).toHaveAttribute('href', '/planning?lang=en');
   await page.getByRole('link', { name: /Griha pravesh Moving/ }).click();
   await expect(page).toHaveURL(root + '/range?lang=en');
+  await page.waitForLoadState('networkidle');
   await expect(page.getByRole('link', { name: c.datesBack })).toHaveAttribute('href', new URL(root).pathname + '?lang=en');
   await page.getByRole('button', { name: c.datesThirty }).click();
   await expect(page.getByRole('dialog', { name: c.datesThirty })).toContainText(c.previewUnavailable);
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: c.datesFind }).click();
   await expect(page).toHaveURL(root + '/results?lang=en');
+  await page.waitForLoadState('networkidle');
   await expect(page.locator('.dates-day-row')).toHaveCount(8);
   const date = page.getByRole('button', { name: /Mrigashira · Shukla Trayodashi/ });
   await date.click();
@@ -79,6 +81,7 @@ test('approved navigation and unavailable actions stay on device', async ({ page
   await page.getByRole('link', { name: c.datesBack }).click();
   await page.getByRole('link', { name: /Child milestones/ }).click();
   await expect(page).toHaveURL(root + '/child?lang=en');
+  await page.waitForLoadState('networkidle');
   await expect(page.locator('.dates-day-row')).toHaveCount(3);
   await page.getByRole('button', { name: c.datesSeeAll }).click();
   await expect(page.getByRole('dialog', { name: c.datesSeeAll })).toContainText(c.previewUnavailable);

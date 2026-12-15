@@ -33,7 +33,7 @@ export function Kundali({
   compact?: boolean;
   initialNorth?: boolean;
   onLayout?: (layout: 'South' | 'North') => void;
-  fixedDivision?: 'D1' | 'D9' | 'D10';
+  fixedDivision?: 'D1' | 'D9' | 'D10' | 'D4' | 'D7';
 }) {
   const [layout, setLayout] = useState<'South' | 'North'>(initialNorth ? 'North' : 'South');
   const [selectedDivision, setDivision] = useState<'D1' | 'D9'>('D1');
@@ -41,8 +41,9 @@ export function Kundali({
   const copy = chartDivisionCatalogue(locale);
   const t = chartToolsCatalogue(locale);
   const natal = division === 'D1';
-  const chart = natal ? data : division === 'D10' ? data?.careerDivision : data?.navamsa;
-  const divisionLabel = division === 'D10' ? t.career : c.chartD9;
+  const chart = natal ? data : division === 'D10' ? data?.careerDivision
+    : division === 'D4' ? data?.homeDivision : division === 'D7' ? data?.childrenDivision : data?.navamsa;
+  const divisionLabel = division === 'D10' ? t.career : division === 'D4' ? t.home : division === 'D7' ? t.children : c.chartD9;
   const showTerms = data && data.details !== 'sample';
   const houses = cells.flatMap(cell => {
     const house = chart?.houses[cell.sign];

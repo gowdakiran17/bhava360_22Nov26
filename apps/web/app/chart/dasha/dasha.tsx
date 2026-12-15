@@ -1,6 +1,5 @@
 'use client';
 
-import { ComingSoonState } from '../../global-states';
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react';
 import { catalogue, chartToolsCatalogue, chartDivisionCatalogue, dashaCatalogue, type Locale } from '@bhava360/i18n';
 import { useRouter } from 'next/navigation';
@@ -244,7 +243,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
             <p className="dasha-label">{t.nowRunning}</p>
             <h2>{[currentMain?.lord, sub.find(row => row.current)?.lord].filter(Boolean).join(' › ') || context}</h2>
             {currentMain?.note && <p>{currentMain.note}</p>}
-            <Reading c={c} empty={nav.comingSoon} copy={display.overview} heading="h3" />
+            <Reading c={c} empty={currentWording || display.periodIntro || nav.chartReadingUnavailable} copy={display.overview} heading="h3" />
             {currentMain && <a className="chart-link" href={href(root + '/period')}>{t.openPeriod}</a>}
           </section>}
         </>}
@@ -328,7 +327,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
         </Section>}
         {!sample && !alternate && <section className="dasha-panel">
           <h2>{display.finerLabel}</h2>
-          <Reading c={c} empty={nav.comingSoon} copy={display.subReading} />
+          <Reading c={c} empty={sub.find(row => row.current)?.note || display.periodIntro || nav.chartReadingUnavailable} copy={display.subReading} />
         </section>}
         {sheet && <div className="dasha-dialog dasha-mars">
           <Sheet open onClose={() => setSheet(false)} title={display.finerTitle} closeLabel={c.close}>
@@ -363,7 +362,7 @@ export function Dasha({ locale, preserveLocale = false, view, date: pin, sample,
             date={pin} href={href('/chart/transits/saturn-ahead')} />}
           {display.changes?.length ? display.changes.map(change =>
             <Row key={change.name + change.date} title={change.name} note={monthYear(change.date)} />)
-            : <p>{nav.comingSoon}</p>}
+            : <p>{nav.noChanges}</p>}
         </div>}
         <p className="dasha-events-intro">{sample ? c.eventsIntro : nav.chartUpcomingPeriodChanges}</p>
         <div className="dasha-panel dasha-list">

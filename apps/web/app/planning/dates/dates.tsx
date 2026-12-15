@@ -12,10 +12,10 @@ import type { DatesDTO } from '../../../../api/src/consumer/dates';
 import { civilDate, PlanningFeedState, PlanningProfileSwitch, type LiveProfile } from '../live-profile';
 import { eventFor, events, type Activity } from './events';
 import { dateAfter, defaultRange, localizedDateInput } from './range-values';
-import { dateTone, groupDates, rankDates, preferredDateWindow, windowDuration, windowTime, type ResultDay } from './live-results';
+import { dateTone, daytimeWindow, groupDates, rankDates, preferredDateWindow, windowDuration, windowTime, type ResultDay } from './live-results';
 
 export type DateSample = typeof import('./sample');
-type Search = { activity?: Activity; from?: string; to?: string; partner?: string; date?: string };
+type Search = { daytime?: boolean; activity?: Activity; from?: string; to?: string; partner?: string; date?: string };
 import './dates.css';
 
 const root = '/planning/dates';
@@ -162,6 +162,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
   const eventTitle = event === 'Job' ? decisionCopy.datesJob : c[`dates${event}`];
   const title = view === 'pick' ? c.datesTitle : view === 'child' ? c.datesChild
     : view === 'range' ? c.datesWhen : search.partner ? c.planningPartnerDates : eventTitle;
+  const [daytime, setDaytime] = useState(Boolean(search.daytime));
   const data = live?.data;
   const activeProfile = live?.profiles.find(profile => profile.id === live.active);
   const otherProfiles = live?.profiles.filter(profile => profile.id !== live.active) ?? [];
@@ -177,14 +178,21 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
   const summaryDate = (from: string, to: string) => new Intl.DateTimeFormat(locale, {
     month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
   }).formatRange(new Date(from + 'T12:00:00Z'), new Date(to + 'T12:00:00Z'));
-  const groups = groupDates(data?.feed?.windows ?? []);
+  const windows = data?.feed?.windows ?? [];
+  const groups = groupDates(daytime ? windows.filter(daytimeWindow) : windows);
+  const skipped: string[] = [];
+  if (data?.feed) {
+    for (let day = data.from; day <= data.to && skipped.length <= 366; day = dateAfter(day, 1)) {
+      if (!groups.get(day.slice(0, 7))?.has(day)) skipped.push(day);
+    }
+  }
   const ranked = data ? rankDates(
     [...groups.values()].flatMap(days => [...days.values()]),
     c.supportive, c.takeCare, date => dateTone(data, date, c),
   ).slice(0, 3) : [];
   const top = new Map(ranked.map(({ day, window }) => [day.date, window]));
   const resultCount = [...groups.values()].reduce((total, days) => total + days.size, 0);
-  const resultQuery = data && { activity: data.activity, from: data.from, to: data.to };
+  const resultQuery = data && { ...(daytime && { daytime: '1' }), activity: data.activity, from: data.from, to: data.to };
   const compareWith = actualPartner ?? suggestedPartner;
   const profileAction = () => live ? setProfilesOpen(true) : setPending(c.datesProfile);
   function saveSearch() {
@@ -214,7 +222,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
             <h2>{c.datesQuestion}</h2><p>{c.datesIntro}</p>
           </section>
           <div className="dates-event-grid">
-            {events.filter(event => event[0] !== 'Naming').map(([event, icon, tone, activity, suffix]) => {
+            {events.filter((event, index) => event[0] !== 'Naming' && (!sample || index < 8)).map(([event, icon, tone, activity, suffix]) => {
               const name = c[`dates${event}`];
               const target = sample ? suffix && datesHref(suffix) : activity === 'first-food'
                 ? datesHref('/child') : href(root + '/range', activity === 'griha-pravesha' ? undefined : { activity });
@@ -224,6 +232,11 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
                 <strong>{name}</strong><small>{!sample && event === 'Child' ? c.datesChildNamingOnly : c[`dates${event}Copy`]}</small>
               </Control>;
             })}
+            {!sample && <Control className="dates-event" href={href(root + '/range', { activity: 'joining-job' })}>
+              <span data-tone="opening" className="dates-event-colour" aria-hidden="true" />
+              <span className="dates-icon"><GlyphIcon name="work" size={20} /></span>
+              <strong>{decisionCopy.datesJob}</strong><small>{decisionCopy.datesJobCopy}</small>
+            </Control>}
           </div>
           <Section title={c.datesSaved}>
             <div className="dates-panel">{sample
@@ -231,7 +244,7 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
               : searches.length ? searches.map(item => <Row key={item.id}
                 title={dateActivityCopy[`dates${eventFor(item.activity as Activity)[0]}`]} copy={summaryDate(item.from, item.to)}
                 icon="bookmark" tone="home" href={href(root + '/results', {
-                  activity: item.activity, from: item.from, to: item.to, ...(item.partner && { partner: item.partner }),
+                  activity: item.activity, from: item.from, to: item.to, ...(item.daytime && { daytime: item.daytime }), ...(item.partner && { partner: item.partner }),
                 })} />) : <p className="dates-note">{c.datesNoSavedSearches}</p>}
             </div>
           </Section>
@@ -263,10 +276,14 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
           {sample && <Section title={c.datesTimeOfDay}>
             <div className="dates-controls">{choice(c.datesAny, true)}{choice(c.datesMorning)}{choice(c.datesWeekends)}</div>
           </Section>}
+          {!sample && <label className="dates-panel dates-daytime">
+            <input type="checkbox" checked={daytime} onChange={event => setDaytime(event.target.checked)} />
+            {c.planDayOnly}
+          </label>}
           <Control className="dates-pill dates-primary dates-find"
             href={sample ? href(root + '/results', withRavi ? { together: '1' } : undefined)
               : chosenRange && (activity !== 'marriage' || partner)
-                ? href(root + '/results', { ...chosenRange, activity, ...(partner && { partner: partner.id }) }) : undefined}
+                ? href(root + '/results', { ...chosenRange, activity, ...(daytime && { daytime: '1' }), ...(partner && { partner: partner.id }) }) : undefined}
             action={() => sample ? setPending(c.datesFind) : setMessage(c.datesLiveAddPartner)}>
             <GlyphIcon name="search" size={17} />{c.datesFind}
           </Control>
@@ -303,6 +320,10 @@ export function Dates({ locale, view, preserveLocale = false, together = false, 
               <LiveRows days={remaining} locale={locale} data={data} title={eventTitle} selected={activeDay?.date} open={setActiveDay} />
             </Section>;
           })}
+          {!sample && skipped.length > 0 && <details className="dates-panel dates-skipped">
+            <summary>{c.planSkipped} ({new Intl.NumberFormat(locale).format(skipped.length)})</summary>
+            <ul>{skipped.map(day => <li key={day}>{date(day)}</li>)}</ul>
+          </details>}
           {!sample && !resultCount && <Section title={c.datesTitle}>
             <UnavailableDates label={c.datesNoWindows} />
           </Section>}

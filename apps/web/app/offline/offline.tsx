@@ -19,9 +19,9 @@ export function Offline({ locale }: { locale: Locale }) {
     </StateMessage>
     {model && <Card title={c.stateSavedDate.replace('{date}', () => model.date).replace('{city}', () => model.city)}>
       <dl className="state-offline-rows">
-        <div><dt>{c.stateSun}</dt><dd>{model.sun ?? c.comingSoon}</dd></div>
+        <div><dt>{c.stateSun}</dt><dd>{model.sun ?? c.homeV15Unavailable}</dd></div>
         <div><dt>{c.homeTithi}</dt><dd>{model.tithi}</dd></div>
-        <div><dt>{c.panRahu}</dt><dd>{model.rahu ?? c.comingSoon}</dd></div>
+        <div><dt>{c.panRahu}</dt><dd>{model.rahu ?? c.homeV15Unavailable}</dd></div>
       </dl>
     </Card>}
   </div>;

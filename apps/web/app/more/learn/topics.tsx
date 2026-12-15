@@ -6,7 +6,7 @@ import type { learnTopics } from './topic-data';
 import { GlyphIcon, Sheet } from '@bhava360/ui';
 import { ToolsShell } from '../tools-shell';
 
-export function LearnTopics({ locale, topics }: { locale: Locale; topics: ReturnType<typeof learnTopics> }) {
+export function LearnTopics({ locale, topics, children }: { children: React.ReactNode; locale: Locale; topics: ReturnType<typeof learnTopics> }) {
   const c = catalogue(locale);
   const [active, setActive] = useState<number | null>(null);
   const showing = active === null ? undefined : topics[active];
@@ -18,8 +18,9 @@ export function LearnTopics({ locale, topics }: { locale: Locale; topics: Return
         <GlyphIcon name="chev" size={16} />
       </button>)}
     </div>
+    <div className="learn-shell">{children}</div>
     <Sheet title={showing?.title ?? ''} open={!!showing} onClose={() => setActive(null)} closeLabel={c.closeSheet}>
-      <p>{showing?.body ?? c.comingSoon}</p>
+      <p>{showing?.body ?? c.readingMissing}</p>
     </Sheet>
   </ToolsShell>;
 }

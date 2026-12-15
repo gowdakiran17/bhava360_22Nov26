@@ -361,3 +361,10 @@
 .dates-custom-range + .dates-primary {
   margin-top: 12px;
 }
+
+.dates-daytime { display: flex; align-items: center; gap: 12px; padding: 12px; }
+.dates-daytime input { width: 20px; height: 20px; flex: none; }
+.dates-skipped { padding: 14px; margin-block: 16px; }
+.dates-skipped summary { cursor: pointer; }
+.dates-skipped ul { max-height: 16rem; overflow-y: auto; }
+.dates-find { position: sticky; bottom: calc(90px + env(safe-area-inset-bottom)); z-index: 1; }

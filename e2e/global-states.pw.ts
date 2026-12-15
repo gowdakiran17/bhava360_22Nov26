@@ -35,6 +35,7 @@ test('renders localized missing pages and the offline fallback at phone size', a
 
 test('uses live global states with synthetic profiles', async ({ page, context, browser }) => {
   test.setTimeout(240000);
+  page.setDefaultTimeout(15000);
   const child = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts', '--request-in-app'], {
     env: { ...process.env, APP_ENV: 'test' },
     stdio: ['pipe', 'pipe', 'inherit'],
@@ -61,10 +62,11 @@ test('uses live global states with synthetic profiles', async ({ page, context, 
     const [self] = await (await context.request.get('/consumer/profiles')).json();
     await post('profiles/' + self.id + '/switch', {});
 
-    await page.goto('/more/me/family?lang=en');
+    await page.goto('/more/me/family?lang=en&manage=1');
     await expect(page.getByRole('heading', { name: c.stateFamilyTitle })).toBeVisible();
     await capture(page, 'family-empty');
-    await page.getByRole('searchbox', { name: c.peopleBirthPlace }).fill('Xyztown');
+    await page.getByRole('button', { name: c.peopleBirthPlace }).click();
+    await page.getByRole('searchbox').fill('Xyztown');
     await expect(page.getByRole('heading', { name: c.statePlaceTitle })).toBeVisible();
     await capture(page, 'place-not-found');
 
@@ -83,30 +85,30 @@ test('uses live global states with synthetic profiles', async ({ page, context, 
     const homeFeed = (url: URL) => url.pathname === '/consumer/home' && url.searchParams.has('areas');
     await page.route(homeFeed, route => route.fulfill({ status: 500, json: { error: 'unavailable' } }));
     await page.goto('/?lang=en');
-    const homeEntry = page.getByText(c.homeV14PickSkip, { exact: true }).or(page.getByRole('heading', { name: c.stateErrorTitle }));
+    const homeEntry = page.getByText(c.homeV14PickSkip, { exact: true }).or(page.getByText(c.homeV14LowTitle, { exact: true }));
     await expect(homeEntry.first()).toBeVisible();
     if (await page.getByText(c.homeV14PickSkip, { exact: true }).isVisible()) await pickWork(page);
-    await expect(page.getByRole('heading', { name: c.stateErrorTitle })).toBeVisible();
+    await expect(page.getByText(c.homeV14LowTitle, { exact: true })).toBeVisible();
     await capture(page, 'could-not-load');
     await page.unroute(homeFeed);
 
     let releaseHome!: () => void;
     const holdHome = new Promise<void>(resolve => { releaseHome = resolve; });
     await page.route(homeFeed, async route => { await holdHome; await route.continue(); });
-    await page.getByRole('button', { name: c.homeLiveRetry }).click();
+    await page.locator('aside').filter({ hasText: c.homeV14LowTitle }).getByRole('button', { name: c.homeLiveRetry }).click();
     try {
-      await expect(page.locator('.state-loading-home .state-loading-block')).toHaveCount(3);
+      await expect(page.getByRole('status', { name: c.homeV13Day })).toBeVisible();
       await capture(page, 'home-loading');
     } finally {
       releaseHome();
     }
-    await expect(page.locator('.v14-profile')).toContainText('Asha');
-    await expect(page.locator('.v14-header')).toContainText('Bengaluru', { timeout: 45000 });
+    await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Asha');
+    await expect(page.getByRole('main')).toContainText('Bengaluru', { timeout: 45000 });
     await expect(page.locator('#home-answer')).toBeVisible({ timeout: 45000 });
     await page.unroute(homeFeed);
     await page.getByRole('button', { name: /Asha/ }).first().click();
     await page.getByRole('button', { name: /Dev/ }).last().click();
-    await expect(page.locator('.v14-profile')).toContainText('Dev');
+    await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Dev');
     let releaseChart!: () => void;
     const holdChart = new Promise<void>(resolve => { releaseChart = resolve; });
     const chartFeed = (url: URL) => url.pathname === '/consumer/chart';
@@ -115,7 +117,7 @@ test('uses live global states with synthetic profiles', async ({ page, context, 
     try {
       await expect(page.getByText(c.statePlacing)).toBeVisible();
       const chartLoading = page.locator('.state-loading-chart');
-      await expect(chartLoading.locator('.state-segments')).toHaveText(c.chartSouth + c.chartNorth);
+      await expect(page.getByRole('radiogroup')).toContainText(c.chartSouth + c.chartNorth);
       await capture(page, 'chart-loading');
     } finally {
       releaseChart();
@@ -124,16 +126,16 @@ test('uses live global states with synthetic profiles', async ({ page, context, 
 
     await page.unroute(chartFeed);
     await page.goto('/chart/dasha?lang=en');
-    await page.getByRole('radio', { name: 'Ashtottari', exact: true }).check();
-    await expect(page.getByRole('heading', { name: c.statePeriodTitle })).toBeVisible();
-    await capture(page, 'coming-soon');
+    await page.getByRole('radio', { name: 'Ashtottari', exact: true }).click();
+    await expect(page.getByRole('radio', { name: 'Ashtottari' })).toBeChecked();
+    await expect(page.getByText(c.comingSoon, { exact: true })).toHaveCount(0);
+    await capture(page, 'ashtottari');
 
     await page.goto('/ask?lang=en');
     await page.getByRole('button', { name: c.askMenu }).click();
-    await expect(page.getByRole('heading', { name: c.stateQuestionsTitle })).toBeVisible();
-    await expect(page.getByText('Ask about your day, work or family. You can ask up to 5 questions each day.', { exact: true })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: c.askFrameHistory })).toContainText(c.askHistoryEmpty);
     await capture(page, 'questions-empty');
-    await page.getByRole('button', { name: c.homeAskQuestion }).click();
+    await page.keyboard.press('Escape');
     const askRequest = (url: URL) => url.pathname === '/consumer/ask';
     await page.route(askRequest, route => route.fulfill({ status: 503, json: { error: 'unavailable' } }));
     const composer = page.getByRole('textbox', { name: c.askPlaceholder });
@@ -143,15 +145,15 @@ test('uses live global states with synthetic profiles', async ({ page, context, 
     await capture(page, 'ask-unavailable');
     await page.unroute(askRequest);
 
-    await page.goto('/more/me/family?lang=en');
+    await page.goto('/more/me/family?lang=en&manage=1');
     const ashaRow = page.locator('.people-profiles li').filter({ has: page.getByText('Asha', { exact: true }) });
     await ashaRow.getByRole('button', { name: c.meEditBirth }).click();
     const editor = page.getByRole('dialog', { name: 'Edit Asha' });
     await expect(editor.getByLabel(c.dsName)).toHaveValue('Asha');
     await editor.getByRole('button', { name: c.meLaneSave }).click();
-    await expect(editor.getByRole('status').filter({ hasText: c.stateSaved })).toBeVisible();
+    await expect(editor).toBeHidden();
+    await expect(page.getByRole('status').filter({ hasText: c.stateSaved })).toBeVisible();
     await capture(page, 'saved-toast');
-    await editor.getByRole('button', { name: c.closeSheet }).click();
     const addProfile = page.getByRole('form', { name: c.meAddProfile });
     await addProfile.getByLabel(c.dsName, { exact: true }).fill('Meera');
     await addProfile.getByText(c.peopleFriend, { exact: true }).click();
@@ -159,16 +161,17 @@ test('uses live global states with synthetic profiles', async ({ page, context, 
     await addProfile.getByRole('combobox', { name: c.peopleMonth, exact: true }).selectOption('12');
     await addProfile.getByRole('combobox', { name: c.peopleYear, exact: true }).selectOption('2001');
     await addProfile.getByText(c.peopleUnknown, { exact: true }).click();
-    await addProfile.getByRole('searchbox').fill('Delhi');
-    await addProfile.getByRole('button', { name: /^Delhi/ }).first().click();
+    await addProfile.getByRole('button', { name: c.peopleBirthPlace }).click();
+    await page.getByRole('searchbox').fill('Delhi');
+    await page.getByRole('button', { name: /^Delhi/ }).first().click();
     await addProfile.getByRole('checkbox').check();
-    await addProfile.getByRole('button', { name: c.addProfile }).click();
+    await addProfile.getByRole('button', { name: c['fig.onboarding.add-profile.4'] }).click();
     await expect(page.getByRole('heading', { name: c.stateLimitTitle.replace('{count}', '3') })).toBeVisible();
     await capture(page, 'profile-limit');
 
     await page.goto('/more/brands/cars?lang=en');
     await page.getByRole('searchbox').fill('Zxy');
-    await expect(page.getByRole('heading', { name: 'No brand called “Zxy”' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'We have not matched “Zxy” yet' })).toBeVisible();
     await capture(page, 'brand-not-found');
 
     // The existing page can render a locally saved day while its connection is lost.
@@ -178,8 +181,9 @@ test('uses live global states with synthetic profiles', async ({ page, context, 
     await expect(page.locator('#home-answer')).toBeVisible({ timeout: 45000 });
     await context.setOffline(true);
     try {
-      await expect(page.getByText(c.stateSavedDay, { exact: true })).toBeVisible();
-      await expect(page.locator('.v14-profile')).toContainText('Asha');
+      await expect(page.getByText(c.offlineTitle, { exact: true })).toBeVisible();
+      await expect(page.locator('#home-answer')).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('Asha');
       await capture(page, 'saved-day');
     } finally {
       await context.setOffline(false);
@@ -204,8 +208,8 @@ test('uses live global states with synthetic profiles', async ({ page, context, 
     await capture(page, 'reminders-off');
     await page.unroute(noticeFeed);
 
-    await page.route('**/consumer/profiles?details=1', route => route.fulfill({ status: 401, json: {} }));
-    await page.goto('/more/me/family?lang=en');
+    await page.route('**/consumer/profiles?places=1', route => route.fulfill({ status: 401, json: {} }));
+    await page.goto('/more/me/family?lang=en&manage=1');
     await expect(page.getByRole('dialog', { name: c.stateSessionTitle })).toBeVisible();
     await capture(page, 'session-expired');
 
@@ -213,21 +217,19 @@ test('uses live global states with synthetic profiles', async ({ page, context, 
     try {
       const signIn = await otpContext.newPage();
       await signIn.goto('/signin?lang=en');
-      await signIn.getByRole('textbox', { name: c.loginNumberAccent }).fill('9000000003');
-      await signIn.getByRole('checkbox').nth(0).check();
-      await signIn.getByRole('checkbox').nth(1).check();
+      await signIn.getByRole('textbox', { name: c.decisionsMobile }).fill('9000000003');
       await signIn.getByRole('button', { name: c.loginSend }).click();
       const issued = await signIn.locator('.signin-test-code strong').textContent();
       const incorrect = issued === '000000' ? '000001' : '000000';
       for (const remaining of [4, 3, 2, 1, 0]) {
         await signIn.getByRole('textbox', { name: c.loginDigit.replace('{n}', '1') }).fill(incorrect);
-        await signIn.getByRole('button', { name: c.loginVerify }).click();
+        await signIn.getByRole('button', { name: c['fig.onboarding.verify-code.2'] }).click();
         if (!remaining) break;
         const detail = remaining === 1 ? c.stateOneTryLeft : c.stateTriesLeft.replace('{count}', String(remaining));
         await expect(signIn.getByRole('alert').filter({ hasText: c.stateWrongTitle })).toContainText(detail);
         if (remaining === 2) await capture(signIn, 'otp-wrong');
       }
-      await expect(signIn.getByRole('heading', { name: c.stateLockedTitle })).toBeVisible();
+      await expect(signIn.locator('.signin-error[role=alert]')).toContainText(c.wait);
       await capture(signIn, 'otp-locked');
     } finally {
       await otpContext.close();

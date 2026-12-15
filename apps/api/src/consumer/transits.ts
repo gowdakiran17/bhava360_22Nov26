@@ -101,23 +101,25 @@ export async function buildTransits(
     const planetCopy = { sun: c.chartPlanetThemeSun, moon: c.chartPlanetThemeMoon, mars: c.chartPlanetThemeMars,
       mercury: c.chartPlanetThemeMercury, jupiter: c.chartPlanetThemeJupiter, venus: c.chartPlanetThemeVenus,
       saturn: c.chartPlanetThemeSaturn, rahu: c.chartPlanetThemeRahu, ketu: c.chartPlanetThemeKetu };
-    const direction = (house: number | null | undefined): 'support' | 'neutral' | 'caution' | null => {
-      if (house == null) return null;
-      const value = kbJson('admin/vedic').rules['vedic.transits.jupiter-moon-house-' + house]?.rule.evidence.direction;
+    const direction = (body: string, house: number | null | undefined): 'support' | 'neutral' | 'caution' | null => {
+      if (house == null || body === 'ketu') return null;
+      const id = 'vedic.transits.' + body + '-moon-house-' + house;
+      if (environment !== 'test' && !approved.has(id)) return null;
+      const value = kbJson('admin/vedic').rules[id]?.rule.evidence?.direction;
       return value === 'support' || value === 'neutral' || value === 'caution' ? value : null;
     };
     const jupiter = windows.find(({ row }) => row.body === 'jupiter');
     const jupiterFromMoon = jupiter && jupiter.row.moonHouse !== null ? {
-      direction: direction(jupiter.row.moonHouse),
+      direction: direction('jupiter', jupiter.row.moonHouse),
       until: jupiter.current?.endUtc ?? null,
-      next: jupiter.next ? { direction: direction(jupiter.next.moonHouse), startUtc: jupiter.next.startUtc,
+      next: jupiter.next ? { direction: direction('jupiter', jupiter.next.moonHouse), startUtc: jupiter.next.startUtc,
         endUtc: jupiter.next.endUtc } : null,
       reading: forRow(jupiter.row),
     } : null;
     const movers = windows.map(({ row, current, next }) => ({
       body: row.body, name: planet(row.body), sign: current ? sign(current.sign) : null,
       fromMoon: row.moonHouse,
-      tone: row.body === 'saturn' && currentPhase ? 'caution' as const : direction(row.moonHouse),
+      tone: row.body === 'saturn' && currentPhase ? 'caution' as const : direction(row.body, row.moonHouse),
       next: next ? { sign: sign(next.sign), startUtc: next.startUtc } : null,
       text: forRow(row) ?? [
         planetCopy[row.body],

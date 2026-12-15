@@ -34,7 +34,7 @@ export function Planets({ locale, preserveLocale = false, date }: {
           <button type="button" className="planets-open" aria-haspopup="dialog" onClick={() => select({ key: p.key, profile: live.active })}>
             <span>
               <strong>{[p.name, p.signLabel, p.house && ordinal(c, p.house)].filter(Boolean).join(' · ')}</strong>
-              <small>{[p.houseLine ?? p.signLine ?? c.comingSoon, p.star, p.retrograde && c.chartLiveRetrograde].filter(Boolean).join(' · ')}</small>
+              <small>{[p.houseLine ?? p.signLine ?? c.homeV15Unavailable, p.star, p.retrograde && c.chartLiveRetrograde].filter(Boolean).join(' · ')}</small>
             </span>
             {p.tone && <GradePill c={c} grade={grades[p.tone]} label={p.tone === 'Take care' ? t.modest : undefined} />}
             <GlyphIcon name="chev" size={16} />
@@ -50,12 +50,12 @@ export function Planets({ locale, preserveLocale = false, date }: {
           {planet.house && <span className="chip">{planet.houseLabel}</span>}
           <span className="chip">{planet.signLabel}</span>
         </div>
-        <p>{planet.houseLine ?? planet.signLine ?? c.comingSoon}</p>
+        <p>{planet.houseLine ?? planet.signLine ?? c.homeV15Unavailable}</p>
         <dl className="planet-detail-facts">
           {!!live.data?.houses.length && <div><dt>{t.rules}</dt><dd>{new Intl.ListFormat(locale)
             .format(live.data.houses.filter(h => h.ruler === planet.name).map(h => h.name)) || '—'}</dd></div>}
           <div><dt>{t.star}</dt><dd>{planet.star}</dd></div>
-          <div><dt>{c.mePeriod}</dt><dd>{planet.periodLabel ?? c.comingSoon}</dd></div>
+          <div><dt>{c.mePeriod}</dt><dd>{planet.periodLabel ?? c.homeV15Unavailable}</dd></div>
         </dl>
         {planet.periodLabel && <a className="chart-link" href={chartHref('/chart/dasha/period', locale, preserveLocale, date)}>
           {t.seePeriod.replace('{planet}', planet.name)}

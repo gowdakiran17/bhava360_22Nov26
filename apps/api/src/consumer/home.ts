@@ -1,7 +1,7 @@
 import { horaryOptions } from './horary';
 import { reviewedHomeFestival } from './home-festivals';
 import { homeAreaDay, type HomeAreaTrace, type HomeOptions } from './home-life-areas';
-import { homeTodayCalendar, overlaps, permitsPersonalTiming, homeDayTone, publicSegments, todayCopy } from './home-today';
+import { homeTodayCalendar, overlaps, permitsPersonalTiming, publicSegments, todayCopy } from './home-today';
 import { buildDasha } from './dasha';
 import { buildTransits } from './transits';
 import { clearAmritKalam, panchangYogaName, traditionalDayWindows } from './panchang';
@@ -272,7 +272,8 @@ export async function buildHome(
         < Math.abs(Date.parse(closest.startUtc) - Date.parse(preferred.startUtc)) ? range : closest, null)
     : null;
   const weekday = localDayBounds(instantUtc, timeZone).weekday;
-  const mondayOffset = (weekday + 6) % 7;
+  // On Sunday, show the week that begins tomorrow.
+  const mondayOffset = weekday - 1;
   const weekDates = Array.from({ length: 7 }, (_, index) => localDayBounds(instantUtc, timeZone, index - mondayOffset).date);
   const clock = new Date(instantUtc);
   const [homeCalendar, dasha, saturn, sky, weekDays] = kind === 'day'
@@ -283,9 +284,7 @@ export async function buildHome(
         buildTransits(profile, 'sky', locale, approved, true, environment, null, clock, undefined, true),
         Promise.all(weekDates.map(async date => ({
           date,
-          tone: homeDayTone(date === localDate ? today : (await getConsumerTodayFacts(profile.id, {
-            ...natal, timingCity, localDate: date,
-          })).today),
+          tone: (await planningDayAnchor(profile, date)).dayTone,
         }))),
       ])
     : [null, null, null, null, null] as const;

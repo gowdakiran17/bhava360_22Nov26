@@ -229,3 +229,55 @@ it('shows qualitative strengths and distinct planet copy for Asha on December 9'
   expect(new Set(lines).size).toBe(lines.length);
   expect(lines.filter(line => line.includes('advice from a teacher'))).toHaveLength(1);
 });
+
+it.each(['en', 'kn', 'hi'] as const)('projects stable D4, D7 and D10 readings in %s', async locale => {
+  const engine = createVedicEngine(await createSwissEphemeris());
+  const facts = engine.computeFacts(asha);
+  const { chart } = await buildChart(asha, locale, new Set(), true, 'test', null, now);
+  const withheld = await buildChart(asha, locale, new Set(), true, 'production', null, now);
+  const unknown = await buildChart({ ...asha, timePrecision: 'unknown' }, locale, new Set(), true, 'test', null, now);
+  for (const [key, field] of [['D4', 'homeDivision'], ['D7', 'childrenDivision'], ['D10', 'careerDivision']] as const) {
+    const data = chart?.[field];
+    expect(data?.placements).toHaveLength(9);
+    expect(data?.placements.find(row => row.key === 'Moon')?.sign.number).toBe(facts.vargas[key].positions.moon.sign);
+    if (facts.vargas[key].positions.lagna?.interpretationSign) expect(data?.text, key).toBeTruthy();
+    expect(withheld.chart?.[field]?.text).toBeNull();
+    expect(unknown.chart?.[field]?.text).toBeNull();
+    expect(unknown.chart?.[field]?.placements.every(row => row.house === null)).toBe(true);
+  }
+});
+
+it('uses the approved rule for each mover rather than applying Jupiter to all bodies', async () => {
+  const { buildTransits } = await import('./transits');
+  const { kbJson } = await import('@bhava360/core/kb-json');
+  const rules = kbJson('admin/vedic').rules;
+  const approved = new Set(Object.keys(rules).filter(id => id.startsWith('vedic.transits.')));
+  const { feed } = await buildTransits(asha, 'sky', 'en', approved, true, 'production', null, now);
+  if (feed?.view !== 'sky') throw new Error('Missing sky');
+  const rows = feed.movers.filter(row => row.body !== 'saturn' && row.body !== 'ketu');
+  expect(rows.length).toBeGreaterThan(3);
+  for (const row of rows) {
+    const id = 'vedic.transits.' + row.body + '-moon-house-' + row.fromMoon;
+    expect(row.tone).toBe(rules[id]?.rule.evidence?.direction ?? null);
+  }
+  const hidden = await buildTransits(asha, 'sky', 'en', new Set(), true, 'production', null, now);
+  if (hidden.feed?.view !== 'sky') throw new Error('Missing sky');
+  expect(hidden.feed.movers.filter(row => row.body !== 'saturn').every(row => row.tone === null)).toBe(true);
+});
+
+it.each(['en', 'kn', 'hi'] as const)('requires separate approval for each stable division in %s', async locale => {
+  const kabir = {
+    ...asha, id: 'kabir', name: 'Kabir', city: 'Mumbai', latitude: 19.076, longitude: 72.8777,
+    birthInstantUtc: resolveBirth('1978-06-09', '07:15', 'Asia/Kolkata'),
+  };
+  const fields = ['homeDivision', 'childrenDivision', 'careerDivision'] as const;
+  for (const [index, division] of ['d4', 'd7', 'd10'].entries()) {
+    const allowed = new Set(['vedic.vargas.' + division + '-placement']);
+    const { chart } = await buildChart(kabir, locale, allowed, true, 'production', null, now);
+    for (const [i, field] of fields.entries()) {
+      expect(chart?.[field]?.rising).toBeDefined();
+      if (index === i) expect(chart?.[field]?.text).toBeTruthy();
+      else expect(chart?.[field]?.text).toBeNull();
+    }
+  }
+});

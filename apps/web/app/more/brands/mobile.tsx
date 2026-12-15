@@ -39,7 +39,7 @@ export function MobileList({ rows, locale, href }: { rows: readonly MobileRow[];
           <GlyphIcon name="chev" />
         </a>;
       })}
-      {!filtered.length && <p>{rows.length ? c.dsEmpty : c.comingSoon}</p>}
+      {!filtered.length && <p>{c.dsEmpty}</p>}
     </div>
   </>;
 }
@@ -51,11 +51,11 @@ export function MobileDetail({ row, locale, edit }: { row: MobileRow; locale: Lo
     {label && <p><span className="brands-tag" data-tone={row.group}>{label}</span></p>}
     <dl className="brands-panel brands-rows">
       {[[c.toolsFirstSound, row.sound], [c.toolsStar, star], [c.chartSign, row.placement?.sign], [c.toolsYourHouse, house]].map(([key, value]) =>
-        <div className="brands-row" key={key}><dt>{key}</dt><dd>{value ?? c.comingSoon}</dd></div>)}
+        <div className="brands-row" key={key}><dt>{key}</dt><dd>{value ?? c.readingMissing}</dd></div>)}
     </dl>
     <section className="brands-panel">
       <h2>{c.toolsWhy}</h2>
-      <p>{why ?? c.comingSoon}</p>
+      <p>{why ?? c.readingMissing}</p>
       {!house && edit && <a href={edit}>{c.homeV13AddTime}</a>}
     </section>
     <p>{c.toolsBrandReflection}</p>

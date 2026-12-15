@@ -16,10 +16,10 @@ for (const locale of ['kn', 'hi'] as const) {
     await page.goto('/more?lang=' + locale);
     await expect(page.locator('main')).toHaveAttribute('lang', locale);
     for (const report of ['numerology', 'western']) {
-      await expect(page.locator(`a[data-art="${report}"]`))
+      await expect(page.locator(`a[href^="/more/reports/${report}"]`))
         .toHaveAttribute('href', `/more/reports/${report}?lang=${locale}`);
     }
-    await page.getByRole('button', { name: new RegExp(c.moreHelp) }).click();
+    await page.getByRole('button', { name: new RegExp(c.toolsHelp) }).click();
     const sheet = page.getByRole('dialog');
     await sheet.getByLabel(c.moreFeedbackWhat).fill('Asha');
     await sheet.getByRole('button', { name: c.moreFeedbackSave }).click();
@@ -138,7 +138,7 @@ for (const locale of ['kn', 'hi'] as const) {
     }
     await page.goto('/chart?lang=' + locale);
     await expect(page.locator('.chart-birth-caption')).toContainText(locale === 'kn' ? 'ಜನವರಿ' : 'जनवरी');
-    await expect(page.locator('.chart-birth-caption')).toContainText('14:00');
+    await expect(page.locator('.chart-birth-caption')).toContainText('2:00');
     await expect(page.locator('.chart-birth-caption')).not.toContainText('PM');
     await page.goto('/chart/dasha?lang=' + locale);
     await expect(page.locator('.dasha-list').first()).toContainText(dashaCatalogue(locale).jupiter);

@@ -107,7 +107,7 @@
   "practiceMantraHi": "ॐ नमः शिवाय",
   "practiceDone": "Mark as done",
   "practiceCompleted": "Done",
-  "practiceUpcoming": "{day} practices are coming soon",
+  "practiceUpcoming": "No practice is listed for {day}.",
   "practiceTuesday": "Tuesday",
   "practiceReview": "We are writing and reviewing these with a traditional reader. Monday’s set is ready now.",
   "practiceSeeMonday": "See Monday",

@@ -19,6 +19,7 @@ export function PlanningLaunchers({ locale, upcoming, datePart, onDay }: {
   ];
   const rows = [
     ['', c.planningMonthView, c.planningMonthDetail, 'view=month#plan-dates'],
+    ['festivals/reminders', c.planReminderTitle, c.panReminderDevice],
     ['festivals', c.festivalsEclipses, c.planningEclipseDetail, '#festival-eclipses'],
     ['decisions/city', c.planningCityCheck, c.planningCityDetail],
     ['dates/range', c.planningPartnerDates, c.planningPartnerDetail, 'activity=marriage'],
@@ -39,7 +40,7 @@ export function PlanningLaunchers({ locale, upcoming, datePart, onDay }: {
       {upcoming && datePart ? <button type="button" className="plan-link" onClick={() => onDay(upcoming.day)}>
         {datePart(upcoming.day, { weekday: 'short', month: 'short', day: 'numeric' })}
         {' · '}{upcoming.title}{upcoming.windows[0] && ' · ' + upcoming.windows[0]}
-      </button> : <p>{c.comingSoon}</p>}
+      </button> : <p>{c.datesNoWindows}</p>}
     </Card>
   </section>;
 }

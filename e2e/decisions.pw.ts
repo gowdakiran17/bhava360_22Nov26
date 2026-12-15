@@ -25,13 +25,13 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         }
         await expect(page.getByRole('heading', { name: c.decisionsRecent })).toHaveCount(0);
         await page.screenshot({ path: `artifacts/screens/S16/hub-${person}-${locale}-${theme}.png`, ...fullScreen });
-        await page.getByRole('link', { name: new RegExp(c.decisionsVehicle) }).click();
+        await page.locator('a[href*="/decisions/vehicle?"]').click();
         await page.getByRole('textbox', { name: copy.dpEntry }).fill('KA 05 MN 0048');
         await page.getByRole('button', { name: copy.dpCheck }).click();
         await expect(page.locator('.decisions-verdict li')).toHaveCount(3);
         await page.screenshot({ path: `artifacts/screens/S16/vehicle-${person}-${locale}-${theme}.png`, ...fullScreen });
         await page.getByRole('link', { name: c.dsBack }).click();
-        await page.getByRole('link', { name: new RegExp(c.decisionsMobile) }).click();
+        await page.locator('a[href*="/decisions/mobile?"]').click();
         await page.getByRole('textbox', { name: copy.dpEntry }).fill('9000000001');
         await page.getByRole('button', { name: copy.dpAddEntry }).click();
         await page.getByRole('textbox', { name: copy.dpEntry }).nth(1).fill('9000000002');
@@ -75,7 +75,7 @@ test('More links into both features and the job tile selects the job date flow',
   const copy = decisionsPremiumCatalogue('en');
   await mockLane(page, 'asha');
   await page.goto('/more');
-  await expect(page.getByRole('link', { name: copy.dpPremium, exact: true })).toHaveAttribute('href', '/more/premium');
+  await expect(page.getByRole('link', { name: new RegExp('^' + copy.dpPremium) })).toHaveAttribute('href', '/more/premium?lang=en');
   await page.getByRole('link', { name: c.decisionsTitle, exact: true }).click();
   await page.getByRole('link', { name: new RegExp(c.decisionsJob) }).click();
   await expect(page.locator('main')).toContainText(copy.datesJob);

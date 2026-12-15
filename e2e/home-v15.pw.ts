@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { catalogue } from '../packages/i18n/src';
@@ -13,7 +14,7 @@ for (const theme of ['light', 'dark'] as const) {
         if (new URL(request.url()).pathname === '/consumer/home') predictionRequests.push(request.url());
       });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.goto('/dev/gallery/home?version=15&lang=' + locale);
+      await page.goto(galleryOrigin + '/dev/gallery/home?version=15&lang=' + locale);
       await page.evaluate(() => document.fonts.ready);
       const story = page.locator('.home-story');
       await expect(story.locator('.strip h2')).toHaveCount(9);
@@ -69,7 +70,7 @@ for (const theme of ['light', 'dark'] as const) {
 
 test('Home v15 sample controls retain their destinations', async ({ page }) => {
   const c = catalogue('en');
-  await page.goto('/dev/gallery/home?version=15');
+  await page.goto(galleryOrigin + '/dev/gallery/home?version=15');
   const story = page.locator('.home-story');
   await story.getByRole('button', { name: c.homeV15Week, exact: true }).click();
   const sheet = page.getByRole('dialog');

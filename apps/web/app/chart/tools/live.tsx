@@ -15,7 +15,7 @@ function ToolStatus({ locale, live, title }: Pick<ChartToolScreenProps, 'locale'
   if (!live.active && !live.signedOut && live.status === 'empty') {
     return <a className="chart-link" href={chartHref('/more/me/family', locale, true)}>{c.addProfile}</a>;
   }
-  return <ChartFeedStatus locale={locale} title={title} {...live} emptyLabel={c.comingSoon} />;
+  return <ChartFeedStatus locale={locale} title={title} {...live} emptyLabel={c.chartReadingUnavailable} />;
 }
 
 export function LiveTool({ view, ...props }: ChartToolScreenProps & { view: ToolView }) {

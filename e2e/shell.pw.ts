@@ -97,10 +97,12 @@ test('tab history, settings, signed-out language persistence and sheets', async 
   await expect(page.getByRole('heading', { name: 'Clear guidance for your day' })).toBeVisible();
   await page.goto('/?lang=en');
   const nav = page.getByRole('navigation');
+  await page.waitForLoadState('networkidle');
   await nav.getByRole('link', { name: 'Your Chart' }).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/chart\?lang=en$/);
   await nav.getByRole('link', { name: 'More' }).click();
+  await expect(page).toHaveURL(/\/more\?lang=en$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/chart\?lang=en$/);
   await page.goto('/more?lang=en');
@@ -125,7 +127,7 @@ test('tab history, settings, signed-out language persistence and sheets', async 
   await page.getByRole('radio', { name: 'Dark', exact: true }).check();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.getByRole('button', { name: /^Help and feedback/ }).click();
+  await page.getByRole('button', { name: catalogue('en').toolsHelp }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('You can manage profiles, reminders and privacy choices in Me.');
   const close = dialog.getByRole('button', { name: 'Close' });

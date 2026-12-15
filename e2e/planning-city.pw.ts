@@ -67,6 +67,7 @@ test('City check reads the active synthetic profile in three languages', async (
     expect(dev.id).toBeTruthy();
   } finally {
     lines.close();
-    fixture.kill('SIGTERM');
+    fixture.stdin.end();
+    if (fixture.exitCode === null) await once(fixture, 'exit');
   }
 });

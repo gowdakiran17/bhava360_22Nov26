@@ -37,5 +37,5 @@ export function DeliveryDays({ locale, profileId }: { locale: Locale; profileId:
       <span>{row.time}</span>
       <strong>{row.tone}</strong>
     </li>)}
-  </ul> : <p>{c.comingSoon}</p>;
+  </ul> : <p>{c.datesNoWindows}</p>;
 }

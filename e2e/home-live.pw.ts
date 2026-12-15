@@ -135,8 +135,8 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await page.route(url => url.pathname === '/consumer/home', route => fail
         ? route.fulfill({ status: 503 }) : route.fulfill({ json: today }));
       await page.goto('/?lang=' + locale);
-      const retries = page.getByRole('button', { name: c.homeLiveRetry, exact: true });
-      await expect(page.getByRole('heading', { name: c.stateErrorTitle })).toBeVisible({ timeout: 25000 });
+      const retries = page.locator('aside').filter({ hasText: c.homeV14LowTitle }).getByRole('button', { name: c.homeLiveRetry, exact: true });
+      await expect(page.getByText(c.homeV14LowTitle, { exact: true })).toBeVisible({ timeout: 25000 });
       await expect(retries).toHaveCount(1);
       fail = false;
       await retries.click();

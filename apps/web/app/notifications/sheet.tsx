@@ -205,7 +205,7 @@ export function useNotifications(locale: Locale, active: string | null | undefin
     bellDescription: unseen.length ? copy.unread : undefined,
     onBell: () => setOpened({ profile, ids: new Set() }),
     sheet: <Sheet open={open} onClose={close} title={c.devGalleryAlerts} closeLabel={c.closeSheet}>
-      {typeof Notification !== 'undefined' && Notification.permission === 'denied' && <RemindersOff locale={locale} />}
+      {open && typeof Notification !== 'undefined' && Notification.permission === 'denied' && <RemindersOff locale={locale} />}
       {visible.length ? <>
         <ul className="notice-list">
           {visible.map(item => <li key={item.id}>
@@ -221,6 +221,7 @@ export function useNotifications(locale: Locale, active: string | null | undefin
         </ul>
         <div><Button variant="secondary" onClick={() => record(items, true)}>{copy.clear}</Button></div>
       </> : profile && !calendarReady ? <Skeleton label={c.settingsNotifications} /> : <div className="notice-empty">
+        <h3>{c.stateNoticeTitle}</h3>
         <p>{copy.empty}</p>
         <a href={'/more/me?lang=' + locale + '#me-reminders'} onClick={close}>{c.meReminders}</a>
       </div>}

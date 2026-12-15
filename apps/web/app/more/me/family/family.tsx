@@ -4,7 +4,7 @@ import { profileLimit } from '../profile';
 
 import { rememberLocale } from '../../locale';
 
-import { StateLink, StateMessage } from '../../../global-states';
+import { SavedToast, StateLink, StateMessage } from '../../../global-states';
 import { localizedDateTime } from '../../../../lib/time-range';
 
 import { consumerFetch } from '../../../../lib/consumer-fetch';
@@ -48,6 +48,12 @@ export function Family({ locale, add = false }: { locale: Locale; add?: boolean 
   const [saved, setSaved] = useState<Profile>();
   const [sheet, setSheet] = useState<SheetKey>();
   const [editing, setEditing] = useState<Profile>();
+  const [birthSavedAt, setBirthSavedAt] = useState(0);
+  useEffect(() => {
+    if (!birthSavedAt) return;
+    const timeout = window.setTimeout(() => setBirthSavedAt(0), 4500);
+    return () => window.clearTimeout(timeout);
+  }, [birthSavedAt]);
   const [choiceRequired, setChoiceRequired] = useState(false);
   const [searchingPlace, setSearchingPlace] = useState(false);
   const [revision, refresh] = useState(0);
@@ -163,6 +169,7 @@ export function Family({ locale, add = false }: { locale: Locale; add?: boolean 
     profileAction('profiles/' + encodeURIComponent(id) + '/switch', '/');
   return (
     <main className="phone-shell people" lang={locale}>
+      <SavedToast locale={locale} visible={Boolean(birthSavedAt)} />
       <header className="people-bar">
         <a href={href('/more/me')}><span aria-hidden="true">‹ </span>{c.meTitle}</a>
         <span className="people-brand">
@@ -413,7 +420,7 @@ export function Family({ locale, add = false }: { locale: Locale; add?: boolean 
         onClose={() => setSheet(undefined)}
       >
         {sheet === 'meEditBirth' && editing ? <BirthForm key={editing.id} profile={editing} locale={locale} savedCity={editing.city}
-          onSave={() => { setSheet(undefined); refresh(value => value + 1); }} />
+          onSave={() => { setBirthSavedAt(Date.now()); setSheet(undefined); refresh(value => value + 1); }} />
           : sheet === 'peopleRemove' && editing ? <>
             <p>{c.meLaneFamilyRemove}</p>
             <button type="button" disabled={pending} onClick={async () => {

@@ -1,3 +1,4 @@
+import { LearnGlossary } from './learn';
 import { cookies, headers } from 'next/headers';
 import { resolvePageLocale } from '../../../lib/locale';
 import { LearnTopics } from './topics';
@@ -12,5 +13,5 @@ export default async function LearnPage({ searchParams }: {
     preferences.get('bhava-lang')?.value,
     requestHeaders.get('accept-language') ?? '',
   );
-  return <LearnTopics locale={locale} topics={learnTopics(locale)} />;
+  return <LearnTopics locale={locale} topics={learnTopics(locale)}><LearnGlossary locale={locale} /></LearnTopics>;
 }

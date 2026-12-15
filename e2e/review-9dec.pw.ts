@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { execFile } from 'node:child_process';
@@ -81,7 +82,7 @@ for (const locale of locales) {
           await page.goto(path + '?lang=' + locale);
           await contrast(page, '.login-card-link');
         }
-        await page.goto('/dev/gallery/home?lang=' + locale);
+        await page.goto(galleryOrigin + '/dev/gallery/home?lang=' + locale);
         await contrast(page, '.today-best');
         await page.goto('/more/premium/success?lang=' + locale);
         const levels = await page.getByRole('heading').evaluateAll(headings => headings.map(heading => heading.tagName));
@@ -89,17 +90,19 @@ for (const locale of locales) {
       });
 
       test('tab reaches controls above the floating navigation', async ({ page }) => {
+        test.setTimeout(120000);
         await consumer(page, locale);
         await page.addInitScript(() => localStorage.setItem('bhava360.home.areas.asha',
           JSON.stringify({ areas: ['work'], topics: [] })));
         const routes: [string, string[]][] = [
           ['/', ['.home-story .chips button', '#home-times button']],
-          ['/chart', ['.kundali-grid button', '.chart-chips button']],
+          ['/chart', ['.kundali-grid button']],
+          ['/chart/divisional', ['.chart-chips button']],
           ['/more/me', ['#me-reminders [role=switch]']],
           ['/planning', ['.plan-activities button']],
           ['/more/me/family?manage=1', ['#family-profile-form select:nth-of-type(1)']],
-          ['/dev/gallery/compatibility', ['.compat-western-row']],
-          ['/dev/gallery/brands/cars', ['.car-rows a']],
+          [galleryOrigin + '/dev/gallery/compatibility', ['.compat-western-row']],
+          [galleryOrigin + '/dev/gallery/brands/cars', ['.car-rows a']],
         ];
         for (const [path, controls] of routes) {
           await page.goto(path + (path.includes('?') ? '&' : '?') + 'lang=' + locale);

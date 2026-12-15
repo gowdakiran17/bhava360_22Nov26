@@ -304,7 +304,7 @@ export function CarList({ locale, name, rows, base, href, rising, sample, comfor
     </>}
     <div className="car-results" aria-live="polite">
       {!filtered.length ? <div className="car-card">
-        <strong>{t('brandsV3Unknown', { q: query.trim() })}</strong><p>{t('brandsV3UnknownBody')}</p>
+        <h2>{t('brandsV3Unknown', { q: query.trim() })}</h2><p>{t('brandsV3UnknownBody')}</p>
         <button className="car-ghost" type="button" onClick={() => { setQuery(''); setFilter('all'); }}>{t('brandsV3SeeAll', { n: rows.length })}</button>
       </div> : search || !hasBands ? <RowGroup entries={filtered} row={row} t={t} />
         : byArea ? houses.map(({ house, entries }) => <RowGroup key={house}
@@ -493,7 +493,10 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain, ai
         <ol>{([1, 2, 3, 4] as const).map(n => <li key={n}>{t(`brandsV3How${n}`)}</li>)}</ol>
         <p>{t('brandsV3HowNote')}</p>
       </details>
-    </> : <a className="car-add-time" href={href('/more/me/family')}>{t('brandsAddTimeButton')}</a>}
+    </> : <>
+      <a className="car-add-time" href={href('/more/me/family')}>{t('brandsAddTimeButton')}</a>
+      <a className="car-planner" href={href('/planning/dates/results?activity=vehicle-purchase')}>{t('brandsV3Planner')}</a>
+    </>}
     {comfortTrace && <ComfortTrace trace={comfortTrace} locale={locale} />}
     {sample && ruleChain && <details className="car-card car-rules">
       <summary><GlyphIcon name="lockx" size={16} /> {t('brandsHowWorked')} <span>{t('brandsV3AdminsOnly')}</span></summary>

@@ -69,7 +69,7 @@ for (const [locale, theme] of [['en', 'light'], ['kn', 'dark'], ['hi', 'light']]
     await expect(page.getByText(text('brandsBirthStarHelp'), { exact: true })).toBeVisible();
     await expect(page.getByText(text('brandsSwitchHelp'), { exact: true })).toBeVisible();
     await capture(page, 'brands-' + locale + '-' + theme);
-    await page.getByRole('button', { name: text('brandsSwitch'), exact: true }).click();
+    await page.getByRole('button', { name: text('brandsSwitchProfile'), exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
   });
 }

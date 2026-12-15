@@ -1,8 +1,9 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { expect, test } from '@playwright/test';
 
 const routes = [
   '/', '/ask', '/chart', '/chart/details', '/chart/dasha/events', '/chart/transits/sade-sati',
-  '/design-system', '/dev/gallery/home', '/legal/disclaimer', '/more', '/more/learn',
+  galleryOrigin + '/design-system', galleryOrigin + '/dev/gallery/home', '/legal/disclaimer', '/more', '/more/learn',
   '/more/me', '/more/me/family', '/more/reports', '/more/reports/health', '/notifications',
   '/offline', '/planning', '/planning/dates', '/planning/festivals', '/planning/festivals/reminders',
   '/planning/new-clothes/panchang', '/planning/panchang', '/planning/panchang/hora',

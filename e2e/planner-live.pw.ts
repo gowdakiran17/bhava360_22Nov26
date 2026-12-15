@@ -117,7 +117,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await page.goto('/planning?lang=' + locale);
       await page.evaluate(() => document.fonts.ready);
       await expect(
-        page.getByRole('link', { name: c.navPlanning }),
+        page.getByRole('link', { name: c.navPlanning, exact: true }),
       ).toHaveAttribute('aria-current', 'page');
       await expect(page.locator('.plan-date')).toHaveCount(31);
       await expect(page.locator('.plan-pick').first()).toBeVisible();

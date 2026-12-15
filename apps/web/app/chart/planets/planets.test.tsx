@@ -38,7 +38,9 @@ it.each(['en', 'kn', 'hi'] as const)('renders Dev’s planet data with localized
     status: 'ready', data: { ...display, planets: display.planets.map(planet => ({ ...planet, signLine: null, houseLine: null })) },
     profiles: [dev], active: dev.id, retry: vi.fn(), select: vi.fn(),
   });
-  expect(renderToStaticMarkup(<Planets locale={locale} />)).toContain(c.comingSoon);
+  const empty = renderToStaticMarkup(<Planets locale={locale} />);
+  expect(empty).toContain(c.homeV15Unavailable);
+  expect(empty).not.toContain(c.comingSoon);
   for (const planet of display.planets) {
     expect(html).toContain(planet.name);
     expect(html).toContain(planet.star);

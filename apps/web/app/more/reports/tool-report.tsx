@@ -46,22 +46,22 @@ export function ToolReport({ locale, kind, name, data, status, profiles }: {
   const href = (path: string) => toolsHref(path, locale);
   const title = kind === 'numerology' ? c.compatNumerology : c.toolsWesternView;
   const row = (label: string, value?: string | null) => <div className="more-support-row" key={label}>
-    <dt>{label}</dt><dd>{value ?? c.comingSoon}</dd>
+    <dt>{label}</dt><dd>{value ?? c.readingMissing}</dd>
   </div>;
   const edit = <a href={href('/more/me')}>{c.homeV13AddTime}</a>;
   return <>
     <ToolsShell title={title} locale={locale} back="/more" action={name && <button type="button"
       aria-label={c.reportsProfileSwitch} onClick={() => setSwitcher(true)}><GlyphIcon name="swap" size={20} /></button>}>
       {status}
-      {kind === 'numerology' ? <>
+      {data?.kind === 'numerology' && data.reason === 'flag' ? <section className="tools-result"><h2>{c.toolsNumbers}</h2><p>{c.reportLiveNumbersOff}</p></section> : kind === 'numerology' ? <>
         <section className="tools-result tools-hero">
           {display.kind === 'numerology' && display.birthDate && <p>{c.toolsFromBirth
             .replace('{date}', new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(display.birthDate)))
             .replace('{name}', () => name)}</p>}
           {display.kind === 'numerology' && display.birth && display.life ? <>
             <h2>{c.toolsNumberSummary.replace('{birth}', display.birth).replace('{life}', display.life)}</h2>
-            <p>{display.lines.join(' ') || c.comingSoon}</p>
-          </> : <h2>{c.comingSoon}</h2>}
+            <p>{display.lines.join(' ') || c.readingMissing}</p>
+          </> : <h2>{c.readingMissing}</h2>}
         </section>
         <section>
           <h2>{c.toolsNumbers}</h2>
@@ -90,7 +90,7 @@ export function ToolReport({ locale, kind, name, data, status, profiles }: {
         </section>
         <section className="tools-result">
           <h2>{display.kind === 'western' && display.sun ? c.toolsSunSign.replace('{sign}', display.sun) : c.homeSun}</h2>
-          <p>{display.lines.join(' ') || c.comingSoon}</p>
+          <p>{display.lines.join(' ') || c.readingMissing}</p>
         </section>
       </>}
     </ToolsShell>

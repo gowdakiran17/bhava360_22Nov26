@@ -125,7 +125,7 @@ function Person({ t, act, person }: {
         <div title={[person.localBirth, person.city].filter(Boolean).join(' · ') || undefined}>
           <strong>{person.profileLabel}</strong><span>{person.birthStar}</span>
         </div>
-        <ActionButton act={act} icon="swap" label={t('brandsSwitch')} />
+        <ActionButton act={act} icon="swap" label={t('brandsSwitchProfile')} />
       </div>
       <div className="brands-person-help">
         {person.birthStar && <p>{t('brandsBirthStarHelp')}</p>}
@@ -411,6 +411,7 @@ export function Brands({ locale, screen, brandName, mobileDetail, data, state = 
         {state !== 'loading' && data && screen === 'mobiles' && ((data.sample || !data.mobile)
           ? <Mobiles t={t} act={act} href={href} base={base} data={data} soon={copy.brandsTrySearch} />
           : <>
+            <Person t={t} act={act} person={data.person} />
             <MobileList rows={data.mobile ?? []} locale={locale} href={slug => href(base + '/' + slug)} />
             {data.timeUnknown && <a href={href('/more/me')}>{toolCopy.homeV13AddTime}</a>}
           </>)}

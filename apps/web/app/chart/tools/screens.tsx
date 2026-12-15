@@ -91,9 +91,10 @@ export function ToolScreen({ view, rows, missingBirthTime, profile, status, ...p
       ? view === 'reading'
         ? <ul className="chart-tool-list chart-tool-reading">{content.map(item => <li key={item.key}><Card>{item.props.children}</Card></li>)}</ul>
         : <Card><ul className="chart-tool-list">{content}</ul></Card>
-      : <Card><p>{c.comingSoon}</p></Card>)}
+      : <Card><p>{c.chartReadingUnavailable}</p></Card>)}
     {display.practice && <Card><h2>{display.practice.title}</h2><p>{display.practice.line}</p></Card>}
     {display.foot && <small>{display.foot}</small>}
+    {view === 'ashtakavarga' && <a className="chart-link" href={chartHref('/chart/transits', locale, preserveLocale, date)}>{c.homeV13Transits}</a>}
     {view === 'reading' && <a className="chart-link" href={chartHref('/chart/planets', locale, preserveLocale, date)}>{t.seePlanets}</a>}
   </ToolShell>;
 }

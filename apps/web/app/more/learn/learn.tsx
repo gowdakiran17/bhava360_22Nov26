@@ -29,13 +29,7 @@ const hindiCopy = (value: string) => value
 
 export function Learn({ locale }: { locale: Locale }) {
   const c = catalogue(locale);
-  const text = (value: string) => locale === 'hi' ? hindiCopy(value) : value;
   const href = (path: string) => path + '?lang=' + locale;
-  const basics = [
-    [glossaryTerm('lagna', locale), c.moreLearnLagna],
-    [glossaryTerm('dasha', locale), c.moreLearnDasha],
-    [c.chartD9, c.moreLearnNavamsa],
-  ];
   return (
     <main className="phone-shell more-page learn-shell" lang={locale}>
       <header className="learn-header">
@@ -43,6 +37,24 @@ export function Learn({ locale }: { locale: Locale }) {
         <h1>{c.moreLearn}</h1>
       </header>
       <div className="more-content">
+        <LearnGlossary locale={locale} />
+      </div>
+      <BottomNav floating active="more" label={c.navigation}
+        hrefs={{ home: href('/'), chart: href('/chart'), planning: href('/planning'), ask: href('/ask'), more: href('/more') }}
+        labels={{ home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore }} />
+    </main>
+  );
+}
+
+export function LearnGlossary({ locale }: { locale: Locale }) {
+  const c = catalogue(locale);
+  const text = (value: string) => locale === 'hi' ? hindiCopy(value) : value;
+  const basics = [
+    [glossaryTerm('lagna', locale), c.moreLearnLagna],
+    [glossaryTerm('dasha', locale), c.moreLearnDasha],
+    [c.chartD9, c.moreLearnNavamsa],
+  ];
+  return <>
         <section aria-labelledby="learn-chart-basics">
           <h2 className="more-section-heading" id="learn-chart-basics">{c.moreLearnChartBasics}</h2>
           <dl className="more-support-card learn-entries">
@@ -86,10 +98,5 @@ export function Learn({ locale }: { locale: Locale }) {
             </dl>
           </section>
         ))}
-      </div>
-      <BottomNav floating active="more" label={c.navigation}
-        hrefs={{ home: href('/'), chart: href('/chart'), planning: href('/planning'), ask: href('/ask'), more: href('/more') }}
-        labels={{ home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore }} />
-    </main>
-  );
+  </>;
 }

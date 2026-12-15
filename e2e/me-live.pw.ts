@@ -40,7 +40,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await page.goto('/more?lang=' + locale);
         await expect(page.locator('.more-profile strong')).toHaveText(person);
         await page.screenshot({ path: prefix + '-more.png', fullPage: true });
-        await page.getByRole('link', { name: new RegExp(copy.moreLearn) }).click();
+        await page.getByRole('link', { name: new RegExp(copy.toolsLearn) }).click();
         await expect(page.getByRole('heading', { name: copy.moreLaneNakshatras })).toBeVisible();
         await expect(page.getByText(copy.moreLearnNavamsa)).toBeVisible();
         await expect(page.getByRole('link', { name: copy.navMore })).toHaveAttribute('aria-current', 'page');
@@ -87,7 +87,7 @@ test('switches the Me card and list on the server, discards an old profile respo
   expect(requests).toContain('POST /consumer/logout');
   await page.getByRole('link', { name: c.dsBack }).click();
   await expect(page.getByRole('link', { name: c.signIn })).toBeVisible();
-  await expect(page.locator('.more-profile strong')).not.toHaveText('Ravi');
+  await expect(page.locator('.more-profile strong')).toHaveCount(0);
 });
 
 test('Me and More follow the request language and support reminder, consent, saved items, birth edit and privacy actions', async ({ page }) => {
@@ -130,7 +130,7 @@ test('Me and More follow the request language and support reminder, consent, sav
   await expect(birth.getByRole('combobox', { name: hi.peopleYear, exact: true })).toHaveValue('1999');
   await expect(birth.getByRole('combobox', { name: hi.peopleHour, exact: true })).toHaveValue('14');
   await expect(birth.getByRole('combobox', { name: hi.peopleMinute, exact: true })).toHaveValue('0');
-  await expect(birth.getByRole('combobox', { name: hi.peopleMeridiem, exact: true })).toHaveValue('PM');
+  await expect(birth.getByRole('combobox', { name: hi.peopleMeridiem, exact: true })).toHaveCount(0);
   await birth.getByRole('button', { name: hi.meLaneSave }).click();
   await expect(birth).toBeHidden();
   await expect(page.getByRole('status').filter({ hasText: hi.stateSaved })).toBeVisible();

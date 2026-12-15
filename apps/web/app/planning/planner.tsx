@@ -239,7 +239,6 @@ export function PlannerView({
       />
       <div className="plan-content">
         {showLaunchers && <PlanningLaunchers locale={locale} upcoming={picks[0]} datePart={data?.datePart} onDay={n => day(n, data)} />}
-        {auth === 'signed-out' && <SignInCard locale={locale} />}
         {sessionFailed && <SessionCheckNotice locale={locale} title={c.homeLiveError} />}
         {!sessionFailed && auth === 'signed-out' && <SignInCard locale={locale} />}
         {auth !== 'signed-out' && <><section>
