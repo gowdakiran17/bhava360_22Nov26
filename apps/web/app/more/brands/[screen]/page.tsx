@@ -1,4 +1,4 @@
-import { carBrand, isBrandCategory } from '../../../../../api/src/consumer/brands-data';
+import { carBrand, isBrandCategory, mobileBrand } from '../../../../../api/src/consumer/brands-data';
 import { notFound } from 'next/navigation';
 import { SampleBrands } from '../sample-view';
 import { LiveBrands } from '../live';
@@ -12,7 +12,9 @@ export default async function BrandScreenPage({
   searchParams: BrandsQuery;
 }) {
   const { screen } = await params;
-  const brand = carBrand(screen);
+  const car = carBrand(screen);
+  const mobile = mobileBrand(screen);
+  const brand = car ?? mobile;
   if (!isBrandCategory(screen) && !brand) {
     notFound();
   }

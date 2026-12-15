@@ -11,7 +11,12 @@ export type Tone = BrandGroup;
 export type Screen = 'hub' | BrandCategory | BrandDetail;
 export type Brand = BrandRow;
 export type RowData = { row: Brand; group: Tone | null; note?: BrandsKey };
+type MobileFeed = Extract<NonNullable<BrandsDTO['feed']>, { mobile?: unknown }>;
+export type MobileRow = NonNullable<MobileFeed['mobile']>[number];
+
 export type BrandsDisplay = {
+  mobile?: MobileFeed['mobile'];
+  mobileDetail?: MobileFeed['mobileDetail'];
   person: { name: string; profileLabel: string; birthStar: string; city?: string; localBirth?: string };
   rows: readonly RowData[];
   carV3?: { comfort?: VehicleComfort | null; person: string; rising?: CarSign | null; rows?: readonly CarRow[]; reading?: CarReading };
@@ -19,6 +24,7 @@ export type BrandsDisplay = {
   aiLine: string | null;
   counts?: NonNullable<BrandsDTO['feed']>['counts'];
   needsBirthTime?: boolean;
+  timeUnknown?: boolean;
   sample?: boolean;
 };
 
@@ -40,6 +46,7 @@ export function liveDisplay(data: BrandsDTO, locale: Locale): BrandsDisplay | nu
       city: data.city,
       localBirth,
     },
+    ...('mobile' in feed ? { mobile: feed.mobile, mobileDetail: feed.mobileDetail } : {}),
     rows: feed.rows.map(({ row, group }) => ({
       row,
       group: group === 'good' || group === 'neutral' || group === 'skip' ? group : null,
@@ -57,6 +64,7 @@ export function liveDisplay(data: BrandsDTO, locale: Locale): BrandsDisplay | nu
     intro: feed.intro,
     aiLine: feed.aiLine,
     counts: feed.counts,
+    timeUnknown: feed.timePrecision === 'unknown',
     needsBirthTime: feed.timePrecision === 'unknown' && !feed.birthStar,
   };
 }

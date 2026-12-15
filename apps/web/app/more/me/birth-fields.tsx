@@ -61,7 +61,7 @@ type Props<K extends keyof BirthDetails> = {
   update: <T extends K>(key: T, value: (typeof initialFields)[T]) => void;
 };
 
-export function BirthDateFields({ locale, fields, update }: Props<'day' | 'month' | 'year'>) {
+export function BirthDateFields({ locale, fields, update, label }: Props<'day' | 'month' | 'year'> & { label?: string }) {
   const c = catalogue(locale);
   const years = range(1900, new Date().getUTCFullYear()).reverse();
   // Keep previously saved dates selectable even if they fall outside the Add-profile range.
@@ -72,7 +72,7 @@ export function BirthDateFields({ locale, fields, update }: Props<'day' | 'month
     );
   return (
     <fieldset className="people-birth-fieldset">
-      <legend>{c.peopleBirthDate}</legend>
+      <legend>{label ?? c.peopleBirthDate}</legend>
       <div className="people-three">
         <SelectField
           label={c.peopleDay}
@@ -104,7 +104,7 @@ export function BirthDateFields({ locale, fields, update }: Props<'day' | 'month
   );
 }
 
-export function BirthTimeFields({ locale, fields, update, preview }: Props<'hour' | 'minute' | 'meridiem' | 'precision'> & { preview?: 'baby-names' | 'compatibility' }) {
+export function BirthTimeFields({ locale, fields, update, preview, label }: Props<'hour' | 'minute' | 'meridiem' | 'precision'> & { preview?: 'baby-names' | 'compatibility'; label?: string }) {
   const c = catalogue(locale);
   const unknown = fields.precision === 'unknown';
   const options = preview ? precisions.filter(precision => precision !== 'approximate') : precisions;
@@ -112,7 +112,7 @@ export function BirthTimeFields({ locale, fields, update, preview }: Props<'hour
     <>
       <fieldset className="people-birth-fieldset">
         <legend>
-          {c.peopleBirthTime} {preview !== 'compatibility' && <small>{c.peopleIfKnown}</small>}
+          {label ?? c.peopleBirthTime} {preview !== 'compatibility' && <small>{c.peopleIfKnown}</small>}
         </legend>
         <div className="people-three">
           <SelectField

@@ -217,6 +217,16 @@ export function CarList({ locale, name, rows, base, href, rising, sample, comfor
 }) {
   const copy = brandsCatalogue(locale);
   const t = carText(copy);
+  const c = catalogue(locale);
+  const number = new Intl.NumberFormat(locale);
+  const subtitle = (row: CarRow) => {
+    const p = row.placement;
+    if (!p) return undefined;
+    const intro = [p.star, t('brandsPadaN', { n: number.format(p.pada) }), c[`chart${p.sign}`]].join(' · ');
+    return p.house ? intro + ' → ' + t('brandsHouseWithAreas', {
+      n: ordinal(c, p.house), areas: t(areaKeys[p.house - 1]),
+    }) : intro;
+  };
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<CarBand | 'all'>('all');
   const [byArea, setByArea] = useState(false);
@@ -351,6 +361,7 @@ export function CarDetail({ reading, person, locale, href, sample, ruleChain, ai
   comfort?: VehicleComfort | null; comfortTrace?: readonly string[]; comfortHref?: string;
 }) {
   const copy = brandsCatalogue(locale);
+  const toolCopy = catalogue(locale);
   const { common: c } = copy;
   const t = carText(copy);
   const { name, sound, star, pada, sign, activation } = reading;

@@ -37,7 +37,8 @@ export async function buildBrands(
 ) {
   const { timeZone } = profile;
   const slug = options?.brand;
-  if (slug && (category !== 'cars' || !carBrand(slug))) return invalid();
+  if (slug && !(category === 'cars' ? carBrand(slug) : category === 'mobiles' && mobileBrand(slug)))
+    return invalid();
   let instantUtc = now.toISOString();
   if (pin !== null) {
     if (environment !== 'test' || !/^\d{4}-\d{2}-\d{2}$/.test(pin)) return invalid();
@@ -106,6 +107,11 @@ export async function buildBrands(
     const origin = starForSound(row[1]);
     return { row, group: groupForStar(origin?.star) };
   });
+  const mobile = category === 'mobiles' ? rows.map(({ row: [name, sound], group }) => {
+    const slug = mobileSlug(name);
+    const placement = mobilePlacement(sound, lagna?.sign ?? null, locale);
+    return { name, slug, sound, group, placement };
+  }) : undefined;
   const { text } = brandsCatalogue(locale);
   const introCopy = rows.some(row => row.group !== null) ? text('brandsLiveIntro') : null;
   const intro = await homePhrasing(phrasingPort, profile.id, localDate, 'brands', locale, 'plain-home')(
@@ -122,6 +128,7 @@ export async function buildBrands(
       birthStar: birthStar ? glossaryTerm(birthStar.id.replace('vedic.nakshatras.', ''), locale) ?? birthStar.name : null,
       rising,
       moon,
+      ...(mobile ? { mobile, mobileDetail: mobile.find(row => row.slug === slug) ?? null } : {}),
       birthInstantUtc: profile.birthInstantUtc,
       timePrecision: profile.timePrecision,
       rows,

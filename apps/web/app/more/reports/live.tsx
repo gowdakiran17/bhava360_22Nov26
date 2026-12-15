@@ -11,6 +11,7 @@ import { SignInCard } from '../../signin/sign-in-card';
 import type { AreaReportDTO, ReportArea, ReportKind } from '../../../../api/src/consumer/reports-areas';
 import { hubAreas, hubDisplay, yearDisplay } from './display';
 import { Reports } from './reports';
+import { ToolReport } from './tool-report';
 
 type Teasers = Partial<Record<ReportArea, { text: string; ready: boolean }>>;
 
@@ -170,6 +171,9 @@ export function LiveReports({ locale, year = false, date, kind }: { locale: Loca
     onAdd: () => window.location.assign(addPath),
   };
   const props = { locale, status, city: data && 'city' in data ? data.city : undefined, profiles };
+  if (kind === 'numerology' || kind === 'western') return <ToolReport locale={locale} kind={kind} name={name}
+    data={data && 'kind' in data && (data.kind === 'numerology' || data.kind === 'western') ? data : null}
+    status={status} profiles={profiles} />;
   if (kind) return <Reports {...props} kind={kind} detail={data && 'kind' in data ? data : null} />;
   return year
     ? <Reports {...props} year={yearDisplay(c, locale, name, data && 'year' in data ? data : null)} />

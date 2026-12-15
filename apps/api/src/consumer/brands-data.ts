@@ -68,3 +68,6 @@ export const brandCatalogue: Record<BrandCategory, readonly BrandEntry[]> = {
 export function carBrand(slug: string) {
   return brandCatalogue.cars.find(({ row }) => row[2] === slug)?.row;
 }
+
+export const mobileSlug = (name: string) => name.toLowerCase().replace(/ +/g, '-');
+export const mobileBrand = (slug: string) => brandCatalogue.mobiles.find(({ row }) => mobileSlug(row[0]) === slug)?.row;

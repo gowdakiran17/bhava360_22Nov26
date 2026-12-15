@@ -1,12 +1,13 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { brandsNamesCopy } from '@bhava360/i18n';
+import { brandsNamesCopy, catalogue } from '@bhava360/i18n';
 import type { Locale } from '@bhava360/i18n';
 import { BottomNav, EmptyState, GlyphIcon, ProfileSwitcher, Sheet, Skeleton } from '@bhava360/ui';
 import { SignInCard } from '../../signin/sign-in-card';
 import { brandsCatalogue, type BrandsKey } from '../../../../../packages/i18n/src/brands';
 import { isBrandCategory } from '../../../../api/src/consumer/brand-categories';
+import { useToolsOffline } from '../tools-shell';
 import { MonitorIcon } from '../me/illustrations';
 import { groups, type BrandsDisplay, type RowData, type Screen, type Tone } from './display';
 import './brands.css';
@@ -183,6 +184,30 @@ function Hub({ t, act, href, base, data, soon }: LinkedProps) {
   );
 }
 
+function CategoryGrid({ t, href, base, locale }: Pick<LinkedProps, 't' | 'href' | 'base'> & { locale: Locale }) {
+  const c = catalogue(locale);
+  const labels = {
+    brandsBikes: c.toolsCategoryBikes,
+    brandsTvs: c.toolsCategoryTvs,
+    brandsClothing: c.toolsCategoryClothing,
+    brandsFuel: c.toolsCategoryFuel,
+  } as Partial<Record<BrandsKey, string>>;
+  return <>
+    <p>{c.toolsBrandIntro}</p>
+    <div className="brands-grid">
+      {categoryTiles.map(([key, icon, page], index) => (
+        <a key={key} className="brands-tile" data-tile={index} href={href(base + '/' + page)}>
+          <span className="brands-tile-top">
+            <span className="brands-icon"><CategoryIcon icon={icon} /></span><GlyphIcon name="chev" />
+          </span>
+          <strong>{labels[key] ?? t(key)}</strong>
+        </a>
+      ))}
+    </div>
+    <p className="brands-footer">{c.toolsManufacturers}</p>
+  </>;
+}
+
 function Row({ name, sound, description, label, tone, href, act }: {
   name: string;
   sound: string;
@@ -315,6 +340,7 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
   locale: Locale;
   screen: Screen;
   brandName?: string;
+  mobileDetail?: boolean;
   data: BrandsDisplay | null;
   state?: 'loading' | 'empty' | 'error' | 'ready';
   signedOut?: boolean;
@@ -330,6 +356,7 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
   carV3?: { comfort?: VehicleComfort | null; comfortTrace?: readonly string[]; person: string; rows?: readonly CarRow[]; reading?: CarReading; rising?: CarSign | null; sample?: boolean; ruleChain?: readonly string[] };
 }) {
   const { common: c, text: t } = brandsCatalogue(locale);
+  const offline = useToolsOffline();
   const [sheet, setSheet] = useState('');
   const [switcher, openSwitcher] = useState(false);
   const act: Action = label => {
@@ -376,8 +403,15 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
             )}
           </div>
         )}
-        {state !== 'loading' && data && screen === 'hub' && <Hub t={t} act={act} href={href} base={base} data={data} soon={copy.brandsTrySearch} />}
-        {state !== 'loading' && data && screen === 'mobiles' && <Mobiles t={t} act={act} href={href} base={base} data={data} soon={copy.brandsTrySearch} />}
+        {screen === 'hub' && (data?.sample ? <Hub t={t} act={act} href={href} base={base} data={data} soon={copy.brandsTrySearch} />
+          : <CategoryGrid t={t} href={href} base={base} locale={locale} />)}
+        {state !== 'loading' && data && screen === 'mobiles' && ((data.sample || !data.mobile)
+          ? <Mobiles t={t} act={act} href={href} base={base} data={data} soon={copy.brandsTrySearch} />
+          : <>
+            <MobileList rows={data.mobile ?? []} locale={locale} href={slug => href(base + '/' + slug)} />
+            {data.timeUnknown && <a href={href('/more/me')}>{toolCopy.homeV13AddTime}</a>}
+          </>)}
+        {mobileDetail && data?.mobileDetail && <MobileDetail row={data.mobileDetail} locale={locale} edit={data.timeUnknown ? href('/more/me') : undefined} />}
         {state === 'ready' && data && !data.sample && isBrandCategory(screen) && screen !== 'cars' && screen !== 'mobiles' &&
           <LiveList t={t} act={act} href={href} base={base} screen={screen} data={data} soon="" empty={copy.brandsTrySearch} searchLabel={copy.brandsSearchCategory}
             guide={screen === 'bikes' ? t('brandsPracticalExtra') : copy.brandsPurchaseGuide} />}

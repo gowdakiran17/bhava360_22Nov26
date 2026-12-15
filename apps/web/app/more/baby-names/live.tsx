@@ -49,9 +49,10 @@ export function LiveBabyNames({
   soundLabels?: Record<string, string>;
   locale: Locale;
   view: View;
+  sounds?: boolean;
 }) {
   const c = catalogue(locale);
-  const [load, setLoad] = useState(initial);
+  const [load, setLoad] = useDailyView(initial, 'baby-names', locale);
   const [revision, refresh] = useState(0);
   const [preview, setPreview] = useState<{ feed?: BabyNamesDTO['feed'] }>();
   const [switcher, setSwitcher] = useState(false);
@@ -114,7 +115,7 @@ export function LiveBabyNames({
       ++current.current;
       abort.abort();
     };
-  }, [locale, revision]);
+  }, [locale, revision, setLoad]);
 
   async function select(id: string) {
     if (pending.current || id === load.active) return;

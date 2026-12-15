@@ -11,7 +11,12 @@ import { TimeChoiceSheet, type TimeChoice } from './time-choice-sheet';
 import type { EditableBirth } from './profile';
 import './me.css';
 
-type Preview = { endpoint: 'baby-names' | 'compatibility'; onResult: (result: unknown) => void };
+type Preview = {
+  endpoint: 'baby-names' | 'compatibility';
+  onResult: (result: unknown) => void;
+  labels?: { date: string; time: string; place: string; submit: string };
+  offline?: boolean;
+};
 
 export function birthPreviewRequest(endpoint: Preview['endpoint'], locale: Locale, input: {
   date: string | undefined;

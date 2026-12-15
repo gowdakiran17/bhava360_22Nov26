@@ -1,6 +1,7 @@
 'use client';
 
 import { useDailyView } from '../../../lib/use-daily-view';
+import { consumerStorageKey, deviceSession, invalidateDevice } from '../../../lib/consumer-device';
 import { consumerFetch } from '../../../lib/consumer-fetch';
 import { useEffect, useLayoutEffect, useRef, useState, type SetStateAction } from 'react';
 import { deviceKey, deviceSession, saveConsumer, savedConsumer } from '../../../lib/consumer-device';
@@ -28,10 +29,11 @@ async function get<T>(path: string, signal: AbortSignal, refreshDevice = false):
   return response.json();
 }
 
-export function LiveBrands({ locale, screen, brandName, explicitLocale, date }: {
+export function LiveBrands({ locale, screen, brandName, mobileDetail = false, explicitLocale, date }: {
   locale: Locale;
   screen: Screen;
   brandName?: string;
+  mobileDetail?: boolean;
   explicitLocale?: boolean;
   date?: string;
 }) {
@@ -50,7 +52,7 @@ export function LiveBrands({ locale, screen, brandName, explicitLocale, date }: 
   const [revision, refresh] = useState(0);
   const request = useRef<AbortController | null>(null);
   const switching = useRef<AbortController | null>(null);
-  const category = isBrandCategory(screen) ? screen : screen === 'hub' ? 'mobiles' : 'cars';
+  const category = isBrandCategory(screen) ? screen : screen === 'hub' || mobileDetail ? 'mobiles' : 'cars';
   const detail = brandName ? screen : null;
   const retry = () => refresh(value => value + 1);
 
@@ -117,11 +119,23 @@ export function LiveBrands({ locale, screen, brandName, explicitLocale, date }: 
 
   useEffect(() => () => switching.current?.abort(), []);
 
+  useEffect(() => {
+    function sync(event: StorageEvent) {
+      if ((event.key === consumerStorageKey || event.key === null) && deviceSession()?.active_profile_id !== view.active) {
+        request.current?.abort();
+        refresh(value => value + 1);
+      }
+    }
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, [view.active]);
+
   async function select(id: string) {
     if (switching.current || id === view.active) return;
     request.current?.abort();
     const controller = new AbortController();
     switching.current = controller;
+    invalidateDevice();
     setView(previous => ({ ...previous, active: null, data: null, state: 'loading' }));
     try {
       const response = await consumerFetch('profiles/' + encodeURIComponent(id) + '/switch', {

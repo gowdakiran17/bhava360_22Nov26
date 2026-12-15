@@ -340,7 +340,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       });
       const prefix = `artifacts/screens/LIVE-09/${locale}-${theme}`;
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.goto(liveRoute + lang);
+      await page.goto(liveRoute + lang + '&view=saved');
       await expect(page.locator('a.names-row')).toContainText(kabir.name);
       await capture(page, prefix, 'input');
       await page.getByRole('radio', { name: c.namesDue }).check();
@@ -635,7 +635,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         return route.fulfill({ status: 404 });
       });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.goto(liveRoute + '?lang=' + locale);
+      await page.goto(liveRoute + '?lang=' + locale + '&view=saved');
       await expect(page.getByText(c.namesChildExplanation)).toBeVisible();
       await expect(page.getByRole('button', { name: c.namesLiveAddChild })).toBeVisible();
       const sheet = page.getByRole('dialog', { name: c.birthPreview });
@@ -702,7 +702,7 @@ test('LIVE-09 Baby names shows sign-in, empty, and retry states without sample d
   await page.route('**/consumer/profiles', async (route) => route.fulfill({
     json: [{ id: 'asha', display_name: 'Asha', relation: 'self' }],
   }));
-  await page.goto(liveRoute + '?lang=en');
+  await page.goto(liveRoute + '?lang=en&view=saved');
   await expect(page.getByRole('link', { name: c.signIn })).toBeVisible();
   await expect(page.getByText(c.namesBirthDate, { exact: true })).toHaveCount(0);
   state = 'error';
