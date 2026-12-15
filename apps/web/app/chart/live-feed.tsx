@@ -6,6 +6,7 @@ import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { catalogue, type Locale } from '@bhava360/i18n';
 import { ProfileSwitcher, Skeleton } from '@bhava360/ui';
+import { useChartOffline } from './offline';
 import { SignInCard, useSessionStatus } from '../signin/sign-in-card';
 import { SessionCheckNotice } from '../signin/session-fallback';
 

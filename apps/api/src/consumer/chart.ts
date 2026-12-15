@@ -197,6 +197,11 @@ export async function buildChart(
   const placements = planets.map((key) => {
     const id = key.toLowerCase() as keyof VedicFacts['grahas'];
     const p = facts.grahas[id];
+    const line = text(
+      matches.find((m) => m.factor === 'placement' && m.evidence[0] === id),
+      candidate => !placementOpenings.has(opening(candidate)),
+    );
+    if (line) placementOpenings.add(opening(line));
     return {
       ...position(p),
       key,

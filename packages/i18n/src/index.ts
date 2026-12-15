@@ -1,3 +1,9 @@
+import statesEn from './global-states/en.json';
+import statesKn from './global-states/kn.json';
+import statesHi from './global-states/hi.json';
+// TODO-native-review: Review the Kannada and Hindi global state strings.
+export { chartToolsCatalogue } from './chart-tools';
+export { clockFormatter, formatCivilClock } from './clock';
 import homeStoryEn from './home-story/en.json';
 import homeStoryKn from './home-story/kn.json';
 import homeStoryHi from './home-story/hi.json';
@@ -61,9 +67,9 @@ export const babyNamesReportNativeReview = { kn: 'pending', hi: 'pending' } as c
 
 // TODO-native-review: Compatibility and Family Kannada and Hindi drafts.
 const baseCatalogues = {
-  en: { ...en, ...homeStoryEn, ...onboardingEn, ...compatibilityFamilyEn, ...areasEn, ...transitsEn, ...chartTransitsEn, ...chartPeriodsEn, ...chartReadingEn, ...askEn, ...reportsEn, ...planningPanchangEn, ...planningPlannerEn, ...planningFestivalsEn, ...planningDates.en, ...meHomeMoreEn, ...legalCopy.en },
-  kn: { ...kn, ...homeStoryKn, ...onboardingKn, ...compatibilityFamilyKn, ...areasKn, ...transitsKn, ...chartTransitsKn, ...chartPeriodsKn, ...chartReadingKn, ...askKn, ...reportsKn, ...planningPanchangKn, ...planningPlannerKn, ...planningFestivalsKn, ...planningDates.kn, ...meHomeMoreKn, ...legalCopy.kn } satisfies Record<keyof (typeof en & typeof homeStoryEn & typeof onboardingEn & typeof compatibilityFamilyEn & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn & typeof legalCopy.en), string>,
-  hi: { ...hi, ...homeStoryHi, ...onboardingHi, ...compatibilityFamilyHi, ...areasHi, ...transitsHi, ...chartTransitsHi, ...chartPeriodsHi, ...chartReadingHi, ...askHi, ...reportsHi, ...planningPanchangHi, ...planningPlannerHi, ...planningFestivalsHi, ...planningDates.hi, ...meHomeMoreHi, ...legalCopy.hi } satisfies Record<keyof (typeof en & typeof homeStoryEn & typeof onboardingEn & typeof compatibilityFamilyEn & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn & typeof legalCopy.en), string>,
+  en: { ...en, ...statesEn, ...homeStoryEn, ...onboardingEn, ...compatibilityFamilyEn, ...areasEn, ...transitsEn, ...chartTransitsEn, ...chartPeriodsEn, ...chartReadingEn, ...askEn, ...reportsEn, ...planningPanchangEn, ...planningPlannerEn, ...planningFestivalsEn, ...planningDates.en, ...meHomeMoreEn, ...legalCopy.en },
+  kn: { ...kn, ...statesKn, ...homeStoryKn, ...onboardingKn, ...compatibilityFamilyKn, ...areasKn, ...transitsKn, ...chartTransitsKn, ...chartPeriodsKn, ...chartReadingKn, ...askKn, ...reportsKn, ...planningPanchangKn, ...planningPlannerKn, ...planningFestivalsKn, ...planningDates.kn, ...meHomeMoreKn, ...legalCopy.kn } satisfies Record<keyof (typeof en & typeof homeStoryEn & typeof onboardingEn & typeof compatibilityFamilyEn & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn & typeof legalCopy.en), string>,
+  hi: { ...hi, ...statesHi, ...homeStoryHi, ...onboardingHi, ...compatibilityFamilyHi, ...areasHi, ...transitsHi, ...chartTransitsHi, ...chartPeriodsHi, ...chartReadingHi, ...askHi, ...reportsHi, ...planningPanchangHi, ...planningPlannerHi, ...planningFestivalsHi, ...planningDates.hi, ...meHomeMoreHi, ...legalCopy.hi } satisfies Record<keyof (typeof en & typeof homeStoryEn & typeof onboardingEn & typeof compatibilityFamilyEn & typeof areasEn & typeof transitsEn & typeof chartReadingEn & typeof chartPeriodsEn & typeof chartTransitsEn & typeof askEn & typeof reportsEn & typeof planningPanchangEn & typeof planningPlannerEn & typeof planningFestivalsEn & typeof planningDates.en & typeof meHomeMoreEn & typeof legalCopy.en), string>,
 };
 export const catalogues = withCompatibility(baseCatalogues);
 export type Locale = keyof typeof catalogues;

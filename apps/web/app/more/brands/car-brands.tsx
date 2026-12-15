@@ -1,4 +1,6 @@
 'use client';
+import { catalogue } from '@bhava360/i18n';
+
 
 import { useLayoutEffect, useState, type ReactNode } from 'react';
 import type { Locale } from '@bhava360/i18n';
@@ -12,6 +14,7 @@ import './car-brands.css';
 
 type Copy = ReturnType<typeof brandsCatalogue>;
 type Text = (key: BrandsKey, fields?: Record<string, string | number>) => string;
+const areaKeys = ['brandsAreas1', 'brandsAreas2', 'brandsAreas3', 'brandsAreas4', 'brandsAreas5', 'brandsAreas6', 'brandsAreas7', 'brandsAreas8', 'brandsAreas9', 'brandsAreas10', 'brandsAreas11', 'brandsAreas12'] as const;
 const bands = ['supportive', 'steady', 'take_care'] as const;
 const bandLabels = { supportive: 'brandsV3Supportive', steady: 'brandsSteady', take_care: 'brandsV3TakeCare' } as const;
 const popular = new Set(['maruti', 'tata-motors', 'mahindra', 'hyundai', 'toyota', 'kia', 'honda', 'mg', 'suzuki', 'skoda']);
@@ -219,7 +222,7 @@ export function CarList({ locale, name, rows, base, href, rising, sample, comfor
   const t = carText(copy);
   const c = catalogue(locale);
   const number = new Intl.NumberFormat(locale);
-  const subtitle = (row: CarRow) => {
+  const placementSummary = (row: CarRow) => {
     const p = row.placement;
     if (!p) return undefined;
     const intro = [p.star, t('brandsPadaN', { n: number.format(p.pada) }), c[`chart${p.sign}`]].join(' · ');
@@ -259,7 +262,8 @@ export function CarList({ locale, name, rows, base, href, rising, sample, comfor
     return { house, entries, supportive: entries.filter(row => row.band === 'supportive').length };
   }).sort((a, b) => b.supportive - a.supportive || a.house - b.house);
   const houseTitle = (n: number) => t('brandsYourHouse', { n: ordinal(copy.common, n) });
-  const row = ({ name, slug, band, house, hit, star }: CarRow) => {
+  const row = (item: CarRow) => {
+    const { name, slug, band, house, hit, star } = item;
     const subtitle = house ? t(hit === 'sign' ? 'brandsV3RowTouches' : 'brandsV3RowLights', {
       area: byArea && !search ? t('brandsV3ThisArea') : relationshipArea(t, locale, house),
     }) : '';
@@ -267,7 +271,7 @@ export function CarList({ locale, name, rows, base, href, rising, sample, comfor
     return <a className="car-row" href={href(base + '/' + slug)} onClick={() => {
       try { sessionStorage.setItem(scrollKey, String(window.scrollY)); } catch { /* Device storage is optional. */ }
     }}>
-      <span><strong>{name}</strong><small>{subtitle}{showStar && subtitle && ' · '}{showStar && t('brandsV3StarWord', { star })}</small></span>
+      <span><strong title={placementSummary(item)}>{name}</strong><small>{subtitle}{showStar && subtitle && ' · '}{showStar && t('brandsV3StarWord', { star })}</small></span>
       {band && <Pill band={band}>{t(bandLabels[band])}</Pill>}
       <GlyphIcon name="chev" />
     </a>;

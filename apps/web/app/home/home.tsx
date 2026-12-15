@@ -1,4 +1,8 @@
 'use client';
+import { Skeleton } from '@bhava360/ui';
+
+import { deviceKey, deviceSession, saveConsumer } from '../../lib/consumer-device';
+
 import { LoadState, CouldNotLoad } from '../global-states';
 import { useNotifications } from '../notifications/sheet';
 import { useDailyView } from '../../lib/use-daily-view';
@@ -69,7 +73,6 @@ interface View {
   cached?: PanchangDTO;
   recent?: string[];
   savedAt?: string;
-  offline?: boolean;
   auth?: 'signed-in' | 'signed-out';
   offline?: boolean;
 }
@@ -165,7 +168,13 @@ export function Home(props: Props) {
             throw 503;
           }
           setChanging(false);
-          setView({ ...base, data, offline, state: data.feed ? 'ready' : 'empty' });
+          const next: View = { ...base, data, offline, state: data.feed ? 'ready' : 'empty' };
+          const key = deviceKey('view:home-day', props.locale);
+          if (!offline && data.feed && key?.profile === data.profileId) {
+            next.savedAt = new Date().toISOString();
+            saveConsumer(key, next);
+          }
+          setView(next);
           if (!base.cached || base.cached.localDate !== data.localDate || nowOpen) {
             loadPanchang(base.active, data.localDate);
           }
@@ -173,7 +182,7 @@ export function Home(props: Props) {
       } catch (e) {
         if (id === current.current) {
           setChanging(false);
-          if (restoreSaved()) return;
+          if (e !== 401 && e !== 409 && restoreSaved()) return;
           setView((v) =>
             e === 401
               ? { ...initial, state: 'empty', auth: 'signed-out' }
@@ -184,6 +193,9 @@ export function Home(props: Props) {
       }
     }
     void load().finally(() => window.clearTimeout(timer));
+    const reconnect = () => refresh(value => value + 1);
+    window.addEventListener('offline', reconnect);
+    window.addEventListener('online', reconnect);
     return () => {
       window.removeEventListener('offline', reconnect);
       window.removeEventListener('online', reconnect);
@@ -193,7 +205,7 @@ export function Home(props: Props) {
     };
   }, [revision, props.locale, nowOpen]);
   async function select(id: string, memberDay = false) {
-    if (pending.current || id === view.active) return;
+    if (view.offline || pending.current || id === view.active) return;
     ++current.current;
     pending.current = true;
     setChanging(true);
@@ -423,7 +435,7 @@ export function HomeView({
       }} />
     <footer>{c.footer}{data?.city && <><br />{fill(c.homeTimesPlaceFor, { place: data.city })}</>}</footer>
     <ProfileSwitcher locale={locale} selected={view.active ?? ''} open={switching} onClose={() => setSwitching(false)}
-      onSelect={select} profiles={view.profiles} onAdd={add} addLabel={c.peopleAdd}
+      onSelect={select} profiles={view.profiles} onAdd={view.offline ? undefined : add} addLabel={c.peopleAdd}
       showDetails manageHref={'/more/me/family?lang=' + locale} />
     {notices.sheet}
   </div>;

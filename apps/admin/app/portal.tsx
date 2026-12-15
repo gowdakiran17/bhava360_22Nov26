@@ -20,11 +20,6 @@ type StaffSession = { role: string; csrf: string };
 
 const copy = catalogue('en');
 const NoticeContext = createContext(0);
-export type Gallery = typeof import('./fixtures');
-const soonText = copy['admin.comingSoon'];
-const timestamp = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' });
-const formatTime = (value: string) => timestamp.format(new Date(value));
-const label = (value: string) => value.replaceAll('_', ' ').replace(/^./, letter => letter.toUpperCase());
 
 const groups = [
   ['admin.portalOverview', ['dashboard', 'admin.dashboard', 'chart'], ['users', 'admin.users', 'users']],
@@ -136,64 +131,73 @@ function Dashboard({ locale }: { locale: Locale }) {
   const format = new Intl.NumberFormat(locale);
   const soon = labels['admin.comingSoon'];
   return <>
-    <Heading title={copy['admin.dashboard']} aside={<div className="pills"><Pill tone="gold">{data?.engine ?? soonText}</Pill><Pill tone="gold">{data?.pack ?? soonText}</Pill></div>}>{data ? 'Ops numbers for this staging sample — not user scores or ratings.' : null}</Heading>
+    <Heading title={labels['admin.dashboard']}>{new Intl.DateTimeFormat(locale, {
+      dateStyle: 'full', timeZone: 'Asia/Kolkata',
+    }).format(new Date())}</Heading>
     <div className="stack">
-      <div className="columns cols4">{metrics.map(([label, value, note]) => <section className="card" key={label}><b>{label}</b><strong className="metric">{value}</strong><small>{note}</small></section>)}</div>
+      <StaffReadStatus feed={feed} locale={locale} />
+      <div className="columns cols4">{([
+        ['admin.dashboardActive', values.active, 'admin.dashboardAccounts'],
+        ['admin.dashboardAsk', values.questions, 'admin.dashboardToday'],
+        ['admin.dashboardKb', values.waiting, 'admin.dashboardReview'],
+        ['admin.dashboardErrors', values.errors, 'admin.dashboardWindow'],
+      ] as const).map(([label, value, note]) => <section className="card" key={label}><b>{labels[label]}</b>
+        {value === undefined ? <p>{soon}</p> : <strong className="metric">{format.format(value)}</strong>}
+        <small>{labels[note]}</small>
+      </section>)}</div>
       <div className="columns cols2">
-        <section className="card"><PanelTitle title="Was this useful">{data ? '27 Nov – 3 Dec · yes / no' : soonText}</PanelTitle>
-          <div className="chart">{data && [[27, 4, 1], [28, 5, 0.6], [29, 6, 1], [30, 5, 2], [1, 7, 1], [2, 6, 1], [3, 8, 2]].map(([day, yes, no]) =>
-            <div className="chart-group" key={day} aria-label={day + ', yes ' + yes + ', no ' + Math.round(no)}><div className="chart-bars" aria-hidden><span style={{ height: yes * 10 }} /><span style={{ height: no * 10 }} /></div><small>{day}</small></div>
-          )}</div><small>■ Yes　 ■ No</small>
+        <section className="card"><PanelTitle title={labels['admin.dashboardAttention']} />
+          <div className="list-row"><a href="/kb/KB-214">{labels['admin.kbEntry']}</a><small>{values.pending ? labels['admin.dashboardPending'] : soon}</small></div>
+          <div className="list-row"><a href="/ask">{labels['admin.dashboardFlagged']}</a><small>{soon}</small></div>
         </section>
-        <section className="card"><PanelTitle title="Top question topics">{data ? 'Today' : soonText}</PanelTitle>{data && [['Timing', 5], ['Career', 3], ['Money', 2], ['Health', 1], ['Relationships', 1]].map(([topic, count]) =>
-          <div className="topic" key={topic}><span>{topic}</span><progress className="bar" aria-label={String(topic)} value={count} max={5} /><b>{count}</b></div>
-        )}</section>
-      </div>
-      <div className="columns cols2">
-        <section className="card"><PanelTitle title="Recent errors">No secrets in traces</PanelTitle>
-          {data ? <><div className="list-row"><b><code>ask-answer</code></b><small>9:12 AM IST · Timed out building the Why for Asha’s car question. Retry succeeded.</small></div>
-          <div className="list-row"><b><code>kb-render</code></b><small>8:03 AM IST · KB-201 has no reviewer yet and a draft KN string was skipped; English was shown.</small></div></> : <>
-            <div className="list-row"><b>Failed jobs</b><small>{live?.failed_jobs ?? soonText}</small></div>
-            <div className="list-row"><b>Open requests</b><small>{live?.open_requests ?? soonText}</small></div>
-          </>}
+        <section className="card"><PanelTitle title={labels['admin.dashboardServices']} />
+          {(['admin.dashboardPrediction', 'admin.dashboardWeb', 'admin.dashboardAi', 'admin.dashboardCache'] as const).map(key =>
+            <div key={key} className="list-row"><b>{labels[key]}</b><small>{soon}</small></div>)}
         </section>
-        <section className="card"><PanelTitle title="Engine & knowledge" /><Settings items={knowledge} /></section>
       </div>
     </div>
   </>;
 }
 
-function Users({ soon, data, live }: { soon: () => void; data?: Gallery; live: UserRow[] }) {
-  const [selected, setSelected] = useState<Gallery['users'][number]>();
-  const [account, setAccount] = useState<UserRow>();
-  const [search, setSearch] = useState('');
+function Users({ session, locale }: { session: StaffSession; locale: Locale }) {
+  const labels = catalogue(locale);
+  const authorized = allowed('users', session.role);
+  const feed = useStaffRead('users', '', authorized);
+  const [selected, setSelected] = useState<Record<string, unknown>>();
+  const [filter, setFilter] = useState('all');
+  const [result, setResult] = useState('');
+  const [busy, setBusy] = useState(false);
+  const absent = labels['admin.opsUnavailable'];
+  const filters = { all: labels['admin.auditAll'], premium: labels['admin.usersPremium'], tester: labels['admin.usersTester'], owner: labels['admin.usersOwner'] };
+  const options = Object.entries(filters);
+  const rows = records(feed.data).filter(item => filter === 'all' || item.plan === filter || item.role === filter);
   return <>
-    <Heading title={copy['admin.users']} aside={<input aria-label="Search name or phone" placeholder="Search name or phone" value={search} onChange={event => setSearch(event.target.value)} />}>{data ? 'Five synthetic accounts. Phones stay masked. Open a row for profiles and actions.' : 'Phones stay masked.'}</Heading>
-    <Table headers={['User', 'Phone', 'Plan', 'Profiles', 'Questions this week', 'Last active', 'Role']} rows={data ? data.users.filter(([name, , , phone]) => (name + ' ' + phone).toLowerCase().includes(search.trim().toLowerCase())).map(user => {
-      const [name, city, language, phone, profiles, questions, active, role] = user;
-      return [<button className="row-button" onClick={() => setSelected(user)}><Person name={name} detail={city + ' · ' + language} /></button>,
-        <code>{phone}</code>, 'Free', profiles, questions + ' / 5', active, <Pill tone={role === 'Tester' ? 'blue' : ''}>{role === 'Tester' ? '● Tester' : role}</Pill>];
-    }) : live.filter(row => [row.id, row.profile_id].some(value => value?.includes(search.trim().toLowerCase()))).map(row => [
-      <button className="row-button" onClick={() => setAccount(row)}><Person name={row.id} detail={row.deactivated ? 'Deactivated' : ''} /></button>,
-      <code>{row.identity === 'masked' ? '••••••••••' : soonText}</code>, soonText,
-      row.profile_id ? <code>{row.profile_id}</code> : '—', soonText, soonText, <Pill>{soonText}</Pill>,
-    ])} />
-    <p className="footnote">{data ? 'Phones are masked. These five accounts are synthetic fixtures only. Weekly free-question limit of 5 is still a placeholder.' : 'Phones are masked.'}</p>
-    {selected && <Drawer title={selected[0]} subtitle={selected[3]} close={() => setSelected(undefined)}>
-      <div className="pills"><Pill tone="gold">Free</Pill><Pill tone="plum">{selected[5]} / 5 questions</Pill><Pill>{selected[7]}</Pill></div>
-      {data && selected[0] === 'Asha' && <>
-        <Settings items={[['Born', '20 Jan 1999, 2:00 PM', 'Bengaluru · Asia/Kolkata'], ['Joined', '12 Nov 2026', 'Language English']]} />
-        <h2 className="section">Profiles</h2>{data.profiles.map(([name, detail]) => <div className="list-row" key={name}><Person name={name} detail={detail} /></div>)}
-        <h2 className="section">Recent activity</h2>{data.activity.map(([when, what]) => <div className="list-row activity" key={what}><code>{when}</code>{what}</div>)}
-      </>}
-      <div className="stack section"><Button wide onClick={soon}>↶　Reset questions this week</Button><Button wide tone="soft" onClick={soon}>♧　Mark as tester</Button></div>
-      <p className="muted">Reset sets the weekly count to 0 and writes a row to the audit log. Mark as tester grants inspector access and still keeps the phone masked.</p>
-    </Drawer>}
-    {account && <Drawer title={account.id} subtitle={account.identity === 'masked' ? '••••••••••' : soonText} close={() => setAccount(undefined)}>
-      <h2 className="section">Profiles</h2>{live.filter(row => row.id === account.id && row.profile_id).map(row =>
-        <div className="list-row" key={row.profile_id}><code>{row.profile_id}</code></div>)}
-      <h2 className="section">Recent activity</h2><p className="muted">{soonText}</p>
-      <div className="stack section"><Button wide onClick={soon}>↶　Reset questions this week</Button><Button wide tone="soft" onClick={soon}>♧　Mark as tester</Button></div>
+    <Heading title={labels['admin.users']}>{labels['admin.usersFields']}</Heading>
+    <Filters options={Object.values(filters)} selected={filters[filter as keyof typeof filters]}
+      select={label => setFilter(options.find(([, value]) => value === label)?.[0] ?? 'all')} />
+    <Table headers={(['admin.opsUser', 'admin.usersPhone', 'admin.usersPlan', 'admin.usersProfiles', 'admin.usersLanguage', 'admin.usersLastSeen'] as const).map(key => labels[key])}
+      rows={rows.map(user => [<button type="button" className="row-button" onClick={() => { setResult(''); setSelected(user); }}>
+        {string(user.display_name, string(user.id, absent))}</button>, labels['admin.usersMasked'],
+      string(user.plan, absent), string(user.profile_id, absent), string(user.locale, absent), staffDate(user.last_seen, locale)])} />
+    {authorized ? <StaffReadStatus feed={feed} locale={locale} /> : <p>{labels['admin.opsForbidden']}</p>}
+    {authorized && feed.status === 'ready' && rows.length === 0 && <p>{labels['admin.comingSoon']}</p>}
+    {selected && <Drawer locale={locale} title={string(selected.display_name, string(selected.id, absent))} subtitle={labels['admin.usersMasked']} close={() => setSelected(undefined)}>
+      <h2>{labels['admin.usersProfiles']}</h2><p>{string(selected.profile_id, labels['admin.comingSoon'])}</p>
+      {allowed('unmask', session.role) && <form onSubmit={event => {
+        event.preventDefault();
+        if (busy || !navigator.onLine) return;
+        const reason = new FormData(event.currentTarget).get('reason');
+        setBusy(true);
+        setResult('');
+        void staffRequest('unmask', { csrf: session.csrf, body: { id: selected.id, field: 'phone', reason } })
+          .then(value => setResult(string(record(value).status, labels['admin.opsSaved'])))
+          .catch(() => setResult(labels['admin.opsActionError']))
+          .finally(() => setBusy(false));
+      }}>
+        <label>{labels['admin.usersReason']}<textarea name="reason" minLength={8} required /></label>
+        <button className="button primary" disabled={busy || feed.status === 'offline'}>{labels['admin.usersUnmask']}</button>
+      </form>}
+      {result && <p role="status">{result}</p>}
     </Drawer>}
   </>;
 }
@@ -232,51 +236,61 @@ function Brands({ soon, carTechnical, csrf, locale }: { soon: () => void; carTec
   </>;
 }
 
-function Ask({ soon, data, live }: { soon: () => void; data?: Gallery; live: AiRow[] }) {
-  const all = 'All ' + (data?.ask.length ?? live.length);
-  const filters = data ? [all, 'Thumbs-down 1', 'Safety note 3', 'Needs fix 1'] : [all, 'Thumbs-down', 'Safety note', 'Needs fix'];
-  const [filter, setFilter] = useState(all);
-  const [selection, select] = useState<number>();
-  const items = data?.ask ?? live.map(row =>
-    [formatTime(row.created_at), soonText, row.prompt_reference, row.provider + ' · ' + row.model, [], soonText, soonText] as const);
-  const selected = items[selection ?? (data ? 2 : 0)];
-  const rows = items.flatMap((row, index) => filter === all ||
-    (filter === 'Thumbs-down 1' && row[4].some(flag => flag === 'thumbs-down')) ||
-    (filter === 'Safety note 3' && row[4].some(flag => flag.endsWith(' note'))) ||
-    (filter === 'Needs fix 1' && row[6] === 'Needs fix') ? [{ row, index }] : []);
+function Ask({ session, locale }: { session: StaffSession; locale: Locale }) {
+  const labels = catalogue(locale);
+  const authorized = allowed('ai', session.role);
+  const [rows, setRows] = useState<Record<string, unknown>[]>([]);
+  const [selected, setSelected] = useState<Record<string, unknown>>();
+  const [filter, setFilter] = useState(labels['admin.auditAll']);
+  const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const absent = labels['admin.opsUnavailable'];
+  const visible = rows.filter(item => filter === labels['admin.auditAll'] ||
+    (filter === labels['admin.askFlagged'] ? item.flagged === true : item.useful === false));
   return <>
-    <Heading title={copy['admin.ask']}>A log of questions and answers. Flag safety notes and thumbs-down. Mark good or needs fix.</Heading>
-    <Filters options={filters} selected={filter} select={option => data || option === all ? setFilter(option) : soon()} tones={{ 'Thumbs-down 1': 'plum', 'Safety note 3': 'blue' }} />
-    <div className="stack">
-      <Table headers={['When', 'User', 'Question & answer', 'Flags', 'Useful', 'Review']} rows={rows.map(({ row, index }) => {
-        const [time, user, question, answer, flags, useful, review] = row;
-        return [time, <b>{user}</b>, <><button className="row-button" onClick={() => select(index)}>{question}</button><small>{data ? '✦ ' : ''}{answer}</small></>,
-          <div className="flag-pills">{flags.map(flag => <Pill key={flag} tone={flag.endsWith(' note') ? 'blue' : flag === 'thumbs-down' ? 'plum' : ''}>{flag}</Pill>)}</div>,
-          <Pill tone={useful === 'Yes' ? 'green' : useful === 'No' ? 'plum' : ''}>{useful}</Pill>, <Pill tone={review === 'Good' ? 'green' : review === 'Needs fix' ? 'plum' : ''}>{review}</Pill>];
-      })} />
-      <section className="card"><PanelTitle title={data && selected === data.ask[2] ? 'Selected · Meera’s money question' : 'Selected · ' + (selected?.[data ? 1 : 2] ?? soonText)}>{selected?.[6]}</PanelTitle>
-        <p><b>Q.</b> {data ? selected?.[2] : soonText}</p><p className="muted"><b>A.</b> {data ? '✦ ' : ''}{data ? selected?.[3] : soonText}</p>
-        {data && selected === data.ask[2] && <p className="footnote">Safety note shown: money. The thumbs-down may be about certainty — the question asked “will it go through”. Copy should stay with may / can and not promise an outcome.</p>}
-        <div className="actions section"><Button tone="primary" onClick={soon}>✓　Mark good</Button><Button tone="soft" onClick={soon}>✎　Needs fix</Button></div>
-      </section>
-    </div>
+    <Heading title={labels['admin.ask']}>{labels['admin.askReviewQueue']}</Heading>
+    <Filters options={[labels['admin.askFlagged'], labels['admin.askThumbsDown'], labels['admin.auditAll']]} selected={filter} select={setFilter} />
+    <Table headers={(['admin.opsWhen', 'admin.opsUser', 'admin.askQuestionAnswer', 'admin.askFlags', 'admin.askUseful', 'admin.opsReview'] as const).map(key => labels[key])}
+      rows={visible.map(item => [staffDate(item.created_at, locale, true), absent,
+        <button type="button" className="row-button" onClick={() => setSelected(item)}>{string(item.prompt_reference, absent)}</button>,
+        string(item.guardrail_hits, absent), absent, absent])} />
+    {!authorized && <p role="status">{labels['admin.opsForbidden']}</p>}
+    {authorized && !visible.length && loaded && <p role="status">{labels['admin.comingSoon']}</p>}
+    {authorized && <form className="section" onSubmit={event => {
+      event.preventDefault();
+      if (busy || !navigator.onLine) return;
+      setError(false);
+      setBusy(true);
+      setSelected(undefined);
+      const fields = Object.fromEntries(new FormData(event.currentTarget));
+      void staffRequest('ai', { csrf: session.csrf, body: fields }).then(data => { setRows(records(data)); setLoaded(true); })
+        .catch(() => setError(true)).finally(() => setBusy(false));
+    }}>
+      {session.role === 'support' && <label>{labels['admin.usersReason']}<input name="reason" required /></label>}
+      <button className="button" disabled={busy}>{labels[busy ? 'admin.opsLoading' : 'admin.askLoad']}</button>
+      {error && <p role="alert">{labels['admin.opsError']}</p>}
+    </form>}
+    {selected && <section className="card section"><h2>{labels['admin.askQuestionAnswer']}</h2>
+      <p>{string(selected.prompt, labels['admin.comingSoon'])}</p>
+      {selected.ai_marked === true && <p>✦ {string(selected.output, labels['admin.comingSoon'])}</p>}
+    </section>}
   </>;
 }
 
-function Audit({ data, live }: { data?: Gallery; live: AuditRow[] }) {
-  const audit = data?.audit ?? live.map(row => {
-    const action = row.action.split(/[/.]/)[0];
-    const group = ({ login: 'Auth', logout: 'Auth', mfa: 'Auth', kb: 'KB', ai: 'Ask', users: 'Users', inspector: 'Inspector' } as Record<string, string>)[action];
-    return [formatTime(row.created_at), row.actor_id, label(row.role), row.action, row.reason, group];
-  });
-  const [filter, setFilter] = useState('All');
+function Audit({ locale }: { locale: Locale }) {
+  const labels = catalogue(locale);
+  const feed = useStaffRead('audit');
+  const [filter, setFilter] = useState<typeof auditAreas[number]>('auditAll');
+  const rows = mapAuditRows(feed.data, locale).filter(row => filter === 'auditAll' || row.area === filter);
+  const filters = auditAreas.map(key => labels[`admin.${key}`]);
   return <>
-    <Heading title={copy['admin.audit']}>Every sign-in, approval, flag change and question reset is recorded in IST.</Heading>
-    <Filters options={['All', 'Auth', 'KB', 'Ask', 'Users', 'Inspector']} selected={filter} select={setFilter} />
-    <div className="audit-table"><Table headers={['When (IST)', 'Actor', 'Action']} rows={audit.filter(row => filter === 'All' || row[5] === filter).map(([when, actor, role, action, note]) =>
-      [<code>{when}</code>, <><b>{actor}</b><br /><Pill tone={role === 'Admin' ? 'plum' : role === 'Tester' ? 'blue' : ''}>{role}</Pill></>, <><b>{action}</b><small>{note}</small></>]
-    )} /></div>
-    <p className="footnote">The log keeps masked phones only. Engine version is recorded on inspector views. Nothing here stores a secret or a raw OTP.</p>
+    <Heading title={labels['admin.audit']}>{labels['admin.auditSummary']}</Heading>
+    <Filters options={filters} selected={labels[`admin.${filter}`]} select={label => setFilter(auditAreas[filters.indexOf(label)] ?? 'auditAll')} />
+    <div className="audit-table"><Table headers={(['admin.opsWhen', 'admin.auditWho', 'admin.auditArea', 'admin.auditWhat'] as const).map(key => labels[key])}
+      rows={rows.map(row => row.cells)} /></div>
+    <StaffReadStatus feed={feed} locale={locale} />
+    {!rows.length && feed.status === 'ready' && <p>{labels['admin.comingSoon']}</p>}
   </>;
 }
 
@@ -317,28 +331,42 @@ function Knowledge({ session, locale }: { session: StaffSession; locale: Locale 
   </>;
 }
 
-function KnowledgeEntry({ soon, data, live }: { soon: () => void; data?: Gallery; live?: EntryData }) {
-  const [language, setLanguage] = useState('en');
-  const languages = data?.kbLanguages ?? [['English', 'en'], ['ಕನ್ನಡ', 'kn'], ['हिन्दी', 'hi']].map(([label, code]) =>
-    [label, code, live?.user_text?.[code] ?? soonText]);
-  const current = languages.find(([, code]) => code === language);
-  const status = live?.approval ? label(live.approval) : soonText;
+function KnowledgeEntry({ session, locale }: { session: StaffSession; locale: Locale }) {
+  const labels = catalogue(locale);
+  const authorized = allowed('kb', session.role);
+  const feed = useStaffRead('kb', 'entry=' + ekadashiRule, authorized);
+  const entry = record(feed.data);
+  const canEdit = allowed('kb/edit', session.role);
+  const canTransition = allowed('kb/transition', session.role);
+  const [result, setResult] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [requestChanges, setRequestChanges] = useState(false);
+  const text = record(entry.user_text);
+  const transition = entry.approval === 'draft' ? 'in_review' :
+    entry.approval === 'in_review' ? 'validated' : entry.approval === 'validated' && session.role === 'owner' ? 'approved' : undefined;
+  const mutation = async (action: Action, fields: object) => {
+    if (!allowed(action, session.role) || busy || !navigator.onLine) return;
+    setBusy(true);
+    setResult('');
+    try {
+      await staffRequest(action, { csrf: session.csrf, body: { ...fields, entry: ekadashiRule } });
+      if (action === 'kb/transition' && 'state' in fields && fields.state === 'approved') window.location.assign('/kb');
+      else { setResult(labels['admin.opsSaved']); setRequestChanges(false); feed.retry(); }
+    } catch {
+      setResult(labels['admin.opsActionError']);
+    } finally {
+      setBusy(false);
+    }
+  };
   return <>
-    <Heading title={copy['admin.kbEntry']}>Approve or request changes. All three languages stay in lockstep.</Heading>
-    <div className="pills"><a className="pill" href={(data ? '/design-gallery' : '') + '/kb'}>← KB review</a><Pill tone="gold">KB-214</Pill><Pill>{data ? 'Vedic' : label(live?.system ?? 'vedic')}</Pill><Pill tone="blue">{data ? 'In review' : status}</Pill><Pill>Reviewer · {data ? 'Jyoti' : soonText}</Pill></div>
-    <div className="columns cols2">
-      <section className="card kb-copy"><div className="eyebrow">{data ? 'KB-214 · Updated 3 Dec, 8:40 AM IST' : 'KB-214'}</div><h2>{data?.kbTitle ?? live?.title ?? live?.entry ?? soonText}</h2>
-        <div className="tabs" role="group" aria-label="Entry language">{languages.map(([label, code]) => <button key={code} lang={code} aria-pressed={code === language} onClick={() => setLanguage(code)}>{label}</button>)}</div>
-        <p className="lead" lang={live?.entry ? undefined : language}>{live?.entry ? live.text ?? soonText : current?.[2]}</p>
-        {!live?.entry && languages.filter(([, code]) => code !== language).map(([, code, copy]) => <p className="muted" key={code}><b>{code.toUpperCase()} · </b><span lang={code}>{copy}</span></p>)}
-      </section>
-      <div className="stack">
-        <section className="card"><PanelTitle title="Diff">{data ? 'Fear wording removed' : soonText}</PanelTitle><div className="diff"><div><b>PREVIOUS</b><p><del>{data ? 'The next two days may feel heavy. Avoid big purchases.' : soonText}</del></p></div><div><b>CURRENT</b><p><strong>{data?.quiet ?? live?.user_text?.en ?? soonText}</strong></p></div></div>
-          <p className="muted">{data ? 'The previous line used fear wording and a hard “avoid”. The current line follows may / can and stays calm.' : soonText}</p>
-        </section>
-        <section className="card"><label>Request changes · note to the writer<textarea rows={2} readOnly value={data ? 'The tone is clear. Please confirm the KN line uses the same quieter wording…' : ''} /></label>
-          <div className="actions"><Button tone="primary" onClick={soon}>✓　Approve</Button><Button onClick={soon}>Request changes</Button></div>
-        </section>
+    <Heading title={labels['admin.kbEntry']}>{labels['admin.kbEkadashi']}</Heading>
+    <div className="stack">
+      <p><a className="pill" href="/kb">{labels['admin.kb']}</a></p>
+      <div className="columns cols3">
+        {([['en', 'admin.opsEnglish'], ['kn', 'admin.opsKannada'], ['hi', 'admin.opsHindi']] as const).map(([language, key]) =>
+          <section className="card" key={language}><h2>{labels[key]}</h2>
+            <p lang={language}>{string(text[language], labels['admin.comingSoon'])}</p>
+          </section>)}
       </div>
       <section className="card"><PanelTitle title={labels['admin.kbRule']} />
         <Settings items={[
@@ -459,16 +487,7 @@ function Flags({ staff, locale }: { staff: StaffSession; locale: Locale }) {
   }
 
   return <>
-    <Heading title={copy['admin.flags']}>KN and HI roll out when you say so. Engine values are pinned. Secrets never appear here.</Heading>
-    <h2 className="section">Language rollout</h2>
-    <div className="columns cols3">{[
-      ['English', 'EN', 'Live', '100% of users', 'Default. All app strings and KB entries ship in EN first.', 'green'],
-      ['Kannada', 'KN', 'In review', '0% rollout', 'Strings are being reviewed. Toggle a staging allow-list when you are ready.', 'blue'],
-      ['Hindi', 'HI', 'Draft', '0% rollout', 'Draft strings exist. Do not roll out until Jyoti approves the pack.', 'plum'],
-    ].map(([name, code, status, share, description, tone]) => <section className="card rollout" key={code}>
-      <h3>{name} <code>{code}</code> <Pill tone={tone}>{data ? status : soonText}</Pill></h3><strong>{data ? share : soonText}</strong><p className="muted">{data ? description : soonText}</p><progress className="bar" aria-label={name + ' rollout'} value={data && code === 'EN' ? 100 : 0} max={100} />
-    </section>)}</div>
-    <h2 className="section">Feature flags</h2>
+    <Heading title={labels['admin.flags']}>{session?.environment ?? labels['admin.comingSoon']}</Heading>
     <section className="card flags" aria-busy={!session && !error}>
       {error && <p role="alert">{labels['admin.opsError']}</p>}
       {!session && !error && <p role="status">{labels['admin.flagsLoading']}</p>}
@@ -495,60 +514,33 @@ function Flags({ staff, locale }: { staff: StaffSession; locale: Locale }) {
         </div>
       </form>
     </Drawer>}
-    <h2 className="section">Settings</h2>
-    <section className="card"><Settings items={[
-      ['Timezone', 'Asia/Kolkata', 'All admin timestamps are IST'], ['Ayanamsha', 'Lahiri', 'Locked with the engine'],
-      ['Node', 'Mean node', 'Locked with the engine'], ['Engine pin', data?.engine ?? soonText, data ? data.ephemeris + ' · Lahiri · mean node' : ''],
-      ['KB pack', data?.pack ?? soonText, 'Drafts do not ship until approved'], ['Secrets', 'Not in this portal', 'API keys stay on the host. Nothing is shown or editable here.'],
-    ]} /></section>
+    <section className="card section">
+      {(['admin.flagsNumerology', 'admin.flagsWestern', 'admin.flagsCars', 'admin.flagsAsk', 'admin.flagsCache', 'admin.flagsNumbers', 'admin.flagsPayments'] as const).map((key, index) => {
+        const source = ['module.numerology', 'module.western', 'module.car_brands_v2', 'module.ask', 'module.daily_cache'][index];
+        const value = session?.flags.find(flag => flag.key === source)?.value;
+        return <div className="list-row" key={key}><b>{labels[key]}</b>
+          <small>{typeof value === 'boolean' ? labels[value ? 'admin.opsOn' : 'admin.opsOff'] :
+            key === 'admin.flagsPayments' ? labels['admin.flagsApproval'] : labels['admin.comingSoon']}</small></div>;
+      })}
+    </section>
+    <h2 className="section">{labels['admin.flagsSettings']}</h2>
+    <section className="card">
+      {mayReadSettings && <StaffReadStatus feed={settings} locale={locale} />}
+      <Settings items={records(settings.data).map(row => [
+        string(row.name), labels[row.present === true ? 'admin.flagsConfigured' : 'admin.flagsMissing'], '',
+      ])} />
+      {!records(settings.data).length && <p>{labels['admin.comingSoon']}</p>}
+    </section>
   </>;
 }
 
 function Inspector({ session, locale }: { session: StaffSession; locale: Locale }) {
   const labels = catalogue(locale);
   return <>
-    <Heading title={copy['admin.inspector']}>Pick a synthetic user and a date. Technical detail lives only here — not in the app.</Heading>
-    <div className="stack">
-      <section className="card inspector-fields">{[
-        ['Synthetic user', data ? 'Asha · Bengaluru · Taurus lagna' : 'Asha'],
-        ['Date', data ? 'Thu 3 Dec 2026' : soonText],
-        ['Place', data ? 'Bengaluru (77.59°E, 12.97°N)' : soonText],
-      ].map(([label, value]) => <div key={label}><div className="field-label">{label}</div><div className="field">{value}</div></div>)}
-        <Button onClick={run} tone="primary">⊕　Run inspector</Button>
-      </section>
-      <p className="muted">The Home cards show the user-facing preview (may / can, ✦ on AI lines). The rule chain and factors are admin-only technical detail.</p>
-      <div className="columns cols3">{(data ? [
-        ['Take care', 'Today', 'Thu 3 Dec · Asha · Bengaluru', 'A quieter stretch may suit rest.', data.quiet, '✦ Saturday 5 Dec can be the better day of this week for errands or a planned task.'],
-        ['3–4 Dec', 'Week', 'Mon 30 Nov – Sun 6 Dec', 'Sat 5 Dec is the best day.', '3–4 Dec can be a take-care stretch. Saturday can suit errands, a family outing or a planned task.', 'Tone dots: 30 Nov–2 Dec steady · 3–4 take care · 5–6 favourable.'],
-        ['Month', 'Month', 'December 2026', 'Partners and shared talks, then a quieter turn.', 'Until 15 Dec, close talks can be in focus. After the Sun moves on 16 Dec, shared money and quiet change may come forward.', 'Key days: new moon 9 Dec · 14 Dec vehicle window · full moon 24 Dec.'],
-      ] : ['Today', 'Week', 'Month'].map(period => [period, period, '', soonText, '', ''])).map(([badge, period, date, title, note, detail]) => <section className="card preview" key={period}>
-        <div className="pills"><Pill tone={period === 'Month' ? 'blue' : 'plum'}>{badge}</Pill><b>Home · {period}</b></div>
-        <div className="eyebrow">{date}</div><h2>{title}</h2><p className="muted">{note}</p><p className="muted">{detail}</p>
-      </section>)}</div>
-      <div className="columns inspector-columns">
-        <section className="card"><PanelTitle title="Rule chain">{data ? <>Engine {data.engine}</> : evidence ? 'Engine · ' + label(evidence.engine) : soonText}</PanelTitle>
-          <ol className="rules">{data?.rules.map(([title, note, status], index) => <li className="list-row" key={title}>
-            <span aria-hidden className="avatar">{index + 1}</span><div><b>{title}</b><small>{note}</small></div>
-            <div><Pill tone={status === 'Blocked' ? 'plum' : status === 'Context' ? 'gold' : 'green'}>{status}</Pill></div>
-          </li>)}</ol>
-        </section>
-        <div className="stack">
-          <section className="card"><PanelTitle title={data ? 'Factors · 3 Dec' : 'Factors'}>{data ? 'Swiss Ephemeris, Lahiri' : soonText}</PanelTitle><Settings items={data?.factors ?? [['Lagna', evidence ? label(evidence.lagna_facts) : soonText, '']]} /></section>
-          <section className="card"><PanelTitle title="Dasha & transits" /><Settings items={data ? [
-            ['Mahadasha', 'Jupiter', 'Until 2030'], ['Antardasha', 'Mars', 'Until 4 Sep 2027'],
-            ['Sun', 'Scorpio · 7th', 'Into Sagittarius (8th) on 16 Dec'], ['Mercury', 'Scorpio · 7th', 'Entered 2 Dec'],
-          ] : [['Mahadasha', soonText, ''], ['Antardasha', soonText, ''], ['Sun', soonText, ''], ['Mercury', soonText, '']]} /></section>
-          <section className="card"><PanelTitle title="KB entries">{data ? 'Which copy fired' : soonText}</PanelTitle>{data && [
-            ['KB-214', 'In review', data.kbTitle + ' · EN copy used in the Today card'],
-            ['KB-176', 'Approved', 'Not used today — no health question'],
-            ['KB-198', 'Approved', 'Not used today — no money Ask'],
-          ].map(([id, status, note]) => <div className="list-row person" key={id}><Pill tone={status === 'Approved' ? 'gold' : 'blue'}>{status}</Pill><div><b>{id === 'KB-214' ? <a href="/design-gallery/kb/KB-214">{id}</a> : id}</b><small>{note}</small></div></div>)}
-            <p className="footnote">Version pin<br /><code>{data?.pin ?? soonText}</code></p>
-          </section>
-        </div>
-      </div>
-    </div>
-    {session && ['owner', 'admin', 'tester'].includes(session.role) && <HomeInspector csrf={session.csrf} />}
+    <Heading title={labels['admin.inspector']}>{labels['admin.inspectorProfile']}</Heading>
+    {['owner', 'admin', 'tester'].includes(session.role)
+      ? <HomeInspector csrf={session.csrf} locale={locale} />
+      : <p role="status">{labels['admin.opsForbidden']}</p>}
   </>;
 }
 
@@ -558,14 +550,12 @@ export function Portal({ screen, session, carTechnical, locale = 'en' }: { scree
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
   const [notice, setNotice] = useState(0);
-  const [load, setLoad] = useState<{ screen: string; result: Awaited<ReturnType<typeof loadStaffScreen>> }>();
-  const [runs, setRuns] = useState(0);
   const soon = () => setNotice(value => value + 1);
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        setNotice(value => value + 1);
+        soon();
       }
     };
     window.addEventListener('keydown', keydown);
@@ -576,23 +566,6 @@ export function Portal({ screen, session, carTechnical, locale = 'en' }: { scree
     const timeout = window.setTimeout(() => setNotice(0), 2600);
     return () => window.clearTimeout(timeout);
   }, [notice]);
-  useEffect(() => {
-    if (gallery || !hasSession || !isStaffScreen(screen)) return;
-    const request = new AbortController();
-    void loadStaffScreen(screen, request.signal).then(result => {
-      if (!request.signal.aborted) setLoad({ screen, result });
-    });
-    return () => request.abort();
-  }, [screen, gallery, hasSession, runs]);
-
-  const result = load?.screen === screen ? load.result : undefined;
-  if (screen === '' || screen === 'signin/otp' || (!gallery && (!hasSession || (result && 'status' in result && result.status === 'signin')))) {
-    return <><SignIn otp={screen === 'signin/otp'} gallery={gallery} soon={soon} />
-      {notice > 0 && <div className="notice" role="status">{soonText}</div>}</>;
-  }
-  const view = result && 'screen' in result ? result : undefined;
-  const prefix = gallery ? '/design-gallery' : '';
-  const run = gallery ? soon : () => setRuns(value => value + 1);
 
   if (!session) return <SignIn brand={<Brand locale={locale} />} locale={locale} />;
 
@@ -626,9 +599,9 @@ export function Portal({ screen, session, carTechnical, locale = 'en' }: { scree
     ask: <Ask session={session} locale={locale} />, kb: <Knowledge session={session} locale={locale} />, 'kb/KB-214': <KnowledgeEntry session={session} locale={locale} />,
     brands: <Brands soon={soon} carTechnical={carTechnical} csrf={session.csrf} locale={locale} />, flags: <Flags staff={session} locale={locale} />, audit: <Audit locale={locale} />,
   };
-  return <NoticeContext.Provider value={notice}><div className="shell"><aside className="sidebar"><Brand /><nav aria-label="Admin portal">
-    {groups.map(([label, ...links]) => <div className="nav-group" key={label}><p className="eyebrow">{label}</p>{links.map(([route, title, symbol]) =>
-      <a key={route} href={prefix + '/' + route} aria-current={screen.split('/')[0] === route ? 'page' : undefined}><NavIcon name={symbol} />{title}{route === 'kb' && gallery && <Pill tone="plum">3</Pill>}</a>
+  return <NoticeContext.Provider value={notice}><div className="shell" lang={locale}><aside className="sidebar"><Brand locale={locale} /><nav aria-label={labels['admin.portalTitle']}>
+    {groups.map(([label, ...links]) => <div className="nav-group" key={label}><p className="eyebrow">{labels[label]}</p>{links.map(([route, title, symbol]) =>
+      <a key={route} href={'/' + route + localeSuffix} aria-current={screen.split('/')[0] === route ? 'page' : undefined}><NavIcon name={symbol} />{labels[title]}</a>
     )}</div>)}
   <div className="nav-group">{operationScreens.filter(route => allowed(operationFeeds[route], session.role)).map(route =>
       <a href={'/' + route + localeSuffix} key={route} aria-current={operation === route ? 'page' : undefined}><NavIcon name="audit" />
@@ -638,34 +611,15 @@ export function Portal({ screen, session, carTechnical, locale = 'en' }: { scree
     onClick={() => void signOut(session.csrf)}>{labels['admin.staffSignOut']}</button>
     {signOutError && <p role="alert">{signOutError}</p>}</div></aside>
     <div><header className="topbar">
-      <button className="button search" onClick={soon}>⌕　Find users, KB, flags <kbd>⌘K</kbd></button>
-      <Pill tone="gold">Staging</Pill><Pill tone="plum">{session.role}</Pill>
-      <button className="button" aria-label="Notifications" onClick={soon}><Icon name="bell" size={15} /></button>
-    </header><main className="content">{screen === 'brands' ? <Brands soon={soon} data={gallery} /> :
-      <StaffPage screen={screen} view={view} gallery={gallery} soon={soon} run={run} />}</main></div>
-    {notice > 0 && <div className="notice" role="status">{soonText}</div>}
+      <button className="button search" onClick={soon}>⌕　{labels['admin.portalSearch']} <kbd>⌘K</kbd></button>
+      <Pill tone="gold">{labels['admin.portalStage']}</Pill><Pill tone="plum">{session.role}</Pill>
+      {allowed('notifications', session.role) && <a className="button" href={'/notifications' + localeSuffix}
+        aria-label={labels['admin.notificationsTitle']}><Icon name="bell" size={15} /></a>}
+      <div className="actions">{(['en', 'kn', 'hi'] as const).map(lang => <a className="pill" key={lang}
+        href={'/' + screen + (lang === 'en' ? '' : '?lang=' + lang)} lang={lang} aria-current={lang === locale ? 'true' : undefined}>
+        {catalogue(lang)[lang === 'en' ? 'english' : lang === 'kn' ? 'kannada' : 'hindi']}
+      </a>)}</div>
+    </header><main className="content">{operation ? <OperationsScreen key={operation} screen={operation} locale={locale} session={session} /> : pages[screen]}</main></div>
+    {notice > 0 && <div className="notice" role="status">{labels['admin.comingSoon']}</div>}
   </div></NoticeContext.Provider>;
-}
-
-const titles: Record<StaffView['screen'], string> = {
-  dashboard: copy['admin.dashboard'], users: copy['admin.users'], inspector: copy['admin.inspector'],
-  ask: copy['admin.ask'], kb: copy['admin.kb'], 'kb/KB-214': copy['admin.kbEntry'],
-  flags: copy['admin.flags'], audit: copy['admin.audit'],
-};
-
-function StaffPage({ screen, view, gallery, soon, run }: {
-  screen: string; view?: StaffView; gallery?: Gallery; soon: () => void; run: () => void;
-}) {
-  if (!isStaffScreen(screen)) return null;
-  if (!gallery && !view) return <Heading title={titles[screen]}>{soonText}</Heading>;
-  switch (screen) {
-    case 'dashboard': return <Dashboard data={gallery} live={view?.screen === screen ? view.data : undefined} />;
-    case 'users': return <Users soon={soon} data={gallery} live={view?.screen === screen ? view.data : []} />;
-    case 'inspector': return <Inspector run={run} data={gallery} live={view?.screen === screen ? view.data : undefined} />;
-    case 'ask': return <Ask soon={soon} data={gallery} live={view?.screen === screen ? view.data : []} />;
-    case 'kb': return <Knowledge data={gallery} live={view?.screen === screen ? view.data : []} />;
-    case 'kb/KB-214': return <KnowledgeEntry soon={soon} data={gallery} live={view?.screen === screen ? view.data : undefined} />;
-    case 'flags': return <Flags soon={soon} data={gallery} live={view?.screen === screen ? view.data : []} />;
-    case 'audit': return <Audit data={gallery} live={view?.screen === screen ? view.data : []} />;
-  }
 }

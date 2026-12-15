@@ -45,6 +45,7 @@ function hadSession() {
 const pending = new Map<string, Promise<Response>>();
 
 function network(path: string, init: RequestInit, timeoutMs = consumerTimeoutMs) {
+  const signedIn = consumerScope();
   const timeout = AbortSignal.timeout(timeoutMs);
   return fetch('/consumer/' + path, {
     cache: 'no-store',

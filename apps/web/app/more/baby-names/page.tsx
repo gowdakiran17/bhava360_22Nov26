@@ -1,3 +1,4 @@
+import { BabyNamesInput } from './sounds';
 import { namingSoundLabels } from '../../../../api/src/consumer/naming-sounds';
 import { LiveBabyNames } from './live';
 import { namesLocale, type NamesQuery } from './request';
@@ -10,6 +11,7 @@ export default async function BabyNamesPage({
 }) {
   const query = await searchParams;
   const locale = await namesLocale(query.lang);
+  if (query.view === 'sounds') return <BabyNamesInput locale={locale} />;
   const initial =
     query.view === 'results' || query.view === 'shortlist'
       ? query.view

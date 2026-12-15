@@ -54,10 +54,10 @@ it('formats enabled and disabled tool reports without hardcoding the profile', (
 });
 
 it('formats the exact sound and filters only annotated examples', () => {
-  const feed = { star: 'Rohini', pada: 2, rashi: 'Taurus', sounds: ['O', 'Va', 'Vi', 'Vu'], exactSound: 'Va', dueStars: [],
+  const feed = { lifePathNumber: 3, star: 'Rohini', pada: 2, rashi: 'Taurus', sounds: ['O', 'Va', 'Vi', 'Vu'], exactSound: 'Va', dueStars: [],
     names: [
-      { spelling: 'Varun', opening: 'Va', exact: true, meanings: { en: 'Lord of the waters', kn: 'ನೀರಿನ ಅಧಿಪತಿ', hi: 'जल के स्वामी' }, different: false },
-      { spelling: 'Vaani', opening: 'Va', exact: true, meanings: { en: 'Speech, voice', kn: 'ಮಾತು, ಧ್ವನಿ', hi: 'वाणी, स्वर' }, different: false },
+      { spelling: 'Varun', gender: 'boy' as const, origin: undefined, sounds: ['Va'], nameNumber: 3, fitsNumerology: true, opening: 'Va', exact: true, meanings: { en: 'Lord of the waters', kn: 'ನೀರಿನ ಅಧಿಪತಿ', hi: 'जल के स्वामी' }, different: false },
+      { spelling: 'Vaani', gender: 'girl' as const, origin: undefined, sounds: ['Va'], nameNumber: 3, fitsNumerology: true, opening: 'Va', exact: true, meanings: { en: 'Speech, voice', kn: 'ಮಾತು, ಧ್ವನಿ', hi: 'वाणी, स्वर' }, different: false },
     ] };
   expect(babySoundDisplay(feed, 'en', 'boy')).toMatchObject({
     heading: 'Moon in Rohini, Pada 2: the sound “Va”',

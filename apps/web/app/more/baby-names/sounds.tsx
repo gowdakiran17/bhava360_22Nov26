@@ -21,7 +21,7 @@ export function babySoundDisplay(feed: SoundFeed | null, locale: Locale, filter:
   const c = catalogue(locale);
   const exact = feed?.exactSound;
   const choices = feed?.names?.filter(row => (exact ? row.exact : row.opening)
-    && (filter === 'any' || exampleFilters[row.spelling] === filter)) ?? [];
+    && (filter === 'any' || row.gender === 'unisex' || (row.gender ?? exampleFilters[row.spelling]) === filter)) ?? [];
   return {
     heading: feed && exact && feed.pada ? c.toolsMoonSound.replace('{star}', feed.star)
       .replace('{pada}', c.namesPada.replace('{n}', new Intl.NumberFormat(locale).format(feed.pada)))
@@ -45,7 +45,7 @@ export function BabyNamesInput({ locale }: { locale: Locale }) {
         labels: { date: c.toolsBabyDate, time: c.toolsBabyTime, place: c.toolsBabyPlace, submit: c.toolsFindNameSounds },
         onResult(result) {
           preview = { epoch: deviceEpoch(), locale, data: result as Preview };
-          router.push(toolsHref('/more/baby-names/profile', locale));
+          router.push(toolsHref('/more/baby-names/profile?view=sounds', locale));
         },
       }} />
     </section> : <AccountStatus status={account.status} locale={locale} retry={account.refresh} />}

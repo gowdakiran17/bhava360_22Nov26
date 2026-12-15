@@ -72,11 +72,12 @@ export function Storefront({ screen, locale, monthly = false, reading, live, acc
       <Card><h2>{t['premium-preview.2']}</h2><strong>{t['premium-preview.3']}</strong><p>{t['premium-preview.4']}</p></Card>
       <AccountLinkButton href={href(root)}>{t['premium-preview.5']}</AccountLinkButton>
     </>}
-    {screen === 'success' && <>
-      <EmptyState heading="h2" title={t['premium-success.2']}><p>{t['premium-success.3']}</p><p>{t['premium-confirm.5']}</p></EmptyState>
-      <AccountLinkButton href={href(root + '/preview')}>{t['premium-success.4']}</AccountLinkButton>
-      <a href={href('/more/me?view=settings')}>{c.homeV13Done}</a>
-      <a href={href(root + '/manage' + planQuery)}>{t['premium-success.5']}</a>
+    {(screen === 'success' || sampleConfirmed) && <>
+      <EmptyState title={t[sampleConfirmed ? 'premium-success.sample' : 'premium-success.2']}>
+        {sampleConfirmed && <p>{t['premium-confirm.5']}</p>}
+      </EmptyState>
+      <AccountLinkButton href={href(root)}>{t['premium-success.back']}</AccountLinkButton>
+      {sampleConfirmed && <a href={href(root + '/manage' + planQuery)}>{t['premium-success.5']}</a>}
     </>}
   </AccountScreen>;
 }

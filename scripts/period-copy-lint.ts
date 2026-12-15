@@ -86,7 +86,7 @@ export function lintText(
     .map(([reason]) => reason);
   if (/^(?:सहायक|ಬೆಂಬಲದಾಯಕ)$/u.test(text.trim()) ||
       (toneLabel && /सहायक|ಬೆಂಬಲದಾಯಕ/u.test(text))) hits.push('legacy tone label');
-  if (/[{}]/u.test(text.replace(/\{(?:area|action|when|mover|target|date|day|day1|day2|start|end|planet|month|mainReading|nextReading|pairText|afterTime|child|childCount|count|counter|days|direction|gentleDays|grownChild|gulika|mantra|mantra2|movers|name|nextDay|others|quietNames|rahuEnd|range|reflection|ruler|satiPhase|star|steadyNames|sunset|time|tithi|unknownLine|until|vishtiEnd|weekday|window|yama|yamaStart)\}/gu, '')))
+  if (/[{}]/u.test(text.replace(/\{(?:area|action|when|mover|target|date|day|day1|day2|start|end|planet|month|mainReading|nextReading|pairText|afterTime|child|childCount|count|counter|days|direction|gentleDays|grownChild|gulika|mantra|mantra2|movers|name|nextDay|others|quietNames|rahuEnd|range|reflection|ruler|satiPhase|star|steadyNames|sunrise|sunset|time|tithi|unknownLine|until|vishtiEnd|weekday|window|yama|yamaStart)\}/gu, '')))
     hits.push('unknown template slot');
   if (toneLabel && text === label('tone/Take care', locale)) return hits;
   for (const sentence of text.split(/[.!?।\n]+/u)) {

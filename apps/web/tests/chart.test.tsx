@@ -119,7 +119,7 @@ describe('Navamsa chart', () => {
 
   function renderD9(data: React.ComponentProps<typeof Kundali>['data'], layout: 'South' | 'North') {
     return renderToStaticMarkup(<Kundali c={c} locale="en" data={data} open={() => {}} selected=""
-      layout={layout} setLayout={() => {}} division="D9" setDivision={() => {}} />);
+      initialNorth={layout === 'North'} fixedDivision="D9" />);
   }
 
   it.each(['South', 'North'] as const)('draws all D9 signs and planets with %s selected', async layout => {

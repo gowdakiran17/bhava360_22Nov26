@@ -14,7 +14,7 @@ export type CarRuler = {
 export type CarConnection = {
   planet: CarPlanet; via?: CarPlanet; rules: number[];
 };
-export type CarRow = { related?: readonly number[]; name: string; slug: string; band: CarBand | null; house: number | null; hit: CarHit | null; star: string };
+export type CarRow = { placement?: { star: string; pada: number; sign: CarSign; house: number | null }; related?: readonly number[]; name: string; slug: string; band: CarBand | null; house: number | null; hit: CarHit | null; star: string };
 export type CarCare = {
   planet: CarPlanet; house: number;
   why: 'enemy_sign' | 'debilitated' | 'two_malefics' | 'aspect' | 'lord_debilitated' | 'functional_malefic';

@@ -82,7 +82,20 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
   const calendarRows = legacy.times?.full.filter(row => /^(rahu|gulika|yama|abhijit|amrit\d+|dur\d+|vishti\d+)$/.test(row.id))
     .map(({ tone, current, range, ...row }) => row) ?? [];
   const blocked = data?.feed?.times?.durmuhurta;
-  const keepClear = area && area !== 'health' && area !== 'tough' && blocked?.length === 2 && formatRange
+  const rahuBlock = data?.feed?.times?.traditional?.rahuKaal;
+  const linkedDurmuhurta = rahuBlock && blocked?.find(item =>
+    Date.parse(item.startUtc) <= Date.parse(rahuBlock.endUtc) && Date.parse(rahuBlock.startUtc) <= Date.parse(item.endUtc));
+  const pause = rahuBlock && linkedDurmuhurta && zone ? {
+    id: 'new-start-pause',
+    time: compactTimeRange(locale, zone, {
+      startUtc: Date.parse(rahuBlock.startUtc) < Date.parse(linkedDurmuhurta.startUtc) ? rahuBlock.startUtc : linkedDurmuhurta.startUtc,
+      endUtc: Date.parse(rahuBlock.endUtc) > Date.parse(linkedDurmuhurta.endUtc) ? rahuBlock.endUtc : linkedDurmuhurta.endUtc,
+    }),
+    title: fill(c.homePauseNewStarts, { first: c.panDurmuhurta, second: c.panRahu }),
+    detail: c.homeV13Routine,
+    tone: 'Take care' as const,
+  } : undefined;
+  const keepClear = area && ['work', 'business', 'family'].includes(area) && blocked?.length === 2 && formatRange
     ? fill(area === 'family' ? c.homeV14KeepClearCeremony : c.homeV14KeepClear, {
       first: formatRange(blocked[0]), second: formatRange(blocked[1]),
     }) : undefined;

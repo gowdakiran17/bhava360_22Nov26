@@ -1,4 +1,8 @@
 'use client';
+import { profileLimit } from '../profile';
+
+
+import { rememberLocale } from '../../locale';
 
 import { StateLink, StateMessage } from '../../../global-states';
 import { localizedDateTime } from '../../../../lib/time-range';
@@ -123,6 +127,10 @@ export function Family({ locale, add = false }: { locale: Locale; add?: boolean 
       setChoiceRequired(false);
       setSaved(profile);
     } catch (failure) {
+      if (failure instanceof ConsumerError && failure.key === 'profileCap') {
+        setCapReached(true);
+        return;
+      }
       if (failure instanceof ConsumerError && failure.key === 'chooseTime') {
         setChoiceRequired(true);
         return;

@@ -1,4 +1,4 @@
-import { catalogue } from '@bhava360/i18n';
+import { catalogue, clockFormatter } from '@bhava360/i18n';
 import { expect, it } from 'vitest';
 import type { DatesDTO } from '../../../../../api/src/consumer/dates';
 import { deliveryRows } from './delivery';
@@ -21,7 +21,5 @@ it.each(['en', 'kn', 'hi'] as const)('shows delivery windows with localized date
     { date: '2026-12-10', tone: c.steady },
     { date: '2026-12-12', tone: c.supportive },
   ]);
-  expect(rows[0].time).toBe(new Intl.DateTimeFormat(locale, {
-    timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit',
-  }).formatRange(new Date(windows[0].startLocal), new Date(windows[0].endLocal)));
+  expect(rows[0].time).toBe(clockFormatter(locale, { timeZone: 'Asia/Kolkata' }).formatRange(new Date(windows[0].startLocal), new Date(windows[0].endLocal)));
 });

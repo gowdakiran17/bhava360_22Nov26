@@ -60,11 +60,14 @@ function PinMap({ pick, label, unavailable }: {
   return <div ref={element} role="region" aria-label={label} className="people-place-map" />;
 }
 
-export function PlacePicker({ locale, value, selection, savedCity, onChange, searchLabel, cityOnly = false }: {
+export function PlacePicker({ locale, value, selection, savedCity, onChange, label: inputLabel, fieldLabel, placeholder, searchLabel, cityOnly = false }: {
   locale: Locale;
   value: string;
   selection?: PlaceSelection;
   savedCity?: string;
+  label?: string;
+  placeholder?: string;
+  fieldLabel?: string;
   searchLabel?: string;
   cityOnly?: boolean;
   onChange: (value: string, selection?: PlaceSelection) => void;
@@ -111,8 +114,8 @@ export function PlacePicker({ locale, value, selection, savedCity, onChange, sea
   return (
     <div className="people-place-picker">
       <label className="people-place">
-        <span>{searchLabel ?? (cityOnly ? c.homeFigPickCity : c.peopleBirthPlace)}</span>
-        <input type="search" maxLength={120} autoComplete="off" value={value} placeholder={searchLabel ?? c.peopleCity}
+        <span>{inputLabel ?? fieldLabel ?? searchLabel ?? (cityOnly ? c.homeFigPickCity : c.peopleBirthPlace)}</span>
+        <input type="search" maxLength={120} autoComplete="off" value={value} placeholder={placeholder ?? searchLabel ?? c.peopleCity}
           onChange={event => {
             setResult(undefined);
             setManual(false);

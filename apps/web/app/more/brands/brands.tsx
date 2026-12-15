@@ -1,4 +1,6 @@
 'use client';
+import { MobileDetail, MobileList } from './mobile';
+
 
 import { useState, type ReactNode } from 'react';
 import { brandsNamesCopy, catalogue } from '@bhava360/i18n';
@@ -335,7 +337,7 @@ function LiveList({ t, act, data, href, base, screen, empty, searchLabel, guide 
   </>;
 }
 
-export function Brands({ locale, screen, brandName, data, state = 'ready', signedOut, profiles = [], active, select, retry,
+export function Brands({ locale, screen, brandName, mobileDetail, data, state = 'ready', signedOut, profiles = [], active, select, retry,
   explicitLocale = false, base = root, date, carV3, sampleLink, galleryContent }: {
   locale: Locale;
   screen: Screen;
@@ -374,9 +376,10 @@ export function Brands({ locale, screen, brandName, data, state = 'ready', signe
     return query.size ? pathname + '?' + query : pathname;
   };
   const copy = brandsNamesCopy(locale);
+  const toolCopy = catalogue(locale);
   const brand = brandName;
-  const isCar = screen === 'cars' || Boolean(brand);
-  const back = screen === 'hub' ? '/more' : brand ? base + '/cars' : base;
+  const isCar = screen === 'cars' || Boolean(brand && !mobileDetail);
+  const back = screen === 'hub' ? '/more' : mobileDetail ? base + '/mobiles' : brand ? base + '/cars' : base;
   const titles: Record<string, string> = { hub: t('brandsHub'), cars: t('brandsV3Cars'), mobiles: t('brandsMobiles'), bikes: t('brandsBikes'), laptops: t('brandsLaptops'), tvs: t('brandsTvs'), banks: t('brandsBanks'), clothing: t('brandsClothing'), fuel: t('brandsFuel') };
   return (
     <main className="phone-shell brands-shell" lang={locale} data-screen={screen} data-car-v3={isCar || undefined}>

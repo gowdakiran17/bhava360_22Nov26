@@ -196,9 +196,10 @@ export function liveToday(data: HomeDTO, locale: Locale, nowUtc: string): TodayM
         { now: p.nakshatra.name, next: p.nakshatra.next, time: limbEnd(p.nakshatra.until) }) : p.nakshatra.name,
       favour: p.nakshatra.mayFavour ?? undefined, easy: p.nakshatra.goEasy ?? undefined,
       tiles: [
-        { label: c.homeV13Tithi, title: tithi.name, detail: at(tithi.until) },
-        { label: c.homeV13Yoga, title: p.yoga.name, detail: p.yoga.until ? at(p.yoga.until) : c.homeV15Unavailable },
-        { label: c.homeV13Karana, title: p.karana?.name ?? c.homeV15Unavailable, detail: p.karana ? at(p.karana.until) : undefined },
+        { label: c.homeV13Tithi, title: tithi.name, detail: until(tithi.until) },
+        { label: c.homeV13Yoga, title: firstYoga?.name ?? c.homeV15Unavailable, detail: [firstYoga?.until && until(firstYoga.until), p.nextYoga &&
+          fill(c.panThenLimb, { name: p.nextYoga.name, time: limbEnd(p.nextYoga.until) })].filter(Boolean).join(', ') },
+        { label: c.homeV13Karana, title: p.karana?.name ?? c.homeV15Unavailable, detail: p.karana ? until(p.karana.until) : undefined },
         { label: c.homeV13SunMoon, title: p.rise && p?.set ? '☀ ' + at(p.rise) + ' – ' + at(p.set) : c.homeV15Unavailable },
       ],
     } : undefined,

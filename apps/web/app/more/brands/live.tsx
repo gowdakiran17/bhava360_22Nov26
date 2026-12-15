@@ -4,7 +4,7 @@ import { useDailyView } from '../../../lib/use-daily-view';
 import { consumerStorageKey, deviceSession, invalidateDevice } from '../../../lib/consumer-device';
 import { consumerFetch } from '../../../lib/consumer-fetch';
 import { useEffect, useLayoutEffect, useRef, useState, type SetStateAction } from 'react';
-import { deviceKey, deviceSession, saveConsumer, savedConsumer } from '../../../lib/consumer-device';
+import { deviceKey, saveConsumer, savedConsumer } from '../../../lib/consumer-device';
 import type { Locale } from '@bhava360/i18n';
 import type { BrandsDTO } from '../../../../api/src/consumer/brands';
 import { isBrandCategory } from '../../../../api/src/consumer/brand-categories';
@@ -37,7 +37,7 @@ export function LiveBrands({ locale, screen, brandName, mobileDetail = false, ex
   explicitLocale?: boolean;
   date?: string;
 }) {
-  const isCar = categoryIsCar(screen);
+  const isCar = !mobileDetail && categoryIsCar(screen);
   const [otherView, setOtherView] = useDailyView<View>(initial,
     isCar ? null : 'brands:' + screen + ':' + (date ?? ''), locale);
   const [carView, setCarView] = useState(initial);
@@ -151,8 +151,8 @@ export function LiveBrands({ locale, screen, brandName, mobileDetail = false, ex
   }
 
   const display = view.data?.category === category ? liveDisplay(view.data, locale) : null;
-  return <Brands locale={locale} screen={screen} brandName={brandName} explicitLocale={explicitLocale}
-    date={date} data={display} carV3={categoryIsCar(screen) ? display?.carV3 : undefined}
+  return <Brands locale={locale} screen={screen} brandName={brandName} mobileDetail={mobileDetail} explicitLocale={explicitLocale}
+    date={date} data={display} carV3={isCar ? display?.carV3 : undefined}
     state={view.state} signedOut={view.signedOut} profiles={view.profiles} active={view.active}
     select={select} retry={retry} />;
 }

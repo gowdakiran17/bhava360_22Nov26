@@ -16,7 +16,7 @@ export function toolsMenu(locale: Locale, count?: number) {
       [c.toolsBrands, c.toolsBrandsSubtitle, '/more/brands'],
       [c.compatNumerology, c.toolsNumbers, '/more/reports/numerology'],
       [c.compatWestern, c.toolsSunView, '/more/reports/western'],
-      [c.namesTitle, c.toolsStarSounds, '/more/baby-names'],
+      [c.namesTitle, c.toolsStarSounds, '/more/baby-names?view=sounds'],
       [c.toolsPractices, c.toolsOptional, '/#home-practices'],
     ],
     rows: [

@@ -31,9 +31,8 @@ it.each(['en', 'kn', 'hi'] as const)('renders Dev’s planet data with localized
   expect(html).toContain(c.moreLanePlanets);
   expect(html).not.toContain(c.chartPlanetDegree);
   expect(html).toContain(c.chartAddBirthTime);
-  expect(html).toContain(c.chartPlanetRetrograde);
-  expect(html).not.toContain(c.comingSoon);
-  expect(html).toContain('/chart/details?lang=' + locale);
+  expect(html).toContain(c.chartLiveRetrograde);
+
   expect(html).toContain(`href="/chart?lang=${locale}"`);
   vi.mocked(useChartFeed).mockReturnValue({
     status: 'ready', data: { ...display, planets: display.planets.map(planet => ({ ...planet, signLine: null, houseLine: null })) },

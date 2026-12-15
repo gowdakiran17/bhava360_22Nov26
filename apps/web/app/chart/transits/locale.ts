@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import { cookies, headers } from 'next/headers';
 import { resolvePageLocale } from '../../../lib/locale';
 import { galleryEnabled } from '../../dev/gallery/access';

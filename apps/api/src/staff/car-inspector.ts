@@ -1,7 +1,7 @@
 import type { PoolClient } from 'pg';
 import type { VedicInput } from '@bhava360/engine-vedic';
 import { carBrand } from '../consumer/brands-data';
-import { carRuleChain } from '../consumer/car-activation';
+import { activateCar, carActivationContext, carRuleChain } from '../consumer/car-activation';
 import { evaluateCarD16 } from '../consumer/car-d16';
 import { getSwissEphemeris, getVedicEngine } from '../consumer/runtime';
 import { demand } from './security';
@@ -22,5 +22,6 @@ export async function inspectCar(db: PoolClient, profileId: string, slug: string
     birthInstantUtc: profile.birth_instant.toISOString(),
   });
   const { trace: comfortTrace } = evaluateCarD16(facts, birthplace, profile.timePrecision === 'known' ? await getSwissEphemeris() : null);
-  return { trace: carRuleChain(row, facts), comfortTrace };
+  const { reading } = activateCar(row, carActivationContext(facts), 'en');
+  return { reading, trace: carRuleChain(row, facts), comfortTrace };
 }

@@ -1,9 +1,10 @@
+import { mobilePlacement } from './mobile-brand';
 import { calendarDate, calendarWindow, resolveBirth } from '@bhava360/core';
 import { glossaryTerm } from '@bhava360/interpretation';
 import type { Locale } from '@bhava360/i18n';
 import type { PhrasingPort } from '@bhava360/ai';
 import { brandsCatalogue } from '../../../../packages/i18n/src/brands';
-import { brandCatalogue, carBrand, type BrandCategory, type BrandGroup } from './brands-data';
+import { brandCatalogue, carBrand, mobileBrand, mobileSlug, type BrandCategory, type BrandGroup } from './brands-data';
 import { filteredBrandAiLine } from './brand-prose';
 import { starForSound } from './brand-sounds';
 import { activateCar, carActivationContext } from './car-activation';
@@ -70,7 +71,7 @@ export async function buildBrands(
         comfort, birthStar: null, rising: context.natal?.chart.lagna ?? null, moon: null, timePrecision,
         birthInstantUtc: undefined,
         rows: cars.map(({ row, group, reading }) => ({
-          row, group, star: reading.star, ...(reading.activation && { related: reading.activation.related }), house: reading.activation?.house ?? null, hit: reading.activation?.hit ?? null,
+          row, group, placement: { star: reading.star, pada: reading.pada, sign: reading.sign, house: reading.activation?.house ?? null }, star: reading.star, ...(reading.activation && { related: reading.activation.related }), house: reading.activation?.house ?? null, hit: reading.activation?.hit ?? null,
         })),
         counts: { cars: brandCatalogue.cars.length, mobiles: brandCatalogue.mobiles.length },
         detail: cars.find(({ row }) => row[2] === slug)?.reading ?? null,

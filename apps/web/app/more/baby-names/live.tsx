@@ -1,4 +1,7 @@
 'use client';
+import { BabySounds } from './sounds';
+import { useDailyView } from '../../../lib/use-daily-view';
+
 
 import { consumerFetch } from '../../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
@@ -44,6 +47,7 @@ const initial: Load = {
 export function LiveBabyNames({
   locale,
   view,
+  sounds = false,
   soundLabels = {},
 }: {
   soundLabels?: Record<string, string>;
@@ -175,7 +179,7 @@ export function LiveBabyNames({
   return (
     <>
       <SoundLabels.Provider value={soundLabels}>
-        <LiveNamesView
+        {sounds ? <BabySounds locale={locale} saved={load.data ?? undefined} fallback={unavailable} /> : <LiveNamesView
           key={load.data?.profileId ?? ''}
           locale={locale}
           initial={view}
@@ -188,7 +192,7 @@ export function LiveBabyNames({
           refreshProfile={() => refresh(previous => previous + 1)}
           openProfiles={openProfiles}
           openPreview={() => setPreview({})}
-        />
+        />}
       </SoundLabels.Provider>
       <Sheet open={Boolean(preview)} title={c.birthPreview} closeLabel={c.closeSheet}
         onClose={() => setPreview(undefined)}>

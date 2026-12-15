@@ -71,7 +71,7 @@ export function PracticesView({ locale, rows, notice, unavailable, offline, week
           {practice.mantra && practice.sample && <div><dt>{c.practiceDuration}</dt><dd>{c.practiceThreeMinutes}</dd></div>}
           {practice.mantra && <div><dt>{c.practiceCount}</dt><dd>{practice.sample ? c.practiceChantCount : practice.title}</dd></div>}
         </dl></Card>
-        {practice.mantra && practice.sample && <Card title={c.practiceScripts}>
+        {practice.mantra && isMonday && <Card title={c.practiceScripts}>
           <p lang="kn">{c.practiceMantraKn}</p><p lang="hi">{c.practiceMantraHi}</p>
         </Card>}
         <Button disabled={offline || done.includes(practice.id)} onClick={() => setDone(previous => [...previous, practice.id])}>

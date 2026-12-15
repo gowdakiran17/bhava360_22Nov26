@@ -1,4 +1,6 @@
 'use client';
+import { historyText, savedLanguage } from './history';
+
 
 import { StateMessage } from '../global-states';
 import { localizedDateTime } from '../../lib/time-range';

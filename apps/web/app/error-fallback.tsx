@@ -3,7 +3,7 @@
 import { CouldNotLoad } from './global-states';
 import { useEffect, useState } from 'react';
 import { type Locale } from '@bhava360/i18n';
-import { resolveLocale } from '../lib/locale';
+import { resolvePageLocale } from '../lib/locale';
 import '@bhava360/ui/tokens.css';
 import './error-fallback.css';
 

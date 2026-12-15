@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { chartDivisionCatalogue, type Locale } from '@bhava360/i18n';
+import { useState, type ReactNode } from 'react';
+import { chartToolsCatalogue, chartDivisionCatalogue, type Locale } from '@bhava360/i18n';
 import { Card, Chip, SegmentedControl, EmptyState } from '@bhava360/ui';
 import { cells, houseLabel, houseTitle, ordinal, type ChartData, type Copy } from './model';
 
@@ -22,7 +22,7 @@ export const northHouses = [
 ] as const;
 
 export function Kundali({
-  c, locale, data, placeholder, open, selected, layout, setLayout, division, setDivision,
+  c, locale, data, placeholder, open, selected, fixedDivision, compact, initialNorth = false, onLayout,
 }: {
   c: Copy;
   locale: Locale;
@@ -30,11 +30,14 @@ export function Kundali({
   placeholder?: ReactNode;
   open: (sheet: string) => void;
   selected: string;
-  layout: 'South' | 'North';
-  setLayout: (value: 'South' | 'North') => void;
-  division: 'D1' | 'D9';
-  setDivision: (value: 'D1' | 'D9') => void;
+  compact?: boolean;
+  initialNorth?: boolean;
+  onLayout?: (layout: 'South' | 'North') => void;
+  fixedDivision?: 'D1' | 'D9' | 'D10';
 }) {
+  const [layout, setLayout] = useState<'South' | 'North'>(initialNorth ? 'North' : 'South');
+  const [selectedDivision, setDivision] = useState<'D1' | 'D9'>('D1');
+  const division = fixedDivision ?? selectedDivision;
   const copy = chartDivisionCatalogue(locale);
   const t = chartToolsCatalogue(locale);
   const natal = division === 'D1';

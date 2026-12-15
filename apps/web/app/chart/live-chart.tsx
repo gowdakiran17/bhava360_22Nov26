@@ -4,7 +4,7 @@ import { useDailyView } from '../../lib/use-daily-view';
 import { optionalDate } from '../../lib/optional-date';
 import { consumerFetch } from '../../lib/consumer-fetch';
 import { useEffect, useRef, useState } from 'react';
-import { catalogue, chartToolsCatalogue, type Locale } from '@bhava360/i18n';
+import { clockFormatter, catalogue, chartToolsCatalogue, type Locale } from '@bhava360/i18n';
 import type { ChartDTO } from '../../../api/src/consumer/chart';
 import { Chart, type ChartView } from './chart';
 import { chartDate } from './live-display';

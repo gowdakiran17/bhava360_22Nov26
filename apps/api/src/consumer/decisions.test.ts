@@ -98,6 +98,7 @@ it('routes name decisions through the session without exposing calculation evide
   const webOrigin = 'https://consumer.example.test';
   const token = randomBytes(32).toString('base64url');
   const query = vi.fn(async (sql: string) => {
+    if (sql.startsWith('UPDATE sessions s SET expires_at')) return { rowCount: 1 };
     if (sql.includes('FROM users u JOIN sessions')) {
       return { rows: [{ active_profile_id: asha.id, user_id: 'fixture', locale: 'en' }] };
     }
@@ -109,7 +110,7 @@ it('routes name decisions through the session without exposing calculation evide
     if (['BEGIN', 'COMMIT', 'ROLLBACK'].includes(sql)) return { rows: [] };
     throw new Error('Unexpected database operation');
   });
-  const pool = { connect: async () => ({ query, release() {} }) } as unknown as Pool;
+  const pool = { query, connect: async () => ({ query, release() {} }) } as unknown as Pool;
   const response = await consumer(new Request(apiOrigin + '/consumer/decisions?lang=hi', {
     method: 'POST',
     headers: { host: new URL(apiOrigin).host, origin: webOrigin, cookie: '__Host-bhava-consumer=' + token },

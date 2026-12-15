@@ -168,9 +168,11 @@ export function SignIn({
         setNeedsConsent(true);
       }
     } catch (failure) {
-      if (failure instanceof ConsumerError && (failure.status === 429 || failure.key === 'invalidCode')) {
-        setOtpFailure({ locked: failure.status === 429, remaining: failure.remaining });
-        setError('');
+      if (failure instanceof ConsumerError && failure.key === 'invalidCode') {
+        const remaining = failure.remaining;
+        const hint = remaining === undefined ? '' : remaining === 1 ? c.stateOneTryLeft
+          : c.stateTriesLeft.replace('{count}', new Intl.NumberFormat(locale).format(remaining));
+        setError([c.stateWrongTitle, c.stateWrongBody, hint].filter(Boolean).join(' '));
       } else {
         setError((failure instanceof ConsumerError && failure.message) || c.unavailable);
       }

@@ -165,6 +165,13 @@ export async function issueFixtureCode(
   const code = randomInt(1_000_000).toString().padStart(6, '0');
   const identity = await fixtureIdentity(db, who);
   if (!identity) return undefined;
+  const locked = await db.query(
+    `SELECT greatest(1, ceil(extract(epoch FROM expires_at - clock_timestamp())))::int AS retry_after
+      FROM otp_challenges WHERE identity_id=$1 AND consumed_at IS NULL AND attempts>=5 AND expires_at>now()
+      ORDER BY expires_at DESC LIMIT 1`,
+    [identity.id],
+  );
+  if (locked.rowCount) throw new OtpRateLimitError(locked.rows[0].retry_after);
   const recent = await db.query(
     `SELECT greatest(1, ceil(extract(epoch FROM
       (created_at + $2::int * interval '1 second' - clock_timestamp()))))::int AS retry_after

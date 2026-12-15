@@ -459,7 +459,7 @@ export function Me({
       <BottomNav floating active="more" hrefs={hrefs} label={c.navigation}
         labels={{ home: c.navHome, chart: c.navChart, planning: c.navPlanning, ask: c.navAsk, more: c.navMore }} />
       <div className={switching ? 'me-switcher' : undefined}>
-        <Sheet open={!!sheet && !unavailable} title={sheet === 'meEditBirth' && live?.raw ? c.stateEdit.replace('{name}', () => live.raw!.display_name) : sheet ? c[sheet] : ''} closeLabel={c.closeSheet}
+        <Sheet open={!!sheet && !unavailable} title={sheet === 'meEditBirth' && live?.raw ? c.stateEdit.replace('{name}', () => live.raw!.display_name ?? profile?.name ?? '') : sheet ? c[sheet] : ''} closeLabel={c.closeSheet}
           onClose={() => open()}>
           {switching ? (
             <ProfileOptions c={c} profiles={profiles} selected={active} onSelect={selectProfile}

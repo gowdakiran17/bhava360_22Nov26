@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { clockFormatter } from '../packages/i18n/src';
 import { mkdir, readFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';

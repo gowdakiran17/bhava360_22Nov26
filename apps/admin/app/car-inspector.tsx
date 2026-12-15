@@ -34,6 +34,7 @@ export function CarInspector({ csrf, brands, locale = 'en' }: {
     <form className="inspector-fields" onSubmit={async event => {
       event.preventDefault();
       const fields = new FormData(event.currentTarget);
+      setReading(undefined);
       setTrace([]);
       setComfortTrace([]);
       setStatus('loading');
@@ -44,7 +45,8 @@ export function CarInspector({ csrf, brands, locale = 'en' }: {
           body: JSON.stringify(Object.fromEntries(fields)),
         });
         if (!response.ok) throw new Error('Inspection failed');
-        const result: { trace: string[]; comfortTrace?: string[] } = await response.json();
+        const result: { reading: CarReading; trace: string[]; comfortTrace?: string[] } = await response.json();
+        setReading(result.reading);
         setTrace(result.trace);
         setComfortTrace(result.comfortTrace ?? []);
         setStatus('ready');
@@ -52,15 +54,26 @@ export function CarInspector({ csrf, brands, locale = 'en' }: {
         setStatus('error');
       }
     }}>
-      <label>{copy['admin.brandsFixture']} <select name="id" required onChange={() => { setReading(undefined); setTrace([]); }}>
+      <label>{copy['admin.brandsFixture']} <select name="id" required onChange={() => { setReading(undefined); setTrace([]); setComfortTrace([]); }}>
         {fixtures.map(item => <option key={item.id} value={item.id}>{item.display_name}</option>)}
       </select></label>
-      <label>{copy['admin.brandsManufacturer']} <select name="carBrand" defaultValue="toyota" onChange={() => { setReading(undefined); setTrace([]); }}>
+      <label>{copy['admin.brandsManufacturer']} <select name="carBrand" defaultValue="toyota" onChange={() => { setReading(undefined); setTrace([]); setComfortTrace([]); }}>
         {brands.map(brand => <option key={brand.slug} value={brand.slug}>{brand.name}</option>)}
       </select></label>
       <button className="button primary" type="submit" disabled={status === 'loading' || !fixtures.length}>{copy['admin.brandsInspect']}</button>
     </form>
-    {status === 'error' && <p role="alert">The car inspection couldn’t load.</p>}
+    {status === 'error' && <p role="alert">{copy['admin.opsError']}</p>}
+    <div className="table"><table>
+      <thead><tr>{[text('brandsBrand'), copy['admin.brandsSound'], copy['admin.brandsStarPada'], copy['admin.brandsSignHouse'],
+        copy['admin.brandsHit'], copy['admin.brandsGate'], copy['admin.brandsFit']].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+      <tbody>{reading && <tr>
+        <td>{reading.name}</td><td>{reading.sound}</td><td>{reading.star} · {reading.pada}</td>
+        <td>{reading.sign}{reading.activation && ' · ' + reading.activation.house}</td>
+        <td>{reading.activation?.hit ?? absent}</td><td>{reading.activation?.gate ?? absent}</td>
+        <td>{reading.activation ? copy[{ supportive: 'supportive', steady: 'steady', take_care: 'takeCare' }[reading.activation.band] as 'supportive' | 'steady' | 'takeCare'] : absent}</td>
+      </tr>}</tbody>
+    </table></div>
+    {!reading && <p>{absent}</p>}
     {comfortTrace.length > 0 && <details>
       <summary>{text('brandsV3ComfortAdmin')}</summary>
       <ul>{comfortTrace.map((line, index) => <li key={index}>{line}</li>)}</ul>

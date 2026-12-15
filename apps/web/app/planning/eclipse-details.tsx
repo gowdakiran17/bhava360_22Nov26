@@ -46,10 +46,12 @@ export function EclipseDetails({ locale, profileId }: { locale: Locale; profileI
   const rows = showNext && !events.some(event => event.maximumUtc === next.maximumUtc)
     ? [...events, next] : events;
   return <>
-    {!rows.length && <EmptyState title={c.comingSoon} />}
-    {rows.slice(0, 2).map(event => <div key={event.maximumUtc}><Card>
-      <h3>{event.kind === 'solar' ? c.panEclipseSolar : c.panEclipseLunar} · {eventDate(new Date(event.maximumUtc))}</h3>
-      <small>{c.planningEclipseNote}</small>
+    {!rows.length && <p>{c.panEclipseNone}</p>}
+    {rows.map(event => <div key={event.maximumUtc}><Card>
+      <h3>{event.penumbral ? c.homePenumbral
+        .replace('{date}', localizedDateTime(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: data.timeZone })(new Date(event.maximumUtc)))
+        .replace('{time}', localizedDateTime(locale, { hour: 'numeric', timeZone: data.timeZone })(new Date(event.maximumUtc)))
+        : event.kind === 'solar' ? c.panEclipseSolar : c.panEclipseLunar}</h3>
       <p>{event.visible ? c.panEclipseVisible : c.panEclipseNotVisible}</p>
       <p>{range({ startUtc: event.firstContactUtc, endUtc: event.lastContactUtc }, 'always')}</p>
       {!event.penumbral && <p>{c.panEclipseMaximum.replace('{time}', format(new Date(event.maximumUtc)))}</p>}

@@ -771,7 +771,7 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, instant
       ?? remedyCopy('rem-deity-shiva-body-generic');
   }
   const askHint = copy('ask-hint-' + (suffix ?? 'low'));
-  const showHora = routine.find(row => row.hora);
+  const showHora = routine.find(row => row.hora && Date.parse(row.hora.endUtc) > now);
   const leftOut = windows?.hora.find(hora =>
     preferredLords.has(hora.lord) && Date.parse(hora.startUtc) >= now &&
       day.durmuhurta.some(range => overlaps(hora, range)));
@@ -826,7 +826,7 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, instant
         { date: date.format(new Date(jupiterUntil)) }) : undefined,
     },
     weekNote: businessNotes.length ? businessNotes.join(' ') : weekNote ?? (later ? fillNext(later) : undefined),
-    hora: displayHora ? { line: displayHora, leftOut: !showHora } : null,
+    hora: displayHora ? { line: displayHora, leftOut: !showHora && !nextHora } : null,
     prompts: (rule?.ask ?? ['low-moon', 'low-start', 'low-amavasya'])
       .map(prompt).filter((line): line is string => !!line),
   };
