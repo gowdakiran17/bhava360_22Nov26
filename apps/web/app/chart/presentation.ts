@@ -40,7 +40,7 @@ export function presentChart(locale: Locale, data: ChartDTO): ChartData | null {
   > = {
     Supportive: 'chartStrong',
     Steady: 'steady',
-    'Take care': 'chartGrowing',
+    'Take care': 'steady',
   };
   const placement = (p: (typeof chart.placements)[number]) => p.text ?? [
     c[`chartPlanetTheme${p.key}`],

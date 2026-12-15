@@ -38,6 +38,13 @@ function eventKind(id: LiveEvent['id']) {
 function festivalTime(event: LiveEvent, locale: Locale, timeZone: string) {
   const format = localizedDateTime(locale, { hour: 'numeric', minute: '2-digit', timeZone });
   const start = format(new Date(event.startUtc));
+  const c = catalogue(locale);
+  if (event.id === 'sankashti')
+    return c.homeSankashtiMoonrise.replace('{date}', civilDate(locale, event.date, { weekday: 'short', day: 'numeric', month: 'short' }))
+      .replace('{time}', start);
+  if ((event.id === 'datta' || event.id === 'purnima-fast') && event.endUtc)
+    return c.homeFullMoonEnds.replace('{date}', localizedDateTime(locale, { timeZone, weekday: 'short', day: 'numeric', month: 'short' })(new Date(event.endUtc)))
+      .replace('{time}', format(new Date(event.endUtc)));
   return event.endUtc ? timeRangeFormatter(locale, timeZone)({ startUtc: event.startUtc, endUtc: event.endUtc }, true) : start;
 }
 import './festivals.css';

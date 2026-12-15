@@ -298,3 +298,19 @@ it('preserves the full multi-day range across a DST change and keeps gandanta ou
     ),
   ).toBe(true);
 });
+
+it('excludes Wednesday Abhijit and keeps Durmuhurta in Asha’s December 9 overlay', () => {
+  const { windows } = engine.computeMuhurta({
+    ...query(2),
+    startUtc: '2026-12-09T01:00:00Z',
+    endUtc: '2026-12-09T12:30:00Z',
+    useAbhijit: true,
+    starVedha: [],
+    participants: [{ ...ref.people[0], timePrecision: 'known' }],
+  }).admin;
+  expect(windows.length).toBeGreaterThan(0);
+  for (const window of windows) expect(window).toMatchObject({ evidence: { abhijitDay: false } });
+  const midday = Date.parse('2026-12-09T06:30:00Z');
+  const noonWindow = windows.find(window => Date.parse(window.startUtc) <= midday && midday < Date.parse(window.endUtc));
+  expect(noonWindow).toMatchObject({ evidence: { blocked: expect.arrayContaining(['durmuhurta']) } });
+});

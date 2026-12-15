@@ -1,4 +1,4 @@
-import { catalogue, festivalNameKeys, notificationsCatalogue, type Locale } from '@bhava360/i18n';
+import { catalogue, festivalNameKeys, mergeFestivalEntries, notificationsCatalogue, type Locale } from '@bhava360/i18n';
 import type { EclipsesDTO } from '../../../api/src/consumer/eclipses';
 import type { DashaDTO } from '../../../api/src/consumer/dasha';
 import type { FestivalsDTO } from '../../../api/src/consumer/festivals';
@@ -87,7 +87,7 @@ export function noticeItems(
   const lastFestivalDay = inbox ? addDays(today, 14) : tomorrow;
   const timing = preferences.planning('reminder-timing') || 'SameDay';
   for (const feed of festivals) {
-    for (const event of feed.feed?.festivals ?? []) {
+    for (const event of mergeFestivalEntries(feed.feed?.festivals ?? [])) {
       if (event.date < firstFestivalDay || event.date > lastFestivalDay) continue;
       const group = festivalGroups[event.id];
       const timed = timing === 'Both' || timing === (event.date === today ? 'SameDay' : 'DayBefore');

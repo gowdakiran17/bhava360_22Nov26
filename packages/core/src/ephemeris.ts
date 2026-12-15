@@ -36,6 +36,7 @@ export type WesternEphemerisPort = Pick<EphemerisPort,'longitude'> &
   Partial<Pick<EphemerisPort,'solarGeometry' | 'chiron'>> & TropicalHousePort;
 export type Eclipse = {
   kind: 'solar' | 'lunar';
+  penumbral?: boolean;
   firstContactUtc: string;
   maximumUtc: string;
   lastContactUtc: string;

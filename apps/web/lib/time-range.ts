@@ -54,3 +54,21 @@ export function timeRangeFormatter(locale: Locale, timeZone: string) {
     return crossesMidnight && !dated ? copy.timeRangeNextDay.replace('{range}', range) : range;
   };
 }
+
+export function compactTimeRange(locale: Locale, timeZone: string, range: Interval) {
+  const time = localizedDateTime(locale, { timeZone, hour: 'numeric' });
+  const start = time(new Date(range.startUtc));
+  const end = time(new Date(range.endUtc));
+  const suffix = end.match(/ (AM|PM)$/)?.[0];
+  return (suffix && start.endsWith(suffix) ? start.slice(0, -suffix.length) : start) + '-' + end;
+}
+
+export function limbEndFormatter(locale: Locale, timeZone: string, nextSunriseUtc: string | null) {
+  const time = localizedDateTime(locale, { timeZone, hour: 'numeric' });
+  const date = localizedDateTime(locale, { timeZone, weekday: 'short', day: 'numeric', month: 'short' });
+  return (endUtc: string) => {
+    const end = new Date(endUtc);
+    const rounded = Math.round(+end / 60000) * 60000;
+    return time(rounded) + (nextSunriseUtc && +end >= Date.parse(nextSunriseUtc) ? ', ' + date(end) : '');
+  };
+}

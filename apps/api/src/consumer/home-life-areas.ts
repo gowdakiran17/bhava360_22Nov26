@@ -312,12 +312,17 @@ export function homeAreaDay({ options, day, today, vishti, next, locale, environ
   const leftOut = windows?.hora.find(hora =>
     preferredLords.has(hora.lord) && Date.parse(hora.startUtc) >= now &&
       day.durmuhurta.some(range => overlaps(hora, range)));
-  const hora = showHora?.hora ?? leftOut;
+  const nextHora = windows?.hora.find(item => preferredLords.has(item.lord) && Date.parse(item.endUtc) > now &&
+    ![windows.rahuKaal, ...day.durmuhurta, ...vishti].some(block => overlaps(item, block)));
+  const hora = showHora?.hora ?? nextHora ?? leftOut;
   const planet = hora && (glossaryTerm(hora.lord, locale) ?? hora.lord);
-  const displayHora = hora && planet && (showHora ? c.homeV14HoraLine
+  const earlier = hora && windows?.hora.filter(item => item.lord === hora.lord && Date.parse(item.endUtc) <= now).at(-1);
+  const displayHora = hora && planet && (earlier && (showHora || nextHora)
+    ? fill(c.homeNextHora, { planet, earlier: range(earlier), next: range(hora) })
+    : showHora || nextHora ? c.homeV14HoraLine
     .replace('{planet}', planet).replace('{range}', range(hora)).replace('{use}', c.homeV14HoraTitleRoutine)
     : c.homeV14HoraLeftOut.replace('{planet}', planet).replace('{range}', range(hora)));
-  const choghadiya = (windows?.choghadiya.day ?? []).flatMap(item => {
+  const choghadiya = (windows?.choghadiya[day.sunsetUtc && now >= Date.parse(day.sunsetUtc) ? 'night' : 'day'] ?? []).flatMap(item => {
     const label = item.label.toLowerCase() as keyof typeof popular;
     const keys = Object.hasOwn(popular, label) ? popular[label] : undefined;
     return keys ? [{ name: keys[0], label: keys[1], startUtc: item.startUtc, endUtc: item.endUtc }] : [];

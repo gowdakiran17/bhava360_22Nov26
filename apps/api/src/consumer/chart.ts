@@ -9,7 +9,7 @@ import {
   validPhrasing,
 } from '@bhava360/interpretation';
 import type { PhrasingPort } from '@bhava360/ai';
-import type { Locale } from '@bhava360/i18n';
+import { catalogue, type Locale } from '@bhava360/i18n';
 import { invalid } from './common';
 import type { HomeProfile } from './home';
 import { homePhrasing } from './home-phrasing';
@@ -42,12 +42,6 @@ const planets = [
   'Ketu',
 ] as const;
 const strengthHouses = [11, 6, 9] as const;
-const strengthWords = {
-  Supportive: 'supported',
-  Steady: 'steady',
-  'Take care': 'modest',
-} as const;
-
 const dignityTones = {
   'own-sign': 'Supportive',
   'exaltation-peak': 'Supportive',
@@ -153,13 +147,13 @@ export async function buildChart(
     );
     for (const { readingId } of signals) if (readingId) approved.add(readingId);
   }
-  function text(match?: Pick<NatalMatch, 'ruleId'>) {
+  function text(match?: Pick<NatalMatch, 'ruleId'>, accepts = (_line: string) => true) {
     if (!match || !approved.has(match.ruleId)) return null;
     return (
       homeSentences(reading('vedic', match.ruleId, locale) ?? '', locale).find(
         (line) =>
           (locale !== 'en' || /\b(?:may|can)\b/i.test(line)) &&
-          validPhrasing(line, line, locale, []),
+          validPhrasing(line, line, locale, []) && accepts(line),
       ) ?? null
     );
   }
@@ -202,6 +196,8 @@ export async function buildChart(
   const active = timeline.findIndex(contains);
   const major = timeline[active];
   const minor = major?.children?.find(contains);
+  const placementOpenings = new Set<string>();
+  const opening = (line: string) => line.split(/[,،]/, 1)[0].trim().toLocaleLowerCase(locale);
   const placements = planets.map((key) => {
     const id = key.toLowerCase() as keyof VedicFacts['grahas'];
     const p = facts.grahas[id];
@@ -213,9 +209,7 @@ export async function buildChart(
       retrograde: p.retrograde,
       activeMain: major?.lord === id,
       activeSub: minor?.lord === id,
-      text: text(
-        matches.find((m) => m.factor === 'placement' && m.evidence[0] === id),
-      ),
+      text: line,
     };
   });
   const lagna = facts.lagna ? position(facts.lagna) : null;
@@ -301,11 +295,7 @@ export async function buildChart(
       strengths: strengthHouses.map((house) => {
         const tone = strengths.houses?.[house - 1]?.tone ?? null;
         const strength =
-          tone &&
-          label(
-            'vedic/strength/user-words.yaml#labels/' + strengthWords[tone],
-            locale,
-          );
+          tone && (tone === 'Supportive' ? catalogue(locale).supportive : catalogue(locale).steady);
         const line =
           text(houseLord(house)) ??
           placements.find((p) => p.house === house && p.text)?.text ??

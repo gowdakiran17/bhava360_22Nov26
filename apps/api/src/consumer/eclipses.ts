@@ -29,7 +29,7 @@ export async function buildEclipses(
     ? cached.nextVisible : nextWeek?.nextVisible ?? null;
   const project = (event: NonNullable<typeof nextVisible>) => ({
     ...event,
-    sutak: event.visible ? {
+    sutak: event.visible && !event.penumbral ? {
       startUtc: new Date(Date.parse(event.firstContactUtc) - (event.kind === 'solar' ? 12 : 9) * 3_600_000).toISOString(),
       endUtc: event.lastContactUtc,
     } : null,

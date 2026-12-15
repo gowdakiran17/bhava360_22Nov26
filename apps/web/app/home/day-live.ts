@@ -1,7 +1,7 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { HomeDTO } from '../../../api/src/consumer/home';
 import type { PanchangDTO } from '../../../api/src/consumer/panchang';
-import { localizedDateTime, timeRangeFormatter } from '../../lib/time-range';
+import { compactTimeRange, limbEndFormatter, localizedDateTime, timeRangeFormatter } from '../../lib/time-range';
 import { liveToday } from './today-live';
 import type { DayViewModel } from './day-view';
 import type { Area } from './choice';
@@ -18,6 +18,8 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
   const city = data?.city ?? cached?.city;
   const zone = data?.timeZone ?? cached?.timeZone;
   const at = localizedDateTime(locale, { hour: 'numeric', timeZone: zone });
+  const end = limbEndFormatter(locale, zone ?? 'UTC', panchang?.nextSunriseUtc ?? null);
+  const until = (value: string) => fill(c.panUntilTime, { time: end(value) });
   const unknown = data?.timePrecision === 'unknown';
   const tithi = legacy.chips?.[0] ?? panchang?.tithi.name;
   const formatRange = zone ? timeRangeFormatter(locale, zone) : undefined;
@@ -50,17 +52,20 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
     east: c.homeV14DirEast, west: c.homeV14DirWest,
     north: c.homeV14DirNorth, south: c.homeV14DirSouth,
   } as Record<string, string>)[life?.direction?.toLowerCase() ?? ''];
+  const wednesdayNorth = direction === c.homeV14DirNorth && life?.weekday === c.homeV14WeekdayWed;
   const tiles = [
     ...(legacy.sky?.tiles.filter(tile => tile.label !== c.homeV13SunMoon) ?? (panchang ? [
-      { label: c.homeV14PanchangTithi, title: panchang.tithi.name, detail: at(new Date(panchang.tithi.endUtc)) },
-      { label: c.homeV14PanchangStar, title: panchang.nakshatra.name, detail: at(new Date(panchang.nakshatra.endUtc)) },
-      { label: c.homeV14PanchangYoga, title: panchang.yoga.name, detail: at(new Date(panchang.yoga.endUtc)) },
-      { label: c.homeV14PanchangKarana, title: panchang.karana.name, detail: at(new Date(panchang.karana.endUtc)) },
+      { label: c.homeV14PanchangTithi, title: panchang.tithi.name, detail: until(panchang.tithi.endUtc) },
+      { label: c.homeV14PanchangStar, title: panchang.nakshatra.name, detail: until(panchang.nakshatra.endUtc) },
+      { label: c.homeV14PanchangYoga, title: (panchang.sunriseYoga ?? panchang.yoga).name, detail: [until((panchang.sunriseYoga ?? panchang.yoga).endUtc), panchang.nextYoga &&
+        fill(c.panThenLimb, { name: panchang.nextYoga.name, time: end(panchang.nextYoga.endUtc) })].filter(Boolean).join(', ') },
+      { label: c.homeV14PanchangKarana, title: panchang.karana.name, detail: until(panchang.karana.endUtc) },
     ] : [])),
     ...(legacy.sky?.star && !unknown ? [{ label: c.homeV14PanchangStar, title: legacy.sky.star }] : []),
     ...(life?.weekday ? [{ label: c.homeV14PanchangWeekday, title: life.weekday }] : []),
-    ...(direction ? [{ label: c.homeV14PanchangDirection, title: fill(c.homeV14PanchangAvoidDir, { direction }),
-      detail: life?.weekday === c.homeV14WeekdayMon
+    ...(direction ? [{ label: c.homeV14PanchangDirection,
+      title: wednesdayNorth ? c.homeWednesdayNorth : fill(c.homeV14PanchangAvoidDir, { direction }),
+      detail: wednesdayNorth ? undefined : life?.weekday === c.homeV14WeekdayMon
         ? fill(c.homeV14DishaNote, { direction })
         : fill(c.homeV14PanchangTradRule, { weekday: life?.weekday ?? '' }) }] : []),
   ];
@@ -68,13 +73,13 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
     amrit: ['Amrit', 'VeryGood'], shubh: ['Shubh', 'Good'], labh: ['Labh', 'Trade'],
     char: ['Chal', 'Moving'], kaal: ['Kaal', 'Care'], rog: ['Rog', 'Care'], udveg: ['Udveg', 'Care'],
   } as const;
-  const choghadiya = life?.choghadiya ?? panchang?.windows?.choghadiya.day.flatMap(item => {
+  const choghadiya = life?.choghadiya ?? panchang?.windows?.choghadiya[localTime && panchang.sunsetUtc && Date.parse(localTime) >= Date.parse(panchang.sunsetUtc) ? 'night' : 'day'].flatMap(item => {
     const key = item.label.toLowerCase();
     if (!Object.hasOwn(names, key)) return [];
     const [name, label] = names[key as keyof typeof names];
     return [{ name, label, startUtc: item.startUtc, endUtc: item.endUtc }];
   });
-  const calendarRows = legacy.times?.full.filter(row => /^(rahu|gulika|yama|abhijit|dur\d+|vishti\d+)$/.test(row.id))
+  const calendarRows = legacy.times?.full.filter(row => /^(rahu|gulika|yama|abhijit|amrit\d+|dur\d+|vishti\d+)$/.test(row.id))
     .map(({ tone, current, range, ...row }) => row) ?? [];
   const blocked = data?.feed?.times?.durmuhurta;
   const keepClear = area && area !== 'health' && area !== 'tough' && blocked?.length === 2 && formatRange
@@ -112,6 +117,14 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
       why: lowData ? undefined : data?.feed?.why ?? undefined,
     },
     chips: tithi ? [tithi] : [],
+    moonIcon: (() => {
+      const phase = sky && localTime && Date.parse(sky.tithi.until) <= Date.parse(localTime) ? sky.nextTithi : sky?.tithi;
+      const paksha = phase?.paksha ?? panchang?.paksha;
+      const day = phase ? (phase.number - 1) % 15 + 1 : panchang?.tithi.day;
+      if (!paksha || !day) return undefined;
+      if (paksha === 'shukla') return day === 15 ? '🌕' : day === 8 ? '🌓' : day < 8 ? '🌒' : '🌔';
+      return day === 15 ? '🌑' : day === 8 ? '🌗' : day < 8 ? '🌖' : '🌘';
+    })(),
     sky: tiles.length ? { tiles } : undefined,
     periods: lowData || unknown ? undefined : legacy.periods?.map((item, index) =>
       !index && life?.season?.period ? { ...item, detail: life.season.period } : item),
@@ -126,7 +139,7 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
       ...legacy.times,
       rows: [...(timingRows?.filter(row => row.current || !row.past).slice(0, 4) ?? []),
         ...calendarRows.filter(row => ['rahu', 'yama', 'gulika'].includes(row.id))],
-      full: [...(timingRows ?? []), ...calendarRows],
+      full: [...(timingRows ?? []), ...(pause ? [pause] : []), ...calendarRows],
       bands: timingRows ?? [],
     } : undefined,
     choghadiya: choghadiya?.map(item => ({ name: item.name, label: item.label, time: at(new Date(item.startUtc)) })),

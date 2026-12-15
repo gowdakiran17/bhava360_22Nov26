@@ -45,7 +45,7 @@ test('vara follows sunrise and the four named ranges match Home, Panchang and Pl
   await expect(vara).toContainText('Saturday');
   await expect(vara).toContainText(/5 Dec .* to 6 Dec/);
   await expect(vara).toContainText('Sunday begins at sunrise');
-  for (const window of [ranges.abhijit, ranges.rahu, ranges.yamaganda, ranges.gulika])
+  for (const window of [ranges.abhijit!, ranges.rahu, ranges.yamaganda, ranges.gulika])
     await expect(page.getByText(format(window), { exact: true }).first()).toBeVisible();
   await page.goto('/panchang?lang=en&date=2026-12-06');
   await expect(vara).toContainText('Sunday');
@@ -54,11 +54,11 @@ test('vara follows sunrise and the four named ranges match Home, Panchang and Pl
   await page.goto('/?lang=en');
   await page.locator('#home-times').getByRole('button', { name: new RegExp(copy.homeFullDay) }).click();
   const full = page.getByRole('dialog', { name: copy.homeV13FullDay });
-  for (const window of [ranges.abhijit, ranges.rahu, ranges.yamaganda, ranges.gulika])
+  for (const window of [ranges.abhijit!, ranges.rahu, ranges.yamaganda, ranges.gulika])
     await expect(full.getByText(format(window), { exact: true }).first()).toBeVisible();
 
   await page.goto('/planning?lang=en');
-  for (const window of [ranges.abhijit, ranges.rahu, ranges.yamaganda, ranges.gulika])
+  for (const window of [ranges.abhijit!, ranges.rahu, ranges.yamaganda, ranges.gulika])
     await expect(page.getByText(format(window), { exact: true }).first()).toBeVisible();
 });
 

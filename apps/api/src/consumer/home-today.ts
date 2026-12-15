@@ -1,5 +1,5 @@
 import { calendarDate, localDayBounds, resolveBirth, startOfCivilDay } from '@bhava360/core';
-import type { Locale } from '@bhava360/i18n';
+import { mergeFestivalEntries, type Locale } from '@bhava360/i18n';
 import { message } from '@bhava360/interpretation';
 import type { HomeProfile } from './home';
 import { homeWindows, overlaps } from './home-precedence';
@@ -11,6 +11,13 @@ import { getConsumerTodayFacts, getVedicEngine } from './runtime';
 
 type Today = Awaited<ReturnType<typeof getConsumerTodayFacts>>['today'];
 type Range = { startUtc: string; endUtc: string };
+export function homeDayTone(today: Today): 'Supportive' | 'Steady' | 'Take care' {
+  const point = Date.parse(today.convention.anchorUtc);
+  const segment = today.segments.find(row => Date.parse(row.startUtc) <= point && point < Date.parse(row.endUtc));
+  if (segment?.chandrashtama) return 'Take care';
+  if (segment?.taraDirection !== 'support') return 'Steady';
+  return segment.chandraDirection === 'support' ? 'Supportive' : 'Steady';
+}
 export function publicSegments(segments: Today['segments']) {
   return segments.map(({ startUtc, endUtc, taraDirection, chandraDirection, chandrashtama }) =>
     ({ startUtc, endUtc, taraDirection, chandraDirection, chandrashtama }));
@@ -114,9 +121,9 @@ export async function homeTodayCalendar(
   return {
     nextStartDay, nextGoGently,
     todayFestivals: festivalRows.filter(row => row.date === localDate),
-    upcomingFestivals: festivalRows.filter(row => row.date > localDate &&
-      ['ekadashi', 'utpanna', 'mokshada', 'amavasya', 'vinayaka', 'sankashti', 'sankranti', 'dhanu'].includes(row.id)),
+    upcomingFestivals: mergeFestivalEntries(festivalRows.filter(row => row.date > localDate &&
+      ['ekadashi', 'utpanna', 'mokshada', 'amavasya', 'vinayaka', 'sankashti', 'sankranti', 'dhanu', 'datta', 'purnima-fast', 'masik-shivaratri'].includes(row.id))),
     todayYogas: yogas.filter(row => row.date === localDate),
-    nextVisible: visible ? { kind: visible.kind, maximumUtc: visible.maximumUtc } : null,
+    nextVisible: visible ? { kind: visible.kind, maximumUtc: visible.maximumUtc, penumbral: visible.penumbral } : null,
   };
 }

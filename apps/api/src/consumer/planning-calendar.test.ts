@@ -44,11 +44,11 @@ it('returns dated yoga overlaps and limits travel work to two days per call', as
   expect(travel.feed).toMatchObject({ view: 'travel', days: [{ date: december }, { date: '2026-12-04' }], next: '2026-12-05' });
 });
 
-it('includes a sutak interval only when the eclipse is visible', async () => {
+it('includes a sutak interval for visible eclipses with umbral contact', async () => {
   const result = await buildEclipses(asha, true, 'test', december, now);
   expect(result.feed?.events).toHaveLength(4);
   for (const event of result.feed?.events ?? []) {
-    if (!event.visible) expect(event.sutak).toBeNull();
+    if (!event.visible || event.penumbral) expect(event.sutak).toBeNull();
     else expect(Date.parse(event.firstContactUtc) - Date.parse(event.sutak!.startUtc))
       .toBe((event.kind === 'solar' ? 12 : 9) * 3_600_000);
   }

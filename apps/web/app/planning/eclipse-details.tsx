@@ -52,7 +52,7 @@ export function EclipseDetails({ locale, profileId }: { locale: Locale; profileI
       <small>{c.planningEclipseNote}</small>
       <p>{event.visible ? c.panEclipseVisible : c.panEclipseNotVisible}</p>
       <p>{range({ startUtc: event.firstContactUtc, endUtc: event.lastContactUtc }, 'always')}</p>
-      <p>{c.panEclipseMaximum.replace('{time}', format(new Date(event.maximumUtc)))}</p>
+      {!event.penumbral && <p>{c.panEclipseMaximum.replace('{time}', format(new Date(event.maximumUtc)))}</p>}
       {event.sutak && <p>{c.panEclipseSutak.replace('{times}', range(event.sutak, 'always'))}</p>}
     </Card></div>)}
     <Card title={c.planningEclipseTradition}><p>{c.planningEclipseTraditionCopy}</p></Card>
