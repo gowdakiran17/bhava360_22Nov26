@@ -1,4 +1,6 @@
 import type { PoolClient } from 'pg';
+import type { Locale } from '@bhava360/i18n';
+import { decodeAskMessage } from './ask-history-content';
 import { calendarDate } from '@bhava360/core';
 import { askDailyUsage, type AskDailyUsage } from './ask-route';
 import { askInstant } from './ask';
@@ -10,7 +12,7 @@ import type { HomeProfile } from './home';
 const json = (value: unknown) => Response.json(value, { headers: { 'cache-control': 'no-store' } });
 
 type Session = { user_id: string; active_profile_id: string | null; locale: string };
-type HistoryQuestion = { threadId: string; id: string; body: string; createdAt: string };
+type HistoryQuestion = { threadId: string; id: string; body: string; createdAt: string; locale?: Locale };
 type HistoryMessage = Omit<HistoryQuestion, 'threadId'> & { speaker: 'user' | 'assistant' };
 export type AskHistory = { profileId: string; questions: HistoryQuestion[]; daily?: AskDailyUsage };
 export type AskHistoryThread = { profileId: string; messages: HistoryMessage[] };
@@ -79,7 +81,7 @@ export async function askExtras(
           WHERE thread_id=$1 AND body<>'' ORDER BY created_at,id`,
         [id],
       );
-      return json({ profileId, messages: rows });
+      return json({ profileId, messages: rows.map(row => ({ ...row, ...decodeAskMessage(row.body) })) });
     }
     const { rows } = await db.query<HistoryQuestion>(
       `SELECT t.id AS "threadId", m.id,m.body,m.created_at AS "createdAt"
@@ -87,8 +89,9 @@ export async function askExtras(
         WHERE t.profile_id=$1 AND m.speaker='user' AND m.body<>'' ORDER BY m.created_at DESC,m.id DESC LIMIT 20`,
       [profileId],
     );
-    if (url.searchParams.get('usage') !== '1') return json({ profileId, questions: rows });
-    return json({ profileId, questions: rows, daily: await askDailyUsage(db, userId) });
+    const questions = rows.map(row => ({ ...row, ...decodeAskMessage(row.body) }));
+    if (url.searchParams.get('usage') !== '1') return json({ profileId, questions });
+    return json({ profileId, questions, daily: await askDailyUsage(db, userId) });
   }
 
   if (route === 'feedback' && req.method === 'POST') {

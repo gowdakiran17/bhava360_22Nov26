@@ -10,7 +10,7 @@ import { catalogue } from '../packages/i18n/src';
 const folder = 'artifacts/screens/S09';
 const plan = '/planning/new-clothes';
 const panchang = plan + '/panchang';
-const gallery = '/dev/gallery/new-clothes';
+const gallery = galleryOrigin + '/dev/gallery/new-clothes';
 const galleryPanchang = gallery + '?view=panchang';
 const maybe = galleryPanchang + '&day=2026-12-09';
 const liveFolder = 'artifacts/screens/LIVE-08';

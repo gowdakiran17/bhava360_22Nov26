@@ -125,15 +125,16 @@ function MarsCheck({ c, people, mars, onAction }: {
 }) {
   const heading = c.compatMars;
   const demo = people.some(person => person.mars);
-  const title = demo ? c.compatManglik : c.compatAdditionalCheck;
+  const title = c.compatMarsKuja;
+  const band: Chip = { tone: 'calm', label: c.steady };
   return (
     <section className="compat-section" aria-labelledby="compat-mars">
       <h2 id="compat-mars">{heading}</h2>
       <div className="compat-card compat-mars">
-        <button type="button" className="compat-mars-heading" onClick={() => onAction(title, { band: mars?.band, summary: mars?.together })}>
+        <button type="button" className="compat-mars-heading" onClick={() => onAction(title, { band, summary: mars?.together })}>
           <span className="compat-mars-icon">{mars ? <MarsIcon /> : <GlyphIcon name="lockx" size={18} />}</span>
           <strong>{title}</strong>
-          {mars && <Band tone={mars.band.tone}>{mars.band.label}</Band>}
+          <Band tone={band.tone}>{band.label}</Band>
         </button>
         {demo && people.map((profile, index) => (
           <div key={profile.id} className="compat-mars-person">

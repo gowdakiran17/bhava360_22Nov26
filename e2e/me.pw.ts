@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
@@ -17,7 +18,7 @@ for (const locale of ['en', 'kn'] as const) {
       });
       await page.addInitScript((value) => localStorage.setItem('bhava-theme', value), theme);
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-      await page.goto('/dev/gallery?screen=me&lang=' + locale);
+      await page.goto(galleryOrigin + '/dev/gallery?screen=me&lang=' + locale);
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator('main')).toHaveAttribute('lang', locale);
       await expect(page.getByRole('heading', { name: 'Asha', exact: true })).toBeVisible();
@@ -71,7 +72,7 @@ test('Me gallery actions and language remain local', async ({ page }) => {
       requests.push(`${request.method()} ${new URL(request.url()).pathname} ${request.postData() ?? ''}`);
     }
   });
-  await page.goto('/dev/gallery?screen=me&lang=en');
+  await page.goto(galleryOrigin + '/dev/gallery?screen=me&lang=en');
 
   for (const [trigger, title] of [
     [c.meEditBirth, c.meEditBirth],

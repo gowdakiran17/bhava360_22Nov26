@@ -1,3 +1,4 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir } from 'node:fs/promises';
@@ -16,7 +17,7 @@ for (const locale of ['en', 'kn'] as const) {
     }) => {
       const c = catalogue(locale);
       await page.emulateMedia({ colorScheme: theme });
-      await page.goto('/dev/gallery?screen=more&lang=' + locale);
+      await page.goto(galleryOrigin + '/dev/gallery?screen=more&lang=' + locale);
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
       await expect(page.locator('html')).toHaveCSS('color-scheme', theme);
@@ -65,7 +66,7 @@ test('More links to reports and opens local help and about sheets', async ({
       requests.push(request.method() + ' ' + new URL(request.url()).pathname);
     }
   });
-  await page.goto('/dev/gallery?screen=more');
+  await page.goto(galleryOrigin + '/dev/gallery?screen=more');
   await expect(
     page.getByRole('link', { name: c.moreAskBhava }),
   ).toHaveAttribute('href', '/ask');

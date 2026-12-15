@@ -1,10 +1,11 @@
+import { galleryOrigin } from './fixtures/gallery';
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { catalogue } from '../packages/i18n/src';
 
 const dir = 'artifacts/screens/S15';
-const root = '/dev/gallery/planning/festivals';
+const root = galleryOrigin + '/dev/gallery/planning/festivals';
 
 test.beforeAll(() => mkdir(dir, { recursive: true }));
 

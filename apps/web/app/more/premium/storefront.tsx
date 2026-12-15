@@ -20,6 +20,7 @@ export function Storefront({ screen, locale, monthly = false, reading, live, acc
   const copy = decisionsPremiumCatalogue(locale);
   const [plan, setPlan] = useState<'yearly' | 'monthly'>(monthly ? 'monthly' : 'yearly');
   const [confirm, setConfirm] = useState(false);
+  const [sampleConfirmed, setSampleConfirmed] = useState(false);
   const price = premiumPrices(locale);
   const href = (path: string) => path + (path.includes('?') ? '&' : '?') + 'lang=' + locale;
   const root = '/more/premium';
@@ -30,9 +31,9 @@ export function Storefront({ screen, locale, monthly = false, reading, live, acc
   const title = screen === 'preview' ? t['premium-preview.title'] : copy.dpPremium;
   const [lead, emphasis, tail] = t['premium.3'].split('*');
 
-  return <AccountScreen title={title} locale={locale} back={screen === 'hub' ? '/more' : root}>
-    {account}
-    {screen === 'hub' && <>
+  return <AccountScreen title={title} locale={locale} back={screen === 'hub' && !sampleConfirmed ? '/more' : root}>
+    {!sampleConfirmed && account}
+    {screen === 'hub' && !sampleConfirmed && <>
       <section className="account-hero">
         <small>{t['premium.1']} · {t['premium.2']}</small>
         <h2>{lead}{emphasis && <em>{emphasis}</em>}{tail}</h2>
@@ -58,7 +59,10 @@ export function Storefront({ screen, locale, monthly = false, reading, live, acc
           <dt>{t['premium-confirm.3']}</dt><dd>{date}</dd>
         </dl>
         <AccountNotice title={t['premium-confirm.4']}>{t['premium-confirm.5']}</AccountNotice>
-        <AccountLinkButton href={href(root + '/success' + planQuery)}>{t['premium-confirm.6']}</AccountLinkButton>
+        <Button onClick={() => {
+          setConfirm(false);
+          setSampleConfirmed(true);
+        }}>{t['premium-confirm.6']}</Button>
       </Sheet>
     </>}
     {screen === 'preview' && <>
