@@ -67,6 +67,8 @@ test('City check reads the active synthetic profile in three languages', async (
     expect(dev.id).toBeTruthy();
   } finally {
     lines.close();
-    fixture.kill('SIGTERM');
+    // EOF lets home-server stop Next before it shuts down embedded Postgres.
+    fixture.stdin.end();
+    if (fixture.exitCode === null && fixture.signalCode === null) await once(fixture, 'exit');
   }
 });

@@ -67,7 +67,13 @@ test('reviews Account, Premium and Legal in both themes on a synthetic account',
     expect(switched.ok()).toBe(true);
 
     const en = accountPremiumCopy.en;
+    await page.route('**/consumer/sessions', route => route.fulfill({ status: 503 }), { times: 1 });
     await page.goto('/more/me?view=devices&lang=en');
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText(catalogue('en').homeV15Unavailable);
+    const sessions = page.waitForResponse(response => response.url().endsWith('/consumer/sessions') &&
+      response.request().method() === 'GET');
+    await page.getByRole('button', { name: catalogue('en').homeLiveRetry }).click();
+    expect((await sessions).status()).toBe(200);
     await expect(page.getByRole('heading', { name: en['sessions.current'] })).toBeVisible();
     await page.goto('/more/me?view=notifications&lang=en');
     const morning = page.getByRole('switch', { name: /Morning summary/ });

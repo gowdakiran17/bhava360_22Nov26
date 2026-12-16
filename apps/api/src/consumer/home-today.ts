@@ -11,13 +11,6 @@ import { getConsumerTodayFacts, getVedicEngine } from './runtime';
 
 type Today = Awaited<ReturnType<typeof getConsumerTodayFacts>>['today'];
 type Range = { startUtc: string; endUtc: string };
-export function homeDayTone(today: Today): 'Supportive' | 'Steady' | 'Take care' {
-  const point = Date.parse(today.convention.anchorUtc);
-  const segment = today.segments.find(row => Date.parse(row.startUtc) <= point && point < Date.parse(row.endUtc));
-  if (segment?.chandrashtama) return 'Take care';
-  if (segment?.taraDirection !== 'support') return 'Steady';
-  return segment.chandraDirection === 'support' ? 'Supportive' : 'Steady';
-}
 export function publicSegments(segments: Today['segments']) {
   return segments.map(({ startUtc, endUtc, taraDirection, chandraDirection, chandrashtama }) =>
     ({ startUtc, endUtc, taraDirection, chandraDirection, chandrashtama }));

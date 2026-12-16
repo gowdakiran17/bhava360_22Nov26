@@ -24,7 +24,7 @@ export function ActiveSessions({ locale, offline }: { locale: Locale; offline?: 
     return () => controller.abort();
   }, [locale, offline, retry]);
   if (offline) return null;
-  if (failed) return <Button onClick={() => setRetry(n => n + 1)}>{c.homeLiveRetry}</Button>;
+  if (failed) return <Card><p role="alert">{c.homeV15Unavailable}</p><Button onClick={() => setRetry(n => n + 1)}>{c.homeLiveRetry}</Button></Card>;
   if (!rows) return <p role="status">{c.loadingContent}</p>;
   const format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
   return <>{rows.map(({ current, expires }, index) => <Card key={index}>

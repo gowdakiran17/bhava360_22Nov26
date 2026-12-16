@@ -112,19 +112,20 @@ export function useAccount(locale: Locale, withBirthCity = false) {
 
   async function mutate(
     operation: (signal: AbortSignal) => Promise<void>,
-    fallback = view.locale,
+    languageChange?: Locale,
   ) {
     if (mutation.current) return;
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
     mutation.current = true;
-    setView((previous) => ({ ...previous, status: 'loading', active: null, city: undefined }));
+    // Keep language controls mounted so another choice can queue during the PATCH.
+    if (!languageChange) setView((previous) => ({ ...previous, status: 'loading', active: null, city: undefined }));
     try {
       await operation(controller.signal);
     } catch (error) {
       if (!controller.signal.aborted) {
-        setView(initial(fallback, error instanceof ConsumerError && error.status === 401
+        setView(initial(languageChange ?? view.locale, error instanceof ConsumerError && error.status === 401
           ? 'signed-out' : 'error'));
       }
     } finally {

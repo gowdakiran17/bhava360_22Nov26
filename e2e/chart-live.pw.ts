@@ -193,7 +193,7 @@ test('live Chart uses the engine through the proxy and rejects an older profile 
       .click();
     await expect.poll(() => requests).toBeGreaterThanOrEqual(2);
     await expect(page.locator('.planet-list')).toHaveCount(0);
-    await expect(page.locator('.state-loading-chart')).toBeVisible();
+    await expect(page.getByRole('status', { name: c.chartBirth }).filter({ hasText: c.loadingContent })).toBeVisible();
     await expect(page.getByRole('main')).not.toContainText(c.chartBorn);
     releaseOldResponse?.();
 
