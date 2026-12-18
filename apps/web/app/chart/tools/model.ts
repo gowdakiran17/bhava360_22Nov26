@@ -30,7 +30,7 @@ export function chartToolDisplay(view: ToolView, data: ToolData[ToolView], local
     case 'reading': return { title, rows: (data as ToolData['reading']).map(p => ({
       key: p.planet,
       title: [name(p.planet), c[`chart${signs[p.sign - 1]}`], p.house && houseLabel(c, p.house)].filter(Boolean).join(' · '),
-      line: p.line ?? c.comingSoon,
+      line: p.line ?? c.chartReadingUnavailable,
     })) };
     case 'yogas': return { title, intro: t.yogasIntro, foot: t.yogasFoot, rows: (data as ToolData['yogas']).map(row => ({
       key: row.kind, title: t[row.kind], label: c.supportive, tone: 'supported',
@@ -44,7 +44,7 @@ export function chartToolDisplay(view: ToolView, data: ToolData[ToolView], local
         rows: source.filter(row => row.kind !== 'sunKetu' || (row.present && row.house)).map(row => ({
           key: row.kind,
           title: row.kind === 'sunKetu' ? t.sunKetu.replace('{house}', ordinal(c, row.house!)) : t[row.kind],
-          line: row.present === null ? c.comingSoon : !row.present ? t.absentLine
+          line: row.present === null ? c.chartReadingUnavailable : !row.present ? t.absentLine
             : row.kind === 'sunKetu' ? t.pitruLine : t.patternNote,
           label: row.present === null ? undefined : row.present ? t.note : t.absent,
           tone: row.present === false ? 'supported' : 'steady',
@@ -73,7 +73,7 @@ export function chartToolLinks(locale: Locale, period?: string) {
       ['/chart', c.chartCenter, t.birthCaption, 'career'],
       ['/chart/reading', c.datesLiveReading, t.readingCaption, 'learning'],
       ['/chart/details', c.moreLaneHouses, t.housesCaption, 'family-home'],
-      ['/chart/dasha', t.periods, period ?? c.comingSoon, 'money'],
+      ['/chart/dasha', t.periods, period ?? c.chartReadingUnavailable, 'money'],
       ['/chart/yogas', t.yogas, t.patterns, 'love-marriage'],
       ['/chart/transits', c.homeV13Transits, t.transitCaption, 'health'],
     ] as const,

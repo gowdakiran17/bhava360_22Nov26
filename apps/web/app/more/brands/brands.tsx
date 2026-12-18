@@ -125,7 +125,7 @@ function Person({ t, act, person }: {
         <div title={[person.localBirth, person.city].filter(Boolean).join(' · ') || undefined}>
           <strong>{person.profileLabel}</strong><span>{person.birthStar}</span>
         </div>
-        <ActionButton act={act} icon="swap" label={t('brandsSwitch')} />
+        <ActionButton act={act} icon="swap" label={t('brandsSwitchProfile')} />
       </div>
       <div className="brands-person-help">
         {person.birthStar && <p>{t('brandsBirthStarHelp')}</p>}

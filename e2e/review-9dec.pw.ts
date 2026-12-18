@@ -90,12 +90,14 @@ for (const locale of locales) {
       });
 
       test('tab reaches controls above the floating navigation', async ({ page }) => {
+        test.setTimeout(120000);
         await consumer(page, locale);
         await page.addInitScript(() => localStorage.setItem('bhava360.home.areas.asha',
           JSON.stringify({ areas: ['work'], topics: [] })));
         const routes: [string, string[]][] = [
           ['/', ['.home-story .chips button', '#home-times button']],
           ['/chart', ['.kundali-grid button', '.chart-tool-list a']],
+          ['/chart/divisional', ['.chart-chips button']],
           ['/more/me', ['#me-reminders [role=switch]']],
           ['/planning', ['.plan-activities button']],
           ['/more/me/family?manage=1', ['#family-profile-form select:nth-of-type(1)']],

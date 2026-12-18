@@ -69,7 +69,7 @@ for (const [locale, theme] of [['en', 'light'], ['kn', 'dark'], ['hi', 'light']]
     await expect(page.getByText(text('brandsBirthStarHelp'), { exact: true })).toBeVisible();
     await expect(page.getByText(text('brandsSwitchHelp'), { exact: true })).toBeVisible();
     await capture(page, 'brands-' + locale + '-' + theme);
-    await page.getByRole('button', { name: text('brandsSwitch'), exact: true }).click();
+    await page.getByRole('button', { name: text('brandsSwitchProfile'), exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
   });
 }
@@ -95,7 +95,7 @@ for (const theme of ['light', 'dark'] as const) {
     sendChart();
     await expect(page).toHaveURL(/\/chart/);
     const card = page.getByTestId('Skeleton').first();
-    await expect(card.getByText(c.loadingContent, { exact: true })).toBeVisible();
+    await expect(card.getByText(c.statePlacing, { exact: true })).toBeVisible();
     await page.clock.fastForward(5_100);
     await expect(card.getByText(c.stillLoading, { exact: true })).toBeVisible();
     await capture(page, 'chart-loading-' + theme);
@@ -112,17 +112,20 @@ for (const theme of ['light', 'dark'] as const) {
     await signIn(page, 'en');
     const c = catalogue('en');
     const ready = await hold(page, '**/consumer/session', route => route.request().method() === 'PATCH');
+    const account = await hold(page, '**/consumer/session?device=1');
     await page.evaluate(() => localStorage.clear());
-    await page.goto('/more/me?lang=en');
-    const kannada = page.getByRole('radio', { name: catalogue('en').kannada });
-    const hindi = page.getByRole('radio', { name: c.hindi });
+    await page.goto('/more?lang=en');
+    await expect(page.getByText(c.loadingContent, { exact: true })).toBeVisible();
+    const kannada = page.getByRole('button', { name: catalogue('en').kannada });
+    const hindi = page.getByRole('button', { name: c.hindi });
     await kannada.click();
-    await expect(kannada).toBeChecked();
+    await expect(kannada).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText(c.changingLanguage, { exact: true })).toBeVisible();
     await hindi.click();
-    await expect(hindi).toBeChecked();
+    await expect(hindi).toHaveAttribute('aria-pressed', 'true');
     await capture(page, 'language-' + theme);
     ready();
+    account();
     await expect(page.locator('main')).toHaveAttribute('lang', 'hi');
     await expect(page.getByText(catalogue('hi').changingLanguage, { exact: true })).toHaveCount(0);
     await page.reload();

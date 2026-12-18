@@ -8,7 +8,7 @@ import type { DecisionResponse } from '../../../../api/src/consumer/decisions';
 import { PlanningFeedState, PlanningProfileSwitch, usePlanningProfile } from '../live-profile';
 import { Hub, NumberCheck, Orb } from './screens';
 import { LiveCity } from './city/live';
-import { HouseCheck, HouseResult } from './house/view';
+import { HouseCheck } from './house/view';
 import { DeliveryDays } from './vehicle/delivery';
 
 const root = '/planning/decisions';
@@ -57,8 +57,8 @@ export function Decisions({ locale, screen }: { locale: Locale; screen: keyof ty
           profileId={live.active} datesHref={href('/planning/dates')}
           selection={citySelection} setSelection={setCitySelection} />}
         {screen === 'hub' && <Hub key={live.active} locale={locale} href={href} datesHref={datesHref} access={access} profileId={live.active} />}
-        {screen === 'house' && <HouseCheck key={live.active} locale={locale} resultHref={href(root + '/house/result')} />}
-        {screen === 'result' && <HouseResult locale={locale} datesHref={datesHref('griha-pravesha')} />}
+        {(screen === 'house' || screen === 'result') && live.active &&
+          <HouseCheck key={live.active + locale} profileId={live.active} locale={locale} />}
         {screen === 'vehicle' && <div className="decisions-cards">
           <Card title={c.planningVehicleBrand}>
             <p>{c.planningVehicleBrandDetail}</p>
@@ -66,8 +66,8 @@ export function Decisions({ locale, screen }: { locale: Locale; screen: keyof ty
           </Card>
           <Card title={c.planningVehicleDay}>
             <p>{c.planningVehicleDayDetail}</p>
-            {profile ? <DeliveryDays key={profile.id} profileId={profile.id} locale={locale} /> : <p>{c.comingSoon}</p>}
-            <a className="decisions-action" href={datesHref('vehicle-purchase')}>{c.datesTitle}</a>
+            {profile ? <DeliveryDays key={profile.id} profileId={profile.id} locale={locale} /> : <p>{c.addProfile}</p>}
+            <a className="decisions-action" href={datesHref('vehicle-purchase')}>{c.datesVehicleCopy}</a>
           </Card>
         </div>}
         {(screen === 'mobile' || screen === 'vehicle') && (access === 'enabled' && live.active

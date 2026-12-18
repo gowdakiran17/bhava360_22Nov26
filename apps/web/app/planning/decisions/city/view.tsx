@@ -32,7 +32,7 @@ export function CityView({ locale, input, result, datesHref }: {
             {result.sameSign && <p>{c.planningCitySameSign.replace('{sign}', result.sameSign)}</p>}
             {result.reading.map(line => <p key={line}>{line}</p>)}
           </>
-          : <p>{c.comingSoon}</p>}
+          : <p>{c.readingMissing}</p>}
     </Card>
     <a className="city-moving-link" href={datesHref}>{c.planningCityMovingDate}</a>
   </div>;

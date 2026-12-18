@@ -97,6 +97,7 @@ test('tab history, settings, signed-out language persistence and sheets', async 
   await expect(page.getByRole('heading', { name: 'Clear guidance for your day' })).toBeVisible();
   await page.goto('/?lang=en');
   const nav = page.getByRole('navigation');
+  await page.waitForLoadState('networkidle');
   await nav.getByRole('link', { name: 'Your Chart' }).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/chart\?lang=en$/);
@@ -104,16 +105,15 @@ test('tab history, settings, signed-out language persistence and sheets', async 
   await expect(page).toHaveURL(/\/more\?lang=en$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/chart\?lang=en$/);
-  await page.goto('/more/me?view=settings&lang=en');
-  for (const [name, code, language] of [
-    [catalogue('en').kannada, 'kn', catalogue('en').peopleLanguage],
-    [catalogue('kn').hindi, 'hi', catalogue('kn').peopleLanguage],
+  await page.goto('/more?lang=en');
+  for (const [name, code] of [
+    [catalogue('en').kannada, 'kn'],
+    [catalogue('kn').hindi, 'hi'],
   ]) {
-    await page.getByRole('button', { name: language }).click();
     const patch = page.waitForRequest(
       (r) => r.url().endsWith('/consumer/session') && r.method() === 'PATCH',
     );
-    await page.getByRole('radio', { name, exact: true }).click();
+    await page.getByRole('button', { name, exact: true }).click();
     expect((await patch).postDataJSON()).toEqual({ locale: code });
     await expect(page.locator('html')).toHaveAttribute('lang', code);
     await page.reload();
@@ -122,14 +122,11 @@ test('tab history, settings, signed-out language persistence and sheets', async 
       (await context.cookies()).find((c) => c.name === 'bhava-lang')?.value,
     ).toBe(code);
   }
-  await page.getByRole('button', { name: catalogue('hi').peopleLanguage }).click();
-  await page.getByRole('radio', { name: catalogue('hi').english, exact: true }).click();
+  await page.getByRole('button', { name: catalogue('hi').english, exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await page.getByRole('button', { name: catalogue('en').meTheme }).click();
-  await page.getByRole('radio', { name: /^Dark/ }).click();
+  await page.getByRole('radio', { name: 'Dark', exact: true }).check();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.goto('/more?lang=en');
   await page.getByRole('button', { name: catalogue('en').toolsHelp }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('You can manage profiles, reminders and privacy choices in Me.');

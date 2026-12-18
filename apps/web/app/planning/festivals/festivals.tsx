@@ -284,7 +284,8 @@ function SavedReminder({ profile, id, label }: { profile?: string | null; id: st
   return <Toggle label={label} checked={checked} change={toggle} />;
 }
 
-function Reminders({ t, soon, sample, city, pending, profile, calendarProfile, setCalendarProfile, switchProfile, copy }: {
+function Reminders({ t, soon, sample, data, locale, city, pending, profile, calendarProfile, setCalendarProfile, switchProfile, copy }: {
+  data?: FestivalsDTO | null; locale: Locale;
   t: Text; soon: (title: string) => void; sample?: FestivalSample; city?: string; pending: string;
   copy: Copy; profile?: string | null; calendarProfile?: string; setCalendarProfile?: (profile: string) => void; switchProfile: () => void;
 }) {
@@ -293,6 +294,8 @@ function Reminders({ t, soon, sample, city, pending, profile, calendarProfile, s
   );
   const [sampleTiming, setSampleTiming] = useState<FestivalKey>('DayBefore');
   const [savedTiming, saveTiming] = usePlanningPreference(profile, 'reminder-timing', 'SameDay');
+  const upcoming = data?.profileId === profile && data?.feed
+    ? festivalList(data.feed.festivals).filter(event => event.date >= data.localDate) : [];
   const timing = sample ? sampleTiming : savedTiming;
   return (
     <>
@@ -316,6 +319,21 @@ function Reminders({ t, soon, sample, city, pending, profile, calendarProfile, s
         ))}
       </ul>
       <section className="festivals-section">
+        {upcoming.length > 0 && <>
+          <h2>{copy.homeUpcoming}</h2>
+          <ul className="festivals-panel festivals-list festivals-reminder-list">
+            {upcoming.map(event => {
+              const title = t(festivalNameKeys[event.id]);
+              const date = civilDate(locale, event.date, { weekday: 'short', day: 'numeric', month: 'long' });
+              const id = event.id + ':' + event.date;
+              return <li key={id} className="festivals-row">
+                <GlyphIcon name="calday" size={17} />
+                <span><strong>{title}</strong><span className="festivals-description">{date}</span></span>
+                <SavedReminder profile={profile} id={id} label={title + ' · ' + date} />
+              </li>;
+            })}
+          </ul>
+        </>}
         <h2 id="festivals-timing">{t('Timing')}</h2>
         <div className="festivals-options" role="group" aria-labelledby="festivals-timing">
           {(['DayBefore', 'SameDay', 'Both'] as const).map((option) => (
@@ -582,7 +600,7 @@ export function Festivals({
       <div className="festivals-content">
         {live && <PlanningFeedState locale={locale} live={live} />}
         {(!live || live.status === 'ready' || (live.status === 'empty' && live.active)) && (reminders ? (
-          <Reminders copy={c} t={t} soon={soon} sample={sample} city={live?.data?.city} pending={c.panReminderDevice} profile={live?.active} calendarProfile={calendarProfile}
+          <Reminders locale={locale} data={live?.data} copy={c} t={t} soon={soon} sample={sample} city={live?.data?.city} pending={c.panReminderDevice} profile={live?.active} calendarProfile={calendarProfile}
             setCalendarProfile={setCalendarProfile} switchProfile={() => setProfilesOpen(true)} />
         ) : (
           <Month

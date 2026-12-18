@@ -297,7 +297,7 @@ export function SignIn({
               <input type="email" autoComplete="email" value={email} disabled={busy} maxLength={254}
                 placeholder={t('sign-in-email.5')} onChange={(event) => { setEmail(event.target.value); setError(''); }} />
             </label>
-            {!testMode && <Card title={c['admin.comingSoon']}><p>{t('sign-in-email.6')}</p></Card>}
+            {!testMode && <Card title={c.unavailable}><p>{t('sign-in-email.6')}</p></Card>}
           </>
         )}
         {codeStep && <button className="onboarding-text-button" type="button" onClick={requestCode}

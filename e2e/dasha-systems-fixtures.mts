@@ -11,7 +11,7 @@ const fixtures = [
 ] as const;
 
 const data = await Promise.all(fixtures.map(async profile => Object.fromEntries(
-  await Promise.all(['vimshottari', 'yogini', 'chara', 'ashtottari'].map(async system => [
+  await Promise.all(['vimshottari', 'yogini', 'chara', 'ashtottari', 'narayana'].map(async system => [
     system, await buildDasha(profile, 'en', new Set(), true, 'test', date, undefined, undefined, system),
   ] as const)),
 )));

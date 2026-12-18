@@ -150,13 +150,13 @@ function SaturnAhead({ c, live, toolCopy: t }: {
   return <>
     {following
       ? <Hero stamp={following.stamp} title={t.easier}>{following.intro} {t.saturnEasier}</Hero>
-      : <Hero stamp={c.transitsAhead} title={c.transitsAheadHeading}>{live && c.comingSoon}</Hero>}
+      : <Hero stamp={c.transitsAhead} title={c.transitsAheadHeading}>{live && c.transitsEndsCopy}</Hero>}
     {live && <section className="transits-group">
       <h2>{t.whatChanges}</h2>
       <ul className="transits-card">{following ? <>
         <li className="transits-row"><span><strong>{t.effort}</strong><small>{t.effortLine}</small></span></li>
         <li className="transits-row"><span><strong>{t.siblings}</strong><small>{t.siblingsLine}</small></span></li>
-      </> : <li className="transits-row">{c.comingSoon}</li>}</ul>
+      </> : <li className="transits-row">{c.transitsLiveNextPhase + " · " + c.transitsFourthCopy}</li>}</ul>
     </section>}
     <section className="transits-group">
       <ol className="transits-card transits-steps">
@@ -206,7 +206,7 @@ export function Transits({ locale, view, preserveLocale = false, sample = false,
       {!sample && <ChartOffline locale={locale} />}
       {!sample && !live && <ChartFeedStatus locale={locale} title={title} {...state} />}
       {(sample || live) && view === 'sky' && <>
-        {sample ? <Hero stamp={<time dateTime={live?.instantUtc ?? '2026-12-03T09:40:00+05:30'}>{c.transitsSkyStamp}</time>} title={c.transitsSkyHeading}>{c.transitsSkyIntro}</Hero> : <p>{live?.skyIntro ?? c.comingSoon}</p>}
+        {sample ? <Hero stamp={<time dateTime={live?.instantUtc ?? '2026-12-03T09:40:00+05:30'}>{c.transitsSkyStamp}</time>} title={c.transitsSkyHeading}>{c.transitsSkyIntro}</Hero> : <p>{live?.skyIntro ?? c.transitsSkyIntro}</p>}
         <a className="transits-card transits-row transits-entry" href={href(root + '/sade-sati')}>
           <Icon glyph="clock" tone="current" />
           <span><strong>{c.transitsLastEntry}</strong><small>{c.transitsLastEntryCopy}</small></span>
@@ -215,7 +215,7 @@ export function Transits({ locale, view, preserveLocale = false, sample = false,
         {sample ? <Movers c={c} group="slow" openMove={() => setMoveOpen(true)} /> : <ul className="transits-card">
           {live?.highlights.map(row => <li key={row.body}><div className="transits-row">
             <Icon glyph={row.body === 'moon' ? 'moon' : 'orbit'} />
-            <span><strong>{row.title}</strong><small>{row.text ?? c.comingSoon}</small></span>
+            <span><strong>{row.title}</strong><small>{row.text ?? c.chartReadingUnavailable}</small></span>
             {row.label && <b className="transits-pill">{row.label}</b>}
           </div></li>)}
         </ul>}

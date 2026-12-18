@@ -116,6 +116,54 @@ export function FeedbackForm({ locale }: { locale: Locale }) {
   );
 }
 
+export function Preferences({ locale, pendingLocale, changeLocale }: {
+  locale: Locale; pendingLocale?: Locale; changeLocale: (locale: Locale) => void;
+}) {
+  const c = catalogue(locale);
+  return <>
+    <section className="more-preferences" aria-labelledby="more-language">
+      <h2 className="more-section-heading" id="more-language">
+        {c.settingsLanguage}
+      </h2>
+      <div className="more-language">
+        {(Object.keys(languages) as Locale[]).map((code) => (
+          <Chip
+            key={code}
+            selected={code === (pendingLocale ?? locale)}
+            onClick={() => changeLocale(code)}
+          >
+            {c[languages[code]]}
+          </Chip>
+        ))}
+      </div>
+      {pendingLocale && <p role="status">{c.changingLanguage}</p>}
+    </section>
+
+    <section className="more-preferences" aria-labelledby="more-appearance">
+      <h2 className="more-section-heading" id="more-appearance">
+        {c.settingsAppearance}
+      </h2>
+      <ThemeToggle locale={locale} />
+    </section>
+  </>;
+}
+
+export function ProfileLink({ locale, name, avatarName = name, href }: {
+  locale: Locale; name?: string; avatarName?: string; href: string;
+}) {
+  const c = catalogue(locale);
+  return (
+    <a className="more-profile" href={href}>
+      <Avatar name={avatarName ?? c.meTitle} />
+      <span className="more-profile-copy">
+        <strong className="display">{name ?? c.meTitle}</strong>
+        <span className="more-description">{c.moreProfileDescription}</span>
+      </span>
+      <GlyphIcon name="chev" size={16} />
+    </a>
+  );
+}
+
 export function MoreHub({ locale, name, avatarName = name, status, retry, changeLocale, pendingLocale }: {
   locale: Locale;
   name?: string;
@@ -169,14 +217,7 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
         </a>
       </header>
       <div className="more-content">
-        <a className="more-profile" href={localized('/more/me')}>
-          <Avatar name={avatarName ?? c.meTitle} />
-          <span className="more-profile-copy">
-            <strong className="display">{name ?? c.meTitle}</strong>
-            <span className="more-description">{c.moreProfileDescription}</span>
-          </span>
-          <GlyphIcon name="chev" size={16} />
-        </a>
+        <ProfileLink locale={locale} name={name} avatarName={avatarName} href={localized('/more/me')} />
         <AccountStatus status={status} locale={locale} retry={retry} />
 
         <section
@@ -293,31 +334,7 @@ export function MoreHub({ locale, name, avatarName = name, status, retry, change
           </p>
         </section>
 
-        <section className="more-preferences" aria-labelledby="more-language">
-          <h2 className="more-section-heading" id="more-language">
-            {c.settingsLanguage}
-          </h2>
-          <div className="more-language">
-            {(Object.keys(languages) as Locale[]).map((code) => (
-              <Chip
-                key={code}
-                selected={code === (pendingLocale ?? locale)}
-                onClick={() => changeLocale(code)}
-              >
-                {c[languages[code]]}
-              </Chip>
-            ))}
-          </div>
-          {pendingLocale && <p role="status">{c.changingLanguage}</p>}
-        </section>
-
-        <section className="more-preferences" aria-labelledby="more-appearance">
-          <h2 className="more-section-heading" id="more-appearance">
-            {c.settingsAppearance}
-          </h2>
-          <ThemeToggle locale={locale} />
-        </section>
-
+        <Preferences locale={locale} pendingLocale={pendingLocale} changeLocale={changeLocale} />
         <a className="more-support-row" href={localized('/practices')}>
           <span className="more-support-copy"><strong>{c.practiceTitle}</strong></span><GlyphIcon name="chev" size={16} />
         </a>

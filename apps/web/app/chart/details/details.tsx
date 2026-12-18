@@ -178,7 +178,7 @@ function HousesView({ locale, preserveLocale, date, live }: {
           <div><dt>{t.planetsHere}</dt><dd>{list.format(selected.occupants) || copy.none}</dd></div>
           <div><dt>{copy.aspects}</dt><dd>{list.format(selected.aspects) || copy.none}</dd></div>
         </dl>
-        <Card><h3>{c.askForYou}</h3><p>{selected.line ?? c.comingSoon}</p></Card>
+        <Card><h3>{c.askForYou}</h3><p>{selected.line ?? c.chartReadingUnavailable}</p></Card>
       </>}
     </Sheet>
   </ToolShell>;

@@ -232,7 +232,8 @@ test('numerology explains the disabled module on the hub and report', async ({ p
   await page.goto(hub + '?lang=en');
   await expect(page.getByText(c.reportLiveNumbersOff)).toBeVisible();
   await page.locator('a[href^="/more/reports/numerology"]').click();
-  await expect(page.getByRole('heading', { name: c.comingSoon })).toBeVisible();
+  await expect(page.getByText(c.reportLiveNumbersOff)).toBeVisible();
+  await expect(page.getByText(c.comingSoon, { exact: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: c.toolsNumbers })).toBeVisible();
 });
 

@@ -110,9 +110,10 @@ test('production closes every gallery route even with APP_ENV=test', async ({ re
   ]) expect((await request.get(route)).status(), route).toBe(404);
 });
 
-test('production ignores the Dasha sample flag and requires a session', async ({ page }) => {
+test('production rejects the Dasha sample flag and requires a session for live data', async ({ page }) => {
   await page.route('**/consumer/session', route => route.fulfill({ status: 401 }));
-  expect((await page.goto('/chart/dasha?sample=1'))?.status()).toBe(200);
+  expect((await page.goto('/chart/dasha?sample=1'))?.status()).toBe(404);
+  await page.goto('/chart/dasha');
   await expect(page.locator('.login-card-link')).toBeVisible();
   await expect(page.locator('main')).not.toContainText('Made-up person');
 });

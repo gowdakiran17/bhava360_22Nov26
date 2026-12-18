@@ -64,7 +64,7 @@ export function BabySounds({ locale, saved, fallback }: { locale: Locale; saved?
   const display = babySoundDisplay(data?.feed ?? null, locale, filter);
   return <ToolsShell title={c.toolsNameSounds} locale={locale} back="/more/baby-names">
     <section className="tools-result tools-hero">
-      <h2>{display.heading ?? c.comingSoon}</h2>
+      <h2>{display.heading ?? c.readingMissing}</h2>
       {display.tradition && <p>{display.tradition}</p>}
       {data?.feed && !data.feed.exactSound && <p>{c.namesLiveUnknownTime}</p>}
     </section>
@@ -75,8 +75,8 @@ export function BabySounds({ locale, saved, fallback }: { locale: Locale; saved?
     </div>
     <div className="more-support-card">
       {display.choices.length ? display.choices.map(({ name, meaning }) => <div className="more-support-row" key={name}>
-        <span className="more-support-copy"><strong>{name}</strong><span className="more-description">{meaning ?? c.comingSoon}</span></span>
-      </div>) : <p className="more-support-row">{c.comingSoon}</p>}
+        <span className="more-support-copy"><strong>{name}</strong><span className="more-description">{meaning ?? c.readingMissing}</span></span>
+      </div>) : <p className="more-support-row">{c.dsEmpty}</p>}
     </div>
     {data?.feed && display.other.length > 0 && <p className="more-description">
       {c.namesLiveOtherSounds.replace('{star}', data.feed.star)}{' '}

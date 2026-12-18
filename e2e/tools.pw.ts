@@ -21,7 +21,7 @@ async function sectionOrder(page: Page, labels: readonly string[]) {
 
 test('views Tools with synthetically created profiles and keeps private results scoped', async ({ page, context }, info) => {
   test.setTimeout(180_000);
-  const api = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts', '--request-in-app'], {
+  const api = spawn(process.execPath, ['--import', 'tsx', 'apps/api/tests/home-server.ts', '--request-in-app', '--enable-numerology'], {
     env: { ...process.env, APP_ENV: 'test' }, stdio: ['pipe', 'pipe', 'inherit'],
   });
   try {
@@ -57,10 +57,10 @@ test('views Tools with synthetically created profiles and keeps private results 
     const routes = [
       ['more', '/more', c.navMore, [c.moreCompatibility, c.toolsBrands, c.namesTitle, c.meReports, c.toolsNameCheck, c.toolsLearn]],
       ['categories', '/more/brands', 'Brands for you', [c.toolsBrandIntro, 'Cars', 'Mobiles', c.toolsCategoryBikes, 'Laptops', c.toolsCategoryTvs, 'Banks', c.toolsCategoryClothing, c.toolsCategoryFuel, c.toolsManufacturers]],
-      ['cars', '/more/brands/cars', c.toolsCarBrands, ['Taurus rising', 'Popular in India', 'Toyota']],
-      ['toyota', '/more/brands/toyota', 'Toyota', ['Your link to Toyota', 'What the name may touch in your chart', 'The car-buying check', 'Safety and budget come first']],
-      ['maruti', '/more/brands/maruti', 'Maruti', ['Your link to Maruti', 'What the name may touch in your chart', 'The car-buying check', 'Safety and budget come first']],
-      ['honda', '/more/brands/honda', 'Honda', ['Your link to Honda', 'What the name may touch in your chart', 'The car-buying check', 'Safety and budget come first']],
+      ['cars', '/more/brands/cars', c.toolsCarBrands, ['Taurus rising', 'All 68', 'Toyota', 'Supportive for you']],
+      ['toyota', '/more/brands/toyota', 'Toyota', ['THE NAME', 'ITS STAR', 'WHERE IT FALLS FOR YOU', 'THE STAR’S GUIDE', 'Safety and budget come first']],
+      ['maruti', '/more/brands/maruti', 'Maruti', ['THE NAME', 'ITS STAR', 'WHERE IT FALLS FOR YOU', 'THE STAR’S GUIDE', 'Safety and budget come first']],
+      ['honda', '/more/brands/honda', 'Honda', ['THE NAME', 'ITS STAR', 'WHERE IT FALLS FOR YOU', 'THE STAR’S GUIDE', 'Safety and budget come first']],
       ['numerology', '/more/reports/numerology', c.compatNumerology, [c.toolsNumbers, c.toolsKua, c.toolsCheckMobile]],
       ['western', '/more/reports/western', c.toolsWesternView, [c.toolsDifferentZodiac, c.toolsWesternSigns]],
       ['baby-names', '/more/baby-names?view=sounds', c.namesTitle, [c.toolsBabyIntro, c.toolsBabyDate, c.toolsBabyPlace, c.toolsFindNameSounds]],
@@ -81,8 +81,7 @@ test('views Tools with synthetically created profiles and keeps private results 
     for (const [id, route, title, sections] of routes) {
       await page.goto(route + (route.includes('?') ? '&' : '?') + 'lang=en');
       await expect(page.getByRole('heading', { name: title, level: 1, exact: true })).toBeVisible();
-      if (id === 'cars') await expect(page.getByRole('link', { name: /^Toyota / })).toBeVisible();
-      else await expect(page.getByText(sections.at(-1)!, { exact: true })).toBeVisible();
+      await expect(page.getByText(sections.at(-1)!, { exact: id !== 'cars' })).toBeVisible();
       await sectionOrder(page, sections);
       if (id === 'more') await expect(page.getByText(/^\d+ profiles$/)).toBeVisible();
       await capture(id);
@@ -100,8 +99,8 @@ test('views Tools with synthetically created profiles and keeps private results 
     await expect(page.getByRole('heading', { name: 'Dev', level: 2, exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: c.homeV13AddTime })).toBeVisible();
     await page.goto('/more/brands/toyota?lang=en');
-    await expect(page.getByRole('heading', { name: 'Toyota', exact: true, level: 1 })).toBeVisible();
-    await sectionOrder(page, ['Toyota’s star is Uttara Phalguni', 'Needs your birth time', 'Add birth time']);
+    await expect(page.getByRole('heading', { name: 'Toyota', level: 1 })).toBeVisible();
+    await sectionOrder(page, ['THE NAME', 'ITS STAR', 'Needs your birth time', 'Add birth time']);
     await capture('toyota-unknown');
 
     await select(asha);

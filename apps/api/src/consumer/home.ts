@@ -272,7 +272,8 @@ export async function buildHome(
         < Math.abs(Date.parse(closest.startUtc) - Date.parse(preferred.startUtc)) ? range : closest, null)
     : null;
   const weekday = localDayBounds(instantUtc, timeZone).weekday;
-  const mondayOffset = (weekday + 6) % 7;
+  // On Sunday, show the week that begins tomorrow.
+  const mondayOffset = weekday - 1;
   const weekDates = Array.from({ length: 7 }, (_, index) => localDayBounds(instantUtc, timeZone, index - mondayOffset).date);
   const clock = new Date(instantUtc);
   const [homeCalendar, dasha, saturn, sky, weekDays] = kind === 'day'

@@ -20,6 +20,7 @@ export function PlanningLaunchers({ locale, upcoming, datePart, retry, onDay }: 
   ];
   const rows = [
     ['', c.planningMonthView, c.planningMonthDetail, 'view=month#plan-dates'],
+    ['festivals/reminders', c.planReminderTitle, c.panReminderDevice],
     ['festivals', c.festivalsEclipses, c.planningEclipseDetail, '#festival-eclipses'],
     ['decisions/city', c.planningCityCheck, c.planningCityDetail],
     ['dates/range', c.planningPartnerDates, c.planningPartnerDetail, 'activity=marriage'],

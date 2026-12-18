@@ -7,6 +7,13 @@ export const events = [
   ['Vehicle', 'car', 'food', 'vehicle-purchase'],
   ['Child', 'baby', 'wedding', 'first-food', '/child'],
   ['Travel', 'globe', 'travel', 'travel'],
+  ['Registration', 'home2', 'home', 'property-registration'],
+  ['Education', 'pen', 'opening', 'education-start'],
+  ['WorkStart', 'work', 'opening', 'starting-work'],
+  ['Puja', 'spark', 'wedding', 'puja'],
+  ['Talk', 'family', 'travel', 'important-talk'],
+  ['Visit', 'family', 'home', 'family-visit'],
+  ['Focus', 'work', 'opening', 'focused-work'],
   ['Naming', 'pen', 'purchase', 'naming'],
 ] as const;
 

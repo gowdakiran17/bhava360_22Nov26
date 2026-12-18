@@ -40,6 +40,14 @@ async function serve() {
   try {
     await run('up', url);
     await run('seed', url, 'test');
+    if (process.argv.includes('--enable-numerology')) {
+      const pool = new Pool({ connectionString: url });
+      try {
+        await pool.query("UPDATE feature_flags SET value='true' WHERE key='module.numerology' AND environment='development'");
+      } finally {
+        await pool.end();
+      }
+    }
     if (process.argv.includes('--audit-asha')) {
       const pool = new Pool({ connectionString: url });
       try {

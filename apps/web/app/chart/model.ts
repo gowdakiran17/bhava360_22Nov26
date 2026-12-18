@@ -70,7 +70,9 @@ export type ChartData = Omit<KundaliData, 'planets' | 'houses'> & {
   identityNote?: string;
   missingBirthTime?: boolean;
   houses: Partial<Record<Sign, { n: number; label: string }>>;
-  careerDivision?: KundaliData;
+  careerDivision?: KundaliData & { text: string | null };
+  homeDivision?: KundaliData & { text: string | null };
+  childrenDivision?: KundaliData & { text: string | null };
   navamsa?: KundaliData & { text: string | null };
   planets: (KundaliData['planets'][number] & { text: string })[];
   strengths: {

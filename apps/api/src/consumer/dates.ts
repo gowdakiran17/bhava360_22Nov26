@@ -14,6 +14,7 @@ import { planningDayAnchor, planningEngine, planningMeta } from './planning-cale
 const activities = new Set([
   'marriage', 'griha-pravesha', 'business-start', 'signing', 'purchase',
   'vehicle-purchase', 'joining-job', 'naming', 'travel',
+  'property-registration', 'education-start', 'starting-work', 'puja', 'important-talk', 'family-visit', 'focused-work',
 ]);
 const readings = ['supportive', 'steady', 'take-care'].map(tone => 'vedic.muhurta.window-' + tone);
 export function muhurtaApprovals(approvedRules: ReadonlySet<string>, environment: string, activities: readonly string[]) {

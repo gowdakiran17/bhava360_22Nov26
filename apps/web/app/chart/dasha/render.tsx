@@ -14,6 +14,7 @@ export async function renderDasha(view: 'timeline' | 'period' | 'events', search
   const selected = query.system ?? 'vimshottari';
   if (selected !== 'vimshottari' && selected !== 'yogini' && selected !== 'chara' && selected !== 'ashtottari' && selected !== 'narayana') return notFound();
   const system: DashaSystem = selected;
+  if (query.sample === '1' && !galleryEnabled(process.env.APP_ENV)) return notFound();
   const sample = system === 'vimshottari' && galleryEnabled(process.env.APP_ENV) && query.sample === '1'
     ? (await import('./sample')).dashaSample(locale) : undefined;
   const date = process.env.APP_ENV === 'test' && typeof query.date === 'string' ? query.date : undefined;

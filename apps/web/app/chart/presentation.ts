@@ -75,7 +75,7 @@ export function presentChart(locale: Locale, data: ChartDTO): ChartData | null {
   ];
   const motion = (p: { key: string; retrograde: boolean }) => !p.retrograde ? null :
     p.key === 'Rahu' || p.key === 'Ketu' ? c.chartReverse : c.chartLiveRetrograde;
-  const division = (value: typeof chart.navamsa): (KundaliData & { text: string | null }) | undefined => value ? {
+  const division = (value: typeof chart.navamsa, isNavamsa = false): (KundaliData & { text: string | null }) | undefined => value ? {
     houses: Object.fromEntries(value.houses.map(({ sign, number }) => [
       sign.key, { n: number, label: sign.name ?? unavailable },
     ])),
@@ -83,13 +83,16 @@ export function presentChart(locale: Locale, data: ChartDTO): ChartData | null {
       key: p.key, name: p.name ?? unavailable, sign: p.sign.name ?? unavailable,
       signKey: p.sign.key, house: p.house, motion: motion(p),
     })),
-    gridHelp: !value.rising && !missingBirthTime ? c.chartNavamsaNearBoundary
+    gridHelp: !value.rising && !isNavamsa ? missingBirthTime ? c.divisionTime : c.divisionBoundary
+      : !value.rising && !missingBirthTime ? c.chartNavamsaNearBoundary
       : navamsaHelp(locale, value.rising?.name, c.chartLiveGridHelp),
     text: value.text,
   } : undefined;
   return {
-    navamsa: division(chart.navamsa),
+    navamsa: division(chart.navamsa, true),
     careerDivision: division(chart.careerDivision),
+    homeDivision: division(chart.homeDivision),
+    childrenDivision: division(chart.childrenDivision),
     missingBirthTime,
     identityNote: identityLines
       .flatMap(([value, line]) => line ? [[value, line].filter(Boolean).join(' · ')] : [])

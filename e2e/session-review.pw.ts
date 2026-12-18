@@ -36,7 +36,6 @@ for (const [index, path] of gated.entries()) {
     await page.goto(path + (path.includes('?') ? '&' : '?') + 'lang=' + locale);
     if (path === '/more/brands') {
       await expect(page.locator('.brands-tile[href]')).toHaveCount(brandCategories.length);
-      await page.locator('a[href^="/more/brands/mobiles"]').click();
     }
     await expect(page.locator('.login-card-link').first()).toBeVisible({ timeout: 5_000 });
     expect(sessionRequests).toBe(1);

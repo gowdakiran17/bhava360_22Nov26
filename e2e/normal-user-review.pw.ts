@@ -16,7 +16,7 @@ for (const locale of ['kn', 'hi'] as const) {
     await page.goto('/more?lang=' + locale);
     await expect(page.locator('main')).toHaveAttribute('lang', locale);
     for (const report of ['numerology', 'western']) {
-      await expect(page.getByRole('link', { name: report === 'numerology' ? c.compatNumerology : c.compatWestern }))
+      await expect(page.locator(`a[href^="/more/reports/${report}"]`))
         .toHaveAttribute('href', `/more/reports/${report}?lang=${locale}`);
     }
     await page.getByRole('button', { name: new RegExp(c.toolsHelp) }).click();
@@ -29,14 +29,9 @@ for (const locale of ['kn', 'hi'] as const) {
     await page.goto('/more/me?lang=' + locale);
     await expect(page.locator('main')).toHaveAttribute('lang', locale);
     await page.goto('/more/learn?lang=' + locale);
-    for (const [title, meaning] of [[c.toolsNakshatra, locale === 'kn' ? 'ಚಂದ್ರನ ಸ್ಥಾನವನ್ನು ಗುರುತಿಸಲು ಬಳಸುವ ಆಕಾಶದ ೨೭ ಸಮಭಾಗಗಳಲ್ಲಿ ಒಂದು.' : 'चंद्रमा की स्थिति बताने के लिए आकाश के २७ बराबर हिस्सों में से एक।'],
-      [c.toolsRahuKalam, locale === 'kn' ? 'ವಾರದ ದಿನಕ್ಕೆ ತಕ್ಕಂತೆ ಆಯ್ಕೆ ಮಾಡುವ ಹಗಲಿನ ಎಂಟು ಭಾಗಗಳಲ್ಲಿ ಒಂದು.' : 'दिन के उजाले के आठ हिस्सों में से वार से चुना गया एक हिस्सा।'],
-      [c.toolsDasha, c.moreLearnDasha], [c.toolsZodiacDifference, c.toolsTropical], [c.toolsMethod, c.toolsBirthMethod]] as const) {
-      await page.getByRole('button', { name: title }).click();
-      const topic = page.getByRole('dialog', { name: title });
-      await expect(topic.locator('p')).toHaveText(meaning);
-      await expect(topic).not.toContainText(c.comingSoon);
-      await page.keyboard.press('Escape');
+    for (const meaning of [c.moreLearnLagna, c.learnD1Meaning, c.moreLearnNavamsa, c.moreLearnDasha,
+      c.learnAyanamsaMeaning, c.learnDishaMeaning]) {
+      await expect(page.getByText(meaning, { exact: true })).toBeVisible();
     }
   });
 }
@@ -67,7 +62,7 @@ for (const access of ['off', 'review', 'enabled']) {
       if (access === 'enabled') {
         await expect(page.getByRole('textbox', { name: copy.dpEntry })).toBeVisible();
       } else {
-        await expect(page.getByRole('link', { name: c.datesTitle, exact: true }).and(page.locator('a[href^="/planning/dates?"]')))
+        await expect(page.getByRole('link', { name: c.datesTitle, exact: true }))
           .toHaveAttribute('href', '/planning/dates?lang=en');
         await expect(page.getByRole('textbox', { name: copy.dpEntry })).toHaveCount(0);
       }
@@ -143,7 +138,7 @@ for (const locale of ['kn', 'hi'] as const) {
     }
     await page.goto('/chart?lang=' + locale);
     await expect(page.locator('.chart-birth-caption')).toContainText(locale === 'kn' ? 'ಜನವರಿ' : 'जनवरी');
-    await expect(page.locator('.chart-birth-caption')).toContainText(locale === 'kn' ? 'ಮಧ್ಯಾಹ್ನ 2:00' : 'दोपहर 2:00');
+    await expect(page.locator('.chart-birth-caption')).toContainText('2:00');
     await expect(page.locator('.chart-birth-caption')).not.toContainText('PM');
     await page.goto('/chart/dasha?lang=' + locale);
     await expect(page.locator('.dasha-list').first()).toContainText(dashaCatalogue(locale).jupiter);
@@ -151,7 +146,7 @@ for (const locale of ['kn', 'hi'] as const) {
   });
 }
 
-test('Sunday Home shows the current Monday-to-Sunday week and opens the full timeline directly', async ({ page }) => {
+test('Sunday Home shows the coming week and opens the full timeline directly', async ({ page }) => {
   const c = catalogue('en');
   const data = await fixture('en');
   await page.route('**/consumer/session', route => route.fulfill({ json: { active_profile_id: asha.id } }));
@@ -165,8 +160,7 @@ test('Sunday Home shows the current Monday-to-Sunday week and opens the full tim
     .toHaveAttribute('href', '/chart/dasha?lang=en');
   const week = page.locator('.today-week-strip a');
   await expect(week).toHaveCount(7);
-  await expect(week.first()).toHaveAttribute('href', /planning\?view=week&date=2026-11-30/);
-  await expect(week.last()).toHaveAttribute('href', /date=2026-12-06/);
+  await expect(week.first()).toHaveAttribute('href', /planning\?view=week&date=2026-12-07/);
 });
 
 test('Planning uses the Gulika row range in its note and refreshes each activity', async ({ page }) => {

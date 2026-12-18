@@ -185,7 +185,7 @@ export function Chart({
   const profile = view.profiles.find(({ id }) => id === view.active)?.name;
   const placeholder =
     view.state === 'loading' ? (
-      <Skeleton locale={locale} label={c.chartBirth} retry={retry} />
+      <div className="state-loading-chart"><Skeleton locale={locale} label={c.chartBirth} initialMessage={c.statePlacing} retry={retry} /></div>
     ) : (
       <EmptyState
         title={
@@ -275,8 +275,8 @@ export function Chart({
               <h2>{t.keySigns}</h2>
               <dl className="chart-key-signs">
                 {!data.missingBirthTime && <div><dt>{c.reportLiveRising}</dt><dd>{t.lagnaValue.replace('{sign}', data.identity[0].value)}</dd></div>}
-                <div><dt>{t.moonSign}</dt><dd>{overview.moonSign ?? c.comingSoon}</dd></div>
-                <div><dt>{c.homeV14PanchangStar}</dt><dd>{overview.moonStar ?? c.comingSoon}</dd></div>
+                <div><dt>{t.moonSign}</dt><dd>{overview.moonSign ?? c.homeV15Unavailable}</dd></div>
+                <div><dt>{c.homeV14PanchangStar}</dt><dd>{overview.moonStar ?? c.homeV15Unavailable}</dd></div>
                 <div><dt>{c.chartSunSign}</dt><dd>{data.identity[2].value}</dd></div>
               </dl>
             </Card>}
@@ -284,7 +284,7 @@ export function Chart({
               {[
                 ['/chart/planets', c.moreLanePlanets, t.planetCaption],
                 ...(!north ? [['/chart/divisional', t.divisions, t.divisionCaption]] : []),
-                ['/chart/dasha', t.planetPeriods, overview.period ?? c.comingSoon],
+                ['/chart/dasha', t.planetPeriods, overview.period ?? c.homeV15Unavailable],
                 ...(!north ? [
                   ['/chart/transits', c.homeV13Transits, t.transitsNow],
                   ['/chart/areas', c.devGalleryAreas, t.areasCaption],
@@ -296,7 +296,7 @@ export function Chart({
             </ul></Card>
           </>}
           {data?.missingBirthTime && <a className="chart-link" href={'/more/me/family?lang=' + locale}>{c.chartAddBirthTime}</a>}
-          {view.state === 'error' && retry && <button className="button" onClick={retry}>{c.homeLiveRetry}</button>}
+          {!sessionFailed && view.state === 'error' && retry && <button className="button" onClick={retry}>{c.homeLiveRetry}</button>}
           {view.auth === 'signed-in' && !view.active && view.state === 'empty' && <button className="button" onClick={add}>{c.addProfile}</button>}
         </> : <>        {view.auth !== 'signed-out' && sections.map(([title, body]) => (
           <section key={title}>
@@ -304,7 +304,7 @@ export function Chart({
             {body ?? (
               <Card>
                 {placeholder}
-                {view.state === 'error' && title === c.chartWho && retry && (
+                {!sessionFailed && view.state === 'error' && title === c.chartWho && retry && (
                   <button className="chart-link" onClick={retry}>
                     {c.homeLiveRetry}
                   </button>

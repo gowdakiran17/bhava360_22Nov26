@@ -75,6 +75,10 @@ export function LiveBrands({ locale, screen, brandName, mobileDetail = false, ex
         // The active profile can change between the session and Brands requests.
         for (let attempt = 0; attempt < 2; attempt++) {
           const session = await get<{ active_profile_id: string | null }>('session', signal, isCar);
+          if (screen === 'hub') {
+            if (!signal.aborted) setView({ ...initial, state: 'ready', active: session.active_profile_id });
+            return;
+          }
           const rows = await get<{ id: string; display_name: string }[]>('profiles', signal);
           if (signal.aborted) return;
           const base = {

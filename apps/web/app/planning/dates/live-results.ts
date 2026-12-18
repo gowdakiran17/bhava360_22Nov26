@@ -7,6 +7,11 @@ type TimedWindow = Pick<Window, 'startLocal' | 'endLocal' | 'localized_tone' | '
   & Partial<Pick<Window, 'keepFree'>>;
 export type ResultDay<T extends TimedWindow = Window> = { date: string; windows: T[] };
 
+export function daytimeWindow({ startLocal, endLocal }: Pick<TimedWindow, 'startLocal' | 'endLocal'>) {
+  return startLocal.slice(0, 10) === endLocal.slice(0, 10)
+    && startLocal.slice(11, 19) >= '06:00:00' && endLocal.slice(11, 19) <= '18:00:00';
+}
+
 export function groupDates<T extends TimedWindow>(windows: T[]) {
   const groups = new Map<string, Map<string, ResultDay<T>>>();
   for (const window of windows) {

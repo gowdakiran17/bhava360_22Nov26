@@ -25,7 +25,7 @@ it.each([
 
 it('keeps sections when the reading has no approved copy', () => {
   const display = chartToolDisplay('reading', [{ planet: 'moon', sign: 2, house: null, line: null }], 'en');
-  expect(display.rows).toEqual([{ key: 'moon', title: 'Moon · Taurus', line: catalogue('en').comingSoon }]);
+  expect(display.rows).toEqual([{ key: 'moon', title: 'Moon · Taurus', line: catalogue('en').chartReadingUnavailable }]);
 });
 
 it('links the tools using the active period caption', () => {

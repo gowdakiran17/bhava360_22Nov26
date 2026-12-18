@@ -36,7 +36,7 @@ export function NameCheck({ locale, entry, result, onCheck, busy, offline, error
       {result?.soundLine && <p>{result.soundLine}</p>}
       {result?.numberLine && <p>{result.numberLine}</p>}
       {result?.needsBirthTime && <a href={toolsHref('/more/me', locale)}>{c.homeV13AddTime}</a>}
-      {!result && !error && <p>{busy ? c.loadingContent : c.comingSoon}</p>}
+      {!result && !error && busy && <p>{c.loadingContent}</p>}
     </section>
     <p className="more-description">{c.toolsNameFooter}</p>
   </ToolsShell>;

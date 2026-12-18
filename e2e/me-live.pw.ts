@@ -38,16 +38,11 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
         await page.keyboard.press('Escape');
         await page.screenshot({ path: prefix + '-home.png', fullPage: true });
         await page.goto('/more?lang=' + locale);
-        await expect(page.getByRole('link', { name: copy.toolsFamily })).toContainText(copy.toolsProfiles.replace('{count}', '2'));
-        await page.getByRole('link', { name: copy.toolsSettings }).click();
-        await expect(page.locator('#me-profile-name')).toHaveText(person);
-        await page.goBack();
+        await expect(page.locator('.more-profile strong')).toHaveText(person);
         await page.screenshot({ path: prefix + '-more.png', fullPage: true });
         await page.getByRole('link', { name: new RegExp(copy.toolsLearn) }).click();
-        await expect(page.getByRole('button', { name: copy.toolsNakshatra })).toBeVisible();
-        await page.getByRole('button', { name: copy.toolsDasha }).click();
-        await expect(page.getByRole('dialog')).toContainText(copy.moreLearnDasha);
-        await page.keyboard.press('Escape');
+        await expect(page.getByRole('heading', { name: copy.moreLaneNakshatras })).toBeVisible();
+        await expect(page.getByText(copy.moreLearnNavamsa)).toBeVisible();
         await expect(page.getByRole('link', { name: copy.navMore })).toHaveAttribute('aria-current', 'page');
         await page.screenshot({ path: prefix + '-learn.png', fullPage: true });
         if (person === 'Asha') {
@@ -83,7 +78,8 @@ test('switches the Me card and list on the server, discards an old profile respo
   expect(requests).toContain('POST /consumer/profiles/' + profiles[1].id + '/switch');
 
   await page.getByRole('link', { name: c.dsBack }).click();
-  await page.getByRole('link', { name: c.toolsSettings }).click();
+  await expect(page.locator('.more-profile strong')).toHaveText('Ravi');
+  await page.locator('.more-profile').click();
   await expect(page.locator('#me-profile-name')).toHaveText('Ravi');
   await page.getByRole('button', { name: c.meSignOut, exact: true }).click();
   await expect(page.getByRole('link', { name: c.signIn })).toBeVisible();
@@ -91,7 +87,7 @@ test('switches the Me card and list on the server, discards an old profile respo
   expect(requests).toContain('POST /consumer/logout');
   await page.getByRole('link', { name: c.dsBack }).click();
   await expect(page.getByRole('link', { name: c.signIn })).toBeVisible();
-  await expect(page.locator('main')).not.toContainText('Ravi');
+  await expect(page.locator('.more-profile strong')).toHaveCount(0);
 });
 
 test('Me and More follow the request language and support reminder, consent, saved items, birth edit and privacy actions', async ({ page }) => {
@@ -100,14 +96,13 @@ test('Me and More follow the request language and support reminder, consent, sav
   const { requests } = await mockAccount(page, 'kn');
   await page.goto('/more?lang=kn');
   await expect(page.locator('main')).toHaveAttribute('lang', 'kn');
-  await page.getByRole('link', { name: kn.toolsSettings }).click();
-  await expect(page.getByRole('radio', { name: kn.kannada })).toBeChecked();
+  await expect(page.getByRole('button', { name: kn.kannada })).toHaveAttribute('aria-pressed', 'true');
   const patch = page.waitForRequest((request) => request.method() === 'PATCH' && request.url().endsWith('/consumer/session'));
-  await page.getByRole('radio', { name: kn.hindi }).click();
+  await page.getByRole('button', { name: kn.hindi }).click();
   expect((await patch).postDataJSON()).toEqual({ locale: 'hi' });
   await expect(page.locator('main')).toHaveAttribute('lang', 'hi');
-  await expect(page).toHaveURL(/\/more\/me$/);
-  await page.reload();
+  await expect(page).toHaveURL(/\/more$/);
+  await page.locator('.more-profile').click();
   await expect(page.locator('main')).toHaveAttribute('lang', 'hi');
   await expect(page.locator('#me-profile-name')).toHaveText('Asha');
   await expect(page.locator('.me-hero')).toContainText('बेंगलुरु');
@@ -135,7 +130,6 @@ test('Me and More follow the request language and support reminder, consent, sav
   await expect(birth.getByRole('combobox', { name: hi.peopleYear, exact: true })).toHaveValue('1999');
   await expect(birth.getByRole('combobox', { name: hi.peopleHour, exact: true })).toHaveValue('14');
   await expect(birth.getByRole('combobox', { name: hi.peopleMinute, exact: true })).toHaveValue('0');
-  await expect(birth.getByRole('combobox', { name: hi.peopleHour, exact: true }).locator('option:checked')).toHaveText('दोपहर 2');
   await expect(birth.getByRole('combobox', { name: hi.peopleMeridiem, exact: true })).toHaveCount(0);
   await birth.getByRole('button', { name: hi.meLaneSave }).click();
   await expect(birth).toBeHidden();

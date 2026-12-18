@@ -14,7 +14,7 @@ const messages = Object.fromEntries(
   ]),
 ) as Record<Locale, Record<string, string>>;
 const readings = Object.fromEntries(
-  ['vedic', 'western', 'numerology'].map((s) => [
+  ['vedic', 'western', 'numerology', 'vastu'].map((s) => [
     s,
     kbJson<{ readings: Record<string, Entry> }>('public/' + s).readings,
   ]),

@@ -171,5 +171,41 @@ export function createVedicNatalReadingEngine(port: EphemerisPort) {
         : [];
     });
   }
-  return { computeFacts, computeNavamsa };
+  function divisionRules(chart: VedicFacts, key: 'D4' | 'D7' | 'D10') {
+    const division = chart.vargas[key];
+    if (!division || division.read_access === 'held' || division.convention.timePrecision === 'unknown') return [];
+    const positions = division.positions;
+    const asc = positions.lagna?.interpretationSign;
+    if (!asc) return [];
+    const lord = (rising: number, house: number) => signCatalog[(rising + house - 2) % 12].lord;
+    const dignity = strengthChart(kb, chart, defaults);
+    const supported = (body: keyof VedicFacts['grahas']) => {
+      const sign = positions[body].interpretationSign;
+      if (!sign) return false;
+      const label = dignity.label(body, sign - 1, mod(dignity.lon[body] * Number(key.slice(1)), 30));
+      return !!label && ['own-sign', 'exaltation-sign', 'exaltation-peak', 'moolatrikona', 'mitra', 'adhi-mitra'].includes(label);
+    };
+    const angular = (house: number) => [1, 4, 5, 7, 9, 10].includes(positions[lord(asc, house)].house ?? 0);
+    const natal = chart.vargas.D1.positions.lagna?.interpretationSign;
+    const facts: Facts = key === 'D4' ? {
+      'varga.d4.fourth_lord_dignity': supported(lord(asc, 4)),
+      'varga.d4.moon_dignity': supported('moon'),
+    } : key === 'D7' ? {
+      'varga.d7.fifth_lord_dignity': supported(lord(asc, 5)),
+      'varga.d7.jupiter_dignity': supported('jupiter'),
+    } : {
+      'varga.d10.lagna_lord_placement': angular(1),
+      'varga.d10.tenth_lord_placement': angular(10),
+      'varga.d10.d1_tenth_lord_dignity': !!natal && supported(lord(natal, 10)),
+    };
+    const prefix = key.toLowerCase();
+    facts['varga.' + prefix + '.verified_placement'] = true;
+    return Object.keys(facts).flatMap(fact => {
+      const suffix = fact.split('.')[2].replace(/^verified_/, '').replaceAll('_', '-');
+      const id = 'vedic.vargas.' + prefix + '-' + suffix;
+      const rule = kb.rules[id]?.rule;
+      return rule && evaluate(rule.conditions, facts) === true ? [id] : [];
+    });
+  }
+  return { computeFacts, computeNavamsa, divisionRules };
 }
