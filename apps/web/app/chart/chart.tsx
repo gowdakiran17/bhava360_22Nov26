@@ -266,7 +266,7 @@ export function Chart({
         {overview && <ChartOffline locale={locale} />}
         {sessionFailed && <SessionCheckNotice locale={locale} title={c.homeLiveError} />}
         {!sessionFailed && view.auth === 'signed-out' && <SignInCard locale={locale} />}
-        {view.auth !== 'signed-out' && overview ? <>
+        {sessionFailed ? null : view.auth !== 'signed-out' && overview ? <>
           <Kundali c={c} locale={locale} data={data} selected={sheet} open={open} compact
             initialNorth={overview.north} onLayout={layout => setNorth(layout === 'North')}
             placeholder={!data ? placeholder : undefined} />

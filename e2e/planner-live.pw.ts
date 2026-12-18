@@ -1,5 +1,4 @@
 import { seedWorkChoices } from './fixtures/home-preferences';
-import { consumerStorageKey } from '../apps/web/lib/consumer-device';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir } from 'node:fs/promises';
@@ -46,6 +45,9 @@ async function session(
   let active = initial.planner.profileId;
   let stale = false;
   const requests: string[] = [];
+  // Keep notice reads on the same synthetic account as the mocked Planner.
+  await page.route(url => ['/consumer/home', '/consumer/dasha', '/consumer/festivals'].includes(url.pathname),
+    route => route.fulfill({ json: { profileId: active, feed: null } }));
   const current = () => switched && active === switched.planner.profileId ? switched : initial;
   await page.route(url => url.pathname === '/consumer/session', (route) =>
     route.fulfill({ json: { active_profile_id: active, expires: new Date(+pinned + 86400000).toISOString() } }),
@@ -117,7 +119,7 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
       await page.goto('/planning?lang=' + locale);
       await page.evaluate(() => document.fonts.ready);
       await expect(
-        page.getByRole('link', { name: c.navPlanning, exact: true }),
+        page.getByRole('navigation').getByRole('link', { name: c.navPlanning }),
       ).toHaveAttribute('aria-current', 'page');
       await expect(page.locator('.plan-date')).toHaveCount(31);
       await expect(page.locator('.plan-pick').first()).toBeVisible();
@@ -235,15 +237,16 @@ test('Planner shows retry when the planner endpoint returns 503', async ({ page 
   await page.goto('/planning?lang=en');
   const content = page.locator('.plan-content');
   await expect(content.getByText(c.dsEmpty).first()).toBeVisible();
-  await page.evaluate(key => {
-    const cache = JSON.parse(localStorage.getItem(key)!);
-    cache.entries = cache.entries.filter(({ endpoint }: { endpoint: string }) => endpoint !== 'planner');
-    localStorage.setItem(key, JSON.stringify(cache));
-  }, consumerStorageKey);
-  await page.reload();
+  const upcoming = content.locator('.plan-launchers');
+  await expect(upcoming).toContainText(c.homeUpcoming);
+  await expect(upcoming).toContainText(c.homeV15Unavailable);
+  await expect(upcoming.getByRole('button', { name: c.homeLiveRetry })).toBeEnabled();
+  await upcoming.getByRole('button', { name: c.homeLiveRetry }).click();
   await expect(content.getByText(c.homeLiveError).first()).toBeVisible({ timeout: 20_000 });
   await expect(content.getByText(c.comingSoon, { exact: true })).toHaveCount(0);
-  await content.getByRole('button', { name: c.homeLiveRetry }).click();
+  await expect(upcoming).toContainText(c.homeV15Unavailable);
+  await expect(content.getByRole('button', { name: c.homeLiveRetry })).toHaveCount(1);
+  await upcoming.getByRole('button', { name: c.homeLiveRetry }).click();
   await expect(content.locator('.plan-date')).toHaveCount(31);
   expect(attempts).toBe(6);
 });

@@ -1,5 +1,5 @@
-import { galleryOrigin } from './fixtures/gallery';
 import AxeBuilder from '@axe-core/playwright';
+import { galleryOrigin } from './fixtures/gallery';
 import { expect, test } from '@playwright/test';
 import { catalogue } from '../packages/i18n/src';
 

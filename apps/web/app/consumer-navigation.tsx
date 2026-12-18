@@ -1,5 +1,6 @@
 'use client';
 
+import { returnToPath, withReturnTo } from '../lib/return-to';
 import { StateLink, StateMessage } from './global-states';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -95,7 +96,9 @@ export function ConsumerNavigation({ locale }: { locale: Locale }) {
   if (expired) return <dialog ref={sessionDialog} onCancel={event => event.preventDefault()} className="state-fullpage state-session" aria-modal="true"
     aria-label={c.stateSessionTitle}>
     <StateMessage icon="lockx" title={c.stateSessionTitle} body={c.stateSessionBody}>
-      <StateLink href={`/signin?lang=${locale}`}>{c['admin.signIn']}</StateLink>
+      <StateLink href={withReturnTo('/signin?lang=' + locale, returnToPath(location.pathname + location.search + location.hash))}>
+        {c.sessionSignInAgain}
+      </StateLink>
     </StateMessage>
   </dialog>;
   if (!loading) return null;

@@ -78,7 +78,7 @@ for (const locale of locales) {
           await expect(page.getByRole('link', { name: c.signIn, exact: true })).toBeVisible();
           await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
         }
-        for (const path of ['/planning', '/more/brands']) {
+        for (const path of ['/planning', '/more/brands/mobiles']) {
           await page.goto(path + '?lang=' + locale);
           await contrast(page, '.login-card-link');
         }
@@ -96,7 +96,7 @@ for (const locale of locales) {
           JSON.stringify({ areas: ['work'], topics: [] })));
         const routes: [string, string[]][] = [
           ['/', ['.home-story .chips button', '#home-times button']],
-          ['/chart', ['.kundali-grid button']],
+          ['/chart', ['.kundali-grid button', '.chart-tool-list a']],
           ['/chart/divisional', ['.chart-chips button']],
           ['/more/me', ['#me-reminders [role=switch]']],
           ['/planning', ['.plan-activities button']],

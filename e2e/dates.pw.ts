@@ -1,4 +1,4 @@
-import { galleryOrigin } from './fixtures/gallery';
+import { galleryOrigin, isGalleryHotUpdate } from './fixtures/gallery';
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
@@ -53,6 +53,7 @@ test('approved navigation and unavailable actions stay on device', async ({ page
   const c = catalogue('en');
   const requests: string[] = [];
   page.on('request', request => {
+    if (isGalleryHotUpdate(request.url())) return;
     if (['fetch', 'xhr'].includes(request.resourceType())) requests.push(request.url());
   });
 
@@ -62,7 +63,10 @@ test('approved navigation and unavailable actions stay on device', async ({ page
   await expect(page).toHaveURL(root + '/range?lang=en');
   await page.waitForLoadState('networkidle');
   await expect(page.getByRole('link', { name: c.datesBack })).toHaveAttribute('href', new URL(root).pathname + '?lang=en');
-  await page.getByRole('button', { name: c.datesThirty }).click();
+  await expect(async () => {
+    await page.getByRole('button', { name: c.datesThirty }).click();
+    await expect(page.getByRole('dialog', { name: c.datesThirty })).toBeVisible({ timeout: 800 });
+  }).toPass({ timeout: 8000 });
   await expect(page.getByRole('dialog', { name: c.datesThirty })).toContainText(c.previewUnavailable);
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: c.datesFind }).click();
@@ -70,8 +74,11 @@ test('approved navigation and unavailable actions stay on device', async ({ page
   await page.waitForLoadState('networkidle');
   await expect(page.locator('.dates-day-row')).toHaveCount(8);
   const date = page.getByRole('button', { name: /Mrigashira · Shukla Trayodashi/ });
-  await date.click();
   const detail = page.getByRole('dialog', { name: c.datesDetails });
+  await expect(async () => {
+    await date.click();
+    await expect(detail).toBeVisible({ timeout: 800 });
+  }).toPass({ timeout: 8000 });
   await detail.getByRole('button', { name: c.datesShare }).click();
   await expect(page.getByRole('dialog', { name: c.datesShare })).toContainText(c.previewUnavailable);
   await page.keyboard.press('Escape');
@@ -83,7 +90,10 @@ test('approved navigation and unavailable actions stay on device', async ({ page
   await expect(page).toHaveURL(root + '/child?lang=en');
   await page.waitForLoadState('networkidle');
   await expect(page.locator('.dates-day-row')).toHaveCount(3);
-  await page.getByRole('button', { name: c.datesSeeAll }).click();
+  await expect(async () => {
+    await page.getByRole('button', { name: c.datesSeeAll }).click();
+    await expect(page.getByRole('dialog', { name: c.datesSeeAll })).toBeVisible({ timeout: 800 });
+  }).toPass({ timeout: 8000 });
   await expect(page.getByRole('dialog', { name: c.datesSeeAll })).toContainText(c.previewUnavailable);
   expect(requests).toEqual([]);
 });

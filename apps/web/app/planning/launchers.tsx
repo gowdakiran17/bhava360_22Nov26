@@ -2,10 +2,11 @@ import { catalogue, type Locale } from '@bhava360/i18n';
 import { Card } from '@bhava360/ui';
 import type { Pick, PlannerData } from './data';
 
-export function PlanningLaunchers({ locale, upcoming, datePart, onDay }: {
+export function PlanningLaunchers({ locale, upcoming, datePart, retry, onDay }: {
   locale: Locale;
   upcoming?: Pick;
   datePart?: PlannerData['datePart'];
+  retry?: () => void;
   onDay: (day: number) => void;
 }) {
   const c = catalogue(locale);
@@ -36,11 +37,14 @@ export function PlanningLaunchers({ locale, upcoming, datePart, onDay }: {
     <p>{c.planningIntro}</p>
     <div className="plan-launcher-grid">{tiles.map(tile => <Card key={tile[0]}>{link(tile)}</Card>)}</div>
     <Card><div className="plan-launcher-rows">{rows.map(link)}</div></Card>
-    <Card title={c.homeUpcoming}>
+    {(upcoming || retry) && <Card title={c.homeUpcoming}>
       {upcoming && datePart ? <button type="button" className="plan-link" onClick={() => onDay(upcoming.day)}>
         {datePart(upcoming.day, { weekday: 'short', month: 'short', day: 'numeric' })}
         {' · '}{upcoming.title}{upcoming.windows[0] && ' · ' + upcoming.windows[0]}
-      </button> : <p>{c.datesNoWindows}</p>}
-    </Card>
+      </button> : <>
+        <p>{c.homeV15Unavailable}</p>
+        <button type="button" className="plan-link" onClick={retry}>{c.homeLiveRetry}</button>
+      </>}
+    </Card>}
   </section>;
 }

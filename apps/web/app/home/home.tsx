@@ -341,8 +341,17 @@ export function HomeView({
   const picking = !!name && !!choose && (view.choice === null || pickingAgain);
   const recent = (view.recent ?? []).filter(id => id !== view.active)
     .flatMap(id => view.profiles.filter(profile => profile.id === id)).slice(0, 2);
-  const next = data?.feed?.lifeArea?.nextStartDay;
-  const shareLine = data?.feed?.lifeArea?.headline;
+  const currentDay = displayInstant && displayZone && civilDay(displayZone, new Date(displayInstant));
+  const feed = data?.feed;
+  const next = [feed?.times?.best, ...(feed?.times?.good ?? []), feed?.lifeArea?.nextStartDay]
+    .find(window => {
+      if (!window || !currentDay || !displayZone || !displayInstant) return false;
+      const start = new Date(window.startUtc);
+      const day = civilDay(displayZone, start);
+      return +start - 20 * 60000 > Date.parse(displayInstant) &&
+        (day === currentDay || day === addDays(currentDay, 1));
+    });
+  const shareLine = feed?.lifeArea?.headline && model.day?.verdict;
   const reminderWeekday = locale !== 'en' ? 'long' : 'short';
   const weekday = new Intl.DateTimeFormat(locale, { weekday: reminderWeekday, timeZone: displayZone });
   const shortDate = localizedDateTime(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: displayZone });
@@ -352,13 +361,8 @@ export function HomeView({
   const nextWindow = next && displayZone ? timeRangeFormatter(locale, displayZone)(next, true) : undefined;
   const reminderKey = view.active && next ? view.active + ':' + next.startUtc : undefined;
   const defaultReminder = next && new Date(Date.parse(next.startUtc) - 20 * 60000);
-  const reminderDay = defaultReminder && displayZone && civilDay(displayZone, defaultReminder);
-  const currentDay = displayInstant && displayZone && civilDay(displayZone, new Date(displayInstant));
-  const distantReminder = reminderDay && currentDay && reminderDay !== currentDay && reminderDay !== addDays(currentDay, 1);
   const remind = defaultReminder && shareLine ? {
-    label: distantReminder
-      ? fill(c.homeFigRemindDated, { when: reminderDate(defaultReminder) + ', ' + clock.format(defaultReminder) })
-      : fill(c.homeV14RemindOn, { day: weekday.format(defaultReminder), time: clock.format(defaultReminder) }),
+    label: fill(c.homeV14RemindOn, { day: weekday.format(defaultReminder), time: clock.format(defaultReminder) }),
     onClick: () => setReminderOpen(true),
   } : undefined;
   const accountNotice = sessionFailed ? <SessionCheckNotice locale={locale} title={c.homeLiveError} />

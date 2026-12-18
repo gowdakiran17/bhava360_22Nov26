@@ -34,6 +34,9 @@ for (const [index, path] of gated.entries()) {
     });
     await page.emulateMedia({ colorScheme: index % 2 ? 'dark' : 'light' });
     await page.goto(path + (path.includes('?') ? '&' : '?') + 'lang=' + locale);
+    if (path === '/more/brands') {
+      await expect(page.locator('.brands-tile[href]')).toHaveCount(brandCategories.length);
+    }
     await expect(page.locator('.login-card-link').first()).toBeVisible({ timeout: 5_000 });
     expect(sessionRequests).toBe(1);
     if (path === '/notifications') {
@@ -191,8 +194,9 @@ test('the live dummy session renews, keeps its place after expiry and loads the 
     await page.evaluate(() => localStorage.clear());
     const destination = '/notifications?lang=en#earlier';
     await page.goto(destination);
-    await expect(page.getByText(c.sessionEnded)).toBeVisible({ timeout: 5_000 });
-    const signInAgain = page.getByRole('link', { name: c.sessionSignInAgain });
+    await expect(page.getByRole('heading', { name: c.sessionEnded, exact: true })).toBeVisible({ timeout: 5_000 });
+    const expiredDialog = page.getByRole('dialog', { name: c.stateSessionTitle });
+    const signInAgain = expiredDialog.getByRole('link', { name: c.sessionSignInAgain });
     await expect(signInAgain).toHaveAttribute('href', '/signin?lang=en&returnTo=' + encodeURIComponent(destination));
     await signInAgain.click();
     await updateFixture('after-cooldown');

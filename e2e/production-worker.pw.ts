@@ -105,7 +105,15 @@ test('production closes every gallery route even with APP_ENV=test', async ({ re
     '/dev/gallery/baby-names/profile', '/dev/gallery/brands', '/dev/gallery/chart',
     '/dev/gallery/compatibility', '/dev/gallery/home', '/dev/gallery/new-clothes',
     '/dev/gallery/planner', '/dev/gallery/planning/dates', '/dev/gallery/reports',
-    '/dev/gallery/reports/year-2027', '/chart/dasha?sample=1',
+    '/dev/gallery/reports/year-2027',
     '/chart/transits?sample=1', '/more/brands/cars?sample=1', '/more/brands/maruti?sample=1',
   ]) expect((await request.get(route)).status(), route).toBe(404);
+});
+
+test('production rejects the Dasha sample flag and requires a session for live data', async ({ page }) => {
+  await page.route('**/consumer/session', route => route.fulfill({ status: 401 }));
+  expect((await page.goto('/chart/dasha?sample=1'))?.status()).toBe(404);
+  await page.goto('/chart/dasha');
+  await expect(page.locator('.login-card-link')).toBeVisible();
+  await expect(page.locator('main')).not.toContainText('Made-up person');
 });

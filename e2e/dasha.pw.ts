@@ -1,4 +1,4 @@
-import { galleryOrigin } from './fixtures/gallery';
+import { galleryOrigin, isGalleryHotUpdate } from './fixtures/gallery';
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
@@ -51,8 +51,7 @@ test('reminders and added life events use local component state', async ({ page 
   const c = dashaCatalogue('en');
   const requests: string[] = [];
   page.on('request', request => {
-    // Next dev refreshes gallery bundles independently of the sample.
-    if (new URL(request.url()).pathname.startsWith('/_next/static/webpack/')) return;
+    if (isGalleryHotUpdate(request.url())) return;
     if (['fetch', 'xhr'].includes(request.resourceType())) requests.push(request.url());
   });
   await page.goto(root + '?lang=en&sample=1');
@@ -61,8 +60,10 @@ test('reminders and added life events use local component state', async ({ page 
   await reminder.click();
   await expect(reminder).not.toBeChecked();
   await page.getByRole('link', { name: c.events }).click();
-  await page.waitForLoadState('networkidle');
-  await page.getByRole('button', { name: c.add }).click();
+  await expect(async () => {
+    await page.getByRole('button', { name: c.add }).click();
+    await expect(page.getByRole('dialog', { name: c.add })).toBeVisible({ timeout: 800 });
+  }).toPass({ timeout: 8000 });
   await page.getByLabel(c.eventName).fill('Started a course');
   await page.getByLabel(c.eventMonth).fill('2020-06');
   await page.getByRole('button', { name: c.save }).click();

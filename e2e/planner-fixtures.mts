@@ -48,7 +48,7 @@ const data = await Promise.all(profiles.map(async profile => {
   const months = audit ? Object.fromEntries(await Promise.all(['2026-11', '2027-01'].map(async month =>
     [month, await buildPlanner(profile, ...args, undefined, undefined, { month })] as const))) : {};
   const travel = audit ? await buildPlannerDates(profile, 'plannerTravel', null, ...args) : undefined;
-  const home = audit ? await buildHome(profile, 'today', ...args) : undefined;
+  const home = audit ? await buildHome(profile, 'today', locale, approved, true, 'test', '2026-12-07') : undefined;
   const results = audit ? await buildDates(profile, {
     from: '2026-12-07', to: '2026-12-08', activity: 'griha-pravesha',
   }, ...args) : undefined;

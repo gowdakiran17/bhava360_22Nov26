@@ -1,7 +1,7 @@
 import { catalogue, type Locale } from '@bhava360/i18n';
 import type { HomeDTO } from '../../../api/src/consumer/home';
 import type { PanchangDTO } from '../../../api/src/consumer/panchang';
-import { compactTimeRange, limbEndFormatter, localizedDateTime, timeRangeFormatter } from '../../lib/time-range';
+import { compactTimeRange, limbEndFormatter, localizedDateTime, sampleClock, timeRangeFormatter } from '../../lib/time-range';
 import { liveToday } from './today-live';
 import type { DayViewModel } from './day-view';
 import type { Area } from './choice';
@@ -13,7 +13,20 @@ export function liveDayView(data: HomeDTO | null, cached: PanchangDTO | undefine
   const lowData = !data?.feed || !area;
   const localTime = instantUtc ?? data?.instantUtc ?? cached?.instantUtc;
   const legacy = data && localTime ? liveToday(data, locale, localTime) : {};
-  const life = data?.feed?.lifeArea;
+  // Older cached readings can embed English ranges inside translated sentences.
+  const localizeRanges = (text: string) => text.replace(
+    /\b\d{1,2}:\d{2}(?:\s*[AP]M)?\s*[-–]\s*\d{1,2}:\d{2}\s*[AP]M\b/g,
+    range => sampleClock(locale, range),
+  );
+  const source = data?.feed?.lifeArea;
+  const life = source && locale !== 'en' ? {
+    ...source,
+    headline: source.headline && localizeRanges(source.headline),
+    hold: source.hold && localizeRanges(source.hold),
+    timingDetail: source.timingDetail && localizeRanges(source.timingDetail),
+    actions: source.actions?.map(action => ({ ...action, detail: localizeRanges(action.detail) })),
+    hora: source.hora && { ...source.hora, line: localizeRanges(source.hora.line) },
+  } : source;
   const panchang = cached?.profileId === data?.profileId || !data ? cached?.feed : undefined;
   const city = data?.city ?? cached?.city;
   const zone = data?.timeZone ?? cached?.timeZone;

@@ -1,3 +1,4 @@
+import { localizedDateTime } from '../apps/web/lib/time-range';
 import { galleryOrigin } from './fixtures/gallery';
 import { pickWork } from './fixtures/home-preferences';
 import { expect, test, type Page } from '@playwright/test';
@@ -158,7 +159,7 @@ async function liveFixture(page: Page, {
     }] } });
     if (path === '/consumer/ask/history') {
       if (request.method() === 'DELETE') return route.fulfill({ json: { profileId: active } });
-      const row = { id: 'history-fixture', body: catalogue('en').askCar + ' 2026-12-07', locale: 'en', createdAt: instantUtc };
+      const row = { id: 'history-fixture', locale: 'en', body: catalogue('en').askCar, createdAt: instantUtc };
       const query = new URL(request.url()).searchParams;
       return route.fulfill({ json: query.has('thread')
         ? { profileId: active, messages: [{ ...row, speaker: 'user' }] }
@@ -319,8 +320,10 @@ for (const locale of ['en', 'kn', 'hi'] as const) {
     await page.getByRole('button', { name: copy.askMenu }).click();
     const history = page.getByRole('dialog', { name: copy.askFrameHistory });
     await expect(history.getByText(copy.askFrameSaved)).toBeVisible();
-    await expect(history).toContainText('7 December 2026');
-    await expect(history).not.toContainText('2026-12-07');
+    await expect(history).toContainText(localizedDateTime(locale, {
+      weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC',
+    })(new Date('2026-12-03T04:11:00Z')));
+    await expect(history).not.toContainText('2026-12-03');
     if (locale !== 'en') await expect(history.getByText('English', { exact: true })).toBeVisible();
     if (locale === 'en') {
       for (const theme of ['light', 'dark'] as const) {
@@ -448,7 +451,7 @@ test('the seeded profile renders real area timing through the API in all three l
 
     await page.goto('/practices?lang=en&date=2026-12-07');
     await expect(page.getByRole('heading', { name: c.practiceTitle })).toBeVisible();
-    await expect(page.getByRole('heading', { name: c.practiceMonday })).toBeVisible({ timeout: 30000 });
+    await expect(page.getByRole('heading', { name: c.practiceMonday })).toBeVisible();
     await expect(page.locator('.practice-content .frame-rows > *')).toHaveCount(5);
     const chant = page.locator('.practice-content .frame-rows button').filter({ hasText: c.practiceMantra });
     await expect(chant).toBeVisible();
@@ -484,7 +487,7 @@ test('the seeded profile renders real area timing through the API in all three l
     for (const locale of ['kn', 'hi'] as const) {
       const copy = catalogue(locale);
       await page.goto('/practices?date=2026-12-07&lang=' + locale);
-      await expect(page.getByRole('heading', { name: copy.practiceMonday })).toBeVisible({ timeout: 30000 });
+      await expect(page.getByRole('heading', { name: copy.practiceMonday })).toBeVisible();
     }
 
     for (const locale of ['en', 'kn', 'hi'] as const) {
